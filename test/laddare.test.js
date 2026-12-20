@@ -9,14 +9,15 @@ function laddaOm() {
   require('../motor/signs.js');
 }
 
-test('med validera.js laddad: inga fel och alla sex recept finns', async () => {
+// E16 (sprint 53): regeln i stället för ett fast antal: alla recept i data/tecken.json finns.
+test('med validera.js laddad: inga fel och alla recept i tecken.json finns', async () => {
   require('../motor/engine.js');
   require('../motor/validera.js');
   laddaOm();
   assert.deepStrictEqual(globalThis.TeckenFel, []);
   const r = await globalThis.TeckenLaddning;
   assert.strictEqual(r, globalThis.TeckenRecept);
-  assert.deepStrictEqual(Object.keys(r).sort(), ['bil', 'dricka', 'hej', 'kaffe', 'tack', 'äta'].sort());
+  assert.deepStrictEqual(Object.keys(r).sort(), Object.keys(require('../data/tecken.json')).sort());
 });
 
 test('trasigt recept tas bort och felet hamnar i TeckenFel', async () => {
@@ -30,7 +31,7 @@ test('trasigt recept tas bort och felet hamnar i TeckenFel', async () => {
     assert.deepStrictEqual(globalThis.TeckenFel, ["tack: steg[1].hall: okänt håll 'framm'"]);
     const r = await globalThis.TeckenLaddning;
     assert.ok(!('tack' in r));
-    assert.strictEqual(Object.keys(r).length, 5);
+    assert.strictEqual(Object.keys(r).length, Object.keys(original).length - 1);
   } finally {
     require.cache[jsonSti].exports = original;
     laddaOm();
@@ -70,7 +71,7 @@ test('webbläsaren: trasigt recept ger röd felruta med role=alert och en rad pe
   klon.hej.V = Object.assign({}, klon.hej.V, { bekvam: 'mycket' });
   const { fonster, barn } = webblasare(klon);
   const r = await fonster.TeckenLaddning;
-  assert.deepStrictEqual(Object.keys(r).sort(), ['bil', 'dricka', 'kaffe', 'äta'].sort());
+  assert.deepStrictEqual(Object.keys(r).sort(), Object.keys(klon).filter((id) => id !== 'tack' && id !== 'hej').sort());
   assert.strictEqual(fonster.TeckenFel.length, 2);
   for (const rad of fonster.TeckenFel) assert.match(rad, /^[^:]+: [^:]+: .+/);
   const ruta = barn.find((e) => e.id === 'receptfel');

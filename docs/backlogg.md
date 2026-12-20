@@ -115,7 +115,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | E14 | Logg över produktionen | 2 Prototyp | Bör | Struken | S | Tid och antal rättningsvarv per tecken loggas, så att det syns vad som är dyrt. | E1 |
 | E15 | Under 15 minuter per tecken | 3 Innehåll | Bör | Att göra | S | Efter batch 3 tar ett tecken i snitt under en kvart från recept till klart för granskning. | E14 |
 | B30 | Teckenkö och produktionslogg | 2 Prototyp | Måste | Klar | M | Kedjan för räddningspaketet körs utan nätverk på under 60 s. teckenko.md har en rad per tecken som inte är grönt. Tecken med en väntar-etikett står i en egen lista som aldrig skickas till agenten. E14 räknas som gjord. | B28, B20 |
-| E16 | Pilot 2: räddning och samtal igen, och täckning för de 300 vanligaste | 2 Prototyp | Måste | Pågår | S | Piloten körs om med npm run tecken mot lexikondumpen. Minst 15 av 24 pilottecken är gröna utkast med lexikonlänk i data/tecken.json, syns i spelet med utkastmärket och klarar npm test. Tokens per färdigt tecken är mätt i produktionslogg.csv. En lista över luckor räcker inte för att uppgiften ska vara klar. | B39, B40, B41, B36, B42 |
+| E16 | Pilot 2: räddning och samtal igen, och täckning för de 300 vanligaste | 2 Prototyp | Måste | Klar | S | Piloten körs om med npm run tecken mot lexikondumpen. Minst 15 av 24 pilottecken är gröna utkast med lexikonlänk i data/tecken.json, syns i spelet med utkastmärket och klarar npm test. Tokens per färdigt tecken är mätt i produktionslogg.csv. En lista över luckor räcker inte för att uppgiften ska vara klar. | B39, B40, B41, B36, B42 |
 
 
 ## Granskning
@@ -179,7 +179,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | I5 | Påminnelse om repetition | 2 Prototyp | Måste | Att göra | S | Appen visar när kort är på tur, utan konto. | I1 |
 | I6 | Pluggkortsskärmen | 2 Prototyp | Måste | Klar | M | Startskärm där man kryssar i kategorier och ser per kategori hur många tecken som sitter, är på tur och är nya. En omgång har paus efter 20 kort, och Öva ändå ger de svagaste korten när inget är på tur. Allt sparas i webbläsaren, som i Kluriga kartan. | I1 |
 | I7 | Troliga felsvar | 2 Prototyp | Måste | Att göra | S | När man väljer mellan fyra tecken kommer felsvaren från samma kategori eller liknar rätt tecken i handform eller rörelse, som grannlandskapen i Kluriga kartan. Två kort om samma tecken kommer inte tätt efter varandra som nya. | I2 |
-| I8 | Nivån följs automatiskt i pluggläget | 2 Prototyp | Måste | Pågår | M | Pluggläget har ingen nivåväljare. Nivån räknas fram ur lådorna: nya kort tas från den lägsta nivån där de flesta tecknen inte sitter ännu, och nästa nivå öppnas när minst 80 % av nivåns tecken ligger i låda 2 eller högre. Pluggkortsskärmen visar nuvarande nivå och hur långt det är kvar till nästa. Regeln testas i Node. | I1, I6, J1 |
+| I8 | Nivån följs automatiskt i pluggläget | 2 Prototyp | Måste | Klar | M | Pluggläget har ingen nivåväljare. Nivån räknas fram ur lådorna: nya kort tas från den lägsta nivån där de flesta tecknen inte sitter ännu, och nästa nivå öppnas när minst 80 % av nivåns tecken ligger i låda 2 eller högre. Pluggkortsskärmen visar nuvarande nivå och hur långt det är kvar till nästa. Regeln testas i Node. | I1, I6, J1 |
 
 
 ## Progression

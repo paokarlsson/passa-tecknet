@@ -325,10 +325,19 @@ test('G3: ett enda tecken fungerar fortfarande', () => {
 });
 
 // Testaren (sprint 13): extra kantfall.
-test('G5: med riktiga kategorier kommer tack alltid med bland felsvaren för hej', async () => {
+// E16 (sprint 53): regeln i stället för ett fast antal tecken. Med riktiga kategorier är felsvaren för
+// hej alltid de mest lika tecknen: inget tecken utanför felsvaren är mer likt hej än något felsvar.
+test('G5: med riktiga kategorier är felsvaren för hej alltid de mest lika tecknen', async () => {
   const r = await recept();
   const k = S.kategoriKarta(omfang());
-  for (let f = 1; f <= 30; f++) assert.ok(S.valjAlternativ(r, 'hej', S.skapaSlump(f), 4, k).includes('tack'), `frö ${f}`);
+  const p = (id) => S.likhet(r.hej, r[id], k.hej, k[id]);
+  for (let f = 1; f <= 30; f++) {
+    const fel = S.valjAlternativ(r, 'hej', S.skapaSlump(f), 4, k).filter((id) => id !== 'hej');
+    assert.strictEqual(fel.length, Math.min(3, Object.keys(r).length - 1), `frö ${f}`);
+    const minFel = Math.min(...fel.map(p));
+    const ovriga = Object.keys(r).filter((id) => id !== 'hej' && !fel.includes(id));
+    for (const id of ovriga) assert.ok(p(id) <= minFel, `frö ${f}: ${id} är mer likt hej än felsvaren`);
+  }
 });
 
 test('G3: två tecken växlar alltid, även över nya kortlekar', () => {
@@ -429,14 +438,18 @@ test('J1: inget tecken märks som granskat av nivåerna', () => {
 test('J1 (testare): tecken på samma nivå blandas, nivåordningen ligger fast', async () => {
   const r = await recept();
   const ordningar = new Set();
+  // E16 (sprint 53): regeln i stället för ett fast antal. De första frågorna är exakt nivå 1:s
+  // tecken (i någon ordning), och ordningen varierar mellan fröna.
+  const niva1 = Object.keys(r).filter((id) => (S.nivaForTecken(omfangJ1, id) || {}).niva === 1).sort();
+  assert.ok(niva1.length >= 2 && niva1.includes('hej') && niva1.includes('tack'));
   for (let fro = 1; fro <= 30; fro++) {
-    const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(fro), rundor: 2, spelare: ['A'], omfang: omfangJ1 });
-    const a = S.nastaFraga(spel).tecken; S.svara(spel, a);
-    const b = S.nastaFraga(spel).tecken;
-    assert.deepStrictEqual([a, b].sort(), ['hej', 'tack'].sort(), `frö ${fro}`);
-    ordningar.add(a + ',' + b);
+    const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(fro), rundor: niva1.length, spelare: ['A'], omfang: omfangJ1 });
+    const sedda = [];
+    for (let i = 0; i < niva1.length; i++) { const t = S.nastaFraga(spel).tecken; sedda.push(t); S.svara(spel, t); }
+    assert.deepStrictEqual(sedda.slice().sort(), niva1, `frö ${fro}`);
+    ordningar.add(sedda.join(','));
   }
-  assert.strictEqual(ordningar.size, 2, 'hej och tack ska komma i båda ordningarna');
+  assert.ok(ordningar.size > 1, 'nivå 1:s tecken ska komma i olika ordningar');
 });
 
 test('J1 (testare): nyttSpel utan omfang fungerar som förut', async () => {
@@ -533,9 +546,13 @@ test('J2: nyttSpel med niva filtrerar leken och varje fråga bär sin svårighet
 
 test('J2: leken faller tillbaka på alla tecken om färre än 4 matchar nivån', async () => {
   const r = await recept();
+  // E16 (sprint 53): regeln i stället för ett fast antal tecken. En kopia av omfånget där lägsta
+  // nivåns kategorier har högst ett tecken var, så att färre än 4 tecken matchar nivån.
   const lag = nivaerJ2[0];
-  assert.ok(S.teckenTillNiva(omfangJ2, Object.keys(r), lag).length < 4);
-  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(8), rundor: Object.keys(r).length, omfang: omfangJ2, niva: lag });
+  const lagKat = new Set(omfangJ2.nivaer.find((n) => n.niva === lag).kategorier);
+  const omfangLag = { ...omfangJ2, kategorier: omfangJ2.kategorier.map((k) => (lagKat.has(k.id) ? { ...k, tecken: k.tecken.slice(0, 1) } : k)) };
+  assert.ok(S.teckenTillNiva(omfangLag, Object.keys(r), lag).length < 4);
+  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(8), rundor: Object.keys(r).length, omfang: omfangLag, niva: lag });
   const sedda = new Set();
   for (let i = 0; i < Object.keys(r).length; i++) { const f = S.nastaFraga(spel); sedda.add(f.tecken); S.svara(spel, f.tecken); }
   assert.deepStrictEqual([...sedda].sort(), Object.keys(r).sort());

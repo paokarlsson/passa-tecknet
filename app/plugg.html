@@ -42,6 +42,7 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
 <body>
 <main id="plugg">
   <h1>Pluggkort</h1>
+  <p id="plugg-niva" aria-live="polite"></p>
   <p class="ingress">Plugga tecken på egen hand. Välj ämnen, se hur många tecken som sitter, är på tur och är nya, och öva 20 kort i taget.</p>
   <p id="laddfel" role="alert" hidden>Tecknen gick inte att läsa in. Ladda om sidan.</p>
   <form class="kort" id="kategoriform" onsubmit="return false">
@@ -88,6 +89,7 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
 </footer>
 <script src="./kort.js"></script>
 <script src="./spel.js"></script>
+<script src="./pluggniva.js"></script>
 <script src="./plugg.js"></script>
 <script>
 (function () {
@@ -114,7 +116,8 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
     } catch (e) { $('laddfel').hidden = false; return; }
 
     const sparat = lasSparat();
-    const tecken = P.teckenMedKategori(recept, omfang);
+    // I8: varje tecken får nivågrupp (Lätt, Medel, Svår) som i spelet (G12). Ingen nivåväljare.
+    const tecken = P.teckenMedNiva(recept, omfang);
     // I4: ämnena är teckenkategorierna i A5:s ordning, bara de som har tecken.
     const amnen = P.amnen(tecken, omfang);
     const namn = {};
@@ -172,9 +175,12 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
     }
 
     function visa() {
-      const r = P.raknaPerKategori(tecken, sparat.lador, Date.now());
+      $('plugg-niva').textContent = P.nivaRad(sparat.lador, tecken);
+      // Nya kort tas bara från nuvarande nivå; kort som redan finns räknas oavsett nivå.
+      const r = P.raknaPerKategori(P.ovningsTecken(sparat.lador, tecken), sparat.lador, Date.now());
       let paTur = 0, nya = 0;
       for (const kat of kategorier) {
+        r[kat] = r[kat] || { sitter: 0, paTur: 0, nya: 0 };
         rader[kat].textContent = P.kategoriEtikett(namn[kat] || kat, r[kat]);
         if (valda.has(kat)) { paTur += r[kat].paTur; nya += r[kat].nya; }
       }
@@ -189,7 +195,7 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
     let svarade = 0;
     let ovaAnda = false; // Öva ändå: kön fylls på med de svagaste tills pausen.
     let aktuellt = null;
-    const valdaTecken = () => tecken.filter((t) => valda.has(t.kategori));
+    const valdaTecken = () => P.ovningsTecken(sparat.lador, tecken).filter((t) => valda.has(t.kategori));
     const allaKort = (nu) => P.kortForTecken(valdaTecken(), sparat.lador, nu);
     const paTurNu = (nu) => P.omgang(allaKort(nu), nu, [...valda]);
 

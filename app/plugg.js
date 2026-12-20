@@ -31,10 +31,23 @@
  *     receptkartan ur data/tecken.json, som då först görs om med teckenMedKategori.
  *     Tomma ämnen tas inte med.
  *
+ * Nivån (I8): pluggläget följer nivån automatiskt med regeln i app/pluggniva.js. Ingen nivåväljare.
+ * nivaGrupp(omfang, id) -> 'latt', 'medel' eller 'svar'. Samma härledning som spelet (G12 i
+ *     spel.js): tecknets nivå ur omfang.json (PassaSpel.nivaForTecken) läggs i den grupp
+ *     (Lätt, Medel, Svår) vars intervall från PassaSpel.nivaForGrupp innehåller den.
+ *     Tecken utan nivå hamnar i 'svar' (spelet sorterar dem sist).
+ * teckenMedNiva(recept, omfang) -> [{ id, kategori, niva }].
+ * valjNya(lador, tecken) -> de tecken utan kort i lådorna som ligger på Pluggniva.nuvarandeNiva.
+ *     Nya kort (låda 0) tas bara därifrån. lador: korten [{ id, lada, nasta }] eller karta.
+ * ovningsTecken(lador, tecken) -> tecknen som får vara med i övningen: alla som redan har kort
+ *     (kort på tur visas oavsett nivå) plus valjNya.
+ * nivaRad(lador, tecken) -> 'Nivå: Lätt. 7 tecken kvar till Medel' eller 'Alla nivåer klara'.
+ *
  * Sätter globalThis.PluggSkarm (webbläsaren: window.PluggSkarm) och module.exports.
  */
 (function (root) {
   const Pluggkort = root.Pluggkort || (typeof require === 'function' ? require('./kort.js') : null);
+  const Pluggniva = root.Pluggniva || (typeof require === 'function' ? require('./pluggniva.js') : null);
   const NYCKEL = 'pluggkort-v1';
   const OVRIGT = 'ovrigt';
 
@@ -151,7 +164,55 @@
     return ut;
   }
 
+  // --- I8: nivån följer pluggandet automatiskt. ---
+  const NIVANAMN = Object.freeze({ latt: 'Lätt', medel: 'Medel', svar: 'Svår' });
+  const GRUPPNYCKEL = Object.freeze({ 'Lätt': 'latt', 'Medel': 'medel', 'Svår': 'svar' });
+
+  function spel() {
+    return root.PassaSpel || (typeof require === 'function' ? require('./spel.js') : null);
+  }
+
+  function nivaGrupp(omfang, id) {
+    const S = spel();
+    const n = S && S.nivaForTecken(omfang, id);
+    if (!n) return 'svar';
+    const nivaer = omfang && Array.isArray(omfang.nivaer) ? omfang.nivaer : null;
+    for (const g of S.NIVAGRUPPER) {
+      const { min, max } = S.nivaForGrupp(g, nivaer);
+      if (n.niva >= min && n.niva <= max) return GRUPPNYCKEL[g];
+    }
+    return 'svar';
+  }
+
+  function teckenMedNiva(recept, omfang) {
+    return teckenMedKategori(recept, omfang).map((t) => ({ ...t, niva: nivaGrupp(omfang, t.id) }));
+  }
+
+  function valjNya(lador, tecken) {
+    const kort = kortKarta(lador);
+    const niva = Pluggniva.nuvarandeNiva(Object.values(kort), tecken);
+    return (tecken || []).filter((t) => t && typeof t.id === 'string' && !kort[t.id]
+      && Pluggniva.normalisera(t.niva) === niva);
+  }
+
+  function ovningsTecken(lador, tecken) {
+    const kort = kortKarta(lador);
+    const nya = new Set(valjNya(lador, tecken).map((t) => t.id));
+    return (tecken || []).filter((t) => t && typeof t.id === 'string' && (kort[t.id] || nya.has(t.id)));
+  }
+
+  function nivaRad(lador, tecken) {
+    const r = Pluggniva.kvarTillNasta(Object.values(kortKarta(lador)), tecken);
+    const finns = new Set((tecken || []).map((t) => t && Pluggniva.normalisera(t.niva)).filter(Boolean));
+    const efter = Pluggniva.NIVAER.slice(Pluggniva.NIVAER.indexOf(r.niva) + 1).find((n) => finns.has(n));
+    if (!r.kvar && !efter) return 'Alla nivåer klara';
+    const namn = NIVANAMN[r.niva];
+    if (!efter) return `Nivå: ${namn}. ${r.kvar} tecken kvar till att alla nivåer är klara`;
+    return `Nivå: ${namn}. ${r.kvar} tecken kvar till ${NIVANAMN[efter]}`;
+  }
+
   const PluggSkarm = {
+    NIVANAMN, nivaGrupp, teckenMedNiva, valjNya, ovningsTecken, nivaRad,
     NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, kategoriEtikett, tolkaSparat, sparatTillText,
     kortForTecken, omgang, svagaste, behoverPaus, uppdateraLador,
   };

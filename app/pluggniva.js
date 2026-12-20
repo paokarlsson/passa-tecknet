@@ -1,7 +1,7 @@
 /* Pluggkort (I8, första delen): regeln för vilken nivå pluggläget ligger på.
  *
- * Rena funktioner utan DOM och utan sidoeffekter. Modulen är ännu inte inkopplad i
- * plugg.js; visningen av nivån på skärmen kommer i I8:s nästa del.
+ * Rena funktioner utan DOM och utan sidoeffekter. Inkopplad i pluggläget (I8, sprint 53):
+ * plugg.html laddar modulen före plugg.js, och plugg.js (valjNya, nivaRad) använder den.
  *
  * Argumentordningen (lador, tecken) följer I8:s klart-när (sprint 52).
  *

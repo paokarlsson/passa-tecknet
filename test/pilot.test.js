@@ -226,3 +226,19 @@ test('E16: pilotens slutrad: 24 tecken, minst 5 gröna, gröna + väntar + fel =
   const md = fs.readFileSync(path.join(rot, 'planering/teckenko.md'), 'utf8');
   assert.strictEqual(Number(/Gröna tecken: (\d+)\./.exec(md)[1]), Number(sista.grona));
 });
+
+// Sprint 53 (E16): pilottecknen i spelet. Minst 15 tecken med lex (lexikonlänk), en post i
+// data/granskning.json med status utkast och en kategori ur data/omfang.json.
+test('E16: minst 15 tecken i spelet har lex, granskningspost (utkast) och kategori', () => {
+  const tecken = JSON.parse(fs.readFileSync(path.join(rot, 'data/tecken.json'), 'utf8'));
+  const gr = JSON.parse(fs.readFileSync(path.join(rot, 'data/granskning.json'), 'utf8')).tecken;
+  const omfang = JSON.parse(fs.readFileSync(path.join(rot, 'data/omfang.json'), 'utf8'));
+  const iKategori = new Set(omfang.kategorier.flatMap((k) => k.tecken));
+  const klara = Object.keys(tecken).filter((id) => /^\d{5}$/.test(String(tecken[id].lex)) &&
+    gr[id] && gr[id].status === 'utkast' && iKategori.has(id));
+  assert.ok(klara.length >= 15, `bara ${klara.length}: ${klara.join(', ')}`);
+  for (const id of Object.keys(tecken)) {
+    assert.ok(gr[id], `${id} saknar post i granskning.json`);
+    assert.ok(iKategori.has(id), `${id} saknar kategori`);
+  }
+});
