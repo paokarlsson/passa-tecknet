@@ -191,6 +191,41 @@
     };
   }
 
+  // B34: handintern rörelse under förflyttning (fältet fingrar på för, båge och cirkel).
+  // Fingrarnas vinklar är i grader: f[i] = [grundled, mellanled, ytterled, spretning], i = pek..lill.
+  const FINGERARTER = ['spela', 'strö', 'vinka'];
+  const SVING_AMP = 20;             // grader, ca 0,35 rad i grundleden
+  // strö: slutet läge (fingrarna samlade, tummen mot fingertopparna) och öppet, spretat läge.
+  const STRO_SLUTEN = { f: [[48, 58, 34, 0], [50, 60, 34, 0], [52, 60, 34, 0], [54, 58, 34, 0]], t: [30, 84, 20, 30] };
+  const STRO_OPPEN = { f: [[4, 2, 0, 14], [2, 2, 0, 4], [4, 2, 0, -9], [6, 2, 0, -22]], t: [68, 6, 0, 0] };
+  /**
+   * B34: en kopia av handformen form med fingrarna i rörelse enligt art vid andelen u (0–1)
+   * av stegets tid. takt = antal svängningar. Kuvertet sin(π·u) gör start och slut oförändrade.
+   */
+  function fingerSving(form, art, u, takt) {
+    const h = handform(form);
+    if (!art || !(u > 0) || !(u < 1)) return h;
+    const tk = Number.isFinite(takt) && takt > 0 ? takt : 3;
+    const kuv = Math.sin(Math.PI * u);
+    if (art === 'spela' || art === 'vinka') {
+      return {
+        f: h.f.map((fi, i) => {
+          const fas = art === 'spela' ? i * 0.6 : 0;
+          const b = SVING_AMP * kuv * Math.sin(2 * Math.PI * tk * u - fas);
+          return [fi[0] + b, fi[1], fi[2], fi[3]];
+        }),
+        t: h.t.slice(),
+      };
+    }
+    if (art === 'strö') {
+      const oppen = Math.abs(Math.sin(Math.PI * tk * u));
+      const mal = blandaForm(STRO_SLUTEN, STRO_OPPEN, oppen);
+      const ut = blandaForm(h, mal, kuv);
+      return { f: ut.f.map((fi) => fi.slice()), t: ut.t.slice() };
+    }
+    throw new Error('Okänd fingerrörelse: ' + art);
+  }
+
   /**
    * Handens leder i världen.
    * W handled, d handens riktning (handled -> knogar), n dit handflatan är
@@ -493,7 +528,25 @@
             const ny = nyRikt(nu, s);
             const bas = nu.los;
             ny.W = V.add(nu.W, v); ny.los = bas ? (d, n, f) => V.add(bas(d, n, f), v) : null;
-            if (s.bage) {
+            if (s.fingrar) {
+              // B34: fingrarna rör sig under förflyttningen. Mellanpunkter (minst 8 per svängning)
+              // med samma bana som utan fingrar: positionen följer stegets easing, bågen en parabel.
+              const takt = s.takt || 3, N = Math.max(8, Math.ceil(8 * takt));
+              const mj = MJUK[s.bage ? 'io' : (s.mjuk || 'io')] || MJUK.io;
+              const bv = s.bage ? V.mul(vek(s.bage, sida), s.bagHojd || 0.04) : null;
+              const fore = nu;
+              for (let i = 1; i <= N; i++) {
+                const k = i / N;
+                if (i === N) { nu = ny; lagg(nu, (s.tid || 0.3) / N, 'lin'); break; }
+                const e = mj(k);
+                const off = bv ? V.add(V.mul(v, e), V.mul(bv, 4 * e * (1 - e))) : V.mul(v, e);
+                const p = kopia(fore);
+                p.W = V.add(fore.W, off); p.los = bas ? (d, n, fm) => V.add(bas(d, n, fm), off) : null;
+                p.d = slerp(fore.d, ny.d, e); p.n = ortho(p.d, slerp(fore.n, ny.n, e))[1];
+                p.form = fingerSving(blandaForm(fore.form, ny.form, e), s.fingrar, k, takt);
+                lagg(p, (s.tid || 0.3) / N, 'lin');
+              }
+            } else if (s.bage) {
               const mp = kopia(nu);
               const halv = V.add(V.mul(v, 0.5), V.mul(vek(s.bage, sida), s.bagHojd || 0.04));
               mp.W = V.add(nu.W, halv); mp.los = bas ? (d, n, f) => V.add(bas(d, n, f), halv) : null;
@@ -531,7 +584,9 @@
           // högerhanden (steg) och vänsterhanden (stegV), som byggs med samma funktion.
           case 'cirkel': {         // cirklar: börjar åt u och går mot w
             const u = vek(s.u, sida), w = vek(s.w, sida);
-            const rr = s.radie == null ? 0.03 : s.radie, varv = s.varv || 1, n8 = 10;
+            const rr = s.radie == null ? 0.03 : s.radie, varv = s.varv || 1;
+            // B34: med fingrar tätas provpunkterna (minst 8 per fingersvängning); utan är det 10 per varv som förut.
+            const takt = s.takt || 3, n8 = s.fingrar ? 10 * Math.max(1, Math.ceil((8 * takt) / (10 * varv))) : 10;
             const bas = nu.los, W0 = nu.W;
             // B7: med form byts handformen under rörelsen. Fingervinklarna blandas linjärt
             // (samma lin-easing som banan) från formen vid stegets start till målformen.
@@ -540,6 +595,7 @@
               const a = (i / n8) * 2 * Math.PI;
               const p = kopia(nu);
               if (Fmal) p.form = blandaForm(F0, Fmal, i / N);
+              if (s.fingrar) p.form = fingerSving(p.form, s.fingrar, i / N, takt);
               const f = V.add(V.mul(u, (Math.cos(a) - 1) * rr), V.mul(w, Math.sin(a) * rr));
               p.W = V.add(W0, f); p.los = bas ? (d, n, fm) => V.add(bas(d, n, fm), f) : null;
               lagg(p, (s.tid || 0.5) / n8, 'lin');
@@ -594,7 +650,8 @@
             }
             // Kvadratisk Bézier: kontrollpunkten 2·hojd ut ger hojd mitt på banan.
             const kp = V.add(V.mul(korda, 0.5), V.mul(b, 2 * sb.hojd));
-            const n6 = 6;
+            // B34: med fingrar tätas provpunkterna (minst 8 per fingersvängning).
+            const takt = s.takt || 3, n6 = s.fingrar ? Math.max(6, Math.ceil(8 * takt)) : 6;
             // B7: med form byts handformen under bågen, som i cirkel (lin-easing över stegets tid).
             const F0 = nu.form, Fmal = s.form ? handform(s.form) : null;
             for (let i = 1; i <= n6; i++) {
@@ -602,6 +659,7 @@
               const f = V.add(V.mul(kp, 2 * u * (1 - u)), V.mul(korda, u * u));
               const p = kopia(nu);
               if (Fmal) p.form = blandaForm(F0, Fmal, u);
+              if (s.fingrar) p.form = fingerSving(p.form, s.fingrar, u, takt);
               p.W = V.add(W0, f); p.los = bas ? (d, n, fm) => V.add(bas(d, n, fm), f) : null;
               if (i === n6) { if (malAns) p.ans = true; else delete p.ans; }
               lagg(p, (sb.tid || 0.3) / n6, 'lin');
@@ -1053,5 +1111,5 @@
 
   // B20: lägen som ett steg kan ta kontakt mot (alla LAGE-nycklar plus den andra handen).
   const kontaktNycklar = Object.freeze(Object.keys(LAGE).concat('andra'));
-  root.Tecken = { kontaktNycklar, kompilera, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, huvudVid, HUVUDLAGE, foljHuvud, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
+  root.Tecken = { fingerSving, FINGERARTER, kontaktNycklar, kompilera, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, huvudVid, HUVUDLAGE, foljHuvud, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
 })(typeof window !== 'undefined' ? window : globalThis);

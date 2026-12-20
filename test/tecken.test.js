@@ -48,9 +48,10 @@ test('korKedja mot fixturen skriver teckenko.md och en loggrad, deterministiskt 
     assert.strictEqual(logg[0], LOGGRUBRIK);
     assert.strictEqual(logg.length, 2, 'en rubrikrad och ingen dubblettrad för samma körning');
     const falt = logg[1].split(';');
-    assert.strictEqual(falt.length, 7);
+    assert.strictEqual(falt.length, 8);
     assert.strictEqual(falt[0], '2026-12-20');
-    assert.deepStrictEqual(falt.slice(1).map(Number), [a.tecken, a.grona, a.vantar, a.fel, a.regelTittar, 0]);
+    // Sista kolumnen är fixvarv (E3, sprint 41): 0 utan --fixvarv.
+    assert.deepStrictEqual(falt.slice(1).map(Number), [a.tecken, a.grona, a.vantar, a.fel, a.regelTittar, 0, 0]);
   } finally {
     fs.rmSync(kat, { recursive: true, force: true });
   }
@@ -72,7 +73,7 @@ test('symboler utan ark ger regel_tittar 0 i loggraden', async () => {
     const symFil = path.join(kat, 'symboler.json');
     fs.writeFileSync(symFil, JSON.stringify(sym));
     const r = korKedja({ kalla: fixtur, symbolerSokvag: symFil, utKatalog: kat, datum: '2026-12-20' });
-    assert.ok(r.loggrad.endsWith(';0;0'), r.loggrad);
+    assert.ok(r.loggrad.endsWith(';0;0;0'), r.loggrad);
   } finally {
     fs.rmSync(kat, { recursive: true, force: true });
   }
@@ -207,9 +208,9 @@ test('B30: loggens huvud har regel-tittar och tokens, gamla rader får tomt toke
   const huvud = LOGGRUBRIK.split(';');
   assert.ok(huvud.includes('tokens') && huvud.includes('regel-tittar'));
   const gammal = 'datum;tecken;grona;vantar;fel;regel-tittar\n2026-12-20;24;2;22;0;6\n2026-12-20;24;2;22;0;6\n';
-  const ny = uppdateraLogg(gammal, '2026-12-21;24;3;21;0;7;0').trim().split('\n');
-  assert.deepStrictEqual(ny, [LOGGRUBRIK, '2026-12-20;24;2;22;0;6;', '2026-12-21;24;3;21;0;7;0']);
-  const igen = uppdateraLogg(ny.join('\n'), '2026-12-21;24;3;21;0;7;0').trim().split('\n');
+  const ny = uppdateraLogg(gammal, '2026-12-21;24;3;21;0;7;0;0').trim().split('\n');
+  assert.deepStrictEqual(ny, [LOGGRUBRIK, '2026-12-20;24;2;22;0;6;;', '2026-12-21;24;3;21;0;7;0;0']);
+  const igen = uppdateraLogg(ny.join('\n'), '2026-12-21;24;3;21;0;7;0;0').trim().split('\n');
   assert.strictEqual(igen.length, 3, 'samma datum och värden ger ingen ny rad');
   // Den incheckade loggen har det nya huvudet, tomt tokens på gamla rader och inga dubbletter i följd.
   const fil = fs.readFileSync(path.join(rot, 'planering/produktionslogg.csv'), 'utf8').trim().split('\n');

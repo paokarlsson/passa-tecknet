@@ -40,20 +40,22 @@
   const STEGFALT_GEMENSAMMA = ['typ', 'tid', 'mjuk', 'rikt', 'vrid', 'flytt', 'krymp'];
   const STEGFALT_EGNA = {
     'håll': [],
-    'för': ['hall', 'langd', 'bage', 'bagHojd', 'form'],
+    'för': ['hall', 'langd', 'bage', 'bagHojd', 'form', 'fingrar', 'takt'],  // B34: fingrar = fingerrörelse under förflyttningen
     'kontakt': ['kontakt', 'mot', 'del', 'andraDel', 'lyft', 'lyftHall', 'form', 'relation'],
     'slå': ['hall', 'grader', 'langd', 'form'],
     'vrid': ['till', 'grader', 'form'],
     'form': ['till'],
-    'cirkel': ['u', 'w', 'radie', 'varv', 'form'],  // B7: form = handform att byta till under varven
+    'cirkel': ['u', 'w', 'radie', 'varv', 'form', 'fingrar', 'takt'],  // B7: form = handform att byta till under varven
     'upprepa': ['n', 'steg', 'krymp'],
     'sicksack': ['hall', 'tvär', 'tvar', 'antal', 'bredd', 'langd'],
     'spiral': ['u', 'w', 'radie', 'slutradie', 'varv', 'fram', 'langd'],
-    'båge': ['hall', 'bukt', 'till', 'langd', 'hojd', 'form'],  // B7: form byts under bågen
+    'båge': ['hall', 'bukt', 'till', 'langd', 'hojd', 'form', 'fingrar', 'takt'],  // B7: form byts under bågen
   };
   // B7: stegtyper där form betyder formbyte under rörelsen (engine.js blandar formen över stegets tid).
   // kontakt, slå och vrid tar också form (målformen i stegets slut). Övriga typer saknar stöd.
   const FORMBYTE_TYPER = ['för', 'båge', 'cirkel'];
+  // B34: arterna av fingerrörelse som motorn kan (samma lista som Tecken.FINGERARTER).
+  const FINGERARTER = T.FINGERARTER || ['spela', 'strö', 'vinka'];
   // Gemensamma fält som en stegtyp ändå inte får ha (tom sedan sprint 30, då del flyttades
   // till kontakt). Kvar som krok om ett gemensamt fält behöver stängas för en typ.
   const STEGFALT_UTESLUTNA = {};
@@ -172,7 +174,8 @@
         for (const k of Object.keys(s)) {
           if (STEGFALT[s.typ].has(k)) continue;
           // B7: form på en stegtyp utan formbyte ger ett eget fel i stället för 'okänt fält'.
-          if (k === 'form') f(p + '.form', 'formbyte under rörelse är bara tillåtet på ' + FORMBYTE_TYPER.join(', ') + ' (steget är ' + visa(s.typ) + ')');
+          if (k === 'fingrar' || k === 'takt') f(p + '.' + k, k + ' får bara användas på för, båge eller cirkel (steget är ' + visa(s.typ) + ')');
+          else if (k === 'form') f(p + '.form', 'formbyte under rörelse är bara tillåtet på ' + FORMBYTE_TYPER.join(', ') + ' (steget är ' + visa(s.typ) + ')');
           else f(p + '.' + k, 'okänt fält ' + visa(k));
         }
         if (s.typ === 'kontakt' && s.mot === undefined && s.kontakt === undefined) f(p + '.mot', 'saknat fält');
@@ -185,6 +188,12 @@
         if (s.typ === 'båge' && s.till !== undefined) lage(p + '.till', s.till);
         if (s.typ === 'båge' && s.till === 'andra') f(p + '.till', "bågen kan inte gå till 'andra'");
         if (s.form !== undefined && STEGFALT[s.typ].has('form')) form(p + '.form', s.form);
+        // B34: fingerrörelse under förflyttningen (engine.js fingerSving).
+        if (s.fingrar !== undefined && STEGFALT[s.typ].has('fingrar') && FINGERARTER.indexOf(s.fingrar) < 0) f(p + '.fingrar', 'okänd fingerrörelse: ' + visa(s.fingrar) + ' (spela, strö eller vinka)');
+        if (s.takt !== undefined && STEGFALT[s.typ].has('takt')) {
+          if (!(typeof s.takt === 'number' && Number.isFinite(s.takt) && s.takt >= 1 && s.takt <= 6)) f(p + '.takt', 'takt måste vara 1–6, fick ' + visa(s.takt));
+          else if (s.fingrar === undefined) f(p + '.takt', 'takt kräver fingrar');
+        }
         for (const k of ['tid', 'langd', 'radie', 'slutradie', 'varv', 'n', 'bredd', 'hojd']) if (s[k] !== undefined) positivt(p + '.' + k, s[k]);
         for (const k of ['grader', 'lyft', 'bagHojd']) if (s[k] !== undefined) ändligt(p + '.' + k, s[k]);
         if (typeof s.tid === 'number' && s.tid > MAXTID) f(p + '.tid', 'orimlig tid ' + s.tid + ' s (högst ' + MAXTID + ' s)');

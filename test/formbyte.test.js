@@ -154,3 +154,89 @@ test('B7: båge med form i stegV byter vänsterhandens form från flat till pek'
     { typ: 'båge', hall: 'vänster', bukt: 'upp', langd: 0.12, tid: TID },
     { typ: 'båge', hall: 'vänster', bukt: 'upp', langd: 0.12, tid: TID, form: 'pek' });
 });
+
+// B34: handintern rörelse under förflyttning (fingrar: 'spela' | 'strö' | 'vinka', takt standard 3).
+const ARTER = ['spela', 'strö', 'vinka'];
+const STEGMALL = {
+  'för': { typ: 'för', hall: 'höger', langd: 0.12, tid: TID },
+  'för med båge': { typ: 'för', hall: 'höger', langd: 0.12, bage: 'upp', tid: TID },
+  'båge': { typ: 'båge', hall: 'höger', bukt: 'upp', langd: 0.12, tid: TID },
+  'cirkel': { typ: 'cirkel', u: 'upp', w: 'höger', radie: 0.04, tid: TID },
+};
+for (const [typnamn, mall] of Object.entries(STEGMALL)) {
+  for (const art of ARTER) {
+    test(`B34: ${typnamn} med fingrar '${art}' rör fingrarna utan NaN och slutar i målformen`, () => {
+      const med = sampla(Object.assign({}, mall, { fingrar: art, form: 'pek' }));
+      const utan = sampla(Object.assign({}, mall, { form: 'pek' }));
+      for (let i = 0; i <= 40; i++) {
+        const p = med.vid(i / 40);
+        for (const x of varden(p.form).concat(p.W, p.d, p.n)) assert.ok(Number.isFinite(x), `${typnamn}/${art}: NaN vid ${i / 40}`);
+      }
+      // Start: lika med startformen (flat). Slut: lika med målformen (pek).
+      assert.deepStrictEqual(varden(med.vid(0).form), varden(HANDFORM.flat));
+      assert.deepStrictEqual(varden(med.vid(1).form), varden(HANDFORM.pek), `${typnamn}/${art}: slutformen ska vara målformen`);
+      // Fingerböjningen skiljer sig mellan provpunkterna och från formbytet utan fingrar.
+      const a = varden(med.vid(0.25).form), b = varden(med.vid(0.5).form);
+      assert.ok(a.some((x, i) => Math.abs(x - b[i]) > 1), `${typnamn}/${art}: ingen skillnad mellan u=0,25 och u=0,5`);
+      assert.ok(a.some((x, i) => Math.abs(x - varden(utan.vid(0.25).form)[i]) > 1), `${typnamn}/${art}: fingrarna rör sig inte`);
+      // Handleden hamnar på samma slutpunkt som utan fingrar.
+      med.vid(1).W.forEach((x, i) => assert.ok(Math.abs(x - utan.vid(1).W[i]) < 1e-9, `${typnamn}/${art}: slutpunkten ändras`));
+    });
+  }
+}
+
+test('B34: fingerSving är oförändrad i start och slut och följer arten', () => {
+  const { fingerSving } = Tecken;
+  const flat = HANDFORM.flat;
+  for (const art of ARTER) {
+    assert.deepStrictEqual(fingerSving('flat', art, 0, 3), flat);
+    assert.deepStrictEqual(fingerSving('flat', art, 1, 3), flat);
+    const m = fingerSving('flat', art, 0.3, 3);
+    assert.notStrictEqual(m, flat);
+    assert.ok(varden(m).every(Number.isFinite));
+  }
+  // vinka: alla fyra fingrar böjs lika i grundleden, tummen orörd.
+  const v = fingerSving('flat', 'vinka', 0.1, 3);
+  const dv = v.f.map((fi, i) => fi[0] - flat.f[i][0]);
+  assert.ok(Math.abs(dv[0]) > 1 && dv.every((x) => Math.abs(x - dv[0]) < 1e-9));
+  assert.deepStrictEqual(v.t, flat.t);
+  // spela: fasförskjutning per finger ger olika böjning.
+  const s = fingerSving('flat', 'spela', 0.1, 3);
+  const ds = s.f.map((fi, i) => fi[0] - flat.f[i][0]);
+  assert.ok(new Set(ds.map((x) => x.toFixed(3))).size === 4);
+  // strö: öppen och spretad mellan, sluten med tummen mot topparna vid nollställena.
+  const oppen = fingerSving('knuten', 'strö', 0.5 / 3, 3), sluten = fingerSving('knuten', 'strö', 1 / 3, 3);
+  assert.ok(oppen.f[0][0] < sluten.f[0][0], 'strö ska öppna fingrarna');
+  assert.ok(oppen.f[3][3] < sluten.f[3][3], 'strö ska spreta lillfingret');
+  // Handformen i HANDFORM ändras inte.
+  assert.deepStrictEqual(HANDFORM.flat.f[0], [0, 0, 0, 1]);
+  assert.throws(() => fingerSving('flat', 'trumma', 0.5, 3), /Okänd fingerrörelse/);
+});
+
+// Testaren (sprint 41): fingrar utan form slutar i startformen, och fingrar i upprepa och stegV ger inga NaN.
+test('testaren B34: för med fingrar utan form slutar i startformen, och tidslinjen är lika lång', () => {
+  for (const art of ARTER) {
+    const steg = { typ: 'för', hall: 'höger', langd: 0.12, tid: TID, fingrar: art, takt: 2 };
+    const med = sampla(steg), utan = sampla({ typ: 'för', hall: 'höger', langd: 0.12, tid: TID });
+    assert.deepStrictEqual(varden(med.vid(1).form), varden(HANDFORM.flat), `${art}: slutformen ska vara startformen`);
+    assert.ok(Math.abs(med.tl.total - utan.tl.total) < 1e-9 && Math.abs(med.tl.slagSlut - utan.tl.slagSlut) < 1e-9, `${art}: stegets tid ska inte ändras`);
+    assert.ok(varden(med.vid(0.3).form).some((x, i) => Math.abs(x - varden(HANDFORM.flat)[i]) > 1), `${art}: fingrarna ska röra sig`);
+  }
+});
+
+test('testaren B34: fingrar i upprepa och i stegV ger poser utan NaN', () => {
+  const r = { hander: 'båda', form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' },
+    steg: [{ typ: 'upprepa', n: 2, steg: [{ typ: 'båge', hall: 'höger', bukt: 'upp', langd: 0.1, tid: 0.4, fingrar: 'vinka', takt: 2 }] }],
+    stegV: [{ typ: 'cirkel', u: 'upp', w: 'vänster', radie: 0.03, tid: 0.8, fingrar: 'strö' }] };
+  assert.deepStrictEqual(require('../motor/validera.js').valideraRecept('prov', r), []);
+  const tl = Tecken.kompilera(r);
+  for (const spar of [tl.H, tl.V].filter(Boolean)) {
+    const forms = [];
+    for (let i = 0; i <= 60; i++) {
+      const p = Tecken.poseVid(spar, tl.slagStart + i * 0.0133);
+      for (const x of varden(p.form).concat(p.W)) assert.ok(Number.isFinite(x), 'NaN i posen');
+      forms.push(varden(p.form).join(','));
+    }
+    assert.ok(new Set(forms).size > 5, 'handformen ska ändras under rörelsen');
+  }
+});

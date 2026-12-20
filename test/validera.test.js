@@ -593,3 +593,35 @@ test('testaren: form på stegtyp utan formbyte ger samma fel i stegV', () => {
   const r = { hander: 'båda', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [{ typ: 'håll' }], stegV: [{ typ: 'håll', form: 'pek' }] };
   assert.deepStrictEqual(valideraRecept('prov', r), ["prov: stegV[0].form: formbyte under rörelse är bara tillåtet på för, båge, cirkel (steget är 'håll')"]);
 });
+
+// B34: fingrar ('spela', 'strö', 'vinka') och takt på för, båge och cirkel.
+const fstag = (steg) => ({ form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' }, steg: [steg] });
+test('B34: giltiga recept med fingrar och takt ger inga fel', () => {
+  assert.deepStrictEqual(valideraRecept('x', fstag({ typ: 'för', hall: 'höger', fingrar: 'spela' })), []);
+  assert.deepStrictEqual(valideraRecept('x', fstag({ typ: 'båge', hall: 'höger', bukt: 'upp', fingrar: 'strö', takt: 2 })), []);
+  assert.deepStrictEqual(valideraRecept('x', fstag({ typ: 'cirkel', u: 'upp', w: 'höger', fingrar: 'vinka', takt: 6, form: 'pek' })), []);
+  assert.deepStrictEqual(valideraRecept('x', fstag({ typ: 'för', hall: 'höger', fingrar: 'vinka', takt: 1 })), []);
+});
+const b34fall = [
+  ['okänd fingerrörelse', { typ: 'för', hall: 'höger', fingrar: 'trumma' }, "x: steg[0].fingrar: okänd fingerrörelse: 'trumma' (spela, strö eller vinka)"],
+  ['fingrar på slå', { typ: 'slå', hall: 'fram', fingrar: 'spela' }, "x: steg[0].fingrar: fingrar får bara användas på för, båge eller cirkel (steget är 'slå')"],
+  ['fingrar på håll', { typ: 'håll', fingrar: 'vinka' }, "x: steg[0].fingrar: fingrar får bara användas på för, båge eller cirkel (steget är 'håll')"],
+  ['takt 0', { typ: 'cirkel', u: 'upp', w: 'höger', fingrar: 'spela', takt: 0 }, 'x: steg[0].takt: takt måste vara 1–6, fick 0'],
+  ['takt 7', { typ: 'båge', hall: 'höger', bukt: 'upp', fingrar: 'strö', takt: 7 }, 'x: steg[0].takt: takt måste vara 1–6, fick 7'],
+  ['takt som text', { typ: 'för', hall: 'höger', fingrar: 'vinka', takt: '3' }, "x: steg[0].takt: takt måste vara 1–6, fick '3'"],
+  ['takt utan fingrar', { typ: 'för', hall: 'höger', takt: 3 }, 'x: steg[0].takt: takt kräver fingrar'],
+];
+for (const [namn, steg, vantat] of b34fall) {
+  test(`B34: ${namn} ger svenskt fel`, () => {
+    assert.deepStrictEqual(valideraRecept('x', fstag(steg)), [vantat]);
+  });
+}
+
+test('testaren B34: fingrar-felen gäller också i stegV och i upprepa', () => {
+  const r = { hander: 'båda', form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' },
+    steg: [{ typ: 'upprepa', n: 2, steg: [{ typ: 'för', hall: 'höger', fingrar: 'trumma' }] }],
+    stegV: [{ typ: 'vrid', till: 'fram', fingrar: 'spela' }] };
+  const fel = valideraRecept('x', r);
+  assert.ok(fel.includes("x: steg[0].steg[0].fingrar: okänd fingerrörelse: 'trumma' (spela, strö eller vinka)"), fel.join('\n'));
+  assert.ok(fel.includes("x: stegV[0].fingrar: fingrar får bara användas på för, båge eller cirkel (steget är 'vrid')"), fel.join('\n'));
+});

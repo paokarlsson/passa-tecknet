@@ -4,7 +4,7 @@ Källa: Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexiko
 Maskinomvandlade recept. Alla tecken är ogranskade utkast tills döva granskare godkänt dem.
 
 Genererad av `npm run tecken` (verktyg/tecken.mjs) från lexicon-data.csv. Gröna tecken: 0.
-Körtid: 318 ms (gräns 60 s).
+Körtid: 332 ms (gräns 60 s).
 
 ## Inte gröna
 
@@ -36,6 +36,22 @@ Inga.
 - varsågod (00278): lucka B28, rörelsen slå (mätvärde: ej mätt)
 - vem (00123): lucka B28, okänd symbol U+10C97C (mätvärde: ej mätt)
 - äta (01267): lucka B28, okänd symbol U+10C97C (mätvärde: ej mätt)
+
+## Parkerade (lucka-kod)
+
+| Lucka-kod | Orsak | Antal | Tecken |
+| --- | --- | --- | --- |
+| B28 | okänd symbol; rörelsen slå; ingen handform; rörelsen vrid | 17 | bil, bra, dricka, döv, förlåt, förstå, hejdå, hörande, igen, ja, långsam, nej, teckenspråk, var, varsågod, vem, äta |
+| B33 | kors (korskontakt) | 2 | hjälp, inte |
+| regelfråga | öppen regelfråga | 2 | namn, tack |
+| B10 | ovanför (ovanpå) | 1 | kaffe |
+| B35 | konvergerar (händerna förs ihop) | 1 | vad |
+| B9 | bredvid (vid sidan av) | 1 | hej |
+| Summa |  | 24 |  |
+
+## Fixvarv
+
+Inga tecken till agenten (fixvarv 1 tomt)
 
 ## Pilotrapport (sprint 40)
 
@@ -74,4 +90,4 @@ B28:s okända symboler är 7 olika: U+10C97C (4 tecken: hörande, teckenspråk, 
 
 Luckorna B10 (kaffe) och B33 (hjälp, inte) ser föråldrade ut, eftersom motorn redan har stöd för ovanpå och korskontakt. Symboltabellen (data/lexikon/symboler.json) och urval.csv är låsta under piloten och har inte ändrats, så luckorna redovisas här som underlag till planeraren (B33:s rader och B28:s okända symboler).
 
-Obs: `npm run tecken` (verktyg/tecken.mjs) skriver om hela teckenko.md. Nästa körning tar bort den här pilotrapporten. Den finns då kvar i git-historiken och måste läggas till igen för hand om den ska stå kvar.
+Obs: `npm run tecken` (verktyg/tecken.mjs) skriver om teckenko.md, men sedan sprint 41 förs det här avsnittet (från '## Pilotrapport' till nästa '## ') över oförändrat.
