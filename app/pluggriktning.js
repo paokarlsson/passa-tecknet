@@ -15,8 +15,17 @@
  *   fyraAlternativ(rattId, allaId, slump = Math.random)
  *                            -> 4 unika tecken-id med rätt svar inräknat, på en plats som
  *                               slump avgör. Färre om listan har färre än 4 tecken. Samma
- *                               slump (deterministisk funktion) ger samma ordning. Felsvaren
- *                               slumpas nu; I7 gör dem smartare.
+ *                               slump (deterministisk funktion) ger samma ordning.
+ *   fyraAlternativ(rattId, allaId, slump, recept)
+ *                            -> I7: troliga felsvar. recept (id -> recept ur data/tecken.json)
+ *                               delar felkandidaterna i nivåer: 1) samma kategori som rätt
+ *                               tecken (recept[id].kategori), 2) samma handform (handform(r)),
+ *                               3) övriga. Varje nivå blandas för sig och felsvaren fylls upp i
+ *                               nivåordning. Utan recept slumpas felsvaren exakt som förut.
+ *   handform(r)              -> handformen i receptets start: r.hand, r.handform eller r.form
+ *                               (data/tecken.json använder 'form'), annars första stegets
+ *                               hand/handform/form. null om den saknas.
+ *   liknande(rattId, id, recept) -> 1 samma kategori, 2 samma handform, 3 annat.
  *
  * Sätter globalThis.PluggRiktning (även i webbläsaren) och module.exports.
  */
@@ -72,24 +81,66 @@
     return Math.floor(x * n);
   }
 
+  /** Fisher–Yates på plats med slump. */
+  function blanda(lista, s) {
+    for (let i = lista.length - 1; i > 0; i--) {
+      const j = slumpIndex(s, i + 1);
+      [lista[i], lista[j]] = [lista[j], lista[i]];
+    }
+    return lista;
+  }
+
+  function text(v) {
+    return typeof v === 'string' && v ? v : null;
+  }
+
+  /** Handformen i receptets start, eller null. */
+  function handform(r) {
+    if (!r || typeof r !== 'object') return null;
+    const topp = text(r.hand) || text(r.handform) || text(r.form);
+    if (topp) return topp;
+    const s0 = Array.isArray(r.steg) ? r.steg[0] : null;
+    if (!s0 || typeof s0 !== 'object') return null;
+    return text(s0.hand) || text(s0.handform) || text(s0.form);
+  }
+
+  function kategoriFor(r) {
+    return r && typeof r === 'object' ? text(r.kategori) : null;
+  }
+
+  /** Hur likt tecknet id är rätt tecken: 1 samma kategori, 2 samma handform, 3 annat. */
+  function liknande(rattId, id, recept) {
+    const ratt = recept && recept[rattId];
+    const andra = recept && recept[id];
+    const k = kategoriFor(ratt);
+    if (k && k === kategoriFor(andra)) return 1;
+    const h = handform(ratt);
+    if (h && h === handform(andra)) return 2;
+    return 3;
+  }
+
   /** 4 unika tecken-id med rätt svar inräknat (färre om listan är kortare). */
-  function fyraAlternativ(rattId, allaId, slump = Math.random) {
+  function fyraAlternativ(rattId, allaId, slump = Math.random, recept) {
     const s = typeof slump === 'function' ? slump : Math.random;
     const unika = [...new Set((allaId || []).filter((x) => typeof x === 'string' && x))];
     const fel = unika.filter((x) => x !== rattId);
-    // Fisher–Yates på felsvaren, sedan de första 3.
-    for (let i = fel.length - 1; i > 0; i--) {
-      const j = slumpIndex(s, i + 1);
-      [fel[i], fel[j]] = [fel[j], fel[i]];
+    let ut;
+    if (recept && typeof recept === 'object') {
+      // I7: troliga felsvar. Varje nivå blandas för sig, sedan fylls de i nivåordning.
+      const nivaer = [[], [], []];
+      for (const id of fel) nivaer[liknande(rattId, id, recept) - 1].push(id);
+      ut = nivaer.flatMap((n) => blanda(n, s)).slice(0, ANTAL_ALTERNATIV - 1);
+    } else {
+      // Fisher–Yates på felsvaren, sedan de första 3.
+      ut = blanda(fel, s).slice(0, ANTAL_ALTERNATIV - 1);
     }
-    const ut = fel.slice(0, ANTAL_ALTERNATIV - 1);
     if (typeof rattId === 'string' && rattId) ut.splice(slumpIndex(s, ut.length + 1), 0, rattId);
     return ut;
   }
 
   const PluggRiktning = {
     TECKEN_ORD, ORD_TECKEN, RIKTNINGAR, ANTAL_ALTERNATIV, FRAGOR,
-    nyckel, tolkaNyckel, riktningFor, fraga, fyraAlternativ,
+    nyckel, tolkaNyckel, riktningFor, fraga, fyraAlternativ, handform, liknande,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = PluggRiktning;

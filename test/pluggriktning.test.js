@@ -123,3 +123,104 @@ test('okänd riktning och udda index: nyckel och fråga faller tillbaka på teck
   assert.strictEqual(R.riktningFor(-1), 'ord-tecken');
   assert.strictEqual(R.riktningFor(1.5), 'tecken-ord');
 });
+
+// --- I7: troliga felsvar. ---
+// Påhittade recept: rätt tecken 'hund' i kategorin djur med handformen V.
+const RECEPT = {
+  hund: { kategori: 'djur', form: 'V' },
+  katt: { kategori: 'djur', form: 'flat' },
+  ko: { kategori: 'djur', form: 'pek' },
+  bil: { kategori: 'fordon', form: 'V' },
+  buss: { kategori: 'fordon', steg: [{ hand: 'V' }] },
+  rod: { kategori: 'farger', form: 'A' },
+  bla: { kategori: 'farger', form: 'S' },
+  gron: { kategori: 'farger' },
+};
+const ALLA_I7 = Object.keys(RECEPT);
+
+test('I7 handform: läser form, hand eller första stegets hand, annars null', () => {
+  assert.strictEqual(R.handform({ form: 'V' }), 'V');
+  assert.strictEqual(R.handform({ hand: 'pek' }), 'pek');
+  assert.strictEqual(R.handform({ steg: [{ handform: 'S' }, { hand: 'A' }] }), 'S');
+  assert.strictEqual(R.handform({ steg: [{ typ: 'håll' }] }), null);
+  assert.strictEqual(R.handform(null), null);
+  // Fältet i data/tecken.json heter form.
+  const tecken = JSON.parse(las('data/tecken.json'));
+  for (const id of Object.keys(tecken)) assert.ok(R.handform(tecken[id]), `${id} saknar handform`);
+});
+
+test('I7 liknande: 1 samma kategori, 2 samma handform, 3 annat', () => {
+  assert.strictEqual(R.liknande('hund', 'katt', RECEPT), 1);
+  assert.strictEqual(R.liknande('hund', 'bil', RECEPT), 2);
+  assert.strictEqual(R.liknande('hund', 'buss', RECEPT), 2);
+  assert.strictEqual(R.liknande('hund', 'rod', RECEPT), 3);
+  assert.strictEqual(R.liknande('hund', 'okand', RECEPT), 3);
+});
+
+test('I7: samma kategori går före allt annat', () => {
+  const recept = { ...RECEPT, mus: { kategori: 'djur', form: 'A' } };
+  for (let f = 1; f <= 30; f++) {
+    const alt = R.fyraAlternativ('hund', Object.keys(recept), fro(f), recept);
+    assert.strictEqual(alt.length, 4);
+    assert.ok(alt.includes('hund'));
+    assert.deepStrictEqual(alt.filter((x) => x !== 'hund').sort(), ['katt', 'ko', 'mus']);
+  }
+});
+
+test('I7: handform fyller på när kategorin har för få tecken', () => {
+  for (let f = 1; f <= 30; f++) {
+    const fel = R.fyraAlternativ('hund', ALLA_I7, fro(f), RECEPT).filter((x) => x !== 'hund');
+    assert.ok(fel.includes('katt') && fel.includes('ko'), 'båda djuren först');
+    assert.ok(['bil', 'buss'].includes(fel.find((x) => x !== 'katt' && x !== 'ko')), 'sedan samma handform');
+  }
+});
+
+test('I7: reserven fyller upp till 4 när varken kategori eller handform räcker', () => {
+  const recept = { hund: RECEPT.hund, rod: RECEPT.rod, bla: RECEPT.bla, gron: RECEPT.gron, bil: RECEPT.bil };
+  const alt = R.fyraAlternativ('hund', Object.keys(recept), fro(3), recept);
+  assert.strictEqual(alt.length, 4);
+  assert.strictEqual(new Set(alt).size, 4);
+  assert.ok(alt.includes('hund') && alt.includes('bil'));
+  // Tecken utan recept räknas som övriga.
+  const utan = R.fyraAlternativ('hund', ['hund', 'x', 'y', 'z'], fro(3), { hund: RECEPT.hund });
+  assert.deepStrictEqual([...utan].sort(), ['hund', 'x', 'y', 'z']);
+});
+
+test('I7: samma slump ger samma alternativ, och rätt svar hamnar på olika platser', () => {
+  const a = R.fyraAlternativ('hund', ALLA_I7, fro(42), RECEPT);
+  const b = R.fyraAlternativ('hund', ALLA_I7, fro(42), RECEPT);
+  assert.deepStrictEqual(a, b);
+  const platser = new Set();
+  for (let f = 1; f <= 40; f++) platser.add(R.fyraAlternativ('hund', ALLA_I7, fro(f * 7919), RECEPT).indexOf('hund'));
+  assert.strictEqual(platser.size, 4);
+});
+
+test('I7: utan recept är resultatet exakt som förut (samma slump ger samma ordning)', () => {
+  for (let f = 1; f <= 20; f++) {
+    assert.deepStrictEqual(R.fyraAlternativ('hund', ALLA_I7, fro(f)), R.fyraAlternativ('hund', ALLA_I7, fro(f), undefined));
+    assert.deepStrictEqual(R.fyraAlternativ('hund', ALLA_I7, fro(f)), R.fyraAlternativ('hund', ALLA_I7, fro(f), null));
+  }
+});
+
+test('I7 (testaren): med riktiga data följer felsvaren nivåordningen kategori, handform, reserv för varje tecken', () => {
+  const recept = JSON.parse(las('data/tecken.json'));
+  const omfang = JSON.parse(las('data/omfang.json'));
+  const mk = P.receptMedKategori(recept, omfang);
+  const alla = Object.keys(mk);
+  let fro = 7;
+  const slump = () => { fro = (fro * 9301 + 49297) % 233280; return fro / 233280; };
+  for (const id of alla) {
+    const alt = R.fyraAlternativ(id, alla, slump, mk);
+    assert.strictEqual(alt.length, Math.min(4, alla.length), id);
+    assert.strictEqual(new Set(alt).size, alt.length, `${id}: dubbletter`);
+    assert.ok(alt.includes(id), `${id}: rätt svar saknas`);
+    const fel = alt.filter((x) => x !== id);
+    const nivaer = fel.map((x) => R.liknande(id, x, mk));
+    const sämsta = Math.max(...nivaer);
+    // Varje bättre nivå än den sämsta som valts måste vara uttömd (alla dess kandidater valda).
+    for (let n = 1; n < sämsta; n++) {
+      const kandidater = alla.filter((x) => x !== id && R.liknande(id, x, mk) === n);
+      for (const k of kandidater) assert.ok(fel.includes(k), `${id}: ${k} (nivå ${n}) borde gå före nivå ${sämsta}`);
+    }
+  }
+});

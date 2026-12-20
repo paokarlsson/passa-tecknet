@@ -122,3 +122,41 @@ test('I8: alla skript som plugg.html laddar (även pluggniva.js) ligger i precac
   assert.ok(skript.some((p) => p.endsWith('pluggniva.js')));
   for (const p of skript) assert.ok(precache.has(p), `inte precachad: ${path.relative(ROT, p)}`);
 });
+
+test('I2: plugg.html visar 3D-figuren, och alla skript och modulimporter ligger i precachen', () => {
+  const plugg = fs.readFileSync(path.join(APP, 'plugg.html'), 'utf8');
+  // Figuren: render3d.js importeras som modul och ritas i en canvas med en reservtext utan WebGL.
+  assert.match(plugg, /import\s*\{\s*TeckenScen\s*\}\s*from\s*'\.\.\/motor\/render3d\.js'/);
+  assert.match(plugg, /<script type="module">/);
+  assert.match(plugg, /<canvas id="plugg-duk" aria-label="[^"]+"><\/canvas>/);
+  assert.match(plugg, /<p id="plugg-webgl" hidden>[^<]*WebGL/);
+  assert.match(plugg, /new TeckenScen\(/);
+  assert.match(plugg, /scen\.visa\(/);
+  // Motorns klassiska skript laddas före modulen (Tecken.kompilera behövs för tidslinjerna).
+  for (const f of ['engine.js', 'validera.js', 'signs.js', 'utseende.js', 'kontroll.js']) {
+    const i = plugg.indexOf(`src="../motor/${f}"`);
+    assert.ok(i > 0 && i < plugg.indexOf('<script type="module">'), f);
+  }
+  const skript = [...plugg.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => path.resolve(APP, m[1]));
+  const importer = (text, bas) => [...text.matchAll(/import\s[^'"]*?from\s*['"]([^'"]+)['"]/g)]
+    .map((m) => path.resolve(bas, m[1]));
+  const r3d = path.join(ROT, 'motor', 'render3d.js');
+  const alla = [...skript, ...importer(plugg, APP), ...importer(fs.readFileSync(r3d, 'utf8'), path.dirname(r3d))];
+  assert.ok(alla.includes(r3d));
+  assert.ok(alla.some((p) => p.endsWith('three.module.min.js')));
+  for (const p of alla) assert.ok(precache.has(p), `inte precachad: ${path.relative(ROT, p)}`);
+});
+
+test('I2: ord-tecken-knapparna heter Tecken A–D och avslöjar inte ordet', () => {
+  const plugg = fs.readFileSync(path.join(APP, 'plugg.html'), 'utf8');
+  assert.ok(plugg.includes("'Tecken ' + 'ABCD'[i]"), 'etiketterna ska vara Tecken A–D');
+  assert.doesNotMatch(plugg, /b\.textContent\s*=\s*\(?\s*recept\[id\]/, 'etiketten får inte vara tecknets ord');
+  assert.match(plugg, /b\.dataset\.tecken = id/);
+  assert.match(plugg, /aria-pressed/);
+  assert.match(plugg, /<button type="button"[^>]*id="valj"[^>]*>Välj<\/button>/);
+  assert.match(plugg, /svara\(vald === aktuellt\.id\)/);
+  assert.match(plugg, /R\.fyraAlternativ\(aktuellt\.id, Object\.keys\(recept\), Math\.random, (recept|receptKat)\)/);
+  // Tecken-ord: ordet är dolt tills man har svarat.
+  assert.match(plugg, /ordEl\.hidden = !ordTecken/);
+  assert.match(plugg, /<button type="button"[^>]*id="visaord"[^>]*>Visa ordet<\/button>/);
+});

@@ -33,6 +33,11 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
 .knapp.ja{background:var(--accent);color:var(--accent-text);border:2px solid var(--accent)}
 .lanklik{background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;min-height:44px;padding:0 var(--s-2);cursor:pointer}
 #kortfraga{text-align:center;font-weight:700;margin:var(--s-2) 0 0}
+#plugg-duk{display:block;width:100%;aspect-ratio:1/1;background:var(--yta-2);border-radius:var(--rund-liten);margin-top:var(--s-2)}
+#plugg-duk[hidden],#kortord[hidden],#visaord[hidden],#valj[hidden]{display:none}
+#plugg-webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
+#alternativ button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);border:2px solid var(--accent)}
+#visaord,#valj{width:100%;margin:var(--s-3) 0 0}
 #alternativ{grid-template-columns:1fr 1fr}
 #alternativ[hidden],#svarsknappar[hidden]{display:none}
 #pausruta h2{margin:0 0 var(--s-2);font-size:var(--t-3)}
@@ -63,11 +68,15 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
     </div>
     <div class="kort" id="kortvy" hidden>
       <p class="hint" id="kortnr" role="status"></p>
-      <p id="kortfraga"></p>
+      <p id="kortfraga" tabindex="-1"></p>
+      <canvas id="plugg-duk" aria-label="Tecknaren visar ett tecken"></canvas>
+      <p id="plugg-webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så tecknet kan inte visas här. Använd länken till lexikonet.</p>
       <p class="tecknamn" id="kortord" tabindex="-1"></p>
       <p id="kortinfo"></p>
       <p class="hint" id="kortinstruktion">Teckna tecknet. Kunde du det?</p>
+      <button type="button" class="knapp ja" id="visaord" hidden>Visa ordet</button>
       <div class="knapprad" id="alternativ" role="group" aria-labelledby="kortfraga" hidden></div>
+      <button type="button" class="knapp ja" id="valj" hidden disabled>Välj</button>
       <div class="knapprad" id="svarsknappar">
         <button type="button" class="knapp ja" id="kunde">Kunde</button>
         <button type="button" class="sekundar" id="kundeinte">Kunde inte</button>
@@ -92,12 +101,20 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
     <a href="./">Till spelet Passa tecknet</a>
   </nav>
 </footer>
+<script src="../motor/engine.js"></script>
+<script src="../motor/validera.js"></script>
+<script src="../motor/signs.js"></script>
+<script src="../motor/utseende.js"></script>
+<script src="../motor/kontroll.js"></script>
 <script src="./kort.js"></script>
 <script src="./spel.js"></script>
 <script src="./pluggniva.js"></script>
 <script src="./pluggriktning.js"></script>
 <script src="./plugg.js"></script>
-<script>
+<script type="module">
+// I2: tecknen visas som 3D-figur i kortet (samma motor som spelet i index.html).
+import { TeckenScen } from '../motor/render3d.js';
+
 (function () {
   const P = window.PluggSkarm, S = window.PassaSpel, K = window.Pluggkort, R = window.PluggRiktning;
   const $ = (id) => document.getElementById(id);
@@ -121,6 +138,49 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
       granskning = await hamta('../data/granskning.json', null); // fel: alla visas som utkast (F3)
     } catch (e) { $('laddfel').hidden = false; return; }
 
+    // --- 3D-figuren (I2). Utan WebGL visas en text i stället för figuren. ---
+    const duk = $('plugg-duk');
+    let scen = null;
+    try { scen = new TeckenScen(duk, {}); } catch (e) { scen = null; duk.hidden = true; $('plugg-webgl').hidden = false; }
+    const F = typeof TeckenUtseende !== 'undefined' ? TeckenUtseende.FORVAL : [];
+    if (scen && F && F.length) scen.utseende(F[0]);
+    const tidslinjer = {};
+    /** Tidslinjen för ett tecken, kompilerad första gången den behövs (null om receptet inte går att kompilera). */
+    function tidslinje(id) {
+      if (!(id in tidslinjer)) {
+        try { tidslinjer[id] = recept[id] ? Tecken.kompilera(recept[id]) : null; } catch (e) { tidslinjer[id] = null; }
+      }
+      return tidslinjer[id];
+    }
+    let visatTecken = null, tid = 0, forraTid = 0;
+    /** Spelar ett tecken i figuren från början (null visar inget tecken). */
+    function spela(id) {
+      visatTecken = id; tid = 0;
+      if (scen) duk.hidden = !id;
+    }
+    if (scen) {
+      new ResizeObserver(([e]) => {
+        const w = Math.round(e.contentRect.width);
+        if (w > 0) scen.storlek(w, w);
+      }).observe(duk);
+      const slinga = (nu) => {
+        const dt = forraTid ? Math.min(0.1, (nu - forraTid) / 1000) : 0;
+        forraTid = nu;
+        const tl = visatTecken && !$('kortvy').hidden ? tidslinje(visatTecken) : null;
+        if (tl) {
+          tid += dt;
+          if (tid > tl.total + 0.35) tid = 0;
+          const kontroll = window.TeckenKontroll;
+          const undan = kontroll && kontroll.huvudUndan ? { huvudUndan: kontroll.huvudUndan(recept[visatTecken]) } : {};
+          scen.visa(tl, tid, Object.assign({ zoom: 0.96 }, undan));
+        }
+        requestAnimationFrame(slinga);
+      };
+      requestAnimationFrame(slinga);
+    }
+
+    // I7: recepten får kategorin ur omfang.json, så att felsvaren kan tas ur samma ämne.
+    const receptKat = typeof P.receptMedKategori === 'function' ? P.receptMedKategori(recept, omfang) : recept;
     const sparat = lasSparat();
     // I8: varje tecken får nivågrupp (Lätt, Medel, Svår) som i spelet (G12). Ingen nivåväljare.
     const tecken = P.teckenMedNiva(recept, omfang);
@@ -201,6 +261,7 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
     let svarade = 0;
     let ovaAnda = false; // Öva ändå: kön fylls på med de svagaste tills pausen.
     let aktuellt = null;
+    let vald = null; // ord-tecken: tecknet man har tryckt på
     let riktning = R.TECKEN_ORD; // I2: varannat kort åt vardera hållet
     const valdaTecken = () => P.ovningsTecken(sparat.lador, tecken).filter((t) => valda.has(t.kategori));
     const allaKort = (nu) => P.kortForTecken(valdaTecken(), sparat.lador, nu);
@@ -241,25 +302,41 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
       const r = recept[aktuellt.id] || {};
       $('kortnr').textContent = `Kort ${svarade + 1} · låda ${riktningsKort().lada}`;
       $('kortfraga').textContent = R.fraga(riktning);
-      $('kortord').textContent = r.ord || aktuellt.id;
       const ordTecken = riktning === R.ORD_TECKEN;
-      $('svarsknappar').hidden = ordTecken;
+      const ordEl = $('kortord');
+      ordEl.textContent = r.ord || aktuellt.id;
+      // Tecken-ord: figuren visar tecknet och ordet är dolt tills man har svarat (Visa ordet).
+      // Ord-tecken: ordet visas och man väljer bland fyra figurer märkta Tecken A–D.
+      ordEl.hidden = !ordTecken;
+      $('visaord').hidden = ordTecken;
+      $('svarsknappar').hidden = true;
       $('alternativ').hidden = !ordTecken;
+      $('valj').hidden = !ordTecken;
+      $('valj').disabled = true;
+      vald = null;
       $('kortinstruktion').textContent = ordTecken
-        ? 'Välj det tecken som betyder ordet.'
-        : 'Teckna tecknet. Kunde du det?';
+        ? 'Tryck på ett tecken för att se det i figuren. Tryck sedan på Välj.'
+        : 'Vad betyder tecknet? Tänk ut ordet och tryck på Visa ordet.';
+      spela(ordTecken ? null : aktuellt.id);
       const alt = $('alternativ');
       alt.textContent = '';
       if (ordTecken) {
-        // Etiketten är tecknets ord tills 3D-figuren visas i kortet (I2:s nästa del).
-        for (const id of R.fyraAlternativ(aktuellt.id, Object.keys(recept))) {
+        // I2: etiketten avslöjar inte svaret. Felsvaren väljs med recepten (I7).
+        const alternativ = R.fyraAlternativ(aktuellt.id, Object.keys(recept), Math.random, receptKat);
+        alternativ.forEach((id, i) => {
           const b = document.createElement('button');
           b.type = 'button'; b.className = 'sekundar';
           b.dataset.tecken = id;
-          b.textContent = (recept[id] && recept[id].ord) || id;
-          b.addEventListener('click', () => svara(id === aktuellt.id));
+          b.textContent = 'Tecken ' + 'ABCD'[i];
+          b.setAttribute('aria-pressed', 'false');
+          b.addEventListener('click', () => {
+            vald = id;
+            for (const k of alt.querySelectorAll('button')) k.setAttribute('aria-pressed', String(k === b));
+            $('valj').disabled = false;
+            spela(id);
+          });
           alt.append(b);
-        }
+        });
       }
       const info = $('kortinfo');
       info.textContent = '';
@@ -276,11 +353,12 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
         info.append(a);
       }
       visaVy('kortvy');
-      $('kortord').focus();
+      (ordTecken ? ordEl : $('kortfraga')).focus();
     }
 
     function sluta() {
-      ko = []; svarade = 0; aktuellt = null; ovaAnda = false;
+      ko = []; svarade = 0; aktuellt = null; ovaAnda = false; vald = null;
+      spela(null);
       visaVy('startvy');
       visa();
       $('borja').focus();
@@ -317,6 +395,14 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
       fyllKo(true);
       if (ko.length) visaKort();
     });
+    $('visaord').addEventListener('click', () => {
+      $('kortord').hidden = false;
+      $('visaord').hidden = true;
+      $('svarsknappar').hidden = false;
+      $('kortinstruktion').textContent = 'Kunde du det?';
+      $('kunde').focus();
+    });
+    $('valj').addEventListener('click', () => { if (vald) svara(vald === aktuellt.id); });
     $('kunde').addEventListener('click', () => svara(true));
     $('kundeinte').addEventListener('click', () => svara(false));
     $('avbryt').addEventListener('click', sluta);

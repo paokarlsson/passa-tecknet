@@ -266,3 +266,38 @@ test('I4: plugg.html har rubriken Ämnen med hint och bygger ämnena med P.amnen
   assert.match(html, /P\.amnen\(/);
   assert.doesNotMatch(html, /<legend>Kategorier<\/legend>/);
 });
+
+// --- I7: samma tecken kommer inte två gånger i rad. ---
+test('I7 spridNya: [a,a,b] blir [a,b,a], [a,a] lämnas orörd', () => {
+  assert.deepStrictEqual(P.spridNya(['a', 'a', 'b']), ['a', 'b', 'a']);
+  assert.deepStrictEqual(P.spridNya(['a', 'a']), ['a', 'a']);
+  assert.deepStrictEqual(P.spridNya([]), []);
+  assert.deepStrictEqual(P.spridNya(undefined), []);
+});
+
+test('I7 spridNya: riktningssuffix räknas som samma tecken, och kön ändras inte på plats', () => {
+  const ko = ['a', 'a|ord-tecken', 'b', 'c'];
+  assert.deepStrictEqual(P.spridNya(ko), ['a', 'b', 'a|ord-tecken', 'c']);
+  assert.deepStrictEqual(ko, ['a', 'a|ord-tecken', 'b', 'c']);
+});
+
+test('I7 spridNya: fungerar på kort med id och behåller alla kort', () => {
+  const ko = [{ id: 'x' }, { id: 'y' }, { id: 'y' }, { id: 'z' }, { id: 'z' }];
+  const ut = P.spridNya(ko);
+  assert.strictEqual(ut.length, ko.length);
+  for (const k of ko) assert.ok(ut.includes(k));
+  for (let i = 1; i < ut.length; i++) assert.notStrictEqual(ut[i].id, ut[i - 1].id);
+});
+
+test('I7 receptMedKategori: recepten får kategorin ur omfang.json för fyraAlternativ', () => {
+  const recept = JSON.parse(las('data/tecken.json'));
+  const omfang = JSON.parse(las('data/omfang.json'));
+  const mk = P.receptMedKategori(recept, omfang);
+  assert.deepStrictEqual(Object.keys(mk), Object.keys(recept));
+  for (const t of P.teckenMedKategori(recept, omfang)) assert.strictEqual(mk[t.id].kategori, t.kategori);
+  assert.strictEqual(recept.hej.kategori, undefined, 'originalet ändras inte');
+  const R = require('../app/pluggriktning.js');
+  const alt = R.fyraAlternativ('hej', Object.keys(mk), Math.random, mk);
+  assert.strictEqual(alt.length, 4);
+  assert.ok(alt.includes('hej'));
+});

@@ -43,11 +43,21 @@
  *     (kort på tur visas oavsett nivå) plus valjNya.
  * nivaRad(lador, tecken) -> 'Nivå: Lätt. 7 tecken kvar till Medel' eller 'Alla nivåer klara'.
  *
+ * Troliga felsvar (I7):
+ * spridNya(ko) -> en ny kö där två kort med samma tecken-id inte står i följd. Korten kan vara
+ *     kortnycklar ('id' eller 'id|ord-tecken', tolkas med PluggRiktning.tolkaNyckel) eller kort
+ *     { id }. Ett krockande kort flyttas till nästa plats där det inte krockar; går det inte
+ *     behålls ordningen. Kön ändras inte på plats.
+ * receptMedKategori(recept, omfang) -> kopia av receptkartan där varje recept har fältet kategori
+ *     (samma härledning som teckenMedKategori). Ge den till PluggRiktning.fyraAlternativ som
+ *     fjärde parameter, eftersom data/tecken.json saknar kategori i recepten.
+ *
  * Sätter globalThis.PluggSkarm (webbläsaren: window.PluggSkarm) och module.exports.
  */
 (function (root) {
   const Pluggkort = root.Pluggkort || (typeof require === 'function' ? require('./kort.js') : null);
   const Pluggniva = root.Pluggniva || (typeof require === 'function' ? require('./pluggniva.js') : null);
+  const PluggRiktning = root.PluggRiktning || (typeof require === 'function' ? require('./pluggriktning.js') : null);
   const NYCKEL = 'pluggkort-v1';
   const OVRIGT = 'ovrigt';
 
@@ -211,7 +221,44 @@
     return `Nivå: ${namn}. ${r.kvar} tecken kvar till ${NIVANAMN[efter]}`;
   }
 
+  // --- I7: samma tecken kommer inte två gånger i rad. ---
+  function teckenId(kort) {
+    const n = typeof kort === 'string' ? kort : kort && typeof kort.id === 'string' ? kort.id : '';
+    return PluggRiktning ? PluggRiktning.tolkaNyckel(n).id : n;
+  }
+
+  function spridNya(ko) {
+    const ut = Array.isArray(ko) ? ko.slice() : [];
+    const id = ut.map(teckenId);
+    let i = 1;
+    let vakt = ut.length * ut.length + 1;
+    while (i < ut.length && vakt-- > 0) {
+      if (id[i] !== id[i - 1]) { i++; continue; }
+      // Flytta kortet på plats i till nästa plats där det inte krockar med grannarna.
+      const [kort] = ut.splice(i, 1);
+      const [kid] = id.splice(i, 1);
+      let p = i + 1;
+      while (p <= ut.length && (id[p - 1] === kid || (p < ut.length && id[p] === kid))) p++;
+      if (p <= ut.length) {
+        ut.splice(p, 0, kort);
+        id.splice(p, 0, kid);
+      } else {
+        ut.splice(i, 0, kort); // går inte: behåll ordningen
+        id.splice(i, 0, kid);
+        i++;
+      }
+    }
+    return ut;
+  }
+
+  function receptMedKategori(recept, omfang) {
+    const ut = {};
+    for (const t of teckenMedKategori(recept, omfang)) ut[t.id] = { ...recept[t.id], kategori: t.kategori };
+    return ut;
+  }
+
   const PluggSkarm = {
+    spridNya, receptMedKategori,
     NIVANAMN, nivaGrupp, teckenMedNiva, valjNya, ovningsTecken, nivaRad,
     NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, kategoriEtikett, tolkaSparat, sparatTillText,
     kortForTecken, omgang, svagaste, behoverPaus, uppdateraLador,

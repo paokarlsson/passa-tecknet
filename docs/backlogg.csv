@@ -90,12 +90,12 @@ H10;Pussla meningen;Sorter;3 Innehåll;Bör;Att göra;M;Lägg tecknen i rätt or
 H11;Ny tecknare;Sorter;3 Innehåll;Bör;Att göra;S;Samma tecken, en okänd tecknare varje gång.;K3
 H12;Svara i tecken;Sorter;4 Provspel;Kan;Att göra;M;Tecknaren frågar, spelaren svarar ja eller nej med huvudet och nästa spelare dömer.;C7
 I1;Lådschemat från kort.js;Pluggkort;2 Prototyp;Måste;Klar;S;Schemat med lådor 0–6 används för tecken.;L1
-I2;Kort åt båda håll;Pluggkort;2 Prototyp;Måste;Pågår;M;Tecken till ord, och ord till val mellan fyra tecken.;I1
+I2;Kort åt båda håll;Pluggkort;2 Prototyp;Måste;Klar;M;Tecken till ord, och ord till val mellan fyra tecken.;I1
 I3;Teckna själv;Pluggkort;2 Prototyp;Måste;Att göra;M;Se ordet, teckna, se facit och bedöm dig själv: rätt, nästan eller fel.;I1
 I4;Kategorier som ämnen;Pluggkort;2 Prototyp;Måste;Klar;S;Ämnena på startskärmen är teckenkategorierna.;A5
 I5;Påminnelse om repetition;Pluggkort;2 Prototyp;Måste;Att göra;S;Appen visar när kort är på tur, utan konto.;I1
 I6;Pluggkortsskärmen;Pluggkort;2 Prototyp;Måste;Klar;M;Startskärm där man kryssar i kategorier och ser per kategori hur många tecken som sitter, är på tur och är nya. En omgång har paus efter 20 kort, och Öva ändå ger de svagaste korten när inget är på tur. Allt sparas i webbläsaren, som i Kluriga kartan.;I1
-I7;Troliga felsvar;Pluggkort;2 Prototyp;Måste;Att göra;S;När man väljer mellan fyra tecken kommer felsvaren från samma kategori eller liknar rätt tecken i handform eller rörelse, som grannlandskapen i Kluriga kartan. Två kort om samma tecken kommer inte tätt efter varandra som nya.;I2
+I7;Troliga felsvar;Pluggkort;2 Prototyp;Måste;Pågår;S;När man väljer mellan fyra tecken kommer felsvaren från samma kategori eller liknar rätt tecken i handform eller rörelse, som grannlandskapen i Kluriga kartan. Två kort om samma tecken kommer inte tätt efter varandra som nya.;I2
 J1;Nybörjartrappan som nivåer;Progression;2 Prototyp;Måste;Klar;M;Nivå 1–10 följer trappan: räddning, pekningar, ja och nej, munnen, gratistecken, frågor, limtecken, handformer, bokstavering, vardagsord.;A5
 J2;Nivån styr svårigheten;Progression;2 Prototyp;Måste;Klar;M;Fart, vinkel, tecknare och hur lika felsvaren är följer nivån.;J1, G5
 J3;Lås upp kategorier;Progression;3 Innehåll;Bör;Att göra;M;En ny kategori öppnas när de flesta tecknen i den förra sitter.;J1, I1
