@@ -3,3 +3,6 @@ out/
 __pycache__/
 _site/
 lexicon-data.csv
+
+# Lokala Claude Code-inställningar (personliga, ska inte checkas in)
+.claude/settings.local.json

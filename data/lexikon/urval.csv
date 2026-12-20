@@ -160,3 +160,12 @@ id;ord;regel;varianter;formbeskrivning
 01260;lära;tydlig-3d;01260,05564,09790;A-handen, uppåtriktad och inåtvänd, upprepade kontakter med pannan
 04222;hoppa;tydlig-3d;04222,08178;Dubbelkroken, framåtriktad och nedåtvänd, kontakt ovanpå flata handen, högerriktad och uppåtvänd, förs uppåt och förs slutligen nedåt till kontakt
 00824;glömma;tydlig-3d;00753,00824,09060,09577;Sprethanden, uppåtriktad och inåtvänd, förs framåt och nedåt från ansiktet samtidigt som den förändras till A-hand
+00929;morbror;tydlig-3d;00929,05083;Klohanden, vänsterriktad och inåtvänd, förs kort nedåt med bibehållen kontakt med högra sidan av bröstet, upprepas
+03564;syskon;tydlig-3d;03564,10167,19774;Krokfingrar, riktade mot varandra, det vänstra nedåtvänt och det högra inåtvänt, hakade i varandra, förs åt vänster och höger ett par gånger
+00573;bebis;tydlig-3d;00573;Flata händer, riktade mot varandra och uppåtvända, förs åt vänster och höger ett par gånger med bibehållen kontakt ovanpå varandra
+04582;fru;tydlig-3d;04582;Stora nyphanden, framåtriktad och nedåtvänd, förs åt vänster med bibehållen kontakt ovanpå högerriktade och nedåtvända sprethandens ringfinger, upprepas
+05350;svärfar;tydlig-3d;05350;Tumhanden, vänsterriktad och nedåtvänd, förs åt höger med bibehållen kontakt med hakan //Pekfingret, vänsterriktat och nedåtvänt, kontakt först med pannan och sedan med hakan
+01665;adoptera;tydlig-3d;01665;Sprethänder, framåtriktade och nedåtvända, förs inåt samtidigt som de förändras till knutna händer
+08575;gravid;tydlig-3d;08575,13074;Sprethanden, nedåtriktad och inåtvänd, kontakt med magen, förs sedan framåt
+02386;änka;tydlig-3d;02386,02864,07754,17115,18944;Tumhanden, vänsterriktad och inåtvänd, förs i vänstergående cirklar
+05948;skild;tydlig-3d;05948,06086;Tumhänder, framåtriktade och vända mot varandra, kontakt med varandra, förs sedan från varandra samtidigt som de vrids uppåt

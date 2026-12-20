@@ -5952,5 +5952,394 @@
     "tid": 0.1
    }
   ]
+ },
+ "morbror": {
+  "ord": "morbror",
+  "lex": "00929",
+  "form": "klo",
+  "rikt": "vänster",
+  "vrid": "in",
+  "start": {
+   "kontakt": "bröstsida",
+   "lyft": 0.04
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "langd": 0.12,
+      "tid": 0.3,
+      "hall": "ned"
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "syskon": {
+  "ord": "syskon",
+  "lex": "03564",
+  "form": "krokfinger",
+  "rikt": "vänster",
+  "vrid": "in",
+  "V": {
+   "form": "krokfinger",
+   "rikt": "vänster",
+   "vrid": "ned",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.15,
+      "hall": "höger"
+     },
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.15,
+      "hall": "vänster"
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "bebis": {
+  "ord": "bebis",
+  "lex": "00573",
+  "form": "flat",
+  "rikt": "vänster",
+  "vrid": "upp",
+  "V": {
+   "form": "flat",
+   "rikt": "vänster",
+   "vrid": "upp",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "kontakt": "andra"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.15,
+      "hall": "höger"
+     },
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.15,
+      "hall": "vänster"
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
+   "granskad": false
+  }
+ },
+ "fru": {
+  "ord": "fru",
+  "lex": "04582",
+  "form": "storNyp",
+  "rikt": "fram",
+  "vrid": "ned",
+  "V": {
+   "form": "spret",
+   "rikt": "vänster",
+   "vrid": "ned",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "kontakt": "andra"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "langd": 0.12,
+      "tid": 0.3,
+      "hall": "vänster"
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
+   "granskad": false
+  }
+ },
+ "svärfar": {
+  "ord": "svärfar",
+  "lex": "05350",
+  "form": "tum",
+  "rikt": "vänster",
+  "vrid": "ned",
+  "start": {
+   "kontakt": "haka",
+   "lyft": 0.04
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "höger"
+   },
+   {
+    "typ": "form",
+    "till": "pek",
+    "tid": 0.1
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "panna",
+    "tid": 0.45
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "haka",
+    "tid": 0.45
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
+   "granskad": false
+  }
+ },
+ "adoptera": {
+  "ord": "adoptera",
+  "lex": "01665",
+  "form": "spret",
+  "rikt": "fram",
+  "vrid": "ned",
+  "V": {
+   "form": "spret",
+   "rikt": "fram",
+   "vrid": "ned",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "in"
+   },
+   {
+    "typ": "form",
+    "till": "knuten",
+    "tid": 0.2
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
+   "granskad": false
+  }
+ },
+ "gravid": {
+  "ord": "gravid",
+  "lex": "08575",
+  "form": "spret",
+  "rikt": "ned",
+  "vrid": "in",
+  "start": {
+   "kontakt": "mage",
+   "lyft": 0.04
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "fram"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "änka": {
+  "ord": "änka",
+  "lex": "02386",
+  "form": "tum",
+  "rikt": "vänster",
+  "vrid": "in",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "cirkel",
+    "u": "fram",
+    "w": "vänster",
+    "radie": 0.03,
+    "tid": 0.6
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "skild": {
+  "ord": "skild",
+  "lex": "05948",
+  "form": "tum",
+  "rikt": "fram",
+  "vrid": "vänster",
+  "V": {
+   "form": "tum",
+   "rikt": "fram",
+   "vrid": "vänster",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "kontakt": "andra"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.06,
+    "tid": 0.3,
+    "tvahand": "divergera"
+   },
+   {
+    "typ": "vrid",
+    "till": "upp",
+    "tid": 0.25
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
  }
 }

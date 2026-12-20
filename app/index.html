@@ -10,11 +10,6 @@
 <link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="design.css">
 <style>
-*{box-sizing:border-box}
-body{font:1.0625rem/1.5 var(--typsnitt);margin:0;background:var(--yta);color:var(--text);overflow-wrap:anywhere}
-button,input,select{max-width:100%}
-main{max-width:26.25rem;margin:0 auto;padding:var(--s-4) var(--s-4) var(--s-5)}
-h1{font-size:var(--t-4);line-height:1.15;margin:0 0 var(--s-2);letter-spacing:-.01em}
 #start > .ingress{text-align:center;margin-top:calc(-1 * var(--s-2))}
 .kort h2{font-size:var(--t-2);margin:0 0 var(--s-2)}
 #niva-val{text-align:left}
@@ -23,7 +18,6 @@ h1{font-size:var(--t-4);line-height:1.15;margin:0 0 var(--s-2);letter-spacing:-.
 #namnlista li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);counter-increment:spelare}
 #namnlista li input{flex:1 1 8em;min-width:0}
 #namnlista .spelarniva{display:flex;align-items:center;gap:var(--s-1);flex:0 0 auto}
-#namnlista .spelarniva select{width:auto}
 #namnlista li::before{content:counter(spelare) ".";min-width:1.6em;font-weight:700;color:var(--accent);text-align:right}
 #starta-fot{position:sticky;bottom:0;background:var(--yta);padding:var(--s-3) 0 var(--s-2);margin:0 calc(-1 * var(--s-4));padding-left:var(--s-4);padding-right:var(--s-4);z-index:1}
 #duk{display:block;width:100%;aspect-ratio:1/1;background:var(--yta-2);border-radius:var(--rund-liten)}
@@ -43,14 +37,10 @@ h1{font-size:var(--t-4);line-height:1.15;margin:0 0 var(--s-2);letter-spacing:-.
 #frikort:disabled,#seIgen:disabled{opacity:.55;cursor:not-allowed}
 #fortsatt-kort{text-align:center;margin-bottom:var(--s-4)}
 #fortsatt-kort p{margin:0 0 var(--s-3);color:var(--text-2)}
-#laddfel{padding:var(--s-4);background:var(--fel-ljus);border-radius:var(--rund);text-align:center}
 #spelvy{text-align:center}
 #om-data{background:var(--kort);color:var(--text);border:1px solid var(--kant);border-radius:var(--rund-liten);padding:var(--s-2) var(--s-4);margin:0 0 var(--s-4);text-align:left;font-size:var(--t-1)}
 #om-data summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:44px;display:flex;align-items:center}
 #om-data p{margin:var(--s-1) 0}
-footer{max-width:26.25rem;margin:0 auto;padding:var(--s-2) var(--s-4) var(--s-5);color:var(--text-2)}
-footer p{margin:var(--s-2) 0}
-footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var(--s-3)}
 body:not([data-vy="start"]) .titelblock .emblem{display:none}
 [hidden]{display:none!important}
 </style>
@@ -63,7 +53,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <rect x="22" y="8" width="36" height="36" rx="14" fill="var(--accent)" opacity=".9" transform="rotate(12 40 26)"/>
       <circle cx="40" cy="26" r="5" fill="var(--accent-ljus)"/>
     </svg>
-    <h1>Vad betyder tecknet?</h1>
+    <h1>Passa tecknet</h1>
   </header>
   <div id="laddfel" role="alert" hidden>
     <p>Kunde inte ladda tecknen. Kontrollera anslutningen och ladda om sidan.</p>
@@ -76,13 +66,29 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <button id="fortsatt" class="stor" type="button">Fortsätt match</button>
     </section>
     <p class="ingress">Ett sällskapsspel med en mobil. En tecknare visar ett tecken, och ni gissar i tur och ordning vad det betyder.</p>
+    <!-- R6 (sprint 71): två lägeskort i klistermärkesstil. Spelet först och störst, pluggläget under Plugga själv. -->
+    <nav class="lagen" aria-label="Välj läge">
+      <button id="lage-spel" class="lageskort spel" type="button" aria-describedby="lage-spel-text">
+        <span class="lageikon" aria-hidden="true">💣</span>
+        <span class="lagenamn">Passa tecknet</span>
+        <span class="lagetext" id="lage-spel-text">Sällskapsspel för 2–8</span>
+      </button>
+      <h2 class="lagen-rubrik">Plugga själv</h2>
+      <a class="lageskort plugg" href="./plugg.html">
+        <span class="lageikon" aria-hidden="true">📚</span>
+        <span class="lagenamn">Pluggkort</span>
+        <span class="lagetext">Lär dig tecknen i egen takt</span>
+      </a>
+    </nav>
     <section class="kort" aria-labelledby="spelare-rubrik">
       <h2 id="spelare-rubrik">Spelare</h2>
       <p>Skriv in 1–8 spelare. Ni turas om runt bordet.</p>
       <ol id="namnlista"></ol>
+      <!-- R6: mall för nivåvalet på varje spelarrad. Knapparna fylls i från S.NIVAGRUPPER. -->
+      <template id="nivamall"><div class="nivaval" role="radiogroup"><button type="button" role="radio" aria-checked="false" tabindex="-1">Lätt</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Medel</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Svår</button></div></template>
       <p class="hint" id="spelare-hint">Varje spelare väljer nivå. Lätt börjar med vanliga tecken i lugn fart, Svår går fortare. Åldern är frivillig och sparas bara i den här mobilen.</p>
       <div class="rad">
-        <button id="laggTill" class="sekundar" type="button">+ Spelare</button>
+        <button id="laggTill" class="knapp knapp-spoke" type="button">+ Spelare</button>
       </div>
     </section>
     <section class="kort" id="niva-val">
@@ -265,6 +271,7 @@ function starta() {
     if (lista.children.length >= 8) return;
     const nr = lista.children.length + 1;
     const li = document.createElement('li');
+    li.className = 'spelare';
     const inp = document.createElement('input');
     inp.type = 'text';
     inp.className = 'falt';
@@ -272,30 +279,52 @@ function starta() {
     inp.value = varde;
     inp.placeholder = `Spelare ${nr}`;
     inp.setAttribute('aria-label', `Namn på spelare ${nr}`);
-    // G7: rullista Lätt/Medel/Svår per spelare. Standard Medel, eller det sparade valet för namnet.
+    // G7: nivå Lätt/Medel/Svår per spelare. R6 (sprint 71): radioknappar i stället för rullista. Standard Medel, eller det sparade valet för namnet.
     const id = `spelarniva-${++radNr}`;
     const falt = document.createElement('span');
     falt.className = 'spelarniva';
     const lab = document.createElement('label');
     lab.htmlFor = id;
+    lab.id = `${id}-etikett`;
     const syns = document.createElement('span');
     syns.setAttribute('aria-hidden', 'true');
     syns.textContent = 'Nivå';
     const dold = document.createElement('span');
     dold.className = 'dold';
     lab.append(syns, dold);
-    const sel = document.createElement('select');
+    const sel = $('nivamall').content.firstElementChild.cloneNode(true);
     sel.id = id;
-    sel.className = 'falt';
+    sel.setAttribute('aria-labelledby', lab.id);
     sel.setAttribute('aria-describedby', 'spelare-hint');
-    sel.append(...S.NIVAGRUPPER.map((g) => { const o = document.createElement('option'); o.value = g; o.textContent = g; return o; }));
+    const knappar = S.NIVAGRUPPER.map((g, i) => { const k = sel.children[i]; k.dataset.grupp = g; k.textContent = g; return k; });
+    // Samma värde som rullistan gav: sel.dataset.varde är Lätt, Medel eller Svår.
+    const valjGrupp = (g) => {
+      const vald = knappar.find((k) => k.dataset.grupp === g) || knappar[1];
+      sel.dataset.varde = vald.dataset.grupp;
+      for (const k of knappar) { const pa = k === vald; k.setAttribute('aria-checked', String(pa)); k.tabIndex = pa ? 0 : -1; }
+      return vald;
+    };
     const vemHeter = () => inp.value.trim() || inp.placeholder;
     const uppdateraEtikett = () => { dold.textContent = `Nivå för ${vemHeter()}`; };
-    const hamtaSparad = () => { sel.value = S.laddaGrupp(lagring, vemHeter()); };
+    const hamtaSparad = () => { valjGrupp(S.laddaGrupp(lagring, vemHeter())); };
     uppdateraEtikett();
     hamtaSparad();
     let andrad = false;
-    sel.addEventListener('change', () => { andrad = true; S.sparaGrupp(lagring, vemHeter(), sel.value); });
+    const andra = (k) => { andrad = true; valjGrupp(k.dataset.grupp); S.sparaGrupp(lagring, vemHeter(), sel.dataset.varde); };
+    sel.addEventListener('click', (e) => { const k = e.target.closest('[role="radio"]'); if (k) andra(k); });
+    // Piltangenter flyttar valet som i en vanlig radiogrupp (roving tabindex).
+    sel.addEventListener('keydown', (e) => {
+      const steg = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      const i = knappar.findIndex((k) => k.dataset.grupp === sel.dataset.varde);
+      let ny = -1;
+      if (steg) ny = (i + steg + knappar.length) % knappar.length;
+      else if (e.key === 'Home') ny = 0;
+      else if (e.key === 'End') ny = knappar.length - 1;
+      if (ny < 0) return;
+      e.preventDefault();
+      andra(knappar[ny]);
+      knappar[ny].focus();
+    });
     inp.addEventListener('input', () => { uppdateraEtikett(); if (!andrad) hamtaSparad(); });
     falt.append(lab, sel);
     // G7 (sprint 47): frivillig ålder per spelare, heltal 5–99, sparas med namnet till nästa match.
@@ -353,13 +382,19 @@ function starta() {
     for (const n of forval) laggTillFalt(n);
     visaVy('start');
   }
+  // R6: spelkortet leder till spelarinställningen.
+  $('lage-spel').addEventListener('click', () => {
+    $('spelare-rubrik').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const forsta = $('namnlista').querySelector('input');
+    if (forsta) forsta.focus({ preventScroll: true });
+  });
   $('laggTill').addEventListener('click', () => { const i = laggTillFalt(); if (i) i.focus(); });
   $('starta').addEventListener('click', () => {
     const rader = [...$('namnlista').children].map((li) => {
       const i = li.querySelector('input');
-      const sel = li.querySelector('select');
+      const sel = li.querySelector('[role="radiogroup"]');
       const a = li.querySelector('input[type="number"]');
-      return { namn: i.value.trim() || i.placeholder, grupp: sel ? sel.value : 'Medel', alder: a ? S.tolkaAlder(a.value) : null };
+      return { namn: i.value.trim() || i.placeholder, grupp: sel ? sel.dataset.varde : 'Medel', alder: a ? S.tolkaAlder(a.value) : null };
     });
     for (const r of rader) { S.sparaGrupp(lagring, r.namn, r.grupp); S.sparaAlder(lagring, r.namn, r.alder); }
     namn = rader.map((r) => r.namn);

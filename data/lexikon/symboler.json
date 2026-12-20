@@ -677,7 +677,8 @@
         "01133",
         "01913",
         "02089",
-        "05539"
+        "05539",
+        "05350"
       ]
     },
     {
@@ -743,7 +744,8 @@
         "00207",
         "00312",
         "00824",
-        "04222"
+        "04222",
+        "00929"
       ]
     },
     {
@@ -781,7 +783,8 @@
         "01765",
         "03238",
         "01624",
-        "00824"
+        "00824",
+        "08575"
       ]
     },
     {
@@ -827,7 +830,8 @@
         "02042",
         "03709",
         "20361",
-        "00666"
+        "00666",
+        "02386"
       ]
     },
     {
@@ -903,7 +907,8 @@
         "10657",
         "00564",
         "01624",
-        "09018"
+        "09018",
+        "05948"
       ]
     },
     {
@@ -936,7 +941,8 @@
         "04152",
         "05539",
         "07930",
-        "00824"
+        "00824",
+        "01665"
       ]
     },
     {
@@ -1005,7 +1011,8 @@
         "04647",
         "03018",
         "05277",
-        "00564"
+        "00564",
+        "05948"
       ]
     },
     {
@@ -1089,7 +1096,8 @@
         "18801",
         "04606",
         "01660",
-        "00666"
+        "00666",
+        "05948"
       ]
     },
     {
@@ -1141,7 +1149,9 @@
         "07930",
         "01624",
         "01660",
-        "00666"
+        "00666",
+        "02386",
+        "05948"
       ]
     },
     {
@@ -1217,7 +1227,9 @@
         "00207",
         "01260",
         "02945",
-        "04101"
+        "04101",
+        "00929",
+        "04582"
       ]
     },
     {
@@ -1607,7 +1619,8 @@
         "02798",
         "00730",
         "00281",
-        "00676"
+        "00676",
+        "01665"
       ],
       "not": "E4 (sprint 62): avgjord. 'förs inåt' blir ett för-steg inåt; 'förs inåt till kontakt med bröstet' med inåtriktat pekfinger (jag 02798) blir regeln för pekning mot den egna kroppen i lex2recept (start 0,12 m framför bröstet, kontakt med lyft 0,04 m, pekfingret inåt och lite mot kroppens mitt). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast."
     },
@@ -1631,7 +1644,8 @@
         "08033",
         "00823",
         "01086",
-        "03536"
+        "03536",
+        "04582"
       ]
     },
     {
@@ -1693,7 +1707,9 @@
       "fraga": "Avgjord (E4, sprint 62): teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast, inte renderat på ett närbildsark än.",
       "forekomst": [
         "03513",
-        "08097"
+        "08097",
+        "00573",
+        "03564"
       ],
       "not": "E4 (sprint 62): token steg.tur true, handen förs åt tokenens håll och tillbaka, ett par gånger (upprepa n 2, halva längden och tiden per sträcka). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast."
     },

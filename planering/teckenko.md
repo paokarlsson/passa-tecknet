@@ -161,3 +161,11 @@ katt, fågel, björn, anka, morfar, farmor, moster, son, dotter, gift, ung, kall
 ny (08479): formbyte till flata handen syns inte i snapshotens formlista (regelfråga, som student).
 Parkerade: båt, stad, moln, sommar, springa, hus (lucka eller fel i kontrollerna).
 Gröna reserver: titta, prata, vänta, laga, tvätta, ge, ta, läsa (00277), åka, vind, resväska, karta, hotell, semester, vinter.
+
+Sprint 71 (E4 Familj), 2026-12-20: 9 nya i Familj (ogranskade utkast med lexikonlänk, variant enligt A8 tydlig-3d,
+neutrala munspår): morbror (00929), syskon (03564), bebis (00573), fru (04582), svärfar (05350), adoptera (01665),
+gravid (08575), änka (02386), skild (05948). Familj har nu 18 tecken.
+Bortvalda: farmor och morfar (samma recept som mormor), man (nästan samma som fru), moster (00176) och tvilling
+(förväxlingsvarning mot god och dålig). Stoppade av kontrollerna: son, dotter, gift, föräldrar, svärmor, styvmor,
+pojke, flicka, tjej, brorson, systerdotter, pensionär, fosterbarn. Lucka: kusin och släkt (B42), sambo, pojkvän och
+flickvän (B36).

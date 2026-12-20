@@ -7,7 +7,7 @@
     { "id": "fragor", "namn": "Frågor", "ordning": 3, "tecken": ["var", "vad", "vem"] },
     { "id": "ja-nej", "namn": "Ja och nej", "ordning": 4, "tecken": ["ja", "nej", "inte"] },
     { "id": "kanslor", "namn": "Känslor", "ordning": 5, "tecken": [] },
-    { "id": "familj", "namn": "Familj", "ordning": 6, "tecken": ["barn", "bror", "syster", "mormor", "farfar", "familj", "farbror", "faster", "barnbarn"] },
+    { "id": "familj", "namn": "Familj", "ordning": 6, "tecken": ["barn", "bror", "syster", "mormor", "farfar", "familj", "farbror", "faster", "barnbarn", "morbror", "syskon", "bebis", "fru", "svärfar", "adoptera", "gravid", "änka", "skild"] },
     { "id": "mat-fika", "namn": "Mat och fika", "ordning": 7, "tecken": ["kaffe", "bröd", "vatten", "fika", "glass", "te", "ost", "socker", "godis", "tårta", "fisk", "ägg", "kaka", "potatis", "kött", "banan", "soppa", "bulle"] },
     { "id": "tid", "namn": "Tid", "ordning": 8, "tecken": [] },
     { "id": "siffror", "namn": "Siffror", "ordning": 9, "tecken": [] },
