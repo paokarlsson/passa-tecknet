@@ -1,6 +1,6 @@
 {
   "status": "utkast",
-  "anteckning": "AI-utkast. Produktägaren ska bekräfta omfånget innan det används för urval. Inga tecken är granskade av döva granskare.",
+  "anteckning": "AI-utkast. Produktägaren ska bekräfta omfånget innan det används för urval. Inga tecken är granskade av döva granskare. Räddningspaketet är ett ogranskat utkast och ligger först i trappan (nivå 1, kategori raddning).",
   "kategorier": [
     { "id": "raddning", "namn": "Räddning", "ordning": 1, "tecken": ["hej", "tack"] },
     { "id": "pekningar-personer", "namn": "Pekningar och personer", "ordning": 2, "tecken": [] },
@@ -17,6 +17,15 @@
     { "id": "resa-vader", "namn": "Resa och väder", "ordning": 13, "tecken": ["bil"] },
     { "id": "vardagsverb", "namn": "Vardagsverb", "ordning": 14, "tecken": ["äta", "dricka"] },
     { "id": "beskrivande", "namn": "Beskrivande ord", "ordning": 15, "tecken": [] }
+  ],
+  "raddningspaket": [
+    { "ord": "igen", "id": "igen", "recept": false },
+    { "ord": "långsamt", "id": "langsamt", "recept": false },
+    { "ord": "förstår inte", "id": "forstar-inte", "recept": false },
+    { "ord": "vad betyder", "id": "vad-betyder", "recept": false },
+    { "ord": "bokstavera", "id": "bokstavera", "recept": false },
+    { "ord": "tack", "id": "tack", "recept": true },
+    { "ord": "förlåt", "id": "forlat", "recept": false }
   ],
   "nivaer": [
     { "niva": 1, "tecken": 20, "meningar": 0, "kategorier": ["raddning", "pekningar-personer"] },

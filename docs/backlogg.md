@@ -10,11 +10,11 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
 | A1 | Bestäm omfånget per nivå | 1 Grund | Måste | AI klar | S | Ungefär 300 tecken och 60 meningar, fördelade på 15 kategorier och nivå 1–10. |  |
-| A2 | Frekvenslista ur korpusen | 1 Grund | Måste | Pågår | M | De 300 vanligaste tecknen med andel, ur Börstell m.fl. 2016 och korpusens öppna listor. |  |
+| A2 | Frekvenslista ur korpusen | 1 Grund | Måste | AI klar | M | De 300 vanligaste tecknen med andel, ur Börstell m.fl. 2016 och korpusens öppna listor. |  |
 | A3 | Följ STS-LEX och byt till deras data | 3 Innehåll | Bör | Att göra | S | Frekvens och ikonicitet från SU:s STS-LEX ersätter egna uppskattningar när databasen släpps. | A2 |
 | A4 | Gissbarhet per tecken | 2 Prototyp | Bör | Att göra | M | Varje tecken har betyg 1–5 för hur lätt nybörjare gissar det, satt av provspelare utan STS. | E3 |
 | A5 | Kategorilistan | 1 Grund | Måste | Klar | S | Räddning, pekningar och personer, frågor, ja och nej, känslor, familj, mat och fika, tid, siffror, färger, djur, hemma, skola och jobb, resa och väder, vardagsverb, beskrivande ord. | A1 |
-| A6 | Räddningspaketet | 1 Grund | Måste | Att göra | S | Igen, långsamt, förstår inte, vad betyder, bokstavera, tack och förlåt är valda och ligger först i trappan. | A5 |
+| A6 | Räddningspaketet | 1 Grund | Måste | Klar | S | Igen, långsamt, förstår inte, vad betyder, bokstavera, tack och förlåt är valda och ligger först i trappan. | A5 |
 | A7 | Limpaketet | 1 Grund | Måste | Att göra | S | De 50 vanligaste funktionstecknen i korpusen (jag, du, men, ha, vill, kan, bra, inte …) är valda. | A2 |
 | A8 | Regler för varianter | 1 Grund | Måste | Att göra | S | En variant per tecken är vald, och datat säger vilken och varför. Granskarna får tycka till. | F1 |
 | A9 | Meningslistan | 3 Innehåll | Måste | Att göra | M | 60 vardagsmeningar, som VAD HETER DU och JAG VILL HA KAFFE, byggda bara av ordlistans tecken. | A5 |

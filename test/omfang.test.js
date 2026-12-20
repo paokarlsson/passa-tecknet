@@ -86,3 +86,43 @@ test('omfang.json publiceras: bygget kopierar data/ och filen är giltig JSON ut
     assert.ok(k.namn.trim().length > 0, `${k.id} saknar namn`);
   }
 });
+
+// A6: räddningspaketet. Ogranskat utkast som ligger först i trappan.
+const paketOrd = ['igen', 'långsamt', 'förstår inte', 'vad betyder', 'bokstavera', 'tack', 'förlåt'];
+
+test('räddningspaketet har exakt sju ord i rätt ordning utan dubbletter', () => {
+  const p = omfang.raddningspaket;
+  assert.ok(Array.isArray(p), 'raddningspaket saknas');
+  assert.strictEqual(p.length, 7);
+  assert.deepStrictEqual(p.map((x) => x.ord), paketOrd);
+  assert.strictEqual(new Set(p.map((x) => x.id)).size, 7, 'dubbla id i räddningspaketet');
+  assert.strictEqual(new Set(p.map((x) => x.ord)).size, 7, 'dubbla ord i räddningspaketet');
+  for (const x of p) {
+    assert.strictEqual(typeof x.id, 'string');
+    assert.ok(x.id.trim().length > 0, `${x.ord} saknar id`);
+    assert.strictEqual(typeof x.recept, 'boolean', `${x.ord}: recept ska vara true/false`);
+  }
+});
+
+test('räddningspaketets recept stämmer mot tecken.json', () => {
+  for (const x of omfang.raddningspaket) {
+    const finns = Object.prototype.hasOwnProperty.call(tecken, x.id);
+    assert.strictEqual(x.recept, finns, `${x.id}: recept ska vara ${finns}`);
+  }
+});
+
+test('poster med recept ligger i kategorin raddning', () => {
+  const raddning = omfang.kategorier.find((k) => k.id === 'raddning');
+  assert.ok(raddning, 'kategorin raddning saknas');
+  for (const x of omfang.raddningspaket.filter((p) => p.recept)) {
+    assert.ok(raddning.tecken.includes(x.id), `${x.id} ska ligga i kategorin raddning`);
+  }
+});
+
+test('räddningspaketet ligger först i trappan och är märkt som ogranskat utkast', () => {
+  const raddning = omfang.kategorier.find((k) => k.id === 'raddning');
+  assert.strictEqual(raddning.ordning, 1);
+  assert.strictEqual(omfang.nivaer[0].niva, 1);
+  assert.ok(omfang.nivaer[0].kategorier.includes('raddning'), 'raddning ska införas på nivå 1');
+  assert.match(omfang.anteckning, /[Rr]äddningspaketet är ett ogranskat utkast/);
+});
