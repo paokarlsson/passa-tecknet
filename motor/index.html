@@ -202,6 +202,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script src="validera.js"></script>
 <script src="signs.js"></script>
 <script src="utseende.js"></script>
+<script src="kontroll.js"></script>
 <script type="module">
 import { TeckenScen } from './render3d.js';
 await TeckenLaddning;
@@ -286,7 +287,9 @@ function start(sparat) {
       if (lage.spegel) hl = Object.assign({}, hl, { vrid: -hl.vrid, luta: -hl.luta });
       huvud = { huvudLage: hl };
     }
-    scen.visa(tl, t, Object.assign({ vy: lage.vy, spegel: lage.spegel }, bryn, huvud, bild()));
+    // K4: samma undanflyttning som kontrollens kollision (brätte in, skärm upp, hår bakåt).
+    const undan = window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(TeckenRecept[lage.tecken]) } : {};
+    scen.visa(tl, t, Object.assign({ vy: lage.vy, spegel: lage.spegel }, bryn, huvud, undan, bild()));
     if (!drar) $('tidslinje').value = Math.round(1000 * t / tl.total);
     $('klocka').textContent = t.toFixed(1).replace('.', ',') + ' s';
   };

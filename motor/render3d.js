@@ -411,18 +411,20 @@ function byggHar(hv, L, forma) {
     }
     grupp.rotation.x = lut; hv.add(grupp);
   };
+  const bakat = hv.userData.harBak = [];
   if (!under) {
     if (typ === 'kort' || typ === 'hästsvans' || typ === 'knut') kalott([1.055, 1.05, 1.07], 1.22, -0.5);
     if (typ === 'snagg') kalott([1.02, 1.02, 1.025], 1.3, -0.45);
-    if (typ === 'page' || typ === 'långt') kalott([1.075, 1.06, 1.085], 1.22, -0.5);
+    if (typ === 'page' || typ === 'långt') bakat.push(kalott([1.075, 1.06, 1.085], 1.22, -0.5));
     if (typ === 'lockigt') { kalott([1.05, 1.04, 1.06], 1.2, -0.5); lockar(46, 1.1, 0.03, 1.32, -0.52); }
     if (typ === 'afro') { kalott([1.3, 1.26, 1.3], 1.5, -0.56); lockar(34, 1.3, 0.042, 1.5, -0.56); }
   }
   if (typ === 'flint' || (under && ['kort', 'lockigt', 'afro', 'knut', 'hästsvans'].includes(typ))) fall(1.045, 1.0, 1.62, 1.15);
-  if (typ === 'page') fall(1.09, 0.35, 1.98, 0.86);
+  // K4: långt hår och page-lugg skjuts bakåt med huvudUndan(...).harBak (kontroll.js).
+  if (typ === 'page') bakat.push(fall(1.09, 0.35, 1.98, 0.86));
   if (typ === 'långt') {
-    fall(1.09, 0.35, 2.05, 0.9);
-    const bak = lada([0.1, 0.15, 0.03], 0.03, mat, KONTUR); bak.position.set(0, -0.17, -0.082); hv.add(bak);
+    bakat.push(fall(1.09, 0.35, 2.05, 0.9));
+    const bak = lada([0.1, 0.15, 0.03], 0.03, mat, KONTUR); bak.position.set(0, -0.17, -0.082); hv.add(bak); bakat.push(bak);
   }
   if (typ === 'knut' && !under) { const k = boll(0.04, mat, KONTUR); k.position.set(0, R[1] * 0.98, -R[2] * 0.52); hv.add(k); }
   if (typ === 'hästsvans') {
@@ -455,6 +457,7 @@ function byggHuvudbonad(hv, L, forma) {
   if (typ === 'keps') {
     kalott([1.07, 1.08, 1.085], 1.1, -0.3);
     const skarm = boll([0.074, 0.007, 0.062], mat, KONTUR); skarm.position.set(0, R[1] * 0.5, R[2] * 1.38); skarm.rotation.x = 0.16; hv.add(skarm);
+    hv.userData.skarm = skarm;   // K4: fälls upp mot kullen med huvudUndan(...).skarm
     const knapp = boll(0.011, detalj, 0.002); knapp.position.set(0, R[1] * 1.07, -R[2] * 0.3); hv.add(knapp);
   }
   if (typ === 'hatt') {
@@ -462,6 +465,7 @@ function byggHuvudbonad(hv, L, forma) {
     const H = U.HATT;   // samma mått som kollisionskapslarna (utseende.js)
     const bratte = del(new THREE.CylinderGeometry(H.bratteRtopp, H.bratteR, H.bratteTjock, 40), mat, new THREE.CylinderGeometry(H.bratteRtopp + KONTUR, H.bratteR + KONTUR, H.bratteTjock + KONTUR, 40));
     bratte.position.set(0, R[1] * H.bratteY, -0.004); bratte.rotation.x = -0.14; bratte.scale.z = 0.94; hv.add(bratte);
+    hv.userData.bratte = bratte;   // K4: dras in med huvudUndan(...).bratte
     band(0.62, 0.011, -0.14, detalj, 1.0);
   }
   if (typ === 'pannband') band(0.56, 0.0115, -0.22, mat, 1.07);
@@ -528,6 +532,24 @@ function ritaMun(c, p, farg) {
 }
 
 // ------------------------------------------------------------------ scenen
+/** K4: tillämpa huvudUndan (från TeckenKontroll.huvudUndan, samma som kontrollens kapslar):
+ *  brättet dras in, kepsens skärm fälls upp mot kullen och långt hår/page skjuts bakåt.
+ *  Utan undan (eller bratte 1, skarm 'fram', harBak 0) ritas allt som förut. */
+function undanVidHuvud(hv, undan) {
+  const u = hv.userData, d = undan || { bratte: 1, skarm: 'fram', harBak: 0 };
+  if (u.bratte) { u.bratte.visible = d.bratte > 0; u.bratte.scale.x = u.bratte.scale.y = Math.max(0.01, d.bratte); }
+  if (u.skarm) {
+    if (!u.skarmBas) u.skarmBas = { y: u.skarm.position.y, z: u.skarm.position.z, rx: u.skarm.rotation.x };
+    const upp = d.skarm === 'upp', b = u.skarmBas, R = FIG.huvudR;
+    u.skarm.position.set(0, upp ? R[1] * 0.92 : b.y, upp ? R[2] * 0.95 : b.z);
+    u.skarm.rotation.x = upp ? -1.1 : b.rx;
+  }
+  for (const g of u.harBak || []) {
+    if (g.userData.z0 == null) g.userData.z0 = g.position.z;
+    g.position.z = g.userData.z0 - (d.harBak || 0);
+  }
+}
+
 function stada(obj) {                                     // frigör minnet när figuren byts
   obj.traverse((o) => {
     if (o.geometry && o.geometry !== klot) o.geometry.dispose();
@@ -625,6 +647,7 @@ export class TeckenScen {
       const forskj = nacke.clone().sub(nacke.clone().applyEuler(new THREE.Euler(hv.rotation.x - u.urspr.x, hv.rotation.y - u.urspr.y, hv.rotation.z - u.urspr.z)));
       hv.position.set(FIG.huvud[0] + forskj.x, FIG.huvud[1] + forskj.y, u.urspr.pz + forskj.z + klamp(hl.fram, 0.04));
     }
+    if (hv) undanVidHuvud(hv, val.huvudUndan);
     const mp = val.mun || T.MUNFORM.vila, nyckel = Object.values(mp).map((x) => x.toFixed(2)).join();
     if (nyckel !== a.mun.nyckel) { ritaMun(a.mun.ctx, mp, a.mun.farg); a.mun.tex.needsUpdate = true; a.mun.nyckel = nyckel; }
     const s = this.L.skala, golv = this.kropp.golv * s;

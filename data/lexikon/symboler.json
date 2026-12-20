@@ -2,7 +2,7 @@
   "kalla": "Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se)",
   "licens": "CC BY-NC-SA 4.0",
   "status": "ogranskat utkast",
-  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35). B32:s tre former (långfingret, måtthanden och hållhanden) har token och regel-ok med datum (sprint 36). regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark. B29: ark är antalet närbildsark som har setts för regeln (heltal, 0 om inget), och fraga är en valfri öppen fråga i text; en regel som pilotbatchen använder ska ha regel-ok eller fraga (test/regelok.test.js). B29 (sprint 38): arkfil är kontaktarket där regeln renderades, '<arknamn> <datum>' (verktyg/regelark.mjs, B37:s filläge, ca 20 regler per bild och högst två tecken per regel; bilderna checkas inte in), eller 'ej renderat'. Fältet heter arkfil eftersom ark redan är antalet sedda närbildsark (heltal) och används av verktyg/tecken.mjs. B29 (sprint 39, teamets val 2026-12-20, kan ändras av produktägaren): pilotregler utan regel-ok har fått en öppen fråga i fraga; regel-ok sätts först när någon har granskat regeln mot närbildsarket, inte bara renderat arket. B39 (sprint 45): gruppen attityd har en rad per attitydriktning och attitydvändning enligt B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), och gruppen avgransare har avgränsarna U+10C97C och U+10C960 med token {avgr: true} (segmentgräns utan rörelse, ingen lucka; lex2recept hoppar över den). Vanliga handformer, lägen och rörelser utanför urvalet har fått rader med en öppen fråga så att täckningen (npm run tecken) når minst 40 %. B39 (sprint 46): de 14 extra raderna utanför uppgiftens grupper (attityd och avgransare) har en öppen fråga (fraga) och tom forekomst: handformerna klohanden, N-handen, nyphanden och O-handen, lägena bröstet och hjässan samt åtta rörelser (U+10C984 förs inåt/bakåt, U+10C962 förs vänster, U+10C978 förs kort nedåt, U+10C975 förs kort framåt, U+10C964 förs i sidled, U+10C980 modifikator nedåt, U+10C98B modifikator i djupled och U+10C96F båge). De räknas som en förberedelse för B40 (regel-ok för rader utanför urvalet), inte som granskade regler. B41 (sprint 46): de 18 pilotreglerna på regelark-01.jpg som hade en öppen fråga sågs en gång (1 titt, ingen granskning per tecken och ingen lexikonfilm). 5 fick regel-ok 2026-12-20 (flata handen, knutna handen, pannan, munnen och kontakt), 0 rättades och 13 har kvar en öppen fråga: A-, S- och T-handen syns inte tydligt i 40 px-rutorna, och 10 regler har inget tecken i data/tecken.json att rendera. regel-ok betyder att formen, läget eller kontakten på arket stämmer med symbolens namn; tecknen är fortfarande ogranskade utkast.",
+  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35). B32:s tre former (långfingret, måtthanden och hållhanden) har token och regel-ok med datum (sprint 36). regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark. B29: ark är antalet närbildsark som har setts för regeln (heltal, 0 om inget), och fraga är en valfri öppen fråga i text; en regel som pilotbatchen använder ska ha regel-ok eller fraga (test/regelok.test.js). B29 (sprint 38): arkfil är kontaktarket där regeln renderades, '<arknamn> <datum>' (verktyg/regelark.mjs, B37:s filläge, ca 20 regler per bild och högst två tecken per regel; bilderna checkas inte in), eller 'ej renderat'. Fältet heter arkfil eftersom ark redan är antalet sedda närbildsark (heltal) och används av verktyg/tecken.mjs. B29 (sprint 39, teamets val 2026-12-20, kan ändras av produktägaren): pilotregler utan regel-ok har fått en öppen fråga i fraga; regel-ok sätts först när någon har granskat regeln mot närbildsarket, inte bara renderat arket. B39 (sprint 45): gruppen attityd har en rad per attitydriktning och attitydvändning enligt B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), och gruppen avgransare har avgränsarna U+10C97C och U+10C960 med token {avgr: true} (segmentgräns utan rörelse, ingen lucka; lex2recept hoppar över den). Vanliga handformer, lägen och rörelser utanför urvalet har fått rader med en öppen fråga så att täckningen (npm run tecken) når minst 40 %. B39 (sprint 46): de 14 extra raderna utanför uppgiftens grupper (attityd och avgransare) har en öppen fråga (fraga) och tom forekomst: handformerna klohanden, N-handen, nyphanden och O-handen, lägena bröstet och hjässan samt åtta rörelser (U+10C984 förs inåt/bakåt, U+10C962 förs vänster, U+10C978 förs kort nedåt, U+10C975 förs kort framåt, U+10C964 förs i sidled, U+10C980 modifikator nedåt, U+10C98B modifikator i djupled och U+10C96F båge). De räknas som en förberedelse för B40 (regel-ok för rader utanför urvalet), inte som granskade regler. B41 (sprint 46): de 18 pilotreglerna på regelark-01.jpg som hade en öppen fråga sågs en gång (1 titt, ingen granskning per tecken och ingen lexikonfilm). 5 fick regel-ok 2026-12-20 (flata handen, knutna handen, pannan, munnen och kontakt), 0 rättades och 13 har kvar en öppen fråga: A-, S- och T-handen syns inte tydligt i 40 px-rutorna, och 10 regler har inget tecken i data/tecken.json att rendera. regel-ok betyder att formen, läget eller kontakten på arket stämmer med symbolens namn; tecknen är fortfarande ogranskade utkast. B40 (sprint 48): alla 99 symboler som förekommer i minst 200 lexikontecken har en rad (nyckeln vanliga är den frysta listan med antal). 27 nya rader i fallande frekvens: token där motorn redan har handform, läge eller rörelse (namn enligt tsplex), annars lucka B6 (handformer), B9 (lägen och relationer) eller B42 (växelvis, böjs, entré och vinkel: omvandlaren och motorn saknar rörelsearten; en egen samlande backloggrad kräver en prognosrad från planeringen och är inte lagd än). Alla nya rader har en öppen fråga (fraga). Lägen utan token har gruppen lägeslucka, och interaktions- och rörelsearter utanför rörelsegruppen har grupperna interaktion och rorelseart. Täckning: 11676 av 19297 (60,5 %) (npm run tecken med dumpen); målet 80 % återstår.",
   "rader": [
     {
       "kod": "U+10C922",
@@ -1039,6 +1039,761 @@
       "arkfil": "ej renderat",
       "fraga": "Öppen fråga (B39, sprint 45): stämmer båge (handextern rörelseart) ({\"steg.typ\":\"båge\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
       "forekomst": []
+    },
+    {
+      "kod": "U+10C987",
+      "grupp": "interaktion",
+      "namn": "interaktionsart: växelvis",
+      "lucka": "B42",
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): interaktionsart: växelvis väntar på B42. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (1247 lexikontecken). Motorn har inga växelvisa tvåhandssteg (tvahand är divergera, konvergera eller studs). Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": ["02158"]
+    },
+    {
+      "kod": "U+10C98C",
+      "grupp": "rorelse",
+      "namn": "modifikator: i höjdled",
+      "token": {
+        "steg.hall": "upp"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): stämmer modifikator: i höjdled ({\"steg.hall\":\"upp\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (587 lexikontecken). Samma mönster som i djupled (U+10C98B, steg.hall fram): höjdled blir håll upp. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C93C",
+      "grupp": "läge",
+      "namn": "näsan",
+      "token": {
+        "start.lage": "näsa"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): stämmer näsan ({\"start.lage\":\"näsa\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (578 lexikontecken). Motorn har läget näsa. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C928",
+      "grupp": "handform",
+      "namn": "L-handen",
+      "token": {
+        "form": "L"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): stämmer L-handen ({\"form\":\"L\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (523 lexikontecken). Motorn har handformen L. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C965",
+      "grupp": "rorelse",
+      "namn": "förs i djupled / framåt–inåt",
+      "token": {
+        "steg.typ": "för",
+        "steg.hall": "fram"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): stämmer förs i djupled / framåt–inåt ({\"steg.typ\":\"för\",\"steg.hall\":\"fram\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (507 lexikontecken). Samma mönster som i sidled (U+10C964) och i höjdled (U+10C968): första riktningen. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C93B",
+      "grupp": "relation",
+      "namn": "innanför/bakom",
+      "lucka": "B9",
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): innanför/bakom väntar på B9. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (473 lexikontecken). Motorn har inget allmänt läge bakom ett annat läge (B9), som bredvid (U+10C93A). Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C95B",
+      "grupp": "relation",
+      "namn": "framför",
+      "lucka": "B9",
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): framför väntar på B9. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (466 lexikontecken). Motorn har inget allmänt läge framför ett annat läge (B9), som bredvid (U+10C93A). Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C92A",
+      "grupp": "handform",
+      "namn": "krokfingret",
+      "token": {
+        "form": "krokfinger"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): stämmer krokfingret ({\"form\":\"krokfinger\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (464 lexikontecken). Motorn har handformen krokfinger. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C914",
+      "grupp": "läge",
+      "namn": "bröstet, höger sida",
+      "token": {
+        "start.lage": "bröstsida"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): stämmer bröstet, höger sida ({\"start.lage\":\"bröstsida\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (442 lexikontecken). Motorns bröstsida är höger sida för höger hand (speglas för vänster). Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C982",
+      "grupp": "rorelse",
+      "namn": "modifikator: mot varandra",
+      "token": {
+        "steg.tvahand": "konvergera"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): stämmer modifikator: mot varandra ({\"steg.tvahand\":\"konvergera\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (421 lexikontecken). Samma token som konvergerar (U+10C985). Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C949",
+      "grupp": "handform",
+      "namn": "raka måtthanden",
+      "lucka": "B6",
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): raka måtthanden väntar på B6. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (388 lexikontecken). Motorn har bara måtthanden (matt), inte den raka varianten (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C944",
+      "grupp": "handform",
+      "namn": "tumvinkelhanden",
+      "lucka": "B6",
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): tumvinkelhanden väntar på B6. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (379 lexikontecken). Motorn har vinkelhanden men inte tumvinkelhanden (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C902",
+      "grupp": "lägeslucka",
+      "namn": "ansiktet, övre delen",
+      "lucka": "B9",
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): ansiktet, övre delen väntar på B9. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (379 lexikontecken). Motorn har inget läge för ett område i ansiktet, bara punkter (B9). Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C9A8",
+      "grupp": "rorelseart",
+      "namn": "handintern rörelseart: böjs",
+      "lucka": "B42",
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): handintern rörelseart: böjs väntar på B42. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (357 lexikontecken). Motorn har formbyte (form) men ingen böjning av fingrarna som egen rörelseart. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C991",
+      "grupp": "rorelseart",
+      "namn": "hålls stilla",
+      "token": {
+        "steg.typ": "håll"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): stämmer hålls stilla ({\"steg.typ\":\"håll\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (337 lexikontecken). Motorns steg håll. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C906",
+      "grupp": "lägeslucka",
+      "namn": "ansiktet / huvudhöjd",
+      "lucka": "B9",
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): ansiktet / huvudhöjd väntar på B9. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (326 lexikontecken). Motorn har inget läge för ett område i ansiktet eller huvudhöjd framför kroppen (B9). Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C91E",
+      "grupp": "läge",
+      "namn": "halsen",
+      "token": {
+        "start.lage": "hals"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): stämmer halsen ({\"start.lage\":\"hals\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (306 lexikontecken). Motorn har läget hals. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C977",
+      "grupp": "rorelse",
+      "namn": "förs kort uppåt",
+      "token": {
+        "steg.typ": "för",
+        "steg.hall": "upp"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): stämmer förs kort uppåt ({\"steg.typ\":\"för\",\"steg.hall\":\"upp\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (300 lexikontecken). Samma mönster som förs kort nedåt (U+10C978): längden är inte med i token. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C92E",
+      "grupp": "handform",
+      "namn": "tupphanden",
+      "lucka": "B6",
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): tupphanden väntar på B6. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (276 lexikontecken). Motorn saknar tupphanden (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C951",
+      "grupp": "handform",
+      "namn": "flyghanden",
+      "lucka": "B6",
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): flyghanden väntar på B6. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (254 lexikontecken). Motorn saknar flyghanden (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C95A",
+      "grupp": "relation",
+      "namn": "nedanför",
+      "lucka": "B9",
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): nedanför väntar på B9. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (252 lexikontecken). Motorn har inget allmänt läge under ett annat läge (B9), som bredvid (U+10C93A). Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C96D",
+      "grupp": "interaktion",
+      "namn": "interaktionsart: entré / mottagning",
+      "lucka": "B42",
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): interaktionsart: entré / mottagning väntar på B42. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (249 lexikontecken). Motorn har ingen tvåhandsrörelse där ena handen går in i den andra. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C976",
+      "grupp": "rorelse",
+      "namn": "förs kort inåt/bakåt",
+      "token": {
+        "steg.typ": "för",
+        "steg.hall": "in"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): stämmer förs kort inåt/bakåt ({\"steg.typ\":\"för\",\"steg.hall\":\"in\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (230 lexikontecken). Samma mönster som förs kort nedåt (U+10C978): längden är inte med i token. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C915",
+      "grupp": "lägeslucka",
+      "namn": "bröstet, vänster sida",
+      "lucka": "B9",
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): bröstet, vänster sida väntar på B9. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (228 lexikontecken). Motorns bröstsida är bara på den egna handens sida; läget på motsatt sida saknas (B9). Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C916",
+      "grupp": "läge",
+      "namn": "magen / mellangärdet",
+      "token": {
+        "start.lage": "mage"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): stämmer magen / mellangärdet ({\"start.lage\":\"mage\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (212 lexikontecken). Motorn har läget mage. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C96E",
+      "grupp": "interaktion",
+      "namn": "interaktionsart: vinkel",
+      "lucka": "B42",
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): interaktionsart: vinkel väntar på B42. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (210 lexikontecken). Motorn har kors, hakning och flätas men ingen vinkelrelation mellan händerna. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C912",
+      "grupp": "lägeslucka",
+      "namn": "underarmen",
+      "lucka": "B9",
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B40, sprint 48): underarmen väntar på B9. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (209 lexikontecken). Motorn har inget läge på armen (B9: överarm, underarm, handled). Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "forekomst": []
     }
-  ]
+  ],
+  "vanliga": {
+    "beskrivning": "B40 (sprint 48): fryst lista över symboler som förekommer i minst 200 lexikontecken (verktyg/frekvens.mjs symboler), räknad på den lokala lexikondumpen 2026-12-20. Bara kodpunkt och antal tecken, inga lexikonrader. test/symboler-vanliga.test.js kräver att varje symbol här har en rad med token eller en lucka-kod som finns i docs/backlogg.csv.",
+    "grans": 200,
+    "hamtad": "2026-12-20",
+    "tackning": "Täckning: 11676 av 19297 (60,5 %)",
+    "symboler": [
+      {
+        "kod": "U+10C97C",
+        "antal": 11140
+      },
+      {
+        "kod": "U+10C91F",
+        "antal": 10914
+      },
+      {
+        "kod": "U+10C934",
+        "antal": 8911
+      },
+      {
+        "kod": "U+10C935",
+        "antal": 8362
+      },
+      {
+        "kod": "U+10C958",
+        "antal": 7829
+      },
+      {
+        "kod": "U+10C936",
+        "antal": 7311
+      },
+      {
+        "kod": "U+10C922",
+        "antal": 7144
+      },
+      {
+        "kod": "U+10C97B",
+        "antal": 6392
+      },
+      {
+        "kod": "U+10C960",
+        "antal": 6312
+      },
+      {
+        "kod": "U+10C959",
+        "antal": 6195
+      },
+      {
+        "kod": "U+10C954",
+        "antal": 5867
+      },
+      {
+        "kod": "U+10C953",
+        "antal": 5519
+      },
+      {
+        "kod": "U+10C957",
+        "antal": 4338
+      },
+      {
+        "kod": "U+10C967",
+        "antal": 3816
+      },
+      {
+        "kod": "U+10C971",
+        "antal": 3751
+      },
+      {
+        "kod": "U+10C938",
+        "antal": 3341
+      },
+      {
+        "kod": "U+10C983",
+        "antal": 3233
+      },
+      {
+        "kod": "U+10C948",
+        "antal": 3195
+      },
+      {
+        "kod": "U+10C986",
+        "antal": 3174
+      },
+      {
+        "kod": "U+10C937",
+        "antal": 2712
+      },
+      {
+        "kod": "U+10C926",
+        "antal": 2690
+      },
+      {
+        "kod": "U+10C989",
+        "antal": 2502
+      },
+      {
+        "kod": "U+10C939",
+        "antal": 2456
+      },
+      {
+        "kod": "U+10C963",
+        "antal": 2432
+      },
+      {
+        "kod": "U+10C943",
+        "antal": 2421
+      },
+      {
+        "kod": "U+10C972",
+        "antal": 2376
+      },
+      {
+        "kod": "U+10C966",
+        "antal": 1834
+      },
+      {
+        "kod": "U+10C970",
+        "antal": 1707
+      },
+      {
+        "kod": "U+10C961",
+        "antal": 1684
+      },
+      {
+        "kod": "U+10C97F",
+        "antal": 1636
+      },
+      {
+        "kod": "U+10C979",
+        "antal": 1632
+      },
+      {
+        "kod": "U+10C97E",
+        "antal": 1608
+      },
+      {
+        "kod": "U+10C93A",
+        "antal": 1463
+      },
+      {
+        "kod": "U+10C984",
+        "antal": 1380
+      },
+      {
+        "kod": "U+10C956",
+        "antal": 1348
+      },
+      {
+        "kod": "U+10C980",
+        "antal": 1254
+      },
+      {
+        "kod": "U+10C987",
+        "antal": 1247
+      },
+      {
+        "kod": "U+10C927",
+        "antal": 1231
+      },
+      {
+        "kod": "U+10C903",
+        "antal": 1194
+      },
+      {
+        "kod": "U+10C925",
+        "antal": 1169
+      },
+      {
+        "kod": "U+10C913",
+        "antal": 1147
+      },
+      {
+        "kod": "U+10C962",
+        "antal": 1140
+      },
+      {
+        "kod": "U+10C92D",
+        "antal": 1139
+      },
+      {
+        "kod": "U+10C923",
+        "antal": 1136
+      },
+      {
+        "kod": "U+10C924",
+        "antal": 1080
+      },
+      {
+        "kod": "U+10C978",
+        "antal": 1007
+      },
+      {
+        "kod": "U+10C90C",
+        "antal": 988
+      },
+      {
+        "kod": "U+10C96F",
+        "antal": 987
+      },
+      {
+        "kod": "U+10C91B",
+        "antal": 944
+      },
+      {
+        "kod": "U+10C94B",
+        "antal": 892
+      },
+      {
+        "kod": "U+10C985",
+        "antal": 855
+      },
+      {
+        "kod": "U+10C945",
+        "antal": 850
+      },
+      {
+        "kod": "U+10C98A",
+        "antal": 841
+      },
+      {
+        "kod": "U+10C975",
+        "antal": 837
+      },
+      {
+        "kod": "U+10C94C",
+        "antal": 826
+      },
+      {
+        "kod": "U+10C929",
+        "antal": 819
+      },
+      {
+        "kod": "U+10C92B",
+        "antal": 773
+      },
+      {
+        "kod": "U+10C988",
+        "antal": 749
+      },
+      {
+        "kod": "U+10C946",
+        "antal": 709
+      },
+      {
+        "kod": "U+10C98B",
+        "antal": 673
+      },
+      {
+        "kod": "U+10C964",
+        "antal": 643
+      },
+      {
+        "kod": "U+10C98C",
+        "antal": 587
+      },
+      {
+        "kod": "U+10C93C",
+        "antal": 578
+      },
+      {
+        "kod": "U+10C928",
+        "antal": 523
+      },
+      {
+        "kod": "U+10C965",
+        "antal": 507
+      },
+      {
+        "kod": "U+10C96B",
+        "antal": 504
+      },
+      {
+        "kod": "U+10C93B",
+        "antal": 473
+      },
+      {
+        "kod": "U+10C95B",
+        "antal": 466
+      },
+      {
+        "kod": "U+10C92A",
+        "antal": 464
+      },
+      {
+        "kod": "U+10C932",
+        "antal": 458
+      },
+      {
+        "kod": "U+10C914",
+        "antal": 442
+      },
+      {
+        "kod": "U+10C968",
+        "antal": 438
+      },
+      {
+        "kod": "U+10C93D",
+        "antal": 436
+      },
+      {
+        "kod": "U+10C982",
+        "antal": 421
+      },
+      {
+        "kod": "U+10C90A",
+        "antal": 409
+      },
+      {
+        "kod": "U+10C973",
+        "antal": 390
+      },
+      {
+        "kod": "U+10C949",
+        "antal": 388
+      },
+      {
+        "kod": "U+10C902",
+        "antal": 379
+      },
+      {
+        "kod": "U+10C944",
+        "antal": 379
+      },
+      {
+        "kod": "U+10C98E",
+        "antal": 379
+      },
+      {
+        "kod": "U+10C9A8",
+        "antal": 357
+      },
+      {
+        "kod": "U+10C9AA",
+        "antal": 339
+      },
+      {
+        "kod": "U+10C991",
+        "antal": 337
+      },
+      {
+        "kod": "U+10C906",
+        "antal": 326
+      },
+      {
+        "kod": "U+10C91E",
+        "antal": 306
+      },
+      {
+        "kod": "U+10C955",
+        "antal": 305
+      },
+      {
+        "kod": "U+10C977",
+        "antal": 300
+      },
+      {
+        "kod": "U+10C942",
+        "antal": 291
+      },
+      {
+        "kod": "U+10C97D",
+        "antal": 288
+      },
+      {
+        "kod": "U+10C92E",
+        "antal": 276
+      },
+      {
+        "kod": "U+10C951",
+        "antal": 254
+      },
+      {
+        "kod": "U+10C95A",
+        "antal": 252
+      },
+      {
+        "kod": "U+10C96D",
+        "antal": 249
+      },
+      {
+        "kod": "U+10C976",
+        "antal": 230
+      },
+      {
+        "kod": "U+10C915",
+        "antal": 228
+      },
+      {
+        "kod": "U+10C907",
+        "antal": 222
+      },
+      {
+        "kod": "U+10C916",
+        "antal": 212
+      },
+      {
+        "kod": "U+10C96E",
+        "antal": 210
+      },
+      {
+        "kod": "U+10C912",
+        "antal": 209
+      }
+    ]
+  }
 }

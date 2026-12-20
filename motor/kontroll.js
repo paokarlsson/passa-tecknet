@@ -215,14 +215,29 @@
    *  ('hatten' för huvudbonaden, 'håret' för hårkapslarna), max över delens kapslar.
    *  Tom lista utan TeckenUtseende eller utan huvudbonad. Vid avsiktlig kontakt med
    *  huvudet tas brättets kapslar bort, så att pannkontakt med hatt inte larmar. */
+  /** K4: vad som flyttas undan när handen arbetar vid huvudet. delar: Set/lista med
+   *  kroppsdelar (från kontaktDelar) eller ett recept. Ren funktion, samma svar används av
+   *  kontrollens kapslar och av render3d (val.huvudUndan i visaPoser), så att det som
+   *  ritas stämmer med det som mäts. bratte: andel av hattbrättet som är kvar (0 = indraget),
+   *  skarm: 'fram' eller 'upp' (kepsens skärm uppfälld mot kullen), harBak: meter som långt
+   *  hår och page-lugg skjuts bakåt bakom pannlinjen. */
+  function huvudUndan(delar) {
+    if (delar && !(delar instanceof Set) && !Array.isArray(delar)) delar = kontaktDelar(delar);
+    const vid = !!delar && (delar instanceof Set ? delar.has('huvudet') : delar.includes('huvudet'));
+    return vid ? { bratte: 0, skarm: 'upp', harBak: 0.02 } : { bratte: 1, skarm: 'fram', harBak: 0 };
+  }
+
   function tillbehorDjup(u, delar) {
     const TU = root.TeckenUtseende;
     if (!u || !TU || !TU.tillbehorKapslar || !u.huvudbonad || u.huvudbonad === 'ingen') return [];
     const alla = TU.tillbehorKapslar(u);
     const antalBonad = TU.tillbehorKapslar(Object.assign({}, u, { har: 'kort' })).length;
-    const grupper = { hatten: [], håret: [] };
+    const grupper = { hatten: [], håret: [] }, undan = huvudUndan(delar);
     alla.forEach((k, i) => {
-      if (delar.has('huvudet') && String(k.namn || '').startsWith('brätte')) return;
+      const namn = String(k.namn || '');
+      if (undan.bratte === 0 && namn.startsWith('brätte')) return;
+      if (undan.skarm === 'upp' && namn === 'skärm') return;      // uppfälld skärm ligger mot kullen
+      if (undan.harBak && i >= antalBonad) k = Object.assign({}, k, { a: [k.a[0], k.a[1], k.a[2] - undan.harBak], b: [k.b[0], k.b[1], k.b[2] - undan.harBak] });
       grupper[i < antalBonad ? 'hatten' : 'håret'].push(k);
     });
     return Object.entries(grupper).filter(([, ks]) => ks.length)
@@ -382,5 +397,5 @@
     return res;
   }
 
-  root.TeckenKontroll = { rackvidd, handled, fart, kollision, bild, kontaktfel, kontrolleraTecken, djupKapsel, GRANS };
+  root.TeckenKontroll = { rackvidd, handled, fart, kollision, bild, kontaktfel, kontrolleraTecken, djupKapsel, huvudUndan, GRANS };
 })(typeof window !== 'undefined' ? window : globalThis);

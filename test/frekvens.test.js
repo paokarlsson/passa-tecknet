@@ -80,6 +80,8 @@ test('skriptet skriver tecken till data/frekvens.json och behåller övriga fäl
   mkdirSync(join(tmp, 'verktyg'));
   mkdirSync(join(tmp, 'data'));
   copyFileSync(join(rot, 'verktyg/frekvens.mjs'), join(tmp, 'verktyg/frekvens.mjs'));
+  // frekvens.mjs importerar lexikon.mjs (B40: symbolfrekvens), så den kopieras med.
+  copyFileSync(join(rot, 'verktyg/lexikon.mjs'), join(tmp, 'verktyg/lexikon.mjs'));
   copyFileSync(join(rot, 'data/frekvens.json'), join(tmp, 'data/frekvens.json'));
   // Påhittad CSV, inte korpusdata.
   const csv = join(tmp, 'pahittad.csv');

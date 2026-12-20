@@ -1,6 +1,7 @@
 'use strict';
 // F4: utkastläget. Läser index.html och spel.js som text (som spel.test.js) och testar hjälparna i spel.js.
-// Undantag: pluggvyn (Pluggkort) finns inte än (pausad) och testas därför inte här.
+// Pluggvyn (Pluggkort) finns inte än (pausad). Testet nedan för pluggvyn kräver därför bara att en
+// framtida pluggvy (en fil i app/ som nämner Pluggkort eller id="plugg...") använder samma hjälpare.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -80,4 +81,98 @@ test('Dölj utkast tömmer aldrig listan: då visas alla och en notis', () => {
   assert.match(r.notis, /alla visas/);
   const g = { tecken: { hej: { status: 'godkant' } } };
   assert.strictEqual(S.filtreraUtkast(recept, g, true).recept, recept, 'ett tecken räcker inte för spelet');
+});
+
+// --- F4, sista 5 %: alla utkast i datat, pluggvyn, Om-vyn och hela app/ ---
+
+const granskningData = require('../data/granskning.json');
+const receptData = require('../data/tecken.json');
+
+/** Alla textfiler i app/ (rekursivt), som [relativ sökväg, innehåll]. */
+function appFiler() {
+  const ut = [];
+  const gaa = (dir) => {
+    for (const e of fs.readdirSync(path.join(ROT, dir), { withFileTypes: true })) {
+      const rel = path.join(dir, e.name);
+      if (e.isDirectory()) gaa(rel);
+      else if (/\.(html|js|mjs|css|webmanifest|json|svg)$/.test(e.name)) ut.push([rel, las(rel)]);
+    }
+  };
+  gaa('app');
+  return ut;
+}
+
+test('varje tecken med status utkast i datat får märket och lexikonlänken i spelvyn', () => {
+  const utkast = Object.keys(receptData).filter((id) => {
+    const p = granskningData.tecken[id];
+    return !p || p.status === 'utkast';
+  });
+  assert.ok(utkast.length > 0, 'inga utkast i datat: testet testar inget');
+  for (const id of utkast) {
+    assert.strictEqual(S.arUtkast(granskningData, id), true, id + ' ska räknas som utkast (märket)');
+    const lank = S.lexikonLank(receptData[id].lex);
+    assert.ok(lank, id + ' saknar lexikonlänk');
+    assert.match(lank, /^https:\/\/teckensprakslexikon\.su\.se\/ord\/\d+$/);
+  }
+  // Spelvyn: märket visas när arUtkast är sant, länken sätts från lexikonLank för samma tecken.
+  assert.match(html, /\$\('utkast-rad'\)\.hidden = !S\.arUtkast\(granskning, f\.tecken\)/);
+  assert.match(html, /S\.arUtkast\(granskning, res\.facit\) \? S\.lexikonLank\(recept\[res\.facit\]\.lex\)/);
+  assert.match(html, /\$\('lexlank'\)\.href = lank; \$\('lexlank'\)\.hidden = false;/);
+  // Märket och länken ligger i samma rad, så märket visas aldrig utan att länken kan visas.
+  assert.match(html, /id="utkast-rad"[^>]*><span class="utkastmarke">Utkast<\/span> <a id="lexlank"/);
+});
+
+test('pluggvyn: finns den använder den samma märke och lexikonlänk som spelvyn', () => {
+  // Rader som bara säger att pluggvyn inte finns än räknas inte.
+  const plugg = appFiler()
+    .map(([f, t]) => [f, t.split('\n').filter((r) => !/finns inte än/.test(r)).join('\n')])
+    .filter(([, t]) => /Pluggkort|id="plugg/i.test(t));
+  for (const [f, t] of plugg) {
+    assert.match(t, /arUtkast\(/, f + ': pluggvyn saknar utkastmärket');
+    assert.match(t, /lexikonLank\(/, f + ': pluggvyn saknar lexikonlänken');
+    assert.match(t, /utkastmarke/, f + ': pluggvyn saknar märket Utkast');
+  }
+  // Hjälparna som pluggvyn ska använda exporteras från spel.js.
+  for (const fn of ['arUtkast', 'lexikonLank', 'filtreraUtkast']) assert.strictEqual(typeof S[fn], 'function', fn);
+});
+
+test('alla länkar till lexikonet och licensen öppnas i ny flik med rel=noopener', () => {
+  const lankar = html.match(/<a\b[^>]*(teckensprakslexikon|creativecommons|id="lexlank")[^>]*>/g) || [];
+  assert.ok(lankar.length >= 3, 'för få lexikon-/licenslänkar');
+  for (const a of lankar) {
+    assert.match(a, /target="_blank"/, a);
+    assert.match(a, /rel="[^"]*\bnoopener\b[^"]*"/, a);
+  }
+});
+
+test('Om-vyn (sidfoten) erkänner Stockholms universitet och CC BY-NC-SA 4.0', () => {
+  const om = html.match(/<footer class="sidfot">[\s\S]*?<\/footer>/)[0];
+  assert.match(om, /href="https:\/\/teckensprakslexikon\.su\.se\/"/);
+  assert.match(om, /Stockholms universitet/);
+  assert.match(om, /CC BY-NC-SA 4\.0/);
+  assert.match(om, /ingen kommersiell användning/);
+});
+
+test('Dölj utkast tar bort utkasten ur urvalet med riktigt data', () => {
+  const g = JSON.parse(JSON.stringify(granskningData));
+  const ids = Object.keys(receptData);
+  // Två granskade tecken, resten utkast: bara de granskade blir kvar.
+  g.tecken[ids[0]].status = 'godkant';
+  g.tecken[ids[1]].status = 'granskat';
+  const r = S.filtreraUtkast(receptData, g, true);
+  assert.deepStrictEqual(Object.keys(r.recept).sort(), [ids[0], ids[1]].sort());
+  for (const id of Object.keys(r.recept)) assert.strictEqual(S.arUtkast(g, id), false);
+  assert.strictEqual(r.notis, null);
+  // Avstängd inställning: alla visas.
+  assert.strictEqual(S.filtreraUtkast(receptData, g, false).recept, receptData);
+  // Spelet använder det filtrerade urvalet när ordlistan byggs.
+  assert.match(html, /const urval = S\.filtreraUtkast\(recept, granskning, doljUtkast\.checked\)/);
+});
+
+test('ingen film bäddas in: ingen video, iframe, object eller embed någonstans i app/', () => {
+  for (const [f, t] of appFiler()) {
+    assert.doesNotMatch(t, /<(video|iframe|object|embed)\b/i, f);
+    assert.doesNotMatch(t, /createElement\(\s*['"`](video|iframe|object|embed)/i, f);
+    assert.doesNotMatch(t, /teckensprakslexikon\.su\.se[^"'`\s]*\.(mp4|webm|m3u8)/i, f + ': länk direkt till film');
+  }
 });
