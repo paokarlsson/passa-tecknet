@@ -1,7 +1,7 @@
 /* Teckenmotorns teckning: en tecknad 3D-figur byggd av rundade former.
  * Figuren, kläderna och färgerna är gjorda för det här projektet.
  * three.js används bara som ritverktyg (WebGL). */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+import * as THREE from './vendor/three.module.min.js';
 
 const T = window.Tecken, U = window.TeckenUtseende;
 const { V, FIG, HAND } = T;

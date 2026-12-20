@@ -97,3 +97,45 @@ test('steg som inte är objekt och tid som NaN-sträng', () => {
 test('valideraAlla med icke-objekt', () => {
   assert.deepStrictEqual(valideraAlla(null), ['(recept): måste vara ett objekt med recept']);
 });
+
+// B4 (andra hälften): V.steg, V.bekvam, delaUpp och felText.
+const { delaUpp, felText } = require('../motor/validera.js');
+
+test('V.steg med okänt håll ger fel med sökväg', () => {
+  const r = structuredClone(recept.tack);
+  r.V = { steg: [{ typ: 'för', hall: 'framm' }] };
+  assert.deepStrictEqual(valideraRecept('x', r), ["x: V.steg[0].hall: okänt håll 'framm'"]);
+});
+
+test('V.steg som inte är lista och V.bekvam som inte är tal', () => {
+  const r = structuredClone(recept.tack);
+  r.V = { steg: {} };
+  assert.deepStrictEqual(valideraRecept('x', r), ['x: V.steg: måste vara en lista']);
+  const r2 = structuredClone(recept.tack);
+  r2.V = { bekvam: 'mycket' };
+  const fel = valideraRecept('x', r2);
+  assert.strictEqual(fel.length, 1, JSON.stringify(fel));
+  assert.ok(fel[0].startsWith('x: V.bekvam: måste vara ett tal'), fel[0]);
+});
+
+test('delaUpp skiljer trasiga recept från hela', () => {
+  const trasig = structuredClone(recept.tack);
+  trasig.form = 'flatt';
+  const indata = { tack: trasig, hej: recept.hej };
+  const { giltiga, fel } = delaUpp(indata);
+  assert.deepStrictEqual(Object.keys(giltiga), ['hej']);
+  assert.strictEqual(giltiga.hej, recept.hej, 'samma objekt');
+  assert.deepStrictEqual(fel, ["tack: form: okänd handform 'flatt'"]);
+  assert.deepStrictEqual(delaUpp(recept).fel, []);
+  assert.strictEqual(Object.keys(delaUpp(recept).giltiga).length, 6);
+  assert.deepStrictEqual(delaUpp(null).giltiga, {});
+  assert.strictEqual(delaUpp(null).fel.length, 1);
+});
+
+test('felText är tom utan fel och listar fel med id annars', () => {
+  assert.strictEqual(felText([]), '');
+  const t = felText(["tack: form: okänd handform 'flatt'", 'hej: rikt: saknat fält']);
+  assert.ok(t.startsWith('Trasiga recept (2 fel):\n'), t);
+  assert.ok(t.includes("tack: form: okänd handform 'flatt'"));
+  assert.ok(t.includes('hej: rikt: saknat fält'));
+});

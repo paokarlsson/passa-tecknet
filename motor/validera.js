@@ -3,8 +3,9 @@
  * begripliga fel av typen «tack: steg[1].hall: okänt håll 'framm'».
  *
  * Kräver att engine.js redan är laddad (globalThis.Tecken). Sätter
- * root.ReceptValidering = { valideraRecept(id, r), valideraAlla(recept) }.
- * Båda returnerar en lista med felsträngar. Tom lista betyder giltigt. */
+ * root.ReceptValidering = { valideraRecept(id, r), valideraAlla(recept), delaUpp, felText }.
+ * De två första returnerar en lista med felsträngar. Tom lista betyder giltigt.
+ * delaUpp(recept) ger { giltiga, fel } och felText(fel) en text för felrutan. */
 (function (root) {
   'use strict';
   const T = root.Tecken || (typeof require === 'function' ? (require('./engine.js'), root.Tecken) : null);
@@ -124,6 +125,8 @@
         if (r.V.rikt !== undefined) hall('V.rikt', r.V.rikt);
         if (r.V.vrid !== undefined) hall('V.vrid', r.V.vrid);
         start('V.start', r.V.start);
+        if (r.V.steg !== undefined) stegLista('V.steg', r.V.steg);
+        if (r.V.bekvam !== undefined) ändligt('V.bekvam', r.V.bekvam);
       }
     }
     return fel;
@@ -134,7 +137,24 @@
     return Object.keys(recept).reduce((alla, id) => alla.concat(valideraRecept(id, recept[id])), []);
   }
 
-  const api = { valideraRecept, valideraAlla, STEGTYPER: Object.keys(STEGTYPER) };
+  // Delar upp recepten i giltiga (samma objekt) och en lista med alla fel.
+  function delaUpp(recept) {
+    if (!recept || typeof recept !== 'object' || ARRAYFORM(recept)) return { giltiga: {}, fel: ['(recept): måste vara ett objekt med recept'] };
+    const giltiga = {}, fel = [];
+    for (const id of Object.keys(recept)) {
+      const f = valideraRecept(id, recept[id]);
+      if (f.length) fel.push(...f); else giltiga[id] = recept[id];
+    }
+    return { giltiga, fel };
+  }
+
+  // Felen som läsbar text för felrutan. Tom sträng när inget är fel.
+  function felText(fel) {
+    if (!fel || !fel.length) return '';
+    return 'Trasiga recept (' + fel.length + ' fel):\n' + fel.join('\n');
+  }
+
+  const api = { valideraRecept, valideraAlla, delaUpp, felText, STEGTYPER: Object.keys(STEGTYPER) };
   root.ReceptValidering = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -146,6 +146,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </main>
 
 <script src="engine.js"></script>
+<script src="validera.js"></script>
 <script src="signs.js"></script>
 <script src="utseende.js"></script>
 <script type="module">
@@ -190,7 +191,8 @@ const textAv = (v) => (v === true ? 'ja' : v === false ? 'nej' : String(v));
 function start(sparat) {
   const lage = Object.assign({ tecken: 'hej', fart: 1, vy: 0, spegel: false, narbild: false, helfigur: false, utseende: null,
     spelar: !matchMedia('(prefers-reduced-motion: reduce)').matches }, sparat || {});
-  if (!TeckenRecept[lage.tecken]) lage.tecken = 'hej';
+  if (!Object.keys(TeckenRecept).length) return;           // inga giltiga recept: bara felrutan (från signs.js) visas
+  if (!TeckenRecept[lage.tecken]) lage.tecken = Object.keys(TeckenRecept)[0];
   if (!lage.utseende) { try { lage.utseende = JSON.parse(localStorage.getItem('teckenmotorn-tecknare')); } catch (e) { /* ingen sparad tecknare */ } }
   if (!lage.utseende) lage.utseende = U.FORVAL[0];
   window.claude?.hot?.snapshot(() => lage);

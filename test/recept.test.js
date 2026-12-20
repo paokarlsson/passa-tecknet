@@ -37,6 +37,7 @@ const vm = require('node:vm');
 test('ingen receptdata kvar i motor/', () => {
   const mapp = path.join(__dirname, '..', 'motor');
   for (const fil of fs.readdirSync(mapp)) {
+    if (!fs.statSync(path.join(mapp, fil)).isFile()) continue;   // t.ex. vendor/
     const text = fs.readFileSync(path.join(mapp, fil), 'utf8');
     for (const id of Object.keys(json)) {
       assert.ok(!new RegExp(`\\b${id}\\s*:\\s*\\{\\s*ord\\s*:`).test(text), `${fil} innehåller receptet ${id}`);
@@ -61,7 +62,7 @@ test('signs.js i webbläsaren hämtar ../data/tecken.json relativt till skriptet
   assert.strictEqual(fonster.TeckenRecept, r);
 });
 
-test('signs.js i webbläsaren avvisar löftet när filen saknas', async () => {
+test('signs.js i webbläsaren löser löftet med tomma recept och sätter TeckenFel när filen saknas', async () => {
   const kod = fs.readFileSync(path.join(__dirname, '..', 'motor', 'signs.js'), 'utf8');
   const fonster = {
     document: { currentScript: null },
@@ -71,5 +72,8 @@ test('signs.js i webbläsaren avvisar löftet när filen saknas', async () => {
   };
   fonster.window = fonster;
   vm.runInNewContext(kod, fonster);
-  await assert.rejects(fonster.TeckenLaddning, /404/);
+  const r = await fonster.TeckenLaddning;
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(r)), {});
+  assert.strictEqual(fonster.TeckenFel.length, 1);
+  assert.match(fonster.TeckenFel[0], /404/);
 });

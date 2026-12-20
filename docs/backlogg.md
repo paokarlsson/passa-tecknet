@@ -28,7 +28,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B1 | Grundmotor: recept till rörelse | 1 Grund | Måste | Klar | L | Handform, riktning, vridning, läge och rörelse blir fingrar, armar och tidslinje. Sex tecken jämförda mot film. |  |
 | B2 | Munrörelser | 1 Grund | Måste | Klar | M | Tio munsegment enligt Bergman och Wallin, ett munspår per tecken. | B1 |
 | B3 | Recepten som data/tecken.json | 1 Grund | Måste | Klar | S | Recepten laddas ur en JSON-fil. Rundturen är testad: samma tidslinje för sex av sex. | B1 |
-| B4 | Receptschema och validering | 1 Grund | Måste | Pågår | S | Ett fel i ett recept ger ett begripligt felmeddelande med tecken och fält, inte en trasig figur. | B3 |
+| B4 | Receptschema och validering | 1 Grund | Måste | Klar | S | Ett fel i ett recept ger ett begripligt felmeddelande med tecken och fält, inte en trasig figur. | B3 |
 | B5 | Tester i Node | 1 Grund | Måste | Klar | S | Alla recept kompilerar, inga NaN, händerna inom räckhåll, på alla tio tecknare. | B3 |
 | B6 | Fler handformer | 3 Innehåll | Måste | Att göra | L | De 30 vanligaste handformerna i lexikonet finns (i dag 19) och är kontrollerade i närbild. | B1 |
 | B7 | Fingerrörelser | 2 Prototyp | Måste | Att göra | M | Fingrar kan spela, öppnas, stängas och böjas medan handen rör sig. | B1 |
@@ -172,7 +172,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
 | L1 | Nytt repo efter Kluriga kartans mall | 2 Prototyp | Måste | Pågår | S | Installerbar webbapp med service worker, precache, build-skript och GitHub Pages. |  |
-| L2 | 3D-biblioteket som lokal fil | 2 Prototyp | Måste | Att göra | S | three.js ligger i repot och fungerar offline. | L1 |
+| L2 | 3D-biblioteket som lokal fil | 2 Prototyp | Måste | Klar | S | three.js ligger i repot och fungerar offline. | L1 |
 | L3 | Mät på riktiga mobiler | 2 Prototyp | Måste | Att göra | M | En billig Android och en äldre iPhone klarar 30 bilder per sekund. | L2 |
 | L4 | Reservläge utan WebGL | 3 Innehåll | Bör | Att göra | M | Utan 3D visas ett tydligt meddelande eller en enklare ritning. | L2 |
 | L5 | Spara batteri | 2 Prototyp | Bör | Att göra | S | Ritningen pausar när inget rör sig och när appen ligger i bakgrunden. | L2 |
