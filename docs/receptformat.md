@@ -91,8 +91,31 @@ tills döva granskare har godkänt dem.
 
 ## Attityd från lexikonet
 
-**Utkast, teamets val med datum görs i nästa sprint, kan ändras av produktägaren.**
-Inget val är gjort här (sprint 32, B24). Tabellen visar hur lexikonets attityd
+### Teamets val 2026-12-20 (teamets val, kan ändras av produktägaren)
+
+Valet gjordes i sprint 33 (B24) av teamet enligt produktägarens standardbeslut.
+
+- **Tabellen nedan per handformsgrupp gäller** för hur lexikonets attityd skrivs som `rikt` och
+  `vrid` i nya och rättade recept.
+- **Kaffe (02042) får lexikonets attityd:** båda händerna framåtriktade (`rikt: "fram"`), aktiv
+  hand vänstervänd (`vrid: "vänster"`) och passiv hand högervänd (`V.vrid: "vänster"`, eftersom
+  motorn speglar V). Passiva handens `flytt` är ändrad från `[-0.105, 0.02, -0.045]` till
+  `[-0.013, 0.02, -0.045]` så att händerna hamnar mitt framför bröstet (mitten mellan händerna
+  ligger inom 2 cm från mittlinjen, se `test/recept.test.js`). Kontrollen (`motor/kontroll.js`)
+  ger inga fel för standardtecknaren.
+- **Kaffes cirkelriktning (för B26):** lexikonets transkription har U+10C989 och attitydtexten
+  säger *inåtgående cirklar*. Receptet har `{ typ: "cirkel", u: "fram", w: "vänster" }`: cirkeln
+  ligger i det vågräta planet, börjar framåt och går mot vänster, alltså inåt mot mittlinjen för
+  den aktiva högerhanden, moturs sett ovanifrån. Två varv, radie 0,022 m, oförändrat. B26 ger
+  U+10C989 den här riktningen.
+- **Underlag:** lexikonets film för 02042 (teckensprakslexikon.su.se, Stockholms universitet,
+  CC BY-NC-SA 4.0) hämtades tillfälligt till scratchpad som referens och jämfördes med
+  attitydtexten: *Knutna handen, framåtriktad och vänstervänd, förs i inåtgående cirklar med
+  bibehållen kontakt ovanpå knutna handen, framåtriktad och högervänd*. Filmen visar knutna,
+  staplade händer mitt framför bröstet. Filmen är inte incheckad.
+- Receptet är fortfarande ett ogranskat utkast tills döva granskare godkänt det.
+
+Tabellen visar hur lexikonets attityd
 (teckensprakslexikon.su.se, Stockholms universitet, CC BY-NC-SA 4.0) kan översättas till
 receptets `rikt` och `vrid`. Lexikonet beskriver en högerhänt tecknare: *-riktad* är åt vilket
 håll handens längdaxel pekar och *-vänd* är åt vilket håll handflatan är vänd. I motorn är
@@ -106,10 +129,10 @@ motorn (`vänster` blir tecknarens höger), så lexikonets *högervänd* för de
 | knuten | mellanhandens riktning, dit fingrarna skulle peka om de sträcktes | handflatans håll | mellanhandens håll | handflatans håll |
 | pek (pek, krokfinger) | pekfingrets riktning (som för flat) | handflatans håll | pekfingrets håll | handflatans håll |
 | T | mellanhandens riktning, inte tummens (öppen fråga till granskarna) | handflatans håll | mellanhandens håll | handflatans håll |
-| exempel: kaffe idag (`data/tecken.json`) | – | – | aktiv `["vänster","vänster","vänster","fram","upp"]`, passiv samma (speglad) | aktiv `in`, passiv `in` |
+| exempel: kaffe före B24 (sprint 32) | – | – | aktiv `["vänster","vänster","vänster","fram","upp"]`, passiv samma (speglad) | aktiv `in`, passiv `in` |
 | exempel: kaffe enligt lexikonet | framåtriktad (båda) | aktiv vänstervänd, passiv högervänd | `fram` för båda | aktiv `vänster`, passiv `V.vrid: "vänster"` (speglas till höger) |
 
-Skillnaden för kaffe är 90° kring den lodräta axeln för båda händerna: idag pekar knogarna mot
+Skillnaden för kaffe är 90° kring den lodräta axeln för båda händerna: före B24 pekade knogarna mot
 mitten och handflatorna mot kroppen, i lexikonet pekar händerna framåt och handflatorna mot
 mitten. Kontakten `lillsida` mot `peksida` gäller i båda varianterna (den övre handens
 lillfingersida ovanpå den undre handens pekfingersida), så den behövde inte rättas.

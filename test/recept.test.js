@@ -116,3 +116,19 @@ test('signs.js i webbläsaren löser löftet med tomma recept och sätter Tecken
   assert.strictEqual(fonster.TeckenFel.length, 1);
   assert.match(fonster.TeckenFel[0], /404/);
 });
+
+// B24 (sprint 33): kaffe har lexikonets attityd (02042), teamets val 2026-12-20, kan ändras av
+// produktägaren. Framåtriktade knutna händer, aktiv vänstervänd, passiv högervänd (V speglas,
+// så högervänd skrivs vrid 'vänster'). Händerna centrerade mitt framför bröstet.
+test('B24: kaffe har lexikonets attityd och händerna centrerade', () => {
+  const k = json.kaffe;
+  assert.strictEqual(k.rikt, 'fram');
+  assert.strictEqual(k.vrid, 'vänster');
+  assert.strictEqual(k.V.rikt, 'fram');
+  assert.strictEqual(k.V.vrid, 'vänster');
+  assert.deepStrictEqual(k.steg.map((s) => [s.typ, s.u, s.w]), [['cirkel', 'fram', 'vänster']]);
+  const tl = globalThis.Tecken.kompilera(k);
+  // Nyckel 2 är första nyckeln efter vilan. Mittpunkten mellan händerna ligger nära mittlinjen.
+  const mitt = (tl.H[2].W[0] + tl.V[2].W[0]) / 2;
+  assert.ok(Math.abs(mitt) < 0.02, `händernas mitt x=${mitt.toFixed(3)} m`);
+});

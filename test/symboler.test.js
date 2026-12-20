@@ -1,4 +1,4 @@
-// B25 (del 1, handformer, läge, kontakt och relation): symboltabellen data/lexikon/symboler.json.
+// B25 (handformer, läge, kontakt och relation) och B26 (rörelse, påbörjad): symboltabellen data/lexikon/symboler.json.
 // Källa: Svenskt teckenspråkslexikon, Stockholms universitet, CC BY-NC-SA 4.0.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -32,6 +32,18 @@ const LAGEKODER = new Set([
 ]);
 const KONTAKTKODER = new Set([0x10C91F, 0x10C961, 0x10C9B7]);
 const RELATIONSKODER = new Set([0x10C939, 0x10C93A, 0x10C93B, 0x10C95A, 0x10C95B, 0x10C96B, 0x10C98E, 0x10C9B4]);
+// B26: rörelsesymbolernas kodpunkter (rörelseriktning, handextern och handintern rörelseart
+// och deras modifikatorer). Interaktionsart (till exempel växelvis U+10C987) och övrigt räknas inte.
+const RORELSEKODER = new Set([
+  0x10C962, 0x10C963, 0x10C964, 0x10C965, 0x10C966, 0x10C967, 0x10C968, 0x10C969, 0x10C96A,
+  0x10C96F, 0x10C970, 0x10C971, 0x10C972, 0x10C973, 0x10C974, 0x10C975, 0x10C976, 0x10C977,
+  0x10C978, 0x10C979, 0x10C97A, 0x10C97D, 0x10C97E, 0x10C97F, 0x10C980, 0x10C982, 0x10C983,
+  0x10C984, 0x10C985, 0x10C986, 0x10C988, 0x10C989, 0x10C98A, 0x10C98B, 0x10C98C,
+]);
+// Kvar i B26: rörelsekodpunkter i urvalet som ännu saknar rad. Kaffes cirkel i sidled
+// (U+10C989) har riktningen från teamets val i docs/receptformat.md (B24), så i dag är 0 kvar.
+// Resten av B26 (0,3): rader för rörelsesymboler utanför urvalet och regel-ok.
+const KVAR_RORELSE = 0;
 const GRUPPKODER = { 'läge': LAGEKODER, kontakt: KONTAKTKODER, relation: RELATIONSKODER };
 const kodText = (cp) => 'U+' + cp.toString(16).toUpperCase();
 
@@ -111,7 +123,7 @@ test('varje handformskodpunkt i hela urvalet har en rad (kräver lokal lexikondu
 });
 
 test('läge, kontakt och relation: grupp stämmer med kodpunkten och token har rätt fält', () => {
-  const TILLATNA = ['start.lage', 'start.kontakt', 'del', 'flytt'];
+  const TILLATNA = ['start.lage', 'start.kontakt', 'steg.typ'];
   for (const r of tabell().rader) {
     if (!(r.grupp in GRUPPKODER)) continue;
     assert.ok(GRUPPKODER[r.grupp].has(parseInt(r.kod.slice(2), 16)), r.kod + ' hör inte till ' + r.grupp);
@@ -159,4 +171,79 @@ test('varje kodpunkt för läge, kontakt och relation i hela urvalet har en rad 
     const rader = new Set(tabell().rader.filter((r) => r.grupp === grupp).map((r) => r.kod));
     for (const k of koderI(text, ids, mangd)) assert.ok(rader.has(k), grupp + ': rad saknas för ' + k);
   }
+});
+
+// Motorns stegtyper läses ur engine.js (case i kompilera), så att tabellen inte kan
+// hänvisa till ett steg som motorn inte kan läsa.
+const STEGTYPER = new Set([...fs.readFileSync(path.join(ROT, 'motor', 'engine.js'), 'utf8')
+  .matchAll(/case '([^']+)':\s*(?:\{|lagg)/g)].map((m) => m[1]));
+const giltigtHall = (h) => { try { Tecken.hall(h); return true; } catch (e) { return false; } };
+
+test('B25: varje token är ett receptfält som motorn kan läsa (inga beskrivande platshållare)', () => {
+  const FALT = ['form', 'start.lage', 'start.kontakt', 'steg.typ', 'steg.hall', 'steg.u', 'steg.w'];
+  assert.ok(STEGTYPER.has('för') && STEGTYPER.has('cirkel'), 'stegtyperna ska gå att läsa ur motorn');
+  for (const r of tabell().rader) {
+    if (!r.token) continue;
+    for (const [falt, v] of Object.entries(r.token)) {
+      assert.ok(FALT.includes(falt), r.kod + ': okänt fält ' + falt);
+      if (falt === 'form') assert.ok(Object.hasOwn(Tecken.HANDFORM, v), r.kod + ': ' + v);
+      if (falt === 'start.lage') assert.ok(Object.hasOwn(Tecken.LAGE, v), r.kod + ': ' + v);
+      if (falt === 'start.kontakt') {
+        assert.ok(v === 'start.lage' || Tecken.kontaktNycklar.includes(v), r.kod + ': ' + v);
+      }
+      if (falt === 'steg.typ') assert.ok(STEGTYPER.has(v), r.kod + ': okänd stegtyp ' + v);
+      if (['steg.hall', 'steg.u', 'steg.w'].includes(falt)) assert.ok(giltigtHall(v), r.kod + ': okänt håll ' + v);
+    }
+  }
+});
+
+test('B25: inga rader för handformerna i B31 och B32, långfingret har lucka B6', () => {
+  const rader = tabell().rader.filter((r) => r.grupp === 'handform');
+  const lang = rader.find((r) => r.kod === 'U+10C92C');
+  assert.equal(lang.lucka, 'B6');
+  for (const r of rader) {
+    if (r.token) assert.notEqual(r.token.form, 'langfinger', r.kod);
+  }
+});
+
+test('B26: gruppen rorelse har raka rörelser och riktningar med steg, och spelar har lucka B7', () => {
+  const rader = tabell().rader.filter((r) => r.grupp === 'rorelse');
+  assert.ok(rader.length >= 10, 'gruppen rorelse ska ha rader');
+  for (const r of rader) assert.ok(RORELSEKODER.has(parseInt(r.kod.slice(2), 16)), r.kod + ' är ingen rörelse');
+  const rad = (k) => rader.find((r) => r.kod === k);
+  for (const [k, h] of [['U+10C963', 'höger'], ['U+10C966', 'upp'], ['U+10C967', 'ned'], ['U+10C983', 'fram']]) {
+    assert.deepEqual(rad(k).token, { 'steg.typ': 'för', 'steg.hall': h }, k);
+  }
+  assert.equal(rad('U+10C973').lucka, 'B7');
+});
+
+test('B26: kaffes cirkel i sidled (U+10C989) har riktningen i kaffes recept och i docs/receptformat.md', () => {
+  const rad = tabell().rader.find((r) => r.kod === 'U+10C989');
+  assert.ok(rad && rad.token, 'U+10C989 ska ha en rad med token');
+  const doc = fs.readFileSync(path.join(ROT, 'docs', 'receptformat.md'), 'utf8');
+  assert.match(doc, /U\+10C989/);
+  assert.ok(doc.includes('u: "' + rad.token['steg.u'] + '", w: "' + rad.token['steg.w'] + '"'), 'riktningen ska stå i receptformat.md');
+  const kaffe = JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'tecken.json'), 'utf8')).kaffe;
+  const cirkel = kaffe.steg.find((s) => s.typ === 'cirkel');
+  assert.equal(cirkel.u, rad.token['steg.u']);
+  assert.equal(cirkel.w, rad.token['steg.w']);
+});
+
+function rorelseSaknas(text) {
+  const rader = new Set(tabell().rader.filter((r) => r.grupp === 'rorelse').map((r) => r.kod));
+  return [...koderI(text, new Set(urvalsId()), RORELSEKODER)].filter((k) => !rader.has(k)).sort();
+}
+
+test('B26: rörelsekodpunkter i utdraget för urvalets id som saknar rad är högst de kvarvarande', () => {
+  const saknas = rorelseSaknas(fs.readFileSync(UTDRAG, 'utf8'));
+  assert.ok(saknas.length <= KVAR_RORELSE,
+    'utdraget: ' + saknas.length + ' rörelsekodpunkter saknar rad (' + saknas.join(', ') + '), tillåtet ' + KVAR_RORELSE);
+});
+
+test('B26: rörelsekodpunkter i hela urvalet som saknar rad (kräver lokal lexikondump)', (t) => {
+  if (!fs.existsSync(DUMP)) { t.skip('lexikondumpen finns inte lokalt'); return; }
+  const saknas = rorelseSaknas(fs.readFileSync(DUMP, 'utf8'));
+  t.diagnostic('kvar i B26: ' + saknas.length + ' rörelsekodpunkter utan rad: ' + saknas.join(', '));
+  assert.ok(saknas.length <= KVAR_RORELSE,
+    saknas.length + ' rörelsekodpunkter saknar rad (' + saknas.join(', ') + '), tillåtet ' + KVAR_RORELSE);
 });

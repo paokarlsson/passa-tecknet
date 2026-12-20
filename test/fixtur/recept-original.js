@@ -65,8 +65,10 @@
     },
     // Knuten hand, framåtriktad och vänstervänd, förs i cirklar ovanpå den andra knutna handen.
     kaffe: {
-      ord: 'kaffe', mun: { segment: ['öppen', { form: 'labiodental', vikt: 0.9 }, { form: 'glipa', vikt: 0.8 }], start: -0.1, langd: 0.75 }, form: 'knuten', rikt: ['vänster', 'vänster', 'vänster', 'fram', 'upp'], vrid: 'in', bekvam: 0.3,
-      V: { form: 'knuten', rikt: ['vänster', 'vänster', 'vänster', 'fram', 'upp'], vrid: 'in', bekvam: 0.3, start: { lage: 'neutralmitt', flytt: [-0.105, 0.02, -0.045] }, steg: [] },
+      ord: 'kaffe', mun: { segment: ['öppen', { form: 'labiodental', vikt: 0.9 }, { form: 'glipa', vikt: 0.8 }], start: -0.1, langd: 0.75 }, form: 'knuten', rikt: 'fram', vrid: 'vänster', bekvam: 0.3,
+      // B24 (sprint 33): lexikonets attityd, teamets val 2026-12-20. Passiva handen högervänd
+      // skrivs vrid 'vänster' eftersom motorn speglar V. Händerna centrerade framför bröstet.
+      V: { form: 'knuten', rikt: 'fram', vrid: 'vänster', bekvam: 0.3, start: { lage: 'neutralmitt', flytt: [-0.013, 0.02, -0.045] }, steg: [] },
       start: { kontakt: 'andra', andraDel: 'peksida', del: 'lillsida', flytt: [0.0, 0.012, 0.004] },
       steg: [
         { typ: 'cirkel', u: 'fram', w: 'vänster', radie: 0.022, varv: 2, tid: 0.5 },

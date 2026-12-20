@@ -338,30 +338,18 @@
    "langd": 0.75
   },
   "form": "knuten",
-  "rikt": [
-   "vänster",
-   "vänster",
-   "vänster",
-   "fram",
-   "upp"
-  ],
-  "vrid": "in",
+  "rikt": "fram",
+  "vrid": "vänster",
   "bekvam": 0.3,
   "V": {
    "form": "knuten",
-   "rikt": [
-    "vänster",
-    "vänster",
-    "vänster",
-    "fram",
-    "upp"
-   ],
-   "vrid": "in",
+   "rikt": "fram",
+   "vrid": "vänster",
    "bekvam": 0.3,
    "start": {
     "lage": "neutralmitt",
     "flytt": [
-     -0.105,
+     -0.013,
      0.02,
      -0.045
     ]

@@ -2,7 +2,7 @@
   "kalla": "Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se)",
   "licens": "CC BY-NC-SA 4.0",
   "status": "ogranskat utkast",
-  "beskrivning": "Symboltabell (B25): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Del 1: handformerna, lägena, kontakterna och relationerna i data/lexikon/urval.csv. Attityd väntar på B24, rörelse kommer i del 2. Relationer utan motorstöd har lucka (B10, B33). forekomst = lexikon-id i urvalet där kodpunkten förekommer.",
+  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26, påbörjad: raka rörelser, riktningar och rörelsearter). Attityd väntar på B24. Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ och steg.hall. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 och B32 har lucka B6 tills de läggs in (sprint 37 och 39).",
   "rader": [
     {
       "kod": "U+10C922",
@@ -177,10 +177,10 @@
       "grupp": "kontakt",
       "namn": "kontakt (interaktionsart)",
       "token": {
-        "start.kontakt": "läget"
+        "start.kontakt": "start.lage"
       },
       "regel-ok": "",
-      "not": "Lägessymbolens läge blir start.kontakt i stället för start.lage. Handdelen (del) väljs ur formbeskrivningen.",
+      "not": "Lägessymbolens LAGE-nyckel (start.lage) läggs i start.kontakt i stället för start.lage. Handdelen (start.del) väljs ur formbeskrivningen.",
       "forekomst": ["00032", "00123", "01267", "02042", "02664", "02890", "03176", "05382", "10053"]
     },
     {
@@ -188,7 +188,7 @@
       "grupp": "kontakt",
       "namn": "medial kontakt (kontakt mitt i rörelsen)",
       "token": {
-        "del": "kontaktsteg mitt i rörelsen"
+        "steg.typ": "kontakt"
       },
       "regel-ok": "",
       "not": "Ges som ett steg av typen kontakt mellan rörelsestegen, inte som start.kontakt.",
@@ -207,11 +207,9 @@
       "kod": "U+10C93A",
       "grupp": "relation",
       "namn": "bredvid (vid sidan av)",
-      "token": {
-        "flytt": "åt sidan av läget"
-      },
+      "lucka": "B9",
       "regel-ok": "",
-      "not": "Motorn har sidolägen (till exempel pannsida) och flytt i sidled.",
+      "not": "Motorn har bara fasta sidolägen (pannsida, bröstsida), inget allmänt läge bredvid ett annat läge (B9).",
       "forekomst": ["00032"]
     },
     {
@@ -222,6 +220,193 @@
       "regel-ok": "",
       "not": "Kors flyttades från B10 till B33 enligt backloggen.",
       "forekomst": ["00646", "19924"]
+    },
+    {
+      "kod": "U+10C963",
+      "grupp": "rorelse",
+      "namn": "förs höger",
+      "token": {
+        "steg.typ": "för",
+        "steg.hall": "höger"
+      },
+      "regel-ok": "",
+      "forekomst": ["02664", "02842", "02890", "05382", "10053"]
+    },
+    {
+      "kod": "U+10C966",
+      "grupp": "rorelse",
+      "namn": "förs uppåt",
+      "token": {
+        "steg.typ": "för",
+        "steg.hall": "upp"
+      },
+      "regel-ok": "",
+      "forekomst": ["02570", "19924"]
+    },
+    {
+      "kod": "U+10C967",
+      "grupp": "rorelse",
+      "namn": "förs nedåt",
+      "token": {
+        "steg.typ": "för",
+        "steg.hall": "ned"
+      },
+      "regel-ok": "",
+      "forekomst": ["05382", "10053"]
+    },
+    {
+      "kod": "U+10C983",
+      "grupp": "rorelse",
+      "namn": "förs framåt",
+      "token": {
+        "steg.typ": "för",
+        "steg.hall": "fram"
+      },
+      "regel-ok": "",
+      "forekomst": ["00032", "00278", "03176", "03442"]
+    },
+    {
+      "kod": "U+10C968",
+      "grupp": "rorelse",
+      "namn": "förs i höjdled (uppåt–nedåt)",
+      "token": {
+        "steg.typ": "för",
+        "steg.hall": "upp"
+      },
+      "regel-ok": "",
+      "not": "Fram och tillbaka: ett för-steg upp och ett ned (eller upprepa).",
+      "forekomst": ["02158"]
+    },
+    {
+      "kod": "U+10C970",
+      "grupp": "rorelse",
+      "namn": "cirkel (handextern rörelseart)",
+      "token": {
+        "steg.typ": "cirkel"
+      },
+      "regel-ok": "",
+      "not": "Cirkelns plan ges av modifikatorn efter (till exempel U+10C989 i sidled).",
+      "forekomst": ["02042"]
+    },
+    {
+      "kod": "U+10C971",
+      "grupp": "rorelse",
+      "namn": "slås (handextern rörelseart)",
+      "token": {
+        "steg.typ": "slå"
+      },
+      "regel-ok": "",
+      "forekomst": ["00083", "00274", "00278", "00646", "01377", "02842", "02847", "05382"]
+    },
+    {
+      "kod": "U+10C972",
+      "grupp": "rorelse",
+      "namn": "vrids (handextern rörelseart)",
+      "token": {
+        "steg.typ": "vrid"
+      },
+      "regel-ok": "",
+      "forekomst": ["02570", "05382"]
+    },
+    {
+      "kod": "U+10C986",
+      "grupp": "rorelse",
+      "namn": "förändras (handintern rörelseart)",
+      "token": {
+        "steg.typ": "form"
+      },
+      "regel-ok": "",
+      "not": "Formbytet tar slutformen ur formbeskrivningen (steg.till).",
+      "forekomst": ["00083", "00123", "09027", "11736"]
+    },
+    {
+      "kod": "U+10C97D",
+      "grupp": "rorelse",
+      "namn": "modifikator: åt höger",
+      "token": {
+        "steg.hall": "höger"
+      },
+      "regel-ok": "",
+      "forekomst": ["02842"]
+    },
+    {
+      "kod": "U+10C97E",
+      "grupp": "rorelse",
+      "namn": "modifikator: framåt",
+      "token": {
+        "steg.hall": "fram"
+      },
+      "regel-ok": "",
+      "forekomst": ["00083", "00278", "00646"]
+    },
+    {
+      "kod": "U+10C97F",
+      "grupp": "rorelse",
+      "namn": "modifikator: uppåt",
+      "token": {
+        "steg.hall": "upp"
+      },
+      "regel-ok": "",
+      "forekomst": ["01377"]
+    },
+    {
+      "kod": "U+10C988",
+      "grupp": "rorelse",
+      "namn": "modifikator: åt vänster",
+      "token": {
+        "steg.hall": "vänster"
+      },
+      "regel-ok": "",
+      "forekomst": ["05382"]
+    },
+    {
+      "kod": "U+10C98A",
+      "grupp": "rorelse",
+      "namn": "modifikator: inåt/bakåt",
+      "token": {
+        "steg.hall": "in"
+      },
+      "regel-ok": "",
+      "forekomst": ["02570", "05382"]
+    },
+    {
+      "kod": "U+10C973",
+      "grupp": "rorelse",
+      "namn": "spelar (handintern rörelseart)",
+      "lucka": "B7",
+      "regel-ok": "",
+      "not": "Fingrarna spelar under rörelsen kräver formbyte samtidigt med rörelse (B7).",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C979",
+      "grupp": "rorelse",
+      "namn": "divergerar (händerna förs isär)",
+      "lucka": "B10",
+      "regel-ok": "",
+      "not": "Händer som rör sig mot och från varandra kräver rörlig andra hand (B10).",
+      "forekomst": ["00646"]
+    },
+    {
+      "kod": "U+10C985",
+      "grupp": "rorelse",
+      "namn": "konvergerar (händerna förs ihop)",
+      "lucka": "B10",
+      "regel-ok": "",
+      "not": "Händer som rör sig mot och från varandra kräver rörlig andra hand (B10).",
+      "forekomst": ["00644"]
+    },
+    {
+      "kod": "U+10C989",
+      "grupp": "rorelse",
+      "namn": "modifikator: i sidled",
+      "token": {
+        "steg.u": "fram",
+        "steg.w": "vänster"
+      },
+      "regel-ok": "",
+      "not": "Riktning för cirkel enligt teamets val 2026-12-20 i docs/receptformat.md (kaffe 02042): vågrätt plan, börjar framåt och går mot vänster (inåt för aktiva högerhanden). Teamets val, kan ändras av produktägaren.",
+      "forekomst": ["00274", "00646", "02042", "02847"]
     }
   ]
 }

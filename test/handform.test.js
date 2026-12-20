@@ -1,11 +1,13 @@
-// Handformstester (B31): de nya handformerna ger ändliga leder och fingertoppar inom räckhåll från handleden.
+// Handformstester (B31, B32): de nya handformerna ger ändliga leder och fingertoppar inom räckhåll från handleden.
 const { test } = require('node:test');
 const assert = require('node:assert');
 require('../motor/engine.js');
 
 const { Tecken } = globalThis;
 const { V } = Tecken;
-const NYA = ['dubbelkrok', 'storNyp', 'fyra'];
+// B31: dubbelkrok, storNyp, fyra. B32: lang (långfingret U+10C92C), matt (måtthanden), hallhand (hållhanden).
+const NYA = ['dubbelkrok', 'storNyp', 'fyra', 'lang', 'matt', 'hallhand'];
+const B31 = ['dubbelkrok', 'storNyp', 'fyra'];
 const MAX_AVSTAND = 0.25;   // meter, motorns enhet
 
 /** Går rekursivt genom x och kastar ett fel med sökvägen vid NaN eller Infinity. */
@@ -63,4 +65,30 @@ test('storNyp har större glipa mellan tumtopp och pektopp än nyp, och de nya f
       if (annan !== namn) assert.notStrictEqual(JSON.stringify(h), s, `${namn} är samma som ${annan}`);
     }
   }
+});
+
+// B31: ett minimalt recept per ny handform (tack med bara formen utbytt) ska godkännas
+// av validera.js (B18) och inte ge några fel från kontroll.js (B20).
+const { valideraRecept } = require('../motor/validera.js');
+require('../motor/kontroll.js');
+const TACK = { ord: 'tack', form: 'T', rikt: 'fram', vrid: 'vänster',
+  start: { lage: 'neutralhög', flytt: [-0.03, -0.075, -0.07] },
+  steg: [{ typ: 'håll', tid: 0.08 }, { typ: 'för', hall: 'fram', langd: 0.13, tid: 0.34, mjuk: 'ut' }, { typ: 'håll', tid: 0.1 }] };
+const receptMed = (form) => Object.assign(JSON.parse(JSON.stringify(TACK)), { ord: 'prov-' + form, form });
+
+test('B31/B32: recept med de nya handformerna godkänns av validera.js och ger inga fel i kontroll.js', () => {
+  for (const namn of NYA) {
+    const r = receptMed(namn);
+    assert.deepStrictEqual(valideraRecept(r.ord, r), [], namn);
+    const res = globalThis.TeckenKontroll.kontrolleraTecken(r);
+    assert.deepStrictEqual(res.fel.map((f) => f.text || f.typ), [], namn);
+  }
+});
+
+test('B32: långfingret har bara långfingret rakt, och nya former ändrar inga befintliga', () => {
+  const h = Tecken.HANDFORM.lang;
+  assert.deepStrictEqual(h.f[1].slice(0, 3), [0, 0, 0]);
+  for (const i of [0, 2, 3]) assert.ok(h.f[i][0] > 60, `finger ${i} knutet`);
+  assert.deepStrictEqual(Object.keys(Tecken.HANDFORM).slice(-NYA.length), NYA, 'nya former ligger sist');
+  assert.deepStrictEqual(B31, NYA.slice(0, 3));
 });

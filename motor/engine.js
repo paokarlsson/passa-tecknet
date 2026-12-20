@@ -167,6 +167,14 @@
     storNyp: { f: [[34, 44, 22, 0], F.knuten, F.knuten, F.knuten], t: [46, 58, 8, 12] },
     // 4-handen (9AA, B31): fyra raka fingrar som spretar lite, tummen inböjd mot handflatan
     fyra: { f: [sp(F.rak, 8), sp(F.rak, 2), sp(F.rak, -6), sp(F.rak, -14)], t: [60, 40, 20, 20] },
+    // Långfingret (U+10C92C, B32): långfingret rakt, de andra knutna, tummen som i pek
+    lang: { f: [F.knuten, F.rak, F.knuten, F.knuten], t: [47, 55, 47, 54] },
+    // Måtthanden (U+10C94B, B32, kodpunkten trolig ur lexikonets transkription): pekfingret och tummen
+    // sträckta mot varandra och lätt böjda som när man visar ett mått, de andra knutna
+    matt: { f: [[14, 30, 18, 0], F.knuten, F.knuten, F.knuten], t: [24, 66, 6, 8] },
+    // Hållhanden (U+10C92B, B32, kodpunkten trolig ur lexikonets transkription): alla fingrar böjda som
+    // runt en mugg, öppnare än O, tummen motställd med glipa
+    hallhand: { f: [sp([30, 40, 22, 0], 3), [30, 42, 22, 0], sp([32, 42, 22, 0], -3), sp([34, 42, 22, 0], -6)], t: [36, 62, 8, 10] },
   };
   function handform(namn) {
     if (typeof namn === 'object') return namn;
