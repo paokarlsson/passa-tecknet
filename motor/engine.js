@@ -950,5 +950,7 @@
   /** Spegelvänd pose (för vänsterhänt visning). */
   function speglaPose(p) { return { W: spegla(p.W), d: spegla(p.d), n: spegla(p.n), form: p.form, phi: p.phi }; }
 
-  root.Tecken = { kompilera, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, huvudVid, HUVUDLAGE, foljHuvud, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
+  // B20: lägen som ett steg kan ta kontakt mot (alla LAGE-nycklar plus den andra handen).
+  const kontaktNycklar = Object.freeze(Object.keys(LAGE).concat('andra'));
+  root.Tecken = { kontaktNycklar, kompilera, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, huvudVid, HUVUDLAGE, foljHuvud, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
 })(typeof window !== 'undefined' ? window : globalThis);

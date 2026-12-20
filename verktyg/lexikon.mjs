@@ -14,10 +14,13 @@
 //
 // Användning:
 //   node verktyg/lexikon.mjs utdrag hej,tack,kaffe [--csv SÖKVÄG]
+//   node verktyg/lexikon.mjs urval hej,tack,kaffe [--csv SÖKVÄG] --ut UTFIL [--datum ÅÅÅÅ-MM-DD]
+// urval skriver en CSV (semikolon) med käll-, licens- och datumrader överst och en rad
+// per använt ord: id;ord;formbeskrivning. Datumet är som standard dagens datum.
 // Utan --csv används sökvägen i miljövariabeln LEXIKON_CSV.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
+import { resolve, dirname } from 'node:path';
 
 const ORDKOLUMNER = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; // 0-baserat: kolumn 3–13
 const AMNE = 13;
@@ -116,17 +119,53 @@ export function lasFil(sokvag) {
   return lasCsv(readFileSync(sokvag, 'utf8'));
 }
 
+// Citerar ett fält om det innehåller semikolon, citattecken eller radbrytning.
+function csvFalt(v) {
+  const s = String(v ?? '');
+  return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+const idag = () => new Date().toISOString().slice(0, 10);
+
+// Gör urvalsfilen (data/lexikon/urval.csv) av träffarna från utdrag().
+// Överst kommer kommentarsrader med källa, licens och hämtdatum, sedan rubrikraden
+// och en rad per träff. Returnerar texten.
+export function urvalCsv(traffar, { hamtad = idag() } = {}) {
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(hamtad) ? new Date(hamtad + 'T00:00:00Z') : null;
+  const giltigt = d && !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === hamtad;
+  if (!giltigt) throw new Error(`Ogiltigt datum: ${hamtad} (ange ÅÅÅÅ-MM-DD)`);
+  const rader = [
+    '# Källa: Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se)',
+    '# Licens: CC BY-NC-SA 4.0, maskinellt omvandlat, ogranskade utkast',
+    `# Hämtad: ${hamtad}`,
+    'id;ord;formbeskrivning',
+    ...traffar.map((t) => [t.id, t.ord, t.formbeskrivning].map(csvFalt).join(';')),
+  ];
+  return rader.join('\n') + '\n';
+}
+
+const ANVANDNING = 'Användning: node verktyg/lexikon.mjs utdrag ord1,ord2 [--csv SÖKVÄG]\n' +
+  '       node verktyg/lexikon.mjs urval ord1,ord2 [--csv SÖKVÄG] --ut UTFIL [--datum ÅÅÅÅ-MM-DD]';
+
+function flagga(resten, namn) {
+  const i = resten.indexOf(namn);
+  return i >= 0 ? resten[i + 1] : undefined;
+}
+
 function huvud(argv) {
   const [kommando, ordlista, ...resten] = argv;
-  if (kommando !== 'utdrag' || !ordlista) {
-    console.error('Användning: node verktyg/lexikon.mjs utdrag ord1,ord2 [--csv SÖKVÄG]');
+  if (!['utdrag', 'urval'].includes(kommando) || !ordlista) {
+    console.error(ANVANDNING);
     return 1;
   }
-  let sokvag = process.env.LEXIKON_CSV;
-  const i = resten.indexOf('--csv');
-  if (i >= 0) sokvag = resten[i + 1];
+  const sokvag = flagga(resten, '--csv') ?? process.env.LEXIKON_CSV;
   if (!sokvag) {
     console.error('Fel: ange --csv SÖKVÄG eller miljövariabeln LEXIKON_CSV.');
+    return 1;
+  }
+  const utfil = flagga(resten, '--ut');
+  if (kommando === 'urval' && !utfil) {
+    console.error('Fel: urval kräver --ut UTFIL.\n' + ANVANDNING);
     return 1;
   }
   let rader;
@@ -137,7 +176,21 @@ function huvud(argv) {
     return 1;
   }
   const { traffar, saknas } = utdrag(rader, ordlista.split(','));
-  for (const t of traffar) console.log(`${t.id}\t${t.ord}\t${t.formbeskrivning}`);
+  if (kommando === 'urval') {
+    let text;
+    try {
+      text = urvalCsv(traffar, { hamtad: flagga(resten, '--datum') ?? idag() });
+    } catch (e) {
+      console.error(`Fel: ${e.message}`);
+      return 1;
+    }
+    const ut = resolve(utfil);
+    mkdirSync(dirname(ut), { recursive: true });
+    writeFileSync(ut, text);
+    console.log(`Skrev ${traffar.length} ord till ${utfil}`);
+  } else {
+    for (const t of traffar) console.log(`${t.id}\t${t.ord}\t${t.formbeskrivning}`);
+  }
   if (saknas.length > 0) console.log(`Saknas: ${saknas.join(', ')}`);
   return 0;
 }

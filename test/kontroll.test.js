@@ -119,6 +119,11 @@ const FALL = [
   { namn: 'bruten-handled', kontroll: 'handled', typ: 'bruten handled', over: (v) => v > K.GRANS.handled && v > 120 && v <= 180 },
   { namn: 'for-snabbt', kontroll: 'fart', typ: 'för snabbt', over: (v) => v > K.GRANS.fart },
 ];
+// B20: kollisionsfixturerna (kopior av hej utan lex med ett extra kontaktsteg som lyfts 10 cm in).
+const KOLLISION = [
+  { namn: 'genom-huvudet', typ: 'genom huvudet' },
+  { namn: 'genom-balen', typ: 'genom bålen' },
+];
 for (const { namn, kontroll, typ, over } of FALL) {
   test(`fixturen ${namn} ger «${typ}» med mätvärde och inga andra fel`, () => {
     const r = fixtur(namn);
@@ -141,15 +146,15 @@ for (const { namn, kontroll, typ, over } of FALL) {
 test('kontrollerna ändrar varken recepten eller fixturerna', () => {
   // Testarens skärpning i sprint 27: jämför hela recepten, inte bara antalet steg.
   const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tecken.json'), 'utf8'));
-  const fall = [...Object.entries(R), ...FALL.map(({ namn }) => [namn, fixtur(namn)])];
+  const fall = [...Object.entries(R), ...[...FALL.map(({ namn }) => namn), ...KOLLISION.map(({ namn }) => namn)].map((namn) => [namn, fixtur(namn)])];
   for (const [id, r] of fall) {
     const fore = structuredClone(r);
-    for (const k of ['rackvidd', 'handled', 'fart']) K[k](r);
+    for (const k of ['rackvidd', 'handled', 'fart', 'kollision']) K[k](r);
     assert.deepStrictEqual(r, fore, `${id} ändrades av kontrollerna`);
   }
   for (const id of Object.keys(data)) assert.deepStrictEqual(structuredClone(R[id]), data[id], `${id}: TeckenRecept skiljer sig från data/tecken.json`);
   // Fixturerna är kopior av hej utan lex: samma ord, form och start som hej.
-  for (const { namn } of FALL) {
+  for (const { namn } of [...FALL, ...KOLLISION]) {
     const f = fixtur(namn);
     assert.strictEqual(f.ord, 'hej', namn);
     assert.deepStrictEqual(f.start, data.hej.start, `${namn}: start`);
@@ -246,4 +251,79 @@ test('tidstest: 6 recept × 10 tecknare kontrolleras på under 1000 ms (performa
   assert.strictEqual(antal, recept.length * tecknare.length);
   assert.strictEqual(fel, 0);
   assert.ok(ms < 1000, `tog ${ms.toFixed(0)} ms`);
+});
+
+// ------------------------------------------------------------------ B20: kollision
+test('Tecken.kontaktNycklar innehåller alla nycklar i LAGE plus andra och är fryst', () => {
+  assert.ok(Array.isArray(T.kontaktNycklar));
+  assert.ok(Object.isFrozen(T.kontaktNycklar));
+  for (const k of Object.keys(T.LAGE)) assert.ok(T.kontaktNycklar.includes(k), k);
+  assert.ok(T.kontaktNycklar.includes('andra'));
+  assert.strictEqual(T.kontaktNycklar.length, Object.keys(T.LAGE).length + 1);
+});
+
+for (const { namn, typ } of KOLLISION) {
+  test(`fixturen ${namn} ger «${typ}» med mätvärde i mm och inga andra fel`, () => {
+    const r = fixtur(namn);
+    assert.strictEqual(r.lex, undefined, 'fixturen har inget lex');
+    const tl = T.kompilera(r);
+    const res = K.kollision(r);
+    assert.strictEqual(res.fel.length, 1, JSON.stringify(res.fel));
+    const f = res.fel[0];
+    assert.strictEqual(f.typ, typ);
+    assert.strictEqual(f.hand, 'H');
+    // Mätvärdet är i mm och klart över kontakttoleransen (fixturen får inte passera).
+    assert.ok(Number.isFinite(f.varde) && f.varde > 2 * K.GRANS.kontaktMm && f.varde < 300, `varde ${f.varde}`);
+    assert.ok(f.t >= tl.slagStart && f.t <= tl.slagSlut, `t=${f.t}`);
+    assert.match(f.text, new RegExp(`handen går \\d+ mm in i ${typ.split(' ')[1]}`));
+    assert.strictEqual(res.varst, f.varde);
+    // Bara kollisionen larmar, och kontrolleraTecken tar med den.
+    const alla = K.kontrolleraTecken(r);
+    assert.deepStrictEqual(alla.fel.map((x) => x.typ), [typ]);
+    assert.deepStrictEqual(alla.kollision, res);
+    // Även med dubbel tolerans larmar fixturen fortfarande.
+    assert.strictEqual(K.kollision(r, { kontaktMm: 2 * K.GRANS.kontaktMm }).fel.length, 1);
+  });
+}
+
+test('kollision: 6 recept × 10 tecknare ger 0 fel', () => {
+  const recept = Object.entries(R);
+  assert.ok(recept.length >= 6 && U.FORVAL.length >= 10);
+  const fel = [];
+  let antal = 0;
+  try {
+    for (const u of U.FORVAL) {
+      T.sattFigur(U.los(u).matt);
+      for (const [id, r] of recept) {
+        const res = K.kollision(r);
+        assert.ok(Number.isFinite(res.varst), `${u.namn}/${id}: varst`);
+        for (const f of res.fel) fel.push(`${u.namn}/${id}: ${f.text}`);
+        antal++;
+      }
+    }
+  } finally {
+    T.sattFigur();
+  }
+  assert.strictEqual(antal, recept.length * U.FORVAL.length);
+  assert.deepStrictEqual(fel, []);
+});
+
+test('kollision: ett kontaktsteg mot bröstet ger inget fel, men samma steg 10 cm in gör det', () => {
+  const steg = { typ: 'kontakt', kontakt: 'bröst', del: 'flata', tid: 1.0, rikt: ['upp', 'vänster'], vrid: 'in' };
+  const r = structuredClone(R.hej);
+  r.steg.push(steg, { typ: 'håll', tid: 0.1 });
+  const res = K.kollision(r);
+  assert.deepStrictEqual(res.fel, []);
+  assert.ok(res.kontakt.includes('bålen') && res.kontakt.includes('huvudet'));
+  const inne = structuredClone(R.hej);
+  inne.steg.push(Object.assign({}, steg, { lyft: 0.1, lyftHall: 'in' }), { typ: 'håll', tid: 0.1 });
+  assert.deepStrictEqual(K.kollision(inne).fel.map((f) => f.typ), ['genom bålen']);
+});
+
+test('kollision: glidningen till och från vila larmar inte (proven ligger inom slaget)', () => {
+  for (const [id, r] of Object.entries(R)) {
+    const tl = T.kompilera(r);
+    const res = K.kollision(r);
+    assert.ok(res.t >= tl.slagStart && res.t <= tl.slagSlut, `${id}: t=${res.t}`);
+  }
 });

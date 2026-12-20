@@ -83,3 +83,72 @@ test('hela den lokala dumpen läses på under 5 s', { skip: !fs.existsSync(DUMP)
   assert.deepEqual(traffar.map((t) => t.id), ['00032', '03442', '02042']);
   assert.ok(ms < 5000, `tog ${Math.round(ms)} ms`);
 });
+
+// B23 andel 2: urvalsfilen med källa, licens och hämtdatum.
+const URVAL = path.join(ROT, 'data', 'lexikon', 'urval.csv');
+
+test('urvalCsv har källrad med SU, licens, datum och rätt id för hej/tack/kaffe', async () => {
+  const { lasFil, utdrag, urvalCsv } = await lexikon();
+  const { traffar } = utdrag(lasFil(FIXTUR), ['hej', 'tack', 'kaffe']);
+  const text = urvalCsv(traffar, { hamtad: '2026-12-20' });
+  const rader = text.trim().split('\n');
+  assert.match(rader[0], /^# Källa: Svenskt teckenspråkslexikon, Stockholms universitet/);
+  assert.match(rader[1], /^# Licens: CC BY-NC-SA 4\.0/);
+  assert.equal(rader[2], '# Hämtad: 2026-12-20');
+  assert.equal(rader[3], 'id;ord;formbeskrivning');
+  assert.deepEqual(rader.slice(4).map((r) => r.split(';').slice(0, 2).join(';')),
+    ['00032;hej', '03442;tack', '02042;kaffe']);
+  assert.match(rader[6], /;Knutna handen, framåtriktad/);
+});
+
+test('urvalCsv citerar fält med semikolon eller citattecken och avvisar fel datum', async () => {
+  const { urvalCsv, lasCsv } = await lexikon();
+  const text = urvalCsv([{ id: '1', ord: 'a', formbeskrivning: 'x; "y"' }], { hamtad: '2026-01-02' });
+  assert.match(text, /^1;a;"x; ""y"""$/m);
+  assert.throws(() => urvalCsv([], { hamtad: '20/12' }), /Ogiltigt datum/);
+  // Testaren s29: datum som inte finns i kalendern avvisas också.
+  assert.throws(() => urvalCsv([], { hamtad: '2026-13-45' }), /Ogiltigt datum/);
+  assert.throws(() => urvalCsv([], { hamtad: '2026-02-30' }), /Ogiltigt datum/);
+  assert.ok(lasCsv(text).length > 0);
+});
+
+test('CLI urval skriver fil och listar saknade ord', () => {
+  const ut = path.join(require('node:os').tmpdir(), `urval-${process.pid}.csv`);
+  try {
+    const stdout = execFileSync(process.execPath,
+      [VERKTYG, 'urval', 'hej,tack,kaffe,finnsinte', '--csv', FIXTUR, '--ut', ut, '--datum', '2026-12-20'],
+      { encoding: 'utf8' });
+    assert.match(stdout, /Saknas: finnsinte/);
+    const text = fs.readFileSync(ut, 'utf8');
+    assert.match(text, /# Hämtad: 2026-12-20/);
+    assert.match(text, /^00032;hej;/m);
+    assert.match(text, /^03442;tack;/m);
+    assert.match(text, /^02042;kaffe;/m);
+  } finally {
+    fs.rmSync(ut, { force: true });
+  }
+});
+
+test('användningsraden nämner både utdrag och urval', () => {
+  assert.throws(
+    () => execFileSync(process.execPath, [VERKTYG], { stdio: 'pipe' }),
+    (e) => /utdrag/.test(String(e.stderr)) && /urval/.test(String(e.stderr)) && e.status === 1,
+  );
+});
+
+test('data/lexikon/urval.csv är under 200 kB, har källraden och varje lex-id ur data/tecken.json', () => {
+  assert.ok(fs.statSync(URVAL).size < 200 * 1024);
+  const text = fs.readFileSync(URVAL, 'utf8');
+  assert.match(text, /^# Källa: Svenskt teckenspråkslexikon, Stockholms universitet/);
+  assert.match(text, /^# Licens: CC BY-NC-SA 4\.0/m);
+  assert.match(text, /^# Hämtad: \d{4}-\d{2}-\d{2}$/m);
+  const data = rader => rader.filter((r) => r && !r.startsWith('#')).slice(1);
+  const rader = data(text.split('\n'));
+  const tecken = require(path.join(ROT, 'data', 'tecken.json'));
+  const recept = Object.values(tecken);
+  // Bara de använda raderna: en rad per recept, med receptets ord och lex-id.
+  assert.equal(rader.length, recept.length);
+  for (const r of recept) {
+    assert.ok(rader.some((rad) => rad.startsWith(`${r.lex};${r.ord};`)), `saknar ${r.lex} ${r.ord}`);
+  }
+});

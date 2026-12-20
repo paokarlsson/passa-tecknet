@@ -329,3 +329,56 @@ test('B18 (testare): vitlistan gäller per stegtyp, så ett fält från en annan
   h.steg[0].langd = 0.1; // håll har ingen langd
   assert.deepStrictEqual(valideraRecept('tack', h), ["tack: steg[0].langd: okänt fält 'langd'"]);
 });
+
+// B18 (sprint 29): varningar hålls isär från fel.
+const { valideraReceptFull, varningText } = require('../motor/validera.js');
+
+test('B18: parallella rikt och vrid i ett steg ger varning, inte fel, och delaUpp behåller receptet', () => {
+  const r = kopia('tack');
+  r.steg[1].rikt = 'fram';
+  r.steg[1].vrid = 'fram';
+  const { fel, varningar } = valideraReceptFull('tack', r);
+  assert.deepStrictEqual(fel, []);
+  assert.deepStrictEqual(varningar, ['tack: steg[1]: rikt och vrid är parallella, handens vridning blir obestämd']);
+  assert.deepStrictEqual(valideraRecept('tack', r), []);
+  const u = delaUpp(Object.assign({}, recept, { tack: r }));
+  assert.deepStrictEqual(u.fel, []);
+  assert.strictEqual(u.giltiga.tack, r);
+  assert.strictEqual(u.varningar.length, 1);
+  assert.match(varningText(u.varningar), /^Varningar i recept \(1\):\ntack: steg\[1\]: rikt och vrid/);
+  assert.strictEqual(varningText([]), '');
+});
+
+test('B18: motsatta vektorer räknas som parallella, vinkelräta inte', () => {
+  const r = kopia('tack');
+  r.steg[1].rikt = [0, 0, 1];
+  r.steg[1].vrid = [0, 0, -2];
+  assert.strictEqual(valideraReceptFull('tack', r).varningar.length, 1);
+  r.steg[1].vrid = 'upp';
+  assert.deepStrictEqual(valideraReceptFull('tack', r).varningar, []);
+});
+
+test('B18: fel plus varning tar bort receptet och båda rapporteras', () => {
+  const r = kopia('tack');
+  r.steg[1].rikt = 'fram';
+  r.steg[1].vrid = 'fram';
+  r.steg[1].hall = 'framm';
+  const u = delaUpp(Object.assign({}, recept, { tack: r }));
+  assert.ok(!('tack' in u.giltiga));
+  assert.deepStrictEqual(u.fel, ["tack: steg[1].hall: okänt håll 'framm'"]);
+  assert.strictEqual(u.varningar.length, 1);
+});
+
+test('B18: alla 6 recept ger 0 fel och 0 varningar', () => {
+  const u = delaUpp(recept);
+  assert.deepStrictEqual(u.fel, []);
+  assert.deepStrictEqual(u.varningar, []);
+  assert.strictEqual(Object.keys(u.giltiga).length, 6);
+  for (const id of Object.keys(recept)) assert.deepStrictEqual(valideraReceptFull(id, recept[id]), { fel: [], varningar: [] }, id);
+});
+
+test('B18: del är inte tillåtet på ett håll-steg', () => {
+  const r = kopia('tack');
+  r.steg[0].del = 'pek';
+  assert.deepStrictEqual(valideraRecept('tack', r), ["tack: steg[0].del: okänt fält 'del'"]);
+});

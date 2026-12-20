@@ -8,7 +8,9 @@
  * ska variant.regel finnas i den (se docs/varianter.md). Annars används
  * root.VariantRegler om den finns; saknas båda kontrolleras bara formen.
  * De två första returnerar en lista med felsträngar. Tom lista betyder giltigt.
- * delaUpp(recept) ger { giltiga, fel } och felText(fel) en text för felrutan.
+ * delaUpp(recept) ger { giltiga, fel, varningar } och felText(fel) en text för felrutan.
+ * B18: valideraReceptFull(id, r, val) ger { fel, varningar }. Varningar (t.ex. parallella
+ * rikt och vrid i ett steg) gör inte receptet ogiltigt; varningText(varningar) ger text.
  * valideraGranskning(granskning, recept) kontrollerar data/granskning.json (F3):
  * en post per recept-id med status utkast|granskat|godkant, av, datum och kommentar. */
 (function (root) {
@@ -48,8 +50,14 @@
     'spiral': ['u', 'w', 'radie', 'slutradie', 'varv', 'fram', 'langd'],
     'båge': ['hall', 'bukt', 'till', 'langd', 'hojd'],
   };
+  // B18 (sprint 29): gemensamma fält som en stegtyp ändå inte läser. Ett håll-steg står still
+  // och har ingen målpunkt, så 'del' ger fel där.
+  const STEGFALT_UTESLUTNA = { 'håll': ['del'] };
   const STEGFALT = {};
-  for (const typ of Object.keys(STEGTYPER)) STEGFALT[typ] = new Set(STEGFALT_GEMENSAMMA.concat(STEGTYPER[typ], STEGFALT_EGNA[typ] || []));
+  for (const typ of Object.keys(STEGTYPER)) {
+    STEGFALT[typ] = new Set(STEGFALT_GEMENSAMMA.concat(STEGTYPER[typ], STEGFALT_EGNA[typ] || []));
+    for (const k of STEGFALT_UTESLUTNA[typ] || []) STEGFALT[typ].delete(k);
+  }
   // B18: tillåtna fält på receptnivå (de fält engine.js läser plus metadata).
   const RECEPTFALT = new Set(['ord', 'mun', 'bryn', 'huvud', 'blick', 'ansikte', 'hander', 'bekvam', 'V', 'variant', 'stegV', 'startV', 'lex', 'avvikelse',
     'form', 'rikt', 'vrid', 'start', 'steg', 'vaxelvis']);
@@ -66,9 +74,30 @@
     return null;
   }
 
-  function valideraRecept(id, r, val) {
-    const fel = [];
+  // B18: riktningen som vektor (sträng, lista av håll eller [x, y, z]), annars null.
+  function riktVektor(h) {
+    try {
+      if (ARRAYFORM(h) && h.length === 3 && h.every((x) => typeof x === 'number' && Number.isFinite(x))) {
+        const l = Math.hypot(h[0], h[1], h[2]);
+        return l > 0 ? h.map((x) => x / l) : null;
+      }
+      const v = T.hall(h);
+      return ARRAYFORM(v) && v.every(Number.isFinite) && Math.hypot(v[0], v[1], v[2]) > 0 ? v : null;
+    } catch (e) { return null; }
+  }
+  const PARALLELL = 0.98;
+  function parallella(a, b) {
+    const u = riktVektor(a), w = riktVektor(b);
+    if (!u || !w) return false;
+    const lu = Math.hypot(u[0], u[1], u[2]), lw = Math.hypot(w[0], w[1], w[2]);
+    return Math.abs((u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / (lu * lw)) > PARALLELL;
+  }
+
+  // B18: fel och varningar hålls isär. Fel gör receptet ogiltigt, varningar inte.
+  function valideraReceptFull(id, r, val) {
+    const fel = [], varningar = [];
     const f = (sokvag, text) => fel.push(id + ': ' + sokvag + ': ' + text);
+    const varna = (sokvag, text) => varningar.push(id + ': ' + sokvag + ': ' + text);
 
     const form = (sokvag, v) => {
       if (typeof v !== 'string' || !Object.prototype.hasOwnProperty.call(T.HANDFORM, v)) f(sokvag, 'okänd handform ' + visa(v));
@@ -128,6 +157,7 @@
         if (s.mot !== undefined) lage(p + '.mot', s.mot);
         if (s.typ === 'kontakt' && s.kontakt !== undefined) lage(p + '.kontakt', s.kontakt);
         for (const k of ['hall', 'rikt', 'vrid', 'u', 'w', 'bage', 'lyftHall', 'tvär', 'fram', 'bukt']) if (s[k] !== undefined) hall(p + '.' + k, s[k]);
+        if (s.rikt !== undefined && s.vrid !== undefined && parallella(s.rikt, s.vrid)) varna(p, 'rikt och vrid är parallella, handens vridning blir obestämd');
         if (s.typ === 'vrid' && s.till !== undefined) hall(p + '.till', s.till);
         if (s.typ === 'form' && s.till !== undefined) form(p + '.till', s.till);
         if (s.typ === 'båge' && s.till !== undefined) lage(p + '.till', s.till);
@@ -217,7 +247,7 @@
       a.forlopp.forEach((x, i) => kolla(sokvag + '.forlopp[' + i + ']', x));
     };
 
-    if (!r || typeof r !== 'object' || ARRAYFORM(r)) { f('(recept)', 'måste vara ett objekt'); return fel; }
+    if (!r || typeof r !== 'object' || ARRAYFORM(r)) { f('(recept)', 'måste vara ett objekt'); return { fel, varningar }; }
     saknas(r, ['form', 'rikt', 'vrid', 'steg'], '');
     for (const k of Object.keys(r)) if (!RECEPTFALT.has(k)) f(k, 'okänt fält ' + visa(k));
     if (r.lex !== undefined && !(typeof r.lex === 'string' && LEX.test(r.lex))) f('lex', 'lex ska vara fem siffror (en sträng), fick ' + visa(r.lex));
@@ -260,7 +290,12 @@
         if (typeof v.granskad !== 'boolean') f('variant.granskad', 'måste vara true eller false, fick ' + visa(v.granskad));
       }
     }
-    return fel;
+    return { fel, varningar };
+  }
+
+  // Bakåtkompatibel: bara felen.
+  function valideraRecept(id, r, val) {
+    return valideraReceptFull(id, r, val).fel;
   }
 
   function valideraAlla(recept, val) {
@@ -268,15 +303,23 @@
     return Object.keys(recept).reduce((alla, id) => alla.concat(valideraRecept(id, recept[id], val)), []);
   }
 
-  // Delar upp recepten i giltiga (samma objekt) och en lista med alla fel.
+  // Delar upp recepten i giltiga (samma objekt), alla fel och alla varningar.
+  // Ett recept med bara varningar räknas som giltigt.
   function delaUpp(recept, val) {
-    if (!recept || typeof recept !== 'object' || ARRAYFORM(recept)) return { giltiga: {}, fel: ['(recept): måste vara ett objekt med recept'] };
-    const giltiga = {}, fel = [];
+    if (!recept || typeof recept !== 'object' || ARRAYFORM(recept)) return { giltiga: {}, fel: ['(recept): måste vara ett objekt med recept'], varningar: [] };
+    const giltiga = {}, fel = [], varningar = [];
     for (const id of Object.keys(recept)) {
-      const f = valideraRecept(id, recept[id], val);
-      if (f.length) fel.push(...f); else giltiga[id] = recept[id];
+      const r = valideraReceptFull(id, recept[id], val);
+      varningar.push(...r.varningar);
+      if (r.fel.length) fel.push(...r.fel); else giltiga[id] = recept[id];
     }
-    return { giltiga, fel };
+    return { giltiga, fel, varningar };
+  }
+
+  // Varningarna som läsbar text. Tom sträng när inget finns att varna för.
+  function varningText(varningar) {
+    if (!varningar || !varningar.length) return '';
+    return 'Varningar i recept (' + varningar.length + '):\n' + varningar.join('\n');
   }
 
   // Felen som läsbar text för felrutan. Tom sträng när inget är fel.
@@ -329,7 +372,7 @@
     return p && egen(ETIKETT, p.status) ? ETIKETT[p.status] : ETIKETT.utkast;
   }
 
-  const api = { valideraGranskning, statusEtikett, STATUSAR, valideraRecept, valideraAlla, delaUpp, felText, STEGTYPER: Object.keys(STEGTYPER), RECEPTFALT: [...RECEPTFALT] };
+  const api = { valideraGranskning, statusEtikett, STATUSAR, valideraRecept, valideraReceptFull, valideraAlla, delaUpp, felText, varningText, STEGTYPER: Object.keys(STEGTYPER), RECEPTFALT: [...RECEPTFALT] };
   root.ReceptValidering = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

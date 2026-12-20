@@ -9,7 +9,8 @@
  * Om validera.js är laddad före den här filen valideras recepten: trasiga
  * recept tas bort ur TeckenRecept och felen hamnar i root.TeckenFel (en lista
  * med rader av typen «id: sökväg: fel»). I webbläsaren visas felen i en röd
- * felruta (role=alert) överst på sidan. Löftet löses ändå, med de giltiga. */
+ * felruta (role=alert) överst på sidan. Löftet löses ändå, med de giltiga.
+ * B18: varningar (receptet behålls) hamnar i root.TeckenVarningar och loggas med console.warn. */
 (function (root) {
   'use strict';
 
@@ -17,11 +18,17 @@
   function sortera(j) {
     const V = root.ReceptValidering;
     if (V && typeof V.delaUpp === 'function') {
-      const { giltiga, fel } = V.delaUpp(j);
+      // B18: bara recept med fel tas bort; varningar loggas men receptet behålls.
+      const { giltiga, fel, varningar } = V.delaUpp(j);
       root.TeckenFel = fel;
+      root.TeckenVarningar = varningar || [];
       root.TeckenRecept = giltiga;
+      if (root.TeckenVarningar.length && typeof console !== 'undefined') {
+        console.warn(V.varningText ? V.varningText(root.TeckenVarningar) : root.TeckenVarningar.join('\n'));
+      }
     } else {
       root.TeckenFel = [];
+      root.TeckenVarningar = [];
       root.TeckenRecept = j;
     }
     return root.TeckenRecept;

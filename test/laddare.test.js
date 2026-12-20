@@ -87,3 +87,34 @@ test('webbläsaren: giltiga recept ger ingen felruta', async () => {
   assert.strictEqual(fonster.TeckenFel.length, 0);
   assert.strictEqual(barn.length, 0);
 });
+
+// B18 (sprint 29): recept med bara varning laddas, recept med fel tas bort.
+test('B18: recept med bara varning laddas och varningen loggas; recept med fel tas bort', async () => {
+  require('../motor/engine.js');
+  require('../motor/validera.js');
+  const jsonSti = require.resolve('../data/tecken.json');
+  const original = require(jsonSti);
+  const klon = structuredClone(original);
+  klon.hej.steg[1].rikt = 'fram';
+  klon.hej.steg[1].vrid = 'fram';     // bara varning
+  klon.tack.steg[1].hall = 'framm';   // fel
+  require.cache[jsonSti].exports = klon;
+  const varnat = [];
+  const gammal = console.warn;
+  console.warn = (...a) => varnat.push(a.join(' '));
+  try {
+    laddaOm();
+    const r = await globalThis.TeckenLaddning;
+    assert.ok('hej' in r, 'receptet med bara varning ska laddas');
+    assert.ok(!('tack' in r), 'receptet med fel ska tas bort');
+    assert.deepStrictEqual(globalThis.TeckenFel, ["tack: steg[1].hall: okänt håll 'framm'"]);
+    assert.deepStrictEqual(globalThis.TeckenVarningar, ['hej: steg[1]: rikt och vrid är parallella, handens vridning blir obestämd']);
+    assert.strictEqual(varnat.length, 1);
+    assert.ok(varnat[0].includes('hej: steg[1]: rikt och vrid är parallella'), varnat[0]);
+  } finally {
+    console.warn = gammal;
+    require.cache[jsonSti].exports = original;
+    laddaOm();
+  }
+  assert.deepStrictEqual(globalThis.TeckenVarningar, []);
+});

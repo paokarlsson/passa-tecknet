@@ -20,8 +20,17 @@
  * tecknet (TID.paus, fore, hall, efter) kan alltså ligga utom räckhåll eller
  * glida hur fort som helst utan att något larmar.
  *
+ * kollision(recept, val) (B20): hur djupt handen går in i kroppen, i mm.
+ *   Huvudet är en ellipsoid (FIG.huvud, FIG.huvudR × huvudSkala) och bålen en
+ *   låda från bröstets framsida (LAGE.bröst) bakåt. Mätpunkter per hand:
+ *   handleden, mitten av handen och fingertoppen. Fel «genom huvudet» eller
+ *   «genom bålen» med varde = mm in i kroppsdelen och text med ord och tid.
+ *   Undantag: om receptet tar kontakt med en kroppsdel (start eller steg med
+ *   kontakt/mot i ett läge ur Tecken.kontaktNycklar) får handen ligga upp till
+ *   GRANS.kontaktMm in i just den kroppsdelen. Förenkling i denna andel:
+ *   undantaget gäller hela tecknet, inte bara kontaktsteget.
+ *
  * Kräver att engine.js är laddad (root.Tecken). Sätter root.TeckenKontroll.
- * Kontaktfel kommer i en senare sprint.
  */
 (function (root) {
   'use strict';
@@ -31,7 +40,7 @@
   // 6 recept × 10 förvalda tecknare (dt 1/120): största böjning 35,5° (Samir,
   // dricka) -> 35,5 + 15 = 50,5, avrundat uppåt 51°; största fingertoppsfart
   // 1,46 m/s (Mei, dricka) -> 1,46 × 1,5 = 2,2 m/s, avrundat uppåt.
-  const GRANS = { dt: 1 / 120, marg: 0, handled: 51, fart: 2.2 };
+  const GRANS = { dt: 1 / 120, marg: 0, handled: 51, fart: 2.2, kontaktMm: 10 };
   const HANDLANGD = 0.18;   // meter, om figuren saknar handlängd
 
   function hander(recept, tl) {
@@ -129,13 +138,85 @@
     return res;
   }
 
-  /** Alla tre kontrollerna på en gemensam tidslinje (kompileras en gång). */
+  // Kroppsdelar för kollision: vilka kontaktlägen som hör till vilken del.
+  const HUVUDLAGEN = ['hjässa', 'panna', 'pannsida', 'tinning', 'öga', 'näsa', 'kind', 'öra', 'mun', 'haka'];
+  const BALLAGEN = ['hals', 'axel', 'bröst', 'bröstsida', 'mage'];
+  const BAL = { bak: -0.1, topp: 0.15, botten: -0.32 };   // meter; bredd = FIG.balBredd × 0.75 åt varje sida
+
+  /** Kroppsdelar som receptet tar kontakt med (start och steg, även i upprepa). */
+  function kontaktDelar(recept) {
+    const nycklar = root.Tecken.kontaktNycklar || [];
+    const delar = new Set();
+    const titta = (s) => {
+      if (!s) return;
+      const l = s.kontakt || s.mot;
+      if (l && nycklar.includes(l)) {
+        if (HUVUDLAGEN.includes(l)) delar.add('huvudet');
+        if (BALLAGEN.includes(l)) delar.add('bålen');
+      }
+      if (Array.isArray(s.steg)) s.steg.forEach(titta);
+    };
+    for (const r of [recept, recept.V].filter(Boolean)) {
+      titta(r.start); titta(r.startV);
+      (r.steg || []).forEach(titta); (r.stegV || []).forEach(titta);
+    }
+    return delar;
+  }
+
+  /** Djup i meter in i huvudets ellipsoid (negativt = utanför). */
+  function djupHuvud(P) {
+    const { FIG, V } = root.Tecken;
+    const sk = FIG.huvudSkala || 1, c = FIG.huvud, R = FIG.huvudR;
+    const v = V.sub(P, c);
+    const q = Math.hypot(v[0] / (R[0] * sk), v[1] / (R[1] * sk), v[2] / (R[2] * sk));
+    if (q < 1e-9) return Math.min(R[0], R[1], R[2]) * sk;
+    return (1 - q) * V.len(v) / q;   // avstånd längs strålen från centrum till ytan
+  }
+
+  /** Djup i meter in i bålens låda (negativt = utanför). */
+  function djupBal(P) {
+    const { FIG, LAGE } = root.Tecken;
+    const fram = Math.min(LAGE.bröst[2], LAGE.mage[2]);
+    const halv = (FIG.balBredd || 0.2) * 0.75;
+    return Math.min(fram - P[2], P[2] - BAL.bak, halv - Math.abs(P[0]), BAL.topp - P[1], P[1] - BAL.botten);
+  }
+
+  /** Handen genom huvudet eller bålen: fel med varde i mm in i kroppsdelen. */
+  function kollision(recept, val) {
+    const { FIG, V } = root.Tecken;
+    const tol = (val && val.kontaktMm != null ? val.kontaktMm : GRANS.kontaktMm);
+    const L = FIG.handlangd || HANDLANGD;
+    const delar = kontaktDelar(recept);
+    const v = Object.assign({}, val, { tl: (val && val.tl) || root.Tecken.kompilera(recept) });
+    const fel = [];
+    let varst = -Infinity, tVarst = v.tl.slagStart;
+    for (const [del, djup] of [['huvudet', djupHuvud], ['bålen', djupBal]]) {
+      const grans = delar.has(del) ? tol : 0;
+      const { tl, ut } = prov(recept, v, (pose) => {
+        const d = V.norm(pose.d);
+        let m = -Infinity;
+        for (const f of [0, 0.5, 1]) m = Math.max(m, djup(V.add(pose.W, V.mul(d, L * f))));
+        return m * 1000;
+      });
+      for (const r of ut) {
+        if (r.varde > varst) { varst = r.varde; tVarst = r.t; }
+        if (r.varde > grans) {
+          const mm = Math.round(r.varde);
+          fel.push({ typ: 'genom ' + del, hand: r.hand, t: r.t, varde: r.varde,
+            text: `${recept.ord || 'tecken'} vid ${(r.t - tl.slagStart).toFixed(2)} s: handen går ${mm} mm in i ${del}` });
+        }
+      }
+    }
+    return { varst, t: tVarst, fel, kontakt: [...delar] };
+  }
+
+  /** Alla kontrollerna på en gemensam tidslinje (kompileras en gång). */
   function kontrolleraTecken(recept, val) {
     const v = Object.assign({}, val, { tl: (val && val.tl) || root.Tecken.kompilera(recept) });
-    const res = { rackvidd: rackvidd(recept, v), handled: handled(recept, v), fart: fart(recept, v) };
-    res.fel = [...res.rackvidd.fel, ...res.handled.fel, ...res.fart.fel];
+    const res = { rackvidd: rackvidd(recept, v), handled: handled(recept, v), fart: fart(recept, v), kollision: kollision(recept, v) };
+    res.fel = [...res.rackvidd.fel, ...res.handled.fel, ...res.fart.fel, ...res.kollision.fel];
     return res;
   }
 
-  root.TeckenKontroll = { rackvidd, handled, fart, kontrolleraTecken, GRANS };
+  root.TeckenKontroll = { rackvidd, handled, fart, kollision, kontrolleraTecken, GRANS };
 })(typeof window !== 'undefined' ? window : globalThis);
