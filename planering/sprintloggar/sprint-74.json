@@ -2,11 +2,11 @@
  "sprint": 74,
  "start": "2026-12-20T20:29:29.000Z",
  "slut": "2026-12-20T20:37:32.000Z",
- "tid_s": 572,
+ "tid_s": 871,
  "mal": "Pluggkorten blir klara i nya stilen (R8): övningskortet visas i en egen vy med ljus duk, och chips, toggles och en klistrad Starta-knapp är på plats. Appen får ",
  "plan": "R8:0.5,R9:0.5,R6:0.03,E4:0.027",
  "lage": "godkand",
- "utfall": "committad",
+ "utfall": "slappt",
  "leverans_fran_testaren": {
   "klara": "",
   "delvis": "R8:0.5,R9:0.5,R6:0.03,E4:0.027"
@@ -33,8 +33,8 @@
   "total": 7258409,
   "svar": 78
  },
- "commit": "",
- "ci": "",
+ "commit": "58b26e3",
+ "ci": "ok",
  "arkitektens_justeringar_ej_tillampade": [
   {
    "id": "M6",

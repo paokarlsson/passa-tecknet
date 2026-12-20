@@ -36,7 +36,6 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #duk{display:block;width:100%;aspect-ratio:1/1;background:var(--yta-2);border-radius:var(--rund-liten)}
 #tecknarkort{position:relative;padding:var(--s-2)}
 #tecknarkort .etikett{position:absolute;top:var(--s-3);left:var(--s-3);margin:0;z-index:1}
-#svar{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin-top:var(--s-3)}
 #aterkoppling{min-height:1.6em;text-align:center;font-weight:600;margin:var(--s-3) 0 var(--s-1)}
 #aterkoppling.ratt{color:var(--ratt)}#aterkoppling.fel{color:var(--fel)}
 #niva-rad{text-align:center;font-size:var(--t-1);color:var(--text-2);margin:0 0 var(--s-2)}
@@ -121,19 +120,23 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
   </div>
   <div id="spelvy" hidden>
     <section id="poang" class="poangkort" aria-live="polite" aria-label="Poäng">
-      <div class="rad"><span id="poang-namn" class="namn">Spelare</span><span id="poang-tal" class="poangtal">0 p</span></div>
+      <!-- R7 (sprint 75): toppremsa med en pill för namn och poäng, liven och bomben som ikon och text. -->
+      <div class="toppremsa">
+        <span class="pill" id="spelarpill"><span id="poang-namn" class="namn">Spelare</span><span class="pillsteg" aria-hidden="true"> · </span><span id="poang-tal" class="poangtal">0 p</span></span>
+        <span id="poang-liv" class="livtext" hidden></span>
+        <span id="bomb-rad" class="bombrad" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikon" style="stroke:var(--kontur, #000);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="10.5" cy="14" r="6.5" style="fill:var(--lila, #c3adff)"/><path d="M15 9.5l2.5-2.5" style="fill:none"/><path d="M17.5 7l1-1M19.5 4.5v1.5M21 6.5h-1.5" style="fill:none"/></svg>Bomben tickar</span>
+      </div>
       <div class="rad"><span id="poang-fraga" class="fragetext">Fråga 0 av 10</span><span id="poang-niva" class="fragetext"></span></div>
-      <div class="rad"><span id="poang-liv" class="livtext" hidden></span><span id="bomb-rad" class="fragetext bombrad" hidden>Bomben tickar</span></div>
       <div class="forlopp" aria-hidden="true"><span id="poang-stapel" style="--andel:0"></span></div>
     </section>
     <div id="tecknarkort" class="kort">
       <p id="status-etikett" class="etikett">Utkast, maskinomvandlat, ogranskat</p>
       <canvas id="duk" aria-label="Tecknaren visar ett tecken"></canvas>
       <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL)</p>
-      <p id="utkast-rad" class="utkastrad" hidden><span class="utkastmarke">Utkast</span> <a id="lexlank" target="_blank" rel="noopener" hidden>Se tecknet i Svenskt teckenspråkslexikon</a></p>
+      <p id="utkast-rad" class="utkastrad" hidden><span class="utkastmarke">Utkast</span> <a id="lexlank" target="_blank" rel="noopener" hidden>Se tecknet i Svenskt teckenspråkslexikon</a><span class="sr">Maskinomvandlat och ogranskat.</span></p>
     </div>
     <div class="hjalprad">
-      <button id="seIgen" class="sekundar" type="button">Se igen (halv fart) – rätt svar ger 1 p</button>
+      <button id="seIgen" class="sekundar" type="button" aria-label="Se igen i halv fart. Rätt svar ger då 1 poäng." title="Se igen i halv fart. Rätt svar ger då 1 poäng.">Se igen · halv fart</button>
       <button id="frikort" class="sekundar" type="button" aria-label="Använd frikort, 1 kvar">Frikort (1)</button>
     </div>
     <div id="svar"></div>
@@ -578,7 +581,10 @@ function starta() {
     }
     $('status-etikett').textContent = ReceptValidering.statusEtikett(granskning, f.tecken);
     // F4: utkast får märket. Lexikonlänken visas först efter svaret så att den inte avslöjar tecknet.
+    // R7 (sprint 75): ordet Utkast står bara en gång. För utkast bär #utkast-rad märket och
+    // statusetiketten döljs; granskade tecken visar sin etikett som förut.
     $('utkast-rad').hidden = !S.arUtkast(granskning, f.tecken);
+    $('status-etikett').hidden = !$('utkast-rad').hidden;
     $('lexlank').hidden = true;
     $('aterkoppling').textContent = '';
     $('aterkoppling').className = '';

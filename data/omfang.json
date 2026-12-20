@@ -15,7 +15,7 @@
     { "id": "djur", "namn": "Djur", "ordning": 11, "tecken": ["hund", "häst", "ko", "gris", "älg", "räv", "apa", "elefant", "get", "myra", "får", "tiger", "giraff", "val", "groda", "kamel", "delfin", "krokodil", "struts", "papegoja", "kyckling", "flodhäst"] },
     { "id": "hemma-skola-jobb", "namn": "Hemma, skola och jobb", "ordning": 12, "tecken": ["arbeta", "bok", "säng", "penna", "bord", "papper", "fönster", "lektion", "chef", "kollega", "läxa", "sax", "nyckel", "vägg", "rast", "lön", "rektor", "hiss"] },
     { "id": "resa-vader", "namn": "Resa och väder", "ordning": 13, "tecken": ["bil", "resa", "buss", "tåg", "regn", "snö", "cykel", "väg", "semester", "åska", "biljett", "strand", "berg", "sjö", "skog", "hamn", "måne", "stjärna", "land", "tunnelbana", "utomlands", "bro", "åka", "kust"] },
-    { "id": "vardagsverb", "namn": "Vardagsverb", "ordning": 14, "tecken": ["äta", "dricka", "gå", "sova", "se", "komma", "köpa", "skriva", "tänka", "sitta", "leka", "titta", "lyssna", "måla", "tvätta", "simma", "dansa", "vänta", "börja", "sluta", "lära", "hoppa", "glömma"] },
+    { "id": "vardagsverb", "namn": "Vardagsverb", "ordning": 14, "tecken": ["äta", "dricka", "gå", "sova", "se", "komma", "köpa", "skriva", "tänka", "sitta", "leka", "titta", "lyssna", "måla", "tvätta", "simma", "dansa", "vänta", "börja", "sluta", "lära", "hoppa", "glömma", "hämta", "stänga"] },
     { "id": "beskrivande", "namn": "Beskrivande ord", "ordning": 15, "tecken": ["bra", "stor", "liten", "gammal", "glad", "kort", "lång", "god", "dålig", "fin", "ful", "tung", "lätt", "sur", "söt"] }
   ],
   "raddningspaket": [

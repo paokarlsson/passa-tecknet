@@ -1112,10 +1112,11 @@ test('G2: appen pulserar i kanten med klassen puls, vibrerar och har lugnt läge
   assert.match(html, /classList\.add\('puls'\)/);
   assert.match(html, /function stoppaPuls\(\)/);
   assert.match(html, /prefers-reduced-motion: reduce/);
-  assert.match(css, /body\.bomb-aktiv\.puls::after\{[^}]*animation:bombpuls/);
+  // R7 (sprint 75): pulsen syns på bombpillen i toppremsan i stället för som ram runt skärmen.
+  assert.match(css, /\.puls \.bombrad\{[^}]*animation:bombpuls/);
   assert.match(css, /@keyframes bombpuls/);
-  assert.match(css, /inset 0 0 0/);
+  assert.ok(!/bomb-aktiv(\.puls)?::after/.test(css), 'ramen runt skärmen är borta');
   const lugn = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
-  assert.match(lugn, /bomb-aktiv::after[^{]*\{[^}]*animation:none/);
+  assert.match(lugn, /\.puls \.bombrad[^{]*\{[^}]*animation:none/);
   assert.ok(!/scale\(/.test(lugn), 'ingen skalning i lugnt läge');
 });

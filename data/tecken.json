@@ -7314,5 +7314,92 @@
    "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
    "granskad": false
   }
+ },
+ "hämta": {
+  "ord": "hämta",
+  "lex": "01547",
+  "form": "spret",
+  "rikt": "fram",
+  "vrid": "ned",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "in"
+   },
+   {
+    "typ": "form",
+    "till": "knuten",
+    "tid": 0.2
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "stänga": {
+  "ord": "stänga",
+  "lex": "00360",
+  "form": "flat",
+  "rikt": "fram",
+  "vrid": "vänster",
+  "V": {
+   "form": "flat",
+   "rikt": "vänster",
+   "vrid": "in",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.06,
+    "tid": 0.3,
+    "hall": "in"
+   },
+   {
+    "typ": "slå",
+    "hall": "vänster",
+    "grader": 40,
+    "tid": 0.22
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "andra",
+    "tid": 0.45
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
  }
 }

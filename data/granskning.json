@@ -1122,6 +1122,18 @@
    "av": null,
    "datum": null,
    "kommentar": ""
+  },
+  "hämta": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "stänga": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
   }
  }
 }

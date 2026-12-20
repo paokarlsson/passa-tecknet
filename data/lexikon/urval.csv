@@ -192,3 +192,5 @@ id;ord;regel;varianter;formbeskrivning
 01996;gröt;tydlig-3d;01996,07432,10027;Knutna handen, vänsterriktad och nedåtvänd, förs inåt samtidigt som den vrids inåt bakom flata handen, högerriktad och inåtvänd, upprepas
 04973;pasta;tydlig-3d;04973,06194,06204,06252,08596,08598;N-händer, riktade mot varandra och nedåtvända, kontakt med varandra, förs sedan från varandra samtidigt som fingrarna spelar
 02083;mos;tydlig-3d;02083,03403,07462;Knutna handen, framåtriktad och vänstervänd, förs nedåt till kontakt ovanpå flata handen, högerriktad och uppåtvänd
+01547;hämta;tydlig-3d;01547;Sprethanden, framåtriktad och nedåtvänd, förs inåt samtidigt som den förändras till knuten hand
+00360;stänga;tydlig-3d;00360,10148;Flata handen, framåtriktad och vänstervänd, förs inåt samtidigt som den slås åt vänster till kontakt framför flata handen, högerriktad och inåtvänd

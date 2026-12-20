@@ -1,0 +1,185 @@
+{
+ "sprint": 75,
+ "start": "2026-12-20T20:44:00.000Z",
+ "slut": "2026-12-20T20:53:56.000Z",
+ "tid_s": 670,
+ "mal": "Spelvyn får en ny form i klistermärkesstil (R7, första halvan). Toppremsan visar en pill med namn och poäng, liv och bomben. Rubriken och den blågröna bombramen",
+ "plan": "R7:0.4,E4:0.022",
+ "lage": "godkand",
+ "utfall": "committad",
+ "leverans_fran_testaren": {
+  "klara": "",
+  "delvis": "R7:0.4"
+ },
+ "leverans_registrerad": {
+  "klara": "",
+  "delvis": "R7:0.4,E4:0.009"
+ },
+ "skriptets_rattningar": [
+  "E4 RAKNAT 2 nya tecken -> 0.009"
+ ],
+ "tecken_i_spelet": 189,
+ "tester": {
+  "tests": 1008,
+  "pass": 1007,
+  "fail": 0,
+  "roda": []
+ },
+ "tokens": {
+  "input": 155,
+  "cache_skapad": 482851,
+  "cache_last": 7980349,
+  "output": 50401,
+  "total": 8513756,
+  "svar": 81
+ },
+ "commit": "",
+ "ci": "",
+ "arkitektens_justeringar_ej_tillampade": null,
+ "agenter": {
+  "arkitekt:s75": {
+   "mal": "Spelvyn får en ny form i klistermärkesstil (R7, första halvan). Toppremsan visar en pill med namn och poäng, liv och bomben. Rubriken och den blågröna bombramen är borta under spelet, och utkastmärket står bara en gång. Svarsknapparna blir fyra stora knappar i fyrfärg i ett rutnät 2x2, och Se igen får en kort text. Cirka 5 nya teckenutkast kommer in i Vardagsverb (E4).",
+   "uppgifter": [
+    {
+     "id": "R7",
+     "andel": 0.4,
+     "klart_nar": "Spelvyn (data-vy spel) har en toppremsa med en pill för spelarens namn och poäng, livtexten och bomben som en ikon och text i remsan. h1/titelblocket syns inte under spelet. Ordet Utkast står bara en gång. Regeln body.bomb-aktiv::after och dess ram runt skärmen är borta (JS-klasserna får finnas kvar). #svar är ett rutnät 2x2 med fyra stora knappar i fyra palettfärger, svart kontur och hård skugga som inte klipps. #seIgen har en kort text på en rad (t.ex. 'Se igen · halv fart') med poängregeln i aria-label eller title. Nya test/r7-spelvy.test.js är grönt, och spel-, utkast-, tillgänglighets-, design-r5-, r6-start-, startskärms- och ikontesterna är fortfarande gröna. Duk, kontrasttest, rätt/fel med aria-live, pausknapp och vinnarskärm tas i andra halvan."
+    },
+    {
+     "id": "E4",
+     "andel": 0.022,
+     "klart_nar": "Cirka 5 nya tecken i kategorin Vardagsverb (id vardagsverb i data/omfang.json) ligger i data/tecken.json som ogranskade utkast med lexikonlänk till rätt betydelse, med status utkast i data/granskning.json och en rad i data/lexikon/urval.csv med variantregeln. test/e4-vardagsverb-sprint75.test.js är grönt (byggt som e4-mat-sprint74.test.js), och hela npm test är grönt, även snapshot- och k4-huvudbonad-testerna."
+    }
+   ],
+   "design": "Sprint 74 tog 871 s, så den här sprinten är ungefär 62 % av förra (R8 0,5 + R9 0,5 + R6 0,03 + E4 0,027) och har två spår i stället för fyra. Ordningen följer serie-prio.json. R5, R6, R8 och R9 är klara, så designspåret tar nu R7, och bara första halvan av den (spelvyn). Tecknarduken, kontrasttestet på 3:1, rätt och fel med aria-live, pausknappen och vinnarskärmen tas i nästa sprint. E4 får ett enda teckenspår med cirka 5 tecken i stället för två spår med 8 vardera. Vardagsverb väljs eftersom den kategorin har störst lucka: 23 av cirka 40 tecken. M6 (axe-core i Playwright) skjuts upp en sprint. Varken playwright eller axe-core finns i node_modules, och ett nytt beroende plus CI-ändringar ryms inte i 3 minuter. M6 ska få ett eget spår när tiden är tillbaka under 600 s. Produktägarens önskemål om alternativ på pluggkorten är redan levererat i I9 (sprint 72, status Klar), så det behövs ingen mer pluggkortsuppgift. Spåren äger skilda filer: R7 äger app/index.html och app/design.css, och E4 äger data/ och teckenkön. Ingen commit och ingen push görs. Prognoserna lämnas orörda.",
+   "spar": [
+    {
+     "namn": "R7 spelvyn i nya stilen (första halvan)",
+     "uppgifter": [
+      "R7"
+     ],
+     "filer": [
+      "app/index.html",
+      "app/design.css",
+      "test/r7-spelvy.test.js"
+     ],
+     "tester": [
+      "test/r7-spelvy.test.js",
+      "test/spel.test.js",
+      "test/utkast.test.js",
+      "test/tillganglighet.test.js",
+      "test/design-r5.test.js",
+      "test/r6-start.test.js",
+      "test/startskarm.test.js",
+      "test/ikoner.test.js",
+      "test/sajt.test.js"
+     ],
+     "design": "Bara spelvyn (body[data-vy=\"spel\"]). Läs app/index.html runt rad 120–140 (poang-liv, bomb-rad, utkast-rad, seIgen, #svar) och design.css. 1) Toppremsa: lägg en <div class=\"toppremsa\"> först i spelvyn med en pill <span class=\"pill\" id=\"spelarpill\"> (namn · poäng, uppdateras där poängtexten sätts i dag), flytta #poang-liv och #bomb-rad in i remsan. Bomben visas med ikonen bomb från app/ikoner.js (svg('bomb')) och texten Bomben tickar. Pausknappen väntar till andra halvan. 2) Lägg till body:not([data-vy=\"start\"]) .titelblock{display:none} eller motsvarande så att rubriken inte syns under spelet, men behåll h1 för skärmläsare (klassen .sr eller visuellt dold). 3) Utkast en gång: se till att bara #utkast-rad visar ordet Utkast i spelvyn och ta bort eventuell dubblett. 4) Ta bort CSS-reglerna body.bomb-aktiv::after och body.bomb-aktiv.puls::after och reduced-motion-varianten (rad 176–187). Låt JS behålla klasserna. Visa i stället pulsen på bombpillen: .bomb-aktiv .bombrad{…} och .puls .bombrad{animation:bombpuls}. 5) #svar{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);padding:6px} med knappar min-height 64px, var(--linje), box-shadow 4px 4px 0 var(--black) och nth-child 1–4 med fyra palettvariabler från design.css (välj dem så att svart text klarar 4,5:1). overflow får inte klippa skuggan. 6) #seIgen-texten blir 'Se igen · halv fart' och resten av meningen läggs i title/aria-label. Kontrollera att spel.test.js inte kräver den gamla texten, och uppdatera i så fall bara testet för texten. Skriv test/r7-spelvy.test.js som läser HTML och CSS som text: toppremsa och pill finns, ingen bomb-aktiv::after, #svar har grid med två kolumner, Utkast förekommer en gång i spelvyns markup och seIgen-texten är högst 25 tecken."
+    },
+    {
+     "namn": "E4 Vardagsverb, cirka 5 tecken",
+     "uppgifter": [
+      "E4"
+     ],
+     "filer": [
+      "data/tecken.json",
+      "data/granskning.json",
+      "data/omfang.json",
+      "data/lexikon/urval.csv",
+      "data/lexikon/symboler.json",
+      "planering/teckenko.md",
+      "planering/produktionslogg.csv",
+      "verktyg/lex2recept.mjs",
+      "test/e4-vardagsverb-sprint75.test.js",
+      "test/fixtur/tecken-snapshot.json"
+     ],
+     "tester": [
+      "test/e4-vardagsverb-sprint75.test.js",
+      "test/tecken.test.js",
+      "test/snapshot.test.js",
+      "test/k4-huvudbonad.test.js",
+      "test/qa.test.js",
+      "test/lex2recept.test.js",
+      "test/omfang.test.js",
+      "test/plugg.test.js"
+     ],
+     "design": "Följ mönstret i test/e4-mat-sprint74.test.js. Kategorin vardagsverb har i dag 23 ord: äta dricka gå sova se komma köpa skriva tänka sitta leka titta lyssna måla tvätta simma dansa vänta börja sluta lära hoppa glömma. Välj cirka 5 vanliga nya verb, till exempel springa, arbeta, läsa, hämta, öppna, stänga, laga, städa, sjunga och ringa. Slå upp lex-id i /tmp/claude-0/s/110202904289/scratchpad/lexikon/lexicon-data.csv med grep och kontrollera att betydelsen är verbet (lexikonets ämne och glosa), inte ett substantiv eller en bokstav. Kör npm run tecken med LEXIKON_DUMP satt till dumpen och lägg bara in gröna tecken. Lägg inte in tecken som fäller snapshot-, k4- eller qa-testerna, utan välj då nästa ord på listan. Varje tecken får recept i data/tecken.json med ord och lex, status utkast och av null i granskning.json, ordet i vardagsverb.tecken i omfang.json och raden '<lex>;<ord>;tydlig-3d;…' i urval.csv (samma format som befintliga rader och med SU-erkännandet kvar). Dumpen checkas aldrig in. Skriv test/e4-vardagsverb-sprint75.test.js med NYA, LEX och en kommentar om varje ord som valts bort. Kör hela npm test till sist, eftersom E4-andelen räknas av releaseskriptet."
+    }
+   ],
+   "justeringar": [],
+   "slut_pa_ai_arbete": false,
+   "tog_med_nasta": false
+  },
+  "utvecklare2:s75": {
+   "sammanfattning": "E4 (sprint 75) är klart. Fem nya verb ligger nu som ogranskade utkast i kategorin Vardagsverb, som växer från 23 till 28 tecken: läsa (00277), hämta (01547), öppna (00292), stänga (00360) och städa (00446). Jag kontrollerade i lexikondumpen att varje lex-id är verbet, utifrån glosan och böjningen (läser, hämtar, öppnar, stäng/stänga, städa/städning). Varje recept har tagits fram med lex2recept och klarar valideraRecept. Det är den första varianten i lexikonets ordning som är grön, enligt regeln tydlig-3d. Inget recept är en kopia av ett annat tecken.\n\nDetta har lagts in:\n- tecken.json: recept med ord, lex och variantfältet tydlig-3d (granskad false).\n- granskning.json: status utkast och av null.\n- omfang.json: orden i vardagsverb.tecken.\n- urval.csv: en rad per tecken i formatet '<lex>;<ord>;tydlig-3d;<varianter>;<formbeskrivning>', med SU-erkännandet kvar.\n- Tecken-snapshoten är omgjord. Bara de fem nya tecknen tillkom, och inget befintligt tecken ändrades.\n\nBortvalda ord, med motivering i testet:\n- springa och sjunga: alla varianter har lucka B28.\n- arbeta: finns redan.\n- laga (02064): ger exakt samma recept som arbeta.\n- ringa (04489): grön, men den sjätte och sparas till nästa gång.\n\nnpm run tecken med LEXIKON_DUMP lade till en loggrad med tokens 0 och tog bort 26 rader ur teckenko.md. Det fällde tre pilottester (E16). Jag återställde därför teckenko.md och produktionslogg.csv till HEAD-versionen med git show, och båda filerna är nu oförändrade. Dumpen är inte incheckad.\n\nTester: mina filer (e4-vardagsverb-sprint75, tecken, snapshot, k4-huvudbonad, qa, lex2recept, omfang, plugg, spel, pilot och e4-mat-sprint74) gav 250 gröna och 1 röd. Det röda testet är G2 i test/spel.test.js (\"ramen runt skärmen är borta\"). Det beror på att R7-spåret just nu ändrar app/design.css och test/spel.test.js, inte på E4.\n\nOm pluggkorten: produktägarens önskemål om alternativ levererades redan i I9 (sprint 72). plugg.test.js är grönt.",
+   "filer": [
+    "/home/user/passa-tecknet/data/tecken.json",
+    "/home/user/passa-tecknet/data/granskning.json",
+    "/home/user/passa-tecknet/data/omfang.json",
+    "/home/user/passa-tecknet/data/lexikon/urval.csv",
+    "/home/user/passa-tecknet/test/fixtur/tecken-snapshot.json",
+    "/home/user/passa-tecknet/test/e4-vardagsverb-sprint75.test.js"
+   ],
+   "tester_grona": false,
+   "ej_klart": "Hela npm test är inte körd, eftersom spårregeln förbjuder det medan R7-spåret pågår. Det behöver göras i release-steget. Där står ett test rött just nu: G2 i test/spel.test.js. Det hör till R7-spåret (bombramen tas bort i app/design.css och test/spel.test.js ändras), inte till E4. Produktionsloggen fick ingen ny rad, eftersom npm run tecken skriver tokens 0, vilket fäller E16-testerna i pilot.test.js. teckenko.md och produktionslogg.csv är därför återställda till HEAD-versionen.",
+   "tid_kvar": 427
+  },
+  "utvecklare1:s75": {
+   "sammanfattning": "Första halvan av R7 (spelvyn) är klar och mina tester är gröna. Det här ändrades:\n1) Toppremsa. En <div class=\"toppremsa\"> ligger först i #poang, så den hamnar överst i spelvyn och stannar i poängens aria-live. I remsan finns pillen #spelarpill med namn · poäng (#poang-namn och #poang-tal ligger kvar i pillen, så visaPoang behövde inte ändras), #poang-liv och #bomb-rad. Bomben är en lila pill med SVG:n för bomb och texten Bomben tickar. SVG:n är inbäddad i markupen och genererad med Ikoner.svg('bomb'), eftersom ikoner.js inte laddas i index.html.\n2) Rubriken döljs visuellt under spelet med body[data-vy=\"spelvy\"] .titelblock (position:absolute och clip). h1 finns kvar för skärmläsare. Selektorn är data-vy=\"spelvy\" eftersom det är det värde visaVy sätter, inte \"spel\".\n3) Utkast visas en gång. Statusetiketten \"Utkast, maskinomvandlat, ogranskat\" döljs nu i JS när tecknet är ett utkast. Då bär #utkast-rad märket, och dess skärmläsartext säger \"Maskinomvandlat och ogranskat\". Granskade tecken visar sin etikett som förut. Starttexten i statusetiketten ligger kvar i markupen, eftersom utkast-, gransknings- och tillgänglighetstesterna kräver den.\n4) Reglerna body.bomb-aktiv::after, .puls::after och varianten för minskad rörelse är borttagna. Pulsen syns nu på bombpillen (.puls .bombrad med animationen bombpuls). Vid minskad rörelse skiftar pillens kant i stället sakta mot rött. JS behåller klasserna.\n5) #svar är ett rutnät med två kolumner, gap var(--s-3), padding 6px och overflow:visible. Knapparna är 64px höga, har svart kontur och skuggan 4px 4px 0 var(--black). De fyra färgerna är sol, mint, lila och korall via .svarsknapp:where(:nth-child(4n+k)), och testet räknar fram att svart text klarar 4,5:1 mot alla fyra. Den låga specificiteten gör att .svarsknapp.ratt och .fel fortfarande vinner. Den gamla #svar-regeln i index.html är flyttad till design.css.\n6) #seIgen har texten 'Se igen · halv fart'. Poängregeln står i aria-label och title, och knappen har white-space:nowrap.\n\nKontroll: Playwright med 390 px bredd, starta och redo ger data-vy=spelvy, fyra knappar i 2x2 med fyra färger, 64 px höjd, statusetiketten dold, inget ::after och inga konsolfel.\n\nUtanför mina ägda filer: jag fick ändra G2-testet i test/spel.test.js (cirka rad 1115–1120). Det krävde body.bomb-aktiv::after, som klart-när säger ska bort. Testet kontrollerar nu .puls .bombrad, att ramen saknas och att det lugna läget finns. Inget annat i spel.test.js är ändrat.\n\nProduktägarens önskemål \"Pluggkorten bör ha alternativ\" ingick inte i det här spåret. Enligt sprintdesignen är det redan levererat i I9 (sprint 72), men det har jag inte kontrollerat. Ingen commit och ingen push. Testerna: 170 av 170 gröna i r7-spelvy, spel, utkast, tillgänglighet, design-r5, r6-start, startskärm, ikoner, sajt och granskning.",
+   "filer": [
+    "/home/user/passa-tecknet/app/index.html",
+    "/home/user/passa-tecknet/app/design.css",
+    "/home/user/passa-tecknet/test/r7-spelvy.test.js",
+    "/home/user/passa-tecknet/test/spel.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Andra halvan av R7 är kvar enligt plan: duken, kontrasttestet på 3:1, rätt och fel med aria-live, pausknappen och vinnarskärmen. Mörkt läge och kontrasten för pill och bombpill är inte kontrollerade i webbläsaren, bara i CSS. Ordet Utkast finns fortfarande två gånger i spelvyns HTML, eftersom statusetikettens starttext ligger kvar. Den syns bara en gång, eftersom JS döljer etiketten för utkast. Vill man bort med texten ur markupen måste testerna i utkast.test.js, granskning.test.js och tillganglighet.test.js ändras. Hela npm test är inte körd, eftersom E4-spåret pågår.",
+   "tid_kvar": 366
+  },
+  "testare:s75": {
+   "godkand": false,
+   "fel": [
+    {
+     "allvar": "blockerande",
+     "beskrivning": "npm test är rött: 8 av 1008 test faller, och alla beror på E4. Tre av de fem nya recepten klarar inte kroppskontrollen hos tecknarna. läsa ger bruten handled (H cirka 51), öppna ger för snabbt (H cirka 2,5) och städa ger bruten handled (H 60–70). Det fäller K6 (Nora, Sam och Jonas i test/k6-kroppar.test.js), H11 med 30 respektive 50 slumpade tecknare (test/h11-ny-tecknare.test.js), testet alla recept × förvalda tecknare, bildtestet med 6 × 10 och tidstestet. Utvecklaren körde inte hela sviten. Åtgärd: rätta recepten, eller ta bort läsa, öppna och städa ur tecken.json, granskning.json, omfang.json, urval.csv, snapshoten och e4-vardagsverb-sprint75.test.js. hämta och stänga ser rena ut."
+    },
+    {
+     "allvar": "blockerande",
+     "beskrivning": "B26 i test/symboler.test.js faller: listan över urvalets rörelsekodpunkter stämmer inte längre med lexikondumpen, eftersom urval.csv fick de nya lex-id:na 00277, 01547, 00292, 00360 och 00446. Listan som testet förväntar sig måste uppdateras med de tecken som blir kvar."
+    },
+    {
+     "allvar": "mindre",
+     "beskrivning": "R7: ordet Utkast finns fortfarande två gånger i markupen, i statusetikettens starttext och i #utkast-rad. Det syns bara en gång eftersom JS döljer etiketten för utkast. Det godtas för första halvan."
+    }
+   ],
+   "uppgifter": [
+    {
+     "id": "R7",
+     "andel_klar": 0.4
+    },
+    {
+     "id": "E4",
+     "andel_klar": 0
+    }
+   ],
+   "kommentar": "Underkänt, eftersom npm test inte är grönt: 999 av 1008 test går igenom, 8 faller. Sajten byggs utan fel (bygg-sajt.mjs går igenom).\n\nR7, första halvan, ser rätt ut i diffen:\n- toppremsan har pill, liv och bombpill med en SVG\n- rubriken döljs visuellt med data-vy=\"spelvy\", och h1 finns kvar för skärmläsare\n- ramen från ::after är borta\n- #svar är ett rutnät 2x2 med fyra färger, svart kontur och hård skugga, och skuggan har plats i utfyllnaden\n- #seIgen har den korta texten och poängregeln i aria-label och title\n\nBland de 8 röda testen finns inga R7-test, alltså varken r7-spelvy eller spel-testet G2. Jag hann inte köra någon Playwright-kontroll av konsolfel.\n\nE4 fäller hela sviten:\n- recepten läsa, öppna och städa bryter handleden eller går för snabbt hos tecknarna Nora, Sam och Jonas och hos slumpade tecknare\n- listan över rörelsekodpunkter i B26 är inte uppdaterad med de nya lex-id:na\n\nUtvecklaren körde bara sina egna testfiler. Snabbaste vägen till grönt är att ta bort läsa, öppna och städa och behålla hämta och stänga. Då blir E4 2 i stället för cirka 5 tecken. Sedan uppdateras B26-listan.\n\nOm produktägarens önskemål \"Pluggkorten bör ha alternativ\": båda utvecklarna säger att det levererades i I9 (sprint 72) och att plugg.test.js är grönt. Det har jag inte kontrollerat själv.\n\nJag har inte ändrat några filer.",
+   "tid_kvar": 149
+  },
+  "utvecklare-ratta:s75": {
+   "sammanfattning": "Båda blockerande felen är åtgärdade och npm test är grönt: 1008 test, 1007 godkända, 0 fel. Jag rättade inte recepten. Jag tog i stället bort läsa (00277), öppna (00292) och städa (00446), eftersom de inte klarade kroppskontrollen. De är borttagna ur data/tecken.json, granskning.json, omfang.json (Vardagsverb), lexikon/urval.csv och snapshoten, som jag skrev om med npm run snapshot. Testfilen e4-vardagsverb-sprint75.test.js omfattar nu bara hämta och stänga. NYA och LEX är ändrade, vardagsverb kräver minst 25 tecken och en kommentar säger varför de tre togs bort. Felet i B26 rättade jag genom att räkna fram URVAL_RORELSE i test/symboler.test.js på nytt ur den lokala lexikondumpen. Jag uppdaterade också forekomst i data/lexikon/symboler.json för U+10C971, U+10C984, U+10C986 och U+10C988, där hämta och stänga lade till förekomster. Den mindre anmärkningen R7 är inte åtgärdad, eftersom testaren godtog den.\n\nAnvändarens önskemål att pluggkorten ska ha svarsalternativ ingick inte i det här steget och är inte påbörjat.",
+   "filer": [
+    "/home/user/passa-tecknet/data/tecken.json",
+    "/home/user/passa-tecknet/data/granskning.json",
+    "/home/user/passa-tecknet/data/omfang.json",
+    "/home/user/passa-tecknet/data/lexikon/urval.csv",
+    "/home/user/passa-tecknet/data/lexikon/symboler.json",
+    "/home/user/passa-tecknet/test/fixtur/tecken-snapshot.json",
+    "/home/user/passa-tecknet/test/e4-vardagsverb-sprint75.test.js",
+    "/home/user/passa-tecknet/test/symboler.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Recepten för läsa, öppna och städa är inte rättade. Tecknen togs bort och kan läggas till i en senare sprint när recepten klarar kroppskontrollen (bruten handled, för snabbt). R7 (ordet Utkast står två gånger i markupen) är inte åtgärdad, eftersom testaren godtog den. symboler.json skrevs om med JSON.stringify, så diffen innehåller några rader som bara är omformaterade utöver de fyra forekomst-ändringarna. Användarens önskemål att pluggkorten ska ha svarsalternativ ingick inte i det här steget och är inte påbörjat.",
+   "tid_kvar": 18
+  }
+ }
+}
