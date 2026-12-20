@@ -786,6 +786,78 @@
    "av": null,
    "datum": null,
    "kommentar": ""
+  },
+  "får": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "tiger": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "giraff": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "val": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "groda": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "kamel": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "delfin": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "krokodil": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "struts": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "papegoja": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "kyckling": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "flodhäst": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
   }
  }
 }

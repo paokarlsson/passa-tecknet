@@ -136,3 +136,15 @@ id;ord;regel;varianter;formbeskrivning
 07930;banan;tydlig-3d;03309,03841,07930;L-händer, uppåtriktade och framåtvända, kontakt med varandra, slås sedan från varandra samtidigt som de förändras till nyphänder
 05277;soppa;tydlig-3d;00075,00599,05277;Flata handen, framåtriktad och vänstervänd, förs åt vänster och nedåt samtidigt som den vrids uppåt, upprepas
 01133;bulle;tydlig-3d;01133,01921;Vinkelhanden, vänsterriktad och framåtvänd, kontakt ovanpå flata handen, högerriktad och uppåtvänd, förs åt höger samtidigt som den slås åt höger, kontakt
+03536;får;tydlig-3d;00193,03536,04143,05158,09540,19790;Sprethanden, vänsterriktad och inåtvänd, förs åt vänster med bibehållen kontakt med bröstet samtidigt som fingrarna spelar
+01660;tiger;tydlig-3d;01660,10192;Klohänder, riktade mot varandra och inåtvända, förs från varandra med bibehållen kontakt med bröstet, upprepas
+01386;giraff;tydlig-3d;01386,05628,18343,20485;Måtthanden, vänsterriktad och inåtvänd, förs uppåt framför ansiktet
+00564;val;tydlig-3d;00564,03283,03290,18342,18500;Flata händer, riktade mot varandra och inåtvända, tummarna hakade i varandra, förs uppåt samtidigt som de vrids uppåt, förs nedåt
+00104;groda;tydlig-3d;00104;Flata handen, vänsterriktad och nedåtvänd, kontakt under hakan, upprepas
+01086;kamel;tydlig-3d;01086,02452,05455,09673;Vinkelhanden, uppåtriktad och vänstervänd, förs åt vänster över näsan med bibehållen kontakt samtidigt som den slås åt vänster
+00823;delfin;tydlig-3d;00823,01370;Flata handen, vänsterriktad och inåtvänd, förs åt vänster med upprepade upp och ned slås-rörelser
+01625;krokodil;tydlig-3d;01625,07250;Klohanden, framåtriktad och nedåtvänd, kontakt ovanpå klohanden, framåtriktad och uppåtvänd, förs uppåt, upprepas
+09018;struts;tydlig-3d;09018,12522,17284;A-handen, uppåtriktad och vänstervänd, vrids framåt, upprepas
+09341;papegoja;tydlig-3d;09341;Måtthanden, uppåtriktad och vänstervänd, kontakt med näsan, slås framåt
+03347;kyckling;tydlig-3d;03347,07959;Nyphanden, framåtriktad och nedåtvänd, upprepade kontakter ovanpå flata handen, framåtriktad och uppåtvänd
+01624;flodhäst;tydlig-3d;01624,02326,08296,08297,18164;Sprethanden, framåtriktad och nedåtvänd, förs framåt och nedåt med upprepade vridrörelser åt vänster och höger //Dubbelkroken, uppåtriktad och framåtvänd, slås framåt ett par gånger

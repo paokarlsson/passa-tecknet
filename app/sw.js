@@ -14,6 +14,8 @@ const FILER = [
   './feedback.js',
   './paminnelse.js',
   './design.css',
+  './typsnitt/lilita-one-latin.woff2',
+  './typsnitt/nunito-latin.woff2',
   './manifest.webmanifest',
   './ikoner/ikon.svg',
   './ikoner/ikon-maskable.svg',

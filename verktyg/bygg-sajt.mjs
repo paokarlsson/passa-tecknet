@@ -57,6 +57,8 @@ export function bygg(UT, sha) {
     writeFileSync(join(UT, f), text);
   }
   if (existsSync(join(APP, 'ikoner'))) cpSync(join(APP, 'ikoner'), join(UT, 'ikoner'), { recursive: true });
+  // R5: typsnitten (woff2 och OFL-licenserna) följer med till sajtens rot.
+  if (existsSync(join(APP, 'typsnitt'))) cpSync(join(APP, 'typsnitt'), join(UT, 'typsnitt'), { recursive: true });
 
   mkdirSync(join(UT, 'app'), { recursive: true });
   writeFileSync(join(UT, 'app/index.html'), OMDIRIGERING);
