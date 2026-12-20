@@ -1,0 +1,112 @@
+{
+ "matt": "2026-12-20T11:28:38.757Z",
+ "agenter": [
+  {
+   "etikett": "testare:s18",
+   "fas": "Sprintar",
+   "roll": "testare",
+   "input": 25,
+   "cache_skapad": 99906,
+   "cache_last": 1090860,
+   "output": 6528,
+   "total": 1197319,
+   "svar": 13,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "arkitekt:s18",
+   "fas": "Sprintar",
+   "roll": "arkitekt",
+   "input": 12,
+   "cache_skapad": 84572,
+   "cache_last": 392018,
+   "output": 4350,
+   "total": 480952,
+   "svar": 6,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "utvecklare:s18",
+   "fas": "Sprintar",
+   "roll": "utvecklare",
+   "input": 31,
+   "cache_skapad": 61441,
+   "cache_last": 1498293,
+   "output": 15492,
+   "total": 1575257,
+   "svar": 16,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "release:s18",
+   "fas": "Sprintar",
+   "roll": "release",
+   "input": 4,
+   "cache_skapad": 24348,
+   "cache_last": 119046,
+   "output": 648,
+   "total": 144046,
+   "svar": 2,
+   "modell": "claude-opus-5-5"
+  }
+ ],
+ "perRoll": {
+  "testare": {
+   "input": 25,
+   "cache_skapad": 99906,
+   "cache_last": 1090860,
+   "output": 6528,
+   "total": 1197319,
+   "svar": 13
+  },
+  "arkitekt": {
+   "input": 12,
+   "cache_skapad": 84572,
+   "cache_last": 392018,
+   "output": 4350,
+   "total": 480952,
+   "svar": 6
+  },
+  "utvecklare": {
+   "input": 31,
+   "cache_skapad": 61441,
+   "cache_last": 1498293,
+   "output": 15492,
+   "total": 1575257,
+   "svar": 16
+  },
+  "release": {
+   "input": 4,
+   "cache_skapad": 24348,
+   "cache_last": 119046,
+   "output": 648,
+   "total": 144046,
+   "svar": 2
+  }
+ },
+ "workflows": {
+  "input": 72,
+  "cache_skapad": 270267,
+  "cache_last": 3100217,
+  "output": 27018,
+  "total": 3397574,
+  "svar": 37
+ },
+ "huvud": {
+  "input": 0,
+  "cache_skapad": 0,
+  "cache_last": 0,
+  "output": 0,
+  "total": 0,
+  "svar": 0,
+  "modell": null
+ },
+ "totalt": {
+  "input": 72,
+  "cache_skapad": 270267,
+  "cache_last": 3100217,
+  "output": 27018,
+  "total": 3397574,
+  "svar": 37
+ }
+}

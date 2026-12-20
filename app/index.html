@@ -14,50 +14,52 @@
 body{font:1.0625rem/1.5 var(--typsnitt);margin:0;background:var(--yta);color:var(--text);overflow-wrap:anywhere}
 button,input,select{max-width:100%}
 main{max-width:26.25rem;margin:0 auto;padding:var(--s-4) var(--s-4) var(--s-5)}
-h1{font-size:var(--t-4);line-height:1.15;margin:var(--s-2) 0 var(--s-2);text-align:center;letter-spacing:-.01em}
-.ingress{text-align:center}
+h1{font-size:var(--t-4);line-height:1.15;margin:0 0 var(--s-2);letter-spacing:-.01em}
+#start > .ingress{text-align:center;margin-top:calc(-1 * var(--s-2))}
 .kort h2{font-size:var(--t-2);margin:0 0 var(--s-2)}
 #niva-val{text-align:left}
 #niva-val label{display:block;font-weight:600;margin-bottom:var(--s-1)}
-#niva{width:100%;min-height:48px;font-size:1.1rem;padding:var(--s-2) var(--s-3);border-radius:var(--rund-liten);border:2px solid var(--kant-stark);background:var(--kort);color:var(--text)}
-#poang{text-align:center;font-weight:600;margin:var(--s-1) 0 var(--s-2)}
-#duk{display:block;width:100%;aspect-ratio:1/1;background:var(--yta-2);border-radius:var(--rund)}
+#namnlista{display:flex;flex-direction:column;gap:var(--s-2);margin:0 0 var(--s-3);padding:0;list-style:none;counter-reset:spelare}
+#namnlista li{display:flex;align-items:center;gap:var(--s-2);counter-increment:spelare}
+#namnlista li::before{content:counter(spelare) ".";min-width:1.6em;font-weight:700;color:var(--accent);text-align:right}
+#starta-fot{position:sticky;bottom:0;background:var(--yta);padding:var(--s-3) 0 var(--s-2);margin:0 calc(-1 * var(--s-4));padding-left:var(--s-4);padding-right:var(--s-4);z-index:1}
+#duk{display:block;width:100%;aspect-ratio:1/1;background:var(--yta-2);border-radius:var(--rund-liten)}
+#tecknarkort{position:relative;padding:var(--s-2)}
+#tecknarkort .etikett{position:absolute;top:var(--s-3);left:var(--s-3);margin:0;z-index:1}
 #svar{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin-top:var(--s-3)}
-#svar button{min-height:56px;font-size:1.25rem;border-radius:var(--rund);border:2px solid var(--kant);background:var(--kort);color:var(--text);cursor:pointer;font-family:inherit}
-#svar button.ratt{background:var(--ratt-ljus);border-color:var(--ratt)}
-#svar button.fel{background:var(--fel-ljus);border-color:var(--fel)}
-#svar button:disabled{cursor:default;opacity:1}
-#aterkoppling{min-height:1.6em;text-align:center;font-weight:600;margin:var(--s-2) 0 var(--s-1)}
-#niva-rad{text-align:center;font-size:.95rem;color:var(--text-2);margin:0 0 var(--s-2)}
+#aterkoppling{min-height:1.6em;text-align:center;font-weight:600;margin:var(--s-3) 0 var(--s-1)}
 #aterkoppling.ratt{color:var(--ratt)}#aterkoppling.fel{color:var(--fel)}
+#niva-rad{text-align:center;font-size:var(--t-1);color:var(--text-2);margin:0 0 var(--s-2)}
 #slut{text-align:center}
 #slut p{font-size:1.5rem;font-weight:700}
 #webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
-#passa{text-align:center}
-#namnlista{display:flex;flex-direction:column;gap:var(--s-2);margin:0 0 var(--s-3)}
-#namnlista input{font-size:1.15rem;min-height:48px;padding:var(--s-2) var(--s-3);border-radius:var(--rund-liten);border:2px solid var(--kant-stark);background:var(--kort);color:var(--text);width:100%}
-.rad{display:flex;gap:var(--s-2);margin:var(--s-2) 0}
-.rad button{flex:1}
-#passaText{font-size:1.6rem;font-weight:700;margin:var(--s-6) 0 var(--s-4)}
+#passa{text-align:center;padding-top:var(--s-6)}
+#passaText{font-size:var(--t-3);font-weight:700;margin:0 0 var(--s-5)}
 #seIgen{display:flex;width:100%;margin-top:var(--s-2)}
 #topplista{text-align:left;font-size:1.2rem;margin:var(--s-2) auto var(--s-4);max-width:20rem}
 #topplista li{margin:var(--s-1) 0}
 #laddfel{padding:var(--s-4);background:var(--fel-ljus);border-radius:var(--rund);text-align:center}
-.etikett{display:inline-block;margin:0 0 var(--s-2);padding:.15rem .6rem;border-radius:999px;background:var(--varning-ljus);color:var(--varning-text);border:1px solid #8a6d00;font-size:.9rem;font-weight:600}
 #spelvy{text-align:center}
-#om-data{background:var(--kort);color:var(--text);border:1px solid var(--kant);border-radius:var(--rund-liten);padding:var(--s-2) var(--s-4);margin:0 0 var(--s-4);text-align:left;font-size:.95rem}
+#om-data{background:var(--kort);color:var(--text);border:1px solid var(--kant);border-radius:var(--rund-liten);padding:var(--s-2) var(--s-4);margin:0 0 var(--s-4);text-align:left;font-size:var(--t-1)}
 #om-data summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:44px;display:flex;align-items:center}
 #om-data p{margin:var(--s-1) 0}
-footer{max-width:26.25rem;margin:0 auto;padding:var(--s-2) var(--s-4) var(--s-5);font-size:.9rem;color:var(--text-2);text-align:center;border-top:1px solid var(--kant)}
+footer{max-width:26.25rem;margin:0 auto;padding:var(--s-2) var(--s-4) var(--s-5);color:var(--text-2)}
 footer p{margin:var(--s-2) 0}
 footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var(--s-3)}
-footer a{color:var(--text-2)}
+body:not([data-vy="start"]) .emblem{display:none}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-  <h1>Vad betyder tecknet?</h1>
+  <header class="titelblock">
+    <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <rect x="6" y="14" width="34" height="34" rx="12" fill="var(--accent-ljus)" stroke="var(--accent)" stroke-width="2"/>
+      <rect x="22" y="8" width="36" height="36" rx="14" fill="var(--accent)" opacity=".9" transform="rotate(12 40 26)"/>
+      <circle cx="40" cy="26" r="5" fill="var(--accent-ljus)"/>
+    </svg>
+    <h1>Vad betyder tecknet?</h1>
+  </header>
   <div id="laddfel" role="alert" hidden>
     <p>Kunde inte ladda tecknen. Kontrollera anslutningen och ladda om sidan.</p>
     <button id="laddaOm" class="stor" type="button">Ladda om</button>
@@ -70,31 +72,41 @@ footer a{color:var(--text-2)}
     <section class="kort" aria-labelledby="spelare-rubrik">
       <h2 id="spelare-rubrik">Spelare</h2>
       <p>Skriv in 1–8 spelare. Ni turas om runt bordet.</p>
-      <div id="namnlista"></div>
+      <ol id="namnlista"></ol>
       <div class="rad">
         <button id="laggTill" class="sekundar" type="button">+ Spelare</button>
       </div>
     </section>
     <section class="kort" id="niva-val">
       <label for="niva">Nivå</label>
-      <select id="niva"><option value="1">Nivå 1</option></select>
+      <select id="niva" class="falt" aria-describedby="niva-hint"><option value="1">Nivå 1</option></select>
+      <p class="hint" id="niva-hint">Nivå 1 börjar med vanliga tecken i lugn fart. Högre nivåer går fortare.</p>
     </section>
     <details id="om-data">
       <summary>Om din data</summary>
       <p>Inga konton och ingen server. Appen skickar ingenting från mobilen.</p>
       <p>Namnen och topplistan sparas bara i den här mobilen medan ni spelar. De raderas när du väljer Nya spelare eller stänger sidan.</p>
     </details>
-    <button id="starta" class="stor" type="button">Starta</button>
+    <div id="starta-fot"><button id="starta" class="stor" type="button">Starta</button></div>
   </div>
   <div id="passa" hidden>
+   <div class="kort">
+    <div id="avatar" class="avatar" aria-hidden="true">?</div>
     <p id="passaText">Passa mobilen till …</p>
     <button id="redo" class="stor" type="button">Jag är … – visa tecknet</button>
+   </div>
   </div>
   <div id="spelvy" hidden>
-    <p id="poang" aria-live="polite">Fråga 0 av 10</p>
-    <p id="status-etikett" class="etikett">Utkast – ogranskat</p>
-    <canvas id="duk" aria-label="Tecknaren visar ett tecken"></canvas>
-    <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL)</p>
+    <section id="poang" class="poangkort" aria-live="polite" aria-label="Poäng">
+      <div class="rad"><span id="poang-namn" class="namn">Spelare</span><span id="poang-tal" class="poangtal">0 p</span></div>
+      <div class="rad"><span id="poang-fraga" class="fragetext">Fråga 0 av 10</span><span id="poang-niva" class="fragetext"></span></div>
+      <div class="forlopp" aria-hidden="true"><span id="poang-stapel" style="--andel:0"></span></div>
+    </section>
+    <div id="tecknarkort" class="kort">
+      <p id="status-etikett" class="etikett">Utkast – ogranskat</p>
+      <canvas id="duk" aria-label="Tecknaren visar ett tecken"></canvas>
+      <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL)</p>
+    </div>
     <button id="seIgen" class="sekundar" type="button">Se igen (halv fart) – rätt svar ger 1 p</button>
     <div id="svar"></div>
     <p id="aterkoppling" role="status"></p>
@@ -108,7 +120,7 @@ footer a{color:var(--text-2)}
     <div class="rad"><button id="nyaSpelare" class="sekundar" type="button">Nya spelare</button></div>
   </div>
 </main>
-<footer>
+<footer class="sidfot">
   <p>Svenskt teckenspråk (STS), inte TAKK. Tecknen är inte granskade av döva teckenspråkslärare än. Appen ersätter inte en kurs eller döva lärare.</p>
   <nav aria-label="Mer om projektet">
     <a href="../motor/">Teckenmotorns testsida</a>
@@ -131,7 +143,7 @@ import { TeckenScen } from '../motor/render3d.js';
 const $ = (id) => document.getElementById(id);
 const S = window.PassaSpel;
 const VYER = ['start', 'passa', 'spelvy', 'slut'];
-const visaVy = (vy) => { for (const v of VYER) $(v).hidden = v !== vy; };
+const visaVy = (vy) => { for (const v of VYER) $(v).hidden = v !== vy; document.body.dataset.vy = vy || ''; };
 
 let recept = null;
 try { recept = await TeckenLaddning; } catch (e) { recept = null; }
@@ -182,13 +194,16 @@ function starta() {
   function laggTillFalt(varde = '') {
     const lista = $('namnlista');
     if (lista.children.length >= 8) return;
+    const li = document.createElement('li');
     const inp = document.createElement('input');
     inp.type = 'text';
+    inp.className = 'falt';
     inp.maxLength = 20;
     inp.value = varde;
     inp.placeholder = `Spelare ${lista.children.length + 1}`;
     inp.setAttribute('aria-label', `Namn på spelare ${lista.children.length + 1}`);
-    lista.append(inp);
+    li.append(inp);
+    lista.append(li);
     $('laggTill').disabled = lista.children.length >= 8;
     return inp;
   }
@@ -198,6 +213,13 @@ function starta() {
     for (const n of forval) laggTillFalt(n);
     visaVy('start');
   }
+  // R2: förklaringen under nivåvalet följer valet.
+  const visaNivaHint = () => {
+    const txt = S.nivaHint ? S.nivaHint(nivaVal.value, omfang) : '';
+    if (txt) $('niva-hint').textContent = txt;
+  };
+  nivaVal.addEventListener('change', visaNivaHint);
+  visaNivaHint();
   $('laggTill').addEventListener('click', () => { const i = laggTillFalt(); if (i) i.focus(); });
   $('starta').addEventListener('click', () => {
     namn = [...$('namnlista').querySelectorAll('input')].map((i) => i.value.trim() || i.placeholder);
@@ -206,13 +228,18 @@ function starta() {
 
   function visaPoang() {
     const sp = S.aktuellSpelare(spel);
-    const niva = spel.niva !== null ? `Nivå ${spel.niva} · ` : '';
-    $('poang').textContent = `${niva}${sp.namn} · ${sp.poang} p · Fråga ${spel.runda} av ${spel.totalt}`;
+    // R3: poängkortet skriver till under-element; #poang har kvar aria-live.
+    $('poang-namn').textContent = sp.namn;
+    $('poang-tal').textContent = `${sp.poang} p`;
+    $('poang-fraga').textContent = `Fråga ${spel.runda} av ${spel.totalt}`;
+    $('poang-niva').textContent = spel.niva !== null ? `Nivå ${spel.niva}` : '';
+    $('poang-stapel').style.setProperty('--andel', String(spel.totalt ? spel.runda / spel.totalt : 0));
   }
 
   function fore() {
     const nasta = S.nastaSpelare(spel);
     if (spel.spelare.length >= 2) {
+      $('avatar').textContent = (String(nasta).trim()[0] || '?').toUpperCase();
       $('passaText').textContent = `Passa mobilen till ${nasta}`;
       $('redo').textContent = `Jag är ${nasta} – visa tecknet`;
       visaVy('passa');
@@ -233,6 +260,7 @@ function starta() {
     for (const id of f.alternativ) {
       const b = document.createElement('button');
       b.type = 'button';
+      b.className = 'svarsknapp';
       b.textContent = recept[id].ord || id;
       b.dataset.id = id;
       b.addEventListener('click', () => valt(id, b));
@@ -260,13 +288,26 @@ function starta() {
     const res = S.svara(spel, id);
     if (!res) return;
     $('seIgen').disabled = true;
+    // R3: rätt och fel syns med ✓/✗ och dold text, inte bara med färg.
+    const markera = (b, ratt) => {
+      b.classList.add(ratt ? 'ratt' : 'fel');
+      const ikon = document.createElement('span');
+      ikon.className = 'ikon';
+      ikon.setAttribute('aria-hidden', 'true');
+      ikon.textContent = ratt ? '✓' : '✗';
+      const dold = document.createElement('span');
+      dold.className = 'dold';
+      dold.textContent = ratt ? 'rätt' : 'fel';
+      b.prepend(ikon);
+      b.append(dold);
+    };
     for (const b of $('svar').children) {
       b.disabled = true;
-      if (b.dataset.id === res.facit) b.classList.add('ratt');
+      if (b.dataset.id === res.facit) markera(b, true);
     }
-    if (!res.ratt) knapp.classList.add('fel');
+    if (!res.ratt) markera(knapp, false);
     const a = $('aterkoppling');
-    a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel – det var «${recept[res.facit].ord}»`;
+    a.textContent = res.ratt ? `✓ Rätt! +${res.poang} p` : `✗ Fel – det var «${recept[res.facit].ord}»`;
     a.className = res.ratt ? 'ratt' : 'fel';
     $('niva-rad').textContent = S.nivaText(omfang, res.facit);
     $('niva-rad').hidden = false;

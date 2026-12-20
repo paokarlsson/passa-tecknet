@@ -564,3 +564,22 @@ test('J2 (testare): ogiltig niva i nyttSpel ger spel utan nivå, och svarighetFo
   }
   assert.ok(Object.isFrozen(S.SVARIGHET));
 });
+
+// R2: förklaringen under nivåvalet.
+test('R2: nivaHint förklarar nivån och har en reservtext', () => {
+  const omfang = require('../data/omfang.json');
+  const h1 = S.nivaHint(1, omfang);
+  assert.match(h1, /^Nivå 1: /);
+  assert.match(h1, /fart/);
+  assert.match(S.nivaHint(10, omfang), /olika tecknare/);
+  assert.strictEqual(typeof S.nivaHint('x', null), 'string');
+  assert.ok(S.nivaHint(null, null).length > 5);
+});
+
+test('R3: index.html markerar rätt med ✓ och fel med ✗, i aria-hidden span med dold text', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
+  assert.match(html, /ikon\.className = 'ikon'/);
+  assert.match(html, /ikon\.setAttribute\('aria-hidden', 'true'\)/);
+  assert.match(html, /ikon\.textContent = ratt \? '✓' : '✗'/);
+  assert.match(html, /dold\.textContent = ratt \? 'rätt' : 'fel'/);
+});

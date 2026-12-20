@@ -300,8 +300,24 @@
     return l;
   }
 
+  /**
+   * R2: kort förklaring av en nivå för startskärmen, byggd av svårigheten och omfang.
+   * Ger alltid en sträng (reservtext om nivån saknas).
+   */
+  function nivaHint(niva, omfang) {
+    const s = svarighetForNiva(niva, omfang || null);
+    if (!s) return 'Lägre nivåer har vanligare tecken i lugnare fart.';
+    const rad = omfang && Array.isArray(omfang.nivaer) ? omfang.nivaer.find((n) => n.niva === s.niva) : null;
+    const delar = [];
+    if (rad && Number.isFinite(rad.tecken)) delar.push(`${rad.tecken} tecken`);
+    delar.push(s.fart >= 1 ? 'full fart' : `${Math.round(s.fart * 100)} % fart`);
+    delar.push(s.vinkel ? 'tecknaren lite från sidan' : 'tecknaren rakt framifrån');
+    delar.push(s.tecknare === 'blandad' ? 'olika tecknare' : 'samma tecknare');
+    return `Nivå ${s.niva}: ${delar.join(', ')}.`;
+  }
+
   const PassaSpel = {
-    SVARIGHET, svarighetTabell, svarighetForNiva, lekForNiva,
+    SVARIGHET, svarighetTabell, svarighetForNiva, lekForNiva, nivaHint,
     skapaSlump, likhet, kategoriKarta, nivaForTecken, teckenTillNiva, nivaText, sorteraPaNiva, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, seIgen, svara,
     aktuellSpelare, nastaSpelare, topplista,
   };

@@ -73,21 +73,31 @@ test('appens färgpar klarar minst 4,5:1 (WCAG AA)', () => {
     ['stor knapp', farg('.stor', 'color'), farg('.stor', 'background')],
     ['sekundär knapp', farg('.sekundar', 'color'), farg('.sekundar', 'background')],
     ['infobox', farg('.info', 'color'), farg('.info', 'background')],
-    ['svarsknapp', farg('#svar button', 'color'), farg('#svar button', 'background')],
-    ['text på rätt svar', farg('#svar button', 'color'), farg('#svar button.ratt', 'background')],
-    ['text på fel svar', farg('#svar button', 'color'), farg('#svar button.fel', 'background')],
+    ['svarsknapp', farg('.svarsknapp', 'color'), farg('.svarsknapp', 'background')],
+    ['text på rätt svar', farg('.svarsknapp', 'color'), farg('.svarsknapp.ratt', 'background')],
+    ['text på fel svar', farg('.svarsknapp', 'color'), farg('.svarsknapp.fel', 'background')],
+    ['falt', farg('.falt', 'color'), farg('.falt', 'background')],
+    ['hint', farg('.hint', 'color'), kort],
+    ['sidfot (klass)', farg('.sidfot', 'color'), bakgrund],
+    ['poängkort', farg('.poangkort', 'color'), farg('.poangkort', 'background')],
+    ['poängtal', farg('.poangkort .poangtal', 'color'), farg('.poangkort', 'background')],
+    ['frågetext', farg('.poangkort .fragetext', 'color'), farg('.poangkort', 'background')],
+    ['avatar', farg('.avatar', 'color'), farg('.avatar', 'background')],
+    ['ikon rätt', farg('.svarsknapp.ratt .ikon', 'color'), farg('.svarsknapp.ratt', 'background')],
+    ['ikon fel', farg('.svarsknapp.fel .ikon', 'color'), farg('.svarsknapp.fel', 'background')],
+    ['startfot', farg('body', 'color'), farg('#starta-fot', 'background')],
     ['WebGL-ruta', farg('body', 'color'), farg('#webgl', 'background')],
     ['laddfelsruta', farg('body', 'color'), farg('#laddfel', 'background')],
     ['etikett', farg('.etikett', 'color'), farg('.etikett', 'background')],
   ];
   for (const accent of [gron, rod]) {
-    for (const bg of [bakgrund, kort, farg('#svar button.ratt', 'background'), farg('#svar button.fel', 'background')]) {
+    for (const bg of [bakgrund, kort, farg('.svarsknapp.ratt', 'background'), farg('.svarsknapp.fel', 'background')]) {
       par.push([`rätt/fel ${accent} mot ${bg}`, accent, bg]);
     }
   }
   // Rätt/fel-ramarna använder samma färger som återkopplingen.
-  assert.strictEqual(farg('#svar button.ratt', 'border-color'), gron);
-  assert.strictEqual(farg('#svar button.fel', 'border-color'), rod);
+  assert.strictEqual(farg('.svarsknapp.ratt', 'border-color'), gron);
+  assert.strictEqual(farg('.svarsknapp.fel', 'border-color'), rod);
   for (const [namn, a, b] of par) {
     const k = kontrast(a, b);
     assert.ok(k >= 4.5, `${namn}: ${a} mot ${b} ger ${k.toFixed(2)}:1`);
@@ -127,4 +137,69 @@ test('större text bryter inte sidan: radbrytning och knappar inom bredden', () 
   assert.strictEqual(R.body['overflow-wrap'], 'anywhere');
   assert.strictEqual(R.button['max-width'], '100%');
   assert.ok(!/px/.test(R.main['max-width']), 'main ska ha max-width i rem');
+});
+
+test('R3: --ratt mot --ratt-ljus och --fel mot --fel-ljus klarar minst 4,5:1', () => {
+  for (const [a, b] of [['--ratt', '--ratt-ljus'], ['--fel', '--fel-ljus']]) {
+    const k = kontrast(VAR[a], VAR[b]);
+    assert.ok(k >= 4.5, `${a} mot ${b}: ${k.toFixed(2)}:1`);
+  }
+});
+
+test('R2/R3: design.css har de nya komponenterna och index.html använder dem', () => {
+  for (const k of ['.falt', '.etikett', '.rad', '.emblem', '.hint', '.sidfot', '.poangkort', '.forlopp', '.svarsknapp', '.dold', '.avatar']) {
+    assert.ok(R[k], `design.css saknar ${k}`);
+  }
+  assert.match(R['.forlopp > span'].width, /var\(--andel/);
+  assert.strictEqual(R['.dold'].position, 'absolute!important');
+  assert.ok(!/(^|[\n}])\.etikett\{/.test(css), '.etikett ska ligga i design.css, inte i index.html');
+  assert.ok(!/#svar button\.(ratt|fel)/.test(css), 'rätt/fel-stilen ska ligga i .svarsknapp');
+});
+
+test('R2: startskärmen har emblem, numrerade spelare, nivåförklaring och en Starta som alltid syns', () => {
+  const titel = html.slice(html.indexOf('<header class="titelblock"'), html.indexOf('</header>'));
+  assert.match(titel, /<svg class="emblem"[^>]*aria-hidden="true"/);
+  assert.ok(!/<(image|img|use)\b/.test(titel), 'emblemet ska vara egen inline-SVG');
+  assert.match(html, /<ol id="namnlista">/);
+  assert.match(css, /#namnlista li::before\{content:counter\(spelare\)/);
+  assert.match(html, /<p class="hint" id="niva-hint">[^<]+<\/p>/);
+  assert.match(html, /aria-describedby="niva-hint"/);
+  assert.match(html, /<div id="starta-fot"><button id="starta" class="stor"/);
+  assert.strictEqual(R['#starta-fot'].position, 'sticky');
+  assert.match(html, /<footer class="sidfot">/);
+});
+
+test('R3: spelvyn har poängkort, tecknarkort och svarsknappar med ✓/✗ och dold text', () => {
+  const vy = html.slice(html.indexOf('<div id="spelvy"'), html.indexOf('<div id="slut"'));
+  assert.match(vy, /id="poang" class="poangkort" aria-live="polite"/);
+  assert.match(vy, /class="forlopp"[^>]*><span id="poang-stapel" style="--andel:0"/);
+  assert.match(vy, /<div id="tecknarkort" class="kort">\s*<p id="status-etikett" class="etikett">/);
+  assert.match(vy, /id="seIgen" class="sekundar"/);
+  assert.match(html, /b\.className = 'svarsknapp'/);
+  assert.match(html, /setAttribute\('aria-hidden', 'true'\)/);
+  assert.match(html, /ratt \? '✓' : '✗'/);
+  assert.match(html, /dold\.className = 'dold'/);
+  assert.match(html, /ratt \? 'rätt' : 'fel'/);
+  assert.match(html, /`✓ Rätt!/);
+  assert.match(html, /`✗ Fel/);
+  assert.match(html, /setProperty\('--andel'/);
+});
+
+test('R3: passa-skärmen är ett kort med avatar med spelarens initial', () => {
+  const passa = html.slice(html.indexOf('<div id="passa"'), html.indexOf('<div id="spelvy"'));
+  assert.match(passa, /class="kort"/);
+  assert.match(passa, /id="avatar" class="avatar"/);
+  assert.match(passa, /id="passaText"/);
+  assert.match(passa, /id="redo" class="stor"/);
+  assert.match(html, /\$\('avatar'\)\.textContent = .*toUpperCase\(\)/);
+});
+
+test('R3 (testare): ingen id-regel i index.html skriver över bakgrunden på rätt/fel-knapparna', () => {
+  // #svar button (1,0,1) väger tyngre än .svarsknapp.ratt (0,2,0); en bakgrund där gör rätt/fel vita.
+  const krock = (text) => Object.entries(regler(utanKommentarer(text)))
+    .filter(([sel, egen]) => /#svar\b.*\b(button|\.svarsknapp)/.test(sel)
+      && ['background', 'background-color', 'border-color'].some((p) => p in egen))
+    .map(([sel]) => sel);
+  assert.deepStrictEqual(krock('#svar button{color:var(--text);background:var(--kort)}'), ['#svar button'], 'kontrollen ska hitta felet');
+  assert.deepStrictEqual(krock(css), [], 'index.html tar över .svarsknapp.ratt/.fel');
 });
