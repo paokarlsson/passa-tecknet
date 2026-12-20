@@ -128,9 +128,25 @@ test('R2: designsystemet har variabler och komponenter, och index.html laddar de
 test('R2: startskärmen använder designsystemet', () => {
   const start = html.slice(html.indexOf('<div id="start"'), html.indexOf('<div id="passa"'));
   assert.match(start, /class="ingress"/);
-  assert.match(start, /id="om-sts" class="info"/);
+  assert.doesNotMatch(start, /id="om-sts"/);
   assert.ok((start.match(/class="kort"/g) || []).length >= 2);
   assert.match(start, /id="starta" class="stor"/);
+});
+
+test('R4: startskärmen börjar med titel, beskrivning och spelare; Om din data ligger i sidfoten efter Starta', () => {
+  const start = html.slice(html.indexOf('<div id="start"'), html.indexOf('<div id="passa"'));
+  const h1 = html.indexOf('<h1>');
+  const ingress = html.indexOf('class="ingress"');
+  const spelare = html.indexOf('id="spelare-rubrik"');
+  assert.ok(h1 > 0 && h1 < ingress && ingress < spelare, 'ordningen titel, beskrivning, spelare');
+  assert.ok(!html.includes('<aside id="om-sts"'));
+  assert.ok(!start.includes('id="om-data"'), 'Om din data ska inte vara ett kort på startskärmen');
+  const fot = html.slice(html.indexOf('<footer class="sidfot">'), html.indexOf('</footer>'));
+  assert.match(fot, /<details id="om-data">\s*<summary>Om din data<\/summary>/);
+  assert.ok(html.indexOf('id="starta"') < html.indexOf('id="om-data"'), 'Om din data kommer efter Starta');
+  assert.ok(fot.indexOf('id="om-data"') < fot.indexOf('<nav'), 'Om din data ligger före länkarna');
+  assert.match(fot, /svenskt teckenspråk \(STS\), inte TAKK/i);
+  assert.match(fot, /inte granskade/);
 });
 
 test('teckenstorlekar anges i rem/em, inte px', () => {

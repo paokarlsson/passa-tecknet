@@ -79,13 +79,13 @@ test('bygget stämplar GITHUB_SHA som VERSION i sw.js', () => {
 test('O3: startvyn och sidfoten säger STS, inte TAKK, ogranskat och ersätter inte kurs', () => {
   const start = html.slice(html.indexOf('<div id="start"'), html.indexOf('<div id="passa"'));
   const fot = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
-  for (const del of [start, fot]) {
-    const t = del.toLowerCase();
-    for (const s of ['svenskt teckenspråk', 'takk', 'inte granskade', 'ersätter inte']) {
-      assert.ok(t.includes(s), `saknar "${s}"`);
-    }
+  // R4: texten om STS, TAKK och ogranskade tecken finns bara i sidfoten, inte i en ruta överst.
+  const t = fot.toLowerCase();
+  for (const s of ['svenskt teckenspråk', 'takk', 'inte granskade', 'ersätter inte']) {
+    assert.ok(t.includes(s), `sidfoten saknar "${s}"`);
   }
-  assert.ok(start.includes('id="om-sts"'));
+  assert.ok(!html.includes('id="om-sts"'), 'rutan #om-sts överst ska vara borta');
+  assert.ok(!/takk/i.test(start), 'STS/TAKK-texten ska inte ligga på startkortet');
 });
 
 test('manifestets ikoner, faviconen och teckendatat som signs.js hämtar ligger i precachen', () => {

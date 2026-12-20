@@ -52,9 +52,9 @@ test('lexikonLank pekar på teckensprakslexikon.su.se/ord/<lex> och godtar bara 
   for (const [id, r] of Object.entries(recept)) assert.ok(S.lexikonLank(r.lex), id + ' saknar giltigt lex');
 });
 
-test('Om-rutan visar erkännandet av Stockholms universitet och licenslänken', () => {
-  const om = html.match(/<aside id="om-sts"[\s\S]*?<\/aside>/);
-  assert.ok(om, '#om-sts saknas');
+test('sidfoten visar erkännandet av Stockholms universitet och licenslänken', () => {
+  const om = html.match(/<footer class="sidfot">[\s\S]*?<\/footer>/);
+  assert.ok(om, 'sidfoten saknas');
   assert.match(om[0], /Svenskt teckenspråkslexikon, Stockholms universitet/);
   assert.match(om[0], /href="https:\/\/creativecommons\.org\/licenses\/by-nc-sa\/4\.0\/"/);
   assert.match(om[0], /CC BY-NC-SA 4\.0/);

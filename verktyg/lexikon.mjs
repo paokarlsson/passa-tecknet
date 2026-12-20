@@ -133,6 +133,40 @@ export function utdrag(rader, ord) {
   return { traffar, saknas };
 }
 
+// Täckning (B39): andelen tecken där varje symbol i transkriptionen har en rad i
+// symboltabellen (data/lexikon/symboler.json) som inte är en lucka. Bara lexikonets egna
+// symboler (U+10C900 och uppåt) räknas; tecken utan sådana symboler (t.ex. bokstaverade,
+// där transkriptionen börjar med '#') räknas inte alls. tecken är en lista med
+// transkriptioner (strängar) eller poster med fältet transkription; dumpens rader
+// (fältlistor) går också, då är transkriptionen fält 2. Ren funktion.
+// Returnerar { antal, tackta, andel, saknas } där andel är 0–1 och saknas är en lista
+// [kod, antal tecken] för symboler utan rad (eller med lucka), vanligast först.
+export const FORSTA_SYMBOL = 0x10C900;
+export function tackning(tecken, symboler) {
+  const ok = new Set((symboler?.rader ?? []).filter((r) => r.token && !('lucka' in r)).map((r) => r.kod));
+  let antal = 0;
+  let tackta = 0;
+  const saknade = new Map();
+  for (const t of tecken ?? []) {
+    const text = String((Array.isArray(t) ? t[1] : typeof t === 'string' ? t : t?.transkription) ?? '');
+    if (text.startsWith('#')) continue;
+    const koder = [...text].map((c) => c.codePointAt(0)).filter((cp) => cp >= FORSTA_SYMBOL)
+      .map((cp) => 'U+' + cp.toString(16).toUpperCase());
+    if (koder.length === 0) continue;
+    antal++;
+    const fattas = [...new Set(koder.filter((k) => !ok.has(k)))];
+    if (fattas.length === 0) tackta++;
+    for (const k of fattas) saknade.set(k, (saknade.get(k) ?? 0) + 1);
+  }
+  const saknas = [...saknade].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  return { antal, tackta, andel: antal > 0 ? tackta / antal : 0, saknas };
+}
+
+// Texten som npm run tecken skriver, t.ex. 'Täckning: 9212 av 19297 (47,7 %)'.
+export function tackningsrad({ antal, tackta, andel }) {
+  return `Täckning: ${tackta} av ${antal} (${(andel * 100).toFixed(1).replace('.', ',')} %)`;
+}
+
 export function lasFil(sokvag) {
   return lasCsv(readFileSync(sokvag, 'utf8'));
 }

@@ -73,10 +73,6 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <button id="fortsatt" class="stor" type="button">Fortsätt match</button>
     </section>
     <p class="ingress">Ett sällskapsspel med en mobil. En tecknare visar ett tecken, och ni gissar i tur och ordning vad det betyder.</p>
-    <aside id="om-sts" class="info" aria-label="Om tecknen">
-      <p>Det här är <strong>svenskt teckenspråk (STS)</strong>, inte TAKK. Tecknen är inte granskade av döva teckenspråkslärare än. Appen ersätter inte en kurs eller döva lärare.</p>
-      <p>Tecknen är maskinomvandlade utkast med underlag från <a href="https://teckensprakslexikon.su.se/" target="_blank" rel="noopener">Svenskt teckenspråkslexikon, Stockholms universitet</a>. Teckendatat får användas under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (ingen kommersiell användning).</p>
-    </aside>
     <section class="kort" aria-labelledby="spelare-rubrik">
       <h2 id="spelare-rubrik">Spelare</h2>
       <p>Skriv in 1–8 spelare. Ni turas om runt bordet.</p>
@@ -92,11 +88,6 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <label class="kryss" for="doljUtkast"><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
       <p class="hint" id="utkast-notis" role="status" hidden></p>
     </section>
-    <details id="om-data">
-      <summary>Om din data</summary>
-      <p>Inga konton och ingen server. Appen skickar ingenting från mobilen.</p>
-      <p>Namnen och topplistan sparas bara i den här mobilen. En pågående match sparas i mobilens lagring så att ni kan fortsätta den, och den raderas när matchen är slut.</p>
-    </details>
     <div id="starta-fot"><button id="starta" class="stor" type="button">Starta</button></div>
   </div>
   <div id="passa" hidden>
@@ -150,6 +141,12 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 </main>
 <footer class="sidfot">
   <p>Svenskt teckenspråk (STS), inte TAKK. Tecknen är inte granskade av döva teckenspråkslärare än. Appen ersätter inte en kurs eller döva lärare.</p>
+  <p>Tecknen är maskinomvandlade utkast med underlag från <a href="https://teckensprakslexikon.su.se/" target="_blank" rel="noopener">Svenskt teckenspråkslexikon, Stockholms universitet</a>. Teckendatat får användas under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (ingen kommersiell användning).</p>
+  <details id="om-data">
+    <summary>Om din data</summary>
+    <p>Inga konton och ingen server. Appen skickar ingenting från mobilen.</p>
+    <p>Namnen och topplistan sparas bara i den här mobilen. En pågående match sparas i mobilens lagring så att ni kan fortsätta den, och den raderas när matchen är slut.</p>
+  </details>
   <nav aria-label="Mer om projektet">
     <a href="../motor/">Teckenmotorns testsida</a>
     <a href="../planering/">Sprintar och prognoser</a>

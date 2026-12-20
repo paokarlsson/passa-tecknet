@@ -17,12 +17,16 @@
 // Körtiden mäts med performance.now() och skrivs i teckenko.md och på stdout.
 // regel_tittar är summan av fältet ark i data/lexikon/symboler.json (0 om fältet saknas),
 // enligt avtalet med B29. Symboler.json läses bara, den skrivs aldrig härifrån.
+// Täckning (B39): finns den lokala lexikondumpen (miljövariabeln LEXIKON_DUMP eller
+// LEXIKON_CSV, som inte är fixturen) skrivs 'Täckning: X av Y (Z %)', alltså andelen av
+// lexikonets tecken där alla symboler har en rad utan lucka, och de 10 vanligaste
+// symbolerna som saknas. Utan dump hoppas steget tyst över. Dumpen checkas aldrig in.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname, join, basename } from 'node:path';
 import { createRequire } from 'node:module';
-import { lasCsv, utdrag, PILOTLISTA } from './lexikon.mjs';
+import { lasCsv, utdrag, PILOTLISTA, tackning, tackningsrad } from './lexikon.mjs';
 import { lex2recept } from './lex2recept.mjs';
 
 const rot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -248,4 +252,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   for (const p of r.parkerade) console.log(`Parkerad ${p.kod}: ${p.antal} (${p.tecken.join(', ')})`);
   if (r.tidMs >= MAXTID_MS) process.exitCode = 1;
   console.log('Skrev planering/teckenko.md och en rad i planering/produktionslogg.csv.');
+  const dump = valjKalla();
+  if (dump !== FIXTUR) {
+    const symboler = JSON.parse(readFileSync(join(rot, 'data/lexikon/symboler.json'), 'utf8'));
+    const t = tackning(lasCsv(readFileSync(dump, 'utf8')), symboler);
+    console.log(tackningsrad(t));
+    console.log('Vanligast saknade: ' + t.saknas.slice(0, 10).map(([k, n]) => `${k} (${n})`).join(', '));
+  }
 }

@@ -190,7 +190,8 @@ const STEGTYPER = new Set([...fs.readFileSync(path.join(ROT, 'motor', 'engine.js
 const giltigtHall = (h) => { try { Tecken.hall(h); return true; } catch (e) { return false; } };
 
 test('B25: varje token är ett receptfält som motorn kan läsa (inga beskrivande platshållare)', () => {
-  const FALT = ['form', 'start.lage', 'start.kontakt', 'steg.typ', 'steg.hall', 'steg.u', 'steg.w', 'steg.fingrar', 'steg.tvahand', ...RELATIONSFALT];
+  const FALT = ['form', 'start.lage', 'start.kontakt', 'steg.typ', 'steg.hall', 'steg.u', 'steg.w', 'steg.fingrar', 'steg.tvahand', ...RELATIONSFALT,
+    'rikt', 'vrid', 'avgr']; // B39: attityd (rikt, vrid) och avgränsare (avgr)
   assert.ok(STEGTYPER.has('för') && STEGTYPER.has('cirkel'), 'stegtyperna ska gå att läsa ur motorn');
   for (const r of tabell().rader) {
     if (!r.token) continue;
@@ -202,6 +203,8 @@ test('B25: varje token är ett receptfält som motorn kan läsa (inga beskrivand
         assert.ok(v === 'start.lage' || Tecken.kontaktNycklar.includes(v), r.kod + ': ' + v);
       }
       if (falt === 'steg.typ') assert.ok(STEGTYPER.has(v), r.kod + ': okänd stegtyp ' + v);
+      if (falt === 'rikt' || falt === 'vrid') assert.ok(['fram', 'upp', 'ned', 'vänster', 'höger', 'in'].includes(v), r.kod + ': okänd attityd ' + v);
+      if (falt === 'avgr') assert.equal(v, true, r.kod);
       if (falt === 'steg.fingrar') assert.ok(['spela', 'strö', 'vinka'].includes(v), r.kod + ': okänd fingerrörelse ' + v);
       if (falt === 'steg.tvahand') assert.ok(['divergera', 'konvergera', 'studs'].includes(v), r.kod + ': okänd tvåhandsrörelse ' + v);
       if (falt === 'steg.relation') assert.ok(['kors', 'hakning', 'flatas'].includes(v), r.kod + ': okänd relation ' + v);
@@ -445,4 +448,69 @@ test('B33: relationstoken läses av transkription.mjs (handdel ur ovanpå, inga 
   assert.ok(!fk.luckor.some((l) => l.lucka === 'B10'), 'kaffe ska inte vänta på B10');
   const recept = JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'tecken.json'), 'utf8')).kaffe;
   assert.ok(!jamfor(recept, fk).some((a) => a.falt === 'kontakt.del'), 'kaffes handdel ska stämma');
+});
+
+// B39 (sprint 45): attityd och avgränsare har rader, och täckningen räknas rätt.
+const B24_ATTITYD = {
+  'U+10C934': { rikt: 'fram' }, 'U+10C935': { rikt: 'upp' }, 'U+10C953': { rikt: 'vänster' },
+  'U+10C954': { rikt: 'höger' }, 'U+10C955': { rikt: 'in' }, 'U+10C956': { rikt: 'ned' },
+  'U+10C936': { vrid: 'vänster' }, 'U+10C937': { vrid: 'fram' }, 'U+10C938': { vrid: 'upp' },
+  'U+10C957': { vrid: 'höger' }, 'U+10C958': { vrid: 'in' }, 'U+10C959': { vrid: 'ned' },
+};
+
+test('B39: varje attitydriktning och attitydvändning (B24) har en rad med token och utan lucka', async () => {
+  const { ATTITYD } = await import('../verktyg/transkription.mjs');
+  assert.deepEqual(Object.keys(B24_ATTITYD).sort(), Object.keys(ATTITYD).sort(), 'B24-tabellen och ATTITYD ska ha samma kodpunkter');
+  const rader = new Map(tabell().rader.map((r) => [r.kod, r]));
+  for (const [kod, token] of Object.entries(B24_ATTITYD)) {
+    const r = rader.get(kod);
+    assert.ok(r, 'rad saknas för ' + kod);
+    assert.equal(r.grupp, 'attityd', kod);
+    assert.ok(!('lucka' in r), kod + ': attityd ska sakna lucka');
+    assert.deepEqual(r.token, token, kod);
+    assert.deepEqual(r.token, ATTITYD[kod], kod + ': samma token som ATTITYD');
+  }
+});
+
+test('B39: avgränsarna U+10C97C och U+10C960 har token avgr utan lucka', () => {
+  const rader = new Map(tabell().rader.map((r) => [r.kod, r]));
+  for (const kod of ['U+10C97C', 'U+10C960']) {
+    const r = rader.get(kod);
+    assert.ok(r, 'rad saknas för ' + kod);
+    assert.equal(r.grupp, 'avgransare', kod);
+    assert.ok(!('lucka' in r), kod);
+    assert.deepEqual(r.token, { avgr: true }, kod);
+  }
+});
+
+test('B39: tackning() räknar täckta tecken på ett inbäddat exempel med tre tecken', async () => {
+  const { tackning, tackningsrad } = await import('../verktyg/lexikon.mjs');
+  const symboler = { rader: [
+    { kod: 'U+10C922', token: { form: 'flat' } },
+    { kod: 'U+10C934', token: { rikt: 'fram' } },
+    { kod: 'U+10C93A', lucka: 'B9' },
+  ] };
+  const s = (...cp) => String.fromCodePoint(...cp);
+  const tecken = [
+    s(0x10C922, 0x10C934), // täckt
+    { transkription: s(0x10C922, 0x10C93A) }, // lucka: inte täckt
+    ['00003', s(0x10C922, 0x10C9FF), 'okänd'], // symbol utan rad: inte täckt
+    '#abc', // bokstaverat: räknas inte
+    'xyz', // inga lexikonsymboler: räknas inte
+  ];
+  const t = tackning(tecken, symboler);
+  assert.equal(t.antal, 3);
+  assert.equal(t.tackta, 1);
+  assert.equal(t.andel, 1 / 3);
+  assert.deepEqual(t.saknas, [['U+10C93A', 1], ['U+10C9FF', 1]]);
+  assert.equal(tackningsrad(t), 'Täckning: 1 av 3 (33,3 %)');
+  assert.deepEqual(tackning([], symboler), { antal: 0, tackta: 0, andel: 0, saknas: [] });
+});
+
+test('B39: täckningen mot lexikondumpen är minst 40 % (kräver lokal lexikondump)', async (t) => {
+  if (!fs.existsSync(DUMP)) { t.skip('lexikondumpen finns inte lokalt'); return; }
+  const { tackning, lasCsv, tackningsrad } = await import('../verktyg/lexikon.mjs');
+  const r = tackning(lasCsv(fs.readFileSync(DUMP, 'utf8')), tabell());
+  console.log('B39: ' + tackningsrad(r));
+  assert.ok(r.andel >= 0.4, tackningsrad(r));
 });

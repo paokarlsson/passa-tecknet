@@ -605,7 +605,51 @@
     return { recept: ut, notis: null };
   }
 
+  /**
+   * G12 (grund, 30 %): nivå per spelare. Tre grupper delar nivåtrappan (J1/J2, omfang.json) i tre
+   * lika delar. Inget UI ännu: rullistan per spelarrad kommer i nästa sprint.
+   */
+  const NIVAGRUPPER = ['Lätt', 'Medel', 'Svår'];
+  const NIVAGRUPP_RESERV = 'Medel';
+  const NIVANYCKEL = 'passa-tecknet-niva:';
+  function giltigGrupp(grupp) {
+    return NIVAGRUPPER.includes(grupp) ? grupp : NIVAGRUPP_RESERV;
+  }
+  /**
+   * Mappar en grupp till ett nivåintervall {min, max, start}. nivaer är nivånummer (eller
+   * omfang.json-poster med .niva); saknas de används 1–10. Okänd grupp ger Medel.
+   */
+  function nivaForGrupp(grupp, nivaer) {
+    let lista = Array.isArray(nivaer)
+      ? nivaer.map((n) => (n && typeof n === 'object' ? n.niva : n)).map(Number).filter((n) => Number.isFinite(n))
+      : [];
+    lista = [...new Set(lista)].sort((a, b) => a - b);
+    if (!lista.length) lista = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    const i = NIVAGRUPPER.indexOf(giltigGrupp(grupp));
+    const n = lista.length;
+    const fran = Math.floor((i * n) / 3);
+    const till = Math.max(fran, Math.floor(((i + 1) * n) / 3) - 1);
+    const del = lista.slice(fran, Math.min(till, n - 1) + 1);
+    return { min: del[0], max: del[del.length - 1], start: del[0] };
+  }
+  /** Sparar spelarens nivågrupp i lagring (localStorage eller låtsasobjekt). Fel ignoreras. */
+  function sparaSpelarniva(lagring, alias, grupp) {
+    try {
+      if (!lagring || !alias) return false;
+      lagring.setItem(NIVANYCKEL + alias, giltigGrupp(grupp));
+      return true;
+    } catch (e) { return false; }
+  }
+  /** Läser spelarens nivågrupp. Saknas den, är den okänd eller blir det fel ges Medel. */
+  function lasSpelarniva(lagring, alias) {
+    try {
+      if (!lagring || !alias) return NIVAGRUPP_RESERV;
+      return giltigGrupp(lagring.getItem(NIVANYCKEL + alias));
+    } catch (e) { return NIVAGRUPP_RESERV; }
+  }
+
   const PassaSpel = {
+    NIVAGRUPPER, nivaForGrupp, sparaSpelarniva, lasSpelarniva,
     arUtkast, lexikonLank, filtreraUtkast, LEXIKON_BAS,
     SVARIGHET, svarighetTabell, svarighetForNiva, lekForNiva, nivaHint,
     skapaSlump, likhet, kategoriKarta, nivaForTecken, teckenTillNiva, nivaText, sorteraPaNiva, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, seIgen, svara,

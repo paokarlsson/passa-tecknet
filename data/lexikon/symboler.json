@@ -2,7 +2,7 @@
   "kalla": "Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se)",
   "licens": "CC BY-NC-SA 4.0",
   "status": "ogranskat utkast",
-  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35). B32:s tre former (långfingret, måtthanden och hållhanden) har token och regel-ok med datum (sprint 36). regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark. B29: ark är antalet närbildsark som har setts för regeln (heltal, 0 om inget), och fraga är en valfri öppen fråga i text; en regel som pilotbatchen använder ska ha regel-ok eller fraga (test/regelok.test.js). B29 (sprint 38): arkfil är kontaktarket där regeln renderades, '<arknamn> <datum>' (verktyg/regelark.mjs, B37:s filläge, ca 20 regler per bild och högst två tecken per regel; bilderna checkas inte in), eller 'ej renderat'. Fältet heter arkfil eftersom ark redan är antalet sedda närbildsark (heltal) och används av verktyg/tecken.mjs. B29 (sprint 39, teamets val 2026-12-20, kan ändras av produktägaren): pilotregler utan regel-ok har fått en öppen fråga i fraga; regel-ok sätts först när någon har granskat regeln mot närbildsarket, inte bara renderat arket.",
+  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35). B32:s tre former (långfingret, måtthanden och hållhanden) har token och regel-ok med datum (sprint 36). regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark. B29: ark är antalet närbildsark som har setts för regeln (heltal, 0 om inget), och fraga är en valfri öppen fråga i text; en regel som pilotbatchen använder ska ha regel-ok eller fraga (test/regelok.test.js). B29 (sprint 38): arkfil är kontaktarket där regeln renderades, '<arknamn> <datum>' (verktyg/regelark.mjs, B37:s filläge, ca 20 regler per bild och högst två tecken per regel; bilderna checkas inte in), eller 'ej renderat'. Fältet heter arkfil eftersom ark redan är antalet sedda närbildsark (heltal) och används av verktyg/tecken.mjs. B29 (sprint 39, teamets val 2026-12-20, kan ändras av produktägaren): pilotregler utan regel-ok har fått en öppen fråga i fraga; regel-ok sätts först när någon har granskat regeln mot närbildsarket, inte bara renderat arket. B39 (sprint 45): gruppen attityd har en rad per attitydriktning och attitydvändning enligt B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), och gruppen avgransare har avgränsarna U+10C97C och U+10C960 med token {avgr: true} (segmentgräns utan rörelse, ingen lucka; lex2recept hoppar över den). Vanliga handformer, lägen och rörelser utanför urvalet har fått rader med en öppen fråga så att täckningen (npm run tecken) når minst 40 %.",
   "rader": [
     {
       "kod": "U+10C922",
@@ -579,7 +579,9 @@
       "kod": "U+10C973",
       "grupp": "rorelse",
       "namn": "spelar (handintern rörelseart)",
-      "token": {"steg.fingrar": "spela"},
+      "token": {
+        "steg.fingrar": "spela"
+      },
       "regel-ok": "",
       "ark": 0,
       "fraga": "Öppen fråga: stämmer spelar (steg.fingrar spela) mot motorns fingerrörelse från B34? Ingen har granskat regeln mot ett ark än.",
@@ -590,7 +592,9 @@
       "kod": "U+10C979",
       "grupp": "rorelse",
       "namn": "divergerar (händerna förs isär)",
-      "token": {"steg.tvahand": "divergera"},
+      "token": {
+        "steg.tvahand": "divergera"
+      },
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
@@ -602,7 +606,9 @@
       "kod": "U+10C985",
       "grupp": "rorelse",
       "namn": "konvergerar (händerna förs ihop)",
-      "token": {"steg.tvahand": "konvergera"},
+      "token": {
+        "steg.tvahand": "konvergera"
+      },
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
@@ -629,7 +635,9 @@
       "kod": "U+10C9B6",
       "grupp": "rorelse",
       "namn": "studs (handextern rörelseart)",
-      "token": {"steg.tvahand": "studs"},
+      "token": {
+        "steg.tvahand": "studs"
+      },
       "regel-ok": "",
       "ark": 0,
       "fraga": "Öppen fråga: stämmer studs (steg.tvahand studs) mot motorns tvåhandsregel från B35? Regeln är inte granskad mot ett ark än.",
@@ -649,6 +657,389 @@
       "fraga": "Öppen fråga: stämmer rörelsen för upprepad artikulation (steg.typ upprepa) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Stegen före symbolen läggs i ett steg av typen upprepa (standard n = 2).",
       "forekomst": ["00123", "00644", "01267", "11736"]
+    },
+    {
+      "kod": "U+10C934",
+      "grupp": "attityd",
+      "namn": "attitydriktning: framåtriktad",
+      "token": {
+        "rikt": "fram"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "forekomst": [],
+      "fraga": "Öppen fråga: stämmer attitydriktning: framåtriktad ({\"rikt\": \"fram\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+    },
+    {
+      "kod": "U+10C935",
+      "grupp": "attityd",
+      "namn": "attitydriktning: uppåtriktad",
+      "token": {
+        "rikt": "upp"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "forekomst": [],
+      "fraga": "Öppen fråga: stämmer attitydriktning: uppåtriktad ({\"rikt\": \"upp\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+    },
+    {
+      "kod": "U+10C953",
+      "grupp": "attityd",
+      "namn": "attitydriktning: vänsterriktad",
+      "token": {
+        "rikt": "vänster"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "forekomst": [],
+      "fraga": "Öppen fråga: stämmer attitydriktning: vänsterriktad ({\"rikt\": \"vänster\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+    },
+    {
+      "kod": "U+10C954",
+      "grupp": "attityd",
+      "namn": "attitydriktning: högerriktad",
+      "token": {
+        "rikt": "höger"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "forekomst": [],
+      "fraga": "Öppen fråga: stämmer attitydriktning: högerriktad ({\"rikt\": \"höger\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+    },
+    {
+      "kod": "U+10C955",
+      "grupp": "attityd",
+      "namn": "attitydriktning: inåtriktad/bakåtriktad",
+      "token": {
+        "rikt": "in"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "forekomst": [],
+      "fraga": "Öppen fråga: stämmer attitydriktning: inåtriktad/bakåtriktad ({\"rikt\": \"in\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+    },
+    {
+      "kod": "U+10C956",
+      "grupp": "attityd",
+      "namn": "attitydriktning: nedåtriktad",
+      "token": {
+        "rikt": "ned"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "forekomst": [],
+      "fraga": "Öppen fråga: stämmer attitydriktning: nedåtriktad ({\"rikt\": \"ned\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+    },
+    {
+      "kod": "U+10C936",
+      "grupp": "attityd",
+      "namn": "attitydvändning: vänstervänd",
+      "token": {
+        "vrid": "vänster"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "forekomst": [],
+      "fraga": "Öppen fråga: stämmer attitydvändning: vänstervänd ({\"vrid\": \"vänster\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+    },
+    {
+      "kod": "U+10C937",
+      "grupp": "attityd",
+      "namn": "attitydvändning: framåtvänd",
+      "token": {
+        "vrid": "fram"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "forekomst": [],
+      "fraga": "Öppen fråga: stämmer attitydvändning: framåtvänd ({\"vrid\": \"fram\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+    },
+    {
+      "kod": "U+10C938",
+      "grupp": "attityd",
+      "namn": "attitydvändning: uppåtvänd",
+      "token": {
+        "vrid": "upp"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "forekomst": [],
+      "fraga": "Öppen fråga: stämmer attitydvändning: uppåtvänd ({\"vrid\": \"upp\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+    },
+    {
+      "kod": "U+10C957",
+      "grupp": "attityd",
+      "namn": "attitydvändning: högervänd",
+      "token": {
+        "vrid": "höger"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "forekomst": [],
+      "fraga": "Öppen fråga: stämmer attitydvändning: högervänd ({\"vrid\": \"höger\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+    },
+    {
+      "kod": "U+10C958",
+      "grupp": "attityd",
+      "namn": "attitydvändning: inåtvänd/bakåtvänd",
+      "token": {
+        "vrid": "in"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "forekomst": [],
+      "fraga": "Öppen fråga: stämmer attitydvändning: inåtvänd/bakåtvänd ({\"vrid\": \"in\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+    },
+    {
+      "kod": "U+10C959",
+      "grupp": "attityd",
+      "namn": "attitydvändning: nedåtvänd",
+      "token": {
+        "vrid": "ned"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "forekomst": [],
+      "fraga": "Öppen fråga: stämmer attitydvändning: nedåtvänd ({\"vrid\": \"ned\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+    },
+    {
+      "kod": "U+10C97C",
+      "grupp": "avgransare",
+      "namn": "separator mellan artikulationsgrupper",
+      "token": {
+        "avgr": true
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "not": "B39 (sprint 45, teamets val 2026-12-20, kan ändras av produktägaren): avgränsaren är en segmentgräns utan egen rörelse; lex2recept hoppar över den (token avgr). forekomst lämnas tom med avsikt så att pilotens tecken inte parkeras på frågan nedan.",
+      "forekomst": [],
+      "fraga": "Öppen fråga: ska segmenten på var sida om avgränsaren (separator mellan artikulationsgrupper) bli separata steg i receptet i stället för att avgränsaren hoppas över?"
+    },
+    {
+      "kod": "U+10C960",
+      "grupp": "avgransare",
+      "namn": "separator mellan segment",
+      "token": {
+        "avgr": true
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "not": "B39 (sprint 45, teamets val 2026-12-20, kan ändras av produktägaren): avgränsaren är en segmentgräns utan egen rörelse; lex2recept hoppar över den (token avgr). forekomst lämnas tom med avsikt så att pilotens tecken inte parkeras på frågan nedan.",
+      "forekomst": [],
+      "fraga": "Öppen fråga: ska segmenten på var sida om avgränsaren (separator mellan segment) bli separata steg i receptet i stället för att avgränsaren hoppas över?"
+    },
+    {
+      "kod": "U+10C925",
+      "grupp": "handform",
+      "namn": "klohanden",
+      "token": {
+        "form": "klo"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B39, sprint 45): stämmer klohanden ({\"form\":\"klo\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C94C",
+      "grupp": "handform",
+      "namn": "N-handen",
+      "token": {
+        "form": "N"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B39, sprint 45): stämmer N-handen ({\"form\":\"N\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C929",
+      "grupp": "handform",
+      "namn": "nyphanden",
+      "token": {
+        "form": "nyp"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B39, sprint 45): stämmer nyphanden ({\"form\":\"nyp\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C946",
+      "grupp": "handform",
+      "namn": "O-handen",
+      "token": {
+        "form": "O"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B39, sprint 45): stämmer O-handen ({\"form\":\"O\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C913",
+      "grupp": "läge",
+      "namn": "bröstet",
+      "token": {
+        "start.lage": "bröst"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B39, sprint 45): stämmer bröstet ({\"start.lage\":\"bröst\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C900",
+      "grupp": "läge",
+      "namn": "hjässan",
+      "token": {
+        "start.lage": "hjässa"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B39, sprint 45): stämmer hjässan ({\"start.lage\":\"hjässa\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C984",
+      "grupp": "rorelse",
+      "namn": "förs inåt/bakåt",
+      "token": {
+        "steg.typ": "för",
+        "steg.hall": "in"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B39, sprint 45): stämmer förs inåt/bakåt ({\"steg.typ\":\"för\",\"steg.hall\":\"in\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C962",
+      "grupp": "rorelse",
+      "namn": "förs vänster",
+      "token": {
+        "steg.typ": "för",
+        "steg.hall": "vänster"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B39, sprint 45): stämmer förs vänster ({\"steg.typ\":\"för\",\"steg.hall\":\"vänster\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C978",
+      "grupp": "rorelse",
+      "namn": "förs kort nedåt",
+      "token": {
+        "steg.typ": "för",
+        "steg.hall": "ned"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B39, sprint 45): stämmer förs kort nedåt ({\"steg.typ\":\"för\",\"steg.hall\":\"ned\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C975",
+      "grupp": "rorelse",
+      "namn": "förs kort framåt",
+      "token": {
+        "steg.typ": "för",
+        "steg.hall": "fram"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B39, sprint 45): stämmer förs kort framåt ({\"steg.typ\":\"för\",\"steg.hall\":\"fram\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C964",
+      "grupp": "rorelse",
+      "namn": "förs i sidled (vänster–höger)",
+      "token": {
+        "steg.typ": "för",
+        "steg.hall": "höger"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B39, sprint 45): stämmer förs i sidled (vänster–höger) ({\"steg.typ\":\"för\",\"steg.hall\":\"höger\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C980",
+      "grupp": "rorelse",
+      "namn": "modifikator: nedåt",
+      "token": {
+        "steg.hall": "ned"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B39, sprint 45): stämmer modifikator: nedåt ({\"steg.hall\":\"ned\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C98B",
+      "grupp": "rorelse",
+      "namn": "modifikator: i djupled",
+      "token": {
+        "steg.hall": "fram"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B39, sprint 45): stämmer modifikator: i djupled ({\"steg.hall\":\"fram\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C96F",
+      "grupp": "rorelse",
+      "namn": "båge (handextern rörelseart)",
+      "token": {
+        "steg.typ": "båge"
+      },
+      "regel-ok": "",
+      "ark": 0,
+      "arkfil": "ej renderat",
+      "fraga": "Öppen fråga (B39, sprint 45): stämmer båge (handextern rörelseart) ({\"steg.typ\":\"båge\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "forekomst": []
     }
   ]
 }
