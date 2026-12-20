@@ -62,6 +62,10 @@ main.ovar #ovning{margin-top:var(--s-2)}
 /* K8: personens namn i hörnet vid figuren. Läses inte upp (aria-hidden), ingår inte i frågan. */
 .personnamn{position:absolute;top:var(--s-1);left:var(--s-1);padding:2px 8px;border-radius:var(--rund-liten);background:#ffffff;color:#1d2430;font-size:.85rem;font-weight:700;border:1px solid #c9d1da;pointer-events:none}
 .personnamn[hidden]{display:none}
+/* K8: situationens rekvisita i dukens nedre vänstra hörn (ren dekor, som i spelet). */
+.rekvisita{position:absolute;left:var(--s-1);bottom:var(--s-1);display:block;width:44px;height:44px;pointer-events:none;animation:none;transition:none}
+.rekvisita svg{display:block;width:100%;height:100%}
+.rekvisita[hidden]{display:none}
 #feedbackDialog{max-width:24rem;width:calc(100% - 2rem);border:1px solid var(--kant);border-radius:var(--rund);background:var(--yta);color:var(--text);padding:var(--s-4)}
 #feedbackDialog::backdrop{background:rgba(0,0,0,.45)}
 #feedbackDialog h2{margin:0 0 var(--s-2);font-size:var(--t-3)}
@@ -105,6 +109,7 @@ main.ovar #ovning{margin-top:var(--s-2)}
       <div id="tecknarram">
         <canvas id="plugg-duk" aria-label="Tecknaren visar ett tecken"></canvas>
         <span class="personnamn" id="personnamn" aria-hidden="true" hidden></span>
+        <span id="rekvisita" class="rekvisita" aria-hidden="true" hidden></span>
         <button type="button" id="prickar" hidden aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut">⋯</button>
       </div>
       <p id="plugg-webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så tecknet kan inte visas här. Använd länken till lexikonet.</p>
@@ -218,6 +223,11 @@ import { TeckenScen } from '../motor/render3d.js';
         const etikett = $('personnamn');
         etikett.textContent = namn;
         etikett.hidden = !scen;
+        // K8: situationens rekvisita i hörnet (döljs när situationen saknar rekvisita, t.ex. standard,
+        // och när figuren inte ritas). SVG:n kommer bara från motorns fasta tabell.
+        const rekv = $('rekvisita');
+        const svg = Pers.rekvisitaSvg ? Pers.rekvisitaSvg(forraTecknare.rekvisita && forraTecknare.rekvisita.namn) : '';
+        if (rekv) { rekv.innerHTML = svg; rekv.hidden = !svg || !scen; }
       } else {
         if (!U || !U.nastaTecknare) return;
         forraTecknare = U.nastaTecknare(forraTecknare);
@@ -243,6 +253,9 @@ import { TeckenScen } from '../motor/render3d.js';
       // F8: prickarna syns bara när figuren visar ett tecken (feedbacken gäller det tecknet).
       $('prickar').hidden = !(scen && id);
       $('personnamn').hidden = !(scen && id); // K8: namnet syns bara med figuren
+      // K8: rekvisitan syns bara med figuren och bara när situationen har någon.
+      const rekv = $('rekvisita');
+      if (rekv) rekv.hidden = !(scen && id) || !rekv.innerHTML;
     }
     if (scen) {
       new ResizeObserver(([e]) => {
