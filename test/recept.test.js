@@ -7,6 +7,10 @@ require('./fixtur/recept-original.js');
 
 const json = globalThis.TeckenRecept;
 const original = globalThis.TeckenReceptOriginal;
+// B38: de 6 ursprungliga tecknen. Jämförelsen mot originalrecepten gäller bara dem;
+// antalet tecken i övrigt läses ur data/tecken.json.
+const URSPRUNGLIGA = ['hej', 'tack', 'bil', 'äta', 'dricka', 'kaffe'];
+const ANTAL = Object.keys(require('../data/tecken.json')).length;
 
 test('recepten laddas ur data/tecken.json', async () => {
   assert.strictEqual(await globalThis.TeckenLaddning, json);
@@ -26,7 +30,8 @@ const jamforbar = (r, orig) => {
 };
 
 test('JSON-recepten är identiska med originalrecepten', () => {
-  const utan = Object.fromEntries(Object.entries(json).map(([id, r]) => [id, jamforbar(r, original[id])]));
+  assert.deepStrictEqual(Object.keys(original).sort(), [...URSPRUNGLIGA].sort());
+  const utan = Object.fromEntries(URSPRUNGLIGA.map((id) => [id, jamforbar(json[id], original[id])]));
   assert.deepStrictEqual(JSON.parse(JSON.stringify(original)), utan);
 });
 
@@ -35,7 +40,8 @@ test('ansiktsfält som finns i originalet jämförs mellan JSON och original', (
   // Kontroll av hjälpfunktionen: fält i originalet behålls, övriga tas bort.
   assert.deepStrictEqual(jamforbar(fejk.a, { bryn: ['lyft'] }), { ord: 'a', bryn: ['lyft'] });
   assert.deepStrictEqual(jamforbar(fejk.a, {}), { ord: 'a' });
-  for (const [id, orig] of Object.entries(original)) {
+  for (const id of URSPRUNGLIGA) {
+    const orig = original[id];
     for (const f of ANSIKTSFALT) if (f in orig) assert.deepStrictEqual(json[id][f], orig[f], `${id}.${f}`);
   }
 });
@@ -47,19 +53,20 @@ test('B22: alla recept har lex med fem siffror, direkt efter ord', () => {
     assert.deepStrictEqual(Object.keys(r).slice(0, 2), ['ord', 'lex'], `${id}: lex står inte efter ord`);
   }
   assert.deepStrictEqual(
-    Object.fromEntries(Object.entries(json).map(([id, r]) => [id, r.lex])),
+    Object.fromEntries(URSPRUNGLIGA.map((id) => [id, json[id].lex])),
     { hej: '00032', tack: '03442', bil: '02158', äta: '01267', dricka: '01377', kaffe: '02042' });
   // lex jämförs inte mot originalet, som saknar fältet.
   assert.deepStrictEqual(jamforbar({ ord: 'a', lex: '00001' }, { ord: 'a' }), { ord: 'a' });
   assert.deepStrictEqual(jamforbar({ ord: 'a', lex: '00001' }, { ord: 'a', lex: '00001' }), { ord: 'a', lex: '00001' });
 });
 
-test('sex tecken finns', () => {
-  assert.strictEqual(Object.keys(json).length, 6);
-  assert.deepStrictEqual(Object.keys(json).sort(), Object.keys(original).sort());
+test('antalet tecken läses ur data/tecken.json och de ursprungliga finns kvar', () => {
+  assert.strictEqual(Object.keys(json).length, ANTAL);
+  assert.ok(ANTAL >= URSPRUNGLIGA.length, `minst ${URSPRUNGLIGA.length} tecken (${ANTAL})`);
+  for (const id of URSPRUNGLIGA) assert.ok(id in json, `${id} saknas i data/tecken.json`);
 });
 
-for (const id of Object.keys(original)) {
+for (const id of URSPRUNGLIGA) {
   test(`${id}: samma tidslinje från JSON som från originalet`, () => {
     globalThis.Tecken.sattFigur();
     // Utan de nya ansiktsfälten (som kan flytta händer i ansiktet) ska tidslinjen vara identisk.

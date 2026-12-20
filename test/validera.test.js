@@ -4,9 +4,13 @@ const assert = require('node:assert');
 require('../motor/engine.js');
 const { valideraRecept, valideraAlla } = require('../motor/validera.js');
 const recept = require('../data/tecken.json');
+// B38: antalet tecken läses ur data/tecken.json; de 6 ursprungliga ska alltid finnas.
+const URSPRUNGLIGA = ['hej', 'tack', 'bil', 'äta', 'dricka', 'kaffe'];
+const ANTAL = Object.keys(recept).length;
 
 test('alla recept i data/tecken.json är giltiga', () => {
-  assert.strictEqual(Object.keys(recept).length, 6);
+  assert.ok(ANTAL >= URSPRUNGLIGA.length, `minst ${URSPRUNGLIGA.length} tecken (${ANTAL})`);
+  for (const id of URSPRUNGLIGA) assert.ok(id in recept, `${id} saknas i data/tecken.json`);
   assert.deepStrictEqual(valideraAlla(recept), []);
   for (const id of Object.keys(recept)) assert.deepStrictEqual(valideraRecept(id, recept[id]), [], id);
 });
@@ -127,9 +131,23 @@ test('delaUpp skiljer trasiga recept från hela', () => {
   assert.strictEqual(giltiga.hej, recept.hej, 'samma objekt');
   assert.deepStrictEqual(fel, ["tack: form: okänd handform 'flatt'"]);
   assert.deepStrictEqual(delaUpp(recept).fel, []);
-  assert.strictEqual(Object.keys(delaUpp(recept).giltiga).length, 6);
+  assert.strictEqual(Object.keys(delaUpp(recept).giltiga).length, ANTAL);
   assert.deepStrictEqual(delaUpp(null).giltiga, {});
   assert.strictEqual(delaUpp(null).fel.length, 1);
+});
+
+test('B38: testlogiken klarar ett extra tecken (antal + 1)', () => {
+  const kopia = structuredClone(recept);
+  kopia.extra = structuredClone(recept.tack);
+  kopia.extra.ord = 'extra';
+  const u = delaUpp(kopia);
+  assert.deepStrictEqual(u.fel, []);
+  assert.strictEqual(Object.keys(u.giltiga).length, ANTAL + 1);
+  assert.ok(Object.keys(u.giltiga).length >= 7);
+  assert.ok('extra' in u.giltiga);
+  for (const id of URSPRUNGLIGA) assert.ok(id in u.giltiga, id);
+  assert.deepStrictEqual(valideraAlla(kopia), []);
+  assert.strictEqual(Object.keys(recept).length, ANTAL, 'originaldatat är orört');
 });
 
 test('felText är tom utan fel och listar fel med id annars', () => {
@@ -314,8 +332,8 @@ test('B18: avvikelse får vara sträng eller objekt', () => {
   assert.ok(valideraRecept('hej', r).some((x) => x.startsWith('hej: avvikelse:')));
 });
 
-test('B18: alla 6 recept godkänns fortfarande med vitlistorna', () => {
-  assert.strictEqual(Object.keys(recept).length, 6);
+test('B18: alla recept godkänns fortfarande med vitlistorna', () => {
+  for (const id of URSPRUNGLIGA) assert.ok(id in recept, `${id} saknas`);
   assert.strictEqual(recept.kaffe.lex, '02042');
   assert.deepStrictEqual(valideraAlla(recept), []);
 });
@@ -369,11 +387,11 @@ test('B18: fel plus varning tar bort receptet och båda rapporteras', () => {
   assert.strictEqual(u.varningar.length, 1);
 });
 
-test('B18: alla 6 recept ger 0 fel och 0 varningar', () => {
+test('B18: alla recept ger 0 fel och 0 varningar', () => {
   const u = delaUpp(recept);
   assert.deepStrictEqual(u.fel, []);
   assert.deepStrictEqual(u.varningar, []);
-  assert.strictEqual(Object.keys(u.giltiga).length, 6);
+  assert.strictEqual(Object.keys(u.giltiga).length, ANTAL);
   for (const id of Object.keys(recept)) assert.deepStrictEqual(valideraReceptFull(id, recept[id]), { fel: [], varningar: [] }, id);
 });
 
@@ -429,7 +447,7 @@ test('B18: tid 60 s ger fel, 5 s går bra', () => {
   assert.deepStrictEqual(valideraRecept('tack', r), []);
 });
 
-test('B18: inget av de 6 recepten har ett steg över MAXTID', () => {
+test('B18: inget av recepten har ett steg över MAXTID', () => {
   const max = (lista) => (lista || []).reduce((m, s) => Math.max(m, s.tid || 0, max(s.steg)), 0);
   for (const id of Object.keys(recept)) {
     assert.ok(max(recept[id].steg) <= RV.MAXTID, id);
@@ -461,7 +479,7 @@ test('B18: fälten finns kvar där byggHand läser dem', () => {
   assert.doesNotThrow(() => T.kompilera(r));
 });
 
-test("B18: alla 6 recept godkänns, kaffe med lex '02042' inräknat", () => {
+test("B18: alla recept godkänns, kaffe med lex '02042' inräknat", () => {
   assert.strictEqual(recept.kaffe.lex, '02042');
   const u = delaUpp(recept);
   assert.deepStrictEqual(u.fel, []);

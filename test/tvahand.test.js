@@ -104,3 +104,54 @@ test("B10: kontakt mot 'andra' med okänd andraDel eller utan andra hand ger ett
   const ensam = Object.assign({}, OVANPA_STILLA); delete ensam.V;
   assert.throws(() => Tecken.kompilera(ensam), /kräver två händer/);
 });
+
+// B33 (kors): kontaktsteg mot 'andra' med relation 'kors'. Kopia av B10:s testrecept med relation.
+// Händernas långaxlar ska korsa varandra (ca 90°) vid kontaktpunkten, utan NaN och utan
+// genomträngning enligt kontrollen (B20).
+const korsSteg = (tid) => Object.assign(kontakt(tid), { relation: 'kors' });
+const KORS = Object.assign({}, RECEPT, { ord: 'prov-kors', steg: [korsSteg(0.25), korsSteg(0.15), korsSteg(0.15), korsSteg(0.3)] });
+// Stilla vänsterhand med fingrarna framåt och högerhanden åt vänster, som när man korsar händerna.
+const KORS_STILLA = Object.assign({}, OVANPA_STILLA, { ord: 'prov-kors-stilla', steg: [Object.assign(ovanpa(0.3), { relation: 'kors' }), { typ: 'håll', tid: 0.2 }],
+  V: Object.assign({}, OVANPA_STILLA.V, { rikt: 'fram' }) });
+
+for (const [namn, r] of [['vänsterhand med stegV', KORS], ['statisk vänsterhand', KORS_STILLA]]) {
+  test(`B33 kors (${namn}): validerar, kontaktfel högst 10 mm, inga NaN och korsade axlar`, () => {
+    assert.deepStrictEqual(valideraRecept(r.ord, r), []);
+    const tl = Tecken.kompilera(r);
+    for (const p of tl.H.concat(tl.V)) assert.ok(!arNaN(p), `NaN i pose vid t=${p.t}`);
+    const res = TeckenKontroll.kontaktfel(r);
+    const h = res.matt.filter((m) => m.hand === 'H');
+    assert.strictEqual(h.length, r.steg.filter((s) => s.typ === 'kontakt').length, 'varje kontaktsteg mäts');
+    for (const m of h) {
+      assert.ok(Number.isFinite(m.mm), `steg ${m.steg}: mm är inte ett tal`);
+      assert.ok(m.mm <= GRANS_MM, `steg ${m.steg}: ${m.mm.toFixed(1)} mm`);
+    }
+    const t = tl.slagSlut;
+    const ph = Tecken.poseVid(tl.H, t), pv = Tecken.poseVid(tl.V, t);
+    const vinkel = Math.acos(Math.min(1, Math.abs(Tecken.V.dot(ph.d, pv.d)))) * 180 / Math.PI;
+    assert.ok(vinkel > 60, `långaxlarna ska korsa varandra, vinkel ${vinkel.toFixed(0)}°`);
+  });
+
+  test(`B33 kors (${namn}): hela kontrollen ger inga fel, inte heller genomträngning`, () => {
+    const res = TeckenKontroll.kontrolleraTecken(r);
+    assert.deepStrictEqual(res.fel.map((f) => f.text || f.typ), []);
+  });
+}
+
+test('B33: hakning och flatas ger ett svenskt fel om att de inte är byggda än, inte NaN', () => {
+  for (const rel of ['hakning', 'flatas']) {
+    const r = Object.assign({}, KORS, { steg: [Object.assign(kontakt(0.25), { relation: rel })] });
+    assert.deepStrictEqual(valideraRecept(r.ord, r), [], `${rel} är ett giltigt värde i validera`);
+    assert.throws(() => Tecken.kompilera(r), new RegExp(`relationen ${rel} är inte byggd än \\(B33\\)`));
+  }
+});
+
+test('B33: okänd relation, relation utan mot andra och relation utan vänsterhand underkänns', () => {
+  const fel = Object.assign({}, KORS, { steg: [Object.assign(kontakt(0.25), { relation: 'fel' })] });
+  const f1 = valideraRecept(fel.ord, fel);
+  assert.ok(f1.some((x) => /okänd relation "fel" \(giltiga: kors, hakning, flatas\)/.test(x)), JSON.stringify(f1));
+  const utanAndra = Object.assign({}, KORS, { steg: [{ typ: 'kontakt', mot: 'haka', relation: 'kors', tid: 0.25 }] });
+  assert.ok(valideraRecept(utanAndra.ord, utanAndra).some((x) => /kräver mot: 'andra'/.test(x)));
+  const ensam = Object.assign({}, KORS_STILLA); delete ensam.V;
+  assert.ok(valideraRecept(ensam.ord, ensam).some((x) => /kräver en vänsterhand/.test(x)));
+});

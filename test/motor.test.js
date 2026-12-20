@@ -9,6 +9,9 @@ require('../motor/kontroll.js');
 const { Tecken, TeckenRecept, TeckenUtseende } = globalThis;
 const { V, FIG } = Tecken;
 const MARGINAL = 0.005;
+// B38: antalet tecken läses ur data/tecken.json; B8-jämförelsen gäller de 6 ursprungliga.
+const URSPRUNGLIGA = ['hej', 'tack', 'bil', 'äta', 'dricka', 'kaffe'];
+const ANTAL = Object.keys(require('../data/tecken.json')).length;
 
 /** Går rekursivt genom x och kastar ett fel med sökvägen vid NaN eller Infinity. */
 function arAndlig(x, vag) {
@@ -90,7 +93,8 @@ test('räckvidd med mellanprov: alla recept × alla tecknare har marginal ≥ 0 
   } finally {
     Tecken.sattFigur();
   }
-  assert.ok(antal >= 60, `minst 6 recept × 10 tecknare (${antal})`);
+  assert.strictEqual(antal, ANTAL * TeckenUtseende.FORVAL.length, `${ANTAL} recept × ${TeckenUtseende.FORVAL.length} tecknare`);
+  assert.ok(ANTAL >= URSPRUNGLIGA.length && TeckenUtseende.FORVAL.length >= 10, `minst ${URSPRUNGLIGA.length} recept × 10 tecknare (${antal})`);
   assert.deepStrictEqual(fel, [], `0 räckviddsfel (minsta marginal ${minst.toFixed(3)} m, ${varst})`);
   assert.ok(minst >= K.GRANS.marg);
 });
@@ -108,11 +112,13 @@ const inomArm = (tl) => {
 
 test('B8: befintliga recept ger identiska nycklar som före de nya stegen', () => {
   const fore = require('./fixtur/nycklar-fore-b8.json');
-  for (const [id, r] of Object.entries(TeckenRecept)) {
+  for (const id of URSPRUNGLIGA) {
+    const r = TeckenRecept[id];
+    assert.ok(r, `${id} saknas`);
     const h = crypto.createHash('sha1').update(JSON.stringify(Object.assign(Tecken.kompilera(r), { bryn: undefined, huvud: undefined, blick: undefined }))).digest('hex');
     assert.strictEqual(h, fore[id], `${id} har ändrade nycklar`);
   }
-  assert.deepStrictEqual(Object.keys(fore).sort(), Object.keys(TeckenRecept).sort());
+  assert.deepStrictEqual(Object.keys(fore).sort(), [...URSPRUNGLIGA].sort());
 });
 
 test('B8: sicksack ger en nyckel per hörn och växlar sida', () => {

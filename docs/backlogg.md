@@ -53,15 +53,15 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B26 | Symboltabell del 2, rörelse | 2 Prototyp | Måste | Klar | M | Alla rörelsesymboler i urval.csv har en rad. Kaffes U+10C989 ger den cirkelriktning som B24 bestämde. Ett ord med U+10C973 (spelar) parkeras som B7. Ett test räknar att inga kodpunkter saknas. | B25 |
 | B27 | Lexikonkontroll i npm test | 2 Prototyp | Måste | Klar | M | hej, tack och kaffe (efter B24) går igenom eller har en motiverad avvikelse. Ett recept med fel handform, fel vrid eller saknad kontakt larmar med fält och förväntat värde. Antalet avvikelser skrivs ut. | B26, B18 |
 | B28 | Omvandlare för enkla tecken och förifyllt huvud | 2 Prototyp | Måste | Klar | M | Av urvalets tecken i fas 1 klarar 100 % B18 och B27, och minst 80 % klarar B19 och B20 utan fel. Tecken med lucka ger inget recept utan en etikett. Samma rad ger alltid samma recept (determinismtest). | B27 |
-| B29 | Regelgranskning per symbol | 2 Prototyp | Måste | Att göra | M | Alla regler som pilotbatchen använder är märkta regel-ok eller har en öppen fråga. Testet larmar på en omärkt regel. Antalet ark och tittar loggas i produktionslogg.csv. | B28, B21 |
+| B29 | Regelgranskning per symbol | 2 Prototyp | Måste | Pågår | M | Alla regler som pilotbatchen använder är märkta regel-ok eller har en öppen fråga. Testet larmar på en omärkt regel. Antalet ark och tittar loggas i produktionslogg.csv. | B28, B21 |
 | B31 | Tre handformer ur B6 | 3 Innehåll | Måste | Klar | S | Formerna finns i HANDFORM och klarar B18 och B20. Ett närbildsark är sett en gång, och reglerna är märkta regel-ok. Rapporten från `npm run tecken` visar hur många tecken i urvalet som låses upp. | B25 |
 | B32 | Tre handformer ur B6 | 3 Innehåll | Måste | Klar | S | Som B31. Bland de 300 vanligaste parkeras därefter högst 10 tecken med etiketten B6. | B31 |
-| B33 | Hakning, kors och flätas | 3 Innehåll | Bör | Att göra | M | Symbolerna för hakning, kors och flätas har en token och regel-ok. Tecknen klarar B20 utan genomträngning. Rapporten visar 0 tecken i urvalet med väntar:B10. | B10 |
+| B33 | Hakning, kors och flätas | 3 Innehåll | Bör | Pågår | M | Symbolerna för hakning, kors och flätas har en token och regel-ok. Tecknen klarar B20 utan genomträngning. Rapporten visar 0 tecken i urvalet med väntar:B10. | B10 |
 | B34 | Fingrar som spelar, strör och vinkar under en förflyttning (handintern rörelseart) | 3 Innehåll | Bör | Att göra | M | U+10C973 och närliggande symboler har en token och regel-ok. Rapporten visar 0 tecken med väntar:B7 i urvalet. | B7 |
 | B35 | Divergerar, konvergerar och studs (U+10C979, U+10C985, U+10C9B6) som tvåhandsregler i motorn och i symboltabellen | 3 Innehåll | Bör | Att göra | M | Tecken med dessa symboler ger giltiga recept som klarar B19 och B20 på 10 tecknare. Rapporten visar 0 tecken med väntar:B35. | B26, B20 |
 | B36 | Omvandlare för flersegment och passiv hand (villkorad efter E3) | 3 Innehåll | Kan | Att göra | M | Andelen tecken i urvalet som omvandlas utan AI ökar med minst 30 procentenheter. Determinismtestet är grönt och B27 godkänner. | E3, B28 |
 | B37 | Renderingsläge från fil | 2 Prototyp | Måste | Pågår | S | shoot.py UT.png fil recept.json och window.qaFil i motor/qa.html renderar recept som inte finns i data/tecken.json. Testat i test/qa.test.js. | E2 |
-| B38 | Tester som klarar fler än 6 tecken | 2 Prototyp | Måste | Att göra | S | Recept-, validera- och motortesterna räknar antalet tecken ur data/tecken.json i stället för att förutsätta 6. Jämförelsen mot originalet och B8 gäller de 6 ursprungliga id:na. | B22 |
+| B38 | Tester som klarar fler än 6 tecken | 2 Prototyp | Måste | Klar | S | Recept-, validera- och motortesterna räknar antalet tecken ur data/tecken.json i stället för att förutsätta 6. Jämförelsen mot originalet och B8 gäller de 6 ursprungliga id:na. | B22 |
 
 
 ## Ansikte och kropp
@@ -110,7 +110,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | E13 | Batch 11: vardagsverb | 3 Innehåll | Måste | Att göra | L | Cirka 40 tecken klara för granskning. | B7, B8 |
 | E14 | Logg över produktionen | 2 Prototyp | Bör | Struken | S | Tid och antal rättningsvarv per tecken loggas, så att det syns vad som är dyrt. | E1 |
 | E15 | Under 15 minuter per tecken | 3 Innehåll | Bör | Att göra | S | Efter batch 3 tar ett tecken i snitt under en kvart från recept till klart för granskning. | E14 |
-| B30 | Teckenkö och produktionslogg | 2 Prototyp | Måste | Att göra | M | Kedjan för räddningspaketet körs utan nätverk på under 60 s. teckenko.md har en rad per tecken som inte är grönt. Tecken med en väntar-etikett står i en egen lista som aldrig skickas till agenten. E14 räknas som gjord. | B28, B20 |
+| B30 | Teckenkö och produktionslogg | 2 Prototyp | Måste | Pågår | M | Kedjan för räddningspaketet körs utan nätverk på under 60 s. teckenko.md har en rad per tecken som inte är grönt. Tecken med en väntar-etikett står i en egen lista som aldrig skickas till agenten. E14 räknas som gjord. | B28, B20 |
 
 
 ## Granskning

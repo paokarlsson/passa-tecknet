@@ -41,7 +41,7 @@
   const STEGFALT_EGNA = {
     'håll': [],
     'för': ['hall', 'langd', 'bage', 'bagHojd', 'form'],
-    'kontakt': ['kontakt', 'mot', 'del', 'andraDel', 'lyft', 'lyftHall', 'form'],
+    'kontakt': ['kontakt', 'mot', 'del', 'andraDel', 'lyft', 'lyftHall', 'form', 'relation'],
     'slå': ['hall', 'grader', 'langd', 'form'],
     'vrid': ['till', 'grader', 'form'],
     'form': ['till'],
@@ -54,6 +54,9 @@
   // Gemensamma fält som en stegtyp ändå inte får ha (tom sedan sprint 30, då del flyttades
   // till kontakt). Kvar som krok om ett gemensamt fält behöver stängas för en typ.
   const STEGFALT_UTESLUTNA = {};
+  // B33: relationen mellan händerna i ett kontaktsteg mot 'andra'. Bara kors är byggt i motorn,
+  // hakning och flatas ger ett svenskt fel där (inte byggd än).
+  const RELATIONER = ['kors', 'hakning', 'flatas'];
   const STEGFALT = {};
   for (const typ of Object.keys(STEGTYPER)) {
     STEGFALT[typ] = new Set(STEGFALT_GEMENSAMMA.concat(STEGTYPER[typ], STEGFALT_EGNA[typ] || []));
@@ -179,6 +182,11 @@
         if (typeof s.tid === 'number' && s.tid > MAXTID) f(p + '.tid', 'orimlig tid ' + s.tid + ' s (högst ' + MAXTID + ' s)');
         if (s.del !== undefined && STEGFALT[s.typ].has('del')) handdel(p + '.del', s.del);
         if (s.andraDel !== undefined && STEGFALT[s.typ].has('andraDel')) handdel(p + '.andraDel', s.andraDel);
+        if (s.relation !== undefined && STEGFALT[s.typ].has('relation')) {
+          if (RELATIONER.indexOf(s.relation) < 0) f(p + '.relation', 'okänd relation ' + (typeof s.relation === 'string' ? '"' + s.relation + '"' : visa(s.relation)) + ' (giltiga: ' + RELATIONER.join(', ') + ')');
+          if ((s.mot || s.kontakt) !== 'andra') f(p + '.relation', "relation kräver mot: 'andra'");
+          if (!(r.V || r.hander === 'båda')) f(p + '.relation', "relation kräver en vänsterhand (V eller hander: 'båda')");
+        }
         if (s.flytt !== undefined) flytt(p + '.flytt', s.flytt);
         if (s.typ === 'upprepa' && s.steg !== undefined) stegLista(p + '.steg', s.steg);
         if (s.typ === 'sicksack' && s.antal !== undefined && !(Number.isInteger(s.antal) && s.antal >= 1)) f(p + '.antal', 'måste vara ett heltal som är minst 1, fick ' + visa(s.antal));

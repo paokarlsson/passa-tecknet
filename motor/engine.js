@@ -375,8 +375,31 @@
       if (s.lyft) m = V.mad(m, vek(s.lyftHall || 'fram', sida), s.lyft);
       return m;
     };
+    // B33: relation mellan händerna. 'kors' vrider högerhanden så att långaxlarna korsar varandra
+    // (ca 90° i vänsterhandens handflateplan) och ytorna vetter mot varandra. Kontaktpunkten är
+    // andraDel (standard 'rygg', mitt på vänsterhandens långaxel) och del (standard 'flata', mitt på
+    // högerhandens långaxel), så punkten ligger där axlarna korsar. Samma kontaktlösning som B10.
+    const korsa = (pose, s, tid) => {
+      if (s.relation === 'hakning' || s.relation === 'flatas') throw new Error('relationen ' + s.relation + ' är inte byggd än (B33)');
+      if (s.relation !== 'kors') throw new Error('Okänd relation: ' + s.relation + ' (giltiga: kors, hakning, flatas)');
+      if ((s.kontakt || s.mot) !== 'andra' || typeof andra !== 'function' || typeof andra.pose !== 'function') {
+        throw new Error("relationen kors kräver kontakt mot 'andra' och två händer (V eller hander: 'båda')");
+      }
+      const v = andra.pose(tid);
+      const sL = (s.andraDel || 'rygg') === 'flata' ? 1 : -1;   // vänsterytans utåtriktning längs n
+      const sR = s.del === 'rygg' ? -1 : 1;                     // högerdelens riktning längs n
+      const n = V.mul(v.n, -sL * sR);
+      let d = V.norm(V.cross(v.n, v.d));
+      // Det håll som ligger närmast handens riktning, med framåt (+z, bort från kroppen) som
+      // utslagsfråga så att handleden inte bryts bakåt mot kroppen.
+      if (V.dot(d, pose.d) + 0.5 * d[2] < 0) d = V.mul(d, -1);
+      const dn = ortho(d, n);
+      pose.d = dn[0]; pose.n = dn[1];
+      return pose;
+    };
     const medKontakt = (pose, s, tid) => {
-      const m = malpunkt(s, tid || 0), del = s.del || 'toppar';
+      if (s.relation !== undefined) korsa(pose, s, tid || 0);
+      const m = malpunkt(s, tid || 0), del = s.del || (s.relation ? 'flata' : 'toppar');
       pose.los = (d, n, form) => handledFor(m, del, d, n, sida, form);
       if (iAnsiktet(s.kontakt || s.mot)) pose.ans = true; else delete pose.ans;
       pose.W = pose.los(pose.d, pose.n, pose.form);
@@ -913,7 +936,11 @@
           return { t: k.t, W: b.W, d: b.d, n: b.n, form: k.form, phi: b.phi, mjuk: i === 0 ? 'io' : k.mjuk || 'io' };
         });
         andra = (del, tid) => { const p = poseVid(vSpar, tid || 0); return handGeom(p.W, p.d, p.n, -1, p.form).delar[del]; };
-      } else andra = (del) => handGeom(v0.W, v0.d, v0.n, -1, v0.form).delar[del];
+        andra.pose = (tid) => poseVid(vSpar, tid || 0);     // B33: vänsterhandens riktning för relation
+      } else {
+        andra = (del) => handGeom(v0.W, v0.d, v0.n, -1, v0.form).delar[del];
+        andra.pose = () => v0;
+      }
     }
     let hogNycklar = byggHand(r, 1, andra);
 
