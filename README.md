@@ -43,7 +43,6 @@ Ett recept är ren data, till exempel:
 npm start            # öppna http://localhost:8000/motor/
 ```
 
-Testsidan hämtar three.js från jsDelivr. Att lägga det som lokal fil är uppgift L2 i backloggen.
 
 ### QA-verktyg
 
@@ -58,6 +57,14 @@ python3 verktyg/shoot.py out/ark-kaffe.jpg ark kaffe       # QA-ark för ett tec
 
 QA-arket för ett tecken går också att öppna direkt: `motor/qa.html?ark=ID`.
 Hur ett nytt tecken tas fram steg för steg står i [docs/arbetsflode.md](docs/arbetsflode.md).
+
+## Om din data
+
+Inga konton och ingen server. Spelet skickar ingenting från mobilen: namnen och topplistan
+sparas bara i den här mobilen medan ni spelar och raderas när du väljer Nya spelare eller
+stänger sidan. Inga cookies, ingen analys och inga typsnitt eller skript från andra domäner.
+Allt hämtas med relativa sökvägar från samma sajt. Det kontrolleras av
+`test/integritet.test.js`. Appen har samma text under Om din data på startskärmen.
 
 ## Licens och ursprung
 

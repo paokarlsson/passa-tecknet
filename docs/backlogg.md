@@ -96,7 +96,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 |---|---|---|---|---|---|---|---|
 | F1 | Hitta granskare | 1 Grund | Måste | Att göra | M | Två eller tre döva tecknare har sagt ja, med arvode och tydlig tidsplan. | O4 |
 | F2 | Granskningsläge i appen | 2 Prototyp | Måste | Att göra | M | En granskare bläddrar, godkänner eller underkänner, skriver kommentar och delar svaren. | L1 |
-| F3 | Status per tecken i datat | 2 Prototyp | Måste | Att göra | S | Varje tecken är utkast, granskat eller godkänt, med vem och datum. | B3 |
+| F3 | Status per tecken i datat | 2 Prototyp | Måste | Klar | S | Varje tecken är utkast, granskat eller godkänt, med vem och datum. | B3 |
 | F4 | Bara godkända tecken i spelet | 2 Prototyp | Måste | Att göra | S | Utkast syns bara i utvecklarläget. | F3 |
 | F5 | Granska munbilderna för sig | 3 Innehåll | Bör | Att göra | S | Munnen bedöms separat, i närbild. | F2 |
 | F6 | Läsbarhetstest | 4 Provspel | Måste | Att göra | M | Döva tecknare läser tecknen utan facit. Mål: 9 av 10 rätt för varje tecken. | F2 |
@@ -210,7 +210,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | O3 | STS, inte TAKK | 2 Prototyp | Måste | Klar | S | Appen säger tydligt att det är svenskt teckenspråk och att den inte ersätter kurs eller döva lärare. |  |
 | O4 | Förankra hos döva | 1 Grund | Bör | Att göra | M | Kontakt med SDR eller en lokal dövförening om idén innan innehållet byggs. |  |
 | O5 | Tack till granskarna | 5 Lansering | Måste | Att göra | S | Granskarna står med namn i appen om de vill. | F1 |
-| O6 | Ingen data lämnar mobilen | 2 Prototyp | Måste | Att göra | S | Inga konton och ingen server, som i Kluriga kartan. | L1 |
+| O6 | Ingen data lämnar mobilen | 2 Prototyp | Måste | Klar | S | Inga konton och ingen server, som i Kluriga kartan. | L1 |
 
 ## Lansering
 

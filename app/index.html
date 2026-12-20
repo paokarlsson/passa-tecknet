@@ -41,6 +41,10 @@ h1{font-size:1.4rem;margin:.25rem 0 .35rem;text-align:center}
 #topplista li{margin:.25rem 0}
 #laddfel{padding:1rem;background:#fbdcdc;border-radius:12px;text-align:center}
 .info{background:#e8f0fe;color:#1d1d1f;border-radius:12px;padding:.6rem .8rem;font-size:.95rem;text-align:left;margin:.4rem 0 .8rem}
+.etikett{display:inline-block;margin:0 0 .4rem;padding:.15rem .6rem;border-radius:999px;background:#fff3cd;color:#5c4400;border:1px solid #8a6d00;font-size:.9rem;font-weight:600}
+#om-data{background:#fff;color:#1d1d1f;border:1px solid #c9c2b6;border-radius:12px;padding:.6rem .8rem;margin:.4rem 0 .8rem;text-align:left;font-size:.95rem}
+#om-data summary{cursor:pointer;font-weight:600;color:#0b57d0;min-height:44px;display:flex;align-items:center}
+#om-data p{margin:.3rem 0}
 footer{max-width:26.25rem;margin:0 auto;padding:0 1rem 1.5rem;font-size:.9rem;color:#3c3c40;text-align:center}
 [hidden]{display:none!important}
 </style>
@@ -58,6 +62,11 @@ footer{max-width:26.25rem;margin:0 auto;padding:0 1rem 1.5rem;font-size:.9rem;co
       <p>Det här är <strong>svenskt teckenspråk (STS)</strong>, inte TAKK. Tecknen är inte granskade av döva teckenspråkslärare än. Appen ersätter inte en kurs eller döva lärare.</p>
     </aside>
     <p>Skriv in 1–8 spelare. Ni turas om runt bordet.</p>
+    <details id="om-data">
+      <summary>Om din data</summary>
+      <p>Inga konton och ingen server. Appen skickar ingenting från mobilen.</p>
+      <p>Namnen och topplistan sparas bara i den här mobilen medan ni spelar. De raderas när du väljer Nya spelare eller stänger sidan.</p>
+    </details>
     <div id="namnlista"></div>
     <div class="rad">
       <button id="laggTill" class="sekundar" type="button">+ Spelare</button>
@@ -70,6 +79,7 @@ footer{max-width:26.25rem;margin:0 auto;padding:0 1rem 1.5rem;font-size:.9rem;co
   </div>
   <div id="spelvy" hidden>
     <p id="poang" aria-live="polite">Fråga 0 av 10</p>
+    <p id="status-etikett" class="etikett">Utkast – ogranskat</p>
     <canvas id="duk" aria-label="Tecknaren visar ett tecken"></canvas>
     <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL)</p>
     <button id="seIgen" class="sekundar" type="button">Se igen (halv fart) – rätt svar ger 1 p</button>
@@ -111,6 +121,12 @@ try {
   const svar = await fetch('../data/omfang.json');
   if (svar.ok) kategorier = S.kategoriKarta(await svar.json());
 } catch (e) { kategorier = null; }
+// F3: granskningsstatus per tecken. Går hämtningen fel visas alla som utkast.
+let granskning = null;
+try {
+  const svar = await fetch('../data/granskning.json');
+  if (svar.ok) granskning = await svar.json();
+} catch (e) { granskning = null; }
 const laddat = !!recept && Object.keys(recept).length >= 2;
 if (!laddat) {
   visaVy(null);
@@ -185,6 +201,7 @@ function starta() {
       b.addEventListener('click', () => valt(id, b));
       svar.append(b);
     }
+    $('status-etikett').textContent = ReceptValidering.statusEtikett(granskning, f.tecken);
     $('aterkoppling').textContent = '';
     $('aterkoppling').className = '';
     $('nasta').hidden = true;

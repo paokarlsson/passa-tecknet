@@ -1,0 +1,41 @@
+{
+ "version": 1,
+ "tecken": {
+  "hej": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "tack": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "bil": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "äta": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "dricka": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "kaffe": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  }
+ }
+}

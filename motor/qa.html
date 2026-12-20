@@ -6,6 +6,19 @@
 <script type="module">
 import { TeckenScen } from './render3d.js';
 await TeckenLaddning;
+// F3: granskningsstatus, laddas relativt som tecken.json. Saknas filen räknas allt som utkast.
+const STATUSTEXT = { utkast: 'utkast – ogranskat', granskat: 'granskat – inte godkänt än', godkant: 'godkänt' };
+let granskning = { version: 1, tecken: {} };
+try {
+  const svar = await fetch(new URL('../data/granskning.json', location.href));
+  if (svar.ok) granskning = await svar.json();
+} catch (e) { /* allt räknas som utkast */ }
+window.TeckenGranskning = granskning;
+function statusFor(id) {
+  const p = Object.prototype.hasOwnProperty.call(granskning.tecken || {}, id) ? granskning.tecken[id] : null;
+  const s = p && Object.prototype.hasOwnProperty.call(STATUSTEXT, p.status) ? p.status : 'utkast';
+  return { status: s, text: 'Status: ' + STATUSTEXT[s] + (p && p.av ? ' (' + p.av + ', ' + p.datum + ')' : '') };
+}
 const gl = document.getElementById('gl');
 let scen = null, storlek = 0;
 function rutor(n, rader, cell) {
@@ -111,11 +124,12 @@ window.qaArk = function (id, cell) {
   ctx.fillStyle = '#fffaf0'; ctx.fillRect(x, 0, 3 * cell, cell);
   ctx.strokeStyle = '#cbbfa8'; ctx.strokeRect(x + .5, .5, 3 * cell - 1, cell - 1);
   ctx.fillStyle = '#a33'; ctx.font = 'bold ' + f + 'px sans-serif';
-  ctx.fillText('Ogranskat utkast', x + 14, f * 1.6);
+  const st = statusFor(id);
+  ctx.fillText(st.status === 'godkant' ? 'Godkänt' : st.status === 'granskat' ? 'Granskat' : 'Ogranskat utkast', x + 14, f * 1.6);
   ctx.fillStyle = '#2a2136'; ctx.font = Math.round(f * 0.8) + 'px sans-serif';
-  [['id', id], ['ord', recept.ord || ''], ['total tid', tl.total.toFixed(2) + ' s'],
+  [['status', st.text.slice(8)], ['id', id], ['ord', recept.ord || ''], ['total tid', tl.total.toFixed(2) + ' s'],
    ['slag', tl.slagStart.toFixed(2) + '–' + tl.slagSlut.toFixed(2) + ' s']]
-    .forEach(([k, v], i) => ctx.fillText(k + ': ' + v, x + 14, f * (3 + i * 1.25)));
+    .forEach(([k, v], i) => ctx.fillText(k + ': ' + v, x + 14, f * (2.9 + i * 1.15)));
   // Tolv rutor över slaget, samma tidsformel som qa().
   const a = tl.slagStart - 0.1, b = tl.slagSlut + 0.12, n = 12;
   for (let i = 0; i < n; i++) {
@@ -123,7 +137,7 @@ window.qaArk = function (id, cell) {
     scen.visa(tl, t, {});
     klistra(ctx, i % kol, 1 + Math.floor(i / kol), cell, id + '  ' + t.toFixed(2) + ' s');
   }
-  return { id, ord: recept.ord, total: +tl.total.toFixed(2), slag: [+tl.slagStart.toFixed(2), +tl.slagSlut.toFixed(2)], mitt: +tMitt.toFixed(2) };
+  return { id, ord: recept.ord, status: st.status, total: +tl.total.toFixed(2), slag: [+tl.slagStart.toFixed(2), +tl.slagSlut.toFixed(2)], mitt: +tMitt.toFixed(2) };
 };
 // Läget qa.html?ark=ID visar arket direkt i webbläsaren.
 const arkId = new URLSearchParams(location.search).get('ark');
@@ -132,8 +146,12 @@ if (arkId !== null) {
   huvud.style.cssText = 'font:16px sans-serif;padding:8px 12px;color:#2a2136';
   const h1 = document.createElement('h1');
   h1.style.cssText = 'font-size:18px;margin:0 0 4px';
-  h1.textContent = 'Ogranskat utkast · ' + arkId;
+  h1.textContent = (statusFor(arkId).status === 'utkast' ? 'Ogranskat utkast · ' : 'QA-ark · ') + arkId;
   huvud.appendChild(h1);
+  const statusRad = document.createElement('p');
+  statusRad.id = 'status'; statusRad.style.cssText = 'margin:0 0 4px;color:#7a1c12;font-weight:600';
+  statusRad.textContent = statusFor(arkId).text;
+  huvud.appendChild(statusRad);
   document.body.insertBefore(huvud, document.getElementById('c'));
   if (Object.prototype.hasOwnProperty.call(TeckenRecept, arkId)) {
     window.qaArk(arkId, 220);

@@ -17,6 +17,7 @@ const FILER = [
   '../motor/vendor/three.module.min.js',
   '../data/tecken.json',
   '../data/omfang.json',
+  '../data/granskning.json',
 ];
 
 if (typeof module !== 'undefined') module.exports = { VERSION, CACHE, FILER };

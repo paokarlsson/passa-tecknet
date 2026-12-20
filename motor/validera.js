@@ -8,7 +8,9 @@
  * ska variant.regel finnas i den (se docs/varianter.md). Annars används
  * root.VariantRegler om den finns; saknas båda kontrolleras bara formen.
  * De två första returnerar en lista med felsträngar. Tom lista betyder giltigt.
- * delaUpp(recept) ger { giltiga, fel } och felText(fel) en text för felrutan. */
+ * delaUpp(recept) ger { giltiga, fel } och felText(fel) en text för felrutan.
+ * valideraGranskning(granskning, recept) kontrollerar data/granskning.json (F3):
+ * en post per recept-id med status utkast|granskat|godkant, av, datum och kommentar. */
 (function (root) {
   'use strict';
   const T = root.Tecken || (typeof require === 'function' ? (require('./engine.js'), root.Tecken) : null);
@@ -181,7 +183,51 @@
     return 'Trasiga recept (' + fel.length + ' fel):\n' + fel.join('\n');
   }
 
-  const api = { valideraRecept, valideraAlla, delaUpp, felText, STEGTYPER: Object.keys(STEGTYPER) };
+  // F3: granskningsstatus per tecken. Status hålls skild från receptet och sätts av granskare.
+  const STATUSAR = ['utkast', 'granskat', 'godkant'];
+  const ISODATUM = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+  const egen = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const ejTom = (x) => typeof x === 'string' && x.trim().length > 0;
+
+  function giltigtDatum(d) {
+    if (typeof d !== 'string' || !ISODATUM.test(d)) return false;
+    const t = new Date(d + 'T00:00:00Z');
+    return !isNaN(t) && t.toISOString().slice(0, 10) === d;
+  }
+
+  function valideraGranskning(granskning, recept) {
+    const fel = [];
+    if (!granskning || typeof granskning !== 'object' || ARRAYFORM(granskning)) return ['(granskning): måste vara ett objekt'];
+    if (granskning.version !== 1) fel.push('(granskning).version: måste vara 1, fick ' + visa(granskning.version));
+    const poster = granskning.tecken;
+    if (!poster || typeof poster !== 'object' || ARRAYFORM(poster)) return fel.concat(['(granskning).tecken: måste vara ett objekt med en post per tecken']);
+    const r = recept && typeof recept === 'object' ? recept : {};
+    for (const id of Object.keys(r)) {
+      if (!egen(poster, id)) fel.push(id + ': saknar granskningspost');
+    }
+    for (const id of Object.keys(poster)) {
+      const f = (falt, text) => fel.push(id + ': granskning.' + falt + ': ' + text);
+      if (!egen(r, id)) { fel.push(id + ': granskningspost för tecken som inte finns i tecken.json'); continue; }
+      const p = poster[id];
+      if (!p || typeof p !== 'object' || ARRAYFORM(p)) { fel.push(id + ': granskningsposten måste vara ett objekt'); continue; }
+      if (typeof p.status !== 'string' || STATUSAR.indexOf(p.status) < 0) f('status', 'okänd status ' + visa(p.status) + ' (tillåtna: ' + STATUSAR.join(', ') + ')');
+      else if (p.status !== 'utkast') {
+        if (!ejTom(p.av)) f('av', 'måste anges för ' + p.status + ', fick ' + visa(p.av));
+        if (!giltigtDatum(p.datum)) f('datum', 'måste vara ett datum ÅÅÅÅ-MM-DD för ' + p.status + ', fick ' + visa(p.datum));
+      }
+      if (egen(p, 'kommentar') && typeof p.kommentar !== 'string') f('kommentar', 'måste vara en sträng, fick ' + visa(p.kommentar));
+    }
+    return fel;
+  }
+
+  // Etiketten som visas på tecknet, t.ex. 'Utkast – ogranskat'.
+  const ETIKETT = { utkast: 'Utkast – ogranskat', granskat: 'Granskat – inte godkänt än', godkant: 'Godkänt' };
+  function statusEtikett(granskning, id) {
+    const p = granskning && granskning.tecken && egen(granskning.tecken, id) ? granskning.tecken[id] : null;
+    return p && egen(ETIKETT, p.status) ? ETIKETT[p.status] : ETIKETT.utkast;
+  }
+
+  const api = { valideraGranskning, statusEtikett, STATUSAR, valideraRecept, valideraAlla, delaUpp, felText, STEGTYPER: Object.keys(STEGTYPER) };
   root.ReceptValidering = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
