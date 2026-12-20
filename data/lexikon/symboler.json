@@ -703,7 +703,9 @@
         "00564",
         "01386",
         "01625",
-        "03536"
+        "03536",
+        "02945",
+        "04222"
       ]
     },
     {
@@ -737,7 +739,11 @@
         "05277",
         "08097",
         "00564",
-        "01624"
+        "01624",
+        "00207",
+        "00312",
+        "00824",
+        "04222"
       ]
     },
     {
@@ -774,7 +780,8 @@
         "00588",
         "01765",
         "03238",
-        "01624"
+        "01624",
+        "00824"
       ]
     },
     {
@@ -798,7 +805,9 @@
         "00814",
         "03378",
         "01092",
-        "03478"
+        "03478",
+        "00258",
+        "00511"
       ]
     },
     {
@@ -817,7 +826,8 @@
       "forekomst": [
         "02042",
         "03709",
-        "20361"
+        "20361",
+        "00666"
       ]
     },
     {
@@ -859,7 +869,9 @@
         "00823",
         "01086",
         "01624",
-        "09341"
+        "09341",
+        "00258",
+        "00312"
       ]
     },
     {
@@ -923,7 +935,8 @@
         "02751",
         "04152",
         "05539",
-        "07930"
+        "07930",
+        "00824"
       ]
     },
     {
@@ -1075,7 +1088,8 @@
         "00664",
         "18801",
         "04606",
-        "01660"
+        "01660",
+        "00666"
       ]
     },
     {
@@ -1126,7 +1140,8 @@
         "04606",
         "07930",
         "01624",
-        "01660"
+        "01660",
+        "00666"
       ]
     },
     {
@@ -1198,7 +1213,11 @@
         "01625",
         "01660",
         "03347",
-        "09018"
+        "09018",
+        "00207",
+        "01260",
+        "02945",
+        "04101"
       ]
     },
     {
@@ -1654,7 +1673,8 @@
       "forekomst": [
         "00275",
         "02817",
-        "01149"
+        "01149",
+        "04101"
       ],
       "not": "E4 (sprint 61): avgjord, en kort rörelse på 0,06 m och 0,3 s (token steg.langd 0.06), samma längd som halva för-rörelsen (sprint 58). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast."
     },
@@ -1691,7 +1711,8 @@
       "forekomst": [
         "11733",
         "01382",
-        "03018"
+        "03018",
+        "00312"
       ]
     },
     {
@@ -1760,7 +1781,8 @@
       "not": "B40 (sprint 48): vanlig symbol (587 lexikontecken). Samma mönster som i djupled (U+10C98B, steg.hall fram): höjdled blir håll upp. Namnet följer tsplex-namnet. Ogranskat utkast.",
       "forekomst": [
         "00234",
-        "00823"
+        "00823",
+        "00258"
       ]
     },
     {
@@ -1813,7 +1835,8 @@
       "not": "B40 (sprint 48): vanlig symbol (507 lexikontecken). Samma mönster som i sidled (U+10C964) och i höjdled (U+10C968): första riktningen. Namnet följer tsplex-namnet. Ogranskat utkast. E4 (sprint 62): token steg.tur true, handen förs åt tokenens håll och tillbaka, ett par gånger (upprepa n 2, halva längden och tiden per sträcka). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast.",
       "forekomst": [
         "03563",
-        "04408"
+        "04408",
+        "03905"
       ]
     },
     {

@@ -67,10 +67,13 @@ test('R5: knappar och kort är klistermärken: svart kant, hård skugga, mörk t
     assert.match(r, /border:var\(--linje\)/, `${sel} saknar 3px svart kant`);
     assert.match(r, /box-shadow:var\(--skugga\)/, `${sel} saknar hård skugga`);
   }
-  for (const [sel, farg] of [['.stor', 'korall'], ['.sekundar', 'mint'], ['.avatar', 'lila']]) {
+  // Sprint 70: --black i stället för --text, så att texten är mörk på accentytorna även i mörkt läge.
+  for (const [sel, farg] of [['.stor', 'korall'], ['.sekundar', 'mint'], ['.avatar', 'lila'], ['.etikett', 'sol'], ['.utkastmarke', 'sol']]) {
     assert.match(regel(sel), new RegExp(`background:var\\(--${farg}\\)`), `${sel} ska ha --${farg}`);
-    assert.match(regel(sel), /(^|;)color:var\(--text\)/, `${sel} ska ha mörk text`);
+    assert.match(regel(sel), /(^|;)color:var\(--black\)/, `${sel} ska ha mörk text (--black)`);
   }
+  assert.match(regel('.knapp-primar'), /(^|;)color:var\(--black\)/);
+  assert.match(regel('.topplista li.forst .placering'), /color:var\(--black\)/);
   assert.ok(!/color:#fff/i.test(regel('.stor') + regel('.sekundar') + regel('.avatar')), 'aldrig vit text på färgade knappar');
   const tryck = regel('.knapp:active');
   assert.match(tryck, /transform:translate\(4px,4px\)/);
@@ -83,4 +86,49 @@ test('R5: knappar och kort är klistermärken: svart kant, hård skugga, mörk t
 test('R5: rätt och fel syns på annat än färg (ramstil och ikon)', () => {
   assert.match(regel('.svarsknapp.ratt'), /border-style:double/);
   assert.match(regel('.svarsknapp.fel'), /border-style:dashed/);
+});
+
+/** Löser upp var(--x) mot :root (alias kan peka på andra variabler). */
+const los = (v) => { for (let i = 0; i < 5 && /var\(/.test(v || ''); i++) v = v.replace(/var\((--[\w-]+)\)/g, (_, n) => variabel(n)); return v; };
+
+test('R5 (sprint 70): namngivna grundvariabler som alias för de befintliga', () => {
+  assert.strictEqual(variabel('--black'), '#111111');
+  assert.strictEqual(variabel('--papper'), 'var(--kort)');
+  assert.strictEqual(los('var(--papper)'), '#ffffff');
+  assert.deepStrictEqual(['--radie-s', '--radie-m', '--radie-rund'].map((n) => los(`var(${n})`)), ['12px', '18px', '999px']);
+  // De gamla namnen finns kvar.
+  for (const n of ['--rund', '--rund-liten', '--kort', '--text', '--kant']) assert.ok(variabel(n), `${n} saknas`);
+});
+
+test('R5 (sprint 70): knappvarianten .knapp-spoke är genomskinlig med kant, utan skugga och utan nedtryck', () => {
+  const r = regel('.knapp-spoke');
+  assert.match(r, /background:transparent/);
+  assert.match(r, /border:var\(--linje\)/);
+  assert.match(r, /box-shadow:none/);
+  assert.match(r, /(^|;)color:var\(--text\)/);
+  const tryck = regel('.knapp.knapp-spoke:active');
+  assert.ok(tryck, '.knapp.knapp-spoke:active saknas (måste väga tyngre än .knapp:active)');
+  assert.match(tryck, /transform:none/);
+  assert.match(tryck, /box-shadow:none/);
+  assert.doesNotMatch(regel('.knapp-spoke:active') + tryck, /translate/);
+  assert.match(regel('.knapp-spoke:disabled'), /opacity:\.45/);
+});
+
+test('R5 (sprint 70): mörka läget är ett enda block efter :root med bara custom properties', () => {
+  const block = [...css.matchAll(/@media \(prefers-color-scheme: dark\)\{\s*:root\{([^}]*)\}\s*\}/g)];
+  assert.strictEqual(block.length, 1, 'exakt ett mörkt block med bara :root');
+  assert.strictEqual((css.match(/prefers-color-scheme/g) || []).length, 1, 'inga andra färgschemablock');
+  assert.ok(css.indexOf(':root{') < block[0].index, 'mörka blocket ska ligga efter :root');
+  const dekl = block[0][1].split(';').map((d) => d.trim()).filter(Boolean);
+  assert.ok(dekl.length >= 8);
+  // color-scheme är tillåtet (det talar om för webbläsaren att formulär och rullister ska vara mörka).
+  for (const d of dekl) assert.match(d, /^(--[\w-]+|color-scheme):/, `inte en variabel: ${d}`);
+  const mork = Object.fromEntries(dekl.map((d) => [d.slice(0, d.indexOf(':')), d.slice(d.indexOf(':') + 1)]));
+  for (const v of ['--yta', '--kort', '--text', '--kant', '--skugga']) assert.ok(mork[v], `mörkt läge byter inte ${v}`);
+  assert.strictEqual(mork['--skugga'], '5px 5px 0 #000000', 'skuggan är fortfarande hård');
+  assert.strictEqual(mork['--fokus'], '#ffb27a');
+  // Accentfärgerna och --black behåller sina ljusa/mörka toner.
+  for (const v of ['--korall', '--mint', '--lila', '--sol', '--black']) assert.ok(!(v in mork), `${v} ska inte bytas i mörkt läge`);
+  // Inget nytt reduced-motion-block: rörelsereglerna ligger kvar i de befintliga (G2-testet läser det sista).
+  assert.strictEqual((css.match(/prefers-reduced-motion/g) || []).length, 2);
 });

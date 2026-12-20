@@ -45,6 +45,42 @@
   --skugga:5px 5px 0 #111111;
   --skugga-tryckt:1px 1px 0 #111111;
   --prickar:radial-gradient(circle,rgba(0,0,0,.12) 1.5px,transparent 2px);
+  /* R5 (sprint 70): namngivna grundvariabler som alias för de befintliga. --black är alltid mörk och
+     används som text på de färgade accentytorna (korall, mint, lila, sol), även i mörkt läge. */
+  --black:#111111;
+  --papper:var(--kort);
+  --radie-s:var(--rund-liten);
+  --radie-m:var(--rund);
+  --radie-rund:999px;
+}
+/* R5 (sprint 70): mörkt läge. Blocket byter bara variabler, inga komponentregler. Accentfärgerna
+   behåller sina ljusa toner och har kvar mörk text (--black). Konturerna blir ljusgrå så att de syns
+   mot den mörka botten, och skuggan är fortfarande hård och svart. */
+@media (prefers-color-scheme: dark){
+  :root{
+    --yta:#0f2a3d;
+    --yta-2:#17384f;
+    --kort:#1d2b36;
+    --text:#f5f7fa;
+    --text-2:#d0d8e0;
+    --kant:#9fb3c4;
+    --kant-stark:#9fb3c4;
+    --accent:#ffd23f;
+    --accent-text:#111111;
+    --accent-ljus:#3d3200;
+    --fel:#ffa69c;
+    --fel-ljus:#4a1712;
+    --ratt:#8ef0b8;
+    --ratt-ljus:#0f3d26;
+    --varning-ljus:#3d3200;
+    --varning-text:#ffe08a;
+    --fokus:#ffb27a;
+    --linje:3px solid #9fb3c4;
+    --skugga:5px 5px 0 #000000;
+    --skugga-tryckt:1px 1px 0 #000000;
+    --prickar:radial-gradient(circle,rgba(255,255,255,.09) 1.5px,transparent 2px);
+    color-scheme:dark;
+  }
 }
 body{font:1.0625rem/1.5 var(--typsnitt);background:var(--yta);color:var(--text)}
 /* index.html och plugg.html sätter body{background:var(--yta)} efter design.css; html body väger tyngre
@@ -54,10 +90,15 @@ h1,h2,h3,.tecknamn{font-family:var(--rubrik);font-weight:400;letter-spacing:.01e
 a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 :focus-visible{outline:3px solid var(--fokus);outline-offset:2px}
 .knapp,.stor,.sekundar{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:48px;padding:var(--s-2) var(--s-4);font:inherit;font-weight:800;border-radius:var(--rund);border:var(--linje);background:var(--kort);color:var(--text);box-shadow:var(--skugga);cursor:pointer;transition:transform .08s ease,box-shadow .08s ease}
-.stor,.knapp-primar{width:100%;min-height:56px;font-family:var(--rubrik);font-weight:400;font-size:var(--t-3);letter-spacing:.02em;background:var(--korall);color:var(--text);border:var(--linje);box-shadow:var(--skugga)}
+.stor,.knapp-primar{width:100%;min-height:56px;font-family:var(--rubrik);font-weight:400;font-size:var(--t-3);letter-spacing:.02em;background:var(--korall);color:var(--black);border:var(--linje);box-shadow:var(--skugga)}
 .knapp:active,.stor:active,.sekundar:active,.knapp-primar:active,.svarsknapp:active{transform:translate(4px,4px);box-shadow:var(--skugga-tryckt)}
-.sekundar{background:var(--mint);color:var(--text);border:var(--linje)}
+.sekundar{background:var(--mint);color:var(--black);border:var(--linje)}
 .sekundar:disabled{opacity:.45;cursor:default}
+/* R5 (sprint 70): spökknapp, genomskinlig med svart kant och utan skugga. Den trycks inte ner. */
+.knapp-spoke{background:transparent;border:var(--linje);box-shadow:none;color:var(--text)}
+.knapp.knapp-spoke:active,.knapp-spoke:active{transform:none;box-shadow:none;background:var(--yta-2)}
+.knapp-spoke:disabled{opacity:.45;cursor:default}
+.knapp-spoke:disabled:active{transform:none;box-shadow:none;background:transparent}
 .knapp:disabled:active,.sekundar:disabled:active,.svarsknapp:disabled:active{transform:none;box-shadow:var(--skugga)}
 .kort{background:var(--kort);border:var(--linje);border-radius:var(--rund);padding:var(--s-4);box-shadow:var(--skugga);margin:0 0 var(--s-4)}
 .info{background:var(--accent-ljus);color:var(--text);border:var(--linje);border-radius:var(--rund-liten);padding:var(--s-3) var(--s-4);font-size:var(--t-1);text-align:left;margin:0 0 var(--s-4)}
@@ -65,7 +106,7 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .ingress{color:var(--text-2);font-size:var(--t-2);margin:0 0 var(--s-4)}
 /* Sprint 18: gemensamma komponenter för start, spel och passa. */
 .falt{display:block;width:100%;min-height:48px;font:inherit;font-size:var(--t-2);padding:var(--s-2) var(--s-3);border-radius:var(--rund-liten);border:var(--linje);background:var(--kort);color:var(--text)}
-.etikett{display:inline-block;margin:0 0 var(--s-2);padding:.15rem .6rem;border-radius:999px;background:var(--sol);color:var(--text);border:2px solid #111111;font-size:var(--t-1);font-weight:600}
+.etikett{display:inline-block;margin:0 0 var(--s-2);padding:.15rem .6rem;border-radius:999px;background:var(--sol);color:var(--black);border:2px solid var(--black);font-size:var(--t-1);font-weight:600}
 .rad{display:flex;gap:var(--s-2);margin:var(--s-2) 0}
 .rad > *{flex:1}
 .hint{color:var(--text-2);font-size:var(--t-1);margin:var(--s-2) 0 0}
@@ -79,7 +120,7 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .poangkort .namn{font-weight:700;font-size:var(--t-2)}
 .poangkort .poangtal{font-weight:700;color:var(--accent)}
 .poangkort .fragetext{color:var(--text-2);font-size:var(--t-1)}
-.forlopp{height:.75rem;border-radius:999px;background:var(--yta-2);border:2px solid #111111;overflow:hidden}
+.forlopp{height:.75rem;border-radius:999px;background:var(--yta-2);border:2px solid var(--kant-stark);overflow:hidden}
 .forlopp > span{display:block;height:100%;width:calc(var(--andel, 0) * 100%);background:var(--mint);border-radius:inherit;transition:width .3s ease}
 .svarsknapp{display:flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:56px;padding:var(--s-2) var(--s-3);font:inherit;font-size:var(--t-3);font-weight:800;border-radius:var(--rund);border:3px solid var(--kant);background:var(--kort);color:var(--text);box-shadow:var(--skugga);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .08s ease,box-shadow .08s ease}
 .svarsknapp.ratt{background:var(--ratt-ljus);border-color:var(--ratt);border-style:double;border-width:5px}
@@ -89,20 +130,20 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .svarsknapp.ratt .ikon{color:var(--ratt)}
 .svarsknapp.fel .ikon{color:var(--fel)}
 .dold{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.avatar{display:flex;align-items:center;justify-content:center;width:5rem;height:5rem;margin:0 auto var(--s-4);border-radius:50%;background:var(--lila);color:var(--text);border:var(--linje);box-shadow:var(--skugga);font-family:var(--rubrik);font-size:var(--t-4);font-weight:400}
+.avatar{display:flex;align-items:center;justify-content:center;width:5rem;height:5rem;margin:0 auto var(--s-4);border-radius:50%;background:var(--lila);color:var(--black);border:var(--linje);box-shadow:var(--skugga);font-family:var(--rubrik);font-size:var(--t-4);font-weight:400}
 /* Sprint 19 (R3): slutskärmen med vinnarkort och topplista som kortrader. */
 .vinnarkort{text-align:center}
 .vinnarkort .emblem{width:3.5rem;height:3.5rem}
 .kort.vinnarkort h2{font-size:var(--t-4);line-height:1.15;margin:0}
 .topplista{list-style:none;margin:0 0 var(--s-4);padding:0;display:flex;flex-direction:column;gap:var(--s-2);text-align:left}
 .topplista li{display:grid;grid-template-columns:2.25rem minmax(0,1fr) auto;align-items:center;gap:var(--s-2);padding:var(--s-3);background:var(--kort);color:var(--text);border:var(--linje);border-radius:var(--rund-liten);box-shadow:3px 3px 0 #111111}
-.topplista .placering{display:flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;border-radius:50%;border:2px solid #111111;background:var(--yta-2);color:var(--text);font-weight:700}
+.topplista .placering{display:flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;border-radius:50%;border:2px solid var(--kant-stark);background:var(--yta-2);color:var(--text);font-weight:700}
 .topplista .namn{font-weight:700;font-size:var(--t-2)}
 .topplista .markering{display:block;font-size:var(--t-1);font-weight:700;color:var(--accent)}
 .topplista .poang{font-weight:700;text-align:right}
 .topplista .rattantal{display:block;font-size:var(--t-1);font-weight:400;color:var(--text-2)}
 .topplista li.forst{border:3px solid var(--accent);background:var(--accent-ljus)}
-.topplista li.forst .placering{background:var(--korall);color:var(--text)}
+.topplista li.forst .placering{background:var(--korall);color:var(--black);border-color:var(--black)}
 .slutknappar{display:flex;flex-direction:column;gap:var(--s-2)}
 .slutknappar .knapp{width:100%;min-height:48px}
 .livtext{font-weight:700;color:var(--fel)}
@@ -116,7 +157,7 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 }
 /* F4: diskret utkastmärke och lexikonlänk under tecknaren. */
 .utkastrad{margin:var(--s-2) 0 0;font-size:var(--t-1);color:var(--text-2);display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center;justify-content:center}
-.utkastmarke{padding:.05rem .5rem;border-radius:999px;background:var(--sol);color:var(--text);border:2px solid var(--kant-stark);font-weight:600}
+.utkastmarke{padding:.05rem .5rem;border-radius:999px;background:var(--sol);color:var(--black);border:2px solid var(--black);font-weight:600}
 .utkastrad a{color:var(--accent)}
 #niva-val .kryss{display:flex;gap:var(--s-2);align-items:center;margin-top:var(--s-3);font-weight:400}
 /* G7 (sprint 47): frivillig ålder per spelare. Raden bryts på smala skärmar (390 px). */

@@ -148,3 +148,15 @@ id;ord;regel;varianter;formbeskrivning
 09341;papegoja;tydlig-3d;09341;Måtthanden, uppåtriktad och vänstervänd, kontakt med näsan, slås framåt
 03347;kyckling;tydlig-3d;03347,07959;Nyphanden, framåtriktad och nedåtvänd, upprepade kontakter ovanpå flata handen, framåtriktad och uppåtvänd
 01624;flodhäst;tydlig-3d;01624,02326,08296,08297,18164;Sprethanden, framåtriktad och nedåtvänd, förs framåt och nedåt med upprepade vridrörelser åt vänster och höger //Dubbelkroken, uppåtriktad och framåtvänd, slås framåt ett par gånger
+04101;titta;tydlig-3d;04101;V-handen, uppåtriktad och inåtvänd, kontakt med näsan, förs kort framåt, upprepas
+00044;lyssna;tydlig-3d;00044;Flata handen, uppåtriktad och utåtvänd, kontakt bredvid örat
+00258;måla;tydlig-3d;00258,01296,03819,03968;Flata handen, framåtriktad och nedåtvänd, förs upp och ner samtidigt som den slås upp och ner
+00511;tvätta;tydlig-3d;00511,01056,01638,01877,02080,03548;Flata händer, uppåtriktade och inåtvända, förs upp och ner ett par gånger framför ansiktet
+00666;simma;tydlig-3d;00666;Flata händer, framåtriktade och nedåtvända, förs i cirklar från varandra
+03905;dansa;tydlig-3d;00556,03225,03905,04236,05254;Hållhänder, framåtriktade och uppåtvända, förs fram och in växelvis
+00207;vänta;tydlig-3d;00207;Flata handen, vänsterriktad och nedåtvänd, förs nedåt med bibehållen kontakt med bröstet, upprepas
+02945;börja;tydlig-3d;02945,03852;Pekfingret, framåtriktat och uppåtvänt, förs uppåt med medial kontakt bredvid pekfingret, högerriktat och nedåtvänt, upprepas
+00312;sluta;tydlig-3d;00312,00951,14792,20073,26162,26310;Flata handen, vänsterriktad och inåtvänd, förs nedåt med medial kontakt bakom flata handen, högerriktad och inåtvänd, samtidigt som den slås nedåt
+01260;lära;tydlig-3d;01260,05564,09790;A-handen, uppåtriktad och inåtvänd, upprepade kontakter med pannan
+04222;hoppa;tydlig-3d;04222,08178;Dubbelkroken, framåtriktad och nedåtvänd, kontakt ovanpå flata handen, högerriktad och uppåtvänd, förs uppåt och förs slutligen nedåt till kontakt
+00824;glömma;tydlig-3d;00753,00824,09060,09577;Sprethanden, uppåtriktad och inåtvänd, förs framåt och nedåt från ansiktet samtidigt som den förändras till A-hand

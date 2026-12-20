@@ -1,5 +1,5 @@
 // M3 + R2: WCAG AA-kontrast och skalbar text i appen (app/design.css + app/index.html).
-const { test } = require('node:test');
+const { test, afterEach } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -38,9 +38,17 @@ function regler(text) {
 }
 // design.css laddas före den inbäddade <style>, så den inbäddade vinner vid lika selektorer.
 const utanKommentarer = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '');
-const R = regler(utanKommentarer(designCss) + '\n' + css);
-const VAR = R[':root'] || {};
-/** Löser upp var(--x) (även nästlade) mot :root. */
+// R5 (sprint 70): mörkt läge är ett eget block som bara byter variabler. Det tas bort innan reglerna
+// läses (annars skriver det över :root) och läggs sedan ovanpå de ljusa variablerna.
+const MORKT_RE = /@media \(prefers-color-scheme: dark\)\{\s*:root\{([^}]*)\}\s*\}/;
+const designUtan = utanKommentarer(designCss);
+const morktBlock = (MORKT_RE.exec(designUtan) || [])[1];
+const R = regler(designUtan.replace(MORKT_RE, '') + '\n' + css);
+const VAR_LJUS = { ...(R[':root'] || {}) };
+const VAR_MORK = { ...VAR_LJUS, ...((regler(':root{' + (morktBlock || '') + '}'))[':root'] || {}) };
+let VAR = VAR_LJUS;
+afterEach(() => { VAR = VAR_LJUS; });
+/** Löser upp var(--x) (även nästlade) mot :root i aktuellt läge (VAR). */
 function losUpp(v) {
   for (let i = 0; i < 10 && v && v.includes('var('); i++) {
     v = v.replace(/var\((--[\w-]+)\)/g, (_, n) => (VAR[n] !== undefined ? VAR[n] : 'OKAND' + n));
@@ -59,7 +67,8 @@ test('kontrast() följer WCAG: svart mot vitt är 21 och lika färger 1', () => 
   assert.ok(Math.abs(kontrast('#767676', '#ffffff') - 4.54) < 0.01);
 });
 
-test('appens färgpar klarar minst 4,5:1 (WCAG AA)', () => {
+for (const [lage, vars] of [['ljust', VAR_LJUS], ['mörkt', VAR_MORK]]) test(`appens färgpar klarar minst 4,5:1 (WCAG AA) i ${lage} läge`, () => {
+  VAR = vars;
   const bakgrund = farg('body', 'background');
   const gron = farg('#aterkoppling.ratt', 'color');
   const rod = farg('#aterkoppling.fel', 'color');
@@ -108,9 +117,44 @@ test('appens färgpar klarar minst 4,5:1 (WCAG AA)', () => {
   assert.strictEqual(farg('.svarsknapp.fel', 'border-color'), rod);
   for (const [namn, a, b] of par) {
     const k = kontrast(a, b);
-    assert.ok(k >= 4.5, `${namn}: ${a} mot ${b} ger ${k.toFixed(2)}:1`);
+    assert.ok(k >= 4.5, `${lage} läge, ${namn}: ${a} mot ${b} ger ${k.toFixed(2)}:1`);
   }
+  VAR = VAR_LJUS;
 });
+
+test('R5: mörkt läge finns som ett enda variabelblock och ändrar yta, kort, text, kant och skugga', () => {
+  assert.ok(morktBlock, 'saknar @media (prefers-color-scheme: dark){:root{...}}');
+  assert.strictEqual((designCss.match(/prefers-color-scheme: dark/g) || []).length, 1, 'bara ett mörkt block');
+  for (const v of ['--yta', '--kort', '--text', '--text-2', '--kant', '--skugga']) {
+    assert.ok(VAR_MORK[v] && VAR_MORK[v] !== VAR_LJUS[v], `mörkt läge byter inte ${v}`);
+  }
+  assert.ok(luminans(VAR_MORK['--yta']) < 0.1 && luminans(VAR_MORK['--text']) > 0.8, 'mörk botten och ljus text');
+});
+
+/** Variabelpar (text, bakgrund, minsta kvot) som ska hålla i båda lägena. */
+const VARIABELPAR = [
+  ['--text', '--yta', 4.5], ['--text', '--kort', 4.5], ['--text', '--yta-2', 4.5],
+  ['--text-2', '--kort', 4.5], ['--text-2', '--yta', 4.5],
+  ['--accent', '--yta', 4.5], ['--accent', '--kort', 4.5], ['--accent-text', '--accent', 4.5],
+  ['--text', '--accent-ljus', 4.5], ['--accent', '--accent-ljus', 4.5], ['--text', '--varning-ljus', 4.5],
+  ['--fel', '--fel-ljus', 4.5], ['--ratt', '--ratt-ljus', 4.5], ['--text', '--fel-ljus', 4.5], ['--text', '--ratt-ljus', 4.5],
+  ['--fel', '--yta', 4.5], ['--ratt', '--yta', 4.5], ['--fel', '--kort', 4.5], ['--ratt', '--kort', 4.5],
+  ['--black', '--korall', 4.5], ['--black', '--mint', 4.5], ['--black', '--lila', 4.5], ['--black', '--sol', 4.5],
+  ['--kant', '--yta', 3], ['--kant', '--kort', 3], ['--kant-stark', '--yta', 3],
+];
+for (const [lage, vars] of [['ljust', VAR_LJUS], ['mörkt', VAR_MORK]]) {
+  test(`R5: variabelparen klarar 4,5:1 (kant 3:1) i ${lage} läge`, () => {
+    VAR = vars;
+    try {
+      for (const [a, b, min] of VARIABELPAR) {
+        const [fa, fb] = [losUpp(`var(${a})`), losUpp(`var(${b})`)];
+        assert.ok(/^#[0-9a-f]{3,6}$/i.test(fa) && /^#[0-9a-f]{3,6}$/i.test(fb), `${a}/${b}: ${fa}/${fb}`);
+        const k = kontrast(fa, fb);
+        assert.ok(k >= min, `${lage} läge: ${a} ${fa} mot ${b} ${fb} ger ${k.toFixed(2)}:1 (krav ${min})`);
+      }
+    } finally { VAR = VAR_LJUS; }
+  });
+}
 
 test('R2: designsystemet har variabler och komponenter, och index.html laddar det', () => {
   for (const v of ['--yta', '--kort', '--text', '--accent', '--fel', '--ratt', '--t-1', '--t-4', '--s-1', '--s-6', '--rund', '--skugga']) {
