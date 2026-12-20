@@ -186,7 +186,11 @@ test('data/lexikon/urval.csv har en rad per ord i pilotlistan med högst ett id 
   const saknas = saknasRad ? saknasRad.slice('# Saknas:'.length).split(',').map((s) => s.trim()) : [];
   const ord = rader.map((r) => r[1]);
   assert.equal(new Set(ord).size, ord.length, 'något ord förekommer flera gånger');
-  assert.deepEqual([...ord, ...saknas].sort(), [...PILOTLISTA].sort());
+  // E4 (sprint 60): batch 2 lägger till rader utöver pilotlistan, men bara för tecken som ligger i spelet.
+  const tecken = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tecken.json'), 'utf8'));
+  const pilotOrd = ord.filter((o) => PILOTLISTA.includes(o));
+  for (const o of ord.filter((x) => !PILOTLISTA.includes(x))) assert.ok(Object.hasOwn(tecken, o), `${o} står i urval.csv men ligger inte i spelet`);
+  assert.deepEqual([...pilotOrd, ...saknas].sort(), [...PILOTLISTA].sort());
   for (const r of rader) {
     assert.equal(r.length, 5, r.join(';'));
     assert.match(r[0], /^\d{5}$/, `${r[1]} ska ha precis ett id`);

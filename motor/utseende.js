@@ -98,13 +98,16 @@
     const har = HARFARG[u.harfarg] || HARFARG.mörkbrun;
     const huvudSkala = A.huvud, handSkala = K.hand * A.hand * (0.94 + 0.06 * B.arm);
     const framsida = -0.035 + balD;                       // bålens framsida i z
+    let matt = {                                         // det som påverkar rörelserna
+      axelbredd, huvudSkala, handSkala, armSkala: A.armL, balBredd: balB,
+      brostZ: framsida + byst * 0.7 + 0.004, mageZ: -0.035 + balD * 0.95 + mage + 0.004,
+      vilaX: Math.max(axelbredd + 0.03, balB * Math.max(K.hoft, K.midja + B.midja) + 0.04),
+    };
+    const mall = u.kroppsmall && FORVAL.find((f) => f.namn === u.kroppsmall);
+    if (mall) matt = los(mall).matt;                     // H11: slumpad tecknare rör sig som ett förval
     return {
       val: u,
-      matt: {                                            // det som påverkar rörelserna
-        axelbredd, huvudSkala, handSkala, armSkala: A.armL, balBredd: balB,
-        brostZ: framsida + byst * 0.7 + 0.004, mageZ: -0.035 + balD * 0.95 + mage + 0.004,
-        vilaX: Math.max(axelbredd + 0.03, balB * Math.max(K.hoft, K.midja + B.midja) + 0.04),
-      },
+      matt,
       skala: A.skala,
       kropp: {
         balB, balD, midja: Math.min(1.08, K.midja + B.midja), hoft: Math.min(1.12, K.hoft + B.midja * 0.6), byst, mage,
@@ -128,14 +131,58 @@
     };
   }
 
-  /** En slumpad tecknare. slump() ger tal mellan 0 och 1. */
+  /** Seedad slump (mulberry32): samma frö ger samma talföljd mellan 0 och 1. */
+  function mulberry32(a) {
+    a = a >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* H11: kroppsmåtten (det som påverkar rörelserna) för en slumpad tecknare med frö tas
+   * från en slumpvis vald förvald tecknare (kroppsmallen), vars kön, ålder och kroppstyp den
+   * slumpade tecknaren också ritas med, så att
+   * räckvidds-, handleds- och fartkontrollen som klarar förvalen också klarar de slumpade.
+   * Fri interpolation mellan förvalens mått prövades men gav brutna handleder i enstaka
+   * recept nära gränsen (t.ex. kaffe), så måtten hålls exakt på ett förvals mått.
+   * Utseendet (hudton, hår, kläder, ansikte) är fritt slumpat. */
+  const FIN = ['axelbredd', 'huvudSkala', 'handSkala', 'armSkala', 'balBredd', 'brostZ', 'mageZ', 'vilaX'];
+  let mattIntervall = null;
+  /** {matt: [min, max]} över förvalen, räknat första gången det behövs. */
+  function intervall() {
+    if (!mattIntervall) {
+      mattIntervall = {};
+      for (const f of FORVAL) {
+        const m = los(f).matt;
+        for (const k of FIN) {
+          const r = mattIntervall[k] || (mattIntervall[k] = [Infinity, -Infinity]);
+          r[0] = Math.min(r[0], m[k]); r[1] = Math.max(r[1], m[k]);
+        }
+      }
+    }
+    return mattIntervall;
+  }
+  /** En slumpad tecknare. Argumentet är ett frö (heltal, H11: samma frö ger samma
+   *  tecknare), en slumpfunktion som ger tal mellan 0 och 1, eller inget (Math.random).
+   *  Med frö får tecknaren namnet 'Okänd tecknare', fröet och en kroppsmall (namnet på
+   *  ett förval vars kroppsmått används). Resultatet går att skicka till los(). */
   function slumpa(slump) {
-    slump = slump || Math.random;
+    const fro = typeof slump === 'number' && Number.isFinite(slump) ? slump >>> 0 : null;
+    if (fro !== null) slump = mulberry32(fro);
+    slump = typeof slump === 'function' ? slump : Math.random;
     const v = (a) => a[Math.floor(slump() * a.length)];
-    const alder = v(['vuxen', 'vuxen', 'vuxen', 'äldre', 'barn']), kon = v(VAL.kon);
+    // Testaren sprint 60: med frö väljs kroppsmallen först och kön, ålder och kroppstyp tas
+    // från den, så att den ritade kroppen (los().kropp) och rörelsemåtten (los().matt) är
+    // samma kropp. Annars kunde handen gå upp till 11 cm in i en ritad rund mage eller
+    // 4,6 cm in i bröstet vid kontakt, och ett barn kunde få en vuxens armar.
+    const mallF = fro !== null ? Object.assign({}, STANDARD, v(FORVAL)) : null;
+    const alder = mallF ? mallF.alder : v(['vuxen', 'vuxen', 'vuxen', 'äldre', 'barn']), kon = mallF ? mallF.kon : v(VAL.kon);
     const hud = v(VAL.hud);
     const u = {
-      hud, kon, alder, kropp: v(VAL.kropp), har: v(alder === 'barn' ? VAL.har.filter((h) => h !== 'flint') : VAL.har),
+      hud, kon, alder, kropp: mallF ? mallF.kropp : v(VAL.kropp), har: v(alder === 'barn' ? VAL.har.filter((h) => h !== 'flint') : VAL.har),
       harfarg: alder === 'äldre' ? v(['grå', 'vit', 'grå', 'mörkbrun']) : hud >= 3 ? v(['svart', 'svart', 'mörkbrun']) : v(['svart', 'mörkbrun', 'brun', 'blond', 'röd']),
       skagg: kon === 'kvinna' || alder === 'barn' ? 'inget' : v(['inget', 'inget', 'stubb', 'mustasch', 'skägg']),
       glasogon: slump() < 0.3,
@@ -149,8 +196,16 @@
     // välj bland de överdelsfärger som ger händerna tydlig kontrast
     const bra = VAL.tyg.filter((t) => kontrast(HUD[hud].hud, TYG[t]) >= 2.6);
     u.overdelFarg = v(bra.length ? bra : [autoFarg(hud)]);
+    if (fro !== null) {
+      u.namn = 'Okänd tecknare';
+      u.fro = fro;
+      u.kroppsmall = mallF.namn;
+    }
     return u;
   }
+
+  /** Ett nytt frö per visning (H11): heltal 0 … 2^32-1 ur slump(). */
+  const nyttFro = (slump) => Math.floor((slump || Math.random)() * 4294967296) >>> 0;
 
   /* B14: tillbehörens mått för kollision (och för ritningen där måtten är fasta).
    * Punkter i huvudets lokala koordinater som andelar av huvudradierna R = FIG.huvudR
@@ -198,8 +253,9 @@
   }
 
   /* K3: tecknaren byts vid varje tecken i spelet och i pluggläget.
-   * nastaTecknare(forra, slump) väljer nästa tecknare: ungefär varannan gång en av de
-   * färdiga (FORVAL), annars en slumpad. Samma tecknare kommer aldrig två gånger i rad:
+   * nastaTecknare(forra, slump) väljer nästa tecknare: ungefär två gånger av tre en av de
+   * färdiga (FORVAL), annars (H11) en helt ny okänd tecknare ur slumpa(frö) med nytt frö
+   * per visning. Samma tecknare kommer aldrig två gånger i rad:
    * varken samma id eller samma nyckel (hudton, hår, ålder och kläder) som forra.
    * Returnerar ett nytt utseendeobjekt med id ('Alma' … eller 'slump-<n>'). */
   let slumpNr = 0;
@@ -213,12 +269,12 @@
     const forraId = forra && (forra.id || forra.namn), forraNyckel = forra ? tecknarNyckel(forra) : null;
     let u = null;
     for (let forsok = 0; forsok < 10; forsok++) {
-      if (slump() < 0.5) {
+      if (slump() < 2 / 3) {
         const f = FORVAL[Math.floor(slump() * FORVAL.length)] || FORVAL[0];
         u = Object.assign({ id: f.namn }, f);
       } else {
         slumpNr += 1;
-        u = Object.assign({ id: 'slump-' + slumpNr }, slumpa(slump));
+        u = Object.assign({ id: 'slump-' + slumpNr }, slumpa(nyttFro(slump)));
       }
       if (!forra || (u.id !== forraId && tecknarNyckel(u) !== forraNyckel)) return u;
     }
@@ -227,5 +283,5 @@
     return Object.assign({ id: f.namn }, f);
   }
 
-  root.TeckenUtseende = { HUD, HARFARG, TYG, VAL, STANDARD, FORVAL, HATT, los, slumpa, kontrast, autoFarg, tillbehorKapslar, nastaTecknare, tecknarNyckel };
+  root.TeckenUtseende = { HUD, HARFARG, TYG, VAL, STANDARD, FORVAL, HATT, los, slumpa, kontrast, autoFarg, tillbehorKapslar, nastaTecknare, tecknarNyckel, mulberry32, nyttFro, intervall };
 })(typeof window !== 'undefined' ? window : globalThis);

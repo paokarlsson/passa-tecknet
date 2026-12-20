@@ -507,13 +507,13 @@ test('E5 pannan: startläget vid pannan sänks med rörelsens amplitud så att h
   } finally { T.sattFigur(); }
 });
 
-test('E5 (sprint 59): hörande och förstå ligger i spelet som ogranskade utkast, och spelet har 22 tecken', () => {
+test('E5 (sprint 59): hörande och förstå ligger i spelet som ogranskade utkast, och spelet har minst 22 tecken', () => {
   ladda();
   const tecken = JSON.parse(fs.readFileSync(path.join(rot, 'data/tecken.json'), 'utf8'));
   const granskning = JSON.parse(fs.readFileSync(path.join(rot, 'data/granskning.json'), 'utf8'));
   const omfang = JSON.parse(fs.readFileSync(path.join(rot, 'data/omfang.json'), 'utf8'));
   const kat = (ord) => omfang.kategorier.find((k) => k.tecken.includes(ord))?.id;
-  assert.equal(Object.keys(tecken).length, 22);
+  assert.ok(Object.keys(tecken).length >= 22);
   for (const [ord, lex, k] of [['hörande', '02664', 'pekningar-personer'], ['förstå', '02570', 'raddning']]) {
     assert.equal(tecken[ord]?.lex, lex, `${ord} har lex ${lex}`);
     assert.deepStrictEqual(valideraRecept(ord, tecken[ord]), []);
@@ -522,4 +522,30 @@ test('E5 (sprint 59): hörande och förstå ligger i spelet som ogranskade utkas
     assert.equal(kat(ord), k, `${ord} har kategorin ${k}`);
     assert.equal(tecken[ord].mun, undefined, 'munspåret är neutralt');
   }
+});
+
+// E4 (sprint 60): första halvan av batch 2 (pekningar och personer), framtagna med npm run tecken
+// mot lexikondumpen. jag (02798, handen går in i bålen) och pojke (05903, utanför bild) togs bort,
+// barn (00257) väntar på den öppna regelfrågan för U+10C978 (förs kort nedåt, B39), du (02817) och din (00275)
+// på U+10C975 (förs kort framåt, B39) och vi (05491) på U+10C96F (båge, B39).
+test('E4 (sprint 60): sex pekningar och personer ligger i spelet som ogranskade utkast med lexikonlänk och kategori', () => {
+  ladda();
+  const tecken = JSON.parse(fs.readFileSync(path.join(rot, 'data/tecken.json'), 'utf8'));
+  const granskning = JSON.parse(fs.readFileSync(path.join(rot, 'data/granskning.json'), 'utf8'));
+  const omfang = JSON.parse(fs.readFileSync(path.join(rot, 'data/omfang.json'), 'utf8'));
+  const urval = fs.readFileSync(path.join(rot, 'data/lexikon/urval.csv'), 'utf8');
+  const kat = (ord) => omfang.kategorier.find((k) => k.tecken.includes(ord))?.id;
+  const nya = [['ni', '15855'], ['de', '15606'], ['själv', '02365'],
+    ['person', '00594'], ['mamma', '00188'], ['pappa', '02557']];
+  assert.ok(Object.keys(tecken).length >= 28);
+  for (const [ord, lex] of nya) {
+    assert.equal(tecken[ord]?.lex, lex, `${ord} har lex ${lex}`);
+    assert.deepStrictEqual(valideraRecept(ord, tecken[ord]), []);
+    assert.deepStrictEqual(globalThis.TeckenKontroll.kontrolleraTecken(tecken[ord]).fel, [], ord);
+    assert.equal(granskning.tecken[ord]?.status, 'utkast', `${ord} är ett ogranskat utkast`);
+    assert.equal(kat(ord), 'pekningar-personer', `${ord} har kategorin pekningar-personer`);
+    assert.equal(tecken[ord].mun, undefined, 'munspåret är neutralt');
+    assert.ok(urval.includes(`\n${lex};${ord};`), `${ord} har sin lexikonrad i urval.csv`);
+  }
+  for (const ord of ['jag', 'pojke', 'barn', 'du', 'din', 'vi']) assert.equal(tecken[ord], undefined, `${ord} faller på kontrollerna eller väntar och ligger inte i spelet`);
 });

@@ -510,7 +510,9 @@
         "02842",
         "02890",
         "05382",
-        "10053"
+        "10053",
+        "15606",
+        "15855"
       ]
     },
     {
@@ -545,6 +547,7 @@
       "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
       "fraga-fore": "Öppen fråga: stämmer rörelsen för förs nedåt (steg.typ för, steg.hall ned) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
+        "00594",
         "05382",
         "10053"
       ]
@@ -624,7 +627,8 @@
         "01377",
         "02842",
         "02847",
-        "05382"
+        "05382",
+        "15606"
       ]
     },
     {
@@ -640,6 +644,7 @@
       "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
       "fraga-fore": "Öppen fråga: stämmer rörelsen för vrids (handextern rörelseart) (steg.typ vrid) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
+        "02365",
         "02570",
         "05382"
       ]
@@ -677,7 +682,8 @@
       "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
       "fraga-fore": "Öppen fråga: stämmer rörelsen för modifikator: åt höger (steg.hall höger) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
-        "02842"
+        "02842",
+        "15606"
       ]
     },
     {
@@ -743,6 +749,7 @@
       "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
       "fraga-fore": "Öppen fråga: stämmer rörelsen för modifikator: inåt/bakåt (steg.hall in) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
+        "02365",
         "02570",
         "05382"
       ]

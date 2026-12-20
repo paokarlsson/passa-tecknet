@@ -957,5 +957,180 @@
     "tid": 0.1
    }
   ]
+ },
+ "ni": {
+  "ord": "ni",
+  "lex": "15855",
+  "form": "pek",
+  "rikt": "fram",
+  "vrid": "vänster",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "höger"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "de": {
+  "ord": "de",
+  "lex": "15606",
+  "form": "pek",
+  "rikt": "fram",
+  "vrid": "vänster",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.06,
+    "tid": 0.3,
+    "hall": "höger"
+   },
+   {
+    "typ": "slå",
+    "hall": "höger",
+    "grader": 40,
+    "tid": 0.22
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "person": {
+  "ord": "person",
+  "lex": "00594",
+  "form": "flat",
+  "rikt": "fram",
+  "vrid": "vänster",
+  "V": {
+   "form": "flat",
+   "rikt": "fram",
+   "vrid": "vänster",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "ned"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "mamma": {
+  "ord": "mamma",
+  "lex": "00188",
+  "form": "flat",
+  "rikt": "vänster",
+  "vrid": "in",
+  "start": {
+   "kontakt": "bröst",
+   "lyft": 0.04
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "håll",
+    "vrid": "fram",
+    "tid": 0.1
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "haka",
+    "tid": 0.45
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "pappa": {
+  "ord": "pappa",
+  "lex": "02557",
+  "form": "pek",
+  "rikt": "vänster",
+  "vrid": "ned",
+  "start": {
+   "kontakt": "panna"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "haka",
+    "tid": 0.45
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "själv": {
+  "ord": "själv",
+  "lex": "02365",
+  "form": "tum",
+  "rikt": "vänster",
+  "vrid": "ned",
+  "start": {
+   "kontakt": "bröst",
+   "lyft": 0.04
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "vrid",
+    "till": "in",
+    "tid": 0.25
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
  }
 }
