@@ -65,6 +65,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B39 | Attityd och avgränsare i symboltabellen | 2 Prototyp | Måste | Klar | S | data/lexikon/symboler.json har rader för alla attitydriktningar och attitydvändningar enligt B24-tabellen i docs/receptformat.md, och för avgränsarna U+10C97C och U+10C960. npm run tecken skriver ut täckningen: andelen av lexikonets tecken där alla symboler har en rad. Täckningen går från 6 % till minst 40 %. | B24, B28 |
 | B40 | Alla vanliga symboler i symboltabellen | 2 Prototyp | Måste | Att göra | M | Varje symbol som förekommer i minst 200 lexikontecken har en rad med token eller en lucka-kod som finns i backloggen. Täckningen enligt npm run tecken är minst 80 %. Ett test larmar om en vanlig symbol saknar rad. | B39 |
 | B41 | Regelgranskning en gång per regel | 2 Prototyp | Måste | Klar | S | Varje öppen regelfråga i symboler.json är avgjord: regeln är märkt regel-ok med datum efter en titt på kontaktarket, eller rättad. En titt per regel och ark, aldrig per tecken. Antalet tittar loggas i produktionslogg.csv. | B29, B39 |
+| B42 | Omvandlaren läser hela transkriptionen | 2 Prototyp | Måste | Att göra | M | Med lexikondumpen ger npm run tecken inte längre lucka B28 för pilotens tecken: attityd och handform i lägesfältet (passiv hand, till exempel U+10C934 i hjälp, igen, inte och vad) tolkas, handformerna U+10C923, U+10C924, U+10C92C och U+10C954 (vem, hejdå, ja, bra, bil) tolkas, och rörelserna slå, vrid och upprepa (dricka, nej, var, varsågod, långsam, förstå, teckenspråk, äta) blir steg i receptet. Tecken utan handform (döv) får en egen lucka-kod. Varje fall har ett test i test/ med raden ur dumpen som fixtur. | B36, B39 |
 
 
 ## Ansikte och kropp
@@ -114,7 +115,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | E14 | Logg över produktionen | 2 Prototyp | Bör | Struken | S | Tid och antal rättningsvarv per tecken loggas, så att det syns vad som är dyrt. | E1 |
 | E15 | Under 15 minuter per tecken | 3 Innehåll | Bör | Att göra | S | Efter batch 3 tar ett tecken i snitt under en kvart från recept till klart för granskning. | E14 |
 | B30 | Teckenkö och produktionslogg | 2 Prototyp | Måste | Klar | M | Kedjan för räddningspaketet körs utan nätverk på under 60 s. teckenko.md har en rad per tecken som inte är grönt. Tecken med en väntar-etikett står i en egen lista som aldrig skickas till agenten. E14 räknas som gjord. | B28, B20 |
-| E16 | Pilot 2: räddning och samtal igen, och täckning för de 300 vanligaste | 2 Prototyp | Måste | Att göra | S | Piloten körs om med npm run tecken. Minst 15 av 24 pilottecken är gröna utkast med lexikonlänk i data/tecken.json, eller så listar teckenko.md exakt vilka luckor som återstår, med antal tecken per lucka bland de 300 vanligaste. Tokens per färdigt tecken är mätt. | B39, B40, B41, B36 |
+| E16 | Pilot 2: räddning och samtal igen, och täckning för de 300 vanligaste | 2 Prototyp | Måste | Att göra | S | Piloten körs om med npm run tecken mot lexikondumpen. Minst 15 av 24 pilottecken är gröna utkast med lexikonlänk i data/tecken.json, syns i spelet med utkastmärket och klarar npm test. Tokens per färdigt tecken är mätt i produktionslogg.csv. En lista över luckor räcker inte för att uppgiften ska vara klar. | B39, B40, B41, B36, B42 |
 
 
 ## Granskning
