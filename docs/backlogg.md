@@ -31,17 +31,36 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B4 | Receptschema och validering | 1 Grund | Måste | Klar | S | Ett fel i ett recept ger ett begripligt felmeddelande med tecken och fält, inte en trasig figur. | B3 |
 | B5 | Tester i Node | 1 Grund | Måste | Klar | S | Alla recept kompilerar, inga NaN, händerna inom räckhåll, på alla tio tecknare. | B3 |
 | B6 | Fler handformer | 3 Innehåll | Måste | Att göra | L | De 30 vanligaste handformerna i lexikonet finns (i dag 19) och är kontrollerade i närbild. | B1 |
-| B7 | Fingerrörelser | 2 Prototyp | Måste | Att göra | M | Fingrar kan spela, öppnas, stängas och böjas medan handen rör sig. | B1 |
+| B7 | Formbyte och böjda fingrar under rörelse | 2 Prototyp | Måste | Att göra | M | Steget form kan gå samtidigt med för, båge och cirkel. B19 och B20 är gröna. Formbytessymbolen har en token, och rapporten visar hur många tecken som låses upp (cirka 1 074 med det som enda lucka). | B26 |
 | B8 | Fler rörelser | 2 Prototyp | Måste | Klar | M | Båge, sicksack, spiral, slag och upprepning som krymper finns som rörelsesteg. | B1 |
 | B9 | Fler lägen på kroppen | 3 Innehåll | Bör | Att göra | M | Överarm, underarm, handled, armbåge, handrygg, axel och höft går att sikta på. | B1 |
-| B10 | Händer mot varandra | 2 Prototyp | Måste | Att göra | M | Grepp, krok, korsade händer och hand ovanpå hand fungerar med rätt kontaktpunkter. | B1 |
+| B10 | Händer mot varandra: rörlig vänsterhand och ovanpå | 2 Prototyp | Måste | Att göra | M | Kontakt mot 'andra' fungerar när vänsterhanden har steg (stegV). B20 är grön med kontaktfel högst 10 mm. Symbolerna för ovanpå och grepp i symboler.json byts från lucka B10 till token. | B20, B26 |
 | B11 | Handalfabetet | 2 Prototyp | Måste | Att göra | M | Alla bokstäver i svenska handalfabetet som recept, och ett ord bokstaveras i jämn takt. | B6 |
 | B12 | Siffror | 2 Prototyp | Måste | Att göra | M | 0–20, tiotal, hundra och tusen, och ett tal byggs ihop av delarna. | B6 |
 | B13 | Övergångar mellan tecken | 3 Innehåll | Måste | Att göra | L | Tecken i följd glider ihop utan att händerna går tillbaka till vila emellan. | B1 |
-| B14 | Kollisionskontroll | 2 Prototyp | Måste | Att göra | M | QA larmar när en hand går genom huvud, kropp, hår, hatt eller andra handen. | B5 |
+| B14 | Kollision med hår, hatt och kropp | 3 Innehåll | Bör | Att göra | M | En hand genom hatten på en tecknare med huvudbonad ger fel i test/kontroll.test.js. Avsiktlig kontakt mot pannan ger inte fel. K4 kan sedan stängas med ett närbildsark. | B20 |
 | B15 | Tempo och betoning | 3 Innehåll | Bör | Att göra | S | Ett recept kan säga lugn, snabb eller betonad, och upprepningar kan krympa. | B1 |
 | B16 | Tecken som bygger på varandra | 3 Innehåll | Kan | Att göra | M | Ett recept kan ärva ett annat och ändra en del, för grupper som siffror eller färger. | B3 |
-| B17 | Utkastverktyg för recept | 3 Innehåll | Kan | Att göra | L | Ett verktyg föreslår receptutkast som sedan rättas mot film. Kräver licensbeslut först. | O2 |
+| B17 | Utkastverktyg för recept | 3 Innehåll | Kan | Struken | L | Ett verktyg föreslår receptutkast som sedan rättas mot film. Kräver licensbeslut först. | O2 |
+| B18 | Strikt receptvalidering | 2 Prototyp | Måste | Att göra | S | test/validera.test.js: 'lang' i stället för 'langd' ger fel, del 'pektop' ger ett svenskt fel före kompilera, och andraDel med fel namn ger ett svenskt fel i stället för TypeError. tid 60 s ger fel. Parallella rikt och vrid ger varning, och recept med bara varning finns kvar i spelet. Alla 6 recept godkänns. | B4 |
+| B19 | Geometrispärr 1 | 2 Prototyp | Måste | Att göra | M | test/kontroll.test.js: de 6 recepten ger 0 fel på alla 10 tecknare. Fixturerna 'för långt', 'bruten handled' och 'för snabbt' i test/fixtur/ ger fel med mätvärde. Glidningen till och från vila larmar inte. Det tar under 1 s för 6 tecken × 10 tecknare. | B5 |
+| B20 | Geometrispärr 2 | 2 Prototyp | Måste | Att göra | M | Fixturerna 'genom huvudet', 'genom bålen' och 'utanför bild' ger fel. Ett kontaktsteg mot bröstet och kaffes kontakt mot andra handen ger inget fel. Kontaktfelet för de 6 recepten är högst 10 mm. npm test håller sig under 3 s. | B19 |
+| B21 | Snapshot per tecken och förväxlingsvarning | 2 Prototyp | Måste | Att göra | S | En ändring av handformen flat i HANDFORM gör att testet listar exakt de tecken som använder flat och inga andra. En ändring som inte rör något tecken håller testet grönt. En kopia av kaffe under en annan glosa ger en förväxlingsvarning. | B20 |
+| B22 | Lexikonkälla och datalicens | 2 Prototyp | Måste | Att göra | S | test/integritet.test.js (byggs ut, filen finns redan): data/LICENS.md nämner 'CC BY-NC-SA 4.0' och 'Avdelningen för teckenspråk, Institutionen för lingvistik, Stockholms universitet'. Varje recept med lex ger https://teckensprakslexikon.su.se/ord/NNNNN. Ingen fil i repot är en film eller ett foto från SU. README säger inte längre 'allt är nyskapat'. | O1 |
+| B23 | Lexikonutdrag och urval | 2 Prototyp | Måste | Att göra | S | `node verktyg/lexikon.mjs utdrag hej,tack,kaffe,igen,förlåt` ger en rad per ord, och hej, tack och kaffe får 00032, 03442 och 02042. Ett test visar att varje ord har högst ett id med regel-id. Ord som saknas listas. Hela CSV:n läses på under 5 s. Ingen fil i repot är större än 200 kB. | B22, A8 |
+| B24 | Kalibrera attityd mot lexikonet | 2 Prototyp | Måste | Att göra | S | docs/receptformat.md har en tabell som visar hur attityd i lexikonet motsvarar rikt och vrid per handformsgrupp. Valet görs av teamet mot lexikonets film (som referens, filmen checkas inte in) och står där med datum. Produktägaren kan ändra det. Kaffe är rättat eller har fältet avvikelse med motivering. Inget test kräver att symboltabellen återskapar dagens ogranskade recept. | B23 |
+| B25 | Symboltabell del 1, hand och läge | 2 Prototyp | Måste | Att göra | M | Ett test visar att varje kodpunkt för hand och läge i urval.csv har en rad. Varje form, lage och rikt finns i Tecken.HANDFORM, LAGE och HALL. Varje lucka-kod finns som id i docs/backlogg.csv. | B24 |
+| B26 | Symboltabell del 2, rörelse | 2 Prototyp | Måste | Att göra | M | Alla rörelsesymboler i urval.csv har en rad. Kaffes U+10C989 ger den cirkelriktning som B24 bestämde. Ett ord med U+10C973 (spelar) parkeras som B7. Ett test räknar att inga kodpunkter saknas. | B25 |
+| B27 | Lexikonkontroll i npm test | 2 Prototyp | Måste | Att göra | M | hej, tack och kaffe (efter B24) går igenom eller har en motiverad avvikelse. Ett recept med fel handform, fel vrid eller saknad kontakt larmar med fält och förväntat värde. Antalet avvikelser skrivs ut. | B26, B18 |
+| B28 | Omvandlare för enkla tecken och förifyllt huvud | 2 Prototyp | Måste | Att göra | M | Av urvalets tecken i fas 1 klarar 100 % B18 och B27, och minst 80 % klarar B19 och B20 utan fel. Tecken med lucka ger inget recept utan en etikett. Samma rad ger alltid samma recept (determinismtest). | B27 |
+| B29 | Regelgranskning per symbol | 2 Prototyp | Måste | Att göra | M | Alla regler som pilotbatchen använder är märkta regel-ok eller har en öppen fråga. Testet larmar på en omärkt regel. Antalet ark och tittar loggas i produktionslogg.csv. | B28, B21 |
+| B31 | Tre handformer ur B6 | 3 Innehåll | Måste | Att göra | S | Formerna finns i HANDFORM och klarar B18 och B20. Ett närbildsark är sett en gång, och reglerna är märkta regel-ok. Rapporten från `npm run tecken` visar hur många tecken i urvalet som låses upp. | B25 |
+| B32 | Tre handformer ur B6 | 3 Innehåll | Måste | Att göra | S | Som B31. Bland de 300 vanligaste parkeras därefter högst 10 tecken med etiketten B6. | B31 |
+| B33 | Hakning, kors och flätas | 3 Innehåll | Bör | Att göra | M | Symbolerna för hakning, kors och flätas har en token och regel-ok. Tecknen klarar B20 utan genomträngning. Rapporten visar 0 tecken i urvalet med väntar:B10. | B10 |
+| B34 | Fingrar som spelar, strör och vinkar under en förflyttning (handintern rörelseart) | 3 Innehåll | Bör | Att göra | M | U+10C973 och närliggande symboler har en token och regel-ok. Rapporten visar 0 tecken med väntar:B7 i urvalet. | B7 |
+| B35 | Divergerar, konvergerar och studs (U+10C979, U+10C985, U+10C9B6) som tvåhandsregler i motorn och i symboltabellen | 3 Innehåll | Bör | Att göra | M | Tecken med dessa symboler ger giltiga recept som klarar B19 och B20 på 10 tecknare. Rapporten visar 0 tecken med väntar:B35. | B26, B20 |
+| B36 | Omvandlare för flersegment och passiv hand (villkorad efter E3) | 3 Innehåll | Kan | Att göra | M | Andelen tecken i urvalet som omvandlas utan AI ökar med minst 30 procentenheter. Determinismtestet är grönt och B27 godkänner. | E3, B28 |
+
 
 ## Ansikte och kropp
 
@@ -76,7 +95,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 |---|---|---|---|---|---|---|---|
 | E1 | Arbetsflöde för nya tecken | 1 Grund | Måste | Klar | M | Recept, rendering, jämförelse mot referens, rättning och granskning beskrivna steg för steg. | B5 |
 | E2 | QA-ark per tecken | 1 Grund | Måste | Klar | S | Ett kommando ger framifrån, från sidan, munnen och tolv rutor för ett tecken. | E1 |
-| E3 | Batch 1: räddning och samtal | 2 Prototyp | Måste | Att göra | M | Cirka 20 tecken klara för granskning. | A6, E1 |
+| E3 | Batch 1 som pilot: räddning och samtal | 2 Prototyp | Måste | Att göra | M | Minst 15 av 20 tecken är gröna med status utkast och lex-länk. Resten är parkerade med lucka-kod. Högst ett fixvarv har körts. produktionslogg.csv visar uppmätta totala tokens per färdigt tecken, med målet under 40 000, och andelen gröna utan AI. | B29, B30, F4 |
 | E4 | Batch 2: pekningar och personer | 2 Prototyp | Måste | Att göra | M | Cirka 20 tecken klara för granskning. | A7, E1 |
 | E5 | Batch 3: frågor, ja och nej, känslor | 2 Prototyp | Måste | Att göra | M | Cirka 25 tecken klara för granskning. | C1, C2 |
 | E6 | Batch 4: familj | 3 Innehåll | Måste | Att göra | M | Cirka 20 tecken klara för granskning. | E1 |
@@ -87,8 +106,10 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | E11 | Batch 9: hemma, skola och jobb | 3 Innehåll | Bör | Att göra | M | Cirka 35 tecken klara för granskning. | E1 |
 | E12 | Batch 10: resa, platser och väder | 3 Innehåll | Bör | Att göra | M | Cirka 30 tecken klara för granskning. | E1 |
 | E13 | Batch 11: vardagsverb | 3 Innehåll | Måste | Att göra | L | Cirka 40 tecken klara för granskning. | B7, B8 |
-| E14 | Logg över produktionen | 2 Prototyp | Bör | Att göra | S | Tid och antal rättningsvarv per tecken loggas, så att det syns vad som är dyrt. | E1 |
+| E14 | Logg över produktionen | 2 Prototyp | Bör | Struken | S | Tid och antal rättningsvarv per tecken loggas, så att det syns vad som är dyrt. | E1 |
 | E15 | Under 15 minuter per tecken | 3 Innehåll | Bör | Att göra | S | Efter batch 3 tar ett tecken i snitt under en kvart från recept till klart för granskning. | E14 |
+| B30 | Teckenkö och produktionslogg | 2 Prototyp | Måste | Att göra | M | Kedjan för räddningspaketet körs utan nätverk på under 60 s. teckenko.md har en rad per tecken som inte är grönt. Tecken med en väntar-etikett står i en egen lista som aldrig skickas till agenten. E14 räknas som gjord. | B28, B20 |
+
 
 ## Granskning
 
@@ -97,10 +118,13 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | F1 | Hitta granskare | 1 Grund | Måste | Att göra | M | Två eller tre döva tecknare har sagt ja, med arvode och tydlig tidsplan. | O4 |
 | F2 | Granskningsläge i appen | 2 Prototyp | Måste | Att göra | M | En granskare bläddrar, godkänner eller underkänner, skriver kommentar och delar svaren. | L1 |
 | F3 | Status per tecken i datat | 2 Prototyp | Måste | Klar | S | Varje tecken är utkast, granskat eller godkänt, med vem och datum. | B3 |
-| F4 | Bara godkända tecken i spelet | 2 Prototyp | Måste | Att göra | S | Utkast syns bara i utvecklarläget. | F3 |
+| F4 | Utkastläge med märkning och lexikonlänk | 2 Prototyp | Måste | Att göra | S | Ett test kontrollerar tre saker: att alla tecken med status utkast visas med märket och lexikonlänken i spelvyn och pluggvyn, att Om-vyn innehåller erkännandet och att inställningen döljer utkast. Länken öppnas i en ny flik. Ingen film bäddas in. | B22, F3 |
 | F5 | Granska munbilderna för sig | 3 Innehåll | Bör | Att göra | S | Munnen bedöms separat, i närbild. | F2 |
 | F6 | Läsbarhetstest | 4 Provspel | Måste | Att göra | M | Döva tecknare läser tecknen utan facit. Mål: 9 av 10 rätt för varje tecken. | F2 |
 | F7 | Rättning och omgranskning | 2 Prototyp | Måste | Att göra | S | Ett underkänt tecken går tillbaka med kommentaren och granskas igen av samma person. | F2 |
+| F8 | Feedback på tecken via tre prickar | 2 Prototyp | Måste | Att göra | M | En meny med tre prickar vid tecknaren (i spelet, pluggläget och QA-arket) har valet Tecknet ser fel ut. Man kryssar i vad som är fel (handform, läge, rörelse, riktning, mun eller ansikte, fel tecken, annat) och kan skriva en kommentar. Varje feedback sparas som JSON i webbläsaren med tecken-id, receptets version eller hash, appversion, nivå, tecknare, vinkel, fart och tid. Dela feedback skickar en JSON-fil via mobilens dela-meny (navigator.share), med kopiera eller ladda ner som reserv. Ingen server och inget konto. Testat i Node och Playwright på 390 px. | O6, R2 |
+| F9 | Läs in delad feedback | 2 Prototyp | Måste | Att göra | S | verktyg/feedback.mjs läser in delade JSON-filer till data/feedback/, slår ihop dubbletter och skriver en lista över flaggade tecken med antal och vanligaste fel, per receptversion. Feedback på en äldre receptversion räknas som åtgärdad när receptet ändrats. Listan styr vilka tecken som rättas eller granskas först. Tester i Node. | F8 |
+
 
 ## Spelet: Passa tecknet
 
@@ -144,8 +168,8 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | I1 | Lådschemat från kort.js | 2 Prototyp | Måste | Att göra | S | Schemat med lådor 0–6 används för tecken. | L1 |
 | I2 | Kort åt båda håll | 2 Prototyp | Måste | Att göra | M | Tecken till ord, och ord till val mellan fyra tecken. | I1 |
 | I3 | Teckna själv | 2 Prototyp | Måste | Att göra | M | Se ordet, teckna, se facit och bedöm dig själv: rätt, nästan eller fel. | I1 |
-| I4 | Kategorier som ämnen | 3 Innehåll | 2 Prototyp | Att göra | S | Ämnena på startskärmen är teckenkategorierna. | A5 |
-| I5 | Påminnelse om repetition | 5 Lansering | 2 Prototyp | Måste | S | Appen visar när kort är på tur, utan konto. | I1 |
+| I4 | Kategorier som ämnen | 2 Prototyp | Måste | Att göra | S | Ämnena på startskärmen är teckenkategorierna. | A5 |
+| I5 | Påminnelse om repetition | 2 Prototyp | Måste | Att göra | S | Appen visar när kort är på tur, utan konto. | I1 |
 | I6 | Pluggkortsskärmen | 2 Prototyp | Måste | Att göra | M | Startskärm där man kryssar i kategorier och ser per kategori hur många tecken som sitter, är på tur och är nya. En omgång har paus efter 20 kort, och Öva ändå ger de svagaste korten när inget är på tur. Allt sparas i webbläsaren, som i Kluriga kartan. | I1 |
 | I7 | Troliga felsvar | 2 Prototyp | Måste | Att göra | S | När man väljer mellan fyra tecken kommer felsvaren från samma kategori eller liknar rätt tecken i handform eller rörelse, som grannlandskapen i Kluriga kartan. Två kort om samma tecken kommer inte tätt efter varandra som nya. | I2 |
 | I8 | Nivån följs automatiskt i pluggläget | 2 Prototyp | Måste | Att göra | M | Pluggläget har ingen nivåväljare. Nivån räknas fram ur lådorna: nya kort tas från den lägsta nivån där de flesta tecknen inte sitter ännu, och nästa nivå öppnas när minst 80 % av nivåns tecken ligger i låda 2 eller högre. Pluggkortsskärmen visar nuvarande nivå och hur långt det är kvar till nästa. Regeln testas i Node. | I1, I6, J1 |
@@ -211,7 +235,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
-| O1 | Licensregel för materialet | 1 Grund | Måste | Klar | S | README säger att allt är nyskapat och hur recepten har tagits fram och jämförts. |  |
+| O1 | Licensregel för materialet | 1 Grund | Måste | Att göra | S | README och docs/arbetsflode.md beskriver licensbeslutet: lexikonets data (CC BY-NC-SA 4.0) får användas som underlag med erkännande av Stockholms universitet, teckendatat släpps under samma licens och appen är icke-kommersiell. Inget annat kopieras. |  |
 | O2 | Fråga SU om lexikonet | 1 Grund | Bör | Att göra | S | Svar från SU om lexikonets beskrivningar får användas som underlag för recept. |  |
 | O3 | STS, inte TAKK | 2 Prototyp | Måste | Klar | S | Appen säger tydligt att det är svenskt teckenspråk och att den inte ersätter kurs eller döva lärare. |  |
 | O4 | Förankra hos döva | 1 Grund | Bör | Att göra | M | Kontakt med SDR eller en lokal dövförening om idén innan innehållet byggs. |  |
