@@ -100,6 +100,21 @@ button{font:inherit;color:inherit;cursor:pointer}
       </select>
     </div>
   </div>
+  <div>
+    <label class="etikett" for="huvudval" style="display:block">Huvud</label>
+    <div class="vy">
+      <select id="huvudval" class="knapp">
+        <option value="recept">Som i receptet</option>
+        <option value="neutral">Neutralt</option>
+        <option value="nick">Nick</option>
+        <option value="skaka">Skaka</option>
+        <option value="luta-vanster">Luta vänster</option>
+        <option value="luta-hoger">Luta höger</option>
+        <option value="fram">Fram</option>
+        <option value="bak">Bak</option>
+      </select>
+    </div>
+  </div>
 </section>
 
 <style>
@@ -148,7 +163,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <li><b>Stämmer i stort:</b> handform, läge, riktning, rörelse och munrörelse, jämfört ruta för ruta mot lexikonets filmer.</li>
     <li><b>Munnen:</b> byggd av de tio munsegment som Bergman och Wallin (2001) beskriver för svenskt teckenspråk. Varje tecken har ett till tre av dem, avlästa ur filmen.</li>
     <li><b>Tecknaren:</b> hudton, hår, kön, ålder, kroppsform, kläder, skor och huvudbonad är fria val. Samma recept ger samma tecken på alla.</li>
-    <li><b>Saknas:</b> blick, huvudrörelser på testsidan och den rytm en van tecknare har. Ögonbrynen finns nu och kan styras ovan.</li>
+    <li><b>Saknas:</b> blick mot händerna och den rytm en van tecknare har. Ögonbrynen och huvudet finns nu och kan styras ovan, och ögonen kan titta åt ett håll i rummet.</li>
     <li><b>Inte gjort:</b> ingen tecknare har granskat tecknen. Sidan är ett test, inget läromedel.</li>
   </ul>
   <p style="margin:12px 0 0">Figuren, motorn och recepten är nyskrivna. Inget material från lexikonet finns på sidan.</p>
@@ -200,7 +215,7 @@ const fargAv = (kalla, v) => (kalla === 'hud' ? U.HUD[v].hud : kalla === 'har' ?
 const textAv = (v) => (v === true ? 'ja' : v === false ? 'nej' : String(v));
 
 function start(sparat) {
-  const lage = Object.assign({ tecken: 'hej', fart: 1, vy: 0, bryn: 'recept', spegel: false, narbild: false, helfigur: false, utseende: null,
+  const lage = Object.assign({ tecken: 'hej', fart: 1, vy: 0, bryn: 'recept', huvud: 'recept', spegel: false, narbild: false, helfigur: false, utseende: null,
     spelar: !matchMedia('(prefers-reduced-motion: reduce)').matches }, sparat || {});
   if (!Object.keys(TeckenRecept).length) return;           // inga giltiga recept: bara felrutan (från signs.js) visas
   if (!TeckenRecept[lage.tecken]) lage.tecken = Object.keys(TeckenRecept)[0];
@@ -215,11 +230,30 @@ function start(sparat) {
 
   const passa = () => { const r = duk.getBoundingClientRect(); if (r.width > 0) scen.storlek(r.width, r.height); rita(); };
   const bild = () => (lage.helfigur ? { helfigur: true } : lage.narbild ? { zoom: 2.1, sikte: [0, 0.335, 0.05] } : { zoom: 0.96 });
+  const huvudCache = {};
+  const huvudTidslinje = () => {
+    if (lage.huvud === 'recept' || !Tecken.HUVUDLAGE[lage.huvud]) return tidslinjer[lage.tecken];
+    const nyckel = lage.tecken + '|' + lage.huvud;
+    if (!huvudCache[nyckel]) {
+      const r = Object.assign({}, TeckenRecept[lage.tecken]);
+      if (lage.huvud === 'neutral') delete r.huvud; else r.huvud = [lage.huvud];
+      huvudCache[nyckel] = Tecken.kompilera(r);
+    }
+    return huvudCache[nyckel];
+  };
   const rita = () => {
-    const tl = tidslinjer[lage.tecken];
+    const tl = huvudTidslinje();
     const bl = lage.bryn !== 'recept' && Tecken.BRYNLAGE[lage.bryn];
     const bryn = bl ? { brynLage: { lyft: bl.l, ihop: bl.i } } : {};
-    scen.visa(tl, t, Object.assign({ vy: lage.vy, spegel: lage.spegel }, bryn, bild()));
+    // C2: ett valt huvudläge skickas som huvudLage. Spåret byggs ur receptet med valt läge,
+    // så att nick och skaka svänger och händer i ansiktet följer med.
+    let huvud = {};
+    if (lage.huvud !== 'recept' && Tecken.HUVUDLAGE[lage.huvud]) {
+      let hl = Tecken.huvudVid(tl.huvud, t);
+      if (lage.spegel) hl = Object.assign({}, hl, { vrid: -hl.vrid, luta: -hl.luta });
+      huvud = { huvudLage: hl };
+    }
+    scen.visa(tl, t, Object.assign({ vy: lage.vy, spegel: lage.spegel }, bryn, huvud, bild()));
     if (!drar) $('tidslinje').value = Math.round(1000 * t / tl.total);
     $('klocka').textContent = t.toFixed(1).replace('.', ',') + ' s';
   };
@@ -236,6 +270,7 @@ function start(sparat) {
     $('facit').href = 'https://teckensprakslexikon.su.se/ord/' + LEXIKON[lage.tecken];
     $('vy').value = lage.vy;
     $('brynval').value = lage.bryn;
+    $('huvudval').value = lage.huvud;
     const u = Object.assign({}, U.STANDARD, lage.utseende);
     document.querySelectorAll('#galleri .person').forEach((k) => k.setAttribute('aria-pressed', k.dataset.namn === (lage.utseende.namn || '')));
     document.querySelectorAll('#falten [data-nyckel]').forEach((k) => k.setAttribute('aria-pressed', textAv(u[k.dataset.nyckel]) === k.dataset.varde));
@@ -243,7 +278,7 @@ function start(sparat) {
   };
   const bytTecknare = (u) => {
     lage.utseende = u;
-    scen.utseende(u); kompileraAlla();
+    scen.utseende(u); kompileraAlla(); for (const k of Object.keys(huvudCache)) delete huvudCache[k];
     try { localStorage.setItem('teckenmotorn-tecknare', JSON.stringify(u)); } catch (e) { /* går bra utan */ }
     visaVal(); rita();
   };
@@ -290,6 +325,7 @@ function start(sparat) {
   $('spela').addEventListener('click', () => { lage.spelar = !lage.spelar; visaVal(); });
   $('vy').addEventListener('input', (e) => { lage.vy = +e.target.value; rita(); });
   $('brynval').addEventListener('change', (e) => { lage.bryn = e.target.value; rita(); });
+  $('huvudval').addEventListener('change', (e) => { lage.huvud = e.target.value; rita(); });
   $('rakt').addEventListener('click', () => { lage.vy = 0; visaVal(); rita(); });
   $('tidslinje').addEventListener('input', (e) => { drar = true; lage.spelar = false; t = (+e.target.value / 1000) * tidslinjer[lage.tecken].total; visaVal(); rita(); });
   $('tidslinje').addEventListener('change', () => { drar = false; });

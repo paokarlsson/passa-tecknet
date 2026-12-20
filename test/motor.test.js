@@ -83,7 +83,7 @@ const inomArm = (tl) => {
 test('B8: befintliga recept ger identiska nycklar som före de nya stegen', () => {
   const fore = require('./fixtur/nycklar-fore-b8.json');
   for (const [id, r] of Object.entries(TeckenRecept)) {
-    const h = crypto.createHash('sha1').update(JSON.stringify(Object.assign(Tecken.kompilera(r), { bryn: undefined, huvud: undefined }))).digest('hex');
+    const h = crypto.createHash('sha1').update(JSON.stringify(Object.assign(Tecken.kompilera(r), { bryn: undefined, huvud: undefined, blick: undefined }))).digest('hex');
     assert.strictEqual(h, fore[id], `${id} har ändrade nycklar`);
   }
   assert.deepStrictEqual(Object.keys(fore).sort(), Object.keys(TeckenRecept).sort());

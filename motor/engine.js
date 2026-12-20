@@ -336,7 +336,12 @@
   }
   const vek = (h, sida) => { const v = hall(h); return sida < 0 ? spegla(v) : v; };
   const sidoFlytt = (f, sida) => (sida < 0 ? spegla(f) : f);
-  const kopia = (p) => ({ W: p.W.slice(), d: p.d.slice(), n: p.n.slice(), form: p.form, los: p.los || null });
+  const kopia = (p) => {
+    const k = { W: p.W.slice(), d: p.d.slice(), n: p.n.slice(), form: p.form, los: p.los || null };
+    if (p.ans) k.ans = true;        // C2: målet ligger i ansiktet och följer huvudet
+    return k;
+  };
+  const iAnsiktet = (namn) => ANSIKTSLAGEN.includes(namn);
 
   /** Nyckelposer för en hand: [{t, W, d, n, form, los, mjuk}]. */
   function byggHand(r, sida, andra) {
@@ -349,6 +354,7 @@
     const medKontakt = (pose, s) => {
       const m = malpunkt(s), del = s.del || 'toppar';
       pose.los = (d, n, form) => handledFor(m, del, d, n, sida, form);
+      if (iAnsiktet(s.kontakt || s.mot)) pose.ans = true; else delete pose.ans;
       pose.W = pose.los(pose.d, pose.n, pose.form);
       return pose;
     };
@@ -367,7 +373,7 @@
     let nu = { W: [0, 0, 0], d: dn0[0], n: dn0[1], form: handform(r.form), los: null };
     const s0 = r.start || { lage: 'neutral' };
     if (s0.kontakt) medKontakt(nu, s0);
-    else { nu.W = lage(s0.lage || 'neutral', sida); if (s0.flytt) nu.W = V.add(nu.W, sidoFlytt(s0.flytt, sida)); }
+    else { nu.W = lage(s0.lage || 'neutral', sida); if (s0.flytt) nu.W = V.add(nu.W, sidoFlytt(s0.flytt, sida)); if (iAnsiktet(s0.lage)) nu.ans = true; }
 
     const nycklar = [];
     let t = 0;
@@ -493,6 +499,7 @@
             const sb = medStandard(s, 1);
             const W0 = nu.W, bas = sb.till == null ? nu.los : null;
             const mal = sb.till != null ? lage(sb.till, sida) : V.add(W0, V.mul(vek(sb.hall, sida), sb.langd));
+            const malAns = sb.till != null ? iAnsiktet(sb.till) : !!nu.ans;
             const korda = V.sub(mal, W0), kl = V.len(korda);
             // Buktens riktning görs vinkelrät mot kordan, så att hojd blir avståndet från den raka linjen.
             let b = vek(sb.bukt, sida);
@@ -508,6 +515,7 @@
               const f = V.add(V.mul(kp, 2 * u * (1 - u)), V.mul(korda, u * u));
               const p = kopia(nu);
               p.W = V.add(W0, f); p.los = bas ? (d, n, fm) => V.add(bas(d, n, fm), f) : null;
+              if (i === n6) { if (malAns) p.ans = true; else delete p.ans; }
               lagg(p, (sb.tid || 0.3) / n6, 'lin');
               if (i === n6) nu = p;
             }
@@ -718,6 +726,78 @@
     return v;
   }
 
+  /**
+   * C2: en punkt i ansiktet följer huvudet. Punkten roteras kring nacken
+   * (huvudets mitt minus huvudradien i y) i samma ordning som render3d vrider
+   * huvudgruppen (Euler XYZ: luta kring z först, sedan vrid kring y, sist nick kring x),
+   * och flyttas sedan fram i z.
+   */
+  function nacke() { return [FIG.huvud[0], FIG.huvud[1] - FIG.huvudR[1] * (FIG.huvudSkala || 1), FIG.huvud[2]]; }
+  function foljHuvud(punkt, hl) {
+    if (!hl) return punkt.slice();
+    const N = nacke();
+    let [x, y, z] = V.sub(punkt, N);
+    const cz = Math.cos(hl.luta || 0), sz = Math.sin(hl.luta || 0);
+    [x, y] = [x * cz - y * sz, x * sz + y * cz];
+    const cy = Math.cos(hl.vrid || 0), sy = Math.sin(hl.vrid || 0);
+    [x, z] = [x * cy + z * sy, -x * sy + z * cy];
+    const cx = Math.cos(hl.nick || 0), sx = Math.sin(hl.nick || 0);
+    [y, z] = [y * cx - z * sx, y * sx + z * cx];
+    return [x + N[0], y + N[1], z + N[2] + (hl.fram || 0)];
+  }
+
+  // ------------------------------------------------------------------ blicken
+  /*
+   * C3 (del 1): ögonens blick som pupillförskjutning { x, y } i −1..1, där x > 0 är
+   * åt figurens höger sett från betraktaren och y > 0 uppåt. betraktare är rakt fram.
+   * Lägena är egna utkast och inte granskade.
+   * Blick mot händerna (följa den egna handen) lämnas till nästa del av C3.
+   */
+  const BLICKLAGE = {
+    betraktare: { x: 0, y: 0 },
+    upp: { x: 0, y: 0.8 },
+    ner: { x: 0, y: -0.7 },
+    vanster: { x: -0.85, y: 0 },
+    hoger: { x: 0.85, y: 0 },
+    'fram-vanster': { x: -0.5, y: -0.25 },
+    'fram-hoger': { x: 0.5, y: -0.25 },
+  };
+  /** Blickspår ur receptets fält blick: ['hoger'] eller { forlopp: [...] }, som brynspåret. */
+  function byggBlick(r, t0, slag) {
+    const bas = BLICKLAGE.betraktare, spar = [{ t: 0, p: bas }];
+    if (!r.blick) return spar;
+    const forlopp = Array.isArray(r.blick) ? r.blick : r.blick.forlopp;
+    if (!Array.isArray(forlopp) || !forlopp.length) return spar;
+    const rampa = 0.12, d = Math.max(0.05, slag) / forlopp.length, byte = Math.min(0.2, 0.6 * d);
+    let t = t0;
+    spar.push({ t: Math.max(0.01, t - rampa), p: bas });
+    forlopp.forEach((namn, i) => {
+      const p = BLICKLAGE[namn];
+      if (!p) throw new Error('Okänt blickläge: ' + namn);
+      spar.push({ t: i === 0 ? t : t + byte, p });
+      spar.push({ t: Math.max(t + (i === 0 ? 0.02 : byte + 0.02), t + d), p });
+      t += d;
+    });
+    spar.push({ t: t + rampa, p: bas });
+    return spar;
+  }
+  /** Blicken vid tiden t: { x, y } i −1..1. Utan spår mot betraktaren (0, 0). */
+  function blickVid(spar, t) {
+    const ut = (p) => ({ x: p.x, y: p.y });
+    if (!spar || !spar.length) return ut(BLICKLAGE.betraktare);
+    if (t <= spar[0].t) return ut(spar[0].p);
+    for (let i = 1; i < spar.length; i++) {
+      const b = spar[i];
+      if (t <= b.t) {
+        const a = spar[i - 1], span = b.t - a.t;
+        if (span < 1e-6 || a.p === b.p) return ut(b.p);
+        const k = MJUK.io((t - a.t) / span);
+        return { x: lerpN(a.p.x, b.p.x, k), y: lerpN(a.p.y, b.p.y, k) };
+      }
+    }
+    return ut(spar[spar.length - 1].p);
+  }
+
   const TID = { paus: 0.22, fore: 0.44, hall: 0.34, efter: 0.5 };
 
   /** Kompilera ett recept till en tidslinje för båda händerna. */
@@ -748,11 +828,14 @@
     const t0 = TID.paus + TID.fore;
     const total = t0 + slag + TID.hall + TID.efter + TID.paus;
 
+    // C2: handmål i ansiktet följer huvudspåret. Utan huvudspår rörs ingenting.
+    const huvudSpar = r.huvud ? byggHuvud(r, t0, slag) : null;
     const spar = (nycklar, sida, st) => {
       const ut = [];
       const med = (p, t, mjuk, k) => {
         const b = bekvam(p, sida, k);
-        ut.push({ t, W: b.W, d: b.d, n: b.n, form: p.form, phi: b.phi, mjuk: mjuk || 'io' });
+        const W = huvudSpar && p.ans ? foljHuvud(b.W, huvudVid(huvudSpar, t)) : b.W;
+        ut.push({ t, W, d: b.d, n: b.n, form: p.form, phi: b.phi, mjuk: mjuk || 'io' });
       };
       const vila = vilaPose(sida);
       med(vila, 0, 'io', 0); med(vila, TID.paus, 'io', 0);
@@ -770,7 +853,8 @@
       V: spar(vanNycklar, -1, vanR && vanR.bekvam != null ? vanR.bekvam : styrka),
       mun: byggMun(r, t0, slag),
       bryn: byggBryn(r, t0, slag),
-      huvud: byggHuvud(r, t0, slag),
+      huvud: huvudSpar || byggHuvud(r, t0, slag),
+      blick: byggBlick(r, t0, slag),
     };
   }
 
@@ -798,5 +882,5 @@
   /** Spegelvänd pose (för vänsterhänt visning). */
   function speglaPose(p) { return { W: spegla(p.W), d: spegla(p.d), n: spegla(p.n), form: p.form, phi: p.phi }; }
 
-  root.Tecken = { kompilera, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, huvudVid, HUVUDLAGE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
+  root.Tecken = { kompilera, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, huvudVid, HUVUDLAGE, foljHuvud, blickVid, BLICKLAGE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
 })(typeof window !== 'undefined' ? window : globalThis);

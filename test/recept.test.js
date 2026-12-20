@@ -13,14 +13,29 @@ test('recepten laddas ur data/tecken.json', async () => {
   assert.deepStrictEqual(json, require('../data/tecken.json'));
 });
 
-// Sprint 21: nyskrivna ansiktsfält (bryn, huvud) läggs till i utkasten. De finns inte i
-// originalet, så de lämnas utanför jämförelsen. Allt annat ska vara identiskt.
-const utanAnsikte = (r) => { const k = Object.assign({}, r); delete k.bryn; delete k.huvud; return k; };
-const utanAnsikteTl = (tl) => Object.assign({}, tl, { bryn: undefined, huvud: undefined });
+// Sprint 21: nyskrivna ansiktsfält (bryn, huvud, blick) läggs till i utkasten. Finns ett fält
+// inte i originalet lämnas det utanför jämförelsen. Finns det i originalet jämförs det igen
+// (testarens fynd från sprint 21). Allt annat ska vara identiskt.
+const ANSIKTSFALT = ['bryn', 'huvud', 'blick'];
+const jamforbar = (r, orig) => {
+  const k = Object.assign({}, r);
+  for (const f of ANSIKTSFALT) if (!orig || !(f in orig)) delete k[f];
+  return k;
+};
 
 test('JSON-recepten är identiska med originalrecepten', () => {
-  const utan = Object.fromEntries(Object.entries(json).map(([id, r]) => [id, utanAnsikte(r)]));
+  const utan = Object.fromEntries(Object.entries(json).map(([id, r]) => [id, jamforbar(r, original[id])]));
   assert.deepStrictEqual(JSON.parse(JSON.stringify(original)), utan);
+});
+
+test('ansiktsfält som finns i originalet jämförs mellan JSON och original', () => {
+  const fejk = { a: { ord: 'a', bryn: ['lyft'], huvud: ['nick'], blick: ['upp'] } };
+  // Kontroll av hjälpfunktionen: fält i originalet behålls, övriga tas bort.
+  assert.deepStrictEqual(jamforbar(fejk.a, { bryn: ['lyft'] }), { ord: 'a', bryn: ['lyft'] });
+  assert.deepStrictEqual(jamforbar(fejk.a, {}), { ord: 'a' });
+  for (const [id, orig] of Object.entries(original)) {
+    for (const f of ANSIKTSFALT) if (f in orig) assert.deepStrictEqual(json[id][f], orig[f], `${id}.${f}`);
+  }
 });
 
 test('sex tecken finns', () => {
@@ -31,7 +46,9 @@ test('sex tecken finns', () => {
 for (const id of Object.keys(original)) {
   test(`${id}: samma tidslinje från JSON som från originalet`, () => {
     globalThis.Tecken.sattFigur();
-    assert.deepStrictEqual(utanAnsikteTl(globalThis.Tecken.kompilera(json[id])), utanAnsikteTl(globalThis.Tecken.kompilera(original[id])));
+    // Utan de nya ansiktsfälten (som kan flytta händer i ansiktet) ska tidslinjen vara identisk.
+    const tl = (r) => { const t = globalThis.Tecken.kompilera(r); const ut = Object.assign({}, t); for (const f of ANSIKTSFALT) if (!(f in original[id])) delete ut[f]; return ut; };
+    assert.deepStrictEqual(tl(jamforbar(json[id], original[id])), tl(original[id]));
   });
 }
 

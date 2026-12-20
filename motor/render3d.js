@@ -287,7 +287,8 @@ function byggHuvud(L) {
     const pupill = new THREE.Mesh(klot, plan(KONTURFARG)); pupill.scale.set(0.0078 * og, 0.0102 * og, 0.003); pupill.position.z = 0.0026;
     const blank = new THREE.Mesh(klot, plan('#ffffff')); blank.scale.set(0.0024, 0.0028, 0.0015); blank.position.set(-0.0026, 0.004, 0.0052);
     oga.add(rand, vita, pupill, blank);
-    hv.add(oga); ansikte.ogon.push([oga, blank]);
+    pupill.userData.bas = { x: pupill.position.x, y: pupill.position.y }; blank.userData.bas = { x: blank.position.x, y: blank.position.y };
+    hv.add(oga); ansikte.ogon.push([oga, blank, pupill]);
     const bryn = new THREE.Mesh(kapselGeo(A.brynR * 1.06, A.brynR * 0.86, 0.026), plan(F.bryn));
     bryn.position.set(s * 0.022, ey + 0.027 * (0.9 + 0.1 * og), pa(s * 0.034, ey + 0.03) + 0.001);
     bryn.rotation.z = s * -(Math.PI / 2 + 0.03);
@@ -584,13 +585,23 @@ export class TeckenScen {
   /**
    * Rita poserna {H, V}. val: vy (grader), zoom, sikte [x,y,z], helfigur,
    * bryn (lyft som tal), brynLage ({lyft, ihop} från Tecken.brynVid), brynIhop, mun (munform), blink,
-   * huvudLage ({nick, vrid, luta, fram} från Tecken.huvudVid).
+   * huvudLage ({nick, vrid, luta, fram} från Tecken.huvudVid), blickLage ({x, y} från Tecken.blickVid).
    */
   visaPoser(poser, val = {}) {
     this._hand(this.H, poser.H, 1);
     this._hand(this.Vh, poser.V, -1);
     const a = this.huvud.ansikte, blink = val.blink || 0;
-    a.ogon.forEach(([oga, blank]) => { oga.scale.y = 1 - 0.88 * blink; blank.visible = blink < 0.5; });
+    // C3: blicken flyttar pupill och blänk inom ögonvitan, högst cirka 0,004 m.
+    const bk = val.blickLage || { x: 0, y: 0 }, steg = 0.004 * (this.L.ansikte.oga || 1);
+    const bx = Math.max(-1, Math.min(1, bk.x || 0)) * (val.spegel ? -1 : 1), by = Math.max(-1, Math.min(1, bk.y || 0));
+    a.ogon.forEach(([oga, blank, pupill]) => {
+      oga.scale.y = 1 - 0.88 * blink; blank.visible = blink < 0.5;
+      for (const m of [pupill, blank]) {
+        if (!m || !m.userData.bas) continue;
+        m.position.x = m.userData.bas.x + bx * steg;
+        m.position.y = m.userData.bas.y + by * steg;
+      }
+    });
     // C1: val.bryn (tal) vinner över tidslinjens brynspår, så att äldre anrop fungerar som förut.
     const bl = val.brynLage || { lyft: 0, ihop: 0 };
     const lyft = val.bryn != null ? val.bryn : bl.lyft, ihop = val.brynIhop != null ? val.brynIhop : bl.ihop;
@@ -608,7 +619,10 @@ export class TeckenScen {
       const hl = val.huvudLage || { nick: 0, vrid: 0, luta: 0, fram: 0 };
       const max = 25 * Math.PI / 180, klamp = (x, g) => Math.max(-g, Math.min(g, x || 0));
       hv.rotation.set(u.urspr.x + klamp(hl.nick, max), u.urspr.y + klamp(hl.vrid, max), u.urspr.z + klamp(hl.luta, max));
-      hv.position.z = u.urspr.pz + klamp(hl.fram, 0.04);
+      // Huvudet vrids kring nacken, som foljHuvud i motorn, så att händer i ansiktet följer med.
+      const nacke = new THREE.Vector3(0, -FIG.huvudR[1] * (FIG.huvudSkala || 1), 0);
+      const forskj = nacke.clone().sub(nacke.clone().applyEuler(new THREE.Euler(hv.rotation.x - u.urspr.x, hv.rotation.y - u.urspr.y, hv.rotation.z - u.urspr.z)));
+      hv.position.set(FIG.huvud[0] + forskj.x, FIG.huvud[1] + forskj.y, u.urspr.pz + forskj.z + klamp(hl.fram, 0.04));
     }
     const mp = val.mun || T.MUNFORM.vila, nyckel = Object.values(mp).map((x) => x.toFixed(2)).join();
     if (nyckel !== a.mun.nyckel) { ritaMun(a.mun.ctx, mp, a.mun.farg); a.mun.tex.needsUpdate = true; a.mun.nyckel = nyckel; }
@@ -630,7 +644,9 @@ export class TeckenScen {
     const brynLage = tl.bryn ? T.brynVid(tl.bryn, t) : null;
     let huvudLage = tl.huvud ? T.huvudVid(tl.huvud, t) : null;
     if (huvudLage && val.spegel) huvudLage = Object.assign({}, huvudLage, { vrid: -huvudLage.vrid, luta: -huvudLage.luta });
-    this.visaPoser({ H, V: Vp }, Object.assign({ blink, mun, brynLage, huvudLage }, val));
+    // C3: val.blickLage går före spåret, som brynLage. Speglingen vänds i visaPoser.
+    const blickLage = tl.blick && T.blickVid ? T.blickVid(tl.blick, t) : null;
+    this.visaPoser({ H, V: Vp }, Object.assign({ blink, mun, brynLage, huvudLage, blickLage }, val));
   }
   /** Figuren i vila, för porträtt och provning av kläder. */
   visaVila(val = {}) {
