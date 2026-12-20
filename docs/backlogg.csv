@@ -1,9 +1,9 @@
 ID;Uppgift;Epos;Fas;Prio;Status;Storlek;Klart när;Beror på
-A1;Bestäm omfånget per nivå;Urval och ordlista;1 Grund;Måste;Att göra;S;Ungefär 300 tecken och 60 meningar, fördelade på 15 kategorier och nivå 1–10.;
+A1;Bestäm omfånget per nivå;Urval och ordlista;1 Grund;Måste;AI klar;S;Ungefär 300 tecken och 60 meningar, fördelade på 15 kategorier och nivå 1–10.;
 A2;Frekvenslista ur korpusen;Urval och ordlista;1 Grund;Måste;Pågår;M;De 300 vanligaste tecknen med andel, ur Börstell m.fl. 2016 och korpusens öppna listor.;
 A3;Följ STS-LEX och byt till deras data;Urval och ordlista;3 Innehåll;Bör;Att göra;S;Frekvens och ikonicitet från SU:s STS-LEX ersätter egna uppskattningar när databasen släpps.;A2
 A4;Gissbarhet per tecken;Urval och ordlista;2 Prototyp;Bör;Att göra;M;Varje tecken har betyg 1–5 för hur lätt nybörjare gissar det, satt av provspelare utan STS.;E3
-A5;Kategorilistan;Urval och ordlista;1 Grund;Måste;Att göra;S;Räddning, pekningar och personer, frågor, ja och nej, känslor, familj, mat och fika, tid, siffror, färger, djur, hemma, skola och jobb, resa och väder, vardagsverb, beskrivande ord.;A1
+A5;Kategorilistan;Urval och ordlista;1 Grund;Måste;Klar;S;Räddning, pekningar och personer, frågor, ja och nej, känslor, familj, mat och fika, tid, siffror, färger, djur, hemma, skola och jobb, resa och väder, vardagsverb, beskrivande ord.;A1
 A6;Räddningspaketet;Urval och ordlista;1 Grund;Måste;Att göra;S;Igen, långsamt, förstår inte, vad betyder, bokstavera, tack och förlåt är valda och ligger först i trappan.;A5
 A7;Limpaketet;Urval och ordlista;1 Grund;Måste;Att göra;S;De 50 vanligaste funktionstecknen i korpusen (jag, du, men, ha, vill, kan, bra, inte …) är valda.;A2
 A8;Regler för varianter;Urval och ordlista;1 Grund;Måste;Att göra;S;En variant per tecken är vald, och datat säger vilken och varför. Granskarna får tycka till.;F1
@@ -45,7 +45,7 @@ D6;Rytm och pauser;Meningar;3 Innehåll;Bör;Att göra;M;Meningar har pauser och
 D7;Rollbyte, att känna igen;Meningar;5 Lansering;Kan;Att göra;L;Figuren kan visa att den citerar någon annan genom att vrida kropp och blick.;D2, C5
 D8;Alla meningar godkända;Meningar;4 Provspel;Måste;Att göra;L;Varje mening är sedd och godkänd av minst två granskare.;D4, F2
 E1;Arbetsflöde för nya tecken;Tecken: produktion;1 Grund;Måste;Klar;M;Recept, rendering, jämförelse mot referens, rättning och granskning beskrivna steg för steg.;B5
-E2;QA-ark per tecken;Tecken: produktion;1 Grund;Måste;Pågår;S;Ett kommando ger framifrån, från sidan, munnen och tolv rutor för ett tecken.;E1
+E2;QA-ark per tecken;Tecken: produktion;1 Grund;Måste;Klar;S;Ett kommando ger framifrån, från sidan, munnen och tolv rutor för ett tecken.;E1
 E3;Batch 1: räddning och samtal;Tecken: produktion;2 Prototyp;Måste;Att göra;M;Cirka 20 tecken klara för granskning.;A6, E1
 E4;Batch 2: pekningar och personer;Tecken: produktion;2 Prototyp;Måste;Att göra;M;Cirka 20 tecken klara för granskning.;A7, E1
 E5;Batch 3: frågor, ja och nej, känslor;Tecken: produktion;2 Prototyp;Måste;Att göra;M;Cirka 25 tecken klara för granskning.;C1, C2

@@ -52,3 +52,12 @@ test('qaArk avvisar id som inte är egna recept (t.ex. toString)', () => {
   const kropp = s.slice(s.indexOf('window.qaArk'), s.indexOf('window.qaArk') + 400);
   assert.match(kropp, /hasOwnProperty\.call\(TeckenRecept, id\)/);
 });
+
+test('E2: ett kommando ger arket (shoot.py ark + arbetsflödet)', () => {
+  const py = las('verktyg/shoot.py');
+  assert.match(py, /elif lage == 'ark'/, "shoot.py saknar läget 'ark'");
+  assert.match(py, /window\.qaArk\(/, 'shoot.py anropar inte window.qaArk');
+  const doc = las('docs/arbetsflode.md');
+  assert.match(doc, /shoot\.py/, 'arbetsflode.md nämner inte shoot.py');
+  assert.ok(doc.includes('qa.html?ark='), 'arbetsflode.md nämner inte qa.html?ark=');
+});

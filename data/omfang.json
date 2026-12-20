@@ -1,0 +1,33 @@
+{
+  "status": "utkast",
+  "anteckning": "AI-utkast. Produktägaren ska bekräfta omfånget innan det används för urval. Inga tecken är granskade av döva granskare.",
+  "kategorier": [
+    { "id": "raddning", "namn": "Räddning", "ordning": 1, "tecken": ["hej", "tack"] },
+    { "id": "pekningar-personer", "namn": "Pekningar och personer", "ordning": 2, "tecken": [] },
+    { "id": "fragor", "namn": "Frågor", "ordning": 3, "tecken": [] },
+    { "id": "ja-nej", "namn": "Ja och nej", "ordning": 4, "tecken": [] },
+    { "id": "kanslor", "namn": "Känslor", "ordning": 5, "tecken": [] },
+    { "id": "familj", "namn": "Familj", "ordning": 6, "tecken": [] },
+    { "id": "mat-fika", "namn": "Mat och fika", "ordning": 7, "tecken": ["kaffe"] },
+    { "id": "tid", "namn": "Tid", "ordning": 8, "tecken": [] },
+    { "id": "siffror", "namn": "Siffror", "ordning": 9, "tecken": [] },
+    { "id": "farger", "namn": "Färger", "ordning": 10, "tecken": [] },
+    { "id": "djur", "namn": "Djur", "ordning": 11, "tecken": [] },
+    { "id": "hemma-skola-jobb", "namn": "Hemma, skola och jobb", "ordning": 12, "tecken": [] },
+    { "id": "resa-vader", "namn": "Resa och väder", "ordning": 13, "tecken": ["bil"] },
+    { "id": "vardagsverb", "namn": "Vardagsverb", "ordning": 14, "tecken": ["äta", "dricka"] },
+    { "id": "beskrivande", "namn": "Beskrivande ord", "ordning": 15, "tecken": [] }
+  ],
+  "nivaer": [
+    { "niva": 1, "tecken": 20, "meningar": 0, "kategorier": ["raddning", "pekningar-personer"] },
+    { "niva": 2, "tecken": 25, "meningar": 2, "kategorier": ["fragor", "ja-nej"] },
+    { "niva": 3, "tecken": 30, "meningar": 4, "kategorier": ["kanslor"] },
+    { "niva": 4, "tecken": 30, "meningar": 6, "kategorier": ["familj", "mat-fika"] },
+    { "niva": 5, "tecken": 30, "meningar": 6, "kategorier": ["tid"] },
+    { "niva": 6, "tecken": 35, "meningar": 8, "kategorier": ["siffror", "vardagsverb"] },
+    { "niva": 7, "tecken": 35, "meningar": 8, "kategorier": ["farger"] },
+    { "niva": 8, "tecken": 30, "meningar": 8, "kategorier": ["djur"] },
+    { "niva": 9, "tecken": 35, "meningar": 9, "kategorier": ["hemma-skola-jobb", "resa-vader"] },
+    { "niva": 10, "tecken": 30, "meningar": 9, "kategorier": ["beskrivande"] }
+  ]
+}
