@@ -175,6 +175,16 @@
     // Böjda tupphanden (U+10C92F, «dinosaurie»): fingrarna samlade och raka men böjda i den inre
     // knogen, topparna mot den motställda tummen som en näbb
     bojdTupp: { f: [[62, 14, 8, 2], [64, 14, 8, 0], [64, 14, 8, -2], [62, 16, 8, -4]], t: [34, 80, 6, 8] },
+    // B6 (sprint 65): två handformer till bland lexikonets vanligaste som saknar egen form i motorn
+    // (räknat på den lokala dumpen 2026-12-20): tumvinkelhanden (387 tecken) och tupphanden (281).
+    // I data/lexikon/symboler.json pekar de i dag på närmaste befintliga form (L respektive nyp).
+    // Mappningen dit och närbildskontrollen görs i en senare sprint; tills dess är formerna ogranskade utkast.
+    // Tumvinkelhanden (U+10C944): som vinkelhanden, fingrarna samlade och böjda i den inre knogen,
+    // men med tummen utsträckt från handen som i L
+    tumvinkel: { f: [[84, 4, 2, 1], [84, 4, 2, 0], [84, 4, 2, -1], [84, 4, 2, -2]], t: [72, 4, 0, 0] },
+    // Tupphanden (U+10C92E): fingrarna samlade och jämnt böjda i alla leder så att topparna samlas mot
+    // den motställda tummen som en spetsig näbb (mindre böjd i den inre knogen än böjda tupphanden)
+    tupp: { f: [[52, 24, 8, 2], [54, 24, 8, 0], [54, 24, 8, -2], [52, 26, 8, -4]], t: [38, 84, 4, 4] },
     // Dubbelkroken (U+10C93D, B31): pek- och långfinger i krok och lite isär, ring- och lillfinger knutna, tummen som i V
     dubbelkrok: { f: [sp(F.krok, 9), sp(F.krok, -7), F.knuten, F.knuten], t: [47, 55, 47, 54] },
     // Stora nyphanden (932, B31): pekfingret och tummen bildar en stor öppen nyp med glipa, rundare än nyp, de andra knutna

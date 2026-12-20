@@ -283,31 +283,31 @@ test('B26: rörelsekodpunkter i hela urvalet som saknar rad (kräver lokal lexik
 // den lokala lexikondumpen när den finns (testet nedan).
 // E4 (sprint 62): jag (U+10C984 inåt) och Familj, Mat och fika lades till i urvalet.
 const URVAL_RORELSE = {
-  'U+10C963': ['00032', '00257', '00789', '02664', '02842', '02890', '03390', '05382', '05491', '10053', '15606', '15855'],
+  'U+10C963': ['00032', '00257', '00789', '02664', '02842', '02890', '03378', '03390', '03410', '05382', '05491', '10053', '15606', '15855'],
   'U+10C964': ['03513'],
   'U+10C965': ['03563'],
   'U+10C966': ['02570', '19924'],
-  'U+10C967': ['00594', '01374', '01939', '05382', '10053', '19918'],
-  'U+10C968': ['00814', '02158', '05627'],
+  'U+10C967': ['00594', '01374', '01939', '05382', '10053', '18801', '19918'],
+  'U+10C968': ['00814', '02158', '03378', '05627'],
   'U+10C96F': ['05491'],
   'U+10C970': ['02042', '03709', '20361'],
-  'U+10C971': ['00083', '00274', '00278', '00646', '01374', '01377', '02773', '02842', '02847', '04399', '05382', '15606', '24114'],
-  'U+10C972': ['00234', '00931', '02365', '02570', '05382'],
+  'U+10C971': ['00083', '00274', '00278', '00646', '00904', '01374', '01377', '02773', '02842', '02847', '04238', '04399', '05382', '15606', '24114'],
+  'U+10C972': ['00234', '00610', '00931', '02365', '02570', '05382'],
   'U+10C973': ['00789'],
   'U+10C975': ['00275', '01149', '02817'],
   'U+10C978': ['00257', '05376'],
-  'U+10C979': ['00607', '00646', '00931', '24114'],
-  'U+10C97B': ['00123', '00257', '00604', '00644', '01149', '01267', '01938', '01939', '02740', '03431', '04399', '04538', '05136', '05376', '07660', '11736', '19918', '20225', '20458'],
+  'U+10C979': ['00607', '00646', '00664', '00931', '18801', '24114'],
+  'U+10C97B': ['00123', '00257', '00604', '00644', '01149', '01267', '01938', '01939', '02740', '03410', '03431', '04238', '04399', '04538', '05136', '05376', '07660', '08062', '11736', '19918', '20225', '20458'],
   'U+10C97D': ['02842', '15606'],
-  'U+10C97E': ['00083', '00278', '00646', '00931', '01374', '02773', '04399'],
+  'U+10C97E': ['00083', '00278', '00646', '00904', '00931', '01374', '02773', '04238', '04399'],
   'U+10C97F': ['01374', '01377'],
-  'U+10C983': ['00032', '00234', '00278', '00820', '00931', '01374', '02773', '03176', '03442', '09007'],
-  'U+10C984': ['02449', '02798'],
-  'U+10C985': ['00604', '00644'],
-  'U+10C986': ['00083', '00123', '00820', '01149', '09007', '09027', '11736', '24114'],
+  'U+10C983': ['00032', '00234', '00278', '00820', '00904', '00931', '01374', '02773', '03176', '03442', '04104', '04238', '09007'],
+  'U+10C984': ['00281', '00730', '02449', '02798'],
+  'U+10C985': ['00604', '00644', '18801'],
+  'U+10C986': ['00083', '00123', '00820', '00904', '01149', '09007', '09027', '11736', '24114'],
   'U+10C988': ['05382'],
-  'U+10C989': ['00274', '00607', '00646', '00931', '02042', '02847', '03709', '20361', '24114'],
-  'U+10C98A': ['02365', '02570', '05382', '05491'],
+  'U+10C989': ['00274', '00607', '00646', '00664', '00931', '02042', '02847', '03709', '18801', '20361', '24114'],
+  'U+10C98A': ['00610', '02365', '02570', '05382', '05491'],
   'U+10C98C': ['00234'],
 };
 
@@ -559,4 +559,28 @@ test('B39: de 14 extra raderna har öppen fråga, tom forekomst och nämns i bes
     const namn = r.grupp === 'rorelse' ? kod : r.namn.replace(/hand(en)?$/, '').replace(/et$|an$/, '');
     assert.ok(t.beskrivning.includes(namn), kod + ' (' + r.namn + ') ska nämnas i beskrivningen');
   }
+});
+
+// E4 (sprint 65): B6-formerna från sprint 64 är kopplade till sina kodpunkter med token och
+// en öppen fråga (inte granskade mot ett närbildsark), och de nya kategorierna har tecken.
+test('E4 (sprint 65): tre, D och bojdTupp är kopplade i symboler.json och finns i motorn', () => {
+  require('../motor/engine.js');
+  const rader = new Map(tabell().rader.map((r) => [r.kod, r]));
+  const vantat = { 'U+10C930': 'tre', 'U+10C9AB': 'D', 'U+10C92F': 'bojdTupp' };
+  for (const [kod, form] of Object.entries(vantat)) {
+    const r = rader.get(kod);
+    assert.ok(r, 'rad saknas för ' + kod);
+    assert.equal(r.grupp, 'handform', kod);
+    assert.deepEqual(r.token, { form }, kod);
+    assert.ok(globalThis.Tecken.HANDFORM[form], form + ' finns i Tecken.HANDFORM');
+    assert.equal(r['regel-ok'], '', kod);
+    assert.ok(typeof r.fraga === 'string' && r.fraga.trim(), kod + ': öppen fråga');
+    assert.ok(Array.isArray(r.forekomst), kod);
+  }
+  const omf = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'omfang.json'), 'utf8'));
+  const kat = (id) => omf.kategorier.find((k) => k.id === id).tecken;
+  assert.ok(kat('hemma-skola-jobb').length >= 5, 'hemma-skola-jobb har tecken');
+  assert.ok(kat('vardagsverb').length >= 8, 'vardagsverb har tecken');
+  const tecken = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tecken.json'), 'utf8'));
+  for (const ord of [...kat('hemma-skola-jobb'), ...kat('vardagsverb')]) assert.ok(tecken[ord], ord + ' finns i data/tecken.json');
 });

@@ -121,3 +121,23 @@ test('utkast kräver inte av eller datum, men kommentar måste vara text', () =>
   assert.strictEqual(fel.length, 1, fel.join('\n'));
   assert.match(fel[0], /^hej: granskning\.kommentar: måste vara en sträng/);
 });
+
+// E4 (sprint 65): de tolv nya tecknen i Hemma, skola och jobb och Vardagsverb är ogranskade
+// utkast med lexikonlänk (lex) och en rad med SU-källa i data/lexikon/urval.csv.
+test('E4 (sprint 65): nya tecken är utkast med lexikon-id i urval.csv', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const rot = path.join(__dirname, '..');
+  const g = JSON.parse(fs.readFileSync(path.join(rot, 'data', 'granskning.json'), 'utf8'));
+  const t = JSON.parse(fs.readFileSync(path.join(rot, 'data', 'tecken.json'), 'utf8'));
+  const urval = fs.readFileSync(path.join(rot, 'data', 'lexikon', 'urval.csv'), 'utf8');
+  assert.match(urval, /Stockholms universitet/);
+  const ids = new Set(urval.split('\n').filter((l) => /^\d/.test(l)).map((l) => l.split(';')[0]));
+  const nya = ['arbeta', 'bok', 'säng', 'penna', 'bord', 'papper', 'gå', 'sova', 'se', 'komma', 'köpa', 'skriva'];
+  for (const ord of nya) {
+    assert.ok(t[ord], ord);
+    assert.match(t[ord].lex, /^\d{5}$/, ord + ': lexikonlänk');
+    assert.ok(ids.has(t[ord].lex), ord + ': rad i urval.csv');
+    assert.equal(g.tecken[ord].status, 'utkast', ord);
+  }
+});

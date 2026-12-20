@@ -23,6 +23,26 @@ Inga.
 | regelfråga | öppen regelfråga | 1 | bil |
 | Summa |  | 2 |  |
 
+## Pilotrapport (sprint 65, E4 Hemma, skola och jobb och Vardagsverb)
+
+Körda med lex2recept och motorns kontroller (alla förvalda tecknare) mot den lokala lexikondumpen 2026-12-20.
+Variant enligt A8 (tydlig-3d): första varianten som klarar kontrollerna. Munspår neutrala (teamets val
+2026-12-20, kan ändras av produktägaren). Nya i spelet (ogranskade utkast med lexikonlänk):
+- hemma-skola-jobb: arbeta (08062), bok (00610), säng (00730), penna (03378), bord (00664), papper (18801).
+- vardagsverb: gå (04238), sova (20071), se (04104), komma (00281), köpa (00904), skriva (03410).
+12 nya tecken, spelet har nu 77. komma och se i limpaketet har nu recept (gå har id ga där och väntar).
+
+B6-formerna från sprint 64 är kopplade i symboler.json: W-handen U+10C930 (tre), D-handen U+10C9AB (D) och
+böjda tupphanden U+10C92F (bojdTupp), med öppen fråga och tom forekomst tills regeln setts på ett närbildsark.
+
+Parkerade (lucka-kod):
+- hus (00696): okänd symbol U+10C96E (B28). dator (00304, 05190), lägenhet, springa: ofullständig rörelse (B28).
+- skola (00617), hem (00498), kontor (03982), läsa (00277), kök: bruten handled eller huvudet (K-kontroll).
+- lärare (01353), elev (02412): för långt (K-kontroll). stol, dörr: handen in i bålen.
+- lektion (03018): modifikatorn nedåt (U+10C980) är en B39-rad med öppen fråga (regelfråga).
+- student (01751): formbyte till flata handen syns inte i snapshotens formlista (regelfråga, som ny i sprint 64).
+- Gröna reserver: tänka, sitta, stå, leka, titta, prata, vänta, laga, tvätta, ge, ta.
+
 ## Pilotrapport (sprint 64, E4 Djur, färger och beskrivande)
 
 Körda med lex2recept och motorns kontroller (alla förvalda tecknare) mot den lokala lexikondumpen 2026-12-20.

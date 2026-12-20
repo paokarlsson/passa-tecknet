@@ -13,9 +13,9 @@
     { "id": "siffror", "namn": "Siffror", "ordning": 9, "tecken": [] },
     { "id": "farger", "namn": "Färger", "ordning": 10, "tecken": ["blå", "grön", "gul", "vit", "rosa"] },
     { "id": "djur", "namn": "Djur", "ordning": 11, "tecken": ["hund", "häst", "ko", "gris", "älg", "räv", "apa", "elefant"] },
-    { "id": "hemma-skola-jobb", "namn": "Hemma, skola och jobb", "ordning": 12, "tecken": [] },
+    { "id": "hemma-skola-jobb", "namn": "Hemma, skola och jobb", "ordning": 12, "tecken": ["arbeta", "bok", "säng", "penna", "bord", "papper"] },
     { "id": "resa-vader", "namn": "Resa och väder", "ordning": 13, "tecken": ["bil"] },
-    { "id": "vardagsverb", "namn": "Vardagsverb", "ordning": 14, "tecken": ["äta", "dricka"] },
+    { "id": "vardagsverb", "namn": "Vardagsverb", "ordning": 14, "tecken": ["äta", "dricka", "gå", "sova", "se", "komma", "köpa", "skriva"] },
     { "id": "beskrivande", "namn": "Beskrivande ord", "ordning": 15, "tecken": ["bra", "stor", "liten", "gammal", "glad"] }
   ],
   "raddningspaket": [
@@ -66,9 +66,9 @@
     { "ord": "samma", "id": "samma", "recept": false },
     { "ord": "annan", "id": "annan", "recept": false },
     { "ord": "vara", "id": "vara", "recept": false },
-    { "ord": "komma", "id": "komma", "recept": false },
+    { "ord": "komma", "id": "komma", "recept": true },
     { "ord": "gå", "id": "ga", "recept": false },
-    { "ord": "se", "id": "se", "recept": false },
+    { "ord": "se", "id": "se", "recept": true },
     { "ord": "veta", "id": "veta", "recept": false },
     { "ord": "tycka", "id": "tycka", "recept": false },
     { "ord": "ja", "id": "ja", "recept": true },
