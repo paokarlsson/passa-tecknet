@@ -15,12 +15,30 @@
 // Användning:
 //   node verktyg/lexikon.mjs utdrag hej,tack,kaffe [--csv SÖKVÄG]
 //   node verktyg/lexikon.mjs urval hej,tack,kaffe [--csv SÖKVÄG] --ut UTFIL [--datum ÅÅÅÅ-MM-DD]
-// urval skriver en CSV (semikolon) med käll-, licens- och datumrader överst och en rad
-// per använt ord: id;ord;formbeskrivning. Datumet är som standard dagens datum.
+//   node verktyg/lexikon.mjs urval pilot --csv SÖKVÄG --ut data/lexikon/urval.csv
+// Ordlistan 'pilot' betyder RECEPTORD + igen, förlåt + PILOTORD (utan dubbletter).
+// urval skriver en CSV (semikolon) med käll-, licens-, datum- och variantrader överst
+// och en rad per använt ord: id;ord;regel;varianter;formbeskrivning. Saknade ord står
+// i raden '# Saknas:' och på stderr. Datumet är som standard dagens datum.
 // Utan --csv används sökvägen i miljövariabeln LEXIKON_CSV.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
+
+// Orden i de 6 recepten i data/tecken.json.
+export const RECEPTORD = Object.freeze(['hej', 'tack', 'bil', 'äta', 'dricka', 'kaffe']);
+// Pilotens ord (E3) för räddning och samtal: vanliga ord för att klara ett första samtal.
+export const PILOTORD = Object.freeze([
+  'hej', 'tack', 'förlåt', 'igen', 'ja', 'nej', 'hjälp', 'förstå', 'inte', 'långsam',
+  'vad', 'namn', 'döv', 'hörande', 'teckenspråk', 'bra', 'varsågod', 'hejdå', 'vem', 'var',
+]);
+// Hela pilotens ordlista: receptorden, igen och förlåt, sedan pilotorden, utan dubbletter.
+export const PILOTLISTA = Object.freeze([...new Set([...RECEPTORD, 'igen', 'förlåt', ...PILOTORD])]);
+
+// Variantval (A8): har ordet flera träffar väljs den första (grundordet först) med
+// regeln tydlig-3d. Teamets val, ogranskat, kan ändras av produktägaren.
+export const VARIANTREGEL = 'tydlig-3d';
+const VARIANTRAD = '# Variantval: teamets val 2026-12-20 enligt docs/varianter.md, ogranskat, kan ändras av produktägaren';
 
 const ORDKOLUMNER = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; // 0-baserat: kolumn 3–13
 const AMNE = 13;
@@ -128,9 +146,11 @@ function csvFalt(v) {
 const idag = () => new Date().toISOString().slice(0, 10);
 
 // Gör urvalsfilen (data/lexikon/urval.csv) av träffarna från utdrag().
-// Överst kommer kommentarsrader med källa, licens och hämtdatum, sedan rubrikraden
-// och en rad per träff. Returnerar texten.
-export function urvalCsv(traffar, { hamtad = idag() } = {}) {
+// Överst kommer kommentarsrader med källa, licens, hämtdatum, variantval och saknade
+// ord, sedan rubrikraden och en rad per ord (högst en rad per ord). regel är '-' när
+// ordet bara har en träff, annars VARIANTREGEL; varianter är de övriga id:na.
+// Returnerar texten.
+export function urvalCsv(traffar, { hamtad = idag(), saknas = [] } = {}) {
   const d = /^\d{4}-\d{2}-\d{2}$/.test(hamtad) ? new Date(hamtad + 'T00:00:00Z') : null;
   const giltigt = d && !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === hamtad;
   if (!giltigt) throw new Error(`Ogiltigt datum: ${hamtad} (ange ÅÅÅÅ-MM-DD)`);
@@ -138,9 +158,19 @@ export function urvalCsv(traffar, { hamtad = idag() } = {}) {
     '# Källa: Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se)',
     '# Licens: CC BY-NC-SA 4.0, maskinellt omvandlat, ogranskade utkast',
     `# Hämtad: ${hamtad}`,
-    'id;ord;formbeskrivning',
-    ...traffar.map((t) => [t.id, t.ord, t.formbeskrivning].map(csvFalt).join(';')),
+    VARIANTRAD,
   ];
+  if (saknas.length > 0) rader.push(`# Saknas: ${saknas.join(', ')}`);
+  rader.push('id;ord;regel;varianter;formbeskrivning');
+  const sedda = new Set();
+  for (const t of traffar) {
+    const o = normal(t.ord);
+    if (sedda.has(o)) continue;
+    sedda.add(o);
+    const varianter = t.varianter ?? [];
+    const regel = varianter.length > 0 ? VARIANTREGEL : '-';
+    rader.push([t.id, t.ord, regel, varianter.join(','), t.formbeskrivning].map(csvFalt).join(';'));
+  }
   return rader.join('\n') + '\n';
 }
 
@@ -175,11 +205,12 @@ function huvud(argv) {
     console.error(`Fel: kunde inte läsa ${sokvag}: ${e.message}`);
     return 1;
   }
-  const { traffar, saknas } = utdrag(rader, ordlista.split(','));
+  const ord = ordlista === 'pilot' ? [...PILOTLISTA] : ordlista.split(',');
+  const { traffar, saknas } = utdrag(rader, [...new Set(ord.map(normal))]);
   if (kommando === 'urval') {
     let text;
     try {
-      text = urvalCsv(traffar, { hamtad: flagga(resten, '--datum') ?? idag() });
+      text = urvalCsv(traffar, { hamtad: flagga(resten, '--datum') ?? idag(), saknas });
     } catch (e) {
       console.error(`Fel: ${e.message}`);
       return 1;
@@ -191,7 +222,10 @@ function huvud(argv) {
   } else {
     for (const t of traffar) console.log(`${t.id}\t${t.ord}\t${t.formbeskrivning}`);
   }
-  if (saknas.length > 0) console.log(`Saknas: ${saknas.join(', ')}`);
+  if (saknas.length > 0) {
+    if (kommando === 'urval') console.error(`Saknas: ${saknas.join(', ')}`);
+    else console.log(`Saknas: ${saknas.join(', ')}`);
+  }
   return 0;
 }
 

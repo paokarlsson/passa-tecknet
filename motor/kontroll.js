@@ -13,8 +13,8 @@
  * fart(recept): fingertoppens fart i m/s, där fingertoppen är
  *   W + d · handlängd. Över GRANS.fart = «för snabbt».
  *
- * kontrolleraTecken(recept, val): kör alla tre på en och samma tidslinje
- *   och ger {fel:[...], rackvidd, handled, fart}.
+ * kontrolleraTecken(recept, val): kör alla (även kollision och bild) på en och samma tidslinje
+ *   och ger {fel:[...], rackvidd, handled, fart, kollision, bild}.
  *
  * Proven klipps strikt till [slagStart, slagSlut]. Vilan före och efter
  * tecknet (TID.paus, fore, hall, efter) kan alltså ligga utom räckhåll eller
@@ -30,6 +30,19 @@
  *   GRANS.kontaktMm in i just den kroppsdelen. Förenkling i denna andel:
  *   undantaget gäller hela tecknet, inte bara kontaktsteget.
  *
+ * bild(recept, val) (B20): att handen syns i bild under slaget. Bilden är en
+ *   ruta i figurens koordinater i meter, GRANS.bild = { x: 0.5, upp: 0.45,
+ *   ned: -0.45 } räknat från bildens centrum (0, GRANS.bild.mitt). Värdena är
+ *   valda mot kamerans faktiska utsnitt i render3d.js: PerspectiveCamera med
+ *   fov 21°, avstånd 3,3 m, sikte y = 0,115 och zoom 1,22 × 0,96 (app/index.html,
+ *   kvadratisk duk) ger halva bildhöjden 3,3 · tan(10,5°) / 1,171 ≈ 0,52 m i
+ *   figurens plan z = 0. Rutan ligger alltså 2 cm innanför kanten åt sidorna
+ *   och 7 cm innanför uppåt och nedåt. Perspektivet räknas inte med (djupet z
+ *   ignoreras): en hand 0,3 m framför figuren förstoras cirka 10 % i bild,
+ *   vilket marginalen bara delvis täcker. Mätpunkter som i kollision (handled, handmitt, fingertopp).
+ *   varde = mm som den värsta punkten ligger utanför rutan (positivt =
+ *   utanför). Fel «utanför bild» med text med ord och tid.
+ *
  * Kräver att engine.js är laddad (root.Tecken). Sätter root.TeckenKontroll.
  */
 (function (root) {
@@ -40,7 +53,8 @@
   // 6 recept × 10 förvalda tecknare (dt 1/120): största böjning 35,5° (Samir,
   // dricka) -> 35,5 + 15 = 50,5, avrundat uppåt 51°; största fingertoppsfart
   // 1,46 m/s (Mei, dricka) -> 1,46 × 1,5 = 2,2 m/s, avrundat uppåt.
-  const GRANS = { dt: 1 / 120, marg: 0, handled: 51, fart: 2.2, kontaktMm: 10 };
+  const GRANS = { dt: 1 / 120, marg: 0, handled: 51, fart: 2.2, kontaktMm: 10,
+    bild: { x: 0.5, upp: 0.45, ned: -0.45, mitt: 0.115 } };
   const HANDLANGD = 0.18;   // meter, om figuren saknar handlängd
 
   function hander(recept, tl) {
@@ -210,13 +224,37 @@
     return { varst, t: tVarst, fel, kontakt: [...delar] };
   }
 
-  /** Alla kontrollerna på en gemensam tidslinje (kompileras en gång). */
-  function kontrolleraTecken(recept, val) {
-    const v = Object.assign({}, val, { tl: (val && val.tl) || root.Tecken.kompilera(recept) });
-    const res = { rackvidd: rackvidd(recept, v), handled: handled(recept, v), fart: fart(recept, v), kollision: kollision(recept, v) };
-    res.fel = [...res.rackvidd.fel, ...res.handled.fel, ...res.fart.fel, ...res.kollision.fel];
+  /** Hur många meter punkten P ligger utanför bildrutan (negativt = innanför). */
+  function utanforBild(P, b) {
+    const x = P[0], y = P[1] - b.mitt;
+    return Math.max(Math.abs(x) - b.x, y - b.upp, b.ned - y);
+  }
+
+  /** Handen utanför bild: fel med varde i mm utanför rutan GRANS.bild. */
+  function bild(recept, val) {
+    const { FIG, V } = root.Tecken;
+    const b = Object.assign({}, GRANS.bild, val && val.bild);
+    const L = FIG.handlangd || HANDLANGD;
+    const { tl, ut } = prov(recept, val, (pose) => {
+      const d = V.norm(pose.d);
+      let m = -Infinity;
+      for (const f of [0, 0.5, 1]) m = Math.max(m, utanforBild(V.add(pose.W, V.mul(d, L * f)), b));
+      return m * 1000;
+    });
+    const res = samla(ut, 'utanför bild', 0, 1, tl);
+    for (const f of res.fel) {
+      f.text = `${recept.ord || 'tecken'} vid ${(f.t - tl.slagStart).toFixed(2)} s: handen är ${Math.round(f.varde)} mm utanför bild`;
+    }
     return res;
   }
 
-  root.TeckenKontroll = { rackvidd, handled, fart, kollision, kontrolleraTecken, GRANS };
+  /** Alla kontrollerna på en gemensam tidslinje (kompileras en gång). */
+  function kontrolleraTecken(recept, val) {
+    const v = Object.assign({}, val, { tl: (val && val.tl) || root.Tecken.kompilera(recept) });
+    const res = { rackvidd: rackvidd(recept, v), handled: handled(recept, v), fart: fart(recept, v), kollision: kollision(recept, v), bild: bild(recept, v) };
+    res.fel = [...res.rackvidd.fel, ...res.handled.fel, ...res.fart.fel, ...res.kollision.fel, ...res.bild.fel];
+    return res;
+  }
+
+  root.TeckenKontroll = { rackvidd, handled, fart, kollision, bild, kontrolleraTecken, GRANS };
 })(typeof window !== 'undefined' ? window : globalThis);

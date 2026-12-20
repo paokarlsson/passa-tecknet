@@ -32,17 +32,18 @@
     'spiral': ['u', 'w', 'radie', 'slutradie'],
     'båge': ['hall', 'bukt'],
   };
-  // B18: tillåtna fält per stegtyp. Fält som alla steg får ha (byggHand läser
-  // tid, mjuk, rikt, vrid, form och flytt för flera typer, kontakt/mot/del/andraDel
-  // för målpunkter, lyft/lyftHall för lyft) plus typens egna fält.
+  // B18: tillåtna fält per stegtyp. Gemensamma fält läser byggHand (engine.js) för alla
+  // eller nästan alla typer. Övriga fält hör bara till de typer som läser dem:
+  // kontakt/mot/del/andraDel/lyft/lyftHall läses av medKontakt (bara steget kontakt) och
+  // form läses av nyRikt (för, kontakt) samt av slå och vrid.
   // krymp har ett eget fel ('gäller bara steget upprepa') och räknas därför inte som okänt.
-  const STEGFALT_GEMENSAMMA = ['typ', 'tid', 'mjuk', 'rikt', 'vrid', 'form', 'flytt', 'kontakt', 'mot', 'del', 'andraDel', 'lyft', 'lyftHall', 'krymp'];
+  const STEGFALT_GEMENSAMMA = ['typ', 'tid', 'mjuk', 'rikt', 'vrid', 'flytt', 'krymp'];
   const STEGFALT_EGNA = {
     'håll': [],
-    'för': ['hall', 'langd', 'bage', 'bagHojd'],
-    'kontakt': [],
-    'slå': ['hall', 'grader', 'langd'],
-    'vrid': ['till', 'grader'],
+    'för': ['hall', 'langd', 'bage', 'bagHojd', 'form'],
+    'kontakt': ['kontakt', 'mot', 'del', 'andraDel', 'lyft', 'lyftHall', 'form'],
+    'slå': ['hall', 'grader', 'langd', 'form'],
+    'vrid': ['till', 'grader', 'form'],
     'form': ['till'],
     'cirkel': ['u', 'w', 'radie', 'varv'],
     'upprepa': ['n', 'steg', 'krymp'],
@@ -50,14 +51,19 @@
     'spiral': ['u', 'w', 'radie', 'slutradie', 'varv', 'fram', 'langd'],
     'båge': ['hall', 'bukt', 'till', 'langd', 'hojd'],
   };
-  // B18 (sprint 29): gemensamma fält som en stegtyp ändå inte läser. Ett håll-steg står still
-  // och har ingen målpunkt, så 'del' ger fel där.
-  const STEGFALT_UTESLUTNA = { 'håll': ['del'] };
+  // Gemensamma fält som en stegtyp ändå inte får ha (tom sedan sprint 30, då del flyttades
+  // till kontakt). Kvar som krok om ett gemensamt fält behöver stängas för en typ.
+  const STEGFALT_UTESLUTNA = {};
   const STEGFALT = {};
   for (const typ of Object.keys(STEGTYPER)) {
     STEGFALT[typ] = new Set(STEGFALT_GEMENSAMMA.concat(STEGTYPER[typ], STEGFALT_EGNA[typ] || []));
     for (const k of STEGFALT_UTESLUTNA[typ] || []) STEGFALT[typ].delete(k);
   }
+  // B18: handdelarna i handGeom(...).delar (engine.js), ordagrant. del och andraDel måste
+  // vara en av dem, annars kastar kompilera ('Okänd handdel') eller räknar med undefined.
+  const DELAR = ['handled', 'flata', 'rygg', 'toppar', 'pektopp', 'tumtopp', 'grepp', 'knogar', 'peksida', 'lillsida', 'knytfram'];
+  // B18: längsta rimliga tid för ett steg i sekunder (recepten har högst 1 s).
+  const MAXTID = 5;
   // B18: tillåtna fält på receptnivå (de fält engine.js läser plus metadata).
   const RECEPTFALT = new Set(['ord', 'mun', 'bryn', 'huvud', 'blick', 'ansikte', 'hander', 'bekvam', 'V', 'variant', 'stegV', 'startV', 'lex', 'avvikelse',
     'form', 'rikt', 'vrid', 'start', 'steg', 'vaxelvis']);
@@ -133,6 +139,9 @@
     const flytt = (sokvag, v) => {
       if (!ARRAYFORM(v) || v.length !== 3 || !v.every((x) => typeof x === 'number' && Number.isFinite(x))) f(sokvag, 'måste vara [x, y, z] med tal, fick ' + visa(v));
     };
+    const handdel = (sokvag, v) => {
+      if (typeof v !== 'string' || DELAR.indexOf(v) < 0) f(sokvag, 'okänd handdel ' + (typeof v === 'string' ? '"' + v + '"' : visa(v)) + ' (giltiga: ' + DELAR.join(', ') + ')');
+    };
     const saknas = (obj, falt, bas) => {
       for (const k of falt) if (obj[k] === undefined) f(bas + k, 'saknat fält');
     };
@@ -144,6 +153,8 @@
       if (s.flytt !== undefined) flytt(sokvag + '.flytt', s.flytt);
       if (s.lyft !== undefined) ändligt(sokvag + '.lyft', s.lyft);
       if (s.lyftHall !== undefined) hall(sokvag + '.lyftHall', s.lyftHall);
+      if (s.del !== undefined) handdel(sokvag + '.del', s.del);
+      if (s.andraDel !== undefined) handdel(sokvag + '.andraDel', s.andraDel);
     };
     const stegLista = (sokvag, lista) => {
       if (!ARRAYFORM(lista)) return f(sokvag, 'måste vara en lista');
@@ -165,6 +176,9 @@
         if (s.form !== undefined) form(p + '.form', s.form);
         for (const k of ['tid', 'langd', 'radie', 'slutradie', 'varv', 'n', 'bredd', 'hojd']) if (s[k] !== undefined) positivt(p + '.' + k, s[k]);
         for (const k of ['grader', 'lyft', 'bagHojd']) if (s[k] !== undefined) ändligt(p + '.' + k, s[k]);
+        if (typeof s.tid === 'number' && s.tid > MAXTID) f(p + '.tid', 'orimlig tid ' + s.tid + ' s (högst ' + MAXTID + ' s)');
+        if (s.del !== undefined && STEGFALT[s.typ].has('del')) handdel(p + '.del', s.del);
+        if (s.andraDel !== undefined && STEGFALT[s.typ].has('andraDel')) handdel(p + '.andraDel', s.andraDel);
         if (s.flytt !== undefined) flytt(p + '.flytt', s.flytt);
         if (s.typ === 'upprepa' && s.steg !== undefined) stegLista(p + '.steg', s.steg);
         if (s.typ === 'sicksack' && s.antal !== undefined && !(Number.isInteger(s.antal) && s.antal >= 1)) f(p + '.antal', 'måste vara ett heltal som är minst 1, fick ' + visa(s.antal));
@@ -372,7 +386,7 @@
     return p && egen(ETIKETT, p.status) ? ETIKETT[p.status] : ETIKETT.utkast;
   }
 
-  const api = { valideraGranskning, statusEtikett, STATUSAR, valideraRecept, valideraReceptFull, valideraAlla, delaUpp, felText, varningText, STEGTYPER: Object.keys(STEGTYPER), RECEPTFALT: [...RECEPTFALT] };
+  const api = { valideraGranskning, statusEtikett, STATUSAR, valideraRecept, valideraReceptFull, valideraAlla, delaUpp, felText, varningText, STEGTYPER: Object.keys(STEGTYPER), DELAR: DELAR.slice(), MAXTID, RECEPTFALT: [...RECEPTFALT] };
   root.ReceptValidering = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

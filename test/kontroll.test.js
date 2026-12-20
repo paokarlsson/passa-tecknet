@@ -327,3 +327,71 @@ test('kollision: glidningen till och från vila larmar inte (proven ligger inom 
     assert.ok(res.t >= tl.slagStart && res.t <= tl.slagSlut, `${id}: t=${res.t}`);
   }
 });
+
+// ------------------------------------------------------------------ B20: utanför bild
+test('bild: fixturen «utanför bild» ger fel med mätvärde i mm och svensk text, och inga andra fel', () => {
+  const r = fixtur('utanfor-bild');
+  assert.strictEqual(r.lex, undefined, 'fixturen har inget lex');
+  assert.strictEqual(r.ord, 'hej');
+  const tl = T.kompilera(r);
+  const res = K.bild(r);
+  assert.strictEqual(res.fel.length, 1, JSON.stringify(res.fel));
+  const f = res.fel[0];
+  assert.strictEqual(f.typ, 'utanför bild');
+  assert.strictEqual(f.hand, 'H');
+  assert.ok(Number.isFinite(f.varde) && f.varde > 0 && f.varde < 1000, `varde ${f.varde} i mm`);
+  assert.ok(f.t >= tl.slagStart && f.t <= tl.slagSlut, `t=${f.t}`);
+  assert.match(f.text, /^hej vid \d+\.\d\d s: handen är \d+ mm utanför bild$/);
+  assert.strictEqual(res.varst, f.varde);
+  // Inom räckvidd: bara bildkontrollen larmar, och kontrolleraTecken tar med den.
+  const alla = K.kontrolleraTecken(r);
+  assert.deepStrictEqual(alla.fel.map((x) => x.typ), ['utanför bild']);
+  assert.deepStrictEqual(alla.bild, res);
+  // En större ruta via val släpper igenom fixturen.
+  assert.deepStrictEqual(K.bild(r, { bild: { upp: 2 } }).fel, []);
+});
+
+test('bild: GRANS.bild ligger innanför kamerans utsnitt i render3d.js', () => {
+  const b = K.GRANS.bild;
+  assert.deepStrictEqual([b.x, b.upp, b.ned], [0.5, 0.45, -0.45]);
+  // fov 21°, avstånd 3,3 m, zoom 1,22 × 0,96 (appens kvadratiska duk).
+  const halv = 3.3 * Math.tan(10.5 * Math.PI / 180) / (1.22 * 0.96);
+  assert.ok(b.x < halv && b.upp < halv && -b.ned < halv, `halva utsnittet ${halv.toFixed(3)} m`);
+  const src = fs.readFileSync(path.join(MOTOR, 'render3d.js'), 'utf8');
+  assert.match(src, /PerspectiveCamera\(21,/);
+  assert.match(src, /D = 3\.3/);
+});
+
+test('bild: 6 recept × 10 tecknare ger 0 fel i bild och i kontrolleraTecken', () => {
+  const recept = Object.entries(R);
+  assert.ok(recept.length >= 6 && U.FORVAL.length >= 10);
+  const fel = [];
+  let antal = 0;
+  try {
+    for (const u of U.FORVAL) {
+      T.sattFigur(U.los(u).matt);
+      for (const [id, r] of recept) {
+        const res = K.bild(r);
+        assert.ok(Number.isFinite(res.varst) && res.varst < 0, `${u.namn}/${id}: varst ${res.varst}`);
+        for (const f of res.fel) fel.push(`${u.namn}/${id}: ${f.text}`);
+        for (const f of K.kontrolleraTecken(r).fel) fel.push(`${u.namn}/${id} (alla): ${f.typ} ${f.text || f.varde}`);
+        antal++;
+      }
+    }
+  } finally {
+    T.sattFigur();
+  }
+  assert.strictEqual(antal, recept.length * U.FORVAL.length);
+  assert.deepStrictEqual(fel, []);
+});
+
+test('bild: kontrollerna ändrar inte fixturen eller recepten', () => {
+  const fall = [['utanfor-bild', fixtur('utanfor-bild')], ...Object.entries(R)];
+  for (const [id, r] of fall) {
+    const fore = structuredClone(r);
+    K.bild(r);
+    K.kontrolleraTecken(r);
+    assert.deepStrictEqual(r, fore, `${id} ändrades`);
+  }
+  assert.deepStrictEqual(fixtur('utanfor-bild'), fall[0][1]);
+});

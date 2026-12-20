@@ -382,3 +382,114 @@ test('B18: del är inte tillåtet på ett håll-steg', () => {
   r.steg[0].del = 'pek';
   assert.deepStrictEqual(valideraRecept('tack', r), ["tack: steg[0].del: okänt fält 'del'"]);
 });
+
+// Sprint 30 (B18): handdelar, orimliga tider och fält per stegtyp, före kompilera.
+const RV = require('../motor/validera.js');
+const T = globalThis.Tecken;
+
+test('B18: DELAR stämmer med engine.js handGeom().delar', () => {
+  const g = T.handGeom([0, 0, 0], [0, 1, 0], [0, 0, 1], 1, T.handform('flat'));
+  assert.deepStrictEqual([...RV.DELAR].sort(), Object.keys(g.delar).sort());
+});
+
+test("B18: del 'pektop' i start ger svenskt fel och inget TypeError, före kompilera", () => {
+  const r = kopia('hej');
+  r.start.del = 'pektop';
+  let fel;
+  assert.doesNotThrow(() => { fel = RV.valideraReceptFull('hej', r).fel; });
+  assert.strictEqual(fel.length, 1, fel.join('\n'));
+  assert.match(fel[0], /^hej: start\.del: okänd handdel "pektop" \(giltiga: handled, .*pektopp.*\)$/);
+  assert.ok(!('hej' in delaUpp(Object.assign({}, recept, { hej: r })).giltiga));
+});
+
+test('B18: fel del i ett kontaktsteg ger fel', () => {
+  const r = kopia('tack');
+  r.steg.push({ typ: 'kontakt', mot: 'mun', del: 'pektop' });
+  const fel = valideraRecept('tack', r);
+  assert.deepStrictEqual(fel, ['tack: steg[' + (r.steg.length - 1) + '].del: okänd handdel "pektop" (giltiga: ' + RV.DELAR.join(', ') + ')']);
+});
+
+test('B18: andraDel med fel namn ger fel i start och i steg', () => {
+  const r = kopia('kaffe');
+  r.start.andraDel = 'peksidan';
+  assert.deepStrictEqual(valideraRecept('kaffe', r).map((x) => x.split(' (')[0]), ['kaffe: start.andraDel: okänd handdel "peksidan"']);
+  const s = kopia('tack');
+  s.steg.push({ typ: 'kontakt', mot: 'andra', andraDel: 'ryggen' });
+  const fel = valideraRecept('tack', s);
+  assert.strictEqual(fel.length, 1);
+  assert.match(fel[0], /andraDel: okänd handdel "ryggen"/);
+  assert.doesNotThrow(() => valideraRecept('tack', Object.assign(kopia('tack'), { start: { kontakt: 'mun', del: 7 } })));
+});
+
+test('B18: tid 60 s ger fel, 5 s går bra', () => {
+  const r = kopia('tack');
+  r.steg[0].tid = 60;
+  assert.deepStrictEqual(valideraRecept('tack', r), ['tack: steg[0].tid: orimlig tid 60 s (högst 5 s)']);
+  r.steg[0].tid = 5;
+  assert.deepStrictEqual(valideraRecept('tack', r), []);
+});
+
+test('B18: inget av de 6 recepten har ett steg över MAXTID', () => {
+  const max = (lista) => (lista || []).reduce((m, s) => Math.max(m, s.tid || 0, max(s.steg)), 0);
+  for (const id of Object.keys(recept)) {
+    assert.ok(max(recept[id].steg) <= RV.MAXTID, id);
+    if (recept[id].V) assert.ok(max(recept[id].V.steg) <= RV.MAXTID, id);
+  }
+});
+
+test('B18: fält som inte hör till stegtypen ger fel', () => {
+  const fall = [
+    [{ typ: 'håll', del: 'toppar' }, 'del'],
+    [{ typ: 'för', hall: 'fram', mot: 'mun' }, 'mot'],
+    [{ typ: 'för', hall: 'fram', lyft: 0.02 }, 'lyft'],
+    [{ typ: 'cirkel', u: 'upp', w: 'höger', form: 'flat' }, 'form'],
+    [{ typ: 'form', till: 'flat', andraDel: 'rygg' }, 'andraDel'],
+    [{ typ: 'slå', hall: 'fram', kontakt: 'mun' }, 'kontakt'],
+  ];
+  for (const [steg, falt] of fall) {
+    const r = kopia('tack');
+    r.steg.push(steg);
+    assert.deepStrictEqual(valideraRecept('tack', r), ['tack: steg[' + (r.steg.length - 1) + '].' + falt + ": okänt fält '" + falt + "'"], steg.typ + '.' + falt);
+  }
+});
+
+test('B18: fälten finns kvar där byggHand läser dem', () => {
+  const r = kopia('tack');
+  r.steg.push({ typ: 'kontakt', mot: 'mun', del: 'toppar', lyft: 0.02, lyftHall: 'fram', form: 'flat' });
+  r.steg.push({ typ: 'för', hall: 'fram', form: 'flat' }, { typ: 'slå', hall: 'ned', form: 'flat' }, { typ: 'vrid', till: 'upp', form: 'flat' });
+  assert.deepStrictEqual(valideraRecept('tack', r), []);
+  assert.doesNotThrow(() => T.kompilera(r));
+});
+
+test("B18: alla 6 recept godkänns, kaffe med lex '02042' inräknat", () => {
+  assert.strictEqual(recept.kaffe.lex, '02042');
+  const u = delaUpp(recept);
+  assert.deepStrictEqual(u.fel, []);
+  assert.deepStrictEqual(Object.keys(u.giltiga).sort(), Object.keys(recept).sort());
+  for (const id of Object.keys(recept)) assert.doesNotThrow(() => T.kompilera(recept[id]), id);
+});
+
+test('B18: recept med bara varningar finns kvar i delaUpp().giltiga', () => {
+  const r = kopia('tack');
+  r.steg[1].rikt = 'fram';
+  r.steg[1].vrid = 'fram';
+  const u = delaUpp(Object.assign({}, recept, { tack: r }));
+  assert.deepStrictEqual(u.fel, []);
+  assert.strictEqual(u.giltiga.tack, r);
+  assert.ok(u.varningar.length >= 1);
+});
+
+// Testaren s30: orimlig tid och fel handdel fångas även i nästlade upprepa-steg,
+// och del på ett cirkelsteg (som inte läser del) ger 'okänt fält'.
+test('B18: nästlade steg i upprepa kontrolleras för tid och handdel', () => {
+  const r = kopia('tack');
+  r.steg.push({ typ: 'upprepa', n: 2, steg: [{ typ: 'för', tid: 60, hall: [0, 1, 0] }] });
+  assert.deepStrictEqual(valideraRecept('tack', r), [`tack: steg[${r.steg.length - 1}].steg[0].tid: orimlig tid 60 s (högst 5 s)`]);
+  const k = kopia('tack');
+  k.steg.push({ typ: 'upprepa', n: 2, steg: [{ typ: 'kontakt', tid: 0.3, kontakt: 'andra', del: 'pektop' }] });
+  const fel = valideraRecept('tack', k);
+  assert.ok(fel.some((t) => t.includes(`steg[${k.steg.length - 1}].steg[0].del: okänd handdel "pektop"`)), fel.join('\n'));
+  const c = kopia('tack');
+  c.steg.push({ typ: 'cirkel', tid: 0.5, u: [1, 0, 0], w: [0, 1, 0], radie: 0.05, del: 'flata' });
+  assert.deepStrictEqual(valideraRecept('tack', c), [`tack: steg[${c.steg.length - 1}].del: okänt fält 'del'`]);
+});
