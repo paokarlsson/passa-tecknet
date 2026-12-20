@@ -638,6 +638,7 @@ export class TeckenScen {
   /** Rita tecknet vid tiden t. val: vy, spegel (vänsterhänt), zoom, helfigur. */
   visa(tl, t, val = {}) {
     let H = T.poseVid(tl.H, t), Vp = T.poseVid(tl.V, t);
+    const blickPose = { H, V: Vp };   // C3: före speglingen, blicken vänds i visaPoser
     if (val.spegel) { const h2 = T.speglaPose(Vp); Vp = T.speglaPose(H); H = h2; }
     const blink = Math.max(0, 1 - Math.abs(((t + 0.6) % 2.7) - 1.3) / 0.07);
     const mun = val.munAv || !tl.mun ? null : T.munVid(tl.mun, t);
@@ -645,7 +646,8 @@ export class TeckenScen {
     let huvudLage = tl.huvud ? T.huvudVid(tl.huvud, t) : null;
     if (huvudLage && val.spegel) huvudLage = Object.assign({}, huvudLage, { vrid: -huvudLage.vrid, luta: -huvudLage.luta });
     // C3: val.blickLage går före spåret, som brynLage. Speglingen vänds i visaPoser.
-    const blickLage = tl.blick && T.blickVid ? T.blickVid(tl.blick, t) : null;
+    if (huvudLage) blickPose.huvud = tl.huvud ? T.huvudVid(tl.huvud, t) : null;
+    const blickLage = tl.blick && T.blickVid ? T.blickVid(tl.blick, t, blickPose) : null;
     this.visaPoser({ H, V: Vp }, Object.assign({ blink, mun, brynLage, huvudLage, blickLage }, val));
   }
   /** Figuren i vila, för porträtt och provning av kläder. */

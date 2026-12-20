@@ -112,6 +112,11 @@ window.qaSammaTecken = function (ids, lista, cell, tider) {
 // C1: receptets brynspår som text, t.ex. 'lyft' eller 'förlopp: lyft → ihop'.
 const brynText = (b) => (!b ? 'neutrala (inget spår)' : Array.isArray(b) ? b.join(' → ') : 'förlopp: ' + (b.forlopp || []).join(' → '));
 // C2: receptets huvudspår som text, på samma sätt.
+// C3: receptets blickspår som text.
+const blickText = (h) => (!h ? 'mot betraktaren (inget spår)' : Array.isArray(h) ? h.join(' → ') : 'förlopp: ' + (h.forlopp || []).join(' → '));
+// C7: frågeansiktet som text, alltid med märket att det är ett ogranskat utkast.
+const ANSIKTSMARKE = 'ogranskat utkast – kontroll mot källa och tecknare (F1) återstår';
+const ansiktsText = (a) => (!a ? 'inget' : (typeof a === 'string' ? a : 'förlopp: ' + (a.forlopp || []).join(' → ')) + ' (' + ANSIKTSMARKE + ')');
 const huvudText = (h) => (!h ? 'neutralt (inget spår)' : Array.isArray(h) ? h.join(' → ') : 'förlopp: ' + (h.forlopp || []).join(' → '));
 window.qaArk = function (id, cell) {
   cell = cell || 220;
@@ -132,7 +137,7 @@ window.qaArk = function (id, cell) {
   ctx.fillText(st.status === 'godkant' ? 'Godkänt' : st.status === 'granskat' ? 'Granskat' : 'Ogranskat utkast', x + 14, f * 1.6);
   ctx.fillStyle = '#2a2136'; ctx.font = Math.round(f * 0.8) + 'px sans-serif';
   [['status', st.text.slice(8)], ['id', id], ['ord', recept.ord || ''], ['total tid', tl.total.toFixed(2) + ' s'],
-   ['slag', tl.slagStart.toFixed(2) + '–' + tl.slagSlut.toFixed(2) + ' s'], ['bryn', brynText(recept.bryn)], ['huvud', huvudText(recept.huvud)]]
+   ['slag', tl.slagStart.toFixed(2) + '–' + tl.slagSlut.toFixed(2) + ' s'], ['bryn', brynText(recept.bryn)], ['huvud', huvudText(recept.huvud)], ['blick', blickText(recept.blick)], ['ansikte', ansiktsText(recept.ansikte)]]
     .forEach(([k, v], i) => ctx.fillText(k + ': ' + v, x + 14, f * (2.9 + i * 1.15)));
   // Tolv rutor över slaget, samma tidsformel som qa().
   const a = tl.slagStart - 0.1, b = tl.slagSlut + 0.12, n = 12;
@@ -141,7 +146,7 @@ window.qaArk = function (id, cell) {
     scen.visa(tl, t, {});
     klistra(ctx, i % kol, 1 + Math.floor(i / kol), cell, id + '  ' + t.toFixed(2) + ' s');
   }
-  return { id, ord: recept.ord, status: st.status, bryn: recept.bryn || null, huvud: recept.huvud || null, total: +tl.total.toFixed(2), slag: [+tl.slagStart.toFixed(2), +tl.slagSlut.toFixed(2)], mitt: +tMitt.toFixed(2) };
+  return { id, ord: recept.ord, status: st.status, bryn: recept.bryn || null, huvud: recept.huvud || null, blick: recept.blick || null, ansikte: recept.ansikte || null, ansiktsmarke: recept.ansikte ? ANSIKTSMARKE : null, total: +tl.total.toFixed(2), slag: [+tl.slagStart.toFixed(2), +tl.slagSlut.toFixed(2)], mitt: +tMitt.toFixed(2) };
 };
 // Läget qa.html?ark=ID visar arket direkt i webbläsaren.
 const arkId = new URLSearchParams(location.search).get('ark');

@@ -56,6 +56,26 @@ som en lista som summeras (`["fram", "höger"]`) eller som `[x, y, z]`. Längder
   neutralt före och efter slaget. Tecknaren vrider huvudet högst ca 25 grader. Vid
   vänsterhänt visning speglas vrid och luta. Okända lägen ger fel i valideringen. Lägena är
   egna utkast och inte granskade. Fraslång skakning (C8) kommer senare.
+  Läget `fram-nick` (C7) är huvudet fram med en lätt nick framåt.
+- **`blick`** (receptfält, byggt likt `bryn`) ger ögonen ett eget spår: `"blick": ["hoger"]` eller
+  `"blick": { "forlopp": ["upp", "hand-hoger"] }`. Fasta lägen: `betraktare`, `upp`, `ner`,
+  `vanster`, `hoger`, `fram-vanster` och `fram-hoger`. Handlägen (C3): `hand-hoger` och
+  `hand-vanster` följer den egna handen och `hander` tittar mot mitten av båda händerna.
+  `Tecken.blickVid(tl.blick, t, pose)` ger `{ x, y }` i −1..1, där x > 0 är åt +x i världen
+  (betraktarens höger) och y > 0 uppåt. För handlägena är `pose = { H, V }` från
+  `Tecken.poseVid` vid samma t (valfritt `huvud` från `huvudVid`): handens position minus
+  ögonens mitt i huvudets koordinater (huvudets nick, vridning och lutning räknas bort), x = dx / 0,25
+  och y = dy / 0,2, begränsat till −1..1.
+  Utan pose används reservvärden (som `fram-hoger` och `fram-vanster`), så att äldre anrop
+  fungerar som förut. render3d skickar med posen och speglar blicken vid vänsterhänt visning.
+  Okända lägen ger fel i valideringen. Lägena är egna utkast och inte granskade.
+- **`ansikte`** (receptfält, C7) ger ett frågeansikte: `"ansikte": "fraga-jn"` eller
+  `"ansikte": { "forlopp": ["fraga-jn", "fraga-ord"] }`. Förval i `Tecken.ANSIKTE`:
+  `fraga-jn` (ja/nej-fråga: bryn `lyft`, huvud `fram-nick`) och `fraga-ord` (frågeordsfråga:
+  bryn `sank+ihop`, huvud `fram`). Fältet blir bryn- och huvudspår om receptet saknar egna
+  `bryn` respektive `huvud`. Egna spår går alltid före. Okända namn ger fel i valideringen och
+  i `kompilera`. Ansiktena är **ogranskade utkast – kontroll mot källa och tecknare (F1)
+  återstår**, och QA-arket visar det märket.
 
 Exempel (påhittade rörelser, inget riktigt tecken):
 

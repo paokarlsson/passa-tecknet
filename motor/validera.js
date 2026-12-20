@@ -179,6 +179,19 @@
       });
     };
 
+    // C7: ansikte är ett förvalsnamn ur Tecken.ANSIKTE eller { forlopp: [...] }.
+    const ansikte = (sokvag, a) => {
+      if (a === undefined) return;
+      const tillatna = Object.keys(T.ANSIKTE || {});
+      const kolla = (s, x) => {
+        if (typeof x !== 'string' || !Object.prototype.hasOwnProperty.call(T.ANSIKTE || {}, x)) f(s, 'okänt frågeansikte ' + visa(x) + ' (tillåtna: ' + tillatna.join(', ') + ')');
+      };
+      if (typeof a === 'string') return kolla(sokvag, a);
+      if (!a || typeof a !== 'object' || ARRAYFORM(a) || !ARRAYFORM(a.forlopp)) return f(sokvag, "måste vara ett frågeansikte ('" + tillatna.join("' eller '") + "') eller { forlopp: [...] }, fick " + visa(a));
+      if (!a.forlopp.length) return f(sokvag + '.forlopp', 'måste ha minst ett frågeansikte');
+      a.forlopp.forEach((x, i) => kolla(sokvag + '.forlopp[' + i + ']', x));
+    };
+
     if (!r || typeof r !== 'object' || ARRAYFORM(r)) { f('(recept)', 'måste vara ett objekt'); return fel; }
     saknas(r, ['form', 'rikt', 'vrid', 'steg'], '');
     if (r.form !== undefined) form('form', r.form);
@@ -190,6 +203,7 @@
     bryn('bryn', r.bryn);
     huvud('huvud', r.huvud);
     blick('blick', r.blick);
+    ansikte('ansikte', r.ansikte);
     if (r.hander !== undefined && r.hander !== 'höger' && r.hander !== 'båda') f('hander', "måste vara 'höger' eller 'båda', fick " + visa(r.hander));
     if (r.bekvam !== undefined) ändligt('bekvam', r.bekvam);
     if (r.V !== undefined) {

@@ -49,11 +49,11 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 |---|---|---|---|---|---|---|---|
 | C1 | Ögonbryn | 2 Prototyp | Måste | Klar | M | Brynen kan lyftas, sänkas och dras ihop, med ett eget spår i receptet som munnen har. | B2 |
 | C2 | Huvudrörelser | 2 Prototyp | Måste | Klar | M | Nick, skakning, lutning och huvud framåt, med eget spår. | B1 |
-| C3 | Blick | 2 Prototyp | Måste | Pågår | M | Ögonen kan titta på betraktaren, på händerna eller mot en plats i rummet. | B1 |
+| C3 | Blick | 2 Prototyp | Måste | Klar | M | Ögonen kan titta på betraktaren, på händerna eller mot en plats i rummet. | B1 |
 | C4 | Blinkning vid frasgräns | 3 Innehåll | Bör | Att göra | S | Figuren blinkar naturligt och vid slutet av en fras. | C3 |
 | C5 | Axlar och överkropp | 3 Innehåll | Bör | Att göra | M | Överkroppen kan luta och vrida sig, och axlarna kan ryckas. | B1 |
 | C6 | Kinder och läppar för storlek och sätt | 3 Innehåll | Kan | Att göra | M | Uppblåsta kinder, spända läppar och andra munformer som inte kommer från svenskan. | B2 |
-| C7 | Frågeansikte | 2 Prototyp | Måste | Att göra | M | Ja/nej-frågor och frågeordsfrågor har sina ansikten, kontrollerade mot källa och tecknare. | C1, C2, F1 |
+| C7 | Frågeansikte | 2 Prototyp | Måste | AI klar | M | Ja/nej-frågor och frågeordsfrågor har sina ansikten, kontrollerade mot källa och tecknare. | C1, C2, F1 |
 | C8 | Nekande huvudskakning | 2 Prototyp | Måste | Att göra | S | Huvudet kan skaka över en hel fras, inte bara ett tecken. | C2 |
 | C9 | Känsloansikten | 3 Innehåll | Bör | Att göra | M | Glad, ledsen, arg, förvånad, trött och rädd går att läsa utan text. | C1 |
 

@@ -1,0 +1,112 @@
+{
+ "matt": "2026-12-20T12:08:00.926Z",
+ "agenter": [
+  {
+   "etikett": "arkitekt:s23",
+   "fas": "Sprintar",
+   "roll": "arkitekt",
+   "input": 12,
+   "cache_skapad": 89914,
+   "cache_last": 413783,
+   "output": 3864,
+   "total": 507573,
+   "svar": 6,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "testare:s23",
+   "fas": "Sprintar",
+   "roll": "testare",
+   "input": 23,
+   "cache_skapad": 101278,
+   "cache_last": 1022472,
+   "output": 8820,
+   "total": 1132593,
+   "svar": 12,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "release:s23",
+   "fas": "Sprintar",
+   "roll": "release",
+   "input": 2,
+   "cache_skapad": 69050,
+   "cache_last": 0,
+   "output": 245,
+   "total": 69297,
+   "svar": 1,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "utvecklare:s23",
+   "fas": "Sprintar",
+   "roll": "utvecklare",
+   "input": 23,
+   "cache_skapad": 60292,
+   "cache_last": 1079143,
+   "output": 16625,
+   "total": 1156083,
+   "svar": 12,
+   "modell": "claude-opus-5-5"
+  }
+ ],
+ "perRoll": {
+  "arkitekt": {
+   "input": 12,
+   "cache_skapad": 89914,
+   "cache_last": 413783,
+   "output": 3864,
+   "total": 507573,
+   "svar": 6
+  },
+  "testare": {
+   "input": 23,
+   "cache_skapad": 101278,
+   "cache_last": 1022472,
+   "output": 8820,
+   "total": 1132593,
+   "svar": 12
+  },
+  "release": {
+   "input": 2,
+   "cache_skapad": 69050,
+   "cache_last": 0,
+   "output": 245,
+   "total": 69297,
+   "svar": 1
+  },
+  "utvecklare": {
+   "input": 23,
+   "cache_skapad": 60292,
+   "cache_last": 1079143,
+   "output": 16625,
+   "total": 1156083,
+   "svar": 12
+  }
+ },
+ "workflows": {
+  "input": 60,
+  "cache_skapad": 320534,
+  "cache_last": 2515398,
+  "output": 29554,
+  "total": 2865546,
+  "svar": 31
+ },
+ "huvud": {
+  "input": 0,
+  "cache_skapad": 0,
+  "cache_last": 0,
+  "output": 0,
+  "total": 0,
+  "svar": 0,
+  "modell": null
+ },
+ "totalt": {
+  "input": 60,
+  "cache_skapad": 320534,
+  "cache_last": 2515398,
+  "output": 29554,
+  "total": 2865546,
+  "svar": 31
+ }
+}
