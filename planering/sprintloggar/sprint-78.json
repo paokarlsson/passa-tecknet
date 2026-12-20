@@ -1,0 +1,201 @@
+{
+ "sprint": 78,
+ "start": "2026-12-20T21:35:39.000Z",
+ "slut": "2026-12-20T21:41:42.000Z",
+ "tid_s": 457,
+ "mal": "Sprint 78 är en liten sprint (sprint 77 tog 1176 s), med tre parallella spår och ungefär hälften så mycket innehåll. (1) Cirka 5 nya tecken i Pekningar och pers",
+ "plan": "E4:0.022,K8:0.3,R10:0.3",
+ "lage": "godkand",
+ "utfall": "committad",
+ "leverans_fran_testaren": {
+  "klara": "",
+  "delvis": "E4:0.022,K8:0.3,R10:0.3"
+ },
+ "leverans_registrerad": {
+  "klara": "",
+  "delvis": "K8:0.3,R10:0.3,E4:0.022"
+ },
+ "skriptets_rattningar": [
+  "E4 RAKNAT 5 nya tecken -> 0.022"
+ ],
+ "tecken_i_spelet": 205,
+ "tester": {
+  "tests": 1055,
+  "pass": 1054,
+  "fail": 0,
+  "roda": []
+ },
+ "tokens": {
+  "input": 140,
+  "cache_skapad": 494014,
+  "cache_last": 6626825,
+  "output": 54626,
+  "total": 7175605,
+  "svar": 72
+ },
+ "commit": "",
+ "ci": "",
+ "arkitektens_justeringar_ej_tillampade": null,
+ "agenter": {
+  "arkitekt:s78": {
+   "mal": "Sprint 78 är en liten sprint (sprint 77 tog 1176 s), med tre parallella spår och ungefär hälften så mycket innehåll. (1) Cirka 5 nya tecken i Pekningar och personer, med Resa och väder som reserv (E4). (2) De sex återkommande personerna med namn finns som en testad motordel, där kläder och bakgrund följer teckenkategorin (K8, första delen). (3) Spelet får valfritt ljud: det är avstängt från början, slås på med en högtalarknapp och valet sparas (R10, första delen).",
+   "uppgifter": [
+    {
+     "id": "E4",
+     "andel": 0.022,
+     "klart_nar": "Cirka 5 nya tecken (minst 3) i Pekningar och personer (i dag 12 av 20), annars i Resa och väder (24 av 30). De är körda med samma kedja som npm run tecken mot lexikondumpen och klarar valideraRecept och kontrolleraTecken med 0 fel för alla förvalda tecknare. De ligger som ogranskade utkast med lex-nummer i data/tecken.json, med en post i data/granskning.json, en kategori i data/omfang.json och bara de använda raderna i data/lexikon/urval.csv. Det finns ett test, test/e4-pekningar-sprint78.test.js, och en daterad rad i planering/teckenko.md. Snapshot-fixturen är uppdaterad och npm test är grönt. Andelen räknas av releaseskriptet."
+    },
+    {
+     "id": "K8",
+     "andel": 0.3,
+     "klart_nar": "motor/personer.js exporterar TeckenPersoner med sex personer (namn, ålder, vad de gillar och en kort presentation på svenska). De bygger på förvalda tecknare i TeckenUtseende.FORVAL och skiljer sig i ålder, hudton, hår, kropp och kön, och en av dem sitter i rullstol. Situationerna hemma, skola-jobb, mat-fika, ute-väder, resa, djur och standard ger kläder, huvudbonad, bakgrundsfärg och rekvisita. Funktionen personISituation(namn, kategoriId) ger ett komplett utseende. test/k8-personer.test.js (Node) är grönt och kontrollerar att tröjan når minst 3:1 mot duken och att händerna når minst 2,6:1 mot tröjan i varje situation. Det kontrollerar också att samma person aldrig kommer två gånger i rad med nastaInomSex."
+    },
+    {
+     "id": "R10",
+     "andel": 0.3,
+     "klart_nar": "app/ljud.js spelar rätt, fel och kort med Web Audio, utan ljudfiler. Ljudet är avstängt från början och valet sparas i localStorage. Ingen AudioContext skapas förrän ljudet slås på, och vibration används bara när ljudet är på. En högtalarknapp i app/index.html har aria-pressed och ett tillgängligt namn, och rätt och fel i spelet spelar ljud när ljudet är på. ljud.js är precachad i app/sw.js. test/ljud.test.js (Node) är grönt, och det är r7-kontrast, pwa och m6-axe också."
+    }
+   ],
+   "design": "Tre spår som är oberoende och rör olika filer. Spår A äger allt teckendata (data/ och teckenkön) och lägger in tecken på ett ställe. Spår B lägger personerna i en ny motorfil, motor/personer.js, och rör varken motor/utseende.js eller appen. De kopplas in i spelet och pluggläget i en senare K8-del. Spår C äger app/index.html, app/sw.js och den nya filen app/ljud.js. Ingen fil delas mellan spåren. Spår B:s nya fil laddas inte i någon html-sida i den här sprinten, så den krockar inte med spår C. Varje spår kör bara sina egna tester och sedan hela sviten om tiden räcker. Ingen commit, ingen push.",
+   "spar": [
+    {
+     "namn": "A: Tecken i Pekningar och personer (E4)",
+     "uppgifter": [
+      "E4"
+     ],
+     "filer": [
+      "data/tecken.json",
+      "data/granskning.json",
+      "data/omfang.json",
+      "data/lexikon/",
+      "planering/teckenko.md",
+      "planering/produktionslogg.csv",
+      "test/e4-pekningar-sprint78.test.js",
+      "test/fixtur/tecken-snapshot.json"
+     ],
+     "tester": [
+      "test/e4-pekningar-sprint78.test.js",
+      "test/tecken.test.js",
+      "test/snapshot.test.js",
+      "test/omfang.test.js",
+      "test/lexikon-utdrag.test.js",
+      "test/utkast.test.js"
+     ],
+     "design": "Mål: cirka 5 nya gröna tecken, minst 3. Kategorin är Pekningar och personer (pekningar-personer, 12 av 20 i spelet). Kör kedjan i verktyg/tecken.mjs (npm run tecken) mot /tmp/claude-0/s/110202904289/scratchpad/lexikon/lexicon-data.csv för ord som saknas, till exempel kompis, vän, pojke, flicka, kvinna, man, han, hon, döv, gäst och granne. Kolla först i planering/teckenko.md vilka som är parkerade och varför, och hoppa över dem som väntar på luckor (B28, F1). Ta den första varianten som klarar valideraRecept och kontrolleraTecken med 0 fel för alla förvalda tecknare (tydlig-3d, docs/varianter.md). Byt en variant som är samma tecken som ett befintligt ord (A8, snapshot-förväxling). Om färre än 3 blir gröna inom cirka 90 s fyller du på från Resa och väder (resa-vader) och nämner det i testet. För varje tecken: recept med lex-nummer i data/tecken.json, en post i data/granskning.json (utkast, ogranskad), kategorin i data/omfang.json och bara de använda raderna i data/lexikon/urval.csv (symboler.json:s förekomst följer urvalet). Munspåren är neutrala. Skriv B24 så här: 'lexikonets attityd, teamets val 2026-12-20, kan ändras av produktägaren'. Skriv test/e4-pekningar-sprint78.test.js som en kopia av mönstret i test/e4-hemma-sprint77.test.js, med LEX-tabell, KAT och en kommentar om bortvalda ord. Uppdatera snapshot-fixturen med verktyg/snapshot.mjs (läs inte fixturen). Lägg en daterad rad 'Uppdaterat i sprint 78 (E4)' i planering/teckenko.md och en rad i produktionslogg.csv som tidigare sprintar. Checka aldrig in lexikondumpen."
+    },
+    {
+     "namn": "B: Sex återkommande personer (K8, del 1)",
+     "uppgifter": [
+      "K8"
+     ],
+     "filer": [
+      "motor/personer.js",
+      "test/k8-personer.test.js"
+     ],
+     "tester": [
+      "test/k8-personer.test.js",
+      "test/k6-kroppar.test.js",
+      "test/r7-kontrast.test.js"
+     ],
+     "design": "Ny fil motor/personer.js i samma IIFE-mönster som motor/utseende.js: (function(root){...; root.TeckenPersoner = {...}})(typeof window!=='undefined'?window:globalThis). Den läser root.TeckenUtseende, och i Node ger testet require('../motor/utseende.js') först. Ändra inte utseende.js. Sex personer i PERSONER: Alma (kvinna, 34 år), Samir (man, 41), Ingrid (äldre, 72), Kofi (man, kraftig, 28), Tage (barn, 9) och Nora (rullstol, 30). Varje person har namn, ålder, gillar (en kort fras) och presentation (en mening på svenska) och utgår från sin FORVAL-post. SITUATIONER per kategori-id i data/omfang.json: hemma (hemma-skola-jobb), mat-fika, ute-väder (resa-vader), resa, djur och standard för övriga kategorier. Varje situation har bakgrund (namn och färg), rekvisita (namn) och kläder (en funktion eller tabell som sätter overdel, overdelFarg och vid behov huvudbonad, till exempel mössa ute och förkläde eller tröja i köket). Välj overdelFarg bara ur TeckenUtseende.TROJTYG. Om färgen ger under 2,6:1 mot personens hud faller den tillbaka till autoFarg-logiken (vanilj eller svart). personISituation(namn, kategoriId) ger Object.assign({}, FORVAL-posten, situationens kläder, {situation, bakgrund, rekvisita}). nastaInomSex(forraNamn, slump) väljer aldrig samma person två gånger i rad (K3). Testet kontrollerar sex unika namn, att alla 6×7 kombinationer ger utseenden som går igenom TeckenUtseende.los utan fel, att händerna når minst 2,6:1 mot tröjan, att tröjan når minst 3:1 mot duken (#eef1f4 och #e3e8ec, samma som r7-kontrast), att exakt en person sitter i rullstol, att minst tre åldersgrupper finns och att nastaInomSex aldrig upprepar på 200 dragningar. Kommentera filen på svenska."
+    },
+    {
+     "name_placeholder": "",
+     "namn": "C: Valfritt ljud med högtalarknapp (R10, del 1)",
+     "uppgifter": [
+      "R10"
+     ],
+     "filer": [
+      "app/ljud.js",
+      "app/index.html",
+      "app/sw.js",
+      "test/ljud.test.js"
+     ],
+     "tester": [
+      "test/ljud.test.js",
+      "test/pwa.test.js",
+      "test/r7-spelvy.test.js",
+      "test/m6-axe.test.js",
+      "test/spel.test.js"
+     ],
+     "design": "Ny fil app/ljud.js i IIFE-mönster: root.Ljud = skapaLjud({lagring, skapaKontext, vibrera}), som går att injicera för Node-testet, och standardvärden från window. API: paSlaget(), slaPa(), slaAv(), vaxla(), spela('ratt'|'fel'|'kort'). Nyckeln i localStorage är 'passa-tecknet:ljud' och är 'av' från början. AudioContext skapas lat vid första slaPa() eller spela() när ljudet är på, aldrig annars. Ljuden görs med en OscillatorNode och en GainNode i Web Audio, inga ljudfiler: rätt är två stigande toner (cirka 660 och 880 Hz, 0,12 s), fel en fallande ton (cirka 220 Hz, 0,2 s) och kort ett klick (cirka 0,04 s). navigator.vibrate anropas bara när ljudet är på, kort vid fel. I app/index.html laddas ljud.js före spel.js-blocket. Lägg en högtalarknapp i toppremsan med aria-pressed och aria-label 'Ljud av' eller 'Ljud på' och minst 24x24 px. Använd en ikon ur ikoner.js om det finns en högtalare, annars en text eller SVG inline med design.css-variabler. Lägg också anrop till Ljud.spela('ratt' eller 'fel') där rätt och fel redan meddelas (aria-live-stället) och 'kort' när ett nytt kort visas. Lägg './ljud.js' i precachelistan i app/sw.js. test/ljud.test.js (Node): ljudet är av från början, valet sparas och läses tillbaka, ingen kontext skapas och spela() är tyst när ljudet är av, en kontext skapas efter slaPa(), vibrate anropas inte när ljudet är av, och index.html har knappen med aria-pressed och laddar ljud.js före spel.js. Blixt, konfetti och glyfbyte ingår inte i den här delen."
+    }
+   ],
+   "slut_pa_ai_arbete": false,
+   "justeringar": [],
+   "tog_med_nasta": false
+  },
+  "utvecklare3:s78": {
+   "sammanfattning": "R10 del 1 är klar och testerna är gröna (123 av 123 i mina egna testfiler). Ny fil app/ljud.js byggd i IIFE-mönster. root.Ljud = skapaLjud({lagring, skapaKontext, vibrera}), och allt kan injiceras för Node-testet. API: paSlaget, slaPa, slaAv, vaxla och spela('ratt'|'fel'|'kort'). Ljuden görs med OscillatorNode och GainNode: rätt är 660 och sedan 880 Hz i 0,12 s vardera, fel 220 Hz i 0,2 s och kort ett klick på 0,04 s. Ingen ljudfil används. Valet sparas i localStorage under 'passa-tecknet:ljud' ('pa' eller 'av') och är av från början. AudioContext skapas lat först när ljudet är på och återanvänds sedan. Vibrationen är 80 ms, bara vid fel och bara när ljudet är på. Saknas lagring eller Web Audio kastas inga fel.\n\napp/index.html: högtalarknappen #ljudknapp ligger i toppremsan och är 40x40 px. Den har aria-pressed och ikonerna ljudPa och ljudAv ur ikoner.js, och ikoner.js och ljud.js laddas före spel.js. CSS-regeln ligger i sidans egen style och använder design.css-variabler. Knappen är ljus i både ljust och mörkt läge och gul när ljudet är på. Ljud.spela('ratt'/'fel') anropas där återkopplingen skrivs ut och Ljud.spela('kort') i visaFraga. app/sw.js precachar './ljud.js'.\n\nAvvikelse från spårdesignen: det tillgängliga namnet är alltid aria-label=\"Ljud\" och tillståndet ligger i aria-pressed, medan title växlar mellan 'Ljud av' och 'Ljud på'. Det är rätt mönster för en växlingsknapp, så att namnet och aria-pressed inte säger samma sak två gånger.\n\ntest/ljud.test.js kontrollerar: av från början, att valet sparas och läses tillbaka, ingen kontext och tyst spela() när ljudet är av, exakt en kontext efter slaPa(), tonerna för rätt (660 och 880), att vibration bara sker när ljudet är på, att lagring eller Web Audio som saknas eller är trasig inte kraschar, att inga ljudfiler används, knappen i toppremsan med aria-pressed och namn och minst 24 px, att ljud.js laddas före spel.js, spela-anropen i index.html och precachen.\n\nKörda tester: ljud, pwa, r7-spelvy, r7-kontrast, m6-axe och spel. Playwright mot index.html (swiftshader) visade: knappen är 40x40 med aria-pressed=false och ingen AudioContext innan den trycks, efter tryck aria-pressed=true med en AudioContext och 'pa' i localStorage, ett svar ger återkoppling utan fel, valet finns kvar efter omladdning och det finns 0 konsolfel. Ingen commit och ingen push.",
+   "filer": [
+    "/home/user/passa-tecknet/app/ljud.js",
+    "/home/user/passa-tecknet/app/index.html",
+    "/home/user/passa-tecknet/app/sw.js",
+    "/home/user/passa-tecknet/test/ljud.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Inget saknas i R10 del 1. Utanför den här delen, enligt spårdesignen: blixt, konfetti och glyfbyte, och ljud i pluggläget (plugg.html). Hela npm test kördes inte, eftersom de andra spåren arbetar parallellt.",
+   "tid_kvar": 422
+  },
+  "utvecklare2:s78": {
+   "sammanfattning": "K8, första delen, är klar och tre testfiler är gröna: test/k8-personer.test.js, test/k6-kroppar.test.js och test/r7-kontrast.test.js (25 av 25 tester). Hela npm test är inte körd, eftersom de andra spåren kan vara halvfärdiga.\n\nDen nya filen motor/personer.js följer samma IIFE-mönster som utseende.js och exporterar TeckenPersoner. Den innehåller:\n- PERSONER: Alma 34, Samir 41, Ingrid 72, Kofi 28, Tage 9 och Nora 30 (i rullstol). Var och en har ålder, åldersgrupp, vad hen gillar och en presentation på svenska, och bygger på sin post i FORVAL.\n- SITUATIONER: hemma, skola-jobb, mat-fika, ute-väder, resa, djur och standard. Varje situation har en bakgrund (namn och ljus färg), rekvisita, överdel, en önskelista med tröjfärger ur TROJTYG och vid behov huvudbonad (mössa ute, keps på resa). Standard behåller förvalets egna kläder.\n- KATEGORI_SITUATION: kopplar kategorierna i data/omfang.json till situationer, till exempel hemma-skola-jobb och familj till hemma, resa-vader till ute-väder och vardagsverb, tid och siffror till skola-jobb. Övriga kategorier ger standard.\n- personISituation(namn, kategoriId): tar en kategori eller ett situationsnamn och ger förvalet plus situationens kläder och {situation, bakgrund, rekvisita} (samt id). Okänt namn ger null.\n- nastaInomSex(forraNamn, slump): ger aldrig samma person två gånger i rad. Dessutom finns situationFor och person(namn).\n\nTröjfärgen tas från situationens önskelista om den når 2,6:1 mot händerna och 3:1 mot duken. Annars används autoFarg, och i sista hand den tröjfärg som ger händerna mest kontrast. En sjal behålls i alla situationer.\n\nEn avvikelse från designen: Kofis hudton (HUD[5]) kan inte nå 2,6:1 mot någon tröjfärg som samtidigt når 3:1 mot duken. Det går inte att lösa med någon färg, eftersom ingen ljushet uppfyller båda kraven. Personen Kofi har därför hudton 4, som fortfarande är den mörkaste i gruppen. Det står i filen som \"teamets val 2026-12-20, kan ändras av produktägaren\". Förvalet Kofi i utseende.js är oförändrat, och utseende.js är inte rörd.\n\nTestet kontrollerar sex unika namn med ålder, vad de gillar och presentation. Det kontrollerar att personerna skiljer sig i ålder (minst 3 grupper), hudton, hår, kropp och kön, och att exakt en sitter i rullstol (Nora). Alla 6 × 7 kombinationer går igenom los utan fel, med händerna minst 2,6:1 mot tröjan, tröjan minst 3:1 mot #eef1f4 och #e3e8ec och även mot bakgrundsfärgen. Testet kontrollerar också att kläderna följer situationen, att alla kategorier i omfang.json ger en situation, och att nastaInomSex inte upprepar sig på 200 dragningar och då ger alla sex.",
+   "filer": [
+    "/home/user/passa-tecknet/motor/personer.js",
+    "/home/user/passa-tecknet/test/k8-personer.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Enligt planen för första delen är inget kvar. Till en senare K8-del: personer.js laddas ännu inte i spelet eller pluggläget, och bakgrund och rekvisita ritas inte av render3d (de är bara data). Situationen resa nås bara via sitt namn, eftersom resa-vader ger ute-väder. Produktägaren kan vilja se över att personen Kofi har hudton 4 i stället för 5.",
+   "tid_kvar": 412
+  },
+  "utvecklare1:s78": {
+   "sammanfattning": "E4 sprint 78 är klart: fem nya tecken i Pekningar och personer, som nu har 17 av 20. Tecknen är vän (01477), granne (02899), kille (05831), herre (06865) och man (05036, glosan make, ämnet Familj). Alla är körda mot lexikondumpen med samma kedja som npm run tecken (lex2recept, valideraRecept, kontrolleraTecken och bildkontrollen för alla förvalda tecknare) och har 0 fel. De ligger som ogranskade utkast med lex-nummer och har en post i granskning.json (utkast, av null), kategorin i omfang.json och bara sina fem rader i data/lexikon/urval.csv. Rörelseradernas förekomst i symboler.json följer urvalet. Munspåren är neutrala.\n\nTre tecken byttes enligt A8 för att snapshot-verktyget varnade för samma rörelse som ett befintligt ord: kompis (som kollega), tant (som blå) och gubbe (som mormor). Det nya testet test/e4-pekningar-sprint78.test.js följer mönstret från sprint 77, med LEX-tabell, KAT och en kommentar om bortvalda ord och luckor. Snapshot-fixturen är omgjord med verktyg/snapshot.mjs utan varningar.\n\nplanering/teckenko.md har en daterad rad 'Uppdaterat i sprint 78 (E4)'. Den skriver B24 som 'lexikonets attityd, teamets val 2026-12-20, kan ändras av produktägaren' och listar bortvalda ord och luckor (han och hon B28, döv F1, folk B36). Resa och väder behövdes inte som reserv.\n\nMina tester är gröna (210 av 211, inga fel): e4-pekningar-sprint78, tecken, snapshot, omfang, lexikon-utdrag, utkast, symboler, spel, pilot och e4-hemma-sprint77. Hela sviten (npm test) har jag inte kört, eftersom de andra spårens arbete kan vara halvfärdigt.\n\nJag ändrade också test/symboler.test.js, som inte står bland mina filer. Testets lista URVAL_RORELSE måste följa urvalet, och utan ändringen blev det rött. Det är samma sätt som i tidigare sprintar, med en kommentarsrad för sprint 78.",
+   "filer": [
+    "/home/user/passa-tecknet/data/tecken.json",
+    "/home/user/passa-tecknet/data/granskning.json",
+    "/home/user/passa-tecknet/data/omfang.json",
+    "/home/user/passa-tecknet/data/lexikon/urval.csv",
+    "/home/user/passa-tecknet/data/lexikon/symboler.json",
+    "/home/user/passa-tecknet/planering/teckenko.md",
+    "/home/user/passa-tecknet/test/e4-pekningar-sprint78.test.js",
+    "/home/user/passa-tecknet/test/fixtur/tecken-snapshot.json",
+    "/home/user/passa-tecknet/test/symboler.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Raden i planering/produktionslogg.csv saknas med avsikt. Jag gjorde ingen fixvarvskörning, och pilot.test.js kräver att sista raden har fixvarv 1. En rad med fixvarv 0 gör testet rött, och att skriva 1 vore inte sant. Det står i raden i teckenko.md. Attityden (B24) är inte jämförd mot lexikonets film. 'man' betyder här make enligt lexikonets glosa, men ordet kan läsas på flera sätt, så produktägaren bör titta på det.",
+   "tid_kvar": 404
+  },
+  "testare:s78": {
+   "godkand": true,
+   "fel": [
+    {
+     "allvar": "mindre",
+     "beskrivning": "E4: planering/produktionslogg.csv saknar rad för sprint 78, med avsikt (pilot.test.js kräver fixvarv 1 och ingen fixvarvskörning gjordes). Attityden (B24) är inte jämförd mot lexikonets film, och 'man' (glosan make, 05036) är tvetydigt. Produktägaren bör titta på det."
+    },
+    {
+     "allvar": "mindre",
+     "beskrivning": "K8: personen Kofi har hudton 4 i stället för 5 eftersom ingen tröjfärg klarar både 2,6:1 mot HUD[5] och 3:1 mot duken. Det är dokumenterat som teamets val och kan ändras av produktägaren. Situationen 'resa' nås bara via sitt namn (resa-vader ger ute-väder). personer.js laddas inte i någon sida ännu, vilket hör till en senare K8-del."
+    },
+    {
+     "allvar": "mindre",
+     "beskrivning": "R10: min egen Playwright-körning fick inte fram spelvyn (knappen #ljudknapp var dold efter #starta, troligen krävs spelarinställning först), så jag kunde inte klicka på knappen själv. Utvecklarens Playwright-körning visade aria-pressed, AudioContext först efter tryck och att valet sparas. index.html laddas med 0 konsolfel. Ljud i pluggläget ingår inte i del 1."
+    }
+   ],
+   "uppgifter": [
+    {
+     "id": "E4",
+     "andel_klar": 0.022
+    },
+    {
+     "id": "K8",
+     "andel_klar": 0.3
+    },
+    {
+     "id": "R10",
+     "andel_klar": 0.3
+    }
+   ],
+   "kommentar": "Godkänt. Hela npm test är grönt (1055 tester: 1054 godkända, 0 fel, 1 överhoppat), och node verktyg/bygg-sajt.mjs /tmp/sajt-s78 gick igenom. Ändringarna i planering/sprintar.csv och sprintloggar/sprint-77.json kommer från releasen av sprint 77 (commit 2af140c, ci ok), inte från utvecklarna.\n\nE4: fem nya tecken (vän, granne, kille, herre och man) i pekningar-personer, med e4-testet och omgjord snapshot.\n\nK8: motor/personer.js uppfyller klart-när för första delen. Där finns sex personer och sju situationer. Testet kontrollerar kontrasterna (tröjan minst 3:1 mot duken och bakgrunden, händerna minst 2,6:1 mot tröjan) i alla 6 × 7 kombinationer, och att nastaInomSex aldrig ger samma person två gånger i rad.\n\nR10: app/ljud.js använder Web Audio utan ljudfiler och är avstängt från början. Valet sparas i localStorage, ingen AudioContext skapas förrän ljudet slås på, och vibration sker bara när ljudet är på. Knappen har aria-pressed och aria-label=\"Ljud\". Ljud spelas vid rätt, fel och nytt kort, och ljud.js är precachad i app/sw.js.\n\nInga egna ändringar gjordes. I Playwright gav app/index.html 0 konsolfel. Den enda 404:an var app/plugg.html, som inte finns på den sökvägen, och den har inget med ändringarna att göra.",
+   "tid_kvar": 251
+  }
+ }
+}

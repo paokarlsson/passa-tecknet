@@ -14,6 +14,7 @@ const FILER = [
   './plugg.js',
   './feedback.js',
   './paminnelse.js',
+  './ljud.js',
   './design.css',
   './typsnitt/lilita-one-latin.woff2',
   './typsnitt/nunito-latin.woff2',

@@ -2,11 +2,11 @@
  "sprint": 77,
  "start": "2026-12-20T21:15:39.000Z",
  "slut": "2026-12-20T21:28:56.000Z",
- "tid_s": 892,
+ "tid_s": 1176,
  "mal": "Releasen för sprint 76 kom aldrig igång. Sprint 77 levererar därför också sprint 76:s arbete: I10, R7:s andra del och 5 tecken. Spelvyn blir klar (R7): vinnarsk",
  "plan": "I10,R7:0.6,M6:0.25,B6:0.2,E4:0.058",
  "lage": "godkand",
- "utfall": "committad",
+ "utfall": "slappt",
  "leverans_fran_testaren": {
   "klara": "I10",
   "delvis": "R7:0.55,M6:0.25,B6:0.2,E4:0.058"
@@ -33,8 +33,8 @@
   "total": 16405378,
   "svar": 131
  },
- "commit": "",
- "ci": "",
+ "commit": "2af140c",
+ "ci": "ok",
  "arkitektens_justeringar_ej_tillampade": null,
  "agenter": {
   "arkitekt:s77": {

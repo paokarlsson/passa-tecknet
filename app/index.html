@@ -37,6 +37,9 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #tecknarkort{position:relative;padding:var(--s-2)}
 #tecknarkort .etikett{position:absolute;top:var(--s-3);left:var(--s-3);margin:0;z-index:1}
 #aterkoppling{min-height:1.6em;text-align:center;font-weight:600;margin:var(--s-3) 0 var(--s-1)}
+.ljudknapp{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;margin-left:auto;padding:0;border-radius:var(--radie-rund);background:var(--duk-yta);color:var(--black);border:var(--linje);border-color:var(--black);box-shadow:2px 2px 0 var(--black);cursor:pointer;--kontur:var(--black)}
+.ljudknapp .ikon{width:24px;height:24px}
+.ljudknapp[aria-pressed="true"]{background:var(--sol)}
 #aterkoppling.ratt{color:var(--ratt)}#aterkoppling.fel{color:var(--fel)}
 #niva-rad{text-align:center;font-size:var(--t-1);color:var(--text-2);margin:0 0 var(--s-2)}
 #webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
@@ -124,6 +127,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <div class="toppremsa">
         <span class="pill" id="spelarpill"><span id="poang-namn" class="namn">Spelare</span><span class="pillsteg" aria-hidden="true"> · </span><span id="poang-tal" class="poangtal">0 p</span></span>
         <span id="poang-liv" class="livtext" hidden></span>
+        <!-- R10 (sprint 78): valfritt ljud, avstängt från början. ljud.js sätter ikonen och aria-pressed. -->
+        <button id="ljudknapp" class="ljudknapp" type="button" aria-pressed="false" aria-label="Ljud" title="Ljud av"><span aria-hidden="true">♪</span></button>
         <span id="bomb-rad" class="bombrad" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikon" style="stroke:var(--kontur, #000);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="10.5" cy="14" r="6.5" style="fill:var(--lila, #c3adff)"/><path d="M15 9.5l2.5-2.5" style="fill:none"/><path d="M17.5 7l1-1M19.5 4.5v1.5M21 6.5h-1.5" style="fill:none"/></svg>Bomben tickar</span>
       </div>
       <div class="rad"><span id="poang-fraga" class="fragetext">Fråga 0 av 10</span><span id="poang-niva" class="fragetext"></span></div>
@@ -199,6 +204,23 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script src="../motor/signs.js"></script>
 <script src="../motor/utseende.js"></script>
 <script src="../motor/kontroll.js"></script>
+<script src="./ikoner.js"></script>
+<script src="./ljud.js"></script>
+<script>
+// R10: högtalarknappen. Namnet är alltid "Ljud", aria-pressed säger om det är på.
+(function () {
+  const knapp = document.getElementById('ljudknapp');
+  if (!knapp || !window.Ljud) return;
+  const visa = () => {
+    const pa = window.Ljud.paSlaget();
+    knapp.setAttribute('aria-pressed', pa ? 'true' : 'false');
+    knapp.title = pa ? 'Ljud på' : 'Ljud av';
+    if (window.Ikoner) knapp.innerHTML = window.Ikoner.svg(pa ? 'ljudPa' : 'ljudAv');
+  };
+  knapp.addEventListener('click', () => { window.Ljud.vaxla(); visa(); });
+  visa();
+})();
+</script>
 <script src="./spel.js"></script>
 <script type="module">
 import { TeckenScen } from '../motor/render3d.js';
@@ -589,6 +611,7 @@ function starta() {
     $('aterkoppling').textContent = '';
     $('aterkoppling').className = '';
     $('niva-rad').hidden = true;
+    if (window.Ljud) window.Ljud.spela('kort'); // R10: nytt kort
     $('nasta').hidden = true;
     $('seIgen').disabled = !!f.seIgen;
     visaVy('spelvy');
@@ -630,6 +653,7 @@ function starta() {
     // R7: rätt och fel syns med tecken och text (inte bara färg) och läses upp i aria-live-regionen.
     a.textContent = res.ratt ? `✓ Rätt! +${res.poang} p` : `✗ Fel, det var «${recept[res.facit].ord}»`;
     a.className = res.ratt ? 'ratt' : 'fel';
+    if (window.Ljud) window.Ljud.spela(res.ratt ? 'ratt' : 'fel'); // R10: tyst om ljudet är av
     $('niva-rad').textContent = S.nivaText(omfang, res.facit);
     // F4: länk till lexikonet (ny flik, ingen film bäddas in).
     const lank = S.arUtkast(granskning, res.facit) ? S.lexikonLank(recept[res.facit].lex) : null;
