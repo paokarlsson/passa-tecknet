@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vad betyder tecknet? – Passa tecknet</title>
+<style>
+*{box-sizing:border-box}
+body{font:17px/1.45 system-ui,sans-serif;margin:0;background:#f6f4f0;color:#1d1d1f}
+main{max-width:420px;margin:0 auto;padding:.75rem 1rem 1.5rem}
+h1{font-size:1.4rem;margin:.25rem 0 .35rem;text-align:center}
+.tillbaka{font-size:.95rem;color:#0b57d0}
+#poang{text-align:center;font-weight:600;margin:.2rem 0 .5rem}
+#duk{display:block;width:100%;aspect-ratio:1/1;background:#e9e4dc;border-radius:14px}
+#svar{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.75rem}
+#svar button,.stor{min-height:56px;font-size:1.25rem;border-radius:12px;border:2px solid #c9c2b6;background:#fff;color:#1d1d1f;cursor:pointer}
+#svar button.ratt{background:#d6f5dc;border-color:#1e7d33}
+#svar button.fel{background:#fbdcdc;border-color:#b3261e}
+#svar button:disabled{cursor:default;opacity:1}
+#aterkoppling{min-height:1.6em;text-align:center;font-weight:600;margin:.6rem 0 .3rem}
+#aterkoppling.ratt{color:#1e7d33}#aterkoppling.fel{color:#b3261e}
+.stor{display:block;width:100%;background:#0b57d0;color:#fff;border-color:#0b57d0}
+#slut{text-align:center}
+#slut p{font-size:1.5rem;font-weight:700}
+#webgl{padding:1rem;background:#fff3cd;border-radius:12px;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <a class="tillbaka" href="../">← Startsidan</a>
+  <h1>Vad betyder tecknet?</h1>
+  <div id="spelvy">
+    <p id="poang" aria-live="polite">Poäng 0 · Runda 0 av 10</p>
+    <canvas id="duk" aria-label="Tecknaren visar ett tecken"></canvas>
+    <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL)</p>
+    <div id="svar"></div>
+    <p id="aterkoppling" role="status"></p>
+    <button id="nasta" class="stor" hidden>Nästa</button>
+  </div>
+  <div id="slut" hidden>
+    <p id="slutText">Du fick 0 av 10</p>
+    <button id="igen" class="stor">Spela igen</button>
+  </div>
+</main>
+<script src="../motor/engine.js"></script>
+<script src="../motor/validera.js"></script>
+<script src="../motor/signs.js"></script>
+<script src="../motor/utseende.js"></script>
+<script src="./spel.js"></script>
+<script type="module">
+import { TeckenScen } from '../motor/render3d.js';
+
+const $ = (id) => document.getElementById(id);
+const S = window.PassaSpel;
+const recept = await TeckenLaddning;
+if (!recept || Object.keys(recept).length < 2) throw new Error('Inga giltiga recept');
+
+const duk = $('duk');
+let scen = null;
+try { scen = new TeckenScen(duk, {}); } catch (e) { duk.hidden = true; $('webgl').hidden = false; }
+
+const tidslinjer = {};
+const kompileraAlla = () => { for (const id of Object.keys(recept)) tidslinjer[id] = Tecken.kompilera(recept[id]); };
+let spel = null, t = 0, forraTid = 0;
+
+function visaPoang() {
+  $('poang').textContent = `Poäng ${spel.poang} · Runda ${spel.runda} av ${spel.rundor}`;
+}
+
+function nyRunda() {
+  const f = S.nastaFraga(spel);
+  t = 0;
+  const svar = $('svar');
+  svar.replaceChildren();
+  for (const id of f.alternativ) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = recept[id].ord || id;
+    b.dataset.id = id;
+    b.addEventListener('click', () => valt(id, b));
+    svar.append(b);
+  }
+  $('aterkoppling').textContent = '';
+  $('aterkoppling').className = '';
+  $('nasta').hidden = true;
+  visaPoang();
+}
+
+function valt(id, knapp) {
+  const res = S.svara(spel, id);
+  if (!res) return;
+  for (const b of $('svar').children) {
+    b.disabled = true;
+    if (b.dataset.id === res.facit) b.classList.add('ratt');
+  }
+  if (!res.ratt) knapp.classList.add('fel');
+  const a = $('aterkoppling');
+  a.textContent = res.ratt ? 'Rätt!' : `Fel – det var «${recept[res.facit].ord}»`;
+  a.className = res.ratt ? 'ratt' : 'fel';
+  visaPoang();
+  $('nasta').textContent = spel.klart ? 'Se resultat' : 'Nästa';
+  $('nasta').hidden = false;
+  $('nasta').focus();
+}
+
+function startaSpel() {
+  spel = S.nyttSpel({ recept, slump: Math.random, rundor: 10 });
+  window.__spel = spel;
+  if (scen) {
+    const F = TeckenUtseende.FORVAL;
+    scen.utseende(F[Math.floor(Math.random() * F.length)]);
+  }
+  kompileraAlla();
+  $('slut').hidden = true;
+  $('spelvy').hidden = false;
+  nyRunda();
+}
+
+$('nasta').addEventListener('click', () => {
+  if (spel.klart) {
+    $('slutText').textContent = `Du fick ${spel.poang} av ${spel.rundor}`;
+    $('spelvy').hidden = true;
+    $('slut').hidden = false;
+    $('igen').focus();
+  } else nyRunda();
+});
+$('igen').addEventListener('click', startaSpel);
+
+if (scen) {
+  new ResizeObserver(([e]) => {
+    const w = Math.round(e.contentRect.width);
+    if (w > 0) scen.storlek(w, w);
+  }).observe(duk);
+  const loop = (nu) => {
+    const dt = forraTid ? Math.min(0.1, (nu - forraTid) / 1000) : 0;
+    forraTid = nu;
+    if (spel && spel.fraga && !$('spelvy').hidden) {
+      const tl = tidslinjer[spel.fraga.tecken];
+      t += dt;
+      if (t > tl.total + 0.35) t = 0;
+      scen.visa(tl, t, { zoom: 0.96 });
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+startaSpel();
+</script>
+</body>
+</html>
