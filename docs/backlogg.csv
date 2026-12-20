@@ -117,7 +117,7 @@ L8;Inställningar;Appen och tekniken;2 Prototyp;Bör;Att göra;S;Fart, vänsterh
 L9;Uppdateringar utan att tappa framsteg;Appen och tekniken;3 Innehåll;Måste;Att göra;S;En ny version av datat behåller pluggkortens lådor, även när tecken byts ut.;I1
 M1;Spelbart helt utan ljud;Tillgänglighet;2 Prototyp;Måste;Att göra;S;Allt som hörs syns också.;G2
 M2;Fungerar för döva spelare;Tillgänglighet;4 Provspel;Måste;Att göra;S;Döva spelare har provspelat och hittat inget som kräver hörsel.;N3
-M3;Kontrast och textstorlek;Tillgänglighet;2 Prototyp;Måste;Att göra;S;Text och knappar klarar WCAG AA, och större text i mobilen bryter inte sidan.;L1
+M3;Kontrast och textstorlek;Tillgänglighet;2 Prototyp;Måste;Klar;S;Text och knappar klarar WCAG AA, och större text i mobilen bryter inte sidan.;L1
 M4;Vänsterhänta spelare;Tillgänglighet;2 Prototyp;Måste;Att göra;S;Ett val speglar alla tecken.;L8
 M5;Mindre rörelse i menyerna;Tillgänglighet;3 Innehåll;Bör;Att göra;S;Systemets val för mindre rörelse stänger av effekter, men aldrig tecknen.;L1
 N1;Tyck till för det här spelet;Provspel;4 Provspel;Bör;Att göra;S;Formuläret från Kluriga kartan, med frågor om tecknen, tecknaren och svårigheten.;L1
@@ -137,4 +137,4 @@ P3;GitHub Pages;Lansering;5 Lansering;Måste;Att göra;S;Appen ligger publikt oc
 P4;README;Lansering;5 Lansering;Måste;Att göra;S;Som Kluriga kartans: sorter, trappa, motor, recept och granskning.;L1
 P5;Klassrumsläge;Lansering;5 Lansering;Kan;Att göra;M;En lärare kan välja kategorier och visa tecknen på storskärm.;J1
 Q1;Prognospanel;Arbetssätt;2 Prototyp;Bör;Klar;S;planering/index.html visar sprintar, prognos mot faktiskt utfall och loggen över prognosjusteringar, och deployas med sajten.;
-Q2;Kapacitetsmodell för prognoserna;Arbetssätt;2 Prototyp;Måste;Pågår;M;verktyg/prognos.mjs räknar enligt planering/retro-1.md: C_T, C_O, V, D, G, B med vikt max(1/n, 0,2), est per uppgift = es_eff × k, restprognos med intervall, PARAM- och TOTAL-rader med fyra termer, kommandot modellbyte. Panelen visar det.;
+Q2;Kapacitetsmodell för prognoserna;Arbetssätt;2 Prototyp;Måste;Klar;M;verktyg/prognos.mjs räknar enligt planering/retro-1.md: C_T, C_O, V, D, G, B med vikt max(1/n, 0,2), est per uppgift = es_eff × k, restprognos med intervall, PARAM- och TOTAL-rader med fyra termer, kommandot modellbyte. Panelen visar det.;

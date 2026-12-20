@@ -6,19 +6,20 @@
 <title>Vad betyder tecknet? – Passa tecknet</title>
 <style>
 *{box-sizing:border-box}
-body{font:17px/1.45 system-ui,sans-serif;margin:0;background:#f6f4f0;color:#1d1d1f}
-main{max-width:420px;margin:0 auto;padding:.75rem 1rem 1.5rem}
+body{font:1.0625rem/1.45 system-ui,sans-serif;margin:0;background:#f6f4f0;color:#1d1d1f;overflow-wrap:anywhere}
+button,input{max-width:100%}
+main{max-width:26.25rem;margin:0 auto;padding:.75rem 1rem 1.5rem}
 h1{font-size:1.4rem;margin:.25rem 0 .35rem;text-align:center}
 .tillbaka{font-size:.95rem;color:#0b57d0}
 #poang{text-align:center;font-weight:600;margin:.2rem 0 .5rem}
 #duk{display:block;width:100%;aspect-ratio:1/1;background:#e9e4dc;border-radius:14px}
 #svar{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.75rem}
 #svar button,.stor{min-height:56px;font-size:1.25rem;border-radius:12px;border:2px solid #c9c2b6;background:#fff;color:#1d1d1f;cursor:pointer}
-#svar button.ratt{background:#d6f5dc;border-color:#1e7d33}
+#svar button.ratt{background:#d6f5dc;border-color:#186c2d}
 #svar button.fel{background:#fbdcdc;border-color:#b3261e}
 #svar button:disabled{cursor:default;opacity:1}
 #aterkoppling{min-height:1.6em;text-align:center;font-weight:600;margin:.6rem 0 .3rem}
-#aterkoppling.ratt{color:#1e7d33}#aterkoppling.fel{color:#b3261e}
+#aterkoppling.ratt{color:#186c2d}#aterkoppling.fel{color:#b3261e}
 .stor{display:block;width:100%;background:#0b57d0;color:#fff;border-color:#0b57d0}
 #slut{text-align:center}
 #slut p{font-size:1.5rem;font-weight:700}
@@ -32,7 +33,7 @@ h1{font-size:1.4rem;margin:.25rem 0 .35rem;text-align:center}
 .sekundar:disabled{opacity:.45;cursor:default}
 #passaText{font-size:1.6rem;font-weight:700;margin:2rem 0 1.2rem}
 #seIgen{display:block;width:100%;margin-top:.6rem}
-#topplista{text-align:left;font-size:1.2rem;margin:.6rem auto 1rem;max-width:320px}
+#topplista{text-align:left;font-size:1.2rem;margin:.6rem auto 1rem;max-width:20rem}
 #topplista li{margin:.25rem 0}
 #laddfel{padding:1rem;background:#fbdcdc;border-radius:12px;text-align:center}
 [hidden]{display:none!important}

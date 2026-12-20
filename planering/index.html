@@ -31,6 +31,10 @@ svg text{font:11px system-ui,sans-serif}
 <div id="status">Laddar …</div>
 
 <section id="sammanfattning" hidden><h2>Sammanfattning</h2><div id="kort"></div></section>
+<section id="kapacitet" hidden><h2>Kapacitetsmodell</h2>
+<div class="rull"><table id="paramtabell"></table></div>
+<p class="dim">Parametrarna skattas om efter varje sprint och loggas som PARAM-rader i prognosloggen. C_T och C_O är kostnaden per sprint i tokens (total och output), V är hur många est_sprintar teamet levererar per sprint och D hur många minuter en sprint tar.
+G är glappet i minuter mellan sprintarna, och B är tokens per est_sprint för uppgifter utan egen tidsskattning. Restprognosen är kvarvarande sprintar delat med V gånger C_T, med ett intervall från spridningen.</p></section>
 <section id="sprintar" hidden><h2>Sprintar</h2><div id="sprintdiagram"></div><div class="rull"><table id="sprinttabell"></table></div></section>
 <section id="uppgifter" hidden><h2>Uppgifter</h2>
 <p class="dim">Klicka på en rubrik för att sortera och på en rad för att visa uppgiftens justeringar i loggen.</p>
@@ -82,16 +86,33 @@ svg text{font:11px system-ui,sans-serif}
 
   function visa(d) {
     $('status').hidden = true;
-    for (const id of ['sammanfattning', 'sprintar', 'uppgifter', 'logg', 'kalibrering']) $(id).hidden = false;
+    for (const id of ['sammanfattning', 'kapacitet', 'sprintar', 'uppgifter', 'logg', 'kalibrering']) $(id).hidden = false;
 
     // a) Sammanfattning
     const kort = $('kort');
     const ettKort = (namn, varde) => { const k = el('div', null, 'kort'); k.appendChild(el('b', varde)); k.appendChild(el('span', namn, 'dim')); kort.appendChild(k); };
     ettKort('sprintar', d.sprintrader.length);
-    ettKort('tokens kvar (summa över uppgifter)', P.formatTokens(d.summor.kvarTotal));
-    if (d.senaste) ettKort('tokens kvar efter senaste sprinten', P.formatTokens(d.senaste.kvar_total_efter));
-    if (d.senaste) ettKort('sprintar kvar enligt prognos', dec(d.senaste.kvar_sprintar, 1));
+    const r = d.rest;
+    if (r) {
+      ettKort('tokens kvar (kapacitetsmodell, sprint ' + r.sprint + ')', P.formatTokens(r.total)
+        + (r.lo !== null ? ' (' + P.formatTokens(r.lo) + '–' + P.formatTokens(r.hi) + ')' : ''));
+      ettKort('minuter kvar' + (r.vagg !== null ? ' · väggklocka ' + dec(r.vagg, 0) + ' min' : ''), dec(r.minuter, 0));
+      ettKort('sprintar kvar', dec(r.sprintar, 1));
+    } else {
+      ettKort('tokens kvar (summa över uppgifter)', P.formatTokens(d.summor.kvarTotal));
+    }
     ettKort('uppgifter klara / kvar', d.summor.klara + ' / ' + d.summor.attGora);
+
+    // a2) Kapacitetsmodell
+    tabell($('paramtabell'), [
+      { falt: 'sprint', rubrik: 'Sprint', tal: true },
+      { falt: 'C_T', rubrik: 'C_T', tal: true, visa: P.formatTokens },
+      { falt: 'C_O', rubrik: 'C_O', tal: true, visa: P.formatTokens },
+      { falt: 'V', rubrik: 'V', tal: true, visa: (v) => dec(v) },
+      { falt: 'D', rubrik: 'D (min)', tal: true, visa: (v) => dec(v, 2) },
+      { falt: 'G', rubrik: 'G', tal: true, visa: (v) => dec(v) },
+      { falt: 'B', rubrik: 'B', tal: true, visa: P.formatTokens },
+    ], d.params);
 
     // b) Sprintar
     tabell($('sprinttabell'), [
@@ -108,6 +129,11 @@ svg text{font:11px system-ui,sans-serif}
       { falt: 'faktor_total', rubrik: 'Faktor total', tal: true, visa: (v) => dec(v) },
       { falt: 'kvot_tid', rubrik: 'Kvot tid', tal: true, visa: (v) => dec(v) },
       { falt: 'faktor_tid', rubrik: 'Faktor tid', tal: true, visa: (v) => dec(v) },
+      { falt: 'V_utfall', rubrik: 'V utfall', tal: true, visa: (v) => dec(v) },
+      { falt: 'kostnadskvot_T', rubrik: 'Kostnadskvot T', tal: true, visa: (v) => dec(v) },
+      { falt: 'leveranskvot', rubrik: 'Leveranskvot', tal: true, visa: (v) => dec(v) },
+      { falt: 'tidskvot', rubrik: 'Tidskvot', tal: true, visa: (v) => dec(v) },
+      { falt: 'intervall', rubrik: 'Intervall' },
     ], d.sprintrader);
     $('sprintdiagram').appendChild(diagram(d.sprintrader));
 

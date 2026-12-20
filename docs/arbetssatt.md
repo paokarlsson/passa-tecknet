@@ -58,3 +58,35 @@ Sprint 1 räknades in i efterhand, och det står i loggen.
 
 **Enheter.** `output` är genererade tokens. `total` är alla bearbetade tokens: input, cache skapad, cache läst och output.
 Total är ofta 30–80 gånger output, eftersom varje agentvarv läser om hela sitt sammanhang.
+
+### Kapacitetsmodellen
+
+Från sprint 6 räknas restprognosen med kapacitetsmodellen (beslutad i retro 1). Kostnaden per sprint styrs
+av tidsrutan, inte av hur stor uppgiften är. Modellen har sex parametrar:
+
+| Parameter | Betydelse |
+| --- | --- |
+| `C_T` | Kostnad per sprint i totala tokens. |
+| `C_O` | Kostnad per sprint i output-tokens. |
+| `V` | Levererad storlek per sprint, i `est_sprintar`. |
+| `D` | Minuter per sprint. |
+| `G` | Glapp i minuter mellan två sprintar (planering, commit, CI). |
+| `B` | Totala tokens per `est_sprint`. Används för uppgifter som saknar `est_sprintar`. |
+
+Efter varje sprint flyttas varje parameter mot sprintens utfall: `X ← X + w × (utfall − X)`, där
+`w = max(1/n, 0,2)` och `n` är antalet sprintar. `B` skattas genom att lägga ihop alla klara uppgifter.
+
+**Restprognos.** `kvar_sprintar = S / V`, där `S` är summan av `est_sprintar × kvar_andel` för de öppna uppgifterna.
+Restprognosen är `kvar_sprintar / V × C_T`, och för output gäller samma sak med `C_O`. Minuterna är `kvar_sprintar × D`, och
+väggklockan är `kvar_sprintar × (D + G)`. Intervallet bygger på spridningen i `C_T` och `V` över de senaste sprintarna.
+Varje sprint loggar raderna `TOTAL` (`kvar_total`, `kvar_output` och `kvar_minuter`, med intervall) och `PARAM` (en rad per parameter)
+i `prognoslogg.csv`. Orsaken på `kvar_total` delar upp förändringen i levererat, kostnad per sprint och hastighet.
+Scope-ändringar som gjorts under sprinten ligger redan i värdet före.
+
+**Kvoter per sprint** i `sprintar.csv`:
+`kostnadskvot_T` och `kostnadskvot_O` är utfallet delat med `C_T` och `C_O` före sprinten.
+`leveranskvot` är `V_utfall / V_fore`, och `tidskvot` är uppmätta minuter delat med `D`.
+En kvot över 1 betyder att sprinten kostade mer, levererade mer eller tog längre tid än modellen trodde.
+
+**Panelen.** [Prognospanelen](../planering/) visar parametrarna per sprint i avsnittet Kapacitetsmodell och
+restprognosen i tokens och minuter, med intervall och väggklocka. Kvoterna visas i sprinttabellen.

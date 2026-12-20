@@ -187,7 +187,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 |---|---|---|---|---|---|---|---|
 | M1 | Spelbart helt utan ljud | 2 Prototyp | Måste | Att göra | S | Allt som hörs syns också. | G2 |
 | M2 | Fungerar för döva spelare | 4 Provspel | Måste | Att göra | S | Döva spelare har provspelat och hittat inget som kräver hörsel. | N3 |
-| M3 | Kontrast och textstorlek | 2 Prototyp | Måste | Att göra | S | Text och knappar klarar WCAG AA, och större text i mobilen bryter inte sidan. | L1 |
+| M3 | Kontrast och textstorlek | 2 Prototyp | Måste | Klar | S | Text och knappar klarar WCAG AA, och större text i mobilen bryter inte sidan. | L1 |
 | M4 | Vänsterhänta spelare | 2 Prototyp | Måste | Att göra | S | Ett val speglar alla tecken. | L8 |
 | M5 | Mindre rörelse i menyerna | 3 Innehåll | Bör | Att göra | S | Systemets val för mindre rörelse stänger av effekter, men aldrig tecknen. | L1 |
 
@@ -227,4 +227,4 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
 | Q1 | Prognospanel | 2 Prototyp | Bör | Klar | S | planering/index.html visar sprintar, prognos mot faktiskt utfall och loggen över prognosjusteringar, och deployas med sajten. |  |
-| Q2 | Kapacitetsmodell för prognoserna | 2 Prototyp | Måste | Pågår | M | verktyg/prognos.mjs räknar enligt planering/retro-1.md: C_T, C_O, V, D, G, B med vikt max(1/n, 0,2), est per uppgift = es_eff × k, restprognos med intervall, PARAM- och TOTAL-rader med fyra termer, kommandot modellbyte. Panelen visar det. |  |
+| Q2 | Kapacitetsmodell för prognoserna | 2 Prototyp | Måste | Klar | M | verktyg/prognos.mjs räknar enligt planering/retro-1.md: C_T, C_O, V, D, G, B med vikt max(1/n, 0,2), est per uppgift = es_eff × k, restprognos med intervall, PARAM- och TOTAL-rader med fyra termer, kommandot modellbyte. Panelen visar det. |  |

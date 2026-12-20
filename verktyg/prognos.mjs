@@ -526,7 +526,7 @@ function sprintKapacitet() {
     .reduce((a, l) => a + tal(l.nytt) - tal(l.gammalt), 0);
   const pm = (x) => `${x >= 0 ? '+' : '−'}${fmtM(Math.abs(x))}`;
   logga({ sprint: n, id: 'TOTAL', falt: 'kvar_total', gammalt: foreTot, nytt: rund(R.total), faktor: w.toFixed(4), metod: 'kapacitet: sprintutfall',
-    orsak: `kvar ${fmtM(foreTot)}→${fmtM(R.total)}: levererat ${pm(L - foreTot)}, kostnad/sprint ${rund(p0.C_T)}→${rund(p.C_T)} ${pm(K - L)}, hastighet ${p0.V.toFixed(3)}→${p.V.toFixed(3)} ${pm(R.total - K)}, scope ${pm(scope)}; intervall [${rund(R.lo)},${rund(R.hi)}]` });
+    orsak: `kvar ${fmtM(foreTot)}→${fmtM(R.total)}: levererat ${pm(L - foreTot)}, kostnad/sprint ${rund(p0.C_T)}→${rund(p.C_T)} ${pm(K - L)}, hastighet ${p0.V.toFixed(3)}→${p.V.toFixed(3)} ${pm(R.total - K)}, scope (redan i kvar före) ${pm(scope)}; intervall [${rund(R.lo)},${rund(R.hi)}]` });
   logga({ sprint: n, id: 'TOTAL', falt: 'kvar_output', gammalt: rund(R0.output), nytt: rund(R.output), faktor: w.toFixed(4), metod: 'kapacitet: sprintutfall', orsak: `kvar ${R.sprintar.toFixed(1)} sprintar × C_O ${rund(p.C_O)}; intervall [${rund(R.loO)},${rund(R.hiO)}]` });
   logga({ sprint: n, id: 'TOTAL', falt: 'kvar_minuter', gammalt: R0.minuter.toFixed(0), nytt: R.minuter.toFixed(0), faktor: w.toFixed(4), metod: 'kapacitet: sprintutfall', orsak: `${R.sprintar.toFixed(1)} sprintar × D ${p.D.toFixed(2)} min; vägg ${R.vagg.toFixed(0)} min` });
   const kvT = T / p0.C_T;
