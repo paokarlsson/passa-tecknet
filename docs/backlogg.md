@@ -173,7 +173,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
 | I1 | Lådschemat från kort.js | 2 Prototyp | Måste | Klar | S | Schemat med lådor 0–6 används för tecken. | L1 |
-| I2 | Kort åt båda håll | 2 Prototyp | Måste | Att göra | M | Tecken till ord, och ord till val mellan fyra tecken. | I1 |
+| I2 | Kort åt båda håll | 2 Prototyp | Måste | Pågår | M | Tecken till ord, och ord till val mellan fyra tecken. | I1 |
 | I3 | Teckna själv | 2 Prototyp | Måste | Att göra | M | Se ordet, teckna, se facit och bedöm dig själv: rätt, nästan eller fel. | I1 |
 | I4 | Kategorier som ämnen | 2 Prototyp | Måste | Klar | S | Ämnena på startskärmen är teckenkategorierna. | A5 |
 | I5 | Påminnelse om repetition | 2 Prototyp | Måste | Att göra | S | Appen visar när kort är på tur, utan konto. | I1 |

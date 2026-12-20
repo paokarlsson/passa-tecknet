@@ -32,6 +32,9 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
 .knapprad{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:var(--s-3) 0}
 .knapp.ja{background:var(--accent);color:var(--accent-text);border:2px solid var(--accent)}
 .lanklik{background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;min-height:44px;padding:0 var(--s-2);cursor:pointer}
+#kortfraga{text-align:center;font-weight:700;margin:var(--s-2) 0 0}
+#alternativ{grid-template-columns:1fr 1fr}
+#alternativ[hidden],#svarsknappar[hidden]{display:none}
 #pausruta h2{margin:0 0 var(--s-2);font-size:var(--t-3)}
 #laddfel{padding:var(--s-4);background:var(--fel-ljus);border-radius:var(--rund);text-align:center}
 footer{max-width:26.25rem;margin:0 auto;padding:var(--s-2) var(--s-4) var(--s-5);color:var(--text-2)}
@@ -60,10 +63,12 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
     </div>
     <div class="kort" id="kortvy" hidden>
       <p class="hint" id="kortnr" role="status"></p>
+      <p id="kortfraga"></p>
       <p class="tecknamn" id="kortord" tabindex="-1"></p>
       <p id="kortinfo"></p>
-      <p class="hint">Teckna tecknet. Kunde du det?</p>
-      <div class="knapprad">
+      <p class="hint" id="kortinstruktion">Teckna tecknet. Kunde du det?</p>
+      <div class="knapprad" id="alternativ" role="group" aria-labelledby="kortfraga" hidden></div>
+      <div class="knapprad" id="svarsknappar">
         <button type="button" class="knapp ja" id="kunde">Kunde</button>
         <button type="button" class="sekundar" id="kundeinte">Kunde inte</button>
       </div>
@@ -90,10 +95,11 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
 <script src="./kort.js"></script>
 <script src="./spel.js"></script>
 <script src="./pluggniva.js"></script>
+<script src="./pluggriktning.js"></script>
 <script src="./plugg.js"></script>
 <script>
 (function () {
-  const P = window.PluggSkarm, S = window.PassaSpel, K = window.Pluggkort;
+  const P = window.PluggSkarm, S = window.PassaSpel, K = window.Pluggkort, R = window.PluggRiktning;
   const $ = (id) => document.getElementById(id);
 
   function lasSparat() {
@@ -195,6 +201,7 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
     let svarade = 0;
     let ovaAnda = false; // Öva ändå: kön fylls på med de svagaste tills pausen.
     let aktuellt = null;
+    let riktning = R.TECKEN_ORD; // I2: varannat kort åt vardera hållet
     const valdaTecken = () => P.ovningsTecken(sparat.lador, tecken).filter((t) => valda.has(t.kategori));
     const allaKort = (nu) => P.kortForTecken(valdaTecken(), sparat.lador, nu);
     const paTurNu = (nu) => P.omgang(allaKort(nu), nu, [...valda]);
@@ -230,9 +237,30 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
 
     function visaKort() {
       aktuellt = ko[0];
+      riktning = R.riktningFor(svarade);
       const r = recept[aktuellt.id] || {};
-      $('kortnr').textContent = `Kort ${svarade + 1} · låda ${aktuellt.lada}`;
+      $('kortnr').textContent = `Kort ${svarade + 1} · låda ${riktningsKort().lada}`;
+      $('kortfraga').textContent = R.fraga(riktning);
       $('kortord').textContent = r.ord || aktuellt.id;
+      const ordTecken = riktning === R.ORD_TECKEN;
+      $('svarsknappar').hidden = ordTecken;
+      $('alternativ').hidden = !ordTecken;
+      $('kortinstruktion').textContent = ordTecken
+        ? 'Välj det tecken som betyder ordet.'
+        : 'Teckna tecknet. Kunde du det?';
+      const alt = $('alternativ');
+      alt.textContent = '';
+      if (ordTecken) {
+        // Etiketten är tecknets ord tills 3D-figuren visas i kortet (I2:s nästa del).
+        for (const id of R.fyraAlternativ(aktuellt.id, Object.keys(recept))) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'sekundar';
+          b.dataset.tecken = id;
+          b.textContent = (recept[id] && recept[id].ord) || id;
+          b.addEventListener('click', () => svara(id === aktuellt.id));
+          alt.append(b);
+        }
+      }
       const info = $('kortinfo');
       info.textContent = '';
       if (S.arUtkast(granskning, aktuellt.id)) {
@@ -258,9 +286,16 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
       $('borja').focus();
     }
 
+    /** Kortet i lådschemat för aktuellt tecken och riktning (egen låda per riktning, I2). */
+    function riktningsKort() {
+      const n = R.nyckel(aktuellt.id, riktning);
+      if (n === aktuellt.id) return aktuellt;
+      return sparat.lador.find((k) => k.id === n) || K.nyttKort(n, Date.now());
+    }
+
     function svara(ratt) {
       if (!aktuellt) return;
-      const nytt = K.svara(aktuellt, ratt, Date.now());
+      const nytt = K.svara(riktningsKort(), ratt, Date.now());
       sparat.lador = P.uppdateraLador(sparat.lador, nytt);
       spara(sparat);
       ko.shift();
