@@ -5806,3 +5806,12 @@ nr;tid;sprint;id;falt;gammalt;nytt;faktor;metod;orsak
 5805;2026-12-20T11:13:07.000Z;16;TOTAL;kvar_output;2154356;2312589;0.2000;kapacitet: sprintutfall;kvar 115.5 sprintar × C_O 20029, intervall [1681728,2943450]
 5806;2026-12-20T11:13:07.000Z;16;TOTAL;kvar_minuter;427;459;0.2000;kapacitet: sprintutfall;115.5 sprintar × D 3.97 min, vägg 975 min
 5807;2026-12-20T11:13:07.000Z;16;TOTAL;kvar_vecka_procent;23.5;25.5;0.0928;kapacitet: andel av veckogränsen;274.2 M × 0.0928 %/M, intervall 16.1–34.8 %
+5808;2026-12-20T11:15:45.000Z;16;R1;est_total;;996149;1992299;ny uppgift;Beställt av produktägaren efter sprint 16: förstasidan ska vara spelet. Görs först. Skattat av orkestreraren: flytt av sökvägar, bygge och service worker.
+5809;2026-12-20T11:15:45.000Z;16;R1;est_output;;8400;16800;ny uppgift;Beställt av produktägaren efter sprint 16: förstasidan ska vara spelet. Görs först. Skattat av orkestreraren: flytt av sökvägar, bygge och service worker.
+5810;2026-12-20T11:15:45.000Z;16;TOTAL;kvar_total;274247597;275243746;;ny uppgift;Ny uppgift R1: Spelet som förstasida
+5811;2026-12-20T11:15:45.000Z;16;R2;est_total;;1992299;1992299;ny uppgift;Beställt av produktägaren efter sprint 16: snygga till designen. Görs direkt efter R1. Skattat av orkestreraren.
+5812;2026-12-20T11:15:45.000Z;16;R2;est_output;;16800;16800;ny uppgift;Beställt av produktägaren efter sprint 16: snygga till designen. Görs direkt efter R1. Skattat av orkestreraren.
+5813;2026-12-20T11:15:45.000Z;16;TOTAL;kvar_total;275243746;277236045;;ny uppgift;Ny uppgift R2: Designsystem och ny startskärm
+5814;2026-12-20T11:15:45.000Z;16;R3;est_total;;1992299;1992299;ny uppgift;Beställt av produktägaren efter sprint 16: snygga till designen. Görs efter R2. Skattat av orkestreraren.
+5815;2026-12-20T11:15:45.000Z;16;R3;est_output;;16800;16800;ny uppgift;Beställt av produktägaren efter sprint 16: snygga till designen. Görs efter R2. Skattat av orkestreraren.
+5816;2026-12-20T11:15:45.000Z;16;TOTAL;kvar_total;277236045;279228344;;ny uppgift;Ny uppgift R3: Spelvyn, passa-skärmen och slutskärmen i nya designen

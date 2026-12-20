@@ -228,3 +228,11 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 |---|---|---|---|---|---|---|---|
 | Q1 | Prognospanel | 2 Prototyp | Bör | Klar | S | planering/index.html visar sprintar, prognos mot faktiskt utfall och loggen över prognosjusteringar, och deployas med sajten. |  |
 | Q2 | Kapacitetsmodell för prognoserna | 2 Prototyp | Måste | Klar | M | verktyg/prognos.mjs räknar enligt planering/retro-1.md: C_T, C_O, V, D, G, B med vikt max(1/n, 0,2), est per uppgift = es_eff × k, restprognos med intervall, PARAM- och TOTAL-rader med fyra termer, kommandot modellbyte. Panelen visar det. |  |
+
+## Utseende och förstasida
+
+| ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
+|---|---|---|---|---|---|---|---|
+| R1 | Spelet som förstasida | 2 Prototyp | Måste | Att göra | S | Sajtens rot öppnar spelet direkt. Gamla adressen app/ leder dit. Service workern, manifestet och offline fungerar från roten. Motorns testsida och prognospanelen nås via diskreta länkar i sidfoten. Testat i Node och i Playwright. |  |
+| R2 | Designsystem och ny startskärm | 2 Prototyp | Måste | Att göra | M | Ett eget, sammanhållet utseende för spelet: färgpalett, typografi, knappar, kort och avstånd som CSS-variabler i en egen fil. Startskärmen (titel, spelare, nivå, STS-rutan) är omgjord med det och ser inbjudande ut på 390 px. Kontrasten klarar WCAG AA (testet uppdaterat), och mindre rörelse respekteras. Inget kopierat. |  |
+| R3 | Spelvyn, passa-skärmen och slutskärmen i nya designen | 2 Prototyp | Måste | Att göra | M | Spelvyn (tecknaren, svarsknappar, poängrad, Se igen), skärmen Passa mobilen och slutskärmen med topplistan använder designsystemet från R2. Rätt och fel syns tydligt utan att bara lita på färg. Skärmdumpar i 390 px bredd är granskade av testaren, utan konsolfel, och kontrasttestet är grönt. | R2 |
