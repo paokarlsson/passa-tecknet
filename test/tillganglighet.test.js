@@ -89,6 +89,14 @@ test('appens färgpar klarar minst 4,5:1 (WCAG AA)', () => {
     ['WebGL-ruta', farg('body', 'color'), farg('#webgl', 'background')],
     ['laddfelsruta', farg('body', 'color'), farg('#laddfel', 'background')],
     ['etikett', farg('.etikett', 'color'), farg('.etikett', 'background')],
+    ['topplisterad', farg('.topplista li', 'color'), farg('.topplista li', 'background')],
+    ['placering', farg('.topplista .placering', 'color'), farg('.topplista .placering', 'background')],
+    ['rätt antal', farg('.topplista .rattantal', 'color'), farg('.topplista li', 'background')],
+    ['vinnarrad', farg('.topplista li', 'color'), farg('.topplista li.forst', 'background')],
+    ['vinnarmärkning', farg('.topplista .markering', 'color'), farg('.topplista li.forst', 'background')],
+    ['rätt antal på vinnarrad', farg('.topplista .rattantal', 'color'), farg('.topplista li.forst', 'background')],
+    ['vinnarplacering', farg('.topplista li.forst .placering', 'color'), farg('.topplista li.forst .placering', 'background')],
+    ['primärknapp', farg('.knapp-primar', 'color'), farg('.knapp-primar', 'background')],
   ];
   for (const accent of [gron, rod]) {
     for (const bg of [bakgrund, kort, farg('.svarsknapp.ratt', 'background'), farg('.svarsknapp.fel', 'background')]) {
@@ -202,4 +210,23 @@ test('R3 (testare): ingen id-regel i index.html skriver över bakgrunden på rä
     .map(([sel]) => sel);
   assert.deepStrictEqual(krock('#svar button{color:var(--text);background:var(--kort)}'), ['#svar button'], 'kontrollen ska hitta felet');
   assert.deepStrictEqual(krock(css), [], 'index.html tar över .svarsknapp.ratt/.fel');
+});
+
+test('R3: slutskärmen använder designsystemet (kort, rubrik, ol, knappklasser utan id-färger)', () => {
+  const slut = html.slice(html.indexOf('<div id="slut"'), html.indexOf('</main>'));
+  assert.match(slut, /class="kort vinnarkort"/);
+  assert.match(slut, /<h2 id="slutText">/);
+  assert.match(slut, /<svg class="emblem pokal"[^>]*aria-hidden="true"/);
+  assert.match(slut, /<ol id="topplista" class="topplista"/);
+  assert.match(slut, /id="igen" class="knapp knapp-primar"/);
+  assert.match(slut, /id="nyaSpelare" class="knapp sekundar"/);
+  assert.doesNotMatch(slut, /style=/, 'inga inline-stilar i slutskärmen');
+  for (const id of ['#slut', '#topplista', '#igen', '#nyaSpelare', '#slutText']) {
+    assert.ok(!css.includes(id + '{') && !css.includes(id + ' '), `id-selektor ${id} ska inte finnas`);
+  }
+  assert.ok(/\.knapp-primar[,{]/.test(designCss));
+  assert.match(R['.knapp-primar']['min-height'], /^(4[4-9]|[5-9]\d)px$/);
+  assert.match(R['.slutknappar .knapp']['min-height'], /^(4[4-9]|[5-9]\d)px$/);
+  // Vinnarraden markeras med tjockare ram, inte bara färg.
+  assert.match(R['.topplista li.forst'].border, /^3px solid/);
 });

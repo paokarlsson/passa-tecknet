@@ -32,7 +32,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B5 | Tester i Node | 1 Grund | Måste | Klar | S | Alla recept kompilerar, inga NaN, händerna inom räckhåll, på alla tio tecknare. | B3 |
 | B6 | Fler handformer | 3 Innehåll | Måste | Att göra | L | De 30 vanligaste handformerna i lexikonet finns (i dag 19) och är kontrollerade i närbild. | B1 |
 | B7 | Fingerrörelser | 2 Prototyp | Måste | Att göra | M | Fingrar kan spela, öppnas, stängas och böjas medan handen rör sig. | B1 |
-| B8 | Fler rörelser | 2 Prototyp | Måste | Att göra | M | Båge, sicksack, spiral, slag och upprepning som krymper finns som rörelsesteg. | B1 |
+| B8 | Fler rörelser | 2 Prototyp | Måste | Pågår | M | Båge, sicksack, spiral, slag och upprepning som krymper finns som rörelsesteg. | B1 |
 | B9 | Fler lägen på kroppen | 3 Innehåll | Bör | Att göra | M | Överarm, underarm, handled, armbåge, handrygg, axel och höft går att sikta på. | B1 |
 | B10 | Händer mot varandra | 2 Prototyp | Måste | Att göra | M | Grepp, krok, korsade händer och hand ovanpå hand fungerar med rätt kontaktpunkter. | B1 |
 | B11 | Handalfabetet | 2 Prototyp | Måste | Att göra | M | Alla bokstäver i svenska handalfabetet som recept, och ett ord bokstaveras i jämn takt. | B6 |
@@ -235,4 +235,4 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 |---|---|---|---|---|---|---|---|
 | R1 | Spelet som förstasida | 2 Prototyp | Måste | Klar | S | Sajtens rot öppnar spelet direkt. Gamla adressen app/ leder dit. Service workern, manifestet och offline fungerar från roten. Motorns testsida och prognospanelen nås via diskreta länkar i sidfoten. Testat i Node och i Playwright. |  |
 | R2 | Designsystem och ny startskärm | 2 Prototyp | Måste | Klar | M | Ett eget, sammanhållet utseende för spelet: färgpalett, typografi, knappar, kort och avstånd som CSS-variabler i en egen fil. Startskärmen (titel, spelare, nivå, STS-rutan) är omgjord med det och ser inbjudande ut på 390 px. Kontrasten klarar WCAG AA (testet uppdaterat), och mindre rörelse respekteras. Inget kopierat. |  |
-| R3 | Spelvyn, passa-skärmen och slutskärmen i nya designen | 2 Prototyp | Måste | Pågår | M | Spelvyn (tecknaren, svarsknappar, poängrad, Se igen), skärmen Passa mobilen och slutskärmen med topplistan använder designsystemet från R2. Rätt och fel syns tydligt utan att bara lita på färg. Skärmdumpar i 390 px bredd är granskade av testaren, utan konsolfel, och kontrasttestet är grönt. | R2 |
+| R3 | Spelvyn, passa-skärmen och slutskärmen i nya designen | 2 Prototyp | Måste | Klar | M | Spelvyn (tecknaren, svarsknappar, poängrad, Se igen), skärmen Passa mobilen och slutskärmen med topplistan använder designsystemet från R2. Rätt och fel syns tydligt utan att bara lita på färg. Skärmdumpar i 390 px bredd är granskade av testaren, utan konsolfel, och kontrasttestet är grönt. | R2 |

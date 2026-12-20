@@ -30,14 +30,10 @@ h1{font-size:var(--t-4);line-height:1.15;margin:0 0 var(--s-2);letter-spacing:-.
 #aterkoppling{min-height:1.6em;text-align:center;font-weight:600;margin:var(--s-3) 0 var(--s-1)}
 #aterkoppling.ratt{color:var(--ratt)}#aterkoppling.fel{color:var(--fel)}
 #niva-rad{text-align:center;font-size:var(--t-1);color:var(--text-2);margin:0 0 var(--s-2)}
-#slut{text-align:center}
-#slut p{font-size:1.5rem;font-weight:700}
 #webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
 #passa{text-align:center;padding-top:var(--s-6)}
 #passaText{font-size:var(--t-3);font-weight:700;margin:0 0 var(--s-5)}
 #seIgen{display:flex;width:100%;margin-top:var(--s-2)}
-#topplista{text-align:left;font-size:1.2rem;margin:var(--s-2) auto var(--s-4);max-width:20rem}
-#topplista li{margin:var(--s-1) 0}
 #laddfel{padding:var(--s-4);background:var(--fel-ljus);border-radius:var(--rund);text-align:center}
 #spelvy{text-align:center}
 #om-data{background:var(--kort);color:var(--text);border:1px solid var(--kant);border-radius:var(--rund-liten);padding:var(--s-2) var(--s-4);margin:0 0 var(--s-4);text-align:left;font-size:var(--t-1)}
@@ -46,7 +42,7 @@ h1{font-size:var(--t-4);line-height:1.15;margin:0 0 var(--s-2);letter-spacing:-.
 footer{max-width:26.25rem;margin:0 auto;padding:var(--s-2) var(--s-4) var(--s-5);color:var(--text-2)}
 footer p{margin:var(--s-2) 0}
 footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var(--s-3)}
-body:not([data-vy="start"]) .emblem{display:none}
+body:not([data-vy="start"]) .titelblock .emblem{display:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -114,10 +110,22 @@ body:not([data-vy="start"]) .emblem{display:none}
     <button id="nasta" class="stor" hidden>Nästa</button>
   </div>
   <div id="slut" hidden>
-    <p id="slutText">Resultat</p>
-    <ol id="topplista"></ol>
-    <button id="igen" class="stor" type="button">Spela igen</button>
-    <div class="rad"><button id="nyaSpelare" class="sekundar" type="button">Nya spelare</button></div>
+    <section class="kort vinnarkort" aria-labelledby="slutText">
+      <svg class="emblem pokal" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path d="M18 10h28v12c0 9-6 16-14 16s-14-7-14-16z" fill="var(--accent)"/>
+        <path d="M18 14h-8c0 8 4 13 10 14M46 14h8c0 8-4 13-10 14" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+        <rect x="29" y="38" width="6" height="10" fill="var(--accent)"/>
+        <rect x="20" y="48" width="24" height="7" rx="3" fill="var(--accent)"/>
+        <circle cx="32" cy="22" r="5" fill="var(--accent-ljus)"/>
+      </svg>
+      <h2 id="slutText">Resultat</h2>
+    </section>
+    <h3 class="dold" id="topplista-rubrik">Topplista</h3>
+    <ol id="topplista" class="topplista" aria-labelledby="topplista-rubrik"></ol>
+    <div class="slutknappar">
+      <button id="igen" class="knapp knapp-primar" type="button">Spela igen</button>
+      <button id="nyaSpelare" class="knapp sekundar" type="button">Nya spelare</button>
+    </div>
   </div>
 </main>
 <footer class="sidfot">
@@ -324,9 +332,22 @@ function starta() {
       : vinnare.length > 1 ? `Delad seger: ${vinnare.join(' och ')}!` : `${vinnare[0]} vann!`;
     const ol = $('topplista');
     ol.replaceChildren();
-    for (const s of l) {
+    const span = (klass, text) => {
+      const e = document.createElement('span');
+      e.className = klass;
+      e.textContent = text;
+      return e;
+    };
+    for (const rad of S.topplisteRader(l)) {
       const li = document.createElement('li');
-      li.textContent = `${s.placering}. ${s.namn} – ${s.poang} p (${s.ratt} rätt)`;
+      if (rad.forst) li.className = 'forst';
+      const plats = span('placering', String(rad.placering));
+      plats.setAttribute('aria-label', rad.platsText);
+      const namnDel = span('namn', rad.namn);
+      if (rad.markering) namnDel.append(span('markering', rad.markering));
+      const poang = span('poang', `${rad.poang} p`);
+      poang.append(span('rattantal', `${rad.ratt} rätt`));
+      li.append(plats, namnDel, poang);
       ol.append(li);
     }
     visaVy('slut');

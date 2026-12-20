@@ -374,6 +374,17 @@
     const lagg = (pose, tid, mjuk) => { t += tid; nycklar.push(Object.assign(kopia(pose), { t, mjuk: mjuk || 'io' })); };
     nycklar.push(Object.assign(kopia(nu), { t: 0, mjuk: 'io' }));
 
+    // B8: kopia av stegen där rörelsens storlek (langd, radie, slutradie, bredd, bagHojd) skalas med f.
+    const skalaSteg = (steg, f) => steg.map((x) => {
+      const y = Object.assign({}, x);
+      for (const k of ['langd', 'radie', 'slutradie', 'bredd', 'bagHojd']) if (typeof y[k] === 'number') y[k] *= f;
+      if (y.typ === 'för' && y.langd == null) y.langd = 0.1 * f;
+      if ((y.typ === 'cirkel' || y.typ === 'spiral') && y.radie == null) y.radie = 0.03 * f;
+      if (y.typ === 'sicksack' && y.bredd == null) y.bredd = 0.03 * f;
+      if (y.typ === 'sicksack' && y.langd == null) y.langd = 0.1 * f;
+      if (Array.isArray(y.steg)) y.steg = skalaSteg(y.steg, f);
+      return y;
+    });
     const kor = (steg) => {
       for (const s of steg) {
         switch (s.typ) {
@@ -431,7 +442,44 @@
             }
             break;
           }
-          case 'upprepa': { for (let i = 0; i < (s.n || 2); i++) kor(s.steg); break; }
+          case 'sicksack': {       // sicksack: framåt längs hall, växlar åt sidan längs tvär
+            const h = vek(s.hall, sida), tv = vek(s.tvar !== undefined ? s.tvar : s['tvär'], sida);
+            const antal = Math.max(1, Math.round(s.antal || 4));
+            const L = s.langd == null ? 0.1 : s.langd, b = s.bredd == null ? 0.03 : s.bredd;
+            const bas = nu.los, W0 = nu.W;
+            for (let i = 1; i <= antal; i++) {
+              // Hörnen växlar ±bredd/2 kring linjen; sista nyckeln landar på linjens slut.
+              const sid = i === antal ? 0 : (i % 2 ? 0.5 : -0.5) * b;
+              const f = V.add(V.mul(h, (L * i) / antal), V.mul(tv, sid));
+              const p = kopia(nu);
+              p.W = V.add(W0, f); p.los = bas ? (d, n, fm) => V.add(bas(d, n, fm), f) : null;
+              lagg(p, (s.tid || 0.5) / antal, 'lin');
+              if (i === antal) nu = p;
+            }
+            break;
+          }
+          case 'spiral': {         // spiral: som cirkel men radien går från radie till slutradie
+            const u = vek(s.u, sida), w = vek(s.w, sida);
+            const r0 = s.radie == null ? 0.03 : s.radie, r1 = s.slutradie == null ? r0 : s.slutradie;
+            const fram = s.fram ? V.mul(vek(s.fram, sida), s.langd == null ? 0.05 : s.langd) : [0, 0, 0];
+            const n8 = 10, steg = Math.max(1, Math.round(n8 * (s.varv || 1)));
+            const bas = nu.los, W0 = nu.W;
+            for (let i = 1; i <= steg; i++) {
+              const a = (i / n8) * 2 * Math.PI, k = i / steg, rr = r0 + (r1 - r0) * k;
+              // Mittpunkten ligger r0 bakåt längs u, så spiralen startar där handen är.
+              const f = V.add(V.add(V.mul(u, Math.cos(a) * rr - r0), V.mul(w, Math.sin(a) * rr)), V.mul(fram, k));
+              const p = kopia(nu);
+              p.W = V.add(W0, f); p.los = bas ? (d, n, fm) => V.add(bas(d, n, fm), f) : null;
+              lagg(p, (s.tid || 0.5) / n8, 'lin');
+              if (i === steg) nu = p;
+            }
+            break;
+          }
+          case 'upprepa': {
+            const krymp = s.krymp || 0;
+            for (let i = 0; i < (s.n || 2); i++) kor(krymp ? skalaSteg(s.steg, Math.pow(1 - krymp, i)) : s.steg);
+            break;
+          }
           default: throw new Error('Okänt steg: ' + s.typ);
         }
       }

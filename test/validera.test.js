@@ -197,3 +197,36 @@ test('delaUpp sorterar bort recept med okänd variantregel', () => {
   assert.ok('hej' in giltiga);
   assert.strictEqual(fel.length, 1);
 });
+
+// B8 (sprint 19): de nya stegen sicksack, spiral och upprepa med krymp.
+const b8 = (steg) => ({ form: 'flat', rikt: 'upp', vrid: 'fram', steg });
+test('B8: giltiga sicksack, spiral och krympande upprepa ger inga fel', () => {
+  assert.deepStrictEqual(valideraRecept('x', b8([
+    { typ: 'sicksack', hall: 'höger', 'tvär': 'upp', antal: 4, langd: 0.1, bredd: 0.03, tid: 0.5 },
+    { typ: 'spiral', u: 'höger', w: 'upp', varv: 2, radie: 0.04, slutradie: 0.01, fram: 'fram', langd: 0.05 },
+    { typ: 'upprepa', n: 3, krymp: 0.4, steg: [{ typ: 'för', hall: 'höger' }] },
+  ])), []);
+});
+const b8fall = [
+  ['sicksack utan antal', { typ: 'sicksack', hall: 'höger', 'tvär': 'upp' }, 'x: steg[0].antal: saknat fält'],
+  ['sicksack utan tvär', { typ: 'sicksack', hall: 'höger', antal: 3 }, 'x: steg[0].tvär: saknat fält'],
+  ['sicksack med antal 0', { typ: 'sicksack', hall: 'höger', 'tvär': 'upp', antal: 0 }, 'x: steg[0].antal: måste vara ett heltal som är minst 1, fick 0'],
+  ['sicksack med okänt tvär', { typ: 'sicksack', hall: 'höger', 'tvär': 'snett', antal: 2 }, "x: steg[0].tvär: okänt håll 'snett'"],
+  ['sicksack med negativ bredd', { typ: 'sicksack', hall: 'höger', 'tvär': 'upp', antal: 2, bredd: -1 }, 'x: steg[0].bredd: måste vara ett positivt tal, fick -1'],
+  ['spiral utan slutradie', { typ: 'spiral', u: 'höger', w: 'upp', radie: 0.02 }, 'x: steg[0].slutradie: saknat fält'],
+  ['spiral med radie 0', { typ: 'spiral', u: 'höger', w: 'upp', radie: 0, slutradie: 0.02 }, 'x: steg[0].radie: måste vara ett positivt tal, fick 0'],
+  ['krymp 1', { typ: 'upprepa', krymp: 1, steg: [{ typ: 'håll' }] }, 'x: steg[0].krymp: måste vara ett tal från 0 till under 1, fick 1'],
+  ['krymp på fel steg', { typ: 'för', hall: 'höger', krymp: 0.5 }, 'x: steg[0].krymp: krymp gäller bara steget upprepa'],
+];
+for (const [namn, steg, vantat] of b8fall) {
+  test(`B8: ${namn} ger begripligt fel`, () => {
+    assert.deepStrictEqual(valideraRecept('x', b8([steg])), [vantat]);
+  });
+}
+
+test('B8 (testare): spiral med okänt fram-håll och sicksack med decimalt antal ger fel', () => {
+  assert.deepStrictEqual(valideraRecept('x', b8([{ typ: 'spiral', u: 'höger', w: 'upp', radie: 0.02, slutradie: 0.04, fram: 'snett' }])),
+    ["x: steg[0].fram: okänt håll 'snett'"]);
+  assert.deepStrictEqual(valideraRecept('x', b8([{ typ: 'sicksack', hall: 'höger', 'tvär': 'upp', antal: 2.5 }])),
+    ['x: steg[0].antal: måste vara ett heltal som är minst 1, fick 2.5']);
+});

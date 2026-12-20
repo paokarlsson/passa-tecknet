@@ -188,6 +188,32 @@ test('topplista: sorterad på poäng och rätt, lika resultat delar placering', 
   assert.strictEqual(spel.spelare[0].placering, undefined);
 });
 
+test('R3: topplisteRader märker plats 1 med text och visar delad placering', () => {
+  const spel = S.nyttSpel({ recept: minirecept, rundor: 1, spelare: ['A', 'B', 'C', 'D'] });
+  const v = [[4, 2], [4, 2], [2, 1], [2, 1]];
+  spel.spelare.forEach((s, i) => { s.poang = v[i][0]; s.ratt = v[i][1]; });
+  const r = S.topplisteRader(S.topplista(spel));
+  assert.deepStrictEqual(r.map((x) => [x.namn, x.placering, x.forst, x.delad]),
+    [['A', 1, true, true], ['B', 1, true, true], ['C', 3, false, true], ['D', 3, false, true]]);
+  assert.match(r[0].markering, /Vinnare \(delad\)/);
+  assert.strictEqual(r[2].markering, 'Delad placering');
+  assert.strictEqual(r[0].platsText, 'Plats 1 (delad)');
+  const ensam = S.nyttSpel({ recept: minirecept, rundor: 1, spelare: ['A', 'B'] });
+  ensam.spelare[0].poang = 3;
+  const e = S.topplisteRader(S.topplista(ensam));
+  assert.strictEqual(e[0].markering, '★ Vinnare');
+  assert.strictEqual(e[1].forst, false);
+  assert.strictEqual(e[1].markering, '');
+});
+
+test('R3: visaSlut bygger topplistan med textContent, inte innerHTML', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
+  const f = html.slice(html.indexOf('function visaSlut'), html.indexOf('function startaSpel'));
+  assert.match(f, /topplisteRader/);
+  assert.match(f, /className = 'forst'/);
+  assert.doesNotMatch(f, /innerHTML/);
+});
+
 test('likhet ger inte +1 för riktning när båda recepten saknar rikt', () => {
   assert.strictEqual(S.likhet({ form: 'flat' }, { form: 'flat' }), 2);
   assert.strictEqual(S.likhet({ form: 'flat', rikt: 'upp' }, { form: 'flat', rikt: 'upp' }), 3);

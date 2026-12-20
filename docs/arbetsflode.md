@@ -16,7 +16,8 @@ skrivs i receptets valfria fält `variant` med `granskad: false`.
 npm test                 # alla tester, bland annat recepten
 ```
 
-`motor/validera.js` kontrollerar att receptet har giltiga handformer, platser och steg.
+`motor/validera.js` kontrollerar att receptet har giltiga handformer, platser och steg
+(se [receptformatet](receptformat.md)).
 Rätta alla fel innan du går vidare.
 
 ## 3. Rendera ett QA-ark

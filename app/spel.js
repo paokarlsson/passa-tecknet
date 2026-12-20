@@ -301,6 +301,24 @@
   }
 
   /**
+   * R3: rader för slutskärmens topplista. Plats 1 (även delad) får forst=true och en
+   * textmarkering, så vinnaren syns utan färg. Delad placering får texten "delad".
+   */
+  function topplisteRader(lista) {
+    const antal = {};
+    for (const s of lista) antal[s.placering] = (antal[s.placering] || 0) + 1;
+    return lista.map((s) => {
+      const delad = antal[s.placering] > 1;
+      const forst = s.placering === 1 && lista.length > 1;
+      return {
+        placering: s.placering, namn: s.namn, poang: s.poang, ratt: s.ratt, forst, delad,
+        markering: forst ? (delad ? '★ Vinnare (delad)' : '★ Vinnare') : (delad ? 'Delad placering' : ''),
+        platsText: `Plats ${s.placering}${delad ? ' (delad)' : ''}`,
+      };
+    });
+  }
+
+  /**
    * R2: kort förklaring av en nivå för startskärmen, byggd av svårigheten och omfang.
    * Ger alltid en sträng (reservtext om nivån saknas).
    */
@@ -319,7 +337,7 @@
   const PassaSpel = {
     SVARIGHET, svarighetTabell, svarighetForNiva, lekForNiva, nivaHint,
     skapaSlump, likhet, kategoriKarta, nivaForTecken, teckenTillNiva, nivaText, sorteraPaNiva, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, seIgen, svara,
-    aktuellSpelare, nastaSpelare, topplista,
+    aktuellSpelare, nastaSpelare, topplista, topplisteRader,
   };
   root.PassaSpel = PassaSpel;
   if (typeof module !== 'undefined' && module.exports) module.exports = PassaSpel;

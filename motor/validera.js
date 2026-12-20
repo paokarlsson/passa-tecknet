@@ -26,6 +26,8 @@
     'form': ['till'],
     'cirkel': ['u', 'w'],
     'upprepa': ['steg'],
+    'sicksack': ['hall', 'tvär', 'antal'],
+    'spiral': ['u', 'w', 'radie', 'slutradie'],
   };
   const ARRAYFORM = (x) => Array.isArray(x);
   const visa = (v) => (typeof v === 'string' ? "'" + v + "'" : JSON.stringify(v));
@@ -99,14 +101,19 @@
         if (s.typ === 'kontakt' && s.mot === undefined && s.kontakt === undefined) f(p + '.mot', 'saknat fält');
         if (s.mot !== undefined) lage(p + '.mot', s.mot);
         if (s.typ === 'kontakt' && s.kontakt !== undefined) lage(p + '.kontakt', s.kontakt);
-        for (const k of ['hall', 'rikt', 'vrid', 'u', 'w', 'bage', 'lyftHall']) if (s[k] !== undefined) hall(p + '.' + k, s[k]);
+        for (const k of ['hall', 'rikt', 'vrid', 'u', 'w', 'bage', 'lyftHall', 'tvär', 'fram']) if (s[k] !== undefined) hall(p + '.' + k, s[k]);
         if (s.typ === 'vrid' && s.till !== undefined) hall(p + '.till', s.till);
         if (s.typ === 'form' && s.till !== undefined) form(p + '.till', s.till);
         if (s.form !== undefined) form(p + '.form', s.form);
-        for (const k of ['tid', 'langd', 'radie', 'varv', 'n']) if (s[k] !== undefined) positivt(p + '.' + k, s[k]);
+        for (const k of ['tid', 'langd', 'radie', 'slutradie', 'varv', 'n', 'bredd']) if (s[k] !== undefined) positivt(p + '.' + k, s[k]);
         for (const k of ['grader', 'lyft', 'bagHojd']) if (s[k] !== undefined) ändligt(p + '.' + k, s[k]);
         if (s.flytt !== undefined) flytt(p + '.flytt', s.flytt);
         if (s.typ === 'upprepa' && s.steg !== undefined) stegLista(p + '.steg', s.steg);
+        if (s.typ === 'sicksack' && s.antal !== undefined && !(Number.isInteger(s.antal) && s.antal >= 1)) f(p + '.antal', 'måste vara ett heltal som är minst 1, fick ' + visa(s.antal));
+        if (s.krymp !== undefined) {
+          if (s.typ !== 'upprepa') f(p + '.krymp', 'krymp gäller bara steget upprepa');
+          else if (typeof s.krymp !== 'number' || !(s.krymp >= 0 && s.krymp < 1)) f(p + '.krymp', 'måste vara ett tal från 0 till under 1, fick ' + visa(s.krymp));
+        }
       });
     };
     const mun = (sokvag, m) => {
