@@ -359,14 +359,16 @@
 
   /** Nyckelposer för en hand: [{t, W, d, n, form, los, mjuk}]. */
   function byggHand(r, sida, andra) {
-    const malpunkt = (s) => {
-      let m = (s.kontakt || s.mot) === 'andra' ? andra(s.andraDel || 'rygg') : lage(s.kontakt || s.mot, sida);
+    // tid: nyckelns tid (sekunder efter slagets start), så att kontakt mot 'andra'
+    // kan följa en rörlig vänsterhand (B10).
+    const malpunkt = (s, tid) => {
+      let m = (s.kontakt || s.mot) === 'andra' ? andra(s.andraDel || 'rygg', tid) : lage(s.kontakt || s.mot, sida);
       if (s.flytt) m = V.add(m, sidoFlytt(s.flytt, sida));
       if (s.lyft) m = V.mad(m, vek(s.lyftHall || 'fram', sida), s.lyft);
       return m;
     };
-    const medKontakt = (pose, s) => {
-      const m = malpunkt(s), del = s.del || 'toppar';
+    const medKontakt = (pose, s, tid) => {
+      const m = malpunkt(s, tid || 0), del = s.del || 'toppar';
       pose.los = (d, n, form) => handledFor(m, del, d, n, sida, form);
       if (iAnsiktet(s.kontakt || s.mot)) pose.ans = true; else delete pose.ans;
       pose.W = pose.los(pose.d, pose.n, pose.form);
@@ -439,7 +441,7 @@
             break;
           }
           case 'kontakt': {        // en handdel förs till ett läge
-            nu = medKontakt(nyRikt(nu, s), s); lagg(nu, s.tid || 0.25, s.mjuk); break;
+            nu = medKontakt(nyRikt(nu, s), s, t + (s.tid || 0.25)); lagg(nu, s.tid || 0.25, s.mjuk); break;
           }
           case 'slå': {            // handen slås åt ett håll: vrids kring handleden
             const v = vek(s.hall, sida);
@@ -893,8 +895,17 @@
     let vanNycklar = null, andra = null;
     if (vanR) {
       vanNycklar = byggHand(vanR, -1, null);
-      const v0 = Object.assign({}, vanNycklar[0], bekvam(vanNycklar[0], -1, vanR.bekvam == null ? styrka : vanR.bekvam));
-      andra = (del) => handGeom(v0.W, v0.d, v0.n, -1, v0.form).delar[del];
+      const vStyrka = vanR.bekvam == null ? styrka : vanR.bekvam;
+      const v0 = Object.assign({}, vanNycklar[0], bekvam(vanNycklar[0], -1, vStyrka));
+      if (r.hander === 'båda' && Array.isArray(r.stegV) && !r.vaxelvis) {
+        // B10: vänsterhanden har egna steg (stegV) och rör sig. Kontakt mot 'andra' räknas mot
+        // vänsterhandens pose vid högernyckelns tid, på samma sätt som spar() lägger ut den.
+        const vSpar = vanNycklar.map((k, i) => {
+          const b = bekvam(k, -1, vStyrka);
+          return { t: k.t, W: b.W, d: b.d, n: b.n, form: k.form, phi: b.phi, mjuk: i === 0 ? 'io' : k.mjuk || 'io' };
+        });
+        andra = (del, tid) => { const p = poseVid(vSpar, tid || 0); return handGeom(p.W, p.d, p.n, -1, p.form).delar[del]; };
+      } else andra = (del) => handGeom(v0.W, v0.d, v0.n, -1, v0.form).delar[del];
     }
     let hogNycklar = byggHand(r, 1, andra);
 

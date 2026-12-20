@@ -2,7 +2,7 @@
   "kalla": "Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se)",
   "licens": "CC BY-NC-SA 4.0",
   "status": "ogranskat utkast",
-  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26, påbörjad: raka rörelser, riktningar och rörelsearter). Attityd väntar på B24. Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ och steg.hall. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 och B32 har lucka B6 tills de läggs in (sprint 37 och 39).",
+  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 och B32 har lucka B6 tills de läggs in (sprint 37 och 39).",
   "rader": [
     {
       "kod": "U+10C922",
@@ -230,7 +230,7 @@
         "steg.hall": "höger"
       },
       "regel-ok": "",
-      "forekomst": ["02664", "02842", "02890", "05382", "10053"]
+      "forekomst": ["00032", "02664", "02842", "02890", "05382", "10053"]
     },
     {
       "kod": "U+10C966",
@@ -382,18 +382,18 @@
       "kod": "U+10C979",
       "grupp": "rorelse",
       "namn": "divergerar (händerna förs isär)",
-      "lucka": "B10",
+      "lucka": "B35",
       "regel-ok": "",
-      "not": "Händer som rör sig mot och från varandra kräver rörlig andra hand (B10).",
+      "not": "Tvåhandsregel för händer som rör sig mot och från varandra (B35, bygger på B10:s rörliga andra hand).",
       "forekomst": ["00646"]
     },
     {
       "kod": "U+10C985",
       "grupp": "rorelse",
       "namn": "konvergerar (händerna förs ihop)",
-      "lucka": "B10",
+      "lucka": "B35",
       "regel-ok": "",
-      "not": "Händer som rör sig mot och från varandra kräver rörlig andra hand (B10).",
+      "not": "Tvåhandsregel för händer som rör sig mot och från varandra (B35, bygger på B10:s rörliga andra hand).",
       "forekomst": ["00644"]
     },
     {
@@ -407,6 +407,26 @@
       "regel-ok": "",
       "not": "Riktning för cirkel enligt teamets val 2026-12-20 i docs/receptformat.md (kaffe 02042): vågrätt plan, börjar framåt och går mot vänster (inåt för aktiva högerhanden). Teamets val, kan ändras av produktägaren.",
       "forekomst": ["00274", "00646", "02042", "02847"]
+    },
+    {
+      "kod": "U+10C9B6",
+      "grupp": "rorelse",
+      "namn": "studs (handextern rörelseart)",
+      "lucka": "B35",
+      "regel-ok": "",
+      "not": "Studs som tvåhandsregel i motorn väntar på B35. Finns inte i urvalet i dag.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C97B",
+      "grupp": "rorelse",
+      "namn": "upprepad artikulation",
+      "token": {
+        "steg.typ": "upprepa"
+      },
+      "regel-ok": "",
+      "not": "Stegen före symbolen läggs i ett steg av typen upprepa (standard n = 2).",
+      "forekomst": ["00123", "00644", "01267", "11736"]
     }
   ]
 }

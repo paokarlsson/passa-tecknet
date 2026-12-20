@@ -1,4 +1,4 @@
-// B25 (handformer, läge, kontakt och relation) och B26 (rörelse, påbörjad): symboltabellen data/lexikon/symboler.json.
+// B25 (handformer, läge, kontakt och relation) och B26 (rörelse, klar i sprint 34): symboltabellen data/lexikon/symboler.json.
 // Källa: Svenskt teckenspråkslexikon, Stockholms universitet, CC BY-NC-SA 4.0.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -39,6 +39,7 @@ const RORELSEKODER = new Set([
   0x10C96F, 0x10C970, 0x10C971, 0x10C972, 0x10C973, 0x10C974, 0x10C975, 0x10C976, 0x10C977,
   0x10C978, 0x10C979, 0x10C97A, 0x10C97D, 0x10C97E, 0x10C97F, 0x10C980, 0x10C982, 0x10C983,
   0x10C984, 0x10C985, 0x10C986, 0x10C988, 0x10C989, 0x10C98A, 0x10C98B, 0x10C98C,
+  0x10C97B, 0x10C9B6, // upprepad artikulation och studs
 ]);
 // Kvar i B26: rörelsekodpunkter i urvalet som ännu saknar rad. Kaffes cirkel i sidled
 // (U+10C989) har riktningen från teamets val i docs/receptformat.md (B24), så i dag är 0 kvar.
@@ -246,4 +247,79 @@ test('B26: rörelsekodpunkter i hela urvalet som saknar rad (kräver lokal lexik
   t.diagnostic('kvar i B26: ' + saknas.length + ' rörelsekodpunkter utan rad: ' + saknas.join(', '));
   assert.ok(saknas.length <= KVAR_RORELSE,
     saknas.length + ' rörelsekodpunkter saknar rad (' + saknas.join(', ') + '), tillåtet ' + KVAR_RORELSE);
+});
+
+// B26 klar: rörelsekodpunkterna i urvalets transkriptioner med lexikon-id där de förekommer.
+// Utdraget i test/fixtur har bara en del av urvalet, så listan står här och jämförs med
+// den lokala lexikondumpen när den finns (testet nedan).
+const URVAL_RORELSE = {
+  'U+10C963': ['00032', '02664', '02842', '02890', '05382', '10053'],
+  'U+10C966': ['02570', '19924'],
+  'U+10C967': ['05382', '10053'],
+  'U+10C968': ['02158'],
+  'U+10C970': ['02042'],
+  'U+10C971': ['00083', '00274', '00278', '00646', '01377', '02842', '02847', '05382'],
+  'U+10C972': ['02570', '05382'],
+  'U+10C979': ['00646'],
+  'U+10C97B': ['00123', '00644', '01267', '11736'],
+  'U+10C97D': ['02842'],
+  'U+10C97E': ['00083', '00278', '00646'],
+  'U+10C97F': ['01377'],
+  'U+10C983': ['00032', '00278', '03176', '03442'],
+  'U+10C985': ['00644'],
+  'U+10C986': ['00083', '00123', '09027', '11736'],
+  'U+10C988': ['05382'],
+  'U+10C989': ['00274', '00646', '02042', '02847'],
+  'U+10C98A': ['02570', '05382'],
+};
+
+test('B26 klar: varje rörelsekodpunkt i urval.csv har en rad med rätt förekomst (0 saknas)', () => {
+  const ids = new Set(urvalsId());
+  const rader = new Map(tabell().rader.filter((r) => r.grupp === 'rorelse').map((r) => [r.kod, r]));
+  const saknas = Object.keys(URVAL_RORELSE).filter((k) => !rader.has(k));
+  console.log('B26: ' + saknas.length + ' av ' + Object.keys(URVAL_RORELSE).length +
+    ' rörelsekodpunkter i urvalet saknar rad');
+  assert.deepEqual(saknas, []);
+  for (const [k, forekomst] of Object.entries(URVAL_RORELSE)) {
+    for (const id of forekomst) assert.ok(ids.has(id), k + ': ' + id + ' finns inte i urval.csv');
+    assert.deepEqual([...rader.get(k).forekomst].sort(), forekomst, k + ': forekomst');
+  }
+});
+
+test('B26 klar: listan över urvalets rörelsekodpunkter stämmer med lexikondumpen (kräver lokal lexikondump)', (t) => {
+  if (!fs.existsSync(DUMP)) { t.skip('lexikondumpen finns inte lokalt'); return; }
+  const ids = new Set(urvalsId());
+  const faktiskt = {};
+  for (const rad of fs.readFileSync(DUMP, 'utf8').split('\n')) {
+    const m = rad.match(/^"(\d+)","([^"]*)"/);
+    if (!m || !ids.has(m[1])) continue;
+    for (const c of m[2]) {
+      const cp = c.codePointAt(0);
+      if (RORELSEKODER.has(cp)) (faktiskt[kodText(cp)] ??= new Set()).add(m[1]);
+    }
+  }
+  const sorterat = Object.fromEntries(Object.keys(faktiskt).sort().map((k) => [k, [...faktiskt[k]].sort()]));
+  assert.deepEqual(sorterat, URVAL_RORELSE);
+});
+
+test('B26 klar: divergerar, konvergerar och studs har lucka B35, spelar har lucka B7', () => {
+  const rader = tabell().rader;
+  const rad = (k) => rader.find((r) => r.kod === k);
+  for (const k of ['U+10C979', 'U+10C985', 'U+10C9B6']) {
+    assert.ok(rad(k), k + ' ska ha en rad');
+    assert.equal(rad(k).grupp, 'rorelse', k);
+    assert.equal(rad(k).lucka, 'B35', k);
+  }
+  assert.equal(rad('U+10C973').lucka, 'B7');
+  assert.deepEqual(rad('U+10C97B').token, { 'steg.typ': 'upprepa' });
+});
+
+test('B26 klar: kaffes U+10C989 ger cirkelriktningen från B24 (fram, sedan vänster)', () => {
+  const rad = tabell().rader.find((r) => r.kod === 'U+10C989');
+  assert.deepEqual(rad.token, { 'steg.u': 'fram', 'steg.w': 'vänster' });
+  assert.match(rad.not, /teamets val/i);
+  assert.ok(rad.forekomst.includes('02042'), 'kaffe (02042) ska ha U+10C989');
+  const kaffe = JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'tecken.json'), 'utf8')).kaffe;
+  assert.ok(kaffe.steg.some((s) => s.typ === 'cirkel' && s.u === 'fram' && s.w === 'vänster'),
+    'kaffes recept ska ha cirkel med u fram och w vänster');
 });

@@ -493,3 +493,27 @@ test('B18: nästlade steg i upprepa kontrolleras för tid och handdel', () => {
   c.steg.push({ typ: 'cirkel', tid: 0.5, u: [1, 0, 0], w: [0, 1, 0], radie: 0.05, del: 'flata' });
   assert.deepStrictEqual(valideraRecept('tack', c), [`tack: steg[${c.steg.length - 1}].del: okänt fält 'del'`]);
 });
+
+// B10: vänsterhandens stegV och startV valideras med samma stegfält som steg.
+test('B10: giltig stegV och startV godkänns', () => {
+  const r = JSON.parse(JSON.stringify(recept.tack));
+  r.hander = 'båda';
+  r.startV = { lage: 'neutral', flytt: [0, -0.04, 0] };
+  r.stegV = [{ typ: 'håll', tid: 0.2 }, { typ: 'för', hall: 'upp', langd: 0.08, tid: 0.3 }];
+  assert.deepStrictEqual(valideraRecept('tack', r), []);
+});
+
+test('B10: okänt fält och okänt håll i stegV samt okänt läge i startV ger fel', () => {
+  const r = JSON.parse(JSON.stringify(recept.tack));
+  r.hander = 'båda';
+  r.stegV = [{ typ: 'för', hall: 'upp', fart: 2 }];
+  assert.deepStrictEqual(valideraRecept('tack', r), ["tack: stegV[0].fart: okänt fält 'fart'"]);
+  r.stegV = [{ typ: 'för', hall: 'uppp' }];
+  assert.deepStrictEqual(valideraRecept('tack', r), ["tack: stegV[0].hall: okänt håll 'uppp'"]);
+  r.stegV = [{ typ: 'håll', tid: 0.2 }];
+  r.startV = { lage: 'magen' };
+  assert.deepStrictEqual(valideraRecept('tack', r), ["tack: startV.lage: okänt läge 'magen'"]);
+  r.startV = undefined; delete r.startV;
+  r.stegV = {};
+  assert.deepStrictEqual(valideraRecept('tack', r), ['tack: stegV: måste vara en lista']);
+});

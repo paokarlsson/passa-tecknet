@@ -271,6 +271,9 @@
     if (r.vrid !== undefined) hall('vrid', r.vrid);
     start('start', r.start);
     if (r.steg !== undefined) stegLista('steg', r.steg);
+    // B10: vänsterhandens egna steg och start (hander 'båda') valideras med samma regler som steg och start.
+    start('startV', r.startV);
+    if (r.stegV !== undefined) stegLista('stegV', r.stegV);
     mun('mun', r.mun);
     bryn('bryn', r.bryn);
     huvud('huvud', r.huvud);

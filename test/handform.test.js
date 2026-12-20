@@ -92,3 +92,26 @@ test('B32: långfingret har bara långfingret rakt, och nya former ändrar inga 
   assert.deepStrictEqual(Object.keys(Tecken.HANDFORM).slice(-NYA.length), NYA, 'nya former ligger sist');
   assert.deepStrictEqual(B31, NYA.slice(0, 3));
 });
+
+// B32: testreceptet per ny form kompileras och renderas genom hela tidslinjen (poseVid + handGeom)
+// utan NaN, och fingertopparna ligger inom armens räckhåll från axeln, på samma sätt för B31:s och B32:s former.
+test('B31/B32: testrecept per ny form renderas utan NaN och inom räckhåll', () => {
+  const { FIG } = Tecken;
+  const rackhall = FIG.overarm + FIG.underarm + MAX_AVSTAND;
+  for (const namn of NYA) {
+    const tl = Tecken.kompilera(receptMed(namn));
+    for (let t = 0; t <= tl.total; t += 0.02) {
+      const p = Tecken.poseVid(tl.H, t);
+      const g = Tecken.handGeom(p.W, p.d, p.n, 1, p.form);
+      arAndlig(g, `${namn} t=${t.toFixed(2)}`);
+      const toppar = [...g.fingrar.map((f) => f.pts[3]), g.tumme.pts[3]];
+      for (const q of toppar) {
+        const avst = V.len(V.sub(q, FIG.axel.H));
+        assert.ok(avst <= rackhall, `${namn} t=${t.toFixed(2)}: ${avst.toFixed(3)} m från axeln`);
+      }
+    }
+    // Formen används verkligen under slaget.
+    const mitt = Tecken.poseVid(tl.H, (tl.slagStart + tl.slagSlut) / 2);
+    assert.deepStrictEqual(mitt.form, Tecken.HANDFORM[namn], namn);
+  }
+});
