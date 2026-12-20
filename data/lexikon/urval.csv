@@ -194,3 +194,14 @@ id;ord;regel;varianter;formbeskrivning
 02083;mos;tydlig-3d;02083,03403,07462;Knutna handen, framåtriktad och vänstervänd, förs nedåt till kontakt ovanpå flata handen, högerriktad och uppåtvänd
 01547;hämta;tydlig-3d;01547;Sprethanden, framåtriktad och nedåtvänd, förs inåt samtidigt som den förändras till knuten hand
 00360;stänga;tydlig-3d;00360,10148;Flata handen, framåtriktad och vänstervänd, förs inåt samtidigt som den slås åt vänster till kontakt framför flata handen, högerriktad och inåtvänd
+05426;turkos;tydlig-3d;05426,18983;O-handen, uppåtriktad och vänstervänd, förs kort uppåt samtidigt som den vrids inåt och förändras till sprethand
+02354;rolig;tydlig-3d;02354,09922;Tumhanden, vänsterriktad och nedåtvänd, upprepade kontakter med magen (bröstet)
+02465;tråkig;tydlig-3d;02465,07588,10210,17194,17195;Tumhänder, riktade mot varandra och inåtvända, förs nedåt med bibehållen kontakt med bröstet
+03859;suddgummi;tydlig-3d;03859,08131;Hållhanden, framåtriktad och nedåtvänd, förs åt vänster och höger med bibehållen kontakt ovanpå flata handen, högerriktad och uppåtvänd
+02081;diska;tydlig-3d;02081,07460;Knutna handen, framåtriktad och nedåtvänd, förs i vänstergående cirklar med bibehållen kontakt ovanpå knutna handen, högerriktad och uppåtvänd
+12640;linjal;tydlig-3d;12640;Måtthänder, framåtriktade och nedåtvända, kontakt med varandra, förs från varandra
+11247;butik;tydlig-3d;11247;Tumhänder, nedåtriktade och inåtvända, förs kort nedåt, upprepas
+00574;kopiera;tydlig-3d;00574,00889,05399;Måtthanden, vänsterriktad och inåtvänd, kontakt bredvid flata handen, framåtriktad och högervänd, förs åt höger samtidigt som den förändras till hållhand, upprepas
+04663;betyg;tydlig-3d;04663,07224,08420,08709;Tumhanden, vänsterriktad och nedåtvänd, kontakt bredvid flata handen, framåtriktad och högervänd, vrids inåt, kontakt
+01391;förskola;tydlig-3d;01391,17756,24282;S-handen, framåtriktad och nedåtvänd, hakas i högerriktade och nedåtvända knutna handens handled, slås nedåt ett par gånger med bibehållen kontakt
+01321;täcke;tydlig-3d;01321,13087;A-händer, framåtriktade och nedåtvända, förs inåt samtidigt som de slås uppåt, kontakt med bröstet

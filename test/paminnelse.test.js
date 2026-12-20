@@ -89,3 +89,20 @@ test('startskärmen visar märket vid länken till Pluggkort', () => {
   assert.match(html, /<script src="\.\/paminnelse\.js"><\/script>/);
   assert.ok(!/fetch\(/.test(fs.readFileSync(path.join(__dirname, '..', 'app', 'paminnelse.js'), 'utf8')), 'inget nätverk');
 });
+
+test('I10: gamla Teckna själv-kort (id|teckna) räknas aldrig, inte ens ensamma eller på tur', () => {
+  const bara = sparat([
+    { id: 'häst|teckna', lada: 0, nasta: NU - DAG },
+    { id: 'hund|teckna', lada: 3, nasta: NU - 1 },
+  ]);
+  assert.doesNotThrow(() => P.antalPaTur(bara, NU));
+  assert.strictEqual(P.antalPaTur(bara, NU), 0);
+  assert.strictEqual(P.etikett(P.antalPaTur(bara, NU)), '');
+  // Samma som Pluggkort: tolkaSparat tar bort dem, så båda räknar lika.
+  const blandat = sparat([
+    { id: 'häst|teckna', lada: 0, nasta: NU - DAG },
+    { id: 'häst', lada: 0, nasta: NU - DAG },
+  ]);
+  assert.strictEqual(P.antalPaTur(blandat, NU), 1);
+  assert.deepStrictEqual(PluggSkarm.tolkaSparat(blandat).lador.map((k) => k.id), ['häst']);
+});

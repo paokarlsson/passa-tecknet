@@ -52,6 +52,10 @@
   --radie-s:var(--rund-liten);
   --radie-m:var(--rund);
   --radie-rund:999px;
+  /* R7 (sprint 76): tecknarduken. Ljus, lugn och omättad yta (ingen prickning) så att tecknarens mörka
+     kontur (#2a2136 i motorn) och de flesta tröjor och frisyrer syns tydligt. Konturen är 3px. */
+  --duk-yta:#eef1f4;
+  --duk-kontur:var(--kant-stark);
 }
 /* R5 (sprint 70): mörkt läge. Blocket byter bara variabler, inga komponentregler. Accentfärgerna
    behåller sina ljusa toner och har kvar mörk text (--black). Konturerna blir ljusgrå så att de syns
@@ -60,6 +64,7 @@
   :root{
     --yta:#0f2a3d;
     --yta-2:#17384f;
+    --duk-yta:#e3e8ec; /* R7: duken är ljus även i mörkt läge, bara lite dovare */
     --kort:#1d2b36;
     --text:#f5f7fa;
     --text-2:#d0d8e0;
@@ -205,7 +210,7 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .lagenamn{grid-area:namn;font-family:var(--rubrik);font-weight:400;font-size:var(--t-3);line-height:1.1}
 .lageskort.spel .lagenamn{font-size:var(--t-4)}
 .lagetext{grid-area:text;font-weight:700;font-size:var(--t-1)}
-#namnlista li.spelare{background:var(--kort);color:var(--text);border:var(--linje);border-left-width:.75rem;border-radius:var(--rund-liten);padding:var(--s-2) var(--s-3);box-shadow:3px 3px 0 var(--black)}
+#namnlista li.spelare,.topplista li.spelare{background:var(--kort);color:var(--text);border:var(--linje);border-left-width:.75rem;border-radius:var(--rund-liten);padding:var(--s-2) var(--s-3);box-shadow:3px 3px 0 var(--black)}
 #namnlista li.spelare:nth-child(4n+1){border-left-color:var(--sol)}
 #namnlista li.spelare:nth-child(4n+2){border-left-color:var(--mint)}
 #namnlista li.spelare:nth-child(4n+3){border-left-color:var(--lila)}
@@ -236,3 +241,15 @@ body[data-vy="spelvy"] .titelblock{position:absolute;width:1px;height:1px;margin
 .svarsknapp:where(:nth-child(4n+4)){background:var(--korall)}
 .svarsknapp:where(.ratt,.fel){color:var(--text)}
 #seIgen{white-space:nowrap}
+/* R7 (sprint 77): vinnarskärmen. Stor pokal (dekorativ) och topplistan som spelarkort som på
+   startskärmen. Vinnarkortet får accentfärgen. Rubriken tar fokus utan synlig ram i onödan. */
+.vinnarkort .emblem.pokal{width:6rem;height:6rem;display:block;margin:0 auto var(--s-2)}
+@media (min-width:768px){.vinnarkort .emblem.pokal{width:8rem;height:8rem}}
+#slutText:focus{outline:none}
+#slutText:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.topplista li.spelare{display:grid;padding:var(--s-3);border-left-width:.75rem}
+.topplista li.spelare:nth-child(4n+1){border-left-color:var(--sol)}
+.topplista li.spelare:nth-child(4n+2){border-left-color:var(--mint)}
+.topplista li.spelare:nth-child(4n+3){border-left-color:var(--lila)}
+.topplista li.spelare:nth-child(4n+4){border-left-color:var(--korall)}
+.topplista li.spelare.forst{border:3px solid var(--accent);border-left-width:.75rem;border-left-color:var(--accent);background:var(--accent-ljus)}

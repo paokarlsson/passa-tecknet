@@ -11,6 +11,7 @@
     "feedback": "node verktyg/feedback.mjs"
   },
   "devDependencies": {
+    "axe-core": "4.14.1",
     "three": "0.170.0"
   }
 }

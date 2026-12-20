@@ -190,12 +190,10 @@ test('kortForTecken ger nya kort för nya tecken och uppdateraLador sparar utan 
   assert.deepStrictEqual(P.tolkaSparat(P.sparatTillText({ valda: ['djur'], lador })).lador, lador);
 });
 
-test('plugg.html: övningsvyn har Kunde, Kunde inte, Öva ändå och pausrutan med Fortsätt och Sluta', () => {
+test('plugg.html: övningsvyn har Öva ändå och pausrutan med Fortsätt och Sluta', () => {
   const html = las('app/plugg.html');
   assert.ok(html.includes('Öva ändå'));
   assert.ok(html.includes('Inget på tur – öva de svagaste'));
-  assert.match(html, /<button type="button"[^>]*id="kunde">Kunde<\/button>/);
-  assert.match(html, /<button type="button"[^>]*id="kundeinte">Kunde inte<\/button>/);
   const paus = html.match(/<div class="kort" id="pausruta"[\s\S]*?<\/div>\s*<\/div>/);
   assert.ok(paus, 'pausrutan saknas');
   assert.match(paus[0], />Paus</);
@@ -315,91 +313,77 @@ test('I7 plugg.html anropar spridNya på kön och väljer riktning med WebGL-hä
   assert.match(html, /P\.riktningIOmgang\(svarade, !!scen\)/);
 });
 
-test('I3 riktningIOmgang: var tredje kort är Teckna själv', () => {
+// I10: Teckna själv (I3) är borttaget. Bara tecken-ord och ord-tecken finns kvar.
+test('I10 riktningIOmgang växlar tecken-ord och ord-tecken och ger aldrig teckna', () => {
   const r = [0, 1, 2, 3, 4, 5].map((i) => P.riktningIOmgang(i, true));
-  assert.deepStrictEqual(r, ['tecken-ord', 'ord-tecken', 'teckna', 'ord-tecken', 'tecken-ord', 'teckna']);
+  assert.deepStrictEqual(r, ['tecken-ord', 'ord-tecken', 'tecken-ord', 'ord-tecken', 'tecken-ord', 'ord-tecken']);
+  for (let i = 0; i < 60; i++) {
+    assert.notStrictEqual(P.riktningIOmgang(i, true), 'teckna');
+    assert.strictEqual(P.riktningIOmgang(i, false), 'tecken-ord', 'utan WebGL alltid tecken-ord');
+  }
 });
 
-test('I3 teckna har en egen låda: nyckeln id|teckna, och spridNya räknar den som samma tecken', () => {
-  assert.strictEqual(P.kortNyckel('aaa', 'teckna'), 'aaa|teckna');
+test('I10 plugg.js saknar Teckna själv: TECKNA, synligtForTeckna, bedomSjalv och BEDOMNINGAR', () => {
+  for (const namn of ['TECKNA', 'synligtForTeckna', 'bedomSjalv', 'BEDOMNINGAR']) {
+    assert.strictEqual(P[namn], undefined, namn + ' ska vara borttaget');
+  }
   assert.strictEqual(P.kortNyckel('aaa', 'tecken-ord'), 'aaa');
   assert.strictEqual(P.kortNyckel('aaa', 'ord-tecken'), 'aaa|ord-tecken');
-  assert.deepStrictEqual(P.tolkaKortnyckel('aaa|teckna'), { id: 'aaa', riktning: 'teckna' });
-  assert.deepStrictEqual(P.spridNya(['aaa', 'aaa|teckna', 'bbb']), ['aaa', 'bbb', 'aaa|teckna']);
-  // Sparformatet tål den nya nyckeln.
-  const sparat = P.tolkaSparat(JSON.stringify({ valda: [], lador: [{ id: 'aaa|teckna', lada: 2, nasta: NU }] }));
-  assert.strictEqual(sparat.lador[0].id, 'aaa|teckna');
+  assert.strictEqual(P.kortNyckel('aaa', 'teckna'), 'aaa', 'okänd riktning ger aldrig en id|teckna-nyckel');
+  const js = las('app/plugg.js');
+  assert.doesNotMatch(js, /synligtForTeckna|bedomSjalv|BEDOMNINGAR/);
 });
 
-test('I3 bedomSjalv: Rätt en låda upp, Nästan samma låda med nytt förfallodatum, Fel till låda 0', () => {
-  const kort = { id: 'aaa|teckna', lada: 3, nasta: NU - DAG };
-  const ratt = P.bedomSjalv(kort, 'ratt', NU);
-  assert.deepStrictEqual(ratt, { id: 'aaa|teckna', lada: 4, nasta: NU + 8 * DAG });
-  assert.deepStrictEqual(ratt, K.svara(kort, true, NU));
-  const nastan = P.bedomSjalv(kort, 'nastan', NU);
-  assert.deepStrictEqual(nastan, { id: 'aaa|teckna', lada: 3, nasta: NU + 4 * DAG });
-  const fel = P.bedomSjalv(kort, 'fel', NU);
-  assert.deepStrictEqual(fel, { id: 'aaa|teckna', lada: 0, nasta: NU });
-  assert.deepStrictEqual(kort, { id: 'aaa|teckna', lada: 3, nasta: NU - DAG }, 'kortet ändras inte på plats');
-  assert.throws(() => P.bedomSjalv(kort, 'kanske', NU), RangeError);
-});
-
-test('I3 plugg.html: Teckna själv, Visa facit och knapparna Rätt, Nästan, Fel', () => {
+test('I10 plugg.html saknar Teckna själv, Visa facit, Kunde och Kunde inte', () => {
   const html = las('app/plugg.html');
-  assert.match(html, /'Teckna själv'/);
-  assert.match(html, /id="visafacit"[^>]*>Visa facit</);
-  assert.match(html, /data-bedomning="ratt">Rätt</);
-  assert.match(html, /data-bedomning="nastan">Nästan</);
-  assert.match(html, /data-bedomning="fel">Fel</);
-  assert.match(html, /P\.bedomSjalv\(/);
-});
-
-test('I3 klart: på fråge-steget syns ordet och Visa facit men inte bedömningen', () => {
-  for (const gl of [true, false]) {
-    const s = P.synligtForTeckna('fraga', gl);
-    assert.deepStrictEqual(s, { ord: true, visafacit: true, bedomning: false, figur: false, reserv: false },
-      'inget tecken och ingen reservtext förrän facit visas (WebGL: ' + gl + ')');
+  assert.doesNotMatch(html, /Teckna själv/);
+  assert.doesNotMatch(html, /synligtForTeckna|bedomSjalv|P\.TECKNA/);
+  for (const id of ['kunde', 'kundeinte', 'visafacit', 'bedomning', 'svarsknappar']) {
+    assert.doesNotMatch(html, new RegExp(`id="${id}"`), id + ' ska vara borttagen');
+    assert.doesNotMatch(html, new RegExp(`\\$\\('${id}'\\)`), id + ' används fortfarande');
   }
-  assert.throws(() => P.synligtForTeckna('kanske', true), RangeError);
+  assert.doesNotMatch(html, /Visa facit|data-bedomning/);
+  assert.doesNotMatch(html, /Kunde du det\?/);
+  // Standardinstruktionen passar tecken-ord.
+  assert.match(html, /id="kortinstruktion"[^>]*>Vad betyder tecknet\? Välj rätt ord\.</);
 });
 
-test('I3 klart: facit-steget visar bedömningen och figuren eller reservtexten utan WebGL', () => {
-  assert.deepStrictEqual(P.synligtForTeckna('facit', true),
-    { ord: true, visafacit: false, bedomning: true, figur: true, reserv: false });
-  assert.deepStrictEqual(P.synligtForTeckna('facit', false),
-    { ord: true, visafacit: false, bedomning: true, figur: false, reserv: true });
-  // Reservtexten pekar på lexikonlänken, och länken byggs för kortet.
+test('I10 sparade id|teckna-nycklar ignoreras utan fel och räknas inte', () => {
+  assert.deepStrictEqual(P.tolkaKortnyckel('aaa|teckna'), { id: 'aaa', riktning: null, ignorera: true });
+  assert.strictEqual(P.arIgnoreradNyckel('aaa|teckna'), true);
+  assert.strictEqual(P.arIgnoreradNyckel('aaa'), false);
+  assert.strictEqual(P.arIgnoreradNyckel('aaa|ord-tecken'), false);
+  assert.strictEqual(P.arIgnoreradNyckel('|teckna'), false);
+  assert.doesNotThrow(() => P.spridNya(['aaa', 'aaa|teckna', 'bbb']));
+  const text = JSON.stringify({ valda: ['djur'], lador: [
+    { id: 'aaa|teckna', lada: 2, nasta: NU - DAG },
+    { id: 'bbb|teckna', lada: 5, nasta: NU + DAG },
+    { id: 'aaa', lada: 1, nasta: NU + DAG },
+  ] });
+  let sparat;
+  assert.doesNotThrow(() => { sparat = P.tolkaSparat(text); });
+  assert.deepStrictEqual(sparat.lador, [{ id: 'aaa', lada: 1, nasta: NU + DAG }]);
+  const tecken = [{ id: 'aaa', kategori: 'djur' }, { id: 'bbb', kategori: 'djur' }];
+  // Även om lådlistan skickas in orensad räknas teckna-korten inte.
+  const ratt = P.raknaPerKategori(tecken, sparat.lador, NU);
+  const orensad = P.raknaPerKategori(tecken, JSON.parse(text).lador, NU);
+  assert.deepStrictEqual(ratt, { djur: { sitter: 1, paTur: 0, nya: 1 } });
+  assert.deepStrictEqual(orensad, ratt);
+  const kort = P.kortForTecken(tecken, JSON.parse(text).lador, NU);
+  assert.deepStrictEqual(kort.map((k) => k.id), ['aaa', 'bbb']);
+  assert.strictEqual(kort[1].lada, 0, 'bbb|teckna ger inte bbb någon låda');
+  assert.deepStrictEqual(P.omgang(kort, NU, ['djur']).map((k) => k.id), ['bbb']);
+  assert.ok(P.svagaste(kort).every((k) => !k.id.endsWith('|teckna')));
+});
+
+test('I10 plugg.html: tecken-ord och ord-tecken utan Teckna själv-grenar', () => {
   const html = las('app/plugg.html');
+  assert.match(html, /spela\(ordTecken \? null : aktuellt\.id\)/);
+  assert.match(html, /const teckenOrd = !ordTecken;/);
+  assert.match(html, /const nytt = K\.svara\(riktningsKort\(\), ratt, Date\.now\(\)\);/);
+  // Reservtexten pekar på lexikonlänken, och länken byggs för kortet.
   assert.match(html, /id="plugg-webgl"[^>]*>[^<]*lexikonet/);
   assert.match(html, /S\.lexikonLank\(r\.lex\)/);
-});
-
-test('I3 klart: nästan påverkar inte tecken-ord-lådan för samma tecken', () => {
-  const tecknaNyckel = P.kortNyckel('aaa', 'teckna');
-  const tecknOrd = { id: P.kortNyckel('aaa', 'tecken-ord'), lada: 2, nasta: NU + DAG };
-  const teckna = { id: tecknaNyckel, lada: 3, nasta: NU - DAG };
-  assert.notStrictEqual(tecknOrd.id, teckna.id, 'separata nycklar');
-  let lador = [tecknOrd, teckna];
-  lador = P.uppdateraLador(lador, P.bedomSjalv(teckna, 'nastan', NU));
-  const efter = new Map(lador.map((k) => [k.id, k]));
-  assert.deepStrictEqual(efter.get('aaa'), tecknOrd, 'tecken-ord-lådan är orörd');
-  assert.deepStrictEqual(efter.get('aaa|teckna'), { id: 'aaa|teckna', lada: 3, nasta: NU + 4 * DAG });
-  // Fel på teckna skickar bara teckna-kortet till låda 0.
-  lador = P.uppdateraLador(lador, P.bedomSjalv(efter.get('aaa|teckna'), 'fel', NU));
-  const efterFel = new Map(lador.map((k) => [k.id, k]));
-  assert.strictEqual(efterFel.get('aaa|teckna').lada, 0);
-  assert.deepStrictEqual(efterFel.get('aaa'), tecknOrd);
-});
-
-test('I3 klart: plugg.html spelar null på teckna-kortet och tecknet först i facit', () => {
-  const html = las('app/plugg.html');
-  assert.match(html, /spela\(ordTecken \|\| teckna \? null : aktuellt\.id\)/);
-  assert.match(html, /P\.synligtForTeckna\('fraga', !!scen\)/);
-  const facit = html.slice(html.indexOf("$('visafacit').addEventListener"));
-  assert.match(facit, /P\.synligtForTeckna\('facit', !!scen\)/);
-  assert.match(facit, /spela\(syn\.figur \? aktuellt\.id : null\)/);
-  assert.match(facit, /\$\('plugg-webgl'\)\.hidden = !syn\.reserv/);
-  assert.match(facit, /\$\('bedom-ratt'\)\.focus\(\)/);
 });
 
 // I9: fyra ordalternativ i riktningen tecken-ord. Svaret blir en bedömning i lådschemat.

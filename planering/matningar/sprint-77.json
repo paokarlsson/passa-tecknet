@@ -1,0 +1,192 @@
+{
+ "matt": "2026-12-20T21:28:56.618Z",
+ "agenter": [
+  {
+   "etikett": "arkitekt:s77",
+   "fas": "Sprintar",
+   "roll": "arkitekt",
+   "input": 40,
+   "cache_skapad": 114668,
+   "cache_last": 1869103,
+   "output": 19093,
+   "total": 2002904,
+   "svar": 21,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "utvecklare1:s77",
+   "fas": "Sprintar",
+   "roll": "utvecklare1",
+   "input": 35,
+   "cache_skapad": 102246,
+   "cache_last": 1562872,
+   "output": 10668,
+   "total": 1675821,
+   "svar": 18,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "testare:s77",
+   "fas": "Sprintar",
+   "roll": "testare",
+   "input": 19,
+   "cache_skapad": 91741,
+   "cache_last": 786464,
+   "output": 3828,
+   "total": 882052,
+   "svar": 10,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "utvecklare3:s77",
+   "fas": "Sprintar",
+   "roll": "utvecklare3",
+   "input": 18,
+   "cache_skapad": 38172,
+   "cache_last": 716537,
+   "output": 6748,
+   "total": 761475,
+   "svar": 9,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "utvecklare5:s77",
+   "fas": "Sprintar",
+   "roll": "utvecklare5",
+   "input": 42,
+   "cache_skapad": 60945,
+   "cache_last": 2055957,
+   "output": 12953,
+   "total": 2129897,
+   "svar": 22,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "release:s77",
+   "fas": "Sprintar",
+   "roll": "release",
+   "input": 2,
+   "cache_skapad": 69713,
+   "cache_last": 0,
+   "output": 278,
+   "total": 69993,
+   "svar": 1,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "utvecklare2:s77",
+   "fas": "Sprintar",
+   "roll": "utvecklare2",
+   "input": 23,
+   "cache_skapad": 63739,
+   "cache_last": 1125457,
+   "output": 16977,
+   "total": 1206196,
+   "svar": 12,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "utvecklare4:s77",
+   "fas": "Sprintar",
+   "roll": "utvecklare4",
+   "input": 42,
+   "cache_skapad": 69394,
+   "cache_last": 2238909,
+   "output": 16162,
+   "total": 2324507,
+   "svar": 22,
+   "modell": "claude-opus-5-5"
+  }
+ ],
+ "perRoll": {
+  "arkitekt": {
+   "input": 40,
+   "cache_skapad": 114668,
+   "cache_last": 1869103,
+   "output": 19093,
+   "total": 2002904,
+   "svar": 21
+  },
+  "utvecklare1": {
+   "input": 35,
+   "cache_skapad": 102246,
+   "cache_last": 1562872,
+   "output": 10668,
+   "total": 1675821,
+   "svar": 18
+  },
+  "testare": {
+   "input": 19,
+   "cache_skapad": 91741,
+   "cache_last": 786464,
+   "output": 3828,
+   "total": 882052,
+   "svar": 10
+  },
+  "utvecklare3": {
+   "input": 18,
+   "cache_skapad": 38172,
+   "cache_last": 716537,
+   "output": 6748,
+   "total": 761475,
+   "svar": 9
+  },
+  "utvecklare5": {
+   "input": 42,
+   "cache_skapad": 60945,
+   "cache_last": 2055957,
+   "output": 12953,
+   "total": 2129897,
+   "svar": 22
+  },
+  "release": {
+   "input": 2,
+   "cache_skapad": 69713,
+   "cache_last": 0,
+   "output": 278,
+   "total": 69993,
+   "svar": 1
+  },
+  "utvecklare2": {
+   "input": 23,
+   "cache_skapad": 63739,
+   "cache_last": 1125457,
+   "output": 16977,
+   "total": 1206196,
+   "svar": 12
+  },
+  "utvecklare4": {
+   "input": 42,
+   "cache_skapad": 69394,
+   "cache_last": 2238909,
+   "output": 16162,
+   "total": 2324507,
+   "svar": 22
+  }
+ },
+ "workflows": {
+  "input": 221,
+  "cache_skapad": 610618,
+  "cache_last": 10355299,
+  "output": 86707,
+  "total": 11052845,
+  "svar": 115
+ },
+ "huvud": {
+  "input": 37,
+  "cache_skapad": 15821,
+  "cache_last": 5324662,
+  "output": 12013,
+  "total": 5352533,
+  "svar": 16,
+  "modell": "claude-opus-5-5"
+ },
+ "totalt": {
+  "input": 258,
+  "cache_skapad": 626439,
+  "cache_last": 15679961,
+  "output": 98720,
+  "total": 16405378,
+  "svar": 131
+ }
+}

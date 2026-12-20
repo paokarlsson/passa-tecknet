@@ -100,3 +100,63 @@ test('Se igen har en kort text på en rad och poängregeln i aria-label och titl
   assert.match(m[0], /title="[^"]*1 poäng[^"]*"/);
   assert.match(block('#seIgen'), /white-space:nowrap/);
 });
+
+// R7 (sprint 76, andra halvan): tecknarduken och rätt/fel med text.
+test('tecknarduken har egen ljus yta (--duk-yta) och 3px kontur, utan prickar', () => {
+  const duk = block('#duk');
+  assert.match(duk, /background:var\(--duk-yta\)/);
+  assert.match(duk, /border:3px solid var\(--duk-kontur\)/);
+  assert.ok(!/prickar|radial-gradient/.test(duk), 'duken ska inte vara prickig');
+  assert.match(css, /--duk-yta:#[0-9a-f]{6}/);
+  assert.match(css, /--duk-kontur:var\(--kant-stark\)/);
+  const mork = css.slice(css.indexOf('@media (prefers-color-scheme: dark)'));
+  assert.match(mork, /--duk-yta:#[0-9a-f]{6}/, 'duken har en egen (ljus) yta i mörkt läge');
+});
+
+test('rätt och fel visas med tecken och text och läses upp i en aria-live-region', () => {
+  assert.match(vy, /<p id="aterkoppling" role="status" aria-live="polite" aria-atomic="true"><\/p>/);
+  assert.match(html, /a\.textContent = res\.ratt \? `✓ Rätt! \+\$\{res\.poang\} p` : `✗ Fel, det var «\$\{recept\[res\.facit\]\.ord\}»`;/);
+  // Knapparna får också ikon och dold text, inte bara färg.
+  assert.match(html, /dold\.textContent = ratt \? 'rätt' : 'fel';/);
+});
+
+// R7 (sprint 77, andra delen): vinnarskärmen med stor pokal, topplistan som kort och fokus utan scroll.
+const slut = html.slice(html.indexOf('<div id="slut"'), html.indexOf('</main>'));
+const visaSlutKod = html.slice(html.indexOf('function visaSlut'), html.indexOf('function startaSpel'));
+
+test('vinnarskärmen har en stor dekorativ pokal ovanför rubriken', () => {
+  const pokal = /<svg class="emblem pokal"[^>]*>/.exec(slut);
+  assert.ok(pokal, 'pokalen saknas');
+  assert.match(pokal[0], /aria-hidden="true"/);
+  assert.match(pokal[0], /focusable="false"/);
+  assert.ok(slut.indexOf('class="emblem pokal"') < slut.indexOf('id="slutText"'), 'pokalen står före rubriken');
+  assert.match(block('.vinnarkort .emblem.pokal'), /width:6rem;height:6rem/, 'ca 96 px på mobil');
+  assert.match(allCss, /@media \(min-width:768px\)\{\.vinnarkort \.emblem\.pokal\{width:8rem;height:8rem\}\}/, 'ca 128 px på dator');
+});
+
+test('topplistan är kort med spelarradernas klass och behåller ol/li', () => {
+  assert.match(slut, /<ol id="topplista" class="topplista"/);
+  assert.match(visaSlutKod, /createElement\('li'\)/);
+  assert.match(visaSlutKod, /li\.classList\.add\('spelare'\)/);
+  assert.match(block('.topplista li.spelare'), /display:grid/);
+  // Samma kortregel som startskärmens spelarrader.
+  assert.match(allCss, /#namnlista li\.spelare,\.topplista li\.spelare\{[^}]*box-shadow:3px 3px 0 var\(--black\)/);
+  const vinnare = block('.topplista li.spelare.forst');
+  assert.match(vinnare, /border-left-color:var\(--accent\)/);
+  assert.match(vinnare, /background:var\(--accent-ljus\)/);
+});
+
+test('fokus flyttas till vinnarrubriken med preventScroll och skärmen scrollas till start', () => {
+  assert.match(slut, /<h2 id="slutText" tabindex="-1">/);
+  assert.match(visaSlutKod, /\$\('slutText'\)\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(visaSlutKod, /\$\('slut'\)\.scrollIntoView\(\{ block: 'start' \}\)/);
+  assert.ok(visaSlutKod.indexOf("visaVy('slut')") < visaSlutKod.indexOf("$('slutText').focus"), 'fokus efter att vyn visats');
+});
+
+test('spelvyns fokusflyttar scrollar inte', () => {
+  for (const id of ['nasta', 'redo']) {
+    const alla = html.match(new RegExp(`\\$\\('${id}'\\)\\.focus\\([^)]*\\)`, 'g')) || [];
+    assert.ok(alla.length > 0, id);
+    for (const f of alla) assert.match(f, /preventScroll: true/, f);
+  }
+});

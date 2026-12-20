@@ -2,11 +2,11 @@
  "sprint": 75,
  "start": "2026-12-20T20:44:00.000Z",
  "slut": "2026-12-20T20:53:56.000Z",
- "tid_s": 670,
+ "tid_s": 923,
  "mal": "Spelvyn får en ny form i klistermärkesstil (R7, första halvan). Toppremsan visar en pill med namn och poäng, liv och bomben. Rubriken och den blågröna bombramen",
  "plan": "R7:0.4,E4:0.022",
  "lage": "godkand",
- "utfall": "committad",
+ "utfall": "slappt",
  "leverans_fran_testaren": {
   "klara": "",
   "delvis": "R7:0.4"
@@ -33,8 +33,8 @@
   "total": 8513756,
   "svar": 81
  },
- "commit": "",
- "ci": "",
+ "commit": "f39ab17",
+ "ci": "ok",
  "arkitektens_justeringar_ej_tillampade": null,
  "agenter": {
   "arkitekt:s75": {

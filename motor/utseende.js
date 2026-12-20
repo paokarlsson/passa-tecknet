@@ -16,11 +16,22 @@
     { hud: '#9a6441', ljus: '#c99a73', skugga: '#7f4f31', nagel: '#d9b092', kind: '#b15f4c', mun: '#4a1f1b', lapp: '#84392f' },
     { hud: '#6b4330', ljus: '#a77957', skugga: '#543223', nagel: '#c39a7c', kind: '#8f4a3c', mun: '#351512', lapp: '#6f2e26' },
   ];
-  const HARFARG = { svart: '#1f1a1c', mörkbrun: '#3b2a20', brun: '#6b4a33', blond: '#d6b06a', röd: '#b0522b', grå: '#9a9aa2', vit: '#e8e6e1' };
+  /* R7 (sprint 77), teamets val 2026-12-20, kan ändras av produktägaren: tecknarduken är ljus i
+   * båda lägena (--duk-yta #eef1f4 och #e3e8ec i app/design.css), så tröjor och hår ska nå minst
+   * 3:1 mot den med egen färg (test/r7-kontrast.test.js, utan undantagslista). Variationen behålls
+   * genom att nyansen behålls; ljusheten är sänkt till relativ luminans högst cirka 0,21.
+   * Förut: blond #d6b06a, grå #9a9aa2, vit #e8e6e1, gul #f0c34a, vanilj #f2dfa6, mint #bfe3d0,
+   * rosa #f2bcb8, ljusblå #c5d3f5, beige #cdb898. Namnen är kvar så att sparade val fungerar:
+   * blond är mörkblond, grått och vitt hår är silvergrått (läses fortfarande som grått hår hos
+   * äldre), gul är senap, vanilj ockra, mint jade, rosa gammelrosa, ljusblå kornblå och beige khaki.
+   * TYG.vit är kvar som vitt, men bara för skor och detaljer: den finns inte i TROJTYG. */
+  const HARFARG = { svart: '#1f1a1c', mörkbrun: '#3b2a20', brun: '#6b4a33', blond: '#9a7a4a', röd: '#b0522b', grå: '#6a6a72', vit: '#7d7d80' };
   const TYG = {
     marin: '#34467d', grön: '#2f6b5e', vinröd: '#7a2f45', grafit: '#3d3d49', svart: '#26242b', jeans: '#3f5f8f', brun: '#7a5a3e',
-    röd: '#c8473d', gul: '#f0c34a', vanilj: '#f2dfa6', mint: '#bfe3d0', rosa: '#f2bcb8', ljusblå: '#c5d3f5', vit: '#f3f1ec', beige: '#cdb898',
+    röd: '#c8473d', gul: '#9c7a0e', vanilj: '#a86b2a', mint: '#3d8b62', rosa: '#b45f6c', ljusblå: '#4d78e0', vit: '#f3f1ec', beige: '#8e7a5d',
   };
+  /** R7: tygfärger som får bli tröja (överdel) hos färdiga och slumpade tecknare: alla utom vitt. */
+  const TROJTYG = Object.keys(TYG).filter((t) => t !== 'vit');
   const VAL = {
     hud: [0, 1, 2, 3, 4, 5],
     har: ['kort', 'snagg', 'flint', 'page', 'långt', 'knut', 'hästsvans', 'lockigt', 'afro'],
@@ -49,11 +60,14 @@
     { namn: 'Mei', hud: 2, har: 'page', harfarg: 'svart', kon: 'kvinna', kropp: 'smal', glasogon: true, overdel: 'huvtröja', overdelFarg: 'grön', underdel: 'byxor', underdelFarg: 'svart', skor: 'sneakers', skorFarg: 'vit' },
     { namn: 'Olle', hud: 1, har: 'flint', harfarg: 'grå', kon: 'man', alder: 'äldre', kropp: 'medel', skagg: 'skägg', overdel: 'skjorta', overdelFarg: 'jeans', underdel: 'byxor', underdelFarg: 'grafit', skor: 'kängor', skorFarg: 'brun', huvudbonad: 'keps', huvudbonadFarg: 'marin' },
     { namn: 'Nour', hud: 3, har: 'långt', harfarg: 'svart', kon: 'kvinna', kropp: 'medel', overdel: 'tröja', overdelFarg: 'svart', underdel: 'kjol', underdelFarg: 'grafit', skor: 'sneakers', skorFarg: 'vit', huvudbonad: 'sjal', huvudbonadFarg: 'mint' },
-    { namn: 'Amara', hud: 4, har: 'afro', harfarg: 'svart', kon: 'kvinna', kropp: 'kraftig', overdel: 'tröja', overdelFarg: 'gul', underdel: 'byxor', underdelFarg: 'vinröd', skor: 'kängor', skorFarg: 'svart' },
+    { namn: 'Amara', hud: 4, har: 'afro', harfarg: 'svart', kon: 'kvinna', kropp: 'kraftig', overdel: 'tröja', overdelFarg: 'vinröd', underdel: 'byxor', underdelFarg: 'gul', skor: 'kängor', skorFarg: 'svart' },
     { namn: 'Tage', hud: 1, har: 'lockigt', harfarg: 'röd', kon: 'neutral', alder: 'barn', kropp: 'medel', overdel: 't-shirt', overdelFarg: 'röd', underdel: 'shorts', underdelFarg: 'jeans', skor: 'sneakers', skorFarg: 'gul', huvudbonad: 'mössa', huvudbonadFarg: 'marin' },
-    { namn: 'Ravi', hud: 4, har: 'kort', harfarg: 'svart', kon: 'man', kropp: 'smal', skagg: 'mustasch', glasogon: true, overdel: 'huvtröja', overdelFarg: 'vit', underdel: 'byxor', underdelFarg: 'jeans', skor: 'sandaler', skorFarg: 'brun' },
+    { namn: 'Ravi', hud: 4, har: 'kort', harfarg: 'svart', kon: 'man', kropp: 'smal', skagg: 'mustasch', glasogon: true, overdel: 'huvtröja', overdelFarg: 'marin', underdel: 'byxor', underdelFarg: 'mint', skor: 'sandaler', skorFarg: 'brun' },
     // K6 (sprint 61): en tonåring och en vuxen med rund kropp (förut hade bara en äldre den kroppstypen).
-    { namn: 'Sam', hud: 4, har: 'afro', harfarg: 'svart', kon: 'neutral', alder: 'tonåring', kropp: 'smal', overdel: 'huvtröja', overdelFarg: 'ljusblå', underdel: 'byxor', underdelFarg: 'svart', skor: 'sneakers', skorFarg: 'vit' },
+    { namn: 'Sam', hud: 4, har: 'afro', harfarg: 'svart', kon: 'neutral', alder: 'tonåring', kropp: 'smal', overdel: 'huvtröja', overdelFarg: 'svart', underdel: 'byxor', underdelFarg: 'jeans', skor: 'sneakers', skorFarg: 'vit' },
+    // R7 (sprint 77): Amara hade gul tröja, Ravi vit och Sam ljusblå. När tröjan måste vara mörkare än
+    // duken syns händerna med hudton 4 bäst mot mörka tröjor (Sam svart, krävs av K6-testet; Amara
+    // vinröd och Ravi marin). Den ljusare färgen flyttade till byxorna, så att variationen finns kvar.
     { namn: 'Jonas', hud: 2, har: 'kort', harfarg: 'brun', kon: 'man', kropp: 'rund', skagg: 'skägg', overdel: 't-shirt', overdelFarg: 'grafit', underdel: 'byxor', underdelFarg: 'jeans', skor: 'sneakers', skorFarg: 'svart' },
     // K6 (sprint 62): den första tecknaren i rullstol. Kön, ålder och kropp som Alma, så att
     // rörelsemåtten är prövade; rullstolen ändrar inga mått för armarna.
@@ -90,8 +104,13 @@
     äldre: { skala: 0.98, huvud: 1, axel: 0.97, armL: 1, armR: 0.96, benL: 0.98, oga: 0.94, rynkor: 1, hand: 1 },
   };
 
-  /** Den överdelsfärg som ger händerna bäst kontrast mot hudtonen. */
-  function autoFarg(hud) { return ljushet(HUD[hud].hud) < 0.3 ? 'vanilj' : 'marin'; }
+  /** Den överdelsfärg som ger händerna bäst kontrast mot hudtonen. R7: tröjan måste vara mörkare
+   *  än duken, så mörk hud får den av ockra (vanilj) och svart som ger händerna mest kontrast. */
+  function autoFarg(hud) {
+    const h = (HUD[hud] || HUD[1]).hud;
+    if (ljushet(h) >= 0.3) return 'marin';
+    return kontrast(h, TYG.vanilj) >= kontrast(h, TYG.svart) ? 'vanilj' : 'svart';
+  }
 
   /** Räkna om valen till mått, former och färger. */
   function los(u) {
@@ -208,7 +227,7 @@
     };
     if (u.huvudbonad === 'sjal' && u.skagg !== 'inget') u.huvudbonad = 'ingen';
     // välj bland de överdelsfärger som ger händerna tydlig kontrast
-    const bra = VAL.tyg.filter((t) => kontrast(HUD[hud].hud, TYG[t]) >= 2.6);
+    const bra = TROJTYG.filter((t) => kontrast(HUD[hud].hud, TYG[t]) >= 2.6);
     u.overdelFarg = v(bra.length ? bra : [autoFarg(hud)]);
     // K6: ungefär var åttonde vuxen eller äldre tecknare sitter i rullstol. Dras sist, så att
     // alla tidigare val för ett frö är oförändrade.
@@ -300,5 +319,5 @@
     return Object.assign({ id: f.namn }, f);
   }
 
-  root.TeckenUtseende = { HUD, HARFARG, TYG, VAL, STANDARD, FORVAL, HATT, los, slumpa, kontrast, autoFarg, tillbehorKapslar, nastaTecknare, tecknarNyckel, mulberry32, nyttFro, intervall, ALDER };
+  root.TeckenUtseende = { HUD, HARFARG, TYG, TROJTYG, VAL, STANDARD, FORVAL, HATT, los, slumpa, kontrast, autoFarg, tillbehorKapslar, nastaTecknare, tecknarNyckel, mulberry32, nyttFro, intervall, ALDER };
 })(typeof window !== 'undefined' ? window : globalThis);

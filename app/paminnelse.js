@@ -5,9 +5,10 @@
  * app/plugg.js). Inget konto och inget nätverk. Samma regel som Pluggkort.paTur
  * i app/kort.js: ett kort är på tur när nasta <= nu. Ett kort räknas bara om det
  * har ett id (text), en giltig låda (0–6) och en ändlig tid, som i tolkaSparat.
- * Bara tecknets grundkort räknas (id utan riktningssuffix '|ord-tecken' eller
- * '|teckna'), eftersom Pluggkorts kö byggs av grundkorten. Annars kunde startsidan
- * visa kort på tur medan Pluggkort säger att inget är på tur.
+ * Bara tecknets grundkort räknas (id utan riktningssuffix '|ord-tecken'), eftersom
+ * Pluggkorts kö byggs av grundkorten. Annars kunde startsidan visa kort på tur medan
+ * Pluggkort säger att inget är på tur. Gamla '|teckna'-kort (Teckna själv, borttaget
+ * i I10) ignoreras också, som i PluggSkarm.tolkaSparat, och räknas aldrig.
  *
  * antalPaTur(sparatText, nu) -> heltal >= 0. Trasig JSON, null eller inga kort ger 0.
  * etikett(n)                 -> '' för 0, annars '1 kort på tur' / 'n kort på tur'.

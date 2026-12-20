@@ -198,6 +198,16 @@
     // M-handen (U+10C93F, «mission», «måndag»): pek-, lång- och ringfinger raka och samlade
     // (till skillnad från W-handen/tre där de är isär), lillfingret knutet, tummen över lillfingret
     M: { f: [sp(F.rak, 2), F.rak, sp(F.rak, -2), F.knuten], t: [47, 55, 47, 54] },
+    // B6 (sprint 77): de två sista av lexikonets fyra vanligaste handformer som symboler.json pekar på en
+    // närmaste form för. Tupphanden (tupp) och tumvinkelhanden (tumvinkel) fanns redan från sprint 65.
+    // Kopplingen i data/lexikon/symboler.json görs i en senare sprint; formerna är ogranskade utkast.
+    // Flyghanden (tsplex «flyghanden», 254 tecken, «flyga»): lillfingret och tummen utsträckta och isär,
+    // de andra fingrarna knutna. Skiljer sig från lill genom att tummen står ut i stället för att ligga över fingrarna
+    flyg: { f: [F.knuten, F.knuten, F.knuten, sp(F.rak, -14)], t: [74, 4, 0, 0] },
+    // Raka måtthanden (tsplex «raka måtthanden», 388 tecken, «lite»): pekfingret rakt men böjt i den inre
+    // knogen och tummen rak, parallella med ett mellanrum, de andra knutna. Skiljer sig från matt
+    // (måtthanden) genom att pekfingret och tummen är raka i stället för rundade mot varandra
+    mattRak: { f: [[46, 2, 0, 0], F.knuten, F.knuten, F.knuten], t: [40, 78, 0, 0] },
     // Dubbelkroken (U+10C93D, B31): pek- och långfinger i krok och lite isär, ring- och lillfinger knutna, tummen som i V
     dubbelkrok: { f: [sp(F.krok, 9), sp(F.krok, -7), F.knuten, F.knuten], t: [47, 55, 47, 54] },
     // Stora nyphanden (932, B31): pekfingret och tummen bildar en stor öppen nyp med glipa, rundare än nyp, de andra knutna

@@ -33,7 +33,7 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #namnlista .spelarniva{display:flex;align-items:center;gap:var(--s-1);flex:0 0 auto}
 #namnlista li::before{content:counter(spelare) ".";min-width:1.6em;font-weight:700;color:var(--accent);text-align:right}
 #starta-fot{position:sticky;bottom:0;background:var(--yta);padding:var(--s-3) 0 var(--s-2);margin:0 calc(-1 * var(--s-4));padding-left:var(--s-4);padding-right:var(--s-4);z-index:1}
-#duk{display:block;width:100%;aspect-ratio:1/1;background:var(--yta-2);border-radius:var(--rund-liten)}
+#duk{display:block;width:100%;aspect-ratio:1/1;background:var(--duk-yta);border:3px solid var(--duk-kontur);border-radius:var(--rund-liten)}
 #tecknarkort{position:relative;padding:var(--s-2)}
 #tecknarkort .etikett{position:absolute;top:var(--s-3);left:var(--s-3);margin:0;z-index:1}
 #aterkoppling{min-height:1.6em;text-align:center;font-weight:600;margin:var(--s-3) 0 var(--s-1)}
@@ -140,7 +140,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <button id="frikort" class="sekundar" type="button" aria-label="Använd frikort, 1 kvar">Frikort (1)</button>
     </div>
     <div id="svar"></div>
-    <p id="aterkoppling" role="status"></p>
+    <p id="aterkoppling" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="niva-rad" hidden></p>
     <button id="nasta" class="stor" hidden>Nästa</button>
   </div>
@@ -153,7 +153,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <rect x="20" y="48" width="24" height="7" rx="3" fill="var(--accent)"/>
         <circle cx="32" cy="22" r="5" fill="var(--accent-ljus)"/>
       </svg>
-      <h2 id="slutText">Resultat</h2>
+      <h2 id="slutText" tabindex="-1">Resultat</h2>
     </section>
     <h3 class="dold" id="topplista-rubrik">Topplista</h3>
     <ol id="topplista" class="topplista" aria-labelledby="topplista-rubrik"></ol>
@@ -481,7 +481,7 @@ function starta() {
       $('redo').textContent = 'Se resultat';
       redoAtgard = visaSlut;
       visaVy('passa');
-      $('redo').focus();
+      $('redo').focus({ preventScroll: true });
       return;
     }
     const nasta = S.nastaSpelare(spel);
@@ -493,7 +493,7 @@ function starta() {
       $('redo').textContent = `Jag är ${nasta} – visa tecknet`;
       redoAtgard = nyRunda;
       visaVy('passa');
-      $('redo').focus();
+      $('redo').focus({ preventScroll: true });
     } else nyRunda();
   }
   $('redo').addEventListener('click', () => redoAtgard());
@@ -627,7 +627,8 @@ function starta() {
     }
     if (!res.ratt) markera(knapp, false);
     const a = $('aterkoppling');
-    a.textContent = res.ratt ? `✓ Rätt! +${res.poang} p` : `✗ Fel – det var «${recept[res.facit].ord}»`;
+    // R7: rätt och fel syns med tecken och text (inte bara färg) och läses upp i aria-live-regionen.
+    a.textContent = res.ratt ? `✓ Rätt! +${res.poang} p` : `✗ Fel, det var «${recept[res.facit].ord}»`;
     a.className = res.ratt ? 'ratt' : 'fel';
     $('niva-rad').textContent = S.nivaText(omfang, res.facit);
     // F4: länk till lexikonet (ny flik, ingen film bäddas in).
@@ -637,7 +638,7 @@ function starta() {
     visaPoang();
     $('nasta').textContent = spel.klart ? 'Se resultat' : 'Nästa';
     $('nasta').hidden = false;
-    $('nasta').focus();
+    $('nasta').focus({ preventScroll: true });
   }
 
   function visaSlut() {
@@ -658,6 +659,8 @@ function starta() {
     for (const rad of S.topplisteRader(l)) {
       const li = document.createElement('li');
       if (rad.forst) li.className = 'forst';
+      // R7: varje spelare är ett eget kort med samma klass som spelarraderna på startskärmen.
+      li.classList.add('spelare');
       const plats = span('placering', String(rad.placering));
       plats.setAttribute('aria-label', rad.platsText);
       const namnDel = span('namn', rad.namn);
@@ -670,7 +673,9 @@ function starta() {
       ol.append(li);
     }
     visaVy('slut');
-    $('igen').focus();
+    // R7: fokus till rubriken utan att webbläsaren scrollar, sedan skärmen överst så att 'X vann!' syns.
+    $('slutText').focus({ preventScroll: true });
+    $('slut').scrollIntoView({ block: 'start' });
   }
 
   function startaSpel() {
@@ -706,7 +711,7 @@ function starta() {
     $('redo').textContent = `Jag är ${vem.namn} – fortsätt`;
     redoAtgard = oppen ? () => visaFraga(f) : nyRunda;
     visaVy('passa');
-    $('redo').focus();
+    $('redo').focus({ preventScroll: true });
   });
   $('nasta').addEventListener('click', () => { if (spel.klart) visaSlut(); else fore(); });
   $('igen').addEventListener('click', startaSpel);

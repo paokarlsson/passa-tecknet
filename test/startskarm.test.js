@@ -39,7 +39,7 @@ test('R6: spelarraderna är vita kort i fyrfärgsrytm', () => {
   for (const [n, farg] of [[1, 'sol'], [2, 'mint'], [3, 'lila'], [4, 'korall']]) {
     assert.match(css, new RegExp(`li\\.spelare:nth-child\\(4n\\+${n}\\)\\{border-left-color:var\\(--${farg}\\)\\}`));
   }
-  assert.match(css, /#namnlista li\.spelare\{background:var\(--kort\)/);
+  assert.match(css, /#namnlista li\.spelare(,\.topplista li\.spelare)?\{background:var\(--kort\)/); // R7 (sprint 77): topplistans kort delar regeln
   assert.match(start, /id="laggTill" class="knapp knapp-spoke"/);
 });
 

@@ -190,7 +190,7 @@ test('F8: kryssrutorna i plugg.html är exakt feedbackmodulens kategorier', () =
 // Testaren, sprint 58: feedbacken gäller tecknet i figuren och avslöjar inte facit.
 test('F8: feedbackMal gäller tecknet som visas i figuren, inte alltid kortets tecken', () => {
   const P = require('../app/plugg.js');
-  // Ingen figur (Teckna själv före facit, ord-tecken före val, utan WebGL): ingen feedback.
+  // Ingen figur (ord-tecken före val, utan WebGL): ingen feedback.
   assert.equal(P.feedbackMal({ visat: null, aktuellt: 'hej', ord: 'hej', ordSynligt: true }), null);
   // Ord-tecken: spelaren tittar på felsvaret 'tack' -> posten gäller 'tack', ordet avslöjas inte.
   const fel = P.feedbackMal({ visat: 'tack', aktuellt: 'hej', ord: 'hej', ordSynligt: true, valjer: true });
@@ -203,7 +203,7 @@ test('F8: feedbackMal gäller tecknet som visas i figuren, inte alltid kortets t
   // Tecken-ord före Visa ordet: ordet är dolt och ska inte stå i rubriken.
   const dolt = P.feedbackMal({ visat: 'hej', aktuellt: 'hej', ord: 'hej', ordSynligt: false });
   assert.doesNotMatch(dolt.rubrik, /hej/);
-  // Efter Visa ordet, eller facit i Teckna själv: ordet syns redan och står i rubriken.
+  // Efter svaret i tecken-ord, eller i ord-tecken: ordet syns redan och står i rubriken.
   assert.deepEqual(P.feedbackMal({ visat: 'hej', aktuellt: 'hej', ord: 'hej', ordSynligt: true }),
     { id: 'hej', rubrik: 'Tecken: hej' });
 });

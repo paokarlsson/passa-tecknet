@@ -278,7 +278,7 @@ test('R3 (testare): ingen id-regel i index.html skriver över bakgrunden på rä
 test('R3: slutskärmen använder designsystemet (kort, rubrik, ol, knappklasser utan id-färger)', () => {
   const slut = html.slice(html.indexOf('<div id="slut"'), html.indexOf('</main>'));
   assert.match(slut, /class="kort vinnarkort"/);
-  assert.match(slut, /<h2 id="slutText">/);
+  assert.match(slut, /<h2 id="slutText"( tabindex="-1")?>/); // R7 (sprint 77): fokus flyttas till rubriken
   assert.match(slut, /<svg class="emblem pokal"[^>]*aria-hidden="true"/);
   assert.match(slut, /<ol id="topplista" class="topplista"/);
   assert.match(slut, /id="igen" class="knapp knapp-primar"/);

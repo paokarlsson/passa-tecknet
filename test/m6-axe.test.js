@@ -1,0 +1,137 @@
+'use strict';
+// M6 (första delen): automatisk WCAG-kontroll med axe-core i Playwright.
+// Kör axe (wcag2a, wcag2aa, wcag21aa, wcag22aa) på startskärmen, i spelvyn och på
+// plugg.html (listan och ett övningskort med svarsalternativ). Playwright finns inte i CI
+// (npm ci utan webbläsare), så testet hoppar över med ett tydligt skäl där.
+// Kända fel står i KANDA_FEL med regel-id och skäl. Nya fel fäller testet.
+// I10: plugg.html och plugg.js nämner inte Teckna själv (utom kommentarer om borttagningen).
+
+const { test, before, after } = require('node:test');
+const assert = require('node:assert');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execSync } = require('node:child_process');
+const { createRequire } = require('node:module');
+
+const ROT = path.join(__dirname, '..');
+
+/** Kända axe-fel per skärm: { regel, skal }. Rättas i app-filerna, inte här. */
+const KANDA_FEL = {
+  start: [
+    { regel: 'target-size', skal: 'Åldersväljaren (#spelaralder-N) i spelarlistan är under 24 px. Rättas i R7-spårets design.css, inte här.' },
+  ],
+  spel: [],
+  plugglista: [],
+  pluggkort: [],
+};
+
+const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+
+function hamtaPlaywright() {
+  try { return require('playwright'); } catch { /* prova global */ }
+  try {
+    const glob = execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return createRequire(path.join(glob, 'noop.js'))('playwright');
+  } catch { return null; }
+}
+
+const TYPER = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.csv': 'text/csv; charset=utf-8',
+};
+
+let server; let webblasare; let bas; let skal = null;
+
+before(async () => {
+  const pw = hamtaPlaywright();
+  if (!pw) { skal = 'Playwright saknas, axe körs lokalt'; return; }
+  try {
+    webblasare = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  } catch (e) { skal = 'Playwright saknas, axe körs lokalt (chromium startar inte: ' + String(e.message).split('\n')[0] + ')'; return; }
+  server = http.createServer((req, res) => {
+    const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const fil = path.normalize(path.join(ROT, url));
+    if (!fil.startsWith(ROT)) { res.writeHead(403); res.end(); return; }
+    fs.readFile(fil, (fel, data) => {
+      if (fel) { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, { 'content-type': TYPER[path.extname(fil)] || 'application/octet-stream' });
+      res.end(data);
+    });
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  bas = `http://127.0.0.1:${server.address().port}`;
+});
+
+after(async () => {
+  if (webblasare) await webblasare.close();
+  if (server) await new Promise((r) => server.close(r));
+});
+
+async function nySida(bredd = 390, hojd = 844) {
+  // Service workern stängs av så att varje sida laddas från servern.
+  const ctx = await webblasare.newContext({ viewport: { width: bredd, height: hojd }, serviceWorkers: 'block' });
+  const sida = await ctx.newPage();
+  sida.konsolfel = [];
+  sida.on('pageerror', (e) => sida.konsolfel.push(String(e)));
+  return sida;
+}
+
+async function korAxe(sida, skarm) {
+  await sida.addScriptTag({ path: require.resolve('axe-core') });
+  const res = await sida.evaluate((taggar) => window.axe.run(document, { runOnly: { type: 'tag', values: taggar } }), TAGGAR);
+  const kanda = new Set((KANDA_FEL[skarm] || []).map((k) => k.regel));
+  const nya = res.violations.filter((v) => !kanda.has(v.id));
+  const rapport = nya.map((v) => `${v.id} (${v.impact}): ${v.help}\n    mål: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`).join('\n');
+  assert.deepStrictEqual(nya.map((v) => v.id), [], `Nya axe-fel på ${skarm}:\n${rapport}`);
+  assert.deepStrictEqual(sida.konsolfel, [], `Sidfel på ${skarm}`);
+}
+
+test('M6: startskärmen (index.html) klarar axe', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida();
+  await sida.goto(bas + '/app/index.html');
+  await sida.waitForSelector('#starta');
+  await korAxe(sida, 'start');
+  await sida.context().close();
+});
+
+test('M6: spelvyn klarar axe', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida();
+  await sida.goto(bas + '/app/index.html');
+  await sida.waitForSelector('#starta');
+  await sida.waitForTimeout(300);
+  await sida.click('#starta');
+  if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
+  await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
+  await sida.waitForTimeout(400);
+  await korAxe(sida, 'spel');
+  await sida.context().close();
+});
+
+test('M6: plugg.html (listan och ett övningskort) klarar axe', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida();
+  await sida.goto(bas + '/app/plugg.html');
+  await sida.waitForSelector('#borja:not([disabled])', { timeout: 8000 });
+  await korAxe(sida, 'plugglista');
+  await sida.click('#borja');
+  await sida.waitForSelector('#kortvy:not([hidden])', { timeout: 5000 });
+  await sida.waitForTimeout(300);
+  // Kortet visas med svarsalternativ (eller Visa ordet för riktningen ord-tecken).
+  const alternativ = await sida.locator('#alternativ:not([hidden]) button').count();
+  const visaord = await sida.isVisible('#visaord');
+  assert.ok(alternativ >= 2 || visaord, `övningskortet saknar svarsalternativ (${alternativ})`);
+  await korAxe(sida, 'pluggkort');
+  await sida.context().close();
+});
+
+test('I10: plugg-sidan nämner inte Teckna själv utanför kommentarer', () => {
+  const html = fs.readFileSync(path.join(ROT, 'app', 'plugg.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  assert.doesNotMatch(html, /teckna själv/i);
+  const js = fs.readFileSync(path.join(ROT, 'app', 'plugg.js'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/.*$/gm, '');
+  assert.doesNotMatch(js, /teckna själv/i);
+});

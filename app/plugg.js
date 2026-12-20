@@ -57,13 +57,14 @@
  * riktningUtanWebGL(riktning, harWebGL) -> riktningen som visas: utan WebGL blir 'ord-tecken'
  *     'tecken-ord' (figuren ersätts av reservtext), så att alla kort går att svara på.
  *
- * Teckna själv (I3): ordet visas, man tecknar, trycker Visa facit och bedömer sig själv.
- * TECKNA = 'teckna'. kortNyckel(id, riktning) -> 'id', 'id|ord-tecken' eller 'id|teckna' (egen låda).
- * tolkaKortnyckel(n) -> { id, riktning }, även för 'id|teckna'. spridNya räknar den som samma tecken.
- * riktningIOmgang(index, harWebGL) -> var tredje kort (index 2, 5, 8, …) är 'teckna', annars
- *     PluggRiktning.riktningFor(index), utan WebGL via riktningUtanWebGL.
- * bedomSjalv(kort, bedomning, nu) -> nytt kort: 'ratt' en låda upp, 'nastan' samma låda med
- *     nasta = forfaller(lada, nu), 'fel' låda 0 (samma lådschema som app/kort.js).
+ * Kortsorter (I10): bara tecken-ord (fyra ordalternativ) och ord-tecken (Tecken A–D).
+ * Teckna själv (I3) är borttaget. Gamla sparade nycklar 'id|teckna' ignoreras: tolkaSparat
+ * tar bort dem utan fel, så att de inte räknas i sitter, på tur, nya eller nivån.
+ * kortNyckel(id, riktning) -> 'id' (tecken-ord) eller 'id|ord-tecken' (egen låda).
+ * tolkaKortnyckel(n) -> { id, riktning }; för den gamla 'id|teckna' { id, riktning: null, ignorera: true }.
+ * arIgnoreradNyckel(n) -> true för gamla 'id|teckna'-nycklar.
+ * riktningIOmgang(index, harWebGL) -> PluggRiktning.riktningFor(index): växlar tecken-ord och
+ *     ord-tecken. Utan WebGL alltid tecken-ord (riktningUtanWebGL).
  *
  * Feedback (F8): menyn med tre prickar vid tecknaren.
  * feedbackIndata({ id, recept, omfang, kategorier, kommentar, tecknare, vinkel, fart })
@@ -125,7 +126,7 @@
   function kortKarta(lador) {
     const ut = Object.create(null);
     const lista = Array.isArray(lador) ? lador : Object.values(lador || {});
-    for (const k of lista) if (k && typeof k.id === 'string') ut[k.id] = k;
+    for (const k of lista) if (k && typeof k.id === 'string' && !arIgnoreradNyckel(k.id)) ut[k.id] = k;
     return ut;
   }
 
@@ -154,7 +155,8 @@
     try { d = JSON.parse(text); } catch (e) { d = null; }
     const valda = d && Array.isArray(d.valda) ? d.valda.filter((v) => typeof v === 'string') : [];
     const lador = d && Array.isArray(d.lador)
-      ? d.lador.filter((k) => k && typeof k.id === 'string' && Pluggkort.LADOR.includes(k.lada) && Number.isFinite(k.nasta))
+      ? d.lador.filter((k) => k && typeof k.id === 'string' && !arIgnoreradNyckel(k.id)
+        && Pluggkort.LADOR.includes(k.lada) && Number.isFinite(k.nasta))
       : [];
     return { valda, lador };
   }
@@ -266,8 +268,7 @@
   // --- I7: samma tecken kommer inte två gånger i rad. ---
   function teckenId(kort) {
     const n = typeof kort === 'string' ? kort : kort && typeof kort.id === 'string' ? kort.id : '';
-    const t = tolkaKortnyckel(n);
-    return t.riktning === TECKNA ? t.id : PluggRiktning ? PluggRiktning.tolkaNyckel(n).id : n;
+    return tolkaKortnyckel(n).id;
   }
 
   // --- I7: utan WebGL visas bara kort som går att svara på. ---
@@ -277,47 +278,34 @@
     return riktning === ORD_TECKEN ? TECKEN_ORD : riktning;
   }
 
-  // --- I3: Teckna själv. Ordet visas, man tecknar, ser facit och bedömer sig själv. ---
-  const TECKNA = 'teckna';
+  // --- I10: Teckna själv (I3) är borttaget. Bara tecken-ord och ord-tecken finns kvar. ---
   const TECKEN_ORD = PluggRiktning ? PluggRiktning.TECKEN_ORD : 'tecken-ord';
   const ORD_TECKEN = PluggRiktning ? PluggRiktning.ORD_TECKEN : 'ord-tecken';
-  const BEDOMNINGAR = Object.freeze(['ratt', 'nastan', 'fel']);
+  /** Suffixet på gamla sparade Teckna själv-kort. De ignoreras överallt. */
+  const IGNORERAT_SUFFIX = '|teckna';
 
-  /** Kortnyckeln för tecken och riktning. 'teckna' får en egen låda: 'id|teckna'. */
+  /** true för en gammal nyckel 'id|teckna' (Teckna själv, borttaget i I10). */
+  function arIgnoreradNyckel(n) {
+    return typeof n === 'string' && n.length > IGNORERAT_SUFFIX.length && n.endsWith(IGNORERAT_SUFFIX);
+  }
+
+  /** Kortnyckeln för tecken och riktning: 'id' för tecken-ord, 'id|ord-tecken' för ord-tecken. */
   function kortNyckel(id, riktning) {
-    if (riktning === TECKNA) {
-      if (typeof id !== 'string' || !id) throw new TypeError('nyckeln behöver ett tecken-id');
-      return id + '|' + TECKNA;
-    }
     return PluggRiktning.nyckel(id, riktning);
   }
 
-  /** { id, riktning } ur en kortnyckel, även 'id|teckna'. */
+  /** { id, riktning } ur en kortnyckel. Den gamla 'id|teckna' ger { id, riktning: null, ignorera: true }. */
   function tolkaKortnyckel(n) {
     const text = typeof n === 'string' ? n : '';
-    const slut = '|' + TECKNA;
-    if (text.length > slut.length && text.endsWith(slut)) return { id: text.slice(0, -slut.length), riktning: TECKNA };
+    if (arIgnoreradNyckel(text)) return { id: text.slice(0, -IGNORERAT_SUFFIX.length), riktning: null, ignorera: true };
     return PluggRiktning ? PluggRiktning.tolkaNyckel(text) : { id: text, riktning: TECKEN_ORD };
   }
 
-  /** Riktningen för kort nummer index i omgången: var tredje kort (2, 5, 8, …) är Teckna själv,
-   *  annars riktningsmodulens turordning. Utan WebGL blir ord-tecken tecken-ord. */
+  /** Riktningen för kort nummer index i omgången: varannat tecken-ord och ord-tecken
+   *  (riktningsmodulens turordning). Utan WebGL alltid tecken-ord. */
   function riktningIOmgang(index, harWebGL = true) {
     const i = Number.isInteger(index) ? Math.abs(index) : 0;
-    if (i % 3 === 2) return TECKNA;
     return riktningUtanWebGL(PluggRiktning.riktningFor(i), harWebGL);
-  }
-
-  /** Självbedömning mot lådschemat: 'ratt' = en låda upp, 'fel' = låda 0,
-   *  'nastan' = samma låda med nytt förfallodatum räknat från nu. */
-  function bedomSjalv(kort, bedomning, nu) {
-    if (bedomning === 'ratt') return Pluggkort.svara(kort, true, nu);
-    if (bedomning === 'fel') return Pluggkort.svara(kort, false, nu);
-    if (bedomning === 'nastan') {
-      if (!kort || !Pluggkort.LADOR.includes(kort.lada)) throw new TypeError('ogiltigt kort');
-      return Object.assign({}, kort, { nasta: Pluggkort.forfaller(kort.lada, nu) });
-    }
-    throw new RangeError('okänd bedömning: ' + bedomning);
   }
 
   /** I9: svaret på ett ordalternativ i riktningen tecken-ord. Rätt val blir bedömningen
@@ -325,16 +313,6 @@
   function ordSvar(valtId, rattId) {
     const ratt = typeof valtId === 'string' && valtId !== '' && valtId === rattId;
     return { ratt, bedomning: ratt ? 'kunde' : 'kundeinte' };
-  }
-
-  /** I3: vilka delar som syns på Teckna själv-kortet. Steg 'fraga': ordet och Visa facit,
-   *  inget tecken och ingen bedömning. Steg 'facit': ordet, bedömningen (Rätt, Nästan, Fel)
-   *  och figuren med tecknet, eller reservtexten (med lexikonlänken) utan WebGL. */
-  function synligtForTeckna(steg, harWebGL) {
-    const gl = !!harWebGL;
-    if (steg === 'fraga') return { ord: true, visafacit: true, bedomning: false, figur: false, reserv: false };
-    if (steg === 'facit') return { ord: true, visafacit: false, bedomning: true, figur: gl, reserv: !gl };
-    throw new RangeError('okänt steg: ' + steg);
   }
 
   function spridNya(ko) {
@@ -399,7 +377,7 @@
   const PluggSkarm = {
     feedbackIndata, feedbackMal, sparaTeckenFeedback,
     spridNya, receptMedKategori, riktningUtanWebGL,
-    TECKNA, BEDOMNINGAR, synligtForTeckna, kortNyckel, tolkaKortnyckel, riktningIOmgang, bedomSjalv, ordSvar,
+    arIgnoreradNyckel, kortNyckel, tolkaKortnyckel, riktningIOmgang, ordSvar,
     NIVANAMN, nivaGrupp, teckenMedNiva, valjNya, ovningsTecken, nivaRad,
     NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, kategoriEtikett, kategoriChips, kortRaknare, tolkaSparat, sparatTillText,
     kortForTecken, omgang, svagaste, behoverPaus, uppdateraLador,
