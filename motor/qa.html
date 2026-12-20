@@ -121,7 +121,33 @@ const huvudText = (h) => (!h ? 'neutralt (inget spår)' : Array.isArray(h) ? h.j
 window.qaArk = function (id, cell) {
   cell = cell || 220;
   if (!Object.prototype.hasOwnProperty.call(TeckenRecept, id)) throw new Error('Okänt tecken: ' + id);
-  const recept = TeckenRecept[id];
+  return ritaArk(id, TeckenRecept[id], cell, statusFor(id), null);
+};
+// B37: QA-arket för ett godtyckligt receptobjekt som inte behöver finnas i tecken.json
+// (t.ex. en variant ur en fil). Inget skrivs i TeckenRecept. Valideringsfel visas i
+// info och i arket i stället för att krascha.
+window.qaFil = function (recept, cell) {
+  cell = cell || 220;
+  const id = (recept && typeof recept.id === 'string' && recept.id) || 'fil';
+  const r = recept && typeof recept === 'object' ? Object.assign({}, recept) : {};
+  delete r.id;
+  let fel = [];
+  if (window.ReceptValidering) {
+    try { fel = ReceptValidering.valideraRecept(id, r).slice(); } catch (e) { fel = [id + ': validering kraschade: ' + e.message]; }
+  }
+  const st = { status: 'utkast', text: 'Status: ' + STATUSTEXT.utkast + ' (receptfil, finns inte i tecken.json)' };
+  try {
+    return Object.assign(ritaArk(id, r, cell, st, fel), { fil: true });
+  } catch (e) {
+    const ctx = rutor(6, 3, cell);
+    ctx.fillStyle = '#fffaf0'; ctx.fillRect(0, 0, 6 * cell, 3 * cell);
+    ctx.fillStyle = '#a33'; ctx.font = 'bold ' + Math.round(cell * 0.08) + 'px sans-serif';
+    ctx.fillText('Receptet kunde inte renderas: ' + e.message, 14, cell * 0.15);
+    return { id, fil: true, status: 'utkast', fel: fel.concat(id + ': rendering: ' + e.message) };
+  }
+};
+// Gemensam rityta för qaArk och qaFil: tar ett receptobjekt, status och ev. valideringsfel.
+function ritaArk(id, recept, cell, st, fel) {
   const kol = 6, ctx = rutor(kol, 3, cell);
   const tl = Tecken.kompilera(recept);
   const tMitt = (tl.slagStart + tl.slagSlut) / 2;
@@ -133,12 +159,15 @@ window.qaArk = function (id, cell) {
   ctx.fillStyle = '#fffaf0'; ctx.fillRect(x, 0, 3 * cell, cell);
   ctx.strokeStyle = '#cbbfa8'; ctx.strokeRect(x + .5, .5, 3 * cell - 1, cell - 1);
   ctx.fillStyle = '#a33'; ctx.font = 'bold ' + f + 'px sans-serif';
-  const st = statusFor(id);
   ctx.fillText(st.status === 'godkant' ? 'Godkänt' : st.status === 'granskat' ? 'Granskat' : 'Ogranskat utkast', x + 14, f * 1.6);
   ctx.fillStyle = '#2a2136'; ctx.font = Math.round(f * 0.8) + 'px sans-serif';
   [['status', st.text.slice(8)], ['id', id], ['ord', recept.ord || ''], ['total tid', tl.total.toFixed(2) + ' s'],
    ['slag', tl.slagStart.toFixed(2) + '–' + tl.slagSlut.toFixed(2) + ' s'], ['bryn', brynText(recept.bryn)], ['huvud', huvudText(recept.huvud)], ['blick', blickText(recept.blick)], ['ansikte', ansiktsText(recept.ansikte)]]
     .forEach(([k, v], i) => ctx.fillText(k + ': ' + v, x + 14, f * (2.9 + i * 1.15)));
+  if (fel && fel.length) {
+    ctx.fillStyle = '#a33'; ctx.font = 'bold ' + Math.round(f * 0.7) + 'px sans-serif';
+    ctx.fillText(fel.length + ' valideringsfel: ' + fel[0] + (fel.length > 1 ? ' …' : ''), x + 14, cell - f * 0.5);
+  }
   // Tolv rutor över slaget, samma tidsformel som qa().
   const a = tl.slagStart - 0.1, b = tl.slagSlut + 0.12, n = 12;
   for (let i = 0; i < n; i++) {
@@ -146,8 +175,8 @@ window.qaArk = function (id, cell) {
     scen.visa(tl, t, {});
     klistra(ctx, i % kol, 1 + Math.floor(i / kol), cell, id + '  ' + t.toFixed(2) + ' s');
   }
-  return { id, ord: recept.ord, status: st.status, bryn: recept.bryn || null, huvud: recept.huvud || null, blick: recept.blick || null, ansikte: recept.ansikte || null, ansiktsmarke: recept.ansikte ? ANSIKTSMARKE : null, total: +tl.total.toFixed(2), slag: [+tl.slagStart.toFixed(2), +tl.slagSlut.toFixed(2)], mitt: +tMitt.toFixed(2) };
-};
+  return { id, ord: recept.ord, status: st.status, bryn: recept.bryn || null, huvud: recept.huvud || null, blick: recept.blick || null, ansikte: recept.ansikte || null, ansiktsmarke: recept.ansikte ? ANSIKTSMARKE : null, total: +tl.total.toFixed(2), slag: [+tl.slagStart.toFixed(2), +tl.slagSlut.toFixed(2)], mitt: +tMitt.toFixed(2), ...(fel ? { fel } : {}) };
+}
 // Läget qa.html?ark=ID visar arket direkt i webbläsaren.
 const arkId = new URLSearchParams(location.search).get('ark');
 if (arkId !== null) {

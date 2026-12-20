@@ -64,3 +64,25 @@ test('E2: ett kommando ger arket (shoot.py ark + arbetsflödet)', () => {
   assert.match(doc, /shoot\.py/, 'arbetsflode.md nämner inte shoot.py');
   assert.ok(doc.includes('qa.html?ark='), 'arbetsflode.md nämner inte qa.html?ark=');
 });
+
+test('B37: qa.html har window.qaFil som ritar ett receptobjekt utan att skriva i TeckenRecept', () => {
+  const s = las('motor/qa.html');
+  assert.match(s, /window\.qaFil\s*=\s*function\s*\(recept,\s*cell\)/);
+  const i = s.indexOf('window.qaFil');
+  const kropp = s.slice(i, s.indexOf('function ritaArk', i));
+  assert.match(kropp, /ReceptValidering\.valideraRecept/, 'qaFil validerar inte receptet');
+  assert.match(kropp, /ritaArk\(/, 'qaFil återanvänder inte arkets rityta');
+  assert.doesNotMatch(kropp, /TeckenRecept\s*\[[^\]]*\]\s*=/, 'qaFil får inte skriva i TeckenRecept');
+  assert.match(s, /function ritaArk\(id, recept, cell, st, fel\)/);
+  const ark = s.slice(s.indexOf('window.qaArk'), i);
+  assert.match(ark, /ritaArk\(id, TeckenRecept\[id\]/, 'qaArk ska slå upp id och anropa ritaArk');
+});
+
+test("B37: shoot.py har läget 'fil' som läser JSON-filen och anropar qaFil", () => {
+  const s = las('verktyg/shoot.py');
+  assert.match(s, /elif lage == 'fil'/, "shoot.py saknar läget 'fil'");
+  assert.match(s, /window\.qaFil\(r,\s*c\)/, 'shoot.py anropar inte window.qaFil');
+  assert.match(s, /json\.load\(/, 'receptfilen ska läsas med json.load');
+  assert.match(s, /\[sys\.argv\[3\]\] if lage == 'fil'/, 'sökvägen får inte delas på komma');
+  assert.match(s, /shoot\.py UT\.png fil recept\.json/, 'kommentaren högst upp nämner inte läget fil');
+});

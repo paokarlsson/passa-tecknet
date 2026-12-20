@@ -13,8 +13,8 @@
  * fart(recept): fingertoppens fart i m/s, där fingertoppen är
  *   W + d · handlängd. Över GRANS.fart = «för snabbt».
  *
- * kontrolleraTecken(recept, val): kör alla (även kollision och bild) på en och samma tidslinje
- *   och ger {fel:[...], rackvidd, handled, fart, kollision, bild}.
+ * kontrolleraTecken(recept, val): kör alla (även kollision, bild och kontaktfel) på en och samma
+ *   tidslinje och ger {fel:[...], rackvidd, handled, fart, kollision, bild, kontaktfel}.
  *
  * Proven klipps strikt till [slagStart, slagSlut]. Vilan före och efter
  * tecknet (TID.paus, fore, hall, efter) kan alltså ligga utom räckhåll eller
@@ -248,13 +248,92 @@
     return res;
   }
 
+  /**
+   * Målpunkten för en kontakt (start eller steg) vid tiden t, som i engine.js
+   * malpunkt: läget (speglat för vänsterhanden) eller andra handens del, plus
+   * flytt och lyft. Mål i ansiktet följer huvudspåret.
+   */
+  function kontaktMal(s, sida, tl, t) {
+    const T = root.Tecken, { V, LAGE } = T;
+    const sp = (v) => (sida < 0 ? [-v[0], v[1], v[2]] : v);
+    const l = s.kontakt || s.mot;
+    let m;
+    if (l === 'andra') {
+      const p = T.poseVid(sida > 0 ? tl.V : tl.H, t);
+      m = T.handGeom(p.W, p.d, p.n, -sida, p.form).delar[s.andraDel || 'rygg'];
+    } else {
+      m = sp(LAGE[l]);
+      if (HUVUDLAGEN.includes(l) && tl.huvud && T.huvudVid && T.foljHuvud) {
+        // flytt och lyft läggs på före huvudet, som i engine.js
+        if (s.flytt) m = V.add(m, sp(s.flytt));
+        if (s.lyft) m = V.add(m, V.mul(sp(T.hall(s.lyftHall || 'fram')), s.lyft));
+        return T.foljHuvud(m, T.huvudVid(tl.huvud, t));
+      }
+    }
+    if (s.flytt) m = V.add(m, sp(s.flytt));
+    if (s.lyft) m = V.add(m, V.mul(sp(T.hall(s.lyftHall || 'fram')), s.lyft));
+    return m;
+  }
+
+  /**
+   * Kontaktfel (B20): för start och varje steg på översta nivån med kontakt/mot
+   * mäts avståndet i mm mellan handens kontaktdel (Tecken.handGeom(...).delar[del])
+   * och målpunkten vid stegets sluttid. Sluttiden tas fram genom att receptet
+   * kompileras avkortat efter steget (sista nyckeln före hållet). Steg inuti
+   * upprepa mäts inte. Fel «kontaktfel» när avståndet är över GRANS.kontaktMm.
+   * Ger {varst, t, fel, matt:[{hand, steg, t, mm}]}.
+   */
+  function kontaktfel(recept, val) {
+    const T = root.Tecken;
+    const grans = val && val.kontaktMm != null ? val.kontaktMm : GRANS.kontaktMm;
+    const tl = (val && val.tl) || T.kompilera(recept);
+    const nycklar = T.kontaktNycklar || [];
+    const matt = [];
+    const delar = [{ hand: 'H', sida: 1, r: recept, stegNamn: 'steg', startNamn: 'start' }];
+    if (recept.V) delar.push({ hand: 'V', sida: -1, r: recept.V, stegNamn: 'steg', startNamn: 'start' });
+    else if (recept.hander === 'båda') delar.push({ hand: 'V', sida: -1, r: recept, stegNamn: recept.stegV ? 'stegV' : 'steg', startNamn: recept.startV ? 'startV' : 'start' });
+    for (const h of delar) {
+      const spar = h.sida > 0 ? tl.H : tl.V;
+      if (!spar) continue;
+      const lista = [{ s: h.r[h.startNamn], i: -1 }].concat((h.r[h.stegNamn] || []).map((s, i) => ({ s, i })));
+      for (const { s, i } of lista) {
+        if (!s || !nycklar.includes(s.kontakt || s.mot)) continue;
+        if (h.sida < 0 && (s.kontakt || s.mot) === 'andra' && !recept.V && recept.hander !== 'båda') continue;
+        let t = tl.slagStart;
+        if (i >= 0) {
+          // Sluttiden: kompilera receptet avkortat efter steget i.
+          let kort;
+          if (h.r === recept.V) kort = Object.assign({}, recept, { V: Object.assign({}, recept.V, { steg: recept.V.steg.slice(0, i + 1) }) });
+          else kort = Object.assign({}, recept, { [h.stegNamn]: h.r[h.stegNamn].slice(0, i + 1) });
+          const ks = T.kompilera(kort)[h.hand];
+          t = ks[ks.length - 4].t;   // [vila, vila, ...nycklar, håll, vila, vila]
+        }
+        const p = T.poseVid(spar, t);
+        const P = T.handGeom(p.W, p.d, p.n, h.sida, p.form).delar[s.del || 'toppar'];
+        if (!P) continue;
+        const M = kontaktMal(s, h.sida, tl, t);
+        matt.push({ hand: h.hand, steg: i < 0 ? 'start' : i, t, mm: T.V.len(T.V.sub(P, M)) * 1000 });
+      }
+    }
+    let varst = 0, tV = tl.slagStart;
+    const fel = [];
+    for (const m of matt) {
+      if (m.mm > varst) { varst = m.mm; tV = m.t; }
+      if (m.mm > grans) {
+        fel.push({ typ: 'kontaktfel', hand: m.hand, t: m.t, varde: m.mm,
+          text: `${recept.ord || 'tecken'} vid ${(m.t - tl.slagStart).toFixed(2)} s: kontakten (${m.steg === 'start' ? 'start' : 'steg ' + (m.steg + 1)}) missar målet med ${Math.round(m.mm)} mm` });
+      }
+    }
+    return { varst, t: tV, fel, matt };
+  }
+
   /** Alla kontrollerna på en gemensam tidslinje (kompileras en gång). */
   function kontrolleraTecken(recept, val) {
     const v = Object.assign({}, val, { tl: (val && val.tl) || root.Tecken.kompilera(recept) });
-    const res = { rackvidd: rackvidd(recept, v), handled: handled(recept, v), fart: fart(recept, v), kollision: kollision(recept, v), bild: bild(recept, v) };
-    res.fel = [...res.rackvidd.fel, ...res.handled.fel, ...res.fart.fel, ...res.kollision.fel, ...res.bild.fel];
+    const res = { rackvidd: rackvidd(recept, v), handled: handled(recept, v), fart: fart(recept, v), kollision: kollision(recept, v), bild: bild(recept, v), kontaktfel: kontaktfel(recept, v) };
+    res.fel = [...res.rackvidd.fel, ...res.handled.fel, ...res.fart.fel, ...res.kollision.fel, ...res.bild.fel, ...res.kontaktfel.fel];
     return res;
   }
 
-  root.TeckenKontroll = { rackvidd, handled, fart, kollision, bild, kontrolleraTecken, GRANS };
+  root.TeckenKontroll = { rackvidd, handled, fart, kollision, bild, kontaktfel, kontrolleraTecken, GRANS };
 })(typeof window !== 'undefined' ? window : globalThis);

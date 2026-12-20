@@ -3,12 +3,20 @@
   python3 shoot.py UT.png tecken id1,id2 [n] [cell] [vy] [zoom]
   python3 shoot.py UT.png former flat,knuten [cell]
   python3 shoot.py UT.png ark id [cell]          QA-ark för ett tecken
+  python3 shoot.py UT.png fil recept.json [cell] QA-ark för ett recept ur en JSON-fil (B37);
+      receptet behöver inte finnas i data/tecken.json och inget skrivs i data/
 """
 import sys, json, base64, mimetypes
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 HERE = Path(__file__).resolve().parent
-out, lage, ids = sys.argv[1], sys.argv[2], sys.argv[3].split(',')
+out, lage = sys.argv[1], sys.argv[2]
+# Läget 'fil' tar en sökväg (som kan innehålla komma), övriga lägen en kommalista med id.
+ids = [sys.argv[3]] if lage == 'fil' else sys.argv[3].split(',')
+recept = None
+if lage == 'fil':
+    with open(sys.argv[3], encoding='utf-8') as fh:
+        recept = json.load(fh)
 THREE = HERE.parent / 'node_modules/three/build/three.module.min.js'
 def serve(route):
     url = route.request.url
@@ -37,6 +45,8 @@ with sync_playwright() as pw:
             info = pg.evaluate('([id,t,c]) => window.qaAnsikte(id,t,c)', [ids[0], json.loads(sys.argv[4]), int(sys.argv[5]) if len(sys.argv) > 5 else 300])
         elif lage == 'ark':
             info = pg.evaluate('([id,c]) => window.qaArk(id,c)', [ids[0], int(sys.argv[4]) if len(sys.argv) > 4 else 220])
+        elif lage == 'fil':
+            info = pg.evaluate('([r,c]) => window.qaFil(r,c)', [recept, int(sys.argv[4]) if len(sys.argv) > 4 else 220])
         elif lage == 'former':
             cell = int(sys.argv[4]) if len(sys.argv) > 4 else 260
             info = pg.evaluate('([n,c]) => window.qaFormer(n,c)', [ids, cell])

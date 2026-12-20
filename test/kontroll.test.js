@@ -395,3 +395,69 @@ test('bild: kontrollerna ändrar inte fixturen eller recepten', () => {
   }
   assert.deepStrictEqual(fixtur('utanfor-bild'), fall[0][1]);
 });
+
+// ------------------------------------------------------------------ B20: kontakt och kontaktfel
+test('kollision: fixturen «kontakt mot bröstet» ger inga fel i kontrolleraTecken', () => {
+  const r = fixtur('kontakt-brost');
+  const steg = r.steg.find((s) => s.typ === 'kontakt');
+  assert.ok(steg && T.kontaktNycklar.includes(steg.kontakt) && steg.kontakt === 'bröst', 'ett kontaktsteg mot bröstet');
+  const res = K.kontrolleraTecken(r);
+  assert.ok(res.kollision.kontakt.includes('bålen'));
+  assert.deepStrictEqual(res.fel, []);
+  // Kontaktsteget mäts av kontaktfel och träffar bröstet.
+  assert.ok(res.kontaktfel.matt.some((m) => m.steg === r.steg.indexOf(steg)), 'kontaktsteget mäts');
+});
+
+test('kaffe: kontakt mot andra handen ger 0 fel i kontrolleraTecken för standardtecknaren', () => {
+  const tecken = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tecken.json'), 'utf8'));
+  const kaffe = Array.isArray(tecken) ? tecken.find((t) => t.ord === 'kaffe') : (tecken.kaffe || Object.values(tecken).find((t) => t.ord === 'kaffe'));
+  assert.ok(kaffe, 'kaffe finns i data/tecken.json');
+  assert.strictEqual(kaffe.start.kontakt, 'andra');
+  T.sattFigur();
+  const res = K.kontrolleraTecken(kaffe);
+  assert.deepStrictEqual(res.fel.map((f) => f.text || f.typ), []);
+  assert.ok(res.kontaktfel.matt.length >= 1, 'kontakten mot andra handen mäts');
+});
+
+test('kontaktfel: exporteras och de 6 recepten × 10 tecknare missar högst GRANS.kontaktMm (10 mm)', () => {
+  assert.strictEqual(typeof K.kontaktfel, 'function');
+  assert.strictEqual(K.GRANS.kontaktMm, 10);
+  const recept = Object.entries(R);
+  assert.ok(recept.length >= 6 && U.FORVAL.length >= 10);
+  const over = [];
+  let mattAntal = 0;
+  try {
+    for (const u of U.FORVAL) {
+      T.sattFigur(U.los(u).matt);
+      for (const [id, r] of recept) {
+        const res = K.kontaktfel(r);
+        assert.ok(Number.isFinite(res.varst), `${u.namn}/${id}: varst`);
+        mattAntal += res.matt.length;
+        if (res.varst > K.GRANS.kontaktMm) over.push(`${u.namn}/${id}: ${res.varst.toFixed(1)} mm (${res.fel.map((f) => f.text).join('; ')})`);
+      }
+    }
+  } finally {
+    T.sattFigur();
+  }
+  assert.ok(mattAntal >= 4 * U.FORVAL.length, 'kontakterna i hej, äta, dricka och kaffe mäts');
+  assert.deepStrictEqual(over, [], 'recept med kontaktfel över 10 mm');
+});
+
+test('kontaktfel: en hand som inte når målet ger fel «kontaktfel» med mm och svensk text', () => {
+  // Tidslinjen kommer från ett recept där starten ligger 3 cm längre fram än receptets mål.
+  const r = structuredClone(R.hej);
+  const flyttad = structuredClone(R.hej);
+  flyttad.start.flytt = [flyttad.start.flytt[0], flyttad.start.flytt[1], flyttad.start.flytt[2] + 0.03];
+  const res = K.kontaktfel(r, { tl: T.kompilera(flyttad) });
+  assert.strictEqual(res.fel.length, 1);
+  const f = res.fel[0];
+  assert.strictEqual(f.typ, 'kontaktfel');
+  assert.ok(Math.abs(f.varde - 30) < 1, `cirka 30 mm, fick ${f.varde}`);
+  assert.match(f.text, /^hej vid 0\.00 s: kontakten \(start\) missar målet med 30 mm$/);
+  // Under gränsen: 5 mm ger inget fel, men mäts.
+  flyttad.start.flytt[2] = R.hej.start.flytt[2] + 0.005;
+  const liten = K.kontaktfel(r, { tl: T.kompilera(flyttad) });
+  assert.deepStrictEqual(liten.fel, []);
+  assert.ok(liten.varst > 4 && liten.varst < 6);
+  assert.deepStrictEqual(r, R.hej, 'receptet ändras inte');
+});

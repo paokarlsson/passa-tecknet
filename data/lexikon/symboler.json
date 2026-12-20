@@ -1,0 +1,126 @@
+{
+  "kalla": "Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se)",
+  "licens": "CC BY-NC-SA 4.0",
+  "status": "ogranskat utkast",
+  "beskrivning": "Symboltabell (B25): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Del 1: handformerna i data/lexikon/urval.csv. Attityd väntar på B24, relationer på B10. forekomst = lexikon-id i urvalet där kodpunkten förekommer.",
+  "rader": [
+    {
+      "kod": "U+10C922",
+      "grupp": "handform",
+      "namn": "flata handen",
+      "token": {
+        "form": "flat"
+      },
+      "regel-ok": "",
+      "forekomst": ["00032", "00123", "00274", "00278", "00644", "00646", "02890", "10053", "11736", "19924"]
+    },
+    {
+      "kod": "U+10C923",
+      "grupp": "handform",
+      "namn": "vinkelhanden",
+      "token": {
+        "form": "vinkel"
+      },
+      "regel-ok": "",
+      "forekomst": ["00123", "11736"]
+    },
+    {
+      "kod": "U+10C924",
+      "grupp": "handform",
+      "namn": "A-handen",
+      "token": {
+        "form": "A"
+      },
+      "regel-ok": "",
+      "forekomst": ["00083", "01267", "09027"]
+    },
+    {
+      "kod": "U+10C926",
+      "grupp": "handform",
+      "namn": "knutna handen",
+      "token": {
+        "form": "knuten"
+      },
+      "regel-ok": "",
+      "forekomst": ["02042", "02158"]
+    },
+    {
+      "kod": "U+10C927",
+      "grupp": "handform",
+      "namn": "tumhanden",
+      "token": {
+        "form": "tum"
+      },
+      "regel-ok": "",
+      "forekomst": ["00083"]
+    },
+    {
+      "kod": "U+10C92C",
+      "grupp": "handform",
+      "namn": "långfingret",
+      "lucka": "B6",
+      "regel-ok": "",
+      "forekomst": ["00083"]
+    },
+    {
+      "kod": "U+10C92D",
+      "grupp": "handform",
+      "namn": "V-handen",
+      "token": {
+        "form": "V"
+      },
+      "regel-ok": "",
+      "forekomst": ["03176"]
+    },
+    {
+      "kod": "U+10C942",
+      "grupp": "handform",
+      "namn": "flata tumhanden",
+      "token": {
+        "form": "flattum"
+      },
+      "regel-ok": "",
+      "forekomst": ["09027"]
+    },
+    {
+      "kod": "U+10C943",
+      "grupp": "handform",
+      "namn": "sprethanden",
+      "token": {
+        "form": "spret"
+      },
+      "regel-ok": "",
+      "forekomst": ["05382"]
+    },
+    {
+      "kod": "U+10C945",
+      "grupp": "handform",
+      "namn": "S-handen",
+      "token": {
+        "form": "S"
+      },
+      "regel-ok": "",
+      "forekomst": ["01377"]
+    },
+    {
+      "kod": "U+10C948",
+      "grupp": "handform",
+      "namn": "pekfingret",
+      "token": {
+        "form": "pek"
+      },
+      "regel-ok": "",
+      "forekomst": ["02570", "02664", "02842", "02847", "02890"]
+    },
+    {
+      "kod": "U+10C94A",
+      "grupp": "handform",
+      "namn": "T-handen",
+      "token": {
+        "form": "T"
+      },
+      "regel-ok": "",
+      "forekomst": ["03442"]
+    }
+  ]
+}
