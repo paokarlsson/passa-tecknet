@@ -52,5 +52,9 @@ arbete som blev klart, uppdaterar faktorerna som ett glidande medel (alfa 0,5) o
 uppgifter som inte är klara: `est = bas × faktor`. Varje ändrat värde loggas, och raden `TOTAL` visar
 hur hela restprognosen rör sig. Teamets egna omvärderingar görs med `prognos.mjs justera`, som kräver en orsak.
 
+**Tid.** `est_sprintar` är teamets skattning i 10-minuterssprintar. Från sprint 2 kalibreras också tiden:
+`kvar_minuter = Σ est_sprintar × kvar_andel × 10 × faktor_tid`, och faktorn uppdateras mot uppmätta minuter per sprint.
+Sprint 1 räknades in i efterhand, och det står i loggen.
+
 **Enheter.** `output` är genererade tokens. `total` är alla bearbetade tokens: input, cache skapad, cache läst och output.
 Total är ofta 30–80 gånger output, eftersom varje agentvarv läser om hela sitt sammanhang.

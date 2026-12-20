@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passa tecknet – sprintar och tokenprognoser</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:72rem;margin:2rem auto;padding:0 1rem;color:#1d1d1f}
+a{color:#0b57d0}small,.dim{color:#555}
+h2{margin-top:2.2rem;border-bottom:1px solid #ddd;padding-bottom:.2rem}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:.5rem 0}
+th,td{border-bottom:1px solid #eee;padding:.25rem .45rem;text-align:left;vertical-align:top}
+th{background:#f6f6f8;position:sticky;top:0}
+th.sorterbar{cursor:pointer;user-select:none}
+th.sorterbar:hover{background:#e8eefc}
+td.tal,th.tal{text-align:right;font-variant-numeric:tabular-nums}
+tr.klickbar{cursor:pointer}tr.klickbar:hover{background:#f2f6ff}
+.kort{display:inline-block;background:#f6f6f8;border-radius:8px;padding:.5rem .9rem;margin:.2rem .4rem .2rem 0}
+.kort b{display:block;font-size:1.4rem}
+.fel{background:#fde8e8;color:#8a1c1c;padding:.8rem;border-radius:6px}
+.filter{margin:.5rem 0}.filter label{margin-right:1rem}
+.rull{max-height:32rem;overflow:auto;border:1px solid #eee}
+svg text{font:11px system-ui,sans-serif}
+</style>
+</head>
+<body>
+<p><a href="../">← Startsidan</a></p>
+<h1>Sprintar och tokenprognoser</h1>
+<p class="dim">Läser <a href="sprintar.csv">sprintar.csv</a>, <a href="prognos.csv">prognos.csv</a>,
+<a href="prognoslogg.csv">prognoslogg.csv</a> och <a href="kalibrering.json">kalibrering.json</a>.</p>
+<div id="status">Laddar …</div>
+
+<section id="sammanfattning" hidden><h2>Sammanfattning</h2><div id="kort"></div></section>
+<section id="sprintar" hidden><h2>Sprintar</h2><div id="sprintdiagram"></div><div class="rull"><table id="sprinttabell"></table></div></section>
+<section id="uppgifter" hidden><h2>Uppgifter</h2>
+<p class="dim">Klicka på en rubrik för att sortera och på en rad för att visa uppgiftens justeringar i loggen.</p>
+<div class="rull"><table id="uppgiftstabell"></table></div></section>
+<section id="logg" hidden><h2>Justeringslogg</h2>
+<div class="filter"><label>Sprint <select id="filterSprint"><option value="">alla</option></select></label>
+<label>Id <input id="filterId" size="6" placeholder="t.ex. B4"></label>
+<button id="rensaFilter" type="button">Visa alla</button> <span id="loggAntal" class="dim"></span></div>
+<div class="rull"><table id="loggtabell"></table></div></section>
+<section id="kalibrering" hidden><h2>Kalibrering</h2><div id="kalibreringInnehall"></div></section>
+
+<script src="panel.js"></script>
+<script>
+(function () {
+  'use strict';
+  const P = window.Prognospanel;
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined && text !== null) e.textContent = String(text); if (cls) e.className = cls; return e; };
+  const dec = (x, d) => (x === null || x === undefined || !Number.isFinite(x) ? '–' : x.toLocaleString('sv-SE', { maximumFractionDigits: d === undefined ? 3 : d }));
+
+  // Bygger en tabell av kolumner [{falt, rubrik, tal, visa}].
+  function tabell(table, kolumner, rader, opt) {
+    opt = opt || {};
+    table.replaceChildren();
+    const thead = el('thead'), tr = el('tr');
+    for (const k of kolumner) {
+      const th = el('th', k.rubrik + (opt.sortFalt === k.falt ? (opt.stigande ? ' ▲' : ' ▼') : ''), (k.tal ? 'tal ' : '') + (opt.onSort ? 'sorterbar' : ''));
+      if (opt.onSort) th.addEventListener('click', () => opt.onSort(k.falt));
+      tr.appendChild(th);
+    }
+    thead.appendChild(tr); table.appendChild(thead);
+    const tbody = el('tbody');
+    for (const r of rader) {
+      const rad = el('tr', null, opt.onRad ? 'klickbar' : '');
+      for (const k of kolumner) rad.appendChild(el('td', k.visa ? k.visa(r[k.falt], r) : (r[k.falt] === null || r[k.falt] === undefined ? '–' : r[k.falt]), k.tal ? 'tal' : ''));
+      if (opt.onRad) rad.addEventListener('click', () => opt.onRad(r));
+      tbody.appendChild(rad);
+    }
+    table.appendChild(tbody);
+  }
+
+  function hamta(fil, json) {
+    return fetch(fil).then((r) => { if (!r.ok) throw new Error(fil + ': HTTP ' + r.status); return json ? r.json() : r.text(); });
+  }
+
+  Promise.all([hamta('sprintar.csv'), hamta('prognos.csv'), hamta('prognoslogg.csv'), hamta('kalibrering.json', true)])
+    .then(([s, p, l, k]) => visa(P.sammanstall({ sprintar: P.tolkaCsv(s), prognos: P.tolkaCsv(p), logg: P.tolkaCsv(l), kalibrering: k })))
+    .catch((e) => { const st = $('status'); st.className = 'fel'; st.textContent = 'Kunde inte läsa planeringen: ' + e.message; console.error(e); });
+
+  function visa(d) {
+    $('status').hidden = true;
+    for (const id of ['sammanfattning', 'sprintar', 'uppgifter', 'logg', 'kalibrering']) $(id).hidden = false;
+
+    // a) Sammanfattning
+    const kort = $('kort');
+    const ettKort = (namn, varde) => { const k = el('div', null, 'kort'); k.appendChild(el('b', varde)); k.appendChild(el('span', namn, 'dim')); kort.appendChild(k); };
+    ettKort('sprintar', d.sprintrader.length);
+    ettKort('tokens kvar (summa över uppgifter)', P.formatTokens(d.summor.kvarTotal));
+    if (d.senaste) ettKort('tokens kvar efter senaste sprinten', P.formatTokens(d.senaste.kvar_total_efter));
+    if (d.senaste) ettKort('sprintar kvar enligt prognos', dec(d.senaste.kvar_sprintar, 1));
+    ettKort('uppgifter klara / kvar', d.summor.klara + ' / ' + d.summor.attGora);
+
+    // b) Sprintar
+    tabell($('sprinttabell'), [
+      { falt: 'sprint', rubrik: 'Sprint', tal: true },
+      { falt: 'minuter', rubrik: 'Minuter', tal: true, visa: (v) => dec(v, 1) },
+      { falt: 'mal', rubrik: 'Mål' },
+      { falt: 'plan', rubrik: 'Plan' },
+      { falt: 'klart', rubrik: 'Klart' },
+      { falt: 'prognos_plan_total', rubrik: 'Prognos (total)', tal: true, visa: P.formatTokens },
+      { falt: 'faktisk_total', rubrik: 'Faktiskt (total)', tal: true, visa: P.formatTokens },
+      { falt: 'kvot_output', rubrik: 'Kvot output', tal: true, visa: (v) => dec(v) },
+      { falt: 'kvot_total', rubrik: 'Kvot total', tal: true, visa: (v) => dec(v) },
+      { falt: 'faktor_output', rubrik: 'Faktor output', tal: true, visa: (v) => dec(v) },
+      { falt: 'faktor_total', rubrik: 'Faktor total', tal: true, visa: (v) => dec(v) },
+      { falt: 'kvot_tid', rubrik: 'Kvot tid', tal: true, visa: (v) => dec(v) },
+      { falt: 'faktor_tid', rubrik: 'Faktor tid', tal: true, visa: (v) => dec(v) },
+    ], d.sprintrader);
+    $('sprintdiagram').appendChild(diagram(d.sprintrader));
+
+    // c) Uppgifter
+    const uKol = [
+      { falt: 'id', rubrik: 'Id' }, { falt: 'uppgift', rubrik: 'Uppgift' }, { falt: 'epos', rubrik: 'Epos' },
+      { falt: 'status', rubrik: 'Status' }, { falt: 'ai_genomforbarhet', rubrik: 'AI' },
+      { falt: 'est_total', rubrik: 'Est. total', tal: true, visa: P.formatTokens },
+      { falt: 'kvar', rubrik: 'Kvar', tal: true, visa: P.formatTokens },
+      { falt: 'faktisk_total', rubrik: 'Faktiskt', tal: true, visa: P.formatTokens },
+      { falt: 'version', rubrik: 'Version', tal: true },
+    ];
+    let sortFalt = null, stigande = true;
+    const ritaUppgifter = () => tabell($('uppgiftstabell'), uKol, sortFalt ? P.sortera(d.uppgifter, sortFalt, stigande) : d.uppgifter, {
+      sortFalt, stigande,
+      onSort: (f) => { stigande = sortFalt === f ? !stigande : true; sortFalt = f; ritaUppgifter(); },
+      onRad: (r) => { $('filterId').value = r.id; ritaLogg(); $('logg').scrollIntoView({ behavior: 'smooth' }); },
+    });
+    ritaUppgifter();
+
+    // d) Justeringslogg
+    const sprintVal = $('filterSprint');
+    [...new Set(d.logg.map((r) => r.sprint))].sort((a, b) => a - b).forEach((s) => { const o = el('option', s); o.value = s; sprintVal.appendChild(o); });
+    const lKol = [
+      { falt: 'nr', rubrik: 'Nr', tal: true }, { falt: 'tid', rubrik: 'Tid' }, { falt: 'sprint', rubrik: 'Sprint', tal: true },
+      { falt: 'id', rubrik: 'Id' }, { falt: 'falt', rubrik: 'Fält' },
+      { falt: 'gammalt', rubrik: 'Gammalt → nytt', visa: (v, r) => (v === '' ? '∅' : v) + ' → ' + r.nytt },
+      { falt: 'faktor', rubrik: 'Faktor', tal: true, visa: (v) => dec(v, 4) },
+      { falt: 'metod', rubrik: 'Metod' }, { falt: 'orsak', rubrik: 'Orsak' },
+    ];
+    function ritaLogg() {
+      const rader = P.filtreraLogg(d.logg, { sprint: sprintVal.value, id: $('filterId').value.trim() });
+      tabell($('loggtabell'), lKol, rader);
+      $('loggAntal').textContent = rader.length + ' av ' + d.logg.length + ' justeringar';
+    }
+    sprintVal.addEventListener('change', ritaLogg);
+    $('filterId').addEventListener('input', ritaLogg);
+    $('rensaFilter').addEventListener('click', () => { sprintVal.value = ''; $('filterId').value = ''; ritaLogg(); });
+    ritaLogg();
+
+    // e) Kalibrering
+    const k = d.kalibrering || {}, kal = $('kalibreringInnehall');
+    kal.appendChild(el('p', 'Alfa (utjämning): ' + dec(k.alfa) + '. Globala faktorer: output ' + dec(k.global && k.global.output) + ', total ' + dec(k.global && k.global.total) + '.'
+      + (typeof k.tid === 'number' ? ' Tidsfaktor: ' + dec(k.tid) + '.' : '')));
+    kal.appendChild(el('h3', 'Faktorer per epos'));
+    const eposTab = el('table'); kal.appendChild(eposTab);
+    tabell(eposTab, [{ falt: 'epos', rubrik: 'Epos' }, { falt: 'output', rubrik: 'Output', tal: true, visa: (v) => dec(v) }, { falt: 'total', rubrik: 'Total', tal: true, visa: (v) => dec(v) }],
+      Object.keys(k.epos || {}).map((e) => ({ epos: e, output: k.epos[e].output, total: k.epos[e].total })));
+    kal.appendChild(el('h3', 'Historik'));
+    const histTab = el('table'); kal.appendChild(histTab);
+    tabell(histTab, [
+      { falt: 'sprint', rubrik: 'Sprint', tal: true }, { falt: 'tid', rubrik: 'Tid' },
+      { falt: 'kvot_output', rubrik: 'Kvot output', tal: true, visa: (v) => dec(v) },
+      { falt: 'kvot_total', rubrik: 'Kvot total', tal: true, visa: (v) => dec(v) },
+      { falt: 'fore', rubrik: 'Global före (o / t)', visa: (v, r) => dec(r.global_fore && r.global_fore.output) + ' / ' + dec(r.global_fore && r.global_fore.total) },
+      { falt: 'efter', rubrik: 'Global efter (o / t)', visa: (v, r) => dec(r.global_efter && r.global_efter.output) + ' / ' + dec(r.global_efter && r.global_efter.total) },
+      { falt: 'epos', rubrik: 'Epos', visa: (v) => Object.keys(v || {}).map((e) => e + ': ' + dec(v[e].total)).join(', ') },
+    ], k.historik || []);
+  }
+
+  // Enkelt stapeldiagram: prognos mot faktiskt per sprint (SVG, inga bibliotek).
+  function diagram(rader) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const s = (tag, attr, text) => { const e = document.createElementNS(NS, tag); for (const a in attr) e.setAttribute(a, attr[a]); if (text) e.textContent = text; return e; };
+    const bredd = Math.max(320, rader.length * 90 + 60), hojd = 180, max = Math.max(1, ...rader.map((r) => Math.max(r.prognos_plan_total || 0, r.faktisk_total || 0)));
+    const svg = s('svg', { width: bredd, height: hojd + 40, role: 'img', 'aria-label': 'Prognos mot faktiskt per sprint' });
+    rader.forEach((r, i) => {
+      const x = 40 + i * 90;
+      [['prognos_plan_total', '#9db7f0'], ['faktisk_total', '#0b57d0']].forEach(([f, farg], j) => {
+        const h = ((r[f] || 0) / max) * hojd;
+        const rect = s('rect', { x: x + j * 28, y: hojd - h + 10, width: 24, height: h, fill: farg });
+        rect.appendChild(s('title', {}, (j ? 'Faktiskt: ' : 'Prognos: ') + P.formatTokens(r[f])));
+        svg.appendChild(rect);
+      });
+      svg.appendChild(s('text', { x: x, y: hojd + 26 }, 'Sprint ' + r.sprint));
+    });
+    svg.appendChild(s('rect', { x: bredd - 150, y: 4, width: 10, height: 10, fill: '#9db7f0' }));
+    svg.appendChild(s('text', { x: bredd - 136, y: 13 }, 'prognos'));
+    svg.appendChild(s('rect', { x: bredd - 80, y: 4, width: 10, height: 10, fill: '#0b57d0' }));
+    svg.appendChild(s('text', { x: bredd - 66, y: 13 }, 'faktiskt'));
+    return svg;
+  }
+})();
+</script>
+</body>
+</html>

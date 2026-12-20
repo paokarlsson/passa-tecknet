@@ -1,0 +1,99 @@
+// B4: receptvalidering ger begripliga fel med tecken-id och fältets sökväg.
+const { test } = require('node:test');
+const assert = require('node:assert');
+require('../motor/engine.js');
+const { valideraRecept, valideraAlla } = require('../motor/validera.js');
+const recept = require('../data/tecken.json');
+
+test('alla recept i data/tecken.json är giltiga', () => {
+  assert.strictEqual(Object.keys(recept).length, 6);
+  assert.deepStrictEqual(valideraAlla(recept), []);
+  for (const id of Object.keys(recept)) assert.deepStrictEqual(valideraRecept(id, recept[id]), [], id);
+});
+
+test('ReceptValidering sätts globalt', () => {
+  assert.strictEqual(typeof globalThis.ReceptValidering.valideraRecept, 'function');
+});
+
+// Varje mutation ska ge exakt ett fel som innehåller id, sökväg och beskrivning.
+const fall = [
+  ['okänd handform', 'tack', (r) => { r.form = 'flatt'; }, "tack: form: okänd handform 'flatt'"],
+  ['okänt håll', 'tack', (r) => { r.steg[1].hall = 'framm'; }, "tack: steg[1].hall: okänt håll 'framm'"],
+  ['okänt håll i lista', 'hej', (r) => { r.rikt[3] = 'vänstr'; }, "hej: rikt: okänt håll 'vänstr'"],
+  ['okänt håll i vrid', 'tack', (r) => { r.vrid = 'nedåt'; }, "tack: vrid: okänt håll 'nedåt'"],
+  ['okänt läge', 'tack', (r) => { r.start.lage = 'magen'; }, "tack: start.lage: okänt läge 'magen'"],
+  ['okänt kontaktläge', 'hej', (r) => { r.start.kontakt = 'pannan'; }, "hej: start.kontakt: okänt läge 'pannan'"],
+  ['okänd stegtyp', 'tack', (r) => { r.steg[0].typ = 'vänta'; }, "tack: steg[0].typ: okänd stegtyp 'vänta'"],
+  ['tid noll', 'tack', (r) => { r.steg[0].tid = 0; }, 'tack: steg[0].tid: måste vara ett positivt tal'],
+  ['tid negativ', 'tack', (r) => { r.steg[2].tid = -0.1; }, 'tack: steg[2].tid: måste vara ett positivt tal'],
+  ['langd ej tal', 'tack', (r) => { r.steg[1].langd = 'lång'; }, 'tack: steg[1].langd: måste vara ett positivt tal'],
+  ['saknat fält form', 'tack', (r) => { delete r.form; }, 'tack: form: saknat fält'],
+  ['saknat fält steg', 'tack', (r) => { delete r.steg; }, 'tack: steg: saknat fält'],
+  ['saknat håll i för-steg', 'tack', (r) => { delete r.steg[1].hall; }, 'tack: steg[1].hall: saknat fält'],
+  ['steg ej lista', 'tack', (r) => { r.steg = {}; }, 'tack: steg: måste vara en lista'],
+  ['okänd munform', 'tack', (r) => { r.mun.segment[0].form = 'gap'; }, "tack: mun.segment[0]: okänd munform 'gap'"],
+  ['okänd munform som sträng', 'hej', (r) => { r.mun.segment[0] = 'halvöpen'; }, "hej: mun.segment[0]: okänd munform 'halvöpen'"],
+  ['flytt fel', 'tack', (r) => { r.start.flytt = [0, 1]; }, 'tack: start.flytt: måste vara [x, y, z]'],
+  ['form-steg med okänd form', 'tack', (r) => { r.steg.push({ typ: 'form', till: 'knytnäve' }); }, "tack: steg[3].till: okänd handform 'knytnäve'"],
+  ['vrid-steg utan till', 'tack', (r) => { r.steg.push({ typ: 'vrid' }); }, 'tack: steg[3].till: saknat fält'],
+  ['kontakt-steg med okänt mot', 'tack', (r) => { r.steg.push({ typ: 'kontakt', mot: 'knä' }); }, "tack: steg[3].mot: okänt läge 'knä'"],
+  ['upprepa med trasigt inre steg', 'tack', (r) => { r.steg.push({ typ: 'upprepa', n: 2, steg: [{ typ: 'för', hall: 'framm' }] }); }, "tack: steg[3].steg[0].hall: okänt håll 'framm'"],
+];
+
+for (const [namn, id, mutera, vantat] of fall) {
+  test(`trasigt recept: ${namn}`, () => {
+    const r = structuredClone(recept[id]);
+    mutera(r);
+    const fel = valideraRecept(id, r);
+    assert.strictEqual(fel.length, 1, JSON.stringify(fel));
+    assert.ok(fel[0].startsWith(vantat), `${fel[0]} borde börja med ${vantat}`);
+    const alla = structuredClone(recept);
+    alla[id] = r;
+    assert.deepStrictEqual(valideraAlla(alla), fel);
+  });
+}
+
+test("kontakt mot 'andra' är tillåtet", () => {
+  const r = structuredClone(recept.tack);
+  r.steg.push({ typ: 'kontakt', mot: 'andra', andraDel: 'rygg' });
+  assert.deepStrictEqual(valideraRecept('tack', r), []);
+});
+
+test('icke-objekt ger fel', () => {
+  assert.deepStrictEqual(valideraRecept('x', null), ['x: (recept): måste vara ett objekt']);
+});
+
+// Testarens tillägg: fler kantfall.
+const ettFel = (id, mutera) => { const r = structuredClone(recept[id]); mutera(r); return valideraRecept(id, r); };
+
+test('stilla vänsterhand V kontrolleras', () => {
+  assert.deepStrictEqual(ettFel('kaffe', (r) => { r.V.form = 'kloo'; }), ["kaffe: V.form: okänd handform 'kloo'"]);
+});
+
+test('cirkel utan u ger saknat fält', () => {
+  const fel = ettFel('kaffe', (r) => { delete r.steg[0].u; });
+  assert.deepStrictEqual(fel, ['kaffe: steg[0].u: saknat fält']);
+});
+
+test('upprepa med n = 0 och okänt hander', () => {
+  const fel = ettFel('bil', (r) => { r.steg[1].n = 0; r.hander = 'vänster'; });
+  assert.strictEqual(fel.length, 2, JSON.stringify(fel));
+  assert.ok(fel.some((f) => f.startsWith('bil: steg[1].n: måste vara ett positivt tal')));
+  assert.ok(fel.some((f) => f.startsWith("bil: hander: måste vara 'höger' eller 'båda'")));
+});
+
+test('flera fel i samma recept rapporteras alla, och valideraAlla samlar över recept', () => {
+  const alla = structuredClone(recept);
+  alla.tack.form = 'x'; alla.tack.steg[1].hall = 'framm'; delete alla.hej.rikt;
+  const fel = valideraAlla(alla);
+  assert.deepStrictEqual(fel.sort(), ["hej: rikt: saknat fält", "tack: form: okänd handform 'x'", "tack: steg[1].hall: okänt håll 'framm'"].sort());
+});
+
+test('steg som inte är objekt och tid som NaN-sträng', () => {
+  assert.deepStrictEqual(ettFel('tack', (r) => { r.steg[0] = 'håll'; }), ['tack: steg[0]: måste vara ett objekt']);
+  assert.strictEqual(ettFel('tack', (r) => { r.steg[0].tid = '0.3'; }).length, 1);
+});
+
+test('valideraAlla med icke-objekt', () => {
+  assert.deepStrictEqual(valideraAlla(null), ['(recept): måste vara ett objekt med recept']);
+});

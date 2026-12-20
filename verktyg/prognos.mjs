@@ -5,6 +5,7 @@
 //   node verktyg/prognos.mjs justera <ID> <falt> <värde> --sprint N --orsak "..." --tid <ISO>
 //   node verktyg/prognos.mjs sprint --sprint N --matning <fil.json> --start <ISO> --slut <ISO>
 //        --plan ID[:andel],... --klara ID,... [--delvis ID:andel,...] --mal "..." [--commit sha] [--tid <ISO>]
+//   node verktyg/prognos.mjs kvittera --sprint N --commit sha --ci ok|fel
 //   node verktyg/prognos.mjs sammanfatta
 //
 // Filer i planering/:
@@ -19,6 +20,7 @@
 // Faktorn uppdateras som glidande medel: f_ny = f_gammal × (1 - ALFA) + f_gammal × k × ALFA,
 // globalt och för varje epos som arbetades med (viktat efter andel). Epos utan egna mätningar använder
 // den globala faktorn. Alla kvarvarande uppgifter räknas om: est = bas × f.
+// Tid kalibreras på samma sätt: kvar_minuter = Σ est_sprintar × kvar_andel × 10 × faktor_tid.
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,7 +34,7 @@ const FALT_P = ['id', 'uppgift', 'epos', 'prio', 'status', 'ai_genomforbarhet', 
 const FALT_L = ['nr', 'tid', 'sprint', 'id', 'falt', 'gammalt', 'nytt', 'faktor', 'metod', 'orsak'];
 const FALT_S = ['sprint', 'start', 'slut', 'minuter', 'mal', 'plan', 'klart', 'prognos_plan_total', 'prognos_klart_output',
   'prognos_klart_total', 'faktisk_output', 'faktisk_total', 'kvot_output', 'kvot_total', 'faktor_output', 'faktor_total',
-  'kvar_total_fore', 'kvar_total_efter', 'kvar_sprintar', 'commit'];
+  'kvar_total_fore', 'kvar_total_efter', 'kvar_sprintar', 'commit', 'prognos_minuter', 'kvot_tid', 'faktor_tid', 'kvar_minuter', 'ci'];
 
 // ------------------------------------------------------------------ csv
 const ren = (v) => String(v ?? '').replace(/\s*[;\r\n]+\s*/g, ', ').trim();
@@ -47,6 +49,7 @@ function skrivCsv(fil, falt, rader) {
 }
 function laggTill(fil, falt, rad) {
   if (!existsSync(fil)) writeFileSync(fil, falt.join(';') + '\n');
+  else if (readFileSync(fil, 'utf8').split('\n')[0] !== falt.join(';')) skrivCsv(fil, falt, lasCsv(fil)); // nya kolumner läggs till sist
   appendFileSync(fil, falt.map((k) => ren(rad[k])).join(';') + '\n');
 }
 
@@ -78,6 +81,8 @@ function lasKal() {
     : { alfa: ALFA, global: { output: 1, total: 1 }, epos: {}, historik: [] };
 }
 const faktorFor = (kal, epos) => kal.epos[epos] || kal.global;
+const tidFaktor = (kal) => kal.tid ?? 1;
+const kvarMinuter = (rader, kal) => kvarSprintar(rader) * 10 * tidFaktor(kal);
 
 // ------------------------------------------------------------------ backloggen
 function sattBackloggStatus(id, status) {
@@ -177,6 +182,21 @@ function sprint() {
   const progOut = gjort.reduce((s, g) => s + g.progOut, 0), progTot = gjort.reduce((s, g) => s + g.progTot, 0);
   const progPlan = Object.entries(plan).reduce((s, [id, a]) => s + tal(perId[id].est_total) * Math.min(a, tal(perId[id].kvar_andel)), 0);
   const kOut = progOut > 0 ? faktiskOut / progOut : null, kTot = progTot > 0 ? faktiskTot / progTot : null;
+  // Tid: est_sprintar är teamets skattning i 10-minuterssprintar. Faktorn tid kalibreras mot uppmätta minuter.
+  if (kal.tid === undefined) {
+    kal.tid = 1;
+    for (const s of lasCsv(P('sprintar.csv'))) {
+      const rawMin = s.klart.split(' ').filter(Boolean).reduce((a, x) => { const [id, an] = x.split(':'); return a + tal(perId[id]?.est_sprintar) * (an === undefined ? 1 : Number(an)); }, 0) * 10;
+      if (!rawMin || !tal(s.minuter)) continue;
+      const k = tal(s.minuter) / (rawMin * kal.tid), fore = kal.tid;
+      kal.tid = kal.tid * (1 - ALFA + ALFA * k);
+      logga({ sprint: n, id: 'TOTAL', falt: 'faktor_tid', gammalt: fore.toFixed(4), nytt: kal.tid.toFixed(4), faktor: kal.tid.toFixed(4), metod: `efterhandskalibrering av tid (sprint ${s.sprint})`, orsak: `Tidskalibrering infördes i sprint ${n}. Sprint ${s.sprint}: ${s.minuter} min mot prognos ${rawMin} min, kvot ${k.toFixed(3)}` });
+    }
+  }
+  const minFore = kvarMinuter(rader, kal);
+  const minuterFaktiskt = opt.start && opt.slut ? (new Date(opt.slut) - new Date(opt.start)) / 60000 : 0;
+  const progMin = gjort.reduce((s, g) => s + tal(g.r.est_sprintar) * g.andel, 0) * 10 * tidFaktor(kal);
+  const kTid = progMin > 0 && minuterFaktiskt > 0 ? minuterFaktiskt / progMin : null;
 
   // 1. Fördela det faktiska utfallet på uppgifterna efter deras andel av prognosen.
   for (const g of gjort) {
@@ -208,7 +228,8 @@ function sprint() {
       kal.epos[epos] = { output: f0.output * (1 - a + a * kOut), total: f0.total * (1 - a + a * kTot) };
     }
   }
-  kal.historik.push({ sprint: n, tid, kvot_output: kOut, kvot_total: kTot, global_fore: gammalGlobal, global_efter: kal.global, epos: { ...kal.epos } });
+  if (kTid !== null) kal.tid = tidFaktor(kal) * (1 - ALFA + ALFA * kTid);
+  kal.historik.push({ sprint: n, tid, kvot_tid: kTid, faktor_tid: kal.tid, kvot_output: kOut, kvot_total: kTot, global_fore: gammalGlobal, global_efter: kal.global, epos: { ...kal.epos } });
   writeFileSync(P('kalibrering.json'), JSON.stringify(kal, null, 1) + '\n');
 
   // 3. Räkna om alla uppgifter som inte är klara, och logga varje ändring.
@@ -227,7 +248,9 @@ function sprint() {
   const efter = rund(kvarTotal(rader));
   logga({ sprint: n, id: 'TOTAL', falt: 'kvar_total', gammalt: fore, nytt: efter, faktor: kal.global.total.toFixed(4), metod: 'sprintutfall + kalibrering', orsak: `Sprint ${n}: ${gjort.length} uppgifter arbetade, ${andrade} prognoser omräknade. Kvar ${kvarSprintar(rader).toFixed(1)} sprintar` });
 
-  const minuter = opt.start && opt.slut ? ((new Date(opt.slut) - new Date(opt.start)) / 60000).toFixed(1) : '';
+  const minEfter = kvarMinuter(rader, kal);
+  logga({ sprint: n, id: 'TOTAL', falt: 'kvar_minuter', gammalt: minFore.toFixed(0), nytt: minEfter.toFixed(0), faktor: tidFaktor(kal).toFixed(4), metod: 'sprintutfall + tidskalibrering', orsak: `Sprint ${n}: ${minuterFaktiskt.toFixed(1)} min mot prognos ${progMin.toFixed(1)} min (kvot ${kTid?.toFixed(3)})` });
+  const minuter = minuterFaktiskt ? minuterFaktiskt.toFixed(1) : '';
   laggTill(P('sprintar.csv'), FALT_S, {
     sprint: n, start: opt.start, slut: opt.slut, minuter, mal: opt.mal, commit: opt.commit,
     plan: Object.entries(plan).map(([id, a]) => (a === 1 ? id : `${id}:${a}`)).join(' '),
@@ -236,10 +259,22 @@ function sprint() {
     faktisk_output: faktiskOut, faktisk_total: faktiskTot, kvot_output: kOut?.toFixed(3), kvot_total: kTot?.toFixed(3),
     faktor_output: kal.global.output.toFixed(4), faktor_total: kal.global.total.toFixed(4),
     kvar_total_fore: fore, kvar_total_efter: efter, kvar_sprintar: kvarSprintar(rader).toFixed(1),
+    prognos_minuter: progMin.toFixed(1), kvot_tid: kTid?.toFixed(3), faktor_tid: tidFaktor(kal).toFixed(4), kvar_minuter: minEfter.toFixed(0),
   });
   console.log(`Sprint ${n}: prognos ${rund(progTot).toLocaleString('sv')} / faktiskt ${faktiskTot.toLocaleString('sv')} total (kvot ${kTot?.toFixed(2)}), ` +
     `output ${rund(progOut).toLocaleString('sv')} / ${faktiskOut.toLocaleString('sv')} (kvot ${kOut?.toFixed(2)}). ${andrade} prognoser omräknade. ` +
-    `Kvar: ${efter.toLocaleString('sv')} tokens, ${kvarSprintar(rader).toFixed(1)} sprintar.`);
+    `Kvar: ${efter.toLocaleString('sv')} tokens, ${kvarSprintar(rader).toFixed(1)} sprintar à 10 min enligt teamet = ${minEfter.toFixed(0)} min kalibrerat (tidskvot ${kTid?.toFixed(2)}).`);
+}
+
+function kvittera() {
+  const n = tal(opt.sprint);
+  const rader = lasCsv(P('sprintar.csv'));
+  const s = rader.find((r) => tal(r.sprint) === n);
+  if (!s) throw new Error(`Sprint ${n} finns inte`);
+  if (opt.commit) s.commit = opt.commit;
+  if (opt.ci) s.ci = opt.ci;
+  skrivCsv(P('sprintar.csv'), FALT_S, rader);
+  console.log(`Sprint ${n}: commit ${s.commit}, ci ${s.ci}`);
 }
 
 function ny() {
@@ -293,6 +328,6 @@ function sammanfatta() {
   console.log('Ej klara, AI-genomförbara:', nasta.length);
 }
 
-const K = { init, justera, sprint, ny, sammanfatta }[kommando];
+const K = { init, justera, sprint, ny, kvittera, sammanfatta }[kommando];
 if (!K) { console.error('Kommandon: init, justera, sprint, ny, sammanfatta'); process.exit(1); }
 K();

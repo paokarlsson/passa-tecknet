@@ -1,0 +1,140 @@
+/* Receptvalidering. Kontrollerar att ett teckenrecept bara använder handformer,
+ * håll, lägen, stegtyper och munformer som motorn känner till, och ger
+ * begripliga fel av typen «tack: steg[1].hall: okänt håll 'framm'».
+ *
+ * Kräver att engine.js redan är laddad (globalThis.Tecken). Sätter
+ * root.ReceptValidering = { valideraRecept(id, r), valideraAlla(recept) }.
+ * Båda returnerar en lista med felsträngar. Tom lista betyder giltigt. */
+(function (root) {
+  'use strict';
+  const T = root.Tecken || (typeof require === 'function' ? (require('./engine.js'), root.Tecken) : null);
+  if (!T) throw new Error('validera.js kräver att engine.js är laddad först');
+
+  // Stegtyperna i byggHand (engine.js) och de fält varje typ kräver.
+  const STEGTYPER = {
+    'håll': [],
+    'för': ['hall'],
+    'kontakt': [],
+    'slå': ['hall'],
+    'vrid': ['till'],
+    'form': ['till'],
+    'cirkel': ['u', 'w'],
+    'upprepa': ['steg'],
+  };
+  const ARRAYFORM = (x) => Array.isArray(x);
+  const visa = (v) => (typeof v === 'string' ? "'" + v + "'" : JSON.stringify(v));
+
+  function valideraRecept(id, r) {
+    const fel = [];
+    const f = (sokvag, text) => fel.push(id + ': ' + sokvag + ': ' + text);
+
+    const form = (sokvag, v) => {
+      if (typeof v !== 'string' || !Object.prototype.hasOwnProperty.call(T.HANDFORM, v)) f(sokvag, 'okänd handform ' + visa(v));
+    };
+    const ettHall = (sokvag, h) => {
+      if (typeof h === 'string') {
+        try { T.hall(h); } catch (e) { f(sokvag, 'okänt håll ' + visa(h)); }
+      } else f(sokvag, 'okänt håll ' + visa(h));
+    };
+    const hall = (sokvag, v) => {
+      if (ARRAYFORM(v) && v.length === 3 && v.every((x) => typeof x === 'number')) {
+        if (!v.every(Number.isFinite)) f(sokvag, 'håll som vektor måste ha ändliga tal');
+        return;
+      }
+      if (ARRAYFORM(v)) {
+        if (v.length === 0) return f(sokvag, 'tom lista av håll');
+        const okanda = v.filter((h) => { try { return typeof h !== 'string' || !T.hall(h); } catch (e) { return true; } });
+        if (okanda.length) f(sokvag, 'okänt håll ' + okanda.map(visa).join(', '));
+        return;
+      }
+      ettHall(sokvag, v);
+    };
+    const lage = (sokvag, v) => {
+      if (v === 'andra') return;
+      if (typeof v !== 'string' || !Object.prototype.hasOwnProperty.call(T.LAGE, v)) f(sokvag, 'okänt läge ' + visa(v));
+    };
+    const positivt = (sokvag, v) => {
+      if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) f(sokvag, 'måste vara ett positivt tal, fick ' + visa(v));
+    };
+    const ändligt = (sokvag, v) => {
+      if (typeof v !== 'number' || !Number.isFinite(v)) f(sokvag, 'måste vara ett tal, fick ' + visa(v));
+    };
+    const flytt = (sokvag, v) => {
+      if (!ARRAYFORM(v) || v.length !== 3 || !v.every((x) => typeof x === 'number' && Number.isFinite(x))) f(sokvag, 'måste vara [x, y, z] med tal, fick ' + visa(v));
+    };
+    const saknas = (obj, falt, bas) => {
+      for (const k of falt) if (obj[k] === undefined) f(bas + k, 'saknat fält');
+    };
+    const start = (sokvag, s) => {
+      if (s === undefined) return;
+      if (!s || typeof s !== 'object' || ARRAYFORM(s)) return f(sokvag, 'måste vara ett objekt');
+      if (s.kontakt !== undefined) lage(sokvag + '.kontakt', s.kontakt);
+      else if (s.lage !== undefined) lage(sokvag + '.lage', s.lage);
+      if (s.flytt !== undefined) flytt(sokvag + '.flytt', s.flytt);
+      if (s.lyft !== undefined) ändligt(sokvag + '.lyft', s.lyft);
+      if (s.lyftHall !== undefined) hall(sokvag + '.lyftHall', s.lyftHall);
+    };
+    const stegLista = (sokvag, lista) => {
+      if (!ARRAYFORM(lista)) return f(sokvag, 'måste vara en lista');
+      lista.forEach((s, i) => {
+        const p = sokvag + '[' + i + ']';
+        if (!s || typeof s !== 'object') return f(p, 'måste vara ett objekt');
+        if (!Object.prototype.hasOwnProperty.call(STEGTYPER, s.typ)) return f(p + '.typ', 'okänd stegtyp ' + visa(s.typ));
+        saknas(s, STEGTYPER[s.typ], p + '.');
+        if (s.typ === 'kontakt' && s.mot === undefined && s.kontakt === undefined) f(p + '.mot', 'saknat fält');
+        if (s.mot !== undefined) lage(p + '.mot', s.mot);
+        if (s.typ === 'kontakt' && s.kontakt !== undefined) lage(p + '.kontakt', s.kontakt);
+        for (const k of ['hall', 'rikt', 'vrid', 'u', 'w', 'bage', 'lyftHall']) if (s[k] !== undefined) hall(p + '.' + k, s[k]);
+        if (s.typ === 'vrid' && s.till !== undefined) hall(p + '.till', s.till);
+        if (s.typ === 'form' && s.till !== undefined) form(p + '.till', s.till);
+        if (s.form !== undefined) form(p + '.form', s.form);
+        for (const k of ['tid', 'langd', 'radie', 'varv', 'n']) if (s[k] !== undefined) positivt(p + '.' + k, s[k]);
+        for (const k of ['grader', 'lyft', 'bagHojd']) if (s[k] !== undefined) ändligt(p + '.' + k, s[k]);
+        if (s.flytt !== undefined) flytt(p + '.flytt', s.flytt);
+        if (s.typ === 'upprepa' && s.steg !== undefined) stegLista(p + '.steg', s.steg);
+      });
+    };
+    const mun = (sokvag, m) => {
+      if (m === undefined) return;
+      if (!m || typeof m !== 'object') return f(sokvag, 'måste vara ett objekt');
+      if (!ARRAYFORM(m.segment)) f(sokvag + '.segment', 'måste vara en lista');
+      else m.segment.forEach((x, i) => {
+        const p = sokvag + '.segment[' + i + ']';
+        const namn = x && typeof x === 'object' ? x.form : x;
+        if (typeof namn !== 'string' || !Object.prototype.hasOwnProperty.call(T.MUNFORM, namn)) f(p, 'okänd munform ' + visa(namn));
+      });
+      if (m.start !== undefined) ändligt(sokvag + '.start', m.start);
+      if (m.langd !== undefined) positivt(sokvag + '.langd', m.langd);
+    };
+
+    if (!r || typeof r !== 'object' || ARRAYFORM(r)) { f('(recept)', 'måste vara ett objekt'); return fel; }
+    saknas(r, ['form', 'rikt', 'vrid', 'steg'], '');
+    if (r.form !== undefined) form('form', r.form);
+    if (r.rikt !== undefined) hall('rikt', r.rikt);
+    if (r.vrid !== undefined) hall('vrid', r.vrid);
+    start('start', r.start);
+    if (r.steg !== undefined) stegLista('steg', r.steg);
+    mun('mun', r.mun);
+    if (r.hander !== undefined && r.hander !== 'höger' && r.hander !== 'båda') f('hander', "måste vara 'höger' eller 'båda', fick " + visa(r.hander));
+    if (r.bekvam !== undefined) ändligt('bekvam', r.bekvam);
+    if (r.V !== undefined) {
+      if (!r.V || typeof r.V !== 'object') f('V', 'måste vara ett objekt');
+      else {
+        if (r.V.form !== undefined) form('V.form', r.V.form);
+        if (r.V.rikt !== undefined) hall('V.rikt', r.V.rikt);
+        if (r.V.vrid !== undefined) hall('V.vrid', r.V.vrid);
+        start('V.start', r.V.start);
+      }
+    }
+    return fel;
+  }
+
+  function valideraAlla(recept) {
+    if (!recept || typeof recept !== 'object') return ['(recept): måste vara ett objekt med recept'];
+    return Object.keys(recept).reduce((alla, id) => alla.concat(valideraRecept(id, recept[id])), []);
+  }
+
+  const api = { valideraRecept, valideraAlla, STEGTYPER: Object.keys(STEGTYPER) };
+  root.ReceptValidering = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

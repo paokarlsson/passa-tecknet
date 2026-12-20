@@ -28,7 +28,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B1 | Grundmotor: recept till rörelse | 1 Grund | Måste | Klar | L | Handform, riktning, vridning, läge och rörelse blir fingrar, armar och tidslinje. Sex tecken jämförda mot film. |  |
 | B2 | Munrörelser | 1 Grund | Måste | Klar | M | Tio munsegment enligt Bergman och Wallin, ett munspår per tecken. | B1 |
 | B3 | Recepten som data/tecken.json | 1 Grund | Måste | Klar | S | Recepten laddas ur en JSON-fil. Rundturen är testad: samma tidslinje för sex av sex. | B1 |
-| B4 | Receptschema och validering | 1 Grund | Måste | Att göra | S | Ett fel i ett recept ger ett begripligt felmeddelande med tecken och fält, inte en trasig figur. | B3 |
+| B4 | Receptschema och validering | 1 Grund | Måste | Pågår | S | Ett fel i ett recept ger ett begripligt felmeddelande med tecken och fält, inte en trasig figur. | B3 |
 | B5 | Tester i Node | 1 Grund | Måste | Klar | S | Alla recept kompilerar, inga NaN, händerna inom räckhåll, på alla tio tecknare. | B3 |
 | B6 | Fler handformer | 3 Innehåll | Måste | Att göra | L | De 30 vanligaste handformerna i lexikonet finns (i dag 19) och är kontrollerade i närbild. | B1 |
 | B7 | Fingerrörelser | 2 Prototyp | Måste | Att göra | M | Fingrar kan spela, öppnas, stängas och böjas medan handen rör sig. | B1 |
@@ -226,4 +226,4 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
-| Q1 | Prognospanel | 2 Prototyp | Bör | Att göra | S | planering/index.html visar sprintar, prognos mot faktiskt utfall och loggen över prognosjusteringar, och deployas med sajten. |  |
+| Q1 | Prognospanel | 2 Prototyp | Bör | Klar | S | planering/index.html visar sprintar, prognos mot faktiskt utfall och loggen över prognosjusteringar, och deployas med sajten. |  |
