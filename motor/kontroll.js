@@ -187,6 +187,18 @@
     return (1 - q) * V.len(v) / q;   // avstånd längs strålen från centrum till ytan
   }
 
+  /** B14: djup i meter in i en tillbehörskapsel (r minus avståndet till segmentet,
+   *  positivt inuti). Kapseln ligger relativt huvudet och följer huvudPos (standard
+   *  FIG.huvud) och huvudSkala, som djupHuvud. */
+  function djupKapsel(P, kapsel, huvudPos) {
+    const { FIG, V } = root.Tecken;
+    const sk = FIG.huvudSkala || 1, c = huvudPos || FIG.huvud;
+    const a = V.add(c, V.mul(kapsel.a, sk)), b = V.add(c, V.mul(kapsel.b, sk));
+    const ab = V.sub(b, a), l2 = V.dot(ab, ab);
+    const t = l2 > 1e-12 ? Math.max(0, Math.min(1, V.dot(V.sub(P, a), ab) / l2)) : 0;
+    return kapsel.r * sk - V.len(V.sub(P, V.mad(a, ab, t)));
+  }
+
   /** Djup i meter in i bålens låda (negativt = utanför). */
   function djupBal(P) {
     const { FIG, LAGE } = root.Tecken;
@@ -344,5 +356,5 @@
     return res;
   }
 
-  root.TeckenKontroll = { rackvidd, handled, fart, kollision, bild, kontaktfel, kontrolleraTecken, GRANS };
+  root.TeckenKontroll = { rackvidd, handled, fart, kollision, bild, kontaktfel, kontrolleraTecken, djupKapsel, GRANS };
 })(typeof window !== 'undefined' ? window : globalThis);

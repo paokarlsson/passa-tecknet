@@ -60,7 +60,8 @@ test('tolka ger handfält ur transkriptionen', async () => {
   assert.equal(kaffe.lage, 'andra');
   assert.equal(kaffe.kontakt, true);
   assert.equal(kaffe.rorelse[0].typ, 'cirkel');
-  assert.ok(kaffe.luckor.some((l) => l.kod === 'U+10C939'), 'ovanför är en lucka');
+  // B33: ovanför (U+10C939) har token i stället för lucka B10.
+  assert.ok(!kaffe.luckor.some((l) => l.kod === 'U+10C939'), 'ovanför är ingen lucka');
 
   const hej = await forvantat('hej');
   assert.deepEqual(hej.H, { form: 'flat', rikt: 'upp', vrid: 'fram' });
@@ -150,8 +151,9 @@ test('fel handform på passiva handen i kaffe larmar på V.form', async () => {
 // B27 sista delen: kontakt (mot vad / vilken del) och rörelseriktning.
 test('tolka ger kontaktmål och luckfält', async () => {
   const kaffe = await forvantat('kaffe');
-  assert.deepEqual(kaffe.kontaktMal, { mot: 'andra' });
-  assert.ok(kaffe.luckfalt.includes('kontakt.del'), 'ovanför (B10) är en lucka, så handdelen jämförs inte');
+  // B33: ovanför har token (start.del lillsida), så handdelen jämförs.
+  assert.deepEqual(kaffe.kontaktMal, { mot: 'andra', del: 'lillsida' });
+  assert.ok(!kaffe.luckfalt.includes('kontakt.del'), 'ovanför har token, så handdelen jämförs');
   const hej = await forvantat('hej');
   assert.deepEqual(hej.kontaktMal, { mot: 'panna' });
   const tack = await forvantat('tack');
@@ -196,7 +198,7 @@ test('kontaktens handdel jämförs när relationen anger den, och hoppas över v
   assert.ok(!f.luckfalt.includes('kontakt.del'));
   const r = klon(recept('kaffe'));
   assert.deepEqual(jamfor(r, f), [{ falt: 'kontakt.del', forvantat: 'handflata', fick: 'lillsida' }]);
-  // Med lexikonets riktiga tabell (lucka B10) larmar handdelen inte.
+  // Med lexikonets riktiga tabell (token från B33) larmar handdelen inte.
   assert.deepEqual(jamfor(r, await forvantat('kaffe')), []);
 });
 

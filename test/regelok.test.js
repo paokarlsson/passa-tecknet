@@ -99,7 +99,7 @@ test('B29 negativt: en kopia av en pilotregel utan regel-ok och fraga larmar med
 // B29 (sprint 38): kontaktarket för pilotens regler (verktyg/regelark.mjs). Varje pilotregel ska
 // ha arkfil ('<arknamn> <datum>' eller 'ej renderat') eller en öppen fråga. arkfil är alltid text.
 const REGELARK = pathToFileURL(path.join(ROT, 'verktyg', 'regelark.mjs')).href;
-const ARKFIL = /^(regelark-\d{2}\.jpg \d{4}-\d{2}-\d{2}|ej renderat)$/;
+const ARKFIL = /^((regelark-\d{2}|kontaktark-[a-z0-9]+)\.jpg \d{4}-\d{2}-\d{2}|ej renderat)$/;
 
 test('B29: arkfil är text på formen "<arknamn> <datum>" eller "ej renderat"', () => {
   for (const r of tabell().rader) {

@@ -46,6 +46,10 @@ const RORELSEKODER = new Set([
 // Resten av B26 (0,3): rader för rörelsesymboler utanför urvalet och regel-ok.
 const KVAR_RORELSE = 0;
 const GRUPPKODER = { 'läge': LAGEKODER, kontakt: KONTAKTKODER, relation: RELATIONSKODER };
+// B33: fält som relationsraderna får ha (handdelar och motorns relation i kontaktsteget).
+// Handdelarna i motorn (handGeom i engine.js) som del och andraDel får ha.
+const HANDDELAR = new Set(['handled', 'flata', 'rygg', 'toppar', 'pektopp', 'tumtopp', 'grepp', 'knogar', 'peksida', 'lillsida', 'knytfram']);
+const RELATIONSFALT = ['start.del', 'start.andraDel', 'steg.relation', 'steg.del', 'steg.andraDel'];
 const kodText = (cp) => 'U+' + cp.toString(16).toUpperCase();
 
 const tabell = () => JSON.parse(fs.readFileSync(FIL, 'utf8'));
@@ -129,7 +133,12 @@ test('läge, kontakt och relation: grupp stämmer med kodpunkten och token har r
   for (const r of tabell().rader) {
     if (!(r.grupp in GRUPPKODER)) continue;
     assert.ok(GRUPPKODER[r.grupp].has(parseInt(r.kod.slice(2), 16)), r.kod + ' hör inte till ' + r.grupp);
-    if (r.token) {
+    if (r.token && r.grupp === 'relation') {
+      // B33: relationsrader anger handdelarna (start.del eller steg.del, som transkription.mjs läser)
+      // och för kors, hakning och flätas relationen i kontaktsteget mot 'andra'.
+      for (const f of Object.keys(r.token)) assert.ok(RELATIONSFALT.includes(f), r.kod + ': ' + f);
+      assert.ok('start.del' in r.token || 'steg.del' in r.token, r.kod + ': relation ska ange del');
+    } else if (r.token) {
       const falt = Object.keys(r.token);
       assert.equal(falt.length, 1, r.kod);
       assert.ok(TILLATNA.includes(falt[0]), r.kod + ': ' + falt[0]);
@@ -150,7 +159,6 @@ test('varje lage-token finns i Tecken.LAGE', () => {
 test('varje lucka i läge, kontakt och relation finns som id i docs/backlogg.csv', () => {
   const ids = new Set(fs.readFileSync(BACKLOGG, 'utf8').split('\n').map((l) => l.split(';')[0]));
   const luckor = tabell().rader.filter((r) => r.grupp in GRUPPKODER && 'lucka' in r);
-  assert.ok(luckor.some((r) => r.lucka === 'B10'), 'ovanpå ska vänta på B10');
   for (const r of luckor) assert.ok(ids.has(r.lucka), r.kod + ': ' + r.lucka);
 });
 
@@ -182,7 +190,7 @@ const STEGTYPER = new Set([...fs.readFileSync(path.join(ROT, 'motor', 'engine.js
 const giltigtHall = (h) => { try { Tecken.hall(h); return true; } catch (e) { return false; } };
 
 test('B25: varje token är ett receptfält som motorn kan läsa (inga beskrivande platshållare)', () => {
-  const FALT = ['form', 'start.lage', 'start.kontakt', 'steg.typ', 'steg.hall', 'steg.u', 'steg.w'];
+  const FALT = ['form', 'start.lage', 'start.kontakt', 'steg.typ', 'steg.hall', 'steg.u', 'steg.w', ...RELATIONSFALT];
   assert.ok(STEGTYPER.has('för') && STEGTYPER.has('cirkel'), 'stegtyperna ska gå att läsa ur motorn');
   for (const r of tabell().rader) {
     if (!r.token) continue;
@@ -194,6 +202,8 @@ test('B25: varje token är ett receptfält som motorn kan läsa (inga beskrivand
         assert.ok(v === 'start.lage' || Tecken.kontaktNycklar.includes(v), r.kod + ': ' + v);
       }
       if (falt === 'steg.typ') assert.ok(STEGTYPER.has(v), r.kod + ': okänd stegtyp ' + v);
+      if (falt === 'steg.relation') assert.ok(['kors', 'hakning', 'flatas'].includes(v), r.kod + ': okänd relation ' + v);
+      if (/del$/i.test(falt)) assert.ok(Tecken.kontaktNycklar.includes(v) || HANDDELAR.has(v), r.kod + ': okänd handdel ' + v);
       if (['steg.hall', 'steg.u', 'steg.w'].includes(falt)) assert.ok(giltigtHall(v), r.kod + ': okänt håll ' + v);
     }
   }
@@ -367,4 +377,58 @@ test('B32: måtthandens och hållhandens forekomst finns i lexikondumpen (kräve
     assert.ok(ids.size > 0 || r.forekomst.length === 0, kod + ': finns inte i dumpen men har forekomst');
     for (const id of r.forekomst) assert.ok(ids.has(id), kod + ': ' + id + ' saknar kodpunkten i dumpen');
   }
+});
+
+// B33 (sprint 43): kors, hakning, flätas och ovanpå har token och regel-ok (eller öppen fråga)
+// efter kontaktarket kontaktark-b33.jpg. Ingen rad väntar längre på B10 eller B33.
+const B33 = {
+  'U+10C98E': { 'steg.relation': 'kors', 'steg.del': 'flata', 'steg.andraDel': 'rygg' },
+  'U+10C96B': { 'steg.relation': 'hakning', 'steg.del': 'toppar', 'steg.andraDel': 'toppar' },
+  'U+10C9B4': { 'steg.relation': 'flatas', 'steg.del': 'flata', 'steg.andraDel': 'flata' },
+  'U+10C939': { 'start.del': 'lillsida', 'start.andraDel': 'peksida' },
+};
+
+test('B33: kors, hakning, flätas och ovanpå har token, regel-ok eller öppen fråga och kontaktarket', () => {
+  const rader = tabell().rader;
+  for (const [kod, token] of Object.entries(B33)) {
+    const r = rader.find((x) => x.kod === kod);
+    assert.ok(r, 'rad saknas för ' + kod);
+    assert.equal(r.grupp, 'relation', kod);
+    assert.ok(!('lucka' in r), kod + ': ska inte ha lucka');
+    assert.deepEqual(r.token, token, kod);
+    assert.ok(r.ark >= 1, kod + ': ark');
+    // Pilotreglerna (ovanpå, kors) behåller pilotens regelark i arkfil och nämner kontaktarket i noten.
+    if (kod === 'U+10C939' || kod === 'U+10C98E') assert.match(r.not, /kontaktark-b33\.jpg/, kod);
+    else assert.equal(r.arkfil, 'kontaktark-b33.jpg 2026-12-20', kod);
+    // Flätas: arket visar korsade flator, inte flätade fingrar, så regeln har en öppen fråga.
+    if (kod === 'U+10C9B4') assert.match(r.fraga, /Öppen fråga/, kod);
+    else assert.equal(r['regel-ok'], '2026-12-20', kod + ': regel-ok');
+  }
+});
+
+test('B33: ingen rad har lucka B10 eller B33', () => {
+  for (const r of tabell().rader) {
+    assert.notEqual(r.lucka, 'B10', r.kod);
+    assert.notEqual(r.lucka, 'B33', r.kod);
+  }
+});
+
+test('B33: relationstoken läses av transkription.mjs (handdel ur ovanpå, inga okända) och kaffe larmar inte', async () => {
+  const { tolka, jamfor } = await import('../verktyg/transkription.mjs');
+  const t = tabell();
+  const kaffe = String.fromCodePoint(0x10C939);
+  const f = tolka(kaffe, t);
+  assert.deepEqual(f.okanda, []);
+  assert.deepEqual(f.luckor, []);
+  for (const kod of ['U+10C98E', 'U+10C96B', 'U+10C9B4']) {
+    const g = tolka(String.fromCodePoint(parseInt(kod.slice(2), 16)), t);
+    assert.deepEqual(g.okanda, [], kod);
+    assert.equal(g.relation.token['steg.relation'], B33[kod]['steg.relation'], kod);
+  }
+  if (!fs.existsSync(DUMP)) return;
+  const rad = fs.readFileSync(DUMP, 'utf8').split('\n').find((l) => l.startsWith('"02042"'));
+  const fk = tolka(rad.match(/^"\d+","([^"]*)"/)[1], t);
+  assert.ok(!fk.luckor.some((l) => l.lucka === 'B10'), 'kaffe ska inte vänta på B10');
+  const recept = JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'tecken.json'), 'utf8')).kaffe;
+  assert.ok(!jamfor(recept, fk).some((a) => a.falt === 'kontakt.del'), 'kaffes handdel ska stämma');
 });

@@ -49,9 +49,9 @@ test('en rad med lucksymbol ger etikett och inget recept', async () => {
   assert.equal(hej.etikett, 'kräver B9');
   assert.equal(hej.steg, undefined);
   assert.equal(hej.form, undefined);
-  const kaffe = lex2recept(await fixturRad('02042'), symboler); // 'ovanpå' är lucka B10
-  assert.equal(kaffe.lucka, 'B10');
-  assert.equal(kaffe.etikett, 'kräver B10');
+  // Sedan sprint 43 (B33) har 'ovanpå' token, så kaffe väntar inte längre på B10.
+  const kaffe = lex2recept(await fixturRad('02042'), symboler);
+  assert.notEqual(kaffe.lucka, 'B10');
 });
 
 test('okänd symbol och tom rad ger lucka i stället för recept', async () => {

@@ -152,5 +152,50 @@
     return u;
   }
 
-  root.TeckenUtseende = { HUD, HARFARG, TYG, VAL, STANDARD, FORVAL, los, slumpa, kontrast, autoFarg };
+  /* B14: tillbehörens mått för kollision (och för ritningen där måtten är fasta).
+   * Punkter i huvudets lokala koordinater som andelar av huvudradierna R = FIG.huvudR
+   * ([x, y, z] × R), radier som andel av R[0]. Fasta meter (brättet) står i HATT.
+   * Måtten följer kalotterna i render3d.js, ungefärligt (lutningen ignoreras). */
+  const HATT = { bratteR: 0.17, bratteRtopp: 0.165, bratteY: 0.55, bratteTjock: 0.009 };
+  const KAPSLAR = {
+    hatt: [
+      { namn: 'hattkulle', a: [0, 0.75, -0.05], b: [0, 1.0, -0.1], r: 0.95 },
+      // brättet är platt och brett: två korsade platta kapslar på brättets höjd
+      { namn: 'brätte-x', a: 'bratte-x', r: 0.2 },
+      { namn: 'brätte-z', a: 'bratte-z', r: 0.2 },
+    ],
+    keps: [
+      { namn: 'kepskulle', a: [0, 0.6, 0], b: [0, 0.85, -0.1], r: 1.0 },
+      { namn: 'skärm', a: [-0.5, 0.5, 1.38], b: [0.5, 0.5, 1.38], r: 0.27 },
+    ],
+    mössa: [{ namn: 'mössa', a: [0, 0.5, -0.1], b: [0, 0.8, -0.2], r: 1.0 }],
+    turban: [{ namn: 'turban', a: [0, 0.55, -0.1], b: [0, 0.85, -0.25], r: 1.1 }],
+    sjal: [{ namn: 'sjal', a: [0, 0.5, -0.35], b: [0, -0.9, -0.45], r: 0.95 }],
+  };
+  const HARKAPSLAR = {
+    långt: [{ namn: 'långt hår', a: [0, 0.2, -0.6], b: [0, -1.5, -0.8], r: 0.9 }],
+    knut: [{ namn: 'knut', a: [0, 0.98, -0.52], b: [0, 0.98, -0.52], r: 0.48 }],
+    hästsvans: [{ namn: 'hästsvans', a: [0, 0.4, -1.0], b: [0, -1.16, -1.3], r: 0.32 }],
+    afro: [{ namn: 'afro', a: [0, 0.3, -0.3], b: [0, 0.6, -0.4], r: 1.3 }],
+    lockigt: [{ namn: 'lockigt hår', a: [0, 0.4, -0.2], b: [0, 0.6, -0.3], r: 1.12 }],
+  };
+
+  /** Kapslar {namn, a, b, r} för huvudbonad och voluminöst hår, i meter relativt
+   *  huvudets centrum (utan huvudSkala). Tom lista för 'ingen' och kort hår. */
+  function tillbehorKapslar(u) {
+    u = Object.assign({}, STANDARD, u);
+    const T = root.Tecken, R = (T && T.FIG && T.FIG.huvudR) || [0.094, 0.112, 0.1];
+    const pkt = (p) => [p[0] * R[0], p[1] * R[1], p[2] * R[2]];
+    const ut = [];
+    for (const k of [...(KAPSLAR[u.huvudbonad] || []), ...(HARKAPSLAR[u.har] || [])]) {
+      if (k.a === 'bratte-x' || k.a === 'bratte-z') {
+        const y = HATT.bratteY * R[1], l = HATT.bratteR - k.r * R[0];
+        const a = k.a === 'bratte-x' ? [-l, y, 0] : [0, y, -l], b = k.a === 'bratte-x' ? [l, y, 0] : [0, y, l];
+        ut.push({ namn: k.namn, a, b, r: k.r * R[0] * 0.5 });
+      } else ut.push({ namn: k.namn, a: pkt(k.a), b: pkt(k.b), r: k.r * R[0] });
+    }
+    return ut;
+  }
+
+  root.TeckenUtseende = { HUD, HARFARG, TYG, VAL, STANDARD, FORVAL, HATT, los, slumpa, kontrast, autoFarg, tillbehorKapslar };
 })(typeof window !== 'undefined' ? window : globalThis);

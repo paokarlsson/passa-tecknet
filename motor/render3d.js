@@ -459,8 +459,9 @@ function byggHuvudbonad(hv, L, forma) {
   }
   if (typ === 'hatt') {
     kalott([1.05, 1.2, 1.08], 1.08, -0.14);
-    const bratte = del(new THREE.CylinderGeometry(0.165, 0.17, 0.009, 40), mat, new THREE.CylinderGeometry(0.165 + KONTUR, 0.17 + KONTUR, 0.009 + KONTUR, 40));
-    bratte.position.set(0, R[1] * 0.55, -0.004); bratte.rotation.x = -0.14; bratte.scale.z = 0.94; hv.add(bratte);
+    const H = U.HATT;   // samma mått som kollisionskapslarna (utseende.js)
+    const bratte = del(new THREE.CylinderGeometry(H.bratteRtopp, H.bratteR, H.bratteTjock, 40), mat, new THREE.CylinderGeometry(H.bratteRtopp + KONTUR, H.bratteR + KONTUR, H.bratteTjock + KONTUR, 40));
+    bratte.position.set(0, R[1] * H.bratteY, -0.004); bratte.rotation.x = -0.14; bratte.scale.z = 0.94; hv.add(bratte);
     band(0.62, 0.011, -0.14, detalj, 1.0);
   }
   if (typ === 'pannband') band(0.56, 0.0115, -0.22, mat, 1.07);

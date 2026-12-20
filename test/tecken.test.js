@@ -40,7 +40,7 @@ test('korKedja mot fixturen skriver teckenko.md och en loggrad, deterministiskt 
     assert.ok(md1.includes('## ' + VANTARUBRIK));
     // Tecken med lucka står bara under Väntar, inte i tabellen.
     const [fore, efter] = md1.split('## ' + VANTARUBRIK);
-    assert.match(efter, /kaffe \(02042\): lucka B\d+/);
+    assert.match(efter, /kaffe \(02042\): (lucka B\d+|regelfråga)/);
     assert.doesNotMatch(fore, /\| kaffe \|/);
     assert.strictEqual(a.tecken, a.grona + a.vantar + a.fel);
 

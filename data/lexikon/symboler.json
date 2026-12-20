@@ -317,12 +317,14 @@
       "kod": "U+10C939",
       "grupp": "relation",
       "namn": "ovanför (ovanpå)",
-      "lucka": "B10",
-      "regel-ok": "",
-      "ark": 0,
+      "token": {
+        "start.del": "lillsida",
+        "start.andraDel": "peksida"
+      },
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: hand ovanpå hand väntar på kontaktpunkter mot andra handen (B10), trots att B10 står som klar. Tas upp i en senare sprint eller hos produktägaren.",
-      "not": "Hand ovanpå hand kräver kontakt mot andra handen med rätt kontaktpunkter (B10).",
+      "not": "B10/B33: hand ovanpå hand är kontakt mot andra (start.kontakt andra) med del och andraDel. Token följer kaffe (02042, enda förekomsten i urvalet): knutna händer med lillsidan på andra handens peksida. Andra attityder (t.ex. flata mot rygg) anger del och andraDel i receptet. Närbildsarket kontaktark-b33.jpg (B33) är sett 2026-12-20: knytnäve ovanpå knytnäve. arkfil pekar på pilotens regelark-01.jpg, där regeln också finns. Ogranskat utkast.",
       "forekomst": ["02042"]
     },
     {
@@ -341,13 +343,47 @@
       "kod": "U+10C98E",
       "grupp": "relation",
       "namn": "kors (korskontakt)",
-      "lucka": "B33",
-      "regel-ok": "",
-      "ark": 0,
+      "token": {
+        "steg.relation": "kors",
+        "steg.del": "flata",
+        "steg.andraDel": "rygg"
+      },
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: kors byggs i B33; regeln är inte kontrollerad mot ett närbildsark.",
-      "not": "Kors flyttades från B10 till B33 enligt backloggen.",
+      "not": "B33: kontaktsteg mot andra med relation kors (motorns standarddelar flata mot rygg). Närbildsarket kontaktark-b33.jpg (B33) är sett 2026-12-20: flata händer med långaxlarna i kors, handflatan mot andra handens rygg. arkfil pekar på pilotens regelark-02.jpg, där regeln också finns. Ogranskat utkast.",
       "forekomst": ["00646", "19924"]
+    },
+    {
+      "kod": "U+10C96B",
+      "grupp": "relation",
+      "namn": "hakning (krokade fingrar)",
+      "token": {
+        "steg.relation": "hakning",
+        "steg.del": "toppar",
+        "steg.andraDel": "toppar"
+      },
+      "regel-ok": "2026-12-20",
+      "ark": 1,
+      "arkfil": "kontaktark-b33.jpg 2026-12-20",
+      "not": "B33: kontaktsteg mot andra med relation hakning (fingrarna mot varandra, toppar mot toppar). Närbildsarket kontaktark-b33.jpg är sett 2026-12-20: krokade fingertoppar möts. Förekomsten är exempel-id ur hela lexikondumpen (ingen i urvalet). Ogranskat utkast.",
+      "forekomst": ["00323", "00560", "00564", "00567", "00764", "01031", "01091", "01241"]
+    },
+    {
+      "kod": "U+10C9B4",
+      "grupp": "relation",
+      "namn": "flätas (flätade fingrar)",
+      "token": {
+        "steg.relation": "flatas",
+        "steg.del": "flata",
+        "steg.andraDel": "flata"
+      },
+      "regel-ok": "",
+      "ark": 1,
+      "arkfil": "kontaktark-b33.jpg 2026-12-20",
+      "fraga": "Öppen fråga: i kontaktark-b33.jpg (2026-12-20) ligger flatorna mot varandra med fingrarna i kors (ca 90°), men fingrarna går inte in mellan varandra. Motorn kan inte fläta fingrar. Räcker korsade flator som utkast för flätas? Symbolen finns inte i lexikondumpen, så det finns inget tecken att jämföra med.",
+      "not": "B33: kontaktsteg mot andra med relation flatas (flata mot flata, fingrarna korsar i fingerplanet). Ogranskat utkast.",
+      "forekomst": []
     },
     {
       "kod": "U+10C963",

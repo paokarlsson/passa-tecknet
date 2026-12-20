@@ -224,3 +224,89 @@ for (const rel of Object.keys(RELATIONSFALL)) {
     assert.ok(Number.isFinite(h[0].mm) && h[0].mm <= GRANS_MM, `${rel}: ${h[0].mm.toFixed(1)} mm`);
   });
 }
+
+// ---------------------------------------------------------------- B35: tvåhandssteg
+// divergera, konvergera och studs: vänsterhanden speglar högerhandens för-steg kring
+// kroppens mittlinje (engine.js expanderaTvahand). Testrecepten finns bara här.
+const tvaRecept = (tvahand, extra) => Object.assign({
+  ord: 'prov-' + tvahand, hander: 'båda', form: 'flat', rikt: 'upp', vrid: 'fram',
+  start: { lage: 'neutral' },
+  stegV: [{ typ: 'håll', tid: 0.9 }],
+  steg: [{ typ: 'håll', tid: 0.1 }, { typ: 'för', tvahand, langd: 0.07, tid: 0.4 }],
+}, extra || {});
+const avstand = (tl, t) => Tecken.V.len(Tecken.V.sub(Tecken.poseVid(tl.H, t).W, Tecken.poseVid(tl.V, t).W));
+const fore = (tl) => tl.slagStart + 0.1, efter = (tl) => tl.slagStart + 0.5;
+const utanNaN = (tl) => {
+  for (const sp of [tl.H, tl.V]) for (const k of sp) for (const v of [...k.W, ...k.d, ...k.n]) assert.ok(Number.isFinite(v), 'NaN eller oändligt i spåret');
+};
+const inomRackhall = (tl) => {
+  const F = Tecken.FIG, max = F.overarm + F.underarm + 0.01;
+  for (const [sp, ax] of [[tl.H, F.axel.H], [tl.V, F.axel.V]]) {
+    for (const k of sp) assert.ok(Tecken.V.len(Tecken.V.sub(k.W, ax)) <= max, 'handleden ligger inom räckhåll');
+  }
+};
+const speglade = (tl, tider) => {
+  for (const t of tider) {
+    const h = Tecken.poseVid(tl.H, t).W, v = Tecken.poseVid(tl.V, t).W;
+    const fel = Tecken.V.len(Tecken.V.sub(h, [-v[0], v[1], v[2]]));
+    assert.ok(fel <= 0.01, `speglat inom 1 cm vid t=${t.toFixed(2)}: ${(fel * 1000).toFixed(1)} mm`);
+  }
+};
+
+for (const tvahand of ['konvergera', 'divergera', 'studs']) {
+  test(`B35: ${tvahand} är ett giltigt recept`, () => {
+    assert.deepStrictEqual(valideraRecept('prov', tvaRecept(tvahand)), []);
+  });
+}
+
+test('B35: konvergera minskar avståndet mellan händerna', () => {
+  const tl = Tecken.kompilera(tvaRecept('konvergera'));
+  assert.ok(avstand(tl, efter(tl)) < avstand(tl, fore(tl)) - 0.1, 'händerna närmar sig minst 10 cm');
+  speglade(tl, [fore(tl), tl.slagStart + 0.3, efter(tl)]);
+  utanNaN(tl); inomRackhall(tl);
+});
+
+test('B35: divergera ökar avståndet mellan händerna', () => {
+  const tl = Tecken.kompilera(tvaRecept('divergera'));
+  assert.ok(avstand(tl, efter(tl)) > avstand(tl, fore(tl)) + 0.1, 'händerna går isär minst 10 cm');
+  speglade(tl, [fore(tl), tl.slagStart + 0.3, efter(tl)]);
+  utanNaN(tl); inomRackhall(tl);
+});
+
+test('B35: studs går ner och upp igen med samma totala tid', () => {
+  const r = tvaRecept('studs');
+  const ut = Tecken.expanderaTvahand(r);
+  assert.strictEqual(ut.steg.length, 3, 'studs delas i två halva för-steg');
+  assert.ok(Math.abs(ut.steg[1].tid + ut.steg[2].tid - 0.4) < 1e-9);
+  const tl = Tecken.kompilera(r);
+  const mitt = tl.slagStart + 0.3;
+  assert.ok(avstand(tl, mitt) < avstand(tl, fore(tl)) - 0.1, 'händerna närmar sig först');
+  assert.ok(avstand(tl, efter(tl)) > avstand(tl, mitt) + 0.1, 'och går sedan isär igen');
+  speglade(tl, [fore(tl), mitt, efter(tl)]);
+  utanNaN(tl); inomRackhall(tl);
+});
+
+test('B35: stilla vänsterhand (V) får ett speglat steg i V.steg', () => {
+  const r = { ord: 'prov-v', form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' },
+    V: { form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' } },
+    steg: [{ typ: 'för', tvahand: 'konvergera', langd: 0.07, tid: 0.4 }] };
+  assert.deepStrictEqual(valideraRecept('prov', r), []);
+  const ut = Tecken.expanderaTvahand(r);
+  assert.strictEqual(ut.V.steg.length, 1);
+  assert.strictEqual(r.V.steg, undefined, 'receptet ändras inte');
+  const tl = Tecken.kompilera(r);
+  assert.ok(avstand(tl, tl.slagStart + 0.4) < avstand(tl, tl.slagStart) - 0.1);
+  speglade(tl, [tl.slagStart, tl.slagStart + 0.2, tl.slagStart + 0.4]);
+  utanNaN(tl);
+});
+
+test('B35: recept utan tvahand lämnas orörda', () => {
+  assert.strictEqual(Tecken.expanderaTvahand(RECEPT), RECEPT);
+});
+
+test('B35: krock med eget steg i stegV lägger inte till något', () => {
+  const r = tvaRecept('konvergera', { stegV: [{ typ: 'för', hall: 'upp', tid: 0.5 }] });
+  const a = Tecken.tvahandAnalys(r);
+  assert.deepStrictEqual(a.krockar, [1]);
+  assert.deepStrictEqual(a.recept.stegV, r.stegV);
+});

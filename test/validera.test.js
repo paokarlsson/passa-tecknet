@@ -651,3 +651,40 @@ test("B34: takt 0 och takt 'snabb' ger felet 'takt måste vara ett tal mellan 1 
     assert.deepStrictEqual(valideraRecept('x', fstagV({ typ: 'båge', hall: 'vänster', bukt: 'upp', fingrar: 'strö', takt })), []);
   }
 });
+
+// B35: tvåhandssteg (tvahand på ett för-steg). Svenska fel vid okänt värde, utan vänsterhand,
+// utan handform för vänsterhanden och vid krock med ett eget steg i stegV.
+const tvaFor = (tvahand) => ({ typ: 'för', tvahand, langd: 0.07, tid: 0.4 });
+const tvaBada = (tvahand, stegV) => ({ ord: 'x', hander: 'båda', form: 'flat', rikt: 'upp', vrid: 'fram',
+  start: { lage: 'neutral' }, stegV: stegV || [{ typ: 'håll', tid: 0.5 }], steg: [tvaFor(tvahand)] });
+
+test('B35: giltiga tvåhandssteg ger inga fel', () => {
+  for (const v of ['divergera', 'konvergera', 'studs']) assert.deepStrictEqual(valideraRecept('x', tvaBada(v)), [], v);
+});
+
+test('B35: okänt tvahand-värde ger svenskt fel', () => {
+  const fel = valideraRecept('x', tvaBada('isär'));
+  assert.ok(fel.some((f) => f.includes('steg[0].tvahand') && f.includes('tvahand måste vara divergera, konvergera eller studs')), fel.join('\n'));
+});
+
+test('B35: tvahand utan vänsterhand eller utan vänsterhandens handform ger fel', () => {
+  const utan = { ord: 'x', form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' }, steg: [tvaFor('konvergera')] };
+  const fel1 = valideraRecept('x', utan);
+  assert.ok(fel1.some((f) => f.includes('steg[0].tvahand') && f.includes('tvahand kräver en vänsterhand')), fel1.join('\n'));
+  const utanForm = Object.assign({}, utan, { V: { rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' } } });
+  const fel2 = valideraRecept('x', utanForm);
+  assert.ok(fel2.some((f) => f.includes('tvahand kräver en handform för vänsterhanden')), fel2.join('\n'));
+  assert.deepStrictEqual(valideraRecept('x', Object.assign({}, utan, { V: { form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' } } })), []);
+});
+
+test('B35: tvahand som krockar med ett eget steg i stegV ger fel', () => {
+  const fel = valideraRecept('x', tvaBada('studs', [{ typ: 'för', hall: 'upp', tid: 0.5 }]));
+  assert.ok(fel.some((f) => f.includes('steg[0].tvahand') && f.includes('krockar med ett eget steg i stegV')), fel.join('\n'));
+});
+
+test('B35: tvahand gäller bara högerhandens steg', () => {
+  const r = tvaBada('konvergera', [tvaFor('konvergera')]);
+  r.steg = [{ typ: 'håll', tid: 0.4 }];
+  const fel = valideraRecept('x', r);
+  assert.ok(fel.some((f) => f.includes('stegV[0].tvahand') && f.includes('gäller bara högerhandens steg')), fel.join('\n'));
+});

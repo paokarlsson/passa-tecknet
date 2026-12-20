@@ -461,3 +461,43 @@ test('kontaktfel: en hand som inte når målet ger fel «kontaktfel» med mm och
   assert.ok(liten.varst > 4 && liten.varst < 6);
   assert.deepStrictEqual(r, R.hej, 'receptet ändras inte');
 });
+
+// B14: kapslar för hår och huvudbonad (geometri; kopplingen till kollision kommer senare).
+test('tillbehorKapslar: hatt ger kulle och brätte, hattkullen ger positivt djup och pannan inte', () => {
+  const kapslar = U.tillbehorKapslar({ huvudbonad: 'hatt', har: 'kort' });
+  const namn = kapslar.map((k) => k.namn);
+  assert.ok(namn.includes('hattkulle') && namn.some((n) => n.startsWith('brätte')), namn.join(', '));
+  const kulle = kapslar.find((k) => k.namn === 'hattkulle');
+  const c = T.FIG.huvud, R = T.FIG.huvudR;
+  const iKullen = [c[0], c[1] + R[1] * 1.05, c[2] - 0.005];
+  assert.ok(Math.max(...kapslar.map((k) => K.djupKapsel(iKullen, k))) > 0, 'punkt i hattkullen');
+  assert.ok(K.djupKapsel(iKullen, kulle) > 0);
+  const pannan = [c[0], c[1] + R[1] * 0.2, c[2] + R[2] * 1.05];   // avsiktlig kontakt mot pannan
+  for (const k of kapslar) assert.ok(K.djupKapsel(pannan, k) <= 0, `${k.namn}: ${K.djupKapsel(pannan, k)}`);
+});
+
+test('djupKapsel följer huvudets position', () => {
+  const [kulle] = U.tillbehorKapslar({ huvudbonad: 'hatt', har: 'kort' });
+  const c = T.FIG.huvud, R = T.FIG.huvudR, flytt = [0.05, -0.03, 0.04];
+  const P = [c[0], c[1] + R[1] * 1.05, c[2]];
+  const P2 = [P[0] + flytt[0], P[1] + flytt[1], P[2] + flytt[2]];
+  const nytt = [c[0] + flytt[0], c[1] + flytt[1], c[2] + flytt[2]];
+  assert.ok(Math.abs(K.djupKapsel(P, kulle) - K.djupKapsel(P2, kulle, nytt)) < 1e-9);
+  assert.ok(K.djupKapsel(P2, kulle) < K.djupKapsel(P2, kulle, nytt));
+});
+
+test('tillbehorKapslar: inga kapslar utan huvudbonad och med kort hår', () => {
+  for (const har of ['kort', 'snagg', 'flint', 'page']) assert.deepStrictEqual(U.tillbehorKapslar({ huvudbonad: 'ingen', har }), [], har);
+  for (const b of ['hatt', 'keps', 'mössa', 'turban', 'sjal']) assert.ok(U.tillbehorKapslar({ huvudbonad: b, har: 'kort' }).length > 0, b);
+  for (const h of ['långt', 'knut', 'hästsvans', 'afro', 'lockigt']) assert.ok(U.tillbehorKapslar({ huvudbonad: 'ingen', har: h }).length > 0, h);
+});
+
+test('tillbehorKapslar: alla 10 förvalda tecknare ger ändliga kapslar', () => {
+  assert.strictEqual(U.FORVAL.length, 10);
+  for (const u of U.FORVAL) {
+    for (const k of U.tillbehorKapslar(u)) {
+      assert.ok([...k.a, ...k.b, k.r].every(Number.isFinite), `${u.namn}: ${k.namn}`);
+      assert.ok(k.r > 0 && k.r < 0.2, `${u.namn}: ${k.namn} r=${k.r}`);
+    }
+  }
+});

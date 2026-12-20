@@ -40,7 +40,7 @@
   const STEGFALT_GEMENSAMMA = ['typ', 'tid', 'mjuk', 'rikt', 'vrid', 'flytt', 'krymp'];
   const STEGFALT_EGNA = {
     'håll': [],
-    'för': ['hall', 'langd', 'bage', 'bagHojd', 'form', 'fingrar', 'takt'],  // B34: fingrar = fingerrörelse under förflyttningen
+    'för': ['hall', 'langd', 'bage', 'bagHojd', 'form', 'fingrar', 'takt', 'tvahand'],  // B35: tvahand = tvåhandssteg; B34: fingrar = fingerrörelse under förflyttningen
     'kontakt': ['kontakt', 'mot', 'del', 'andraDel', 'lyft', 'lyftHall', 'form', 'relation'],
     'slå': ['hall', 'grader', 'langd', 'form'],
     'vrid': ['till', 'grader', 'form'],
@@ -62,6 +62,8 @@
   // B33: relationen mellan händerna i ett kontaktsteg mot 'andra'. Alla tre är byggda i motorn
   // (kors, hakning med krokade fingrar som möts, flatas med fingrar som griper in) och har samma krav.
   const RELATIONER = ['kors', 'hakning', 'flatas'];
+  // B35: tvåhandsstegen (samma lista som Tecken.TVAHAND).
+  const TVAHAND = T.TVAHAND || ['divergera', 'konvergera', 'studs'];
   const STEGFALT = {};
   for (const typ of Object.keys(STEGTYPER)) {
     STEGFALT[typ] = new Set(STEGFALT_GEMENSAMMA.concat(STEGTYPER[typ], STEGFALT_EGNA[typ] || []));
@@ -170,7 +172,8 @@
         const p = sokvag + '[' + i + ']';
         if (!s || typeof s !== 'object') return f(p, 'måste vara ett objekt');
         if (!Object.prototype.hasOwnProperty.call(STEGTYPER, s.typ)) return f(p + '.typ', 'okänd stegtyp ' + visa(s.typ));
-        saknas(s, STEGTYPER[s.typ], p + '.');
+        // B35: ett tvåhandssteg utan hall går mot (konvergera, studs) eller bort från (divergera) mittlinjen.
+        saknas(s, s.typ === 'för' && s.tvahand !== undefined ? [] : STEGTYPER[s.typ], p + '.');
         for (const k of Object.keys(s)) {
           if (STEGFALT[s.typ].has(k)) continue;
           // B7: form på en stegtyp utan formbyte ger ett eget fel i stället för 'okänt fält'.
@@ -205,6 +208,13 @@
           if (!(r.V || r.hander === 'båda')) f(p + '.relation', "relation kräver en vänsterhand (V eller hander: 'båda')");
         }
         if (s.flytt !== undefined) flytt(p + '.flytt', s.flytt);
+        // B35: tvåhandssteg (engine.js expanderaTvahand). Bara i högerhandens steg och med en vänsterhand.
+        if (s.tvahand !== undefined && STEGFALT[s.typ].has('tvahand')) {
+          if (TVAHAND.indexOf(s.tvahand) < 0) f(p + '.tvahand', 'tvahand måste vara divergera, konvergera eller studs, fick ' + visa(s.tvahand));
+          if (sokvag !== 'steg') f(p + '.tvahand', 'tvahand gäller bara högerhandens steg (steg), inte ' + sokvag);
+          else if (!(r.V || r.hander === 'båda')) f(p + '.tvahand', "tvahand kräver en vänsterhand (V eller hander: 'båda')");
+          else if (r.V && r.hander !== 'båda' && typeof r.V === 'object' && r.V.form === undefined) f(p + '.tvahand', 'tvahand kräver en handform för vänsterhanden (V.form)');
+        }
         if (s.typ === 'upprepa' && s.steg !== undefined) stegLista(p + '.steg', s.steg);
         if (s.typ === 'sicksack' && s.antal !== undefined && !(Number.isInteger(s.antal) && s.antal >= 1)) f(p + '.antal', 'måste vara ett heltal som är minst 1, fick ' + visa(s.antal));
         if (s.krymp !== undefined) {
@@ -299,6 +309,13 @@
     // B10: vänsterhandens egna steg och start (hander 'båda') valideras med samma regler som steg och start.
     start('startV', r.startV);
     if (r.stegV !== undefined) stegLista('stegV', r.stegV);
+    // B35: ett tvåhandssteg får inte krocka med ett eget steg i vänsterhanden (stegV eller V.steg).
+    if (ARRAYFORM(r.steg) && T.tvahandAnalys && r.steg.some((s) => s && s.tvahand !== undefined) && (r.V || r.hander === 'båda')) {
+      let krockar = [];
+      try { krockar = T.tvahandAnalys(r).krockar; } catch (e) { krockar = []; }
+      const lista = r.hander === 'båda' ? 'stegV' : 'V.steg';
+      for (const i of krockar) f('steg[' + i + '].tvahand', 'tvahand krockar med ett eget steg i ' + lista + ' under samma tid (bara håll får ligga där)');
+    }
     mun('mun', r.mun);
     bryn('bryn', r.bryn);
     huvud('huvud', r.huvud);
