@@ -161,6 +161,12 @@
     T: { f: [[84, 4, 2, 0], F.knuten, F.knuten, F.knuten], t: [70, 4, 0, 0] },
     nyp: { f: [[52, 58, 28, 0], F.knuten, F.knuten, F.knuten], t: [34, 70, 12, 22] },
     avslappnad: { f: [F.los, [26, 32, 18, 0], [30, 36, 20, 0], [34, 38, 22, 0]], t: [30, 40, 12, 14] },
+    // Dubbelkroken (U+10C93D, B31): pek- och långfinger i krok och lite isär, ring- och lillfinger knutna, tummen som i V
+    dubbelkrok: { f: [sp(F.krok, 9), sp(F.krok, -7), F.knuten, F.knuten], t: [47, 55, 47, 54] },
+    // Stora nyphanden (932, B31): pekfingret och tummen bildar en stor öppen nyp med glipa, rundare än nyp, de andra knutna
+    storNyp: { f: [[34, 44, 22, 0], F.knuten, F.knuten, F.knuten], t: [46, 58, 8, 12] },
+    // 4-handen (9AA, B31): fyra raka fingrar som spretar lite, tummen inböjd mot handflatan
+    fyra: { f: [sp(F.rak, 8), sp(F.rak, 2), sp(F.rak, -6), sp(F.rak, -14)], t: [60, 40, 20, 20] },
   };
   function handform(namn) {
     if (typeof namn === 'object') return namn;

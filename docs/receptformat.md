@@ -88,3 +88,39 @@ Exempel (påhittade rörelser, inget riktigt tecken):
 
 Inga tecken i `data/` använder de nya stegen än. Tecken som gör det är ogranskade utkast
 tills döva granskare har godkänt dem.
+
+## Attityd från lexikonet
+
+**Utkast, teamets val med datum görs i nästa sprint, kan ändras av produktägaren.**
+Inget val är gjort här (sprint 32, B24). Tabellen visar hur lexikonets attityd
+(teckensprakslexikon.su.se, Stockholms universitet, CC BY-NC-SA 4.0) kan översättas till
+receptets `rikt` och `vrid`. Lexikonet beskriver en högerhänt tecknare: *-riktad* är åt vilket
+håll handens längdaxel pekar och *-vänd* är åt vilket håll handflatan är vänd. I motorn är
+`rikt` handens längdaxel och `vrid` handflatans normal. Den passiva handen (`V`) speglas av
+motorn (`vänster` blir tecknarens höger), så lexikonets *högervänd* för den passiva handen skrivs
+`vrid: "vänster"` i `V`.
+
+| handformsgrupp | lexikonets attitydriktning | lexikonets attitydvändning | motorns `rikt` | motorns `vrid` |
+|---|---|---|---|---|
+| flat | fingrarnas riktning | handflatans håll | fingrarnas håll, t.ex. `fram` | handflatans håll, t.ex. `ned` |
+| knuten | mellanhandens riktning, dit fingrarna skulle peka om de sträcktes | handflatans håll | mellanhandens håll | handflatans håll |
+| pek (pek, krokfinger) | pekfingrets riktning (som för flat) | handflatans håll | pekfingrets håll | handflatans håll |
+| T | mellanhandens riktning, inte tummens (öppen fråga till granskarna) | handflatans håll | mellanhandens håll | handflatans håll |
+| exempel: kaffe idag (`data/tecken.json`) | – | – | aktiv `["vänster","vänster","vänster","fram","upp"]`, passiv samma (speglad) | aktiv `in`, passiv `in` |
+| exempel: kaffe enligt lexikonet | framåtriktad (båda) | aktiv vänstervänd, passiv högervänd | `fram` för båda | aktiv `vänster`, passiv `V.vrid: "vänster"` (speglas till höger) |
+
+Skillnaden för kaffe är 90° kring den lodräta axeln för båda händerna: idag pekar knogarna mot
+mitten och handflatorna mot kroppen, i lexikonet pekar händerna framåt och handflatorna mot
+mitten. Kontakten `lillsida` mot `peksida` gäller i båda varianterna (den övre handens
+lillfingersida ovanpå den undre handens pekfingersida), så den behövde inte rättas.
+
+Bilder: båda varianterna är renderade med B37:s filläge (`window.qaFil`, Node-Playwright
+eftersom Pythons playwright saknades). Recept och bilder ligger i scratchpad, inte i repot:
+`b24/kaffe-nu.json` och `b24/kaffe-nu.png` (dagens recept, oförändrat) samt
+`b24/kaffe-lex.json` och `b24/kaffe-lex.png` (lexikonets attityd). Bilderna visar framifrån och
+från sidan att lexikonvarianten har knutna händer som pekar framåt, staplade med kontakt, medan
+dagens recept har händerna korsade framför bröstet med knogarna inåt. Båda renderas utan fel.
+I lexikonvarianten hamnar händerna något åt tecknarens vänster, eftersom den passiva handens
+`flytt` är oförändrad; det tas med i valet i nästa sprint. `data/tecken.json` är oförändrad.
+Lexikonfilmen hämtades inte i den här sprinten; underlaget är lexikonets attitydtext för
+kaffe (02042). Inget från lexikonet är incheckat.

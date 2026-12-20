@@ -2,7 +2,7 @@
   "kalla": "Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se)",
   "licens": "CC BY-NC-SA 4.0",
   "status": "ogranskat utkast",
-  "beskrivning": "Symboltabell (B25): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Del 1: handformerna i data/lexikon/urval.csv. Attityd väntar på B24, relationer på B10. forekomst = lexikon-id i urvalet där kodpunkten förekommer.",
+  "beskrivning": "Symboltabell (B25): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Del 1: handformerna, lägena, kontakterna och relationerna i data/lexikon/urval.csv. Attityd väntar på B24, rörelse kommer i del 2. Relationer utan motorstöd har lucka (B10, B33). forekomst = lexikon-id i urvalet där kodpunkten förekommer.",
   "rader": [
     {
       "kod": "U+10C922",
@@ -121,6 +121,107 @@
       },
       "regel-ok": "",
       "forekomst": ["03442"]
+    },
+    {
+      "kod": "U+10C903",
+      "grupp": "läge",
+      "namn": "pannan",
+      "token": {
+        "start.lage": "panna"
+      },
+      "regel-ok": "",
+      "forekomst": ["00032", "02570"]
+    },
+    {
+      "kod": "U+10C907",
+      "grupp": "läge",
+      "namn": "örat, höger (sidan av huvudet)",
+      "token": {
+        "start.lage": "öra"
+      },
+      "regel-ok": "",
+      "forekomst": ["02664"]
+    },
+    {
+      "kod": "U+10C90A",
+      "grupp": "läge",
+      "namn": "kinden, höger",
+      "token": {
+        "start.lage": "kind"
+      },
+      "regel-ok": "",
+      "forekomst": ["10053"]
+    },
+    {
+      "kod": "U+10C90C",
+      "grupp": "läge",
+      "namn": "munnen",
+      "token": {
+        "start.lage": "mun"
+      },
+      "regel-ok": "",
+      "forekomst": ["01267", "01377"]
+    },
+    {
+      "kod": "U+10C91B",
+      "grupp": "läge",
+      "namn": "hakan",
+      "token": {
+        "start.lage": "haka"
+      },
+      "regel-ok": "",
+      "forekomst": ["00123"]
+    },
+    {
+      "kod": "U+10C91F",
+      "grupp": "kontakt",
+      "namn": "kontakt (interaktionsart)",
+      "token": {
+        "start.kontakt": "läget"
+      },
+      "regel-ok": "",
+      "not": "Lägessymbolens läge blir start.kontakt i stället för start.lage. Handdelen (del) väljs ur formbeskrivningen.",
+      "forekomst": ["00032", "00123", "01267", "02042", "02664", "02890", "03176", "05382", "10053"]
+    },
+    {
+      "kod": "U+10C961",
+      "grupp": "kontakt",
+      "namn": "medial kontakt (kontakt mitt i rörelsen)",
+      "token": {
+        "del": "kontaktsteg mitt i rörelsen"
+      },
+      "regel-ok": "",
+      "not": "Ges som ett steg av typen kontakt mellan rörelsestegen, inte som start.kontakt.",
+      "forekomst": ["02570", "05382"]
+    },
+    {
+      "kod": "U+10C939",
+      "grupp": "relation",
+      "namn": "ovanför (ovanpå)",
+      "lucka": "B10",
+      "regel-ok": "",
+      "not": "Hand ovanpå hand kräver kontakt mot andra handen med rätt kontaktpunkter (B10).",
+      "forekomst": ["02042"]
+    },
+    {
+      "kod": "U+10C93A",
+      "grupp": "relation",
+      "namn": "bredvid (vid sidan av)",
+      "token": {
+        "flytt": "åt sidan av läget"
+      },
+      "regel-ok": "",
+      "not": "Motorn har sidolägen (till exempel pannsida) och flytt i sidled.",
+      "forekomst": ["00032"]
+    },
+    {
+      "kod": "U+10C98E",
+      "grupp": "relation",
+      "namn": "kors (korskontakt)",
+      "lucka": "B33",
+      "regel-ok": "",
+      "not": "Kors flyttades från B10 till B33 enligt backloggen.",
+      "forekomst": ["00646", "19924"]
     }
   ]
 }
