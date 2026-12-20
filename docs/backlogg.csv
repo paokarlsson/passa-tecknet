@@ -44,7 +44,7 @@ D5;Ordföljd;Meningar;3 Innehåll;Bör;Att göra;S;Ordföljden i varje mening ä
 D6;Rytm och pauser;Meningar;3 Innehåll;Bör;Att göra;M;Meningar har pauser och längre slut där en tecknare har det, inte jämn takt.;D1
 D7;Rollbyte, att känna igen;Meningar;5 Lansering;Kan;Att göra;L;Figuren kan visa att den citerar någon annan genom att vrida kropp och blick.;D2, C5
 D8;Alla meningar godkända;Meningar;4 Provspel;Måste;Att göra;L;Varje mening är sedd och godkänd av minst två granskare.;D4, F2
-E1;Arbetsflöde för nya tecken;Tecken: produktion;1 Grund;Måste;Pågår;M;Recept, rendering, jämförelse mot referens, rättning och granskning beskrivna steg för steg.;B5
+E1;Arbetsflöde för nya tecken;Tecken: produktion;1 Grund;Måste;Klar;M;Recept, rendering, jämförelse mot referens, rättning och granskning beskrivna steg för steg.;B5
 E2;QA-ark per tecken;Tecken: produktion;1 Grund;Måste;Pågår;S;Ett kommando ger framifrån, från sidan, munnen och tolv rutor för ett tecken.;E1
 E3;Batch 1: räddning och samtal;Tecken: produktion;2 Prototyp;Måste;Att göra;M;Cirka 20 tecken klara för granskning.;A6, E1
 E4;Batch 2: pekningar och personer;Tecken: produktion;2 Prototyp;Måste;Att göra;M;Cirka 20 tecken klara för granskning.;A7, E1
@@ -125,7 +125,7 @@ N2;Provspel med kompisgäng;Provspel;4 Provspel;Måste;Att göra;M;Tre sällskap
 N3;Provspel med teckenspråkiga;Provspel;4 Provspel;Måste;Att göra;M;Döva och teckenspråkiga har spelat och sagt vad som känns fel.;F6
 N4;Mät inlärningen;Provspel;4 Provspel;Bör;Att göra;M;Test före och efter tre kvällar: hur många tecken förstår nybörjarna?;N2
 N5;Svåraste tecknen;Provspel;4 Provspel;Kan;Att göra;S;Appen visar andel rätt per tecken, och spelaren kan dela listan.;N1
-O1;Licensregel för materialet;Juridik och etik;1 Grund;Måste;Att göra;S;README säger att allt är nyskapat och hur recepten har tagits fram och jämförts.;
+O1;Licensregel för materialet;Juridik och etik;1 Grund;Måste;Klar;S;README säger att allt är nyskapat och hur recepten har tagits fram och jämförts.;
 O2;Fråga SU om lexikonet;Juridik och etik;1 Grund;Bör;Att göra;S;Svar från SU om lexikonets beskrivningar får användas som underlag för recept.;
 O3;STS, inte TAKK;Juridik och etik;2 Prototyp;Måste;Klar;S;Appen säger tydligt att det är svenskt teckenspråk och att den inte ersätter kurs eller döva lärare.;
 O4;Förankra hos döva;Juridik och etik;1 Grund;Bör;Att göra;M;Kontakt med SDR eller en lokal dövförening om idén innan innehållet byggs.;

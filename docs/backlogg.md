@@ -74,7 +74,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
-| E1 | Arbetsflöde för nya tecken | 1 Grund | Måste | Pågår | M | Recept, rendering, jämförelse mot referens, rättning och granskning beskrivna steg för steg. | B5 |
+| E1 | Arbetsflöde för nya tecken | 1 Grund | Måste | Klar | M | Recept, rendering, jämförelse mot referens, rättning och granskning beskrivna steg för steg. | B5 |
 | E2 | QA-ark per tecken | 1 Grund | Måste | Pågår | S | Ett kommando ger framifrån, från sidan, munnen och tolv rutor för ett tecken. | E1 |
 | E3 | Batch 1: räddning och samtal | 2 Prototyp | Måste | Att göra | M | Cirka 20 tecken klara för granskning. | A6, E1 |
 | E4 | Batch 2: pekningar och personer | 2 Prototyp | Måste | Att göra | M | Cirka 20 tecken klara för granskning. | A7, E1 |
@@ -205,7 +205,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
-| O1 | Licensregel för materialet | 1 Grund | Måste | Att göra | S | README säger att allt är nyskapat och hur recepten har tagits fram och jämförts. |  |
+| O1 | Licensregel för materialet | 1 Grund | Måste | Klar | S | README säger att allt är nyskapat och hur recepten har tagits fram och jämförts. |  |
 | O2 | Fråga SU om lexikonet | 1 Grund | Bör | Att göra | S | Svar från SU om lexikonets beskrivningar får användas som underlag för recept. |  |
 | O3 | STS, inte TAKK | 2 Prototyp | Måste | Klar | S | Appen säger tydligt att det är svenskt teckenspråk och att den inte ersätter kurs eller döva lärare. |  |
 | O4 | Förankra hos döva | 1 Grund | Bör | Att göra | M | Kontakt med SDR eller en lokal dövförening om idén innan innehållet byggs. |  |

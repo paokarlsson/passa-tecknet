@@ -2,6 +2,7 @@
 """Rendera kontaktkartor av teckenmotorn.
   python3 shoot.py UT.png tecken id1,id2 [n] [cell] [vy] [zoom]
   python3 shoot.py UT.png former flat,knuten [cell]
+  python3 shoot.py UT.png ark id [cell]          QA-ark för ett tecken
 """
 import sys, json, base64, mimetypes
 from pathlib import Path
@@ -34,6 +35,8 @@ with sync_playwright() as pw:
             info = pg.evaluate('([n,c]) => window.qaMun(n,c)', [ids, int(sys.argv[4]) if len(sys.argv) > 4 else 200])
         elif lage == 'ansikte':
             info = pg.evaluate('([id,t,c]) => window.qaAnsikte(id,t,c)', [ids[0], json.loads(sys.argv[4]), int(sys.argv[5]) if len(sys.argv) > 5 else 300])
+        elif lage == 'ark':
+            info = pg.evaluate('([id,c]) => window.qaArk(id,c)', [ids[0], int(sys.argv[4]) if len(sys.argv) > 4 else 220])
         elif lage == 'former':
             cell = int(sys.argv[4]) if len(sys.argv) > 4 else 260
             info = pg.evaluate('([n,c]) => window.qaFormer(n,c)', [ids, cell])

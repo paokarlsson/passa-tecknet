@@ -53,7 +53,20 @@ Kräver Python, Playwright och Chrome.
 npm i                                             # three.js lokalt för verktygen
 python3 verktyg/look.py out/sida.png kaffe 1.0 0  # testsidan i mobilbredd
 python3 verktyg/shoot.py out/ark.jpg samma hej,kaffe 250   # tecken på alla tecknare
+python3 verktyg/shoot.py out/ark-kaffe.jpg ark kaffe       # QA-ark för ett tecken
 ```
+
+QA-arket för ett tecken går också att öppna direkt: `motor/qa.html?ark=ID`.
+Hur ett nytt tecken tas fram steg för steg står i [docs/arbetsflode.md](docs/arbetsflode.md).
+
+## Licens och ursprung
+
+Alla recept, figurer och texter i projektet är nyskapat material. Inget är kopierat från
+lexikon, kurser eller filmer. Varje recept skrivs nytt i `data/tecken.json`, renderas som
+QA-ark och jämförs mot en egen referens; avvikelser skrivs ner och rättas. Hela flödet
+beskrivs i [docs/arbetsflode.md](docs/arbetsflode.md).
+
+Alla tecken är ogranskade utkast tills döva granskare har godkänt dem.
 
 ## Viktigt
 

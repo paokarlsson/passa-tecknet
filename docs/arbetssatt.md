@@ -18,6 +18,8 @@ Orkestreraren (huvudsessionen) startar sprinten, committar, pushar, följer CI o
 - Varje sprint ska ge en leverabel: något som går att se eller köra på sajten, eller en testad del av motorn.
 - En sprint som inte hinner klart levererar det som är testat och lämnar resten med `kvar_andel` i prognosen.
 
+Nya tecken tas fram enligt [arbetsflödet för nya tecken](arbetsflode.md).
+
 ## Pipeline
 
 ```
