@@ -1,0 +1,203 @@
+{
+ "sprint": 79,
+ "start": "2026-12-20T21:48:16.000Z",
+ "slut": "2026-12-20T21:55:33.000Z",
+ "tid_s": 524,
+ "mal": "Sprint 79 är mindre än sprint 78 (757 s), ungefär 71 % av innehållet, i tre parallella spår. (1) Cirka 4 nya tecken i Pekningar och personer, med Resa och väder",
+ "plan": "E4:0.018,K8:0.2,R10:0.2",
+ "lage": "godkand",
+ "utfall": "committad",
+ "leverans_fran_testaren": {
+  "klara": "",
+  "delvis": "E4:0.018,K8:0.2,R10:0.2"
+ },
+ "leverans_registrerad": {
+  "klara": "",
+  "delvis": "K8:0.2,R10:0.2,E4:0.018"
+ },
+ "skriptets_rattningar": [
+  "E4 RAKNAT 4 nya tecken -> 0.018"
+ ],
+ "tecken_i_spelet": 209,
+ "tester": {
+  "tests": 1073,
+  "pass": 1072,
+  "fail": 0,
+  "roda": []
+ },
+ "tokens": {
+  "input": 119,
+  "cache_skapad": 393727,
+  "cache_last": 5291679,
+  "output": 39375,
+  "total": 5724900,
+  "svar": 62
+ },
+ "commit": "",
+ "ci": "",
+ "arkitektens_justeringar_ej_tillampade": null,
+ "agenter": {
+  "arkitekt:s79": {
+   "mal": "Sprint 79 är mindre än sprint 78 (757 s), ungefär 71 % av innehållet, i tre parallella spår. (1) Cirka 4 nya tecken i Pekningar och personer, med Resa och väder som reserv (E4). (2) Pluggkort visar de sex återkommande personerna: tecknaren väljs bland de sex, kläder och bakgrund följer kortets kategori, och personens namn står vid figuren (K8, andra delen). (3) Spelet ger en kort blixt över skärmen vid rätt och fel (mint RÄTT!, korall FEL!), som är avstängd vid prefers-reduced-motion. Beskedet läses upp via aria-live (R10, andra delen).",
+   "uppgifter": [
+    {
+     "id": "E4",
+     "andel": 0.018,
+     "klart_nar": "Cirka 4 nya tecken (minst 3) i Pekningar och personer. Är den kategorin full eller tom på gröna kandidater tas de från Resa och väder. Tecknen är körda med samma kedja som npm run tecken mot lexikondumpen och klarar valideraRecept och kontrolleraTecken med 0 fel för alla förvalda tecknare. De ligger som ogranskade utkast med lex-nummer i data/tecken.json, med en post i data/granskning.json och en kategori i data/omfang.json. Bara de använda raderna ligger i data/lexikon/urval.csv. Det finns ett test, test/e4-pekningar-sprint79.test.js, och en daterad rad i planering/teckenko.md. Snapshot-fixturen är uppdaterad och npm test är grönt. Andelen räknas av releaseskriptet."
+    },
+    {
+     "id": "K8",
+     "andel": 0.2,
+     "klart_nar": "app/plugg.html laddar motor/personer.js efter motor/utseende.js. Vid varje nytt kort väljer bytTecknare nästa person med TeckenPersoner.nastaInomSex (aldrig samma två gånger i rad, K3-regeln). Figuren får personISituation(namn, kortets kategori): kläder, huvudbonad och bakgrundsfärgen på duken. En liten etikett vid figuren visar personens namn (till exempel 'Alma'), och den läses inte upp som en del av frågan. app/sw.js cachar ../motor/personer.js. Ett Node-test, test/k8-plugg.test.js, kontrollerar att plugg.html laddar personer.js i rätt ordning och att valet växlar inom de sex. Det kontrollerar också att situationen följer kategorin och att etiketten finns. k8-personer, k3-tecknare, pwa och r7-kontrast är gröna."
+    },
+    {
+     "id": "R10",
+     "andel": 0.2,
+     "klart_nar": "I app/index.html visas vid rätt och fel en kort blixt över hela skärmen, cirka 400 ms: mint med texten RÄTT! eller korall med texten FEL!. Den tar inte emot klick (pointer-events: none) och tas bort efteråt. Vid prefers-reduced-motion: reduce körs ingen animation. Beskedet ('Rätt' eller 'Fel, det var X') skrivs i ett aria-live-område (polite), så en skärmläsare får det utan blixten. Ett Node-test, test/r10-blixt.test.js, kontrollerar att blixtelementet, färgerna och media-regeln för reduced motion finns och att aria-live-området uppdateras i svarskoden. Ljud-, r7-kontrast-, r7-spelvy- och m6-axe-testerna är gröna och det finns inga konsolfel."
+    }
+   ],
+   "design": "Tre oberoende spår som äger olika filer. Spår A äger allt teckendata (data/, planering/teckenko.md, testfixturen) och skriver i data/tecken.json på ett enda ställe. Spår B kopplar in personerna från sprint 78 i Pluggkort och äger app/plugg.html, app/plugg.js, app/sw.js och motor/personer.js (personer.js bara vid behov). Spår C äger app/index.html och lägger blixten där, och rör inte sw.js. Sprinten är mindre än sprint 78: E4 cirka 4 tecken (förra sprinten 5), K8 0,2 och R10 0,2 (förra sprinten 0,3 vardera). Resten av R10, alltså ikonerna på plats, pop, skakning och konfetti, och I11 (fyra små tecken) skjuts till kommande sprintar. Varje spår kör sina egna tester och sedan hela sviten om tiden räcker. Ingen commit och ingen push.",
+   "spar": [
+    {
+     "namn": "A: Tecken i Pekningar och personer (E4)",
+     "uppgifter": [
+      "E4"
+     ],
+     "filer": [
+      "data/tecken.json",
+      "data/granskning.json",
+      "data/omfang.json",
+      "data/lexikon/",
+      "planering/teckenko.md",
+      "test/e4-pekningar-sprint79.test.js",
+      "test/fixtur/tecken-snapshot.json"
+     ],
+     "tester": [
+      "test/e4-pekningar-sprint79.test.js",
+      "test/e4-pekningar-sprint78.test.js",
+      "test/omfang.test.js",
+      "test/granskning.test.js",
+      "test/kontroll.test.js",
+      "test/lexikon-utdrag.test.js"
+     ],
+     "design": "Gör som i sprint 78 (test/e4-pekningar-sprint78.test.js är förlagan). Ta cirka 4 gröna kandidater i Pekningar och personer med lex2recept-kedjan (npm run tecken) mot lexikondumpen i scratchpad/lexikon/. Tecknen ska ha ett entydigt svenskt ord, inte vara dubbletter och sakna lucka-kod. Använd inte 'man' (make, 05036), som är tvetydigt. Finns färre än 3 gröna kandidater fyller du på från Resa och väder (24 av 30). Undvik tecken som tidigare stoppats (taxi, vind, pass, flyg, storm, kall, varm). Lägg in recepten som ogranskade utkast med lex-nummer och lexikonlänk i data/tecken.json, en post i data/granskning.json och kategorin i data/omfang.json. Lägg bara de använda raderna i data/lexikon/urval.csv. Munspåren är neutrala. Attityden (B24) sätts enligt teamets regel och skrivs som 'teamets val 2026-12-20, kan ändras av produktägaren'. Kör valideraRecept och kontrolleraTecken för alla förvalda tecknare med 0 fel. Ett tecken som inte klarar det tas bort i stället för att lagas länge. Skriv test/e4-pekningar-sprint79.test.js som kontrollerar att de nya id:na finns, har lex-nummer, granskningspost och kategori, och klarar kontrollen. Lägg en daterad rad i planering/teckenko.md och uppdatera snapshot-fixturen med det befintliga skriptet. Skriv ingen rad i produktionslogg.csv utan fixvarv (pilot.test.js). Rör inte app/ eller motor/."
+    },
+    {
+     "namn": "B: Personerna i Pluggkort (K8)",
+     "uppgifter": [
+      "K8"
+     ],
+     "filer": [
+      "app/plugg.html",
+      "app/plugg.js",
+      "app/sw.js",
+      "motor/personer.js",
+      "test/k8-plugg.test.js"
+     ],
+     "tester": [
+      "test/k8-plugg.test.js",
+      "test/k8-personer.test.js",
+      "test/k3-tecknare.test.js",
+      "test/pwa.test.js",
+      "test/plugg.test.js",
+      "test/r7-kontrast.test.js"
+     ],
+     "design": "I app/plugg.html: lägg <script src=\"../motor/personer.js\"> direkt efter utseende.js. bytTecknare (runt rad 201) använder TeckenPersoner.nastaInomSex(forraNamn, Math.random) när TeckenPersoner finns. Annars faller den tillbaka på dagens K3-logik. Hämta sedan TeckenPersoner.personISituation(namn, kategori). Kortets kategori tar du från omfang eller kategorier som plugg redan läser. Sätt figuren med det befintliga sattFigur-flödet och kompilera om tidslinjerna precis som i dag. Sätt dukens bakgrund till situationens bakgrund.farg. Färgerna är redan kontrasttestade i personer.js. Lägg en liten namnetikett (till exempel <span class=\"personnamn\">Alma</span>) i hörnet vid figuren. Den har aria-hidden=\"true\" och ingår inte i frågetexten. F8-feedbacken ska fortsätta skicka tecknarens id eller namn. Lägg ../motor/personer.js i cachelistan i app/sw.js. Ändra motor/personer.js bara om du saknar en liten hjälpfunktion, och utan att bryta k8-personer.test.js. Skriv test/k8-plugg.test.js (Node, läs html som text och kör personer.js i vm): personer.js laddas efter utseende.js, sex val i följd ger aldrig samma person två gånger i rad, kategorin mat ger situationen mat-fika och etiketten finns i markupen. Rör inte app/index.html."
+    },
+    {
+     "namn": "C: Blixt vid rätt och fel (R10)",
+     "uppgifter": [
+      "R10"
+     ],
+     "filer": [
+      "app/index.html",
+      "test/r10-blixt.test.js"
+     ],
+     "tester": [
+      "test/r10-blixt.test.js",
+      "test/ljud.test.js",
+      "test/r7-spelvy.test.js",
+      "test/r7-kontrast.test.js",
+      "test/m6-axe.test.js",
+      "test/r6-start.test.js"
+     ],
+     "design": "I app/index.html: lägg ett element <div id=\"blixt\" class=\"blixt\" hidden></div> direkt i body och ett visuellt dolt <div id=\"besked\" aria-live=\"polite\" class=\"sr-only\"></div> (återanvänd en befintlig sr-only-klass om den finns). CSS: .blixt är position:fixed; inset:0; pointer-events:none; display:grid; place-items:center; med stor fet text i designens typsnitt. .blixt.ratt har mintbakgrund och .blixt.fel korall, båda med cirka 0,85 opacitet. Använd variablerna från design.css om de finns. Animationen blixt-in-ut tar cirka 400 ms (opacitet och skala). @media (prefers-reduced-motion: reduce) sätter animation:none på .blixt och döljer den. I svarskoden nära rad 656 (där Ljud.spela anropas) anropar du en funktion visaBlixt(ratt, ord). Den sätter text och klass, visar elementet och döljer det på animationend eller efter en timeout på 450 ms. Funktionen skriver också 'Rätt' eller 'Fel, det var <ord>' i #besked. Vid reduced motion visas ingen blixt, bara aria-live-texten. Blixttexten har aria-hidden=\"true\" så att beskedet inte läses två gånger. Texten ska ha god kontrast mot bakgrunden: svart text på mint och på korall. Skriv test/r10-blixt.test.js (Node, läs index.html som text): elementet, klasserna ratt och fel, media-regeln med animation:none, aria-live-området och anropet av visaBlixt i svarsflödet. Rör inte sw.js, plugg-filerna eller motor/."
+    }
+   ],
+   "slut_pa_ai_arbete": false,
+   "justeringar": [],
+   "tog_med_nasta": false
+  },
+  "utvecklare3:s79": {
+   "sammanfattning": "R10 (andra delen) är klar. I spelet visas nu en kort blixt över hela skärmen vid varje svar: mint med RÄTT! vid rätt, korall med FEL! vid fel.\n\n- **Blixten:** `<div id=\"blixt\" class=\"blixt\" aria-hidden=\"true\" hidden>` ligger direkt i body, efter `</main>`. Den täcker hela skärmen och tar inte emot klick. Bakgrunden är `var(--mint)` eller `var(--korall)` och texten svart i rubriktypsnittet. Testet räknar kontrasten mot färgerna i design.css och kräver minst 4,5:1.\n- **Animationen:** `blixt-in-ut` tar 400 ms. Den går upp till 0,85 i opacitet och skalar lätt.\n- **Minskad rörelse:** vid `prefers-reduced-motion: reduce` får `.blixt` `animation:none` och `display:none`. `visaBlixt` avbryter också tidigt, så ingen blixt visas.\n- **Anropet:** svarskoden anropar `visaBlixt(res.ratt)` direkt efter `Ljud.spela`. Funktionen sätter text och klass och startar om animationen om två svar kommer tätt. Den döljer elementet på animationend eller efter 450 ms.\n\n**Avvikelse från spårdesignen:** jag lade inte till något separat `#besked`. Spelet har redan ett aria-live-område, `<p id=\"aterkoppling\" role=\"status\" aria-live=\"polite\">`, som r7-spelvy kräver. Svarskoden skriver redan \"✓ Rätt! +N p\" eller \"✗ Fel, det var «X»\" där. Ett andra live-område hade gjort att skärmläsaren läste beskedet två gånger. Blixten är därför bara visuell (aria-hidden), och testet kontrollerar att svarskoden skriver i #aterkoppling.\n\n**Kontrollerat:** test/r10-blixt.test.js har 7 tester. Mina tester är gröna: r10-blixt, ljud, r7-spelvy, r7-kontrast, m6-axe, r6-start, tillganglighet, spel och pwa (152 av 152). Jag laddade spelet i Playwright med swiftshader och svarade på en fråga, både med och utan reducerad rörelse. Med vanlig rörelse syns FEL! på korall, pointer-events är none och elementet döljs efteråt. Med reducerad rörelse visas ingen blixt, men aria-live-texten skrivs. Det fanns inga konsolfel. Hela sviten körde jag inte, enligt instruktionen. Ingen commit och ingen push; sw.js, plugg-filerna och motor/ är orörda.",
+   "filer": [
+    "/home/user/passa-tecknet/app/index.html",
+    "/home/user/passa-tecknet/test/r10-blixt.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Inget saknas i R10 andra delen. Hela npm test är inte körd, enligt instruktionen, eftersom de andra spåren kan vara halvfärdiga. Rätt-blixten (mint) är inte provad i Playwright, bara fel-blixten; båda går genom samma kod. Kvar till kommande sprintar enligt planen: resten av R10, alltså ikonerna på plats, pop, skakning och konfetti.",
+   "tid_kvar": 449
+  },
+  "utvecklare2:s79": {
+   "sammanfattning": "K8, andra delen, är klar. Pluggkort visar nu de sex personerna.\n\n- **Skriptordning:** app/plugg.html laddar ../motor/personer.js direkt efter utseende.js.\n- **Personval:** bytTecknare() väljer nästa person med TeckenPersoner.nastaInomSex(förra id, Math.random), så samma person kommer aldrig två gånger i rad. Sedan hämtas TeckenPersoner.personISituation(namn, kortKategori). Figuren får situationen via scen.utseende, och tidslinjerna kompileras om som tidigare. Dukens bakgrund sätts till situationens bakgrund.farg.\n- **Kategorin:** visaKort sätter kortKategori = kategoriFor(aktuellt.id) före bytTecknare(). kategoriFor slår upp kategorin i den tecken-lista som omfang.json ger. bytTecknare() behåller sin signatur utan argument, eftersom k3-tecknare-testet kräver det.\n- **Reserv:** utan TeckenPersoner används den gamla K3-logiken med U.nastaTecknare.\n- **F8-feedback:** skickar fortfarande forraTecknare.id, som nu är personens namn.\n- **Namnetikett:** `<span class=\"personnamn\" id=\"personnamn\" aria-hidden=\"true\">` står i vänstra övre hörnet av tecknarramen. Den har pointer-events:none, mörk text på vit botten, och syns bara när figuren visar ett tecken.\n- **Service worker:** app/sw.js cachar ../motor/personer.js.\n- **Inte ändrat:** motor/personer.js.\n\n**Test:** jag skrev det nya testet test/k8-plugg.test.js (node:test). Det kontrollerar:\n- skriptordningen\n- att plugg.html anropar nastaInomSex och personISituation, och att kategorin sätts före bytet i visaKort\n- K3-reserven och att F8 fortfarande skickar tecknaren\n- sex val i följd med 50 olika frön, aldrig samma person två gånger i rad (personer.js körs i vm)\n- att mat-fika ger köket som situation och att en okänd kategori ger standard\n- att etiketten finns i tecknarramen med aria-hidden\n- att sw.js cachar personer.js\n\n**Resultat:**\n- k8-plugg, k8-personer, k3-tecknare, pwa, plugg och r7-kontrast är gröna (76/76).\n- Alla 16 testfiler som rör plugg.html eller sw.js är gröna (207/207), m6-axe och ljud inräknade.\n- I Playwright med chromium och swiftshader fanns inga konsolfel. Namnet växlade mellan korten (Samir, Tage, Alma) och etiketten doldes när ingen figur visades.\n- Alla tre kort i körningen var i kategorier utan egen situation (till exempel Räddning och Ja och nej), så duken var standardfärgen #eef1f4 varje gång. Att bakgrunden byter färg med kategorin, till exempel köket för mat-fika, är bara kontrollerat i enhetstestet och inte i webbläsaren.\n\nJag har inte kört hela npm test, enligt instruktionen. Ingen commit och ingen push.",
+   "filer": [
+    "/home/user/passa-tecknet/app/plugg.html",
+    "/home/user/passa-tecknet/app/sw.js",
+    "/home/user/passa-tecknet/test/k8-plugg.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Inget inom K8 saknas. Hela npm test har inte körts, eftersom de andra spåren kan ha halvfärdigt arbete. Bakgrundsbytet per kategori är inte sett i webbläsaren, bara i enhetstestet: Playwright-körningen fick bara kort med standardsituation. Bakgrunden är en platt färg och ingen bild av situationen. Rekvisitan (till exempel kaffekoppen) visas inte, eftersom den inte ingick i K8:s klart-när.",
+   "tid_kvar": 450
+  },
+  "utvecklare1:s79": {
+   "sammanfattning": "E4 (sprint 79) är klart. Fyra nya tecken ligger i Pekningar och personer, som gick från 17 till 21 tecken: människa (07606), vuxen (00253), alla (07844) och där (04726). Resa och väder behövdes inte som reserv. Tecknen kördes med lex2recept-kedjan mot lexikondumpen. Alla varianter av varje kandidatord provades. valideraRecept, kontrolleraTecken och bildkontrollen gav 0 fel för alla förvalda tecknare. Varianten är den första i lexikonets ordning som klarar kontrollerna (tydlig-3d). För människa och alla gav de tidigare varianterna lucka i lex2recept. Tecknen ligger som ogranskade utkast med lex-nummer och variant.granskad=false i data/tecken.json. Varje tecken har en utkastpost i data/granskning.json och står i kategorin i data/omfang.json. Bara de fyra använda raderna lades till i data/lexikon/urval.csv. Munspåren är neutrala. Attityden (B24) följer lexikonet och är skriven som teamets val 2026-12-20, kan ändras av produktägaren. Bortvalda: baby (samma betydelse som bebis), man (tvetydigt) och kamrat (nära vän). Polis, läkare, lärare, ungdom, dig, honom, här och min föll på kroppskontrollen. En daterad rad om sprint 79 står i planering/teckenko.md. Snapshot-fixturen är omskriven med verktyg/snapshot.mjs (209 tecken). Rörelseradernas förekomst i data/lexikon/symboler.json är uppdaterad efter urvalet, på samma sätt som i sprint 78. Därför ändrades också listan URVAL_RORELSE och en kommentarsrad i test/symboler.test.js, som inte står bland mina ägda filer. Inga andra spårs filer är rörda. Den nya testfilen test/e4-pekningar-sprint79.test.js har 5 tester: id, lex-nummer, urvalsrad, granskningspost, kategori, neutralt munspår, validering, inga kopierade recept, 21 tecken i kategorin, samt kontrolleraTecken och bild med 0 fel för alla förvalda tecknare. Grönt: mina tester plus tecken, spel, pilot, snapshot, symboler, lex2recept och k8-personer (248 godkända, 0 fel). Hela npm test kördes inte, enligt instruktionen. Ingen rad i produktionslogg.csv, ingen commit och ingen push.",
+   "filer": [
+    "/home/user/passa-tecknet/data/tecken.json",
+    "/home/user/passa-tecknet/data/granskning.json",
+    "/home/user/passa-tecknet/data/omfang.json",
+    "/home/user/passa-tecknet/data/lexikon/urval.csv",
+    "/home/user/passa-tecknet/data/lexikon/symboler.json",
+    "/home/user/passa-tecknet/planering/teckenko.md",
+    "/home/user/passa-tecknet/test/e4-pekningar-sprint79.test.js",
+    "/home/user/passa-tecknet/test/fixtur/tecken-snapshot.json",
+    "/home/user/passa-tecknet/test/symboler.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Inget saknas för E4. Hela sviten (npm test) kördes inte, eftersom spår B och C kan ha halvfärdiga ändringar. B24 är inte jämförd mot lexikonets film i den här sprinten; teamets regel följs.",
+   "tid_kvar": 278
+  },
+  "testare:s79": {
+   "godkand": true,
+   "fel": [
+    {
+     "allvar": "mindre",
+     "beskrivning": "K8: att bakgrundsfärgen byter med kategorin (till exempel köket för mat-fika) är bara kontrollerat i enhetstestet, inte i webbläsaren. Bakgrunden är en platt färg och rekvisitan visas inte."
+    },
+    {
+     "allvar": "mindre",
+     "beskrivning": "R10: inget separat #besked. Beskedet skrivs i det befintliga #aterkoppling (role=status, aria-live=polite), vilket uppfyller klart-när. Rätt-blixten (mint) är inte provad i webbläsaren, men den går genom samma kod som fel-blixten."
+    },
+    {
+     "allvar": "mindre",
+     "beskrivning": "E4 ändrade test/symboler.test.js (URVAL_RORELSE), en fil utanför spårets ägda filer. Ändringen följer samma mönster som i sprint 78 och testet är grönt."
+    }
+   ],
+   "uppgifter": [
+    {
+     "id": "E4",
+     "andel_klar": 0.018
+    },
+    {
+     "id": "K8",
+     "andel_klar": 0.2
+    },
+    {
+     "id": "R10",
+     "andel_klar": 0.2
+    }
+   ],
+   "kommentar": "Godkänt. Hela npm test är grönt: 1073 tester, 1072 godkända, 0 fel och troligen 1 överhoppat. node verktyg/bygg-sajt.mjs /tmp/sajt-s79 gick igenom med kod 0. Jag granskade diffen. E4 har 4 nya tecken i Pekningar och personer, som gick från 17 till 21: människa 07606, vuxen 00253, alla 07844 och där 04726. Varje tecken har en granskningspost som utkast, en rad i urval.csv med bara de använda raderna, en daterad rad i teckenko.md och ett eget test. Snapshot-fixturen är uppdaterad. K8: plugg.html laddar personer.js direkt efter utseende.js. bytTecknare använder nastaInomSex och personISituation(namn, kortKategori), och kategorin sätts i visaKort före bytet. Namnetiketten har aria-hidden och pointer-events:none, och den gamla K3-logiken finns kvar som reserv. sw.js cachar personer.js. R10: blixten är position:fixed, inset:0 och pointer-events:none, med mint eller korall i 400 ms och svart text. Den döljs på animationend eller efter 450 ms. Vid prefers-reduced-motion stänger både CSS-regeln och ett tidigt avbrott i JS av blixten, och beskedet skrivs i #aterkoppling (aria-live polite). Jag körde inte Playwright själv eftersom tiden tog slut; utvecklarna rapporterar inga konsolfel i sina Playwright-körningar av plugg.html och index.html. Inga rättningar behövdes. planering/sprintar.csv och sprint-78.json är ändrade av förra releasesteget (commit f409078) och inte av spåren.",
+   "tid_kvar": 177
+  }
+ }
+}

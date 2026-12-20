@@ -2,11 +2,11 @@
  "sprint": 78,
  "start": "2026-12-20T21:35:39.000Z",
  "slut": "2026-12-20T21:41:42.000Z",
- "tid_s": 457,
+ "tid_s": 757,
  "mal": "Sprint 78 är en liten sprint (sprint 77 tog 1176 s), med tre parallella spår och ungefär hälften så mycket innehåll. (1) Cirka 5 nya tecken i Pekningar och pers",
  "plan": "E4:0.022,K8:0.3,R10:0.3",
  "lage": "godkand",
- "utfall": "committad",
+ "utfall": "slappt",
  "leverans_fran_testaren": {
   "klara": "",
   "delvis": "E4:0.022,K8:0.3,R10:0.3"
@@ -33,8 +33,8 @@
   "total": 7175605,
   "svar": 72
  },
- "commit": "",
- "ci": "",
+ "commit": "f409078",
+ "ci": "ok",
  "arkitektens_justeringar_ej_tillampade": null,
  "agenter": {
   "arkitekt:s78": {

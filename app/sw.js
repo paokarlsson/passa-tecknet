@@ -27,6 +27,7 @@ const FILER = [
   '../motor/validera.js',
   '../motor/signs.js',
   '../motor/utseende.js',
+  '../motor/personer.js',
   '../motor/kontroll.js',
   '../motor/render3d.js',
   '../motor/vendor/three.module.min.js',

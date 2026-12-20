@@ -59,6 +59,9 @@ main.ovar #ovning{margin-top:var(--s-2)}
 #tecknarram{position:relative}
 #prickar{position:absolute;top:var(--s-1);right:var(--s-1);min-width:44px;min-height:44px;font-size:1.5rem;line-height:1;border-radius:var(--rund-liten);border:1px solid var(--kant);background:var(--yta);color:var(--text);cursor:pointer}
 #prickar[hidden]{display:none}
+/* K8: personens namn i hörnet vid figuren. Läses inte upp (aria-hidden), ingår inte i frågan. */
+.personnamn{position:absolute;top:var(--s-1);left:var(--s-1);padding:2px 8px;border-radius:var(--rund-liten);background:#ffffff;color:#1d2430;font-size:.85rem;font-weight:700;border:1px solid #c9d1da;pointer-events:none}
+.personnamn[hidden]{display:none}
 #feedbackDialog{max-width:24rem;width:calc(100% - 2rem);border:1px solid var(--kant);border-radius:var(--rund);background:var(--yta);color:var(--text);padding:var(--s-4)}
 #feedbackDialog::backdrop{background:rgba(0,0,0,.45)}
 #feedbackDialog h2{margin:0 0 var(--s-2);font-size:var(--t-3)}
@@ -101,6 +104,7 @@ main.ovar #ovning{margin-top:var(--s-2)}
       <p id="kortfraga" tabindex="-1"></p>
       <div id="tecknarram">
         <canvas id="plugg-duk" aria-label="Tecknaren visar ett tecken"></canvas>
+        <span class="personnamn" id="personnamn" aria-hidden="true" hidden></span>
         <button type="button" id="prickar" hidden aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut">⋯</button>
       </div>
       <p id="plugg-webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så tecknet kan inte visas här. Använd länken till lexikonet.</p>
@@ -160,6 +164,7 @@ main.ovar #ovning{margin-top:var(--s-2)}
 <script src="../motor/validera.js"></script>
 <script src="../motor/signs.js"></script>
 <script src="../motor/utseende.js"></script>
+<script src="../motor/personer.js"></script>
 <script src="../motor/kontroll.js"></script>
 <script src="./kort.js"></script>
 <script src="./spel.js"></script>
@@ -199,11 +204,23 @@ import { TeckenScen } from '../motor/render3d.js';
     let scen = null;
     try { scen = new TeckenScen(duk, {}); } catch (e) { scen = null; duk.hidden = true; $('plugg-webgl').hidden = false; }
     // K3: tecknaren byts vid varje nytt kort, aldrig samma två gånger i rad.
+    // K8: tecknaren är en av de sex personerna (TeckenPersoner), klädd efter kortets kategori.
     const U = typeof TeckenUtseende !== 'undefined' ? TeckenUtseende : null;
+    const Pers = typeof TeckenPersoner !== 'undefined' ? TeckenPersoner : null;
     let forraTecknare = null;
+    let kortKategori; // K8: kategorin för kortet som visas (sätts i visaKort)
     function bytTecknare() {
-      if (!U || !U.nastaTecknare) return;
-      forraTecknare = U.nastaTecknare(forraTecknare);
+      if (Pers && Pers.nastaInomSex && Pers.personISituation) {
+        const namn = Pers.nastaInomSex(forraTecknare ? forraTecknare.id : null, Math.random);
+        forraTecknare = Pers.personISituation(namn, kortKategori);
+        duk.style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
+        const etikett = $('personnamn');
+        etikett.textContent = namn;
+        etikett.hidden = !scen;
+      } else {
+        if (!U || !U.nastaTecknare) return;
+        forraTecknare = U.nastaTecknare(forraTecknare);
+      }
       if (scen) scen.utseende(forraTecknare);
       // Måtten följer tecknaren (sattFigur), så tidslinjerna kompileras om efter bytet.
       for (const k of Object.keys(tidslinjer)) delete tidslinjer[k];
@@ -224,6 +241,7 @@ import { TeckenScen } from '../motor/render3d.js';
       if (scen) duk.hidden = !id;
       // F8: prickarna syns bara när figuren visar ett tecken (feedbacken gäller det tecknet).
       $('prickar').hidden = !(scen && id);
+      $('personnamn').hidden = !(scen && id); // K8: namnet syns bara med figuren
     }
     if (scen) {
       new ResizeObserver(([e]) => {
@@ -251,6 +269,8 @@ import { TeckenScen } from '../motor/render3d.js';
     const sparat = lasSparat();
     // I8: varje tecken får nivågrupp (Lätt, Medel, Svår) som i spelet (G12). Ingen nivåväljare.
     const tecken = P.teckenMedNiva(recept, omfang);
+    /** K8: kortets kategori (id i omfang.json), för personens situation. */
+    const kategoriFor = (id) => { const t = tecken.find((x) => x.id === id); return t ? t.kategori : undefined; };
     // I4: ämnena är teckenkategorierna i A5:s ordning, bara de som har tecken.
     const amnen = P.amnen(tecken, omfang);
     const namn = {};
@@ -386,6 +406,7 @@ import { TeckenScen } from '../motor/render3d.js';
 
     function visaKort() {
       aktuellt = ko[0];
+      kortKategori = kategoriFor(aktuellt.id); // K8: personen kläs efter kortets kategori
       bytTecknare(); // K3: ny tecknare för varje kort
       // I10: varannat kort tecken-ord och ord-tecken. I7: utan WebGL blir ord-tecken tecken-ord.
       riktning = P.riktningIOmgang(svarade, !!scen);
