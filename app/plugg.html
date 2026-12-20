@@ -25,6 +25,14 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
 .katrad ul{margin:0;padding:0;list-style:none}
 .katrad li{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-2);align-items:center;margin:var(--s-1) 0}
 #borja:disabled{opacity:.55;cursor:not-allowed}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#ovning{margin-top:var(--s-4)}
+.tecknamn{font-size:var(--t-4);font-weight:700;text-align:center;margin:var(--s-3) 0}
+#kortinfo{text-align:center;font-size:var(--t-1);margin:0 0 var(--s-3)}
+.knapprad{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:var(--s-3) 0}
+.knapp.ja{background:var(--accent);color:var(--accent-text);border:2px solid var(--accent)}
+.lanklik{background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;min-height:44px;padding:0 var(--s-2);cursor:pointer}
+#pausruta h2{margin:0 0 var(--s-2);font-size:var(--t-3)}
 #laddfel{padding:var(--s-4);background:var(--fel-ljus);border-radius:var(--rund);text-align:center}
 footer{max-width:26.25rem;margin:0 auto;padding:var(--s-2) var(--s-4) var(--s-5);color:var(--text-2)}
 footer p{margin:var(--s-2) 0}
@@ -34,21 +42,46 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
 <body>
 <main id="plugg">
   <h1>Pluggkort</h1>
-  <p class="ingress">Plugga tecken på egen hand. Välj kategorier och se hur många tecken som sitter, är på tur och är nya.</p>
+  <p class="ingress">Plugga tecken på egen hand. Välj ämnen, se hur många tecken som sitter, är på tur och är nya, och öva 20 kort i taget.</p>
   <p id="laddfel" role="alert" hidden>Tecknen gick inte att läsa in. Ladda om sidan.</p>
   <form class="kort" id="kategoriform" onsubmit="return false">
-    <fieldset id="kategorier">
-      <legend>Kategorier</legend>
+    <fieldset id="kategorier" aria-describedby="amnen-hint">
+      <legend>Ämnen</legend>
+      <p class="hint" id="amnen-hint">Välj vilka ämnen du vill plugga.</p>
     </fieldset>
     <p class="hint" id="summa" role="status"></p>
   </form>
-  <button type="button" class="stor" id="borja" disabled aria-describedby="borja-hint">Börja plugga</button>
-  <p class="hint" id="borja-hint">Börja plugga kommer snart.</p>
+  <section id="ovning" aria-labelledby="ovning-rubrik">
+    <h2 id="ovning-rubrik" class="sr">Övning</h2>
+    <div id="startvy">
+      <button type="button" class="stor" id="borja" disabled aria-describedby="borja-hint">Starta omgång</button>
+      <p class="hint" id="borja-hint" role="status">Tecknen läses in …</p>
+    </div>
+    <div class="kort" id="kortvy" hidden>
+      <p class="hint" id="kortnr" role="status"></p>
+      <p class="tecknamn" id="kortord" tabindex="-1"></p>
+      <p id="kortinfo"></p>
+      <p class="hint">Teckna tecknet. Kunde du det?</p>
+      <div class="knapprad">
+        <button type="button" class="knapp ja" id="kunde">Kunde</button>
+        <button type="button" class="sekundar" id="kundeinte">Kunde inte</button>
+      </div>
+      <button type="button" class="lanklik" id="avbryt">Sluta öva</button>
+    </div>
+    <div class="kort" id="pausruta" role="group" aria-labelledby="paus-rubrik" hidden>
+      <h2 id="paus-rubrik" tabindex="-1">Paus</h2>
+      <p id="paustext">Du har övat 20 kort. Vila en stund eller fortsätt.</p>
+      <div class="knapprad">
+        <button type="button" class="knapp ja" id="fortsatt">Fortsätt</button>
+        <button type="button" class="sekundar" id="sluta">Sluta</button>
+      </div>
+    </div>
+  </section>
 </main>
 <footer class="sidfot">
   <p>Svenskt teckenspråk (STS), inte TAKK. Alla tecken är <span class="utkastmarke">Utkast</span> tills döva granskare har godkänt dem. Pluggkort ersätter inte en kurs eller döva lärare.</p>
   <p>Tecknen är maskinomvandlade utkast med underlag från <a href="https://teckensprakslexikon.su.se/" target="_blank" rel="noopener">Svenskt teckenspråkslexikon, Stockholms universitet</a>. Teckendatat får användas under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (ingen kommersiell användning).</p>
-  <p>Valda kategorier och dina lådor sparas bara i den här webbläsaren. Inget skickas någonstans.</p>
+  <p>Valda ämnen och dina lådor sparas bara i den här webbläsaren. Inget skickas någonstans.</p>
   <nav aria-label="Mer om projektet">
     <a href="./">Till spelet Passa tecknet</a>
   </nav>
@@ -58,7 +91,7 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
 <script src="./plugg.js"></script>
 <script>
 (function () {
-  const P = window.PluggSkarm, S = window.PassaSpel;
+  const P = window.PluggSkarm, S = window.PassaSpel, K = window.Pluggkort;
   const $ = (id) => document.getElementById(id);
 
   function lasSparat() {
@@ -82,14 +115,15 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
 
     const sparat = lasSparat();
     const tecken = P.teckenMedKategori(recept, omfang);
-    const namn = { [P.OVRIGT]: 'Övrigt' };
-    const ordning = {};
-    for (const k of (omfang.kategorier || [])) { namn[k.id] = k.namn || k.id; ordning[k.id] = k.ordning || 0; }
-    const kategorier = [...new Set(tecken.map((t) => t.kategori))]
-      .sort((a, b) => (ordning[a] ?? 999) - (ordning[b] ?? 999));
-    // Första besöket: alla kategorier är ikryssade tills man ändrar något.
+    // I4: ämnena är teckenkategorierna i A5:s ordning, bara de som har tecken.
+    const amnen = P.amnen(tecken, omfang);
+    const namn = {};
+    for (const a of amnen) namn[a.id] = a.namn;
+    const kategorier = amnen.map((a) => a.id);
+    // Första besöket: alla ämnen är ikryssade tills man ändrar något.
     const forsta = localStorage.getItem(P.NYCKEL) === null;
     const valda = new Set(forsta ? kategorier : sparat.valda);
+    sparat.valda = kategorier.filter((k) => valda.has(k)); // så att valet följer med när korten sparas
 
     const falt = $('kategorier');
     const rader = {};
@@ -146,8 +180,110 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
       }
       $('summa').textContent = valda.size
         ? `Valt: ${paTur} på tur och ${nya} nya.`
-        : 'Kryssa i minst en kategori.';
+        : 'Kryssa i minst ett ämne.';
+      visaStart();
     }
+
+    // --- Övningen (I6): omgång om högst 20 kort, paus efter 20, Öva ändå när inget är på tur. ---
+    let ko = [];
+    let svarade = 0;
+    let ovaAnda = false; // Öva ändå: kön fylls på med de svagaste tills pausen.
+    let aktuellt = null;
+    const valdaTecken = () => tecken.filter((t) => valda.has(t.kategori));
+    const allaKort = (nu) => P.kortForTecken(valdaTecken(), sparat.lador, nu);
+    const paTurNu = (nu) => P.omgang(allaKort(nu), nu, [...valda]);
+
+    function visaVy(id) {
+      for (const v of ['startvy', 'kortvy', 'pausruta']) $(v).hidden = v !== id;
+    }
+
+    function visaStart() {
+      const knapp = $('borja'), hint = $('borja-hint');
+      if (!valda.size) {
+        knapp.disabled = true; knapp.textContent = 'Starta omgång';
+        hint.textContent = 'Kryssa i minst ett ämne för att öva.';
+        return;
+      }
+      knapp.disabled = false;
+      const n = paTurNu(Date.now()).length;
+      if (n) {
+        knapp.textContent = 'Starta omgång';
+        hint.textContent = `${n} kort på tur. En omgång är högst ${P.OMGANG} kort.`;
+      } else {
+        knapp.textContent = 'Öva ändå';
+        hint.textContent = 'Inget på tur – öva de svagaste';
+      }
+    }
+
+    /** Fyller kön: först korten på tur, annars de svagaste (Öva ändå). */
+    function fyllKo(tillatSvagaste) {
+      const nu = Date.now();
+      ko = paTurNu(nu);
+      if (!ko.length && tillatSvagaste) { ko = P.svagaste(allaKort(nu), P.OMGANG); ovaAnda = true; }
+    }
+
+    function visaKort() {
+      aktuellt = ko[0];
+      const r = recept[aktuellt.id] || {};
+      $('kortnr').textContent = `Kort ${svarade + 1} · låda ${aktuellt.lada}`;
+      $('kortord').textContent = r.ord || aktuellt.id;
+      const info = $('kortinfo');
+      info.textContent = '';
+      if (S.arUtkast(granskning, aktuellt.id)) {
+        const marke = document.createElement('span');
+        marke.className = 'utkastmarke'; marke.textContent = 'Utkast';
+        info.append(marke, ' ');
+      }
+      const lank = S.lexikonLank(r.lex);
+      if (lank) {
+        const a = document.createElement('a');
+        a.href = lank; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = 'Se tecknet i lexikonet';
+        info.append(a);
+      }
+      visaVy('kortvy');
+      $('kortord').focus();
+    }
+
+    function sluta() {
+      ko = []; svarade = 0; aktuellt = null; ovaAnda = false;
+      visaVy('startvy');
+      visa();
+      $('borja').focus();
+    }
+
+    function svara(ratt) {
+      if (!aktuellt) return;
+      const nytt = K.svara(aktuellt, ratt, Date.now());
+      sparat.lador = P.uppdateraLador(sparat.lador, nytt);
+      spara(sparat);
+      ko.shift();
+      svarade++;
+      visa();
+      if (P.behoverPaus(svarade)) {
+        $('paustext').textContent = `Du har övat ${svarade} kort. Vila en stund eller fortsätt.`;
+        visaVy('pausruta');
+        $('paus-rubrik').focus();
+        return;
+      }
+      if (!ko.length) fyllKo(ovaAnda);
+      if (ko.length) visaKort();
+      else { sluta(); $('borja-hint').textContent = `Bra jobbat! Inget mer på tur just nu.`; }
+    }
+
+    $('borja').addEventListener('click', () => {
+      svarade = 0; ovaAnda = false;
+      fyllKo(true);
+      if (ko.length) visaKort();
+    });
+    $('kunde').addEventListener('click', () => svara(true));
+    $('kundeinte').addEventListener('click', () => svara(false));
+    $('avbryt').addEventListener('click', sluta);
+    $('fortsatt').addEventListener('click', () => {
+      if (!ko.length) fyllKo(true);
+      if (ko.length) visaKort(); else sluta();
+    });
+    $('sluta').addEventListener('click', sluta);
     visa();
   }
   start();

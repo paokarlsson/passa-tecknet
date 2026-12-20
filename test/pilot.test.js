@@ -12,27 +12,31 @@ const path = require('node:path');
 const rot = path.join(__dirname, '..');
 const RUBRIK = '## Pilotrapport (sprint 40)';
 
+// Sprint 51 (pilot 2): väntelistan kontrolleras mot tabellen '## Parkerade (lucka-kod)' som verktyget
+// skriver, eftersom pilotrapporten från sprint 40 är historisk. Lucka-koder kan vara B- eller F-koder (döv: F1).
 test('pilotrapporten: antal per lucka-kod summerar till väntelistan i teckenko.md', () => {
   const md = fs.readFileSync(path.join(rot, 'planering/teckenko.md'), 'utf8');
   if (!md.includes(RUBRIK)) return; // omskriven av npm run tecken
-  const [ko, rapport] = md.split(RUBRIK);
-  const vantande = [...ko.matchAll(/^- (.+?) \((\d+)\): (lucka (B\d+)|regelfråga)/gm)];
+  const ko = md.split('## Pilotrapport')[0];
+  const vantande = [...ko.matchAll(/^- (.+?) \((\d+)\): (lucka ([A-Z]\d+)|regelfråga)/gm)];
+  const antalRader = (ko.split('## Väntar')[1].split('\n## ')[0].match(/^- /gm) ?? []).length;
+  assert.strictEqual(vantande.length, antalRader, 'varje väntande tecken har en lucka-kod eller regelfråga');
   const perKod = {};
   for (const m of vantande) {
     const kod = m[4] ?? 'regelfråga';
     perKod[kod] = (perKod[kod] ?? 0) + 1;
   }
-  const tabell = rapport.split('### Antal tecken per lucka-kod')[1];
+  const tabell = ko.split('## Parkerade (lucka-kod)')[1];
   assert.ok(tabell, 'tabellen per lucka-kod saknas');
   const radKod = {};
   let summa = null;
-  for (const l of tabell.split('\n')) {
+  for (const l of tabell.split('\n## ')[0].split('\n')) {
     const c = l.split('|').map((s) => s.trim());
     if (c.length < 5 || c[1] === 'Lucka-kod' || c[1].startsWith('---')) continue;
     if (c[1] === 'Summa') { summa = Number(c[3]); continue; }
     radKod[c[1]] = (radKod[c[1]] ?? 0) + Number(c[3]);
     // Varje uppräknat tecken står i väntelistan med samma kod.
-    for (const ord of c[4].split(',').map((s) => s.replace(/\s*\(.*\)$/, '').trim())) {
+    for (const ord of c[4].split(',').map((s) => s.trim())) {
       const traff = vantande.find((m) => m[1] === ord);
       assert.ok(traff, ord + ' saknas i väntelistan');
       assert.strictEqual(traff[4] ?? 'regelfråga', c[1], ord);
@@ -40,21 +44,45 @@ test('pilotrapporten: antal per lucka-kod summerar till väntelistan i teckenko.
   }
   assert.deepStrictEqual(radKod, perKod);
   assert.strictEqual(summa, vantande.length);
-  const totalt = Number(/Tecken totalt[^|]*\| (\d+)/.exec(rapport)?.[1]);
+  // Gröna + skickade + väntande = alla tecken i produktionsloggens sista rad.
+  const rader = fs.readFileSync(path.join(rot, 'planering/produktionslogg.csv'), 'utf8').trim().split('\n');
+  const huvud = rader[0].split(';');
+  const sista = rader[rader.length - 1].split(';');
+  const totalt = Number(sista[huvud.indexOf('tecken')]);
   const inteGronaDel = ko.split('## Inte gröna')[1].split('## Väntar')[0];
   const skickade = (inteGronaDel.match(/^\| (?!Glosa|---)/gm) ?? []).length;
-  const gronaUtanAI = Number(/Gröna tecken: (\d+)\./.exec(ko)[1]);
-  assert.strictEqual(totalt, gronaUtanAI + skickade + vantande.length);
-  assert.strictEqual(Number(/Skickade till receptagenten \| (\d+)/.exec(rapport)[1]), skickade);
+  const grona = Number(/Gröna tecken: (\d+)\./.exec(ko)[1]);
+  assert.strictEqual(totalt, grona + skickade + vantande.length);
+  assert.strictEqual(Number(sista[huvud.indexOf('grona')]), grona);
+  assert.strictEqual(Number(sista[huvud.indexOf('vantar')]), vantande.length);
 });
 
-test('pilot: produktionsloggens sista rad har tokens (0 om inget skickades)', () => {
+// E16 (sprint 52): pilot 2 stängs. Sista raden har minst 15 av 24 gröna och tokens per färdigt
+// tecken större än 0. Tokens mäts som receptens storlek (receptTokens i verktyg/pilot-till-tecken.mjs:
+// kompakt JSON-längd / 4, uppåt avrundat), eftersom ingen agent körs i kedjan.
+test('E16: produktionsloggens sista rad har minst 15 gröna och tokens per tecken > 0', () => {
   const rader = fs.readFileSync(path.join(rot, 'planering/produktionslogg.csv'), 'utf8').trim().split('\n');
   const huvud = rader[0].split(';');
   const sista = rader[rader.length - 1].split(';');
   const tokens = sista[huvud.indexOf('tokens')];
   assert.match(tokens, /^\d+$/);
-  if (Number(sista[huvud.indexOf('fel')]) === 0) assert.strictEqual(tokens, '0');
+  const grona = Number(sista[huvud.indexOf('grona')]);
+  assert.ok(grona >= 15, `minst 15 gröna pilottecken, fick ${grona}`);
+  assert.ok(Number(tokens) > 0, 'tokens ska vara större än 0');
+  const perTecken = sista[huvud.indexOf('tokens_per_tecken')];
+  assert.match(perTecken, /^\d+$/, 'tokens_per_tecken ska vara ett tal, inte -');
+  assert.ok(Number(perTecken) > 0);
+  assert.strictEqual(Number(perTecken), Math.round(Number(tokens) / grona));
+});
+
+test('E16: receptTokens och laggTillGrona (skriver aldrig över befintliga recept)', async () => {
+  const { receptTokens, laggTillGrona } = await import(path.join(rot, 'verktyg/pilot-till-tecken.mjs'));
+  assert.strictEqual(receptTokens({ ord: 'ab' }), Math.ceil('{"ord":"ab"}'.length / 4));
+  const fore = { hej: { ord: 'hej', lex: '00032' } };
+  const { tecken, tillagda } = laggTillGrona(fore, [{ ord: 'hej', recept: { ord: 'hej', lex: '1' } }, { ord: 'ja', recept: { ord: 'ja', lex: '00002' } }]);
+  assert.deepStrictEqual(tillagda, ['ja']);
+  assert.strictEqual(tecken.hej.lex, '00032');
+  assert.strictEqual(fore.ja, undefined, 'indata ändras inte');
 });
 
 const lasTecken = () => import(path.join(rot, 'verktyg/tecken.mjs'));
@@ -183,15 +211,18 @@ test('E3: en gammal logg utan de nya kolumnerna får ny rubrik och tomma fält',
   assert.strictEqual(ny[2], '2026-12-21;24;0;24;0;6;0;1;-;0.00');
 });
 
-test('E3: pilotens slutrad: 24 tecken, 0 gröna, 24 väntar, fixvarv 1, andel 0', () => {
+// Sprint 51 (pilot 2, E16): slutraden har minst 5 gröna; gröna + väntar + fel = tecken.
+test('E16: pilotens slutrad: 24 tecken, minst 5 gröna, gröna + väntar + fel = 24, andel = gröna/tecken', () => {
   const rader = fs.readFileSync(path.join(rot, 'planering/produktionslogg.csv'), 'utf8').trim().split('\n');
   const huvud = rader[0].split(';');
   for (const r of rader.slice(1)) assert.strictEqual(r.split(';').length, huvud.length, r);
   const sista = Object.fromEntries(rader[rader.length - 1].split(';').map((v, i) => [huvud[i], v]));
   assert.strictEqual(sista.tecken, '24');
-  assert.strictEqual(sista.grona, '0');
-  assert.strictEqual(sista.vantar, '24');
-  assert.strictEqual(sista.fixvarv, '1');
-  assert.strictEqual(sista.tokens_per_tecken, '-');
-  assert.strictEqual(Number(sista.andel_grona_utan_ai), 0);
+  assert.ok(Number(sista.grona) >= 5, 'minst 5 gröna pilottecken');
+  assert.strictEqual(Number(sista.grona) + Number(sista.vantar) + Number(sista.fel), 24);
+  // Sprint 52 (E16): tokens är receptens storlek (se testet ovan), inte agenttokens, så > 0.
+  assert.ok(Number(sista.tokens) > 0, 'tokens per färdigt tecken ska vara ifyllt');
+  assert.ok(Math.abs(Number(sista.andel_grona_utan_ai) - Number(sista.grona) / 24) < 0.01);
+  const md = fs.readFileSync(path.join(rot, 'planering/teckenko.md'), 'utf8');
+  assert.strictEqual(Number(/Gröna tecken: (\d+)\./.exec(md)[1]), Number(sista.grona));
 });

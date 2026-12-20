@@ -35,10 +35,11 @@
       "token": {
         "form": "vinkel"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer vinkelhanden ({\"form\":\"vinkel\"})? Väntar på ett tecken som använder den.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer vinkelhanden ({\"form\":\"vinkel\"})? Väntar på ett tecken som använder den.",
       "forekomst": [
         "00123",
         "11736"
@@ -51,10 +52,11 @@
       "token": {
         "form": "A"
       },
-      "regel-ok": "",
-      "ark": 1,
+      "regel-ok": "2026-12-20",
+      "ark": 2,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång. äta: en knuten hand vid munnen syns, men skillnaden mellan A-handen (tummen längs pekfingret) och andra knutna former syns inte i 40 px-rutorna. Behöver ett närbildsark med större rutor för handen.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); token stämmer med symbolens namn, ingen rättning.",
+      "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång. äta: en knuten hand vid munnen syns, men skillnaden mellan A-handen (tummen längs pekfingret) och andra knutna former syns inte i 40 px-rutorna. Behöver ett närbildsark med större rutor för handen.",
       "forekomst": [
         "00083",
         "01267",
@@ -84,10 +86,11 @@
       "token": {
         "form": "tum"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer tumhanden ({\"form\":\"tum\"})? Väntar på ett tecken som använder den.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer tumhanden ({\"form\":\"tum\"})? Väntar på ett tecken som använder den.",
       "forekomst": [
         "00083"
       ]
@@ -130,10 +133,11 @@
       "token": {
         "form": "V"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer V-handen ({\"form\":\"V\"})? Väntar på ett tecken som använder den.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer V-handen ({\"form\":\"V\"})? Väntar på ett tecken som använder den.",
       "forekomst": [
         "03176"
       ]
@@ -169,10 +173,11 @@
       "token": {
         "form": "flattum"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer flata tumhanden ({\"form\":\"flattum\"})? Väntar på ett tecken som använder den.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer flata tumhanden ({\"form\":\"flattum\"})? Väntar på ett tecken som använder den.",
       "forekomst": [
         "09027"
       ]
@@ -184,10 +189,11 @@
       "token": {
         "form": "spret"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer sprethanden ({\"form\":\"spret\"})? Väntar på ett tecken som använder den.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer sprethanden ({\"form\":\"spret\"})? Väntar på ett tecken som använder den.",
       "forekomst": [
         "05382"
       ]
@@ -199,10 +205,11 @@
       "token": {
         "form": "S"
       },
-      "regel-ok": "",
-      "ark": 1,
+      "regel-ok": "2026-12-20",
+      "ark": 2,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång. dricka: en böjd hand vid munnen syns, men S-handens tumme över fingrarna går inte att skilja i 40 px-rutorna. Behöver ett närbildsark med större rutor för handen.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); token stämmer med symbolens namn, ingen rättning.",
+      "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång. dricka: en böjd hand vid munnen syns, men S-handens tumme över fingrarna går inte att skilja i 40 px-rutorna. Behöver ett närbildsark med större rutor för handen.",
       "forekomst": [
         "01377"
       ]
@@ -214,10 +221,11 @@
       "token": {
         "form": "pek"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer pekfingret ({\"form\":\"pek\"})? Väntar på ett tecken som använder den.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer pekfingret ({\"form\":\"pek\"})? Väntar på ett tecken som använder den.",
       "forekomst": [
         "02570",
         "02664",
@@ -233,10 +241,11 @@
       "token": {
         "form": "T"
       },
-      "regel-ok": "",
-      "ark": 1,
+      "regel-ok": "2026-12-20",
+      "ark": 2,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång. tack: handen syns framför hakan och bröstet, men T-handens tumme och pekfinger går inte att skilja i 40 px-rutorna. Behöver ett närbildsark med större rutor för handen.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); token stämmer med symbolens namn, ingen rättning.",
+      "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång. tack: handen syns framför hakan och bröstet, men T-handens tumme och pekfinger går inte att skilja i 40 px-rutorna. Behöver ett närbildsark med större rutor för handen.",
       "forekomst": [
         "03442"
       ]
@@ -292,10 +301,11 @@
       "token": {
         "start.lage": "öra"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer örat, höger (sidan av huvudet) ({\"start.lage\":\"öra\"})? Väntar på ett tecken som använder den.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer örat, höger (sidan av huvudet) ({\"start.lage\":\"öra\"})? Väntar på ett tecken som använder den.",
       "forekomst": [
         "02664"
       ]
@@ -307,10 +317,11 @@
       "token": {
         "start.lage": "kind"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer kinden, höger ({\"start.lage\":\"kind\"})? Väntar på ett tecken som använder den.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer kinden, höger ({\"start.lage\":\"kind\"})? Väntar på ett tecken som använder den.",
       "forekomst": [
         "10053"
       ]
@@ -338,10 +349,11 @@
       "token": {
         "start.lage": "haka"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer hakan ({\"start.lage\":\"haka\"})? Väntar på ett tecken som använder den.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer hakan ({\"start.lage\":\"haka\"})? Väntar på ett tecken som använder den.",
       "forekomst": [
         "00123"
       ]
@@ -376,10 +388,11 @@
       "token": {
         "steg.typ": "kontakt"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer medial kontakt (kontakt mitt i rörelsen) ({\"steg.typ\":\"kontakt\"})? Väntar på ett tecken som använder den.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer medial kontakt (kontakt mitt i rörelsen) ({\"steg.typ\":\"kontakt\"})? Väntar på ett tecken som använder den.",
       "not": "Ges som ett steg av typen kontakt mellan rörelsestegen, inte som start.kontakt.",
       "forekomst": [
         "02570",
@@ -406,10 +419,11 @@
       "kod": "U+10C93A",
       "grupp": "relation",
       "namn": "bredvid (vid sidan av)",
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga (B40, sprint 49): stämmer bredvid som fingertoppen (start.del pektopp) bredvid läget eller andra handens peksida (start.andraDel)? Token följer hej (00032, enda förekomsten i urvalet). För två händer sida vid sida är peksida mot peksida troligare; det får receptet ange. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); token stämmer med symbolens namn, ingen rättning.",
+      "fraga-fore": "Öppen fråga (B40, sprint 49): stämmer bredvid som fingertoppen (start.del pektopp) bredvid läget eller andra handens peksida (start.andraDel)? Token följer hej (00032, enda förekomsten i urvalet). För två händer sida vid sida är peksida mot peksida troligare; det får receptet ange. Regeln är inte renderad eller granskad mot ett närbildsark än.",
       "not": "Motorn har bara fasta sidolägen (pannsida, bröstsida), inget allmänt läge bredvid ett annat läge (B9). B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; bredvid: start.del pektopp och start.andraDel peksida. Token följer hej (00032, enda förekomsten i urvalet, fingertopparna vid pannans sida). Testaren ändrade start.del från peksida till pektopp, eftersom peksida gav en falsk avvikelse för hej. Ogranskat utkast.",
       "forekomst": [
         "00032"
@@ -485,10 +499,11 @@
         "steg.typ": "för",
         "steg.hall": "höger"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för förs höger (steg.typ för, steg.hall höger) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); token stämmer med symbolens namn, ingen rättning.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för förs höger (steg.typ för, steg.hall höger) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
         "00032",
         "02664",
@@ -506,10 +521,11 @@
         "steg.typ": "för",
         "steg.hall": "upp"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för förs uppåt (steg.typ för, steg.hall upp) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för förs uppåt (steg.typ för, steg.hall upp) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
         "02570",
         "19924"
@@ -523,10 +539,11 @@
         "steg.typ": "för",
         "steg.hall": "ned"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för förs nedåt (steg.typ för, steg.hall ned) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för förs nedåt (steg.typ för, steg.hall ned) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
         "05382",
         "10053"
@@ -540,10 +557,11 @@
         "steg.typ": "för",
         "steg.hall": "fram"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för förs framåt (steg.typ för, steg.hall fram) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); token stämmer med symbolens namn, ingen rättning.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för förs framåt (steg.typ för, steg.hall fram) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
         "00032",
         "00278",
@@ -559,10 +577,11 @@
         "steg.typ": "för",
         "steg.hall": "upp"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för förs i höjdled (uppåt–nedåt) (steg.typ för, steg.hall upp) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); token stämmer med symbolens namn, ingen rättning.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för förs i höjdled (uppåt–nedåt) (steg.typ för, steg.hall upp) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Fram och tillbaka: ett för-steg upp och ett ned (eller upprepa).",
       "forekomst": [
         "02158"
@@ -575,10 +594,11 @@
       "token": {
         "steg.typ": "cirkel"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för cirkel (handextern rörelseart) (steg.typ cirkel) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); token stämmer med symbolens namn, ingen rättning.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för cirkel (handextern rörelseart) (steg.typ cirkel) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Cirkelns plan ges av modifikatorn efter (till exempel U+10C989 i sidled).",
       "forekomst": [
         "02042"
@@ -591,10 +611,11 @@
       "token": {
         "steg.typ": "slå"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för slås (handextern rörelseart) (steg.typ slå) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); token stämmer med symbolens namn, ingen rättning.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för slås (handextern rörelseart) (steg.typ slå) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
         "00083",
         "00274",
@@ -613,10 +634,11 @@
       "token": {
         "steg.typ": "vrid"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för vrids (handextern rörelseart) (steg.typ vrid) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för vrids (handextern rörelseart) (steg.typ vrid) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
         "02570",
         "05382"
@@ -629,10 +651,11 @@
       "token": {
         "steg.typ": "form"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för förändras (handintern rörelseart) (steg.typ form) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för förändras (handintern rörelseart) (steg.typ form) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Formbytet tar slutformen ur formbeskrivningen (steg.till).",
       "forekomst": [
         "00083",
@@ -648,10 +671,11 @@
       "token": {
         "steg.hall": "höger"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för modifikator: åt höger (steg.hall höger) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för modifikator: åt höger (steg.hall höger) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
         "02842"
       ]
@@ -663,10 +687,11 @@
       "token": {
         "steg.hall": "fram"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för modifikator: framåt (steg.hall fram) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för modifikator: framåt (steg.hall fram) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
         "00083",
         "00278",
@@ -680,10 +705,11 @@
       "token": {
         "steg.hall": "upp"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för modifikator: uppåt (steg.hall upp) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); token stämmer med symbolens namn, ingen rättning.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för modifikator: uppåt (steg.hall upp) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
         "01377"
       ]
@@ -695,10 +721,11 @@
       "token": {
         "steg.hall": "vänster"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för modifikator: åt vänster (steg.hall vänster) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för modifikator: åt vänster (steg.hall vänster) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
         "05382"
       ]
@@ -710,10 +737,11 @@
       "token": {
         "steg.hall": "in"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för modifikator: inåt/bakåt (steg.hall in) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för modifikator: inåt/bakåt (steg.hall in) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
         "02570",
         "05382"
@@ -739,10 +767,11 @@
       "token": {
         "steg.tvahand": "divergera"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: divergerar (händerna förs isär) väntar på B35; stämmer rörelsen mot närbilden i regelark-02.jpg? Regeln är inte granskad mot arket än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga: divergerar (händerna förs isär) väntar på B35; stämmer rörelsen mot närbilden i regelark-02.jpg? Regeln är inte granskad mot arket än.",
       "not": "Tvåhandsregel för händer som rör sig mot och från varandra: steg.tvahand divergera på senaste steget (B35, bygger på B10:s rörliga andra hand). Token tillagd 2026-12-20.",
       "forekomst": [
         "00646"
@@ -755,10 +784,11 @@
       "token": {
         "steg.tvahand": "konvergera"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: konvergerar (händerna förs ihop) väntar på B35; stämmer rörelsen mot närbilden i regelark-02.jpg? Regeln är inte granskad mot arket än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
+      "fraga-fore": "Öppen fråga: konvergerar (händerna förs ihop) väntar på B35; stämmer rörelsen mot närbilden i regelark-02.jpg? Regeln är inte granskad mot arket än.",
       "not": "Tvåhandsregel för händer som rör sig mot och från varandra: steg.tvahand konvergera på senaste steget (B35, bygger på B10:s rörliga andra hand). Token tillagd 2026-12-20.",
       "forekomst": [
         "00644"
@@ -772,10 +802,11 @@
         "steg.u": "fram",
         "steg.w": "vänster"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för modifikator: i sidled (steg.u fram, steg.w vänster) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); token stämmer med symbolens namn, ingen rättning.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för modifikator: i sidled (steg.u fram, steg.w vänster) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Riktning för cirkel enligt teamets val 2026-12-20 i docs/receptformat.md (kaffe 02042): vågrätt plan, börjar framåt och går mot vänster (inåt för aktiva högerhanden). Teamets val, kan ändras av produktägaren.",
       "forekomst": [
         "00274",
@@ -804,10 +835,11 @@
       "token": {
         "steg.typ": "upprepa"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer rörelsen för upprepad artikulation (steg.typ upprepa) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); token stämmer med symbolens namn, ingen rättning.",
+      "fraga-fore": "Öppen fråga: stämmer rörelsen för upprepad artikulation (steg.typ upprepa) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Stegen före symbolen läggs i ett steg av typen upprepa (standard n = 2).",
       "forekomst": [
         "00123",
@@ -1203,15 +1235,17 @@
       "kod": "U+10C987",
       "grupp": "interaktion",
       "namn": "interaktionsart: växelvis",
+      "token": {
+        "vaxelvis": true
+      },
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): växelvis väntar på B42 (receptfältet vaxelvis finns i motorn men omvandlaren läser det inte än).",
-      "not": "B40 (sprint 48): vanlig symbol (1247 lexikontecken). Motorn har inga växelvisa tvåhandssteg (tvahand är divergera, konvergera eller studs). Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "fraga": "Öppen fråga (B40, sprint 48; token sprint 52): stämmer växelvis som receptfält (hander båda, vaxelvis, motfas) mot lexikonets transkription och film? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (1247 lexikontecken). Sedan B42 (sprint 51) läser motorn vaxelvis (hander båda, vänsterhanden i motfas); sprint 52 blev luckan en token. Namnet följer tsplex-namnet. Ogranskat utkast.",
       "forekomst": [
         "02158"
-      ],
-      "lucka": "B42"
+      ]
     },
     {
       "kod": "U+10C98C",
@@ -1502,12 +1536,15 @@
       "kod": "U+10C96D",
       "grupp": "interaktion",
       "namn": "interaktionsart: entré / mottagning",
-      "lucka": "B42",
+      "token": {
+        "start.del": "toppar",
+        "start.andraDel": "grepp"
+      },
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): interaktionsart: entré / mottagning väntar på B42. Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (249 lexikontecken). Motorn har ingen tvåhandsrörelse där ena handen går in i den andra. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "fraga": "Öppen fråga (B40, sprint 48; token sprint 52): B42 är Klar, så luckan blev en närmevärdes-token: aktiva handens fingertoppar (toppar) i passiva handens grepp, som vinkel (U+10C96E) anger handdelar. Stämmer det mot lexikonets film? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (249 lexikontecken). Motorn har ingen tvåhandsrörelse där ena handen går in i den andra. Namnet följer tsplex-namnet. Ogranskat utkast. Sprint 52: tokenen är ett närmevärde (läget i den andra handen), inte en rörelse in i handen.",
       "forekomst": []
     },
     {

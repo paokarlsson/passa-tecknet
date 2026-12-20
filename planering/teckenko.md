@@ -3,8 +3,8 @@
 Källa: Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se), CC BY-NC-SA 4.0.
 Maskinomvandlade recept. Alla tecken är ogranskade utkast tills döva granskare godkänt dem.
 
-Genererad av `npm run tecken` (verktyg/tecken.mjs) från lexicon-data.csv. Gröna tecken: 0.
-Körtid: 343 ms (gräns 60 s).
+Genererad av `npm run tecken` (verktyg/tecken.mjs) från lexicon-data.csv. Gröna tecken: 22.
+Körtid: 291 ms (gräns 60 s).
 
 ## Inte gröna
 
@@ -12,43 +12,24 @@ Inga.
 
 ## Väntar (skickas inte till agenten)
 
-- bil (02158): lucka B28, okänd symbol U+10C954 (mätvärde: ej mätt)
-- bra (00083): lucka B28, okänd symbol U+10C92C (mätvärde: ej mätt)
-- dricka (01377): lucka B28, rörelsen slå (mätvärde: ej mätt)
-- döv (09448): lucka B28, ingen handform (mätvärde: ej mätt)
-- förlåt (10053): lucka B28, okänd symbol U+10C960 (mätvärde: ej mätt)
-- förstå (02570): lucka B28, rörelsen vrid (mätvärde: ej mätt)
-- hej (00032): lucka B9, bredvid (vid sidan av) (mätvärde: ej mätt)
-- hejdå (11736): lucka B28, okänd symbol U+10C923 (mätvärde: ej mätt)
-- hjälp (19924): lucka B28, okänd symbol U+10C934 (mätvärde: ej mätt)
-- hörande (02664): lucka B28, okänd symbol U+10C97C (mätvärde: ej mätt)
-- igen (03176): lucka B28, okänd symbol U+10C934 (mätvärde: ej mätt)
-- inte (00646): lucka B28, okänd symbol U+10C934 (mätvärde: ej mätt)
-- ja (09027): lucka B28, okänd symbol U+10C924 (mätvärde: ej mätt)
-- kaffe (02042): regelfråga, U+10C926: Öppen fråga: stämmer handformen för knutna handen (form knuten) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än. (mätvärde: ej mätt)
-- långsam (02842): lucka B28, rörelsen slå (mätvärde: ej mätt)
-- namn (02890): regelfråga, U+10C922: Öppen fråga: stämmer handformen för flata handen (form flat) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än. (mätvärde: ej mätt)
-- nej (00274): lucka B28, rörelsen slå (mätvärde: ej mätt)
-- tack (03442): regelfråga, U+10C94A: Öppen fråga: stämmer handformen för T-handen (form T) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än. (mätvärde: ej mätt)
-- teckenspråk (05382): lucka B28, okänd symbol U+10C97C (mätvärde: ej mätt)
-- vad (00644): lucka B28, okänd symbol U+10C934 (mätvärde: ej mätt)
-- var (02847): lucka B28, rörelsen slå (mätvärde: ej mätt)
-- varsågod (00278): lucka B28, rörelsen slå (mätvärde: ej mätt)
-- vem (00123): lucka B28, okänd symbol U+10C97C (mätvärde: ej mätt)
-- äta (01267): lucka B28, okänd symbol U+10C97C (mätvärde: ej mätt)
+- bil (02158): regelfråga, U+10C987: Öppen fråga (B40, sprint 48; token sprint 52): stämmer växelvis som receptfält (hander båda, vaxelvis, motfas) mot lexikonets transkription och film? Regeln är inte renderad eller granskad mot ett närbildsark än. (mätvärde: ej mätt)
+- döv (09448): lucka F1, ingen transkription och ingen handform (mätvärde: ej mätt)
 
 ## Parkerade (lucka-kod)
 
 | Lucka-kod | Orsak | Antal | Tecken |
 | --- | --- | --- | --- |
-| B28 | okänd symbol; rörelsen slå; ingen handform; rörelsen vrid | 20 | bil, bra, dricka, döv, förlåt, förstå, hejdå, hjälp, hörande, igen, inte, ja, långsam, nej, teckenspråk, vad, var, varsågod, vem, äta |
-| regelfråga | öppen regelfråga | 3 | kaffe, namn, tack |
-| B9 | bredvid (vid sidan av) | 1 | hej |
-| Summa |  | 24 |  |
+| F1 | ingen transkription och ingen handform | 1 | döv |
+| regelfråga | öppen regelfråga | 1 | bil |
+| Summa |  | 2 |  |
 
-## Fixvarv
+## Pilotrapport (sprint 51, pilot 2: B42 och E16)
 
-Inga tecken till agenten (fixvarv 1 tomt)
+Körd 2026-12-20 med `LEXIKON_DUMP=<scratchpad>/lexikon/lexicon-data.csv node verktyg/tecken.mjs` mot den riktiga lexikondumpen. Gröna pilottecken: 22 av 24. Alla är ogranskade utkast (maskinomvandlade utan AI, tokens 0) tills döva granskare godkänt dem.
+
+B42: bil (02158, växelvis) blir ett tvåhandsrecept i motfas (hander båda, vaxelvis). förlåt (10053) läser den passiva handen i segment 2 som en stilla vänsterhand. döv (09448) har kvar lucka F1. bil väntar bara på regelfrågan för växelvis (U+10C987), som har kvar lucka B42 i symboltabellen eftersom regel-ok kräver token.
+
+E16: 32 regler som parkerade pilottecknen fick regel-ok 2026-12-20 (teamets val, kan ändras av produktägaren) efter en titt var på kontaktarken regelark-01.jpg och regelark-02.jpg. 0 rättades. 12 regler var renderade på arket. 20 regler hade ingen rendering (inget tecken i data/tecken.json), så för dem jämförde titten bara token med symbolens namn. De ska granskas mot ett renderat ark. De 32 tittarna räknas in i regel-tittar i produktionsloggen (18 blev 50).
 
 ## Pilotrapport (sprint 40)
 

@@ -191,7 +191,8 @@ const giltigtHall = (h) => { try { Tecken.hall(h); return true; } catch (e) { re
 
 test('B25: varje token är ett receptfält som motorn kan läsa (inga beskrivande platshållare)', () => {
   const FALT = ['form', 'start.lage', 'start.kontakt', 'steg.typ', 'steg.hall', 'steg.u', 'steg.w', 'steg.fingrar', 'steg.tvahand', ...RELATIONSFALT,
-    'rikt', 'vrid', 'avgr']; // B39: attityd (rikt, vrid) och avgränsare (avgr)
+    'rikt', 'vrid', 'avgr', // B39: attityd (rikt, vrid) och avgränsare (avgr)
+    'vaxelvis']; // B42 (sprint 52): växelvis är ett receptfält (vaxelvis: true) som motorn läser
   assert.ok(STEGTYPER.has('för') && STEGTYPER.has('cirkel'), 'stegtyperna ska gå att läsa ur motorn');
   for (const r of tabell().rader) {
     if (!r.token) continue;
@@ -205,6 +206,7 @@ test('B25: varje token är ett receptfält som motorn kan läsa (inga beskrivand
       if (falt === 'steg.typ') assert.ok(STEGTYPER.has(v), r.kod + ': okänd stegtyp ' + v);
       if (falt === 'rikt' || falt === 'vrid') assert.ok(['fram', 'upp', 'ned', 'vänster', 'höger', 'in'].includes(v), r.kod + ': okänd attityd ' + v);
       if (falt === 'avgr') assert.equal(v, true, r.kod);
+      if (falt === 'vaxelvis') assert.equal(v, true, r.kod);
       if (falt === 'steg.fingrar') assert.ok(['spela', 'strö', 'vinka'].includes(v), r.kod + ': okänd fingerrörelse ' + v);
       if (falt === 'steg.tvahand') assert.ok(['divergera', 'konvergera', 'studs'].includes(v), r.kod + ': okänd tvåhandsrörelse ' + v);
       if (falt === 'steg.relation') assert.ok(['kors', 'hakning', 'flatas'].includes(v), r.kod + ': okänd relation ' + v);

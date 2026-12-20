@@ -1,4 +1,4 @@
-/* Pluggkort (I6, första halvan): räkningen bakom Pluggkortsskärmen app/plugg.html.
+/* Pluggkort (I6): räkningen och övningen bakom Pluggkortsskärmen app/plugg.html.
  *
  * Rena funktioner utan sidoeffekter, samma mönster som app/kort.js. Tiden skickas in som nu (ms).
  *
@@ -12,6 +12,24 @@
  *     sitter = tecken som har ett kort i lådorna men inte är på tur.
  * kategoriEtikett(namn, r) -> 'Namn – X sitter, Y på tur, Z nya'
  * tolkaSparat(text) / sparatTillText(sparat) -> läser och skriver det som sparas under NYCKEL.
+ *
+ * Övningen (I6, andra halvan):
+ * kortForTecken(tecken, lador, nu) -> [{ id, lada, nasta, kategori }] ett kort per tecken.
+ *     Tecken utan kort i lådorna får ett nytt kort (låda 0, på tur nu).
+ * omgang(kortlista, nu, valdaKategorier, max = 20) -> korten som är på tur (Pluggkort.paTur)
+ *     i de valda kategorierna, högst max stycken. Kort utan kategori räknas som 'ovrigt'.
+ * svagaste(kortlista, n = 20) -> de n svagaste korten: lägst låda först, sedan äldst övade.
+ *     Inom samma låda är intervallet lika, så tidigast nasta = äldst övad. Används av Öva ändå.
+ * behoverPaus(antalSvarade) -> sant var 20:e svarade kort (20, 40, ...).
+ * uppdateraLador(lador, kort) -> lådorna med kortet (utan kategori) insatt eller ersatt.
+ *
+ * Ämnen (I4): pluggets ämnen är teckenkategorierna, inga egna ämnen.
+ * amnen(tecken, omfang) -> [{ id, namn, antal }] de kategorier som har minst ett tecken,
+ *     i A5:s ordning (omfang.kategorier[].ordning, annars listans ordning). En kategori som
+ *     finns i tecknen men inte i ordningen läggs sist, i den ordning den först dyker upp;
+ *     'ovrigt' allra sist. tecken: [{ id, kategori }] (från teckenMedKategori) eller
+ *     receptkartan ur data/tecken.json, som då först görs om med teckenMedKategori.
+ *     Tomma ämnen tas inte med.
  *
  * Sätter globalThis.PluggSkarm (webbläsaren: window.PluggSkarm) och module.exports.
  */
@@ -27,7 +45,33 @@
       if (!k || typeof k.id !== 'string' || !Array.isArray(k.tecken)) continue;
       for (const t of k.tecken) if (typeof t === 'string' && !(t in karta)) karta[t] = k.id;
     }
-    return Object.keys(recept || {}).map((id) => ({ id, kategori: karta[id] || OVRIGT }));
+    // Kategorin ur omfang.json går först; ett eget fält kategori i receptet är reserv.
+    return Object.keys(recept || {}).map((id) => {
+      const egen = recept[id] && typeof recept[id].kategori === 'string' && recept[id].kategori;
+      return { id, kategori: karta[id] || egen || OVRIGT };
+    });
+  }
+
+  function amnen(tecken, omfang) {
+    const lista = Array.isArray(tecken) ? tecken : teckenMedKategori(tecken, omfang);
+    const kat = omfang && Array.isArray(omfang.kategorier) ? omfang.kategorier.filter((k) => k && typeof k.id === 'string') : [];
+    const plats = Object.create(null);
+    const namn = Object.create(null);
+    kat.forEach((k, i) => {
+      plats[k.id] = Number.isFinite(k.ordning) ? k.ordning : i + 1;
+      namn[k.id] = k.namn || k.id;
+    });
+    const antal = new Map(); // Map behåller ordningen tecknen dyker upp i
+    for (const t of lista) {
+      if (!t || typeof t.id !== 'string') continue;
+      const k = t.kategori || OVRIGT;
+      antal.set(k, (antal.get(k) || 0) + 1);
+    }
+    const forst = [...antal.keys()];
+    const nyckel = (k) => (k === OVRIGT ? [2, 0] : k in plats ? [0, plats[k]] : [1, forst.indexOf(k)]);
+    return forst
+      .sort((a, b) => { const x = nyckel(a), y = nyckel(b); return x[0] - y[0] || x[1] - y[1]; })
+      .map((id) => ({ id, namn: id === OVRIGT ? 'Övrigt' : namn[id] || id, antal: antal.get(id) }));
   }
 
   /** Korten som karta { id: kort }, oavsett om de kommer som lista eller karta. */
@@ -72,7 +116,45 @@
     return JSON.stringify({ valda: sparat.valda || [], lador: sparat.lador || [] });
   }
 
-  const PluggSkarm = { NYCKEL, OVRIGT, teckenMedKategori, raknaPerKategori, kategoriEtikett, tolkaSparat, sparatTillText };
+  const OMGANG = 20;
+
+  function kortForTecken(tecken, lador, nu) {
+    const kort = kortKarta(lador);
+    return (tecken || []).filter((t) => t && typeof t.id === 'string').map((t) => {
+      const k = kort[t.id] || Pluggkort.nyttKort(t.id, nu);
+      return { id: t.id, lada: k.lada, nasta: k.nasta, kategori: t.kategori || OVRIGT };
+    });
+  }
+
+  function omgang(kortlista, nu, valdaKategorier, max = OMGANG) {
+    const valda = new Set(valdaKategorier || []);
+    const iValda = (kortlista || []).filter((k) => k && valda.has(k.kategori || OVRIGT));
+    return Pluggkort.paTur(iValda, nu).slice(0, Math.max(0, max));
+  }
+
+  function svagaste(kortlista, n = OMGANG) {
+    return (kortlista || [])
+      .filter((k) => k && Pluggkort.LADOR.includes(k.lada))
+      .slice()
+      .sort((a, b) => a.lada - b.lada || a.nasta - b.nasta)
+      .slice(0, Math.max(0, n));
+  }
+
+  function behoverPaus(antalSvarade) {
+    return Number.isInteger(antalSvarade) && antalSvarade > 0 && antalSvarade % OMGANG === 0;
+  }
+
+  function uppdateraLador(lador, kort) {
+    const ren = { id: kort.id, lada: kort.lada, nasta: kort.nasta };
+    const ut = (lador || []).filter((k) => k.id !== kort.id);
+    ut.push(ren);
+    return ut;
+  }
+
+  const PluggSkarm = {
+    NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, kategoriEtikett, tolkaSparat, sparatTillText,
+    kortForTecken, omgang, svagaste, behoverPaus, uppdateraLador,
+  };
   root.PluggSkarm = PluggSkarm;
   if (typeof module !== 'undefined' && module.exports) module.exports = PluggSkarm;
 })(typeof window !== 'undefined' ? window : globalThis);

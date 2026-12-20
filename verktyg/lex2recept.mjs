@@ -149,9 +149,19 @@ function tolkaSegment(text, symboler) {
 function senareSegment(seg, nr, nu) {
   const { t, rorelser } = seg;
   const varfor = (x) => x + ' i segment ' + nr;
-  if (t.V) return lucka('B36', varfor('passiv hand'));
+  // B42 (sprint 51): en passiv hand i ett senare segment (förlåt: kontakt ovanpå flata handen
+  // i segment 2) läses som i segment 1: en stilla vänsterhand (V) som står i neutralrummet
+  // hela tecknet. Finns redan en passiv hand måste den vara densamma.
+  if (t.V) {
+    const v = hand(t.V);
+    if (nu.V && JSON.stringify(nu.V) !== JSON.stringify(v)) return lucka('B36', varfor('ny passiv hand'));
+    if (t.vaxelvis) return lucka('B42', varfor('växelvis'));
+    nu.V = v;
+    nu.tva = true;
+  }
   const ut = [];
   const h = t.H ? hand(t.H) : {};
+  if (t.V && !t.H) return lucka('B36', varfor('passiv hand utan aktiv hand'));
   const byt = {};
   if (h.rikt !== undefined && h.rikt !== nu.rikt) byt.rikt = h.rikt;
   if (h.vrid !== undefined && h.vrid !== nu.vrid) byt.vrid = h.vrid;
@@ -206,19 +216,40 @@ export function lex2recept(rad, symboler, { segment: dela = true } = {}) {
   if (!t.V && rorelser.some((s) => s.tvahand !== undefined)) return lucka('B28', 'tvåhandsrörelse utan passiv hand');
 
   const h = hand(t.H);
-  const recept = { ord, lex: id, form: h.form };
+  const recept = { ord, lex: id };
+  // B42 (sprint 51): växelvis med två händer (bil: knutna händer förs upp och ned växelvis).
+  // Båda händerna rör sig (hander 'båda') i motfas (vaxelvis, motorn speglar vänsterhandens
+  // höjd och djup). Varje rörelse går fram och tillbaka, upprepat en gång. Startläget är
+  // neutralrummet, inte 'andra', eftersom ingen hand är stilla.
+  if (t.vaxelvis) {
+    if (!t.V) return lucka('B42', 'växelvis utan två händer');
+    if (segment.length > 1) return lucka('B42', 'växelvis i flera segment');
+    if (t.kontakt || t.medial) return lucka('B42', 'växelvis med kontakt');
+    if (!rorelser.length || rorelser.some((s) => s.typ !== 'för' || s.tvahand !== undefined || typeof s.hall !== 'string' || !SIDLED[s.hall])) {
+      return lucka('B42', 'växelvis med annan rörelse än för');
+    }
+    Object.assign(recept, { hander: 'båda', vaxelvis: true, form: h.form });
+    if (h.rikt !== undefined) recept.rikt = h.rikt;
+    if (h.vrid !== undefined) recept.vrid = h.vrid;
+    recept.start = { lage: 'neutral' };
+    const fram = rorelser.flatMap((s) => [{ ...s, langd: LANGD_FOR / 2, tid: TID_FOR / 2 }, { ...s, hall: SIDLED[s.hall], langd: LANGD_FOR / 2, tid: TID_FOR / 2 }]);
+    recept.steg = [{ typ: 'håll', tid: TID_HALL }, { typ: 'upprepa', n: 2, steg: fram }, { typ: 'håll', tid: TID_HALL }];
+    return recept;
+  }
+  recept.form = h.form;
   if (h.rikt !== undefined) recept.rikt = h.rikt;
   if (h.vrid !== undefined) recept.vrid = h.vrid;
   if (t.V) recept.V = { ...hand(t.V), start: { lage: 'neutralmitt' }, steg: [] };
   const plats = t.V ? 'andra' : motorLage(t.lage);
   recept.start = t.kontakt ? { kontakt: plats } : { lage: plats };
   const alla = [...rorelser];
-  const nu = { ...h, tva: Boolean(t.V) };
+  const nu = { ...h, tva: Boolean(t.V), V: t.V ? hand(t.V) : undefined };
   for (let i = 1; i < segment.length; i++) {
     const s = senareSegment(segment[i], i + 1, nu);
     if (s.lucka) return s;
     alla.push(...s);
   }
+  if (nu.V && !recept.V) recept.V = { ...nu.V, start: { lage: 'neutralmitt' }, steg: [] };
   const ut = upprepning(alla, recept.start);
   if (ut.lucka) return ut;
   recept.steg = [{ typ: 'håll', tid: TID_HALL }, ...ut, { typ: 'håll', tid: TID_HALL }];

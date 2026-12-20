@@ -168,9 +168,10 @@ test('B41: regelark-01.jpg har setts och varje regel är regel-ok eller har en �
   }
   for (const kod of B41_OPPNA) {
     const r = rader.get(kod);
-    assert.equal(r['regel-ok'], '', kod);
     assert.ok(r.ark >= 1, kod + ': arket har setts');
-    assert.match(r.fraga, /B41/, kod);
+    // E16 (sprint 51): de öppna B41-frågorna avgjordes av teamet (regel-ok och beslut).
+    if (r['regel-ok'] === '2026-12-20') assert.match(r.beslut, /E16.*teamets val.*kan ändras av produktägaren/, kod);
+    else { assert.equal(r['regel-ok'], '', kod); assert.match(r.fraga, /B41/, kod); }
   }
   // Varje pilotregel på regelark-01.jpg är nu antingen regel-ok eller har en fråga från B41.
   const pa01 = (await pilotregler()).filter((r) => r.arkfil === 'regelark-01.jpg 2026-12-20');

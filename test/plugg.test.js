@@ -1,4 +1,4 @@
-// I6 (första halvan): Pluggkortsskärmen. Räkningen i app/plugg.js och sidan app/plugg.html.
+// I6: Pluggkortsskärmen och övningen (paus efter 20 kort, Öva ändå). Räkningen i app/plugg.js och sidan app/plugg.html.
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -79,12 +79,12 @@ test('sparat val: tolkas tåligt och går fram och tillbaka under nyckeln pluggk
   assert.deepStrictEqual(P.tolkaSparat(trasig), { valda: ['djur'], lador: [] });
 });
 
-test('plugg.html: rubrik, kategorifält, inaktiv Börja plugga, localStorage och skript', () => {
+test('plugg.html: rubrik, kategorifält, Starta omgång, localStorage och skript', () => {
   const html = las('app/plugg.html');
   assert.match(html, /<h1>Pluggkort<\/h1>/);
-  assert.match(html, /<fieldset id="kategorier">/);
-  assert.match(html, /id="borja" disabled[^>]*>Börja plugga</);
-  assert.match(html, /kommer snart/);
+  assert.match(html, /<fieldset id="kategorier"[^>]*>/);
+  assert.match(html, /<button type="button"[^>]*id="borja"[^>]*>Starta omgång<\/button>/);
+  assert.doesNotMatch(html, /kommer snart/);
   assert.match(html, /localStorage\.setItem\(P\.NYCKEL/);
   assert.match(html, /localStorage\.getItem\(P\.NYCKEL\)/);
   for (const s of ['./kort.js', './spel.js', './plugg.js']) assert.ok(html.includes(`src="${s}"`), s);
@@ -112,4 +112,157 @@ test('bygget tar med plugg.html och plugg.js med sökvägar till sajtens rot', a
   } finally {
     fs.rmSync(ut, { recursive: true, force: true });
   }
+});
+
+// --- I6, andra halvan: omgång, Öva ändå och paus ---
+
+/** n påhittade kort: varannan i djur, varannan i farger, alla på tur. */
+function mangaKort(n, nu) {
+  return Array.from({ length: n }, (_, i) => ({
+    id: 't' + i, lada: i % 3, nasta: nu - i * 1000, kategori: i % 2 ? 'farger' : 'djur',
+  }));
+}
+
+test('omgang: högst 20 kort, bara valda kategorier och bara kort på tur', () => {
+  const kort = mangaKort(60, NU);
+  const o = P.omgang(kort, NU, ['djur']);
+  assert.strictEqual(o.length, 20);
+  assert.ok(o.every((k) => k.kategori === 'djur'));
+  assert.strictEqual(P.omgang(kort, NU, ['djur', 'farger']).length, 20);
+  assert.strictEqual(P.omgang(kort, NU, ['djur'], 5).length, 5);
+  assert.deepStrictEqual(P.omgang(kort, NU, []), []);
+  // Ett kort som inte är på tur kommer inte med, och ordningen följer Pluggkort.paTur.
+  const blandat = [
+    { id: 'sen', lada: 1, nasta: NU + DAG, kategori: 'djur' },
+    { id: 'b', lada: 2, nasta: NU - 10, kategori: 'djur' },
+    { id: 'a', lada: 0, nasta: NU - 5, kategori: 'djur' },
+  ];
+  assert.deepStrictEqual(P.omgang(blandat, NU, ['djur']).map((k) => k.id), ['a', 'b']);
+  // Kort utan kategori räknas som övrigt.
+  assert.strictEqual(P.omgang([{ id: 'x', lada: 0, nasta: NU }], NU, ['ovrigt']).length, 1);
+});
+
+test('svagaste: lägsta lådan först, sedan äldst övad, högst n', () => {
+  const kort = [
+    { id: 'hog', lada: 5, nasta: NU + 1 * DAG },
+    { id: 'l2ny', lada: 2, nasta: NU + 2 * DAG },
+    { id: 'l2gammal', lada: 2, nasta: NU + 1 * DAG },
+    { id: 'l1', lada: 1, nasta: NU + 1 * DAG },
+  ];
+  assert.deepStrictEqual(P.svagaste(kort).map((k) => k.id), ['l1', 'l2gammal', 'l2ny', 'hog']);
+  assert.deepStrictEqual(P.svagaste(kort, 2).map((k) => k.id), ['l1', 'l2gammal']);
+  assert.strictEqual(P.svagaste(mangaKort(50, NU)).length, 20);
+  // Listan som skickas in ändras inte.
+  assert.strictEqual(kort[0].id, 'hog');
+});
+
+test('Öva ändå: när inget är på tur är omgången tom och svagaste ger korten', () => {
+  const sitter = [
+    { id: 'a', lada: 3, nasta: NU + DAG, kategori: 'djur' },
+    { id: 'b', lada: 1, nasta: NU + DAG, kategori: 'djur' },
+  ];
+  assert.deepStrictEqual(P.omgang(sitter, NU, ['djur']), []);
+  assert.deepStrictEqual(P.svagaste(sitter).map((k) => k.id), ['b', 'a']);
+});
+
+test('behoverPaus är sant var 20:e kort', () => {
+  assert.strictEqual(P.behoverPaus(20), true);
+  assert.strictEqual(P.behoverPaus(19), false);
+  assert.strictEqual(P.behoverPaus(40), true);
+  assert.strictEqual(P.behoverPaus(21), false);
+  assert.strictEqual(P.behoverPaus(0), false);
+});
+
+test('kortForTecken ger nya kort för nya tecken och uppdateraLador sparar utan kategori', () => {
+  const aaa = { id: 'aaa', lada: 2, nasta: NU + DAG };
+  const kort = P.kortForTecken(TECKEN, [aaa], NU);
+  assert.deepStrictEqual(kort, [
+    { id: 'aaa', lada: 2, nasta: NU + DAG, kategori: 'djur' },
+    { id: 'bbb', lada: 0, nasta: NU, kategori: 'djur' },
+    { id: 'ccc', lada: 0, nasta: NU, kategori: 'farger' },
+  ]);
+  const svarat = K.svara(kort[1], true, NU);
+  const lador = P.uppdateraLador([aaa], svarat);
+  assert.deepStrictEqual(lador, [aaa, { id: 'bbb', lada: 1, nasta: NU + DAG }]);
+  // Ett kort som redan finns ersätts.
+  assert.strictEqual(P.uppdateraLador(lador, K.svara(kort[0], false, NU)).filter((k) => k.id === 'aaa').length, 1);
+  // Det sparade går fram och tillbaka.
+  assert.deepStrictEqual(P.tolkaSparat(P.sparatTillText({ valda: ['djur'], lador })).lador, lador);
+});
+
+test('plugg.html: övningsvyn har Kunde, Kunde inte, Öva ändå och pausrutan med Fortsätt och Sluta', () => {
+  const html = las('app/plugg.html');
+  assert.ok(html.includes('Öva ändå'));
+  assert.ok(html.includes('Inget på tur – öva de svagaste'));
+  assert.match(html, /<button type="button"[^>]*id="kunde">Kunde<\/button>/);
+  assert.match(html, /<button type="button"[^>]*id="kundeinte">Kunde inte<\/button>/);
+  const paus = html.match(/<div class="kort" id="pausruta"[\s\S]*?<\/div>\s*<\/div>/);
+  assert.ok(paus, 'pausrutan saknas');
+  assert.match(paus[0], />Paus</);
+  assert.match(paus[0], /<button type="button"[^>]*id="fortsatt">Fortsätt<\/button>/);
+  assert.match(paus[0], /<button type="button"[^>]*id="sluta">Sluta<\/button>/);
+  assert.match(html, /P\.behoverPaus\(/);
+  assert.match(html, /P\.svagaste\(/);
+  assert.match(html, /K\.svara\(/);
+});
+
+// --- I4: teckenkategorierna är pluggets ämnen ---
+// A5:s kategorilista (docs/backlogg.csv, A5) i den ordning den står där.
+const A5 = ['Räddning', 'Pekningar och personer', 'Frågor', 'Ja och nej', 'Känslor', 'Familj', 'Mat och fika',
+  'Tid', 'Siffror', 'Färger', 'Djur', 'Hemma, skola och jobb', 'Resa och väder', 'Vardagsverb', 'Beskrivande ord'];
+
+test('I4: kategorierna i omfang.json är A5:s lista i A5:s ordning', () => {
+  const omfang = require('../data/omfang.json');
+  const sorterade = omfang.kategorier.slice().sort((a, b) => a.ordning - b.ordning);
+  assert.deepStrictEqual(sorterade.map((k) => k.namn), A5);
+});
+
+test('I4: amnen(data) är exakt de unika kategorierna i data/tecken.json i A5-ordning, inga tomma, inget saknas', () => {
+  const recept = require('../data/tecken.json');
+  const omfang = require('../data/omfang.json');
+  const tecken = P.teckenMedKategori(recept, omfang);
+  const a = P.amnen(tecken, omfang);
+  // Receptkartan direkt ger samma ämnen.
+  assert.deepStrictEqual(P.amnen(recept, omfang), a);
+  const unika = [...new Set(tecken.map((t) => t.kategori))];
+  assert.deepStrictEqual(a.map((x) => x.id).slice().sort(), unika.slice().sort(), 'samma kategorier, inga egna ämnen');
+  // A5-ordning: namnen kommer i samma inbördes ordning som i A5 (övrigt sist om det finns).
+  const kanda = a.filter((x) => x.id !== P.OVRIGT).map((x) => A5.indexOf(x.namn));
+  assert.ok(kanda.every((i) => i >= 0), 'varje ämne är en A5-kategori');
+  assert.deepStrictEqual(kanda, kanda.slice().sort((x, y) => x - y));
+  for (const x of a) {
+    assert.ok(x.antal > 0, `ämnet ${x.id} saknar tecken`);
+    assert.strictEqual(x.antal, tecken.filter((t) => t.kategori === x.id).length, x.id);
+  }
+  assert.strictEqual(a.reduce((s, x) => s + x.antal, 0), Object.keys(recept).length, 'inget tecken saknas');
+});
+
+test('I4: amnen visar inte tomma ämnen, lägger okända kategorier sist och övrigt allra sist', () => {
+  const omfang = { kategorier: [
+    { id: 'djur', namn: 'Djur', ordning: 11, tecken: [] },
+    { id: 'raddning', namn: 'Räddning', ordning: 1, tecken: [] },
+    { id: 'tid', namn: 'Tid', ordning: 8, tecken: [] },
+  ] };
+  const t = [
+    { id: 'a', kategori: 'ovrigt' }, { id: 'b', kategori: 'zebror' }, { id: 'c', kategori: 'djur' },
+    { id: 'd', kategori: 'raddning' }, { id: 'e', kategori: 'aaa' }, { id: 'f', kategori: 'djur' },
+  ];
+  assert.deepStrictEqual(P.amnen(t, omfang), [
+    { id: 'raddning', namn: 'Räddning', antal: 1 },
+    { id: 'djur', namn: 'Djur', antal: 2 },
+    { id: 'zebror', namn: 'zebror', antal: 1 },
+    { id: 'aaa', namn: 'aaa', antal: 1 },
+    { id: 'ovrigt', namn: 'Övrigt', antal: 1 },
+  ]);
+  assert.deepStrictEqual(P.amnen([], omfang), []);
+  // Ett eget fält kategori i receptet används när omfang.json saknar tecknet.
+  assert.deepStrictEqual(P.amnen({ x: { kategori: 'tid' } }, omfang), [{ id: 'tid', namn: 'Tid', antal: 1 }]);
+});
+
+test('I4: plugg.html har rubriken Ämnen med hint och bygger ämnena med P.amnen', () => {
+  const html = las('app/plugg.html');
+  assert.match(html, /<legend>Ämnen<\/legend>/);
+  assert.ok(html.includes('Välj vilka ämnen du vill plugga.'));
+  assert.match(html, /P\.amnen\(/);
+  assert.doesNotMatch(html, /<legend>Kategorier<\/legend>/);
 });

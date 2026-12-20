@@ -25,6 +25,9 @@ async function fixturRad(id) {
   const rader = lasCsv(fs.readFileSync(path.join(rot, 'test/fixtur/lexikon-utdrag.csv'), 'utf8'));
   const rad = rader.find((r) => r[0] === id);
   assert.ok(rad, `raden ${id} finns i fixturen`);
+  // Sprint 51: kaffe har en tillagd växelvis-symbol i fixturen (testrad för väntelistan); här
+  // används den riktiga raden.
+  if (id === '02042') return [rad[0], rad[1].replace(String.fromCodePoint(0x10c987), ''), ...rad.slice(2)];
   return rad;
 }
 
@@ -320,4 +323,48 @@ test('B42: divergerar följt av slå (inte 00646) ger för-steg med tvahand och 
   const r = await b42Recept('00646');
   assert.ok(r.steg.some((s) => s.typ === 'för' && s.tvahand === 'divergera'));
   assert.ok(r.steg.some((s) => s.typ === 'slå' && s.hall === 'fram'));
+});
+
+// B42 (sprint 51): dumpens rader för bil och förlåt (test/fixtur/lexikon-b42-s51.csv).
+async function s51Rad(id) {
+  const { lasCsv } = await imp('verktyg/lexikon.mjs');
+  const rader = lasCsv(fs.readFileSync(path.join(rot, 'test/fixtur/lexikon-b42-s51.csv'), 'utf8'));
+  const rad = rader.find((r) => r[0] === id);
+  assert.ok(rad, `raden ${id} finns i fixturen`);
+  return rad;
+}
+
+test('B42 (sprint 51): bil (02158, växelvis) blir ett tvåhandsrecept i motfas som klarar valideraRecept', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const r = lex2recept(await s51Rad('02158'), symboler);
+  assert.equal(r.lucka, undefined, JSON.stringify(r));
+  assert.equal(r.hander, 'båda');
+  assert.equal(r.vaxelvis, true);
+  assert.equal(r.form, 'knuten');
+  assert.deepEqual(r.start, { lage: 'neutral' });
+  const upp = r.steg.find((s) => s.typ === 'upprepa');
+  assert.ok(upp, 'rörelsen upprepas');
+  assert.deepEqual(upp.steg.map((s) => s.hall), ['upp', 'ned']);
+  const { valideraRecept } = require(path.join(rot, 'motor/validera.js'));
+  assert.deepEqual(valideraRecept('bil', r), []);
+});
+
+test('B42 (sprint 51): växelvis med en hand ger lucka B42, inte ett recept', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const rad = await fixturRad('02042');
+  const r = lex2recept([rad[0], rad[1] + String.fromCodePoint(0x10c987), rad[2]], symboler);
+  assert.equal(r.lucka, 'B42');
+});
+
+test('B42 (sprint 51): förlåt (10053) läser passiva handen i segment 2 som en stilla vänsterhand', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const r = lex2recept(await s51Rad('10053'), symboler);
+  assert.equal(r.lucka, undefined, JSON.stringify(r));
+  assert.deepEqual(r.start, { kontakt: 'kind' });
+  assert.equal(r.V.form, 'flat');
+  assert.deepEqual(r.V.start, { lage: 'neutralmitt' });
+  assert.ok(r.steg.some((s) => s.typ === 'kontakt' && s.kontakt === 'andra'), 'kontakt ovanpå flata handen');
+  assert.ok(r.steg.some((s) => s.typ === 'för' && s.hall === 'höger'));
+  const { valideraRecept } = require(path.join(rot, 'motor/validera.js'));
+  assert.deepEqual(valideraRecept('förlåt', r), []);
 });

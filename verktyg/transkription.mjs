@@ -89,7 +89,9 @@ export function tolka(transkription, symboler) {
   for (const c of [...String(transkription ?? '')]) {
     const kod = kodpunkt(c);
     const rad = rader.get(kod);
-    const token = rad?.token ?? ATTITYD[kod];
+    // B42 (sprint 51): receptfalt är ett fält på receptnivå. Sprint 52 blev växelvis en token
+    // ({ vaxelvis: true }); receptfalt läses kvar för äldre rader.
+    const token = rad?.token ?? rad?.receptfalt ?? ATTITYD[kod];
     if (!token) {
       if (rad && rad.lucka) {
         res.luckor.push({ kod, lucka: rad.lucka, namn: rad.namn });
@@ -120,6 +122,9 @@ export function tolka(transkription, symboler) {
       if (token.vrid !== undefined && h.vrid === undefined) h.vrid = token.vrid;
       continue;
     }
+    // B42 (sprint 51): interaktionsart växelvis (U+10C987, token { vaxelvis: true }) betyder att
+    // händerna rör sig i motfas. Den är ingen rörelse i sig utan en egenskap hos tecknet.
+    if (token.vaxelvis !== undefined) { res.vaxelvis = Boolean(token.vaxelvis); continue; }
     if (token['start.lage'] !== undefined && fore) { lage = token['start.lage']; continue; }
     if (token['start.kontakt'] !== undefined) { res.kontakt = true; fore = false; continue; }
     const typ = token['steg.typ'];
