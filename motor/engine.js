@@ -531,13 +531,17 @@
             const u = vek(s.u, sida), w = vek(s.w, sida);
             const rr = s.radie == null ? 0.03 : s.radie, varv = s.varv || 1, n8 = 10;
             const bas = nu.los, W0 = nu.W;
-            for (let i = 1; i <= n8 * varv; i++) {
+            // B7: med form byts handformen under rörelsen. Fingervinklarna blandas linjärt
+            // (samma lin-easing som banan) från formen vid stegets start till målformen.
+            const F0 = nu.form, Fmal = s.form ? handform(s.form) : null, N = n8 * varv;
+            for (let i = 1; i <= N; i++) {
               const a = (i / n8) * 2 * Math.PI;
               const p = kopia(nu);
+              if (Fmal) p.form = blandaForm(F0, Fmal, i / N);
               const f = V.add(V.mul(u, (Math.cos(a) - 1) * rr), V.mul(w, Math.sin(a) * rr));
               p.W = V.add(W0, f); p.los = bas ? (d, n, fm) => V.add(bas(d, n, fm), f) : null;
               lagg(p, (s.tid || 0.5) / n8, 'lin');
-              if (i === n8 * varv) nu = p;
+              if (i === N) nu = p;
             }
             break;
           }

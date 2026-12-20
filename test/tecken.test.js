@@ -27,7 +27,10 @@ test('korKedja mot fixturen skriver teckenko.md och en loggrad, deterministiskt 
     const md2 = fs.readFileSync(path.join(kat, 'teckenko.md'), 'utf8');
     const tid = Date.now() - t0;
     assert.ok(tid < 60000, `kedjan tog ${tid} ms`);
-    assert.strictEqual(md1, md2, 'två körningar ska ge samma kö');
+    const utanTid = (m) => m.replace(/^Körtid: .*$/m, '');
+    assert.strictEqual(utanTid(md1), utanTid(md2), 'två körningar ska ge samma kö');
+    assert.match(md1, /^Körtid: \d+ ms \(gräns 60 s\)\.$/m);
+    assert.ok(a.tidMs < 60000, `kedjan mätte ${a.tidMs} ms`);
     assert.strictEqual(a.loggrad, b.loggrad);
 
     assert.match(md1, /Stockholms universitet/);
@@ -43,11 +46,11 @@ test('korKedja mot fixturen skriver teckenko.md och en loggrad, deterministiskt 
 
     const logg = fs.readFileSync(path.join(kat, 'produktionslogg.csv'), 'utf8').trim().split('\n');
     assert.strictEqual(logg[0], LOGGRUBRIK);
-    assert.strictEqual(logg.length, 3, 'en rubrikrad och en rad per körning');
+    assert.strictEqual(logg.length, 2, 'en rubrikrad och ingen dubblettrad för samma körning');
     const falt = logg[1].split(';');
-    assert.strictEqual(falt.length, 6);
+    assert.strictEqual(falt.length, 7);
     assert.strictEqual(falt[0], '2026-12-20');
-    assert.deepStrictEqual(falt.slice(1).map(Number), [a.tecken, a.grona, a.vantar, a.fel, a.regelTittar]);
+    assert.deepStrictEqual(falt.slice(1).map(Number), [a.tecken, a.grona, a.vantar, a.fel, a.regelTittar, 0]);
   } finally {
     fs.rmSync(kat, { recursive: true, force: true });
   }
@@ -69,7 +72,7 @@ test('symboler utan ark ger regel_tittar 0 i loggraden', async () => {
     const symFil = path.join(kat, 'symboler.json');
     fs.writeFileSync(symFil, JSON.stringify(sym));
     const r = korKedja({ kalla: fixtur, symbolerSokvag: symFil, utKatalog: kat, datum: '2026-12-20' });
-    assert.ok(r.loggrad.endsWith(';0'));
+    assert.ok(r.loggrad.endsWith(';0;0'), r.loggrad);
   } finally {
     fs.rmSync(kat, { recursive: true, force: true });
   }
@@ -195,6 +198,81 @@ test('testaren (sprint 38): varje väntande tecken har orsak och mätvärdet ej 
     const efter = r.md.split('## ' + VANTARUBRIK)[1];
     const rader = efter.split('\n').filter((x) => x.startsWith('- '));
     assert.ok(rader.length > 0, 'fixturen ger väntande tecken');
-    for (const x of rader) assert.match(x, /: lucka B\d+.*\(mätvärde: ej mätt\)$/, x);
+    for (const x of rader) assert.match(x, /: (lucka B\d+|regelfråga, \S+: .+).*\(mätvärde: ej mätt\)$/, x);
   } finally { fs.rmSync(ut, { recursive: true, force: true }); }
+});
+
+test('B30: loggens huvud har regel-tittar och tokens, gamla rader får tomt tokens och dubbletter loggas inte', async () => {
+  const { uppdateraLogg, LOGGRUBRIK } = await lasTecken();
+  const huvud = LOGGRUBRIK.split(';');
+  assert.ok(huvud.includes('tokens') && huvud.includes('regel-tittar'));
+  const gammal = 'datum;tecken;grona;vantar;fel;regel-tittar\n2026-12-20;24;2;22;0;6\n2026-12-20;24;2;22;0;6\n';
+  const ny = uppdateraLogg(gammal, '2026-12-21;24;3;21;0;7;0').trim().split('\n');
+  assert.deepStrictEqual(ny, [LOGGRUBRIK, '2026-12-20;24;2;22;0;6;', '2026-12-21;24;3;21;0;7;0']);
+  const igen = uppdateraLogg(ny.join('\n'), '2026-12-21;24;3;21;0;7;0').trim().split('\n');
+  assert.strictEqual(igen.length, 3, 'samma datum och värden ger ingen ny rad');
+  // Den incheckade loggen har det nya huvudet, tomt tokens på gamla rader och inga dubbletter i följd.
+  const fil = fs.readFileSync(path.join(rot, 'planering/produktionslogg.csv'), 'utf8').trim().split('\n');
+  assert.strictEqual(fil[0], LOGGRUBRIK);
+  for (let i = 1; i < fil.length; i++) {
+    assert.strictEqual(fil[i].split(';').length, huvud.length, fil[i]);
+    assert.notStrictEqual(fil[i], fil[i - 1], 'dubblettrad i produktionslogg.csv');
+  }
+});
+
+test('B30: agentko innehåller aldrig väntande tecken och teckenko.md har rubriken Väntar', async () => {
+  const { korKedja, agentko, VANTARUBRIK } = await lasTecken();
+  assert.strictEqual(VANTARUBRIK, 'Väntar (skickas inte till agenten)');
+  const kat = fs.mkdtempSync(path.join(os.tmpdir(), 'teckenko-'));
+  try {
+    const t0 = performance.now();
+    const r = korKedja({ kalla: fixtur, utKatalog: kat, datum: '2026-12-20' });
+    assert.ok(performance.now() - t0 < 60000);
+    const md = fs.readFileSync(path.join(kat, 'teckenko.md'), 'utf8');
+    assert.ok(md.includes('## ' + VANTARUBRIK));
+    assert.ok(r.vantarLista.length > 0, 'fixturen ger väntande tecken');
+    const ko = agentko(r);
+    const vantande = new Set(r.vantarLista.map((v) => v.ord));
+    for (const t of ko) assert.ok(!vantande.has(t.ord), `${t.ord} väntar men skickas till agenten`);
+    assert.deepStrictEqual(ko, r.felLista.filter((t) => !vantande.has(t.ord)));
+  } finally { fs.rmSync(kat, { recursive: true, force: true }); }
+  // Konstruerat resultat: ett tecken som både har fel och väntar skickas inte.
+  const ko = agentko({ felLista: [{ ord: 'a', lex: '1' }, { ord: 'b', lex: '2' }], vantarLista: [{ ord: 'b', lex: '2', lucka: 'B9' }] });
+  assert.deepStrictEqual(ko.map((t) => t.ord), ['a']);
+});
+
+test('B30: en öppen regelfråga i symboler.json gör tecknet väntande', async () => {
+  const { korKedja, agentko, oppnaFragor, VANTARUBRIK } = await lasTecken();
+  assert.strictEqual(oppnaFragor({ rader: [{ kod: 'x', fraga: 'vilken?', 'regel-ok': '2026-12-20', forekomst: ['1'] }] }).size, 0);
+  assert.strictEqual(oppnaFragor({ rader: [{ kod: 'x', fraga: 'vilken?', 'regel-ok': '', forekomst: ['1'] }] }).get('1').kod, 'x');
+  const kat = fs.mkdtempSync(path.join(os.tmpdir(), 'teckenko-'));
+  try {
+    const sym = JSON.parse(fs.readFileSync(path.join(rot, 'data/lexikon/symboler.json'), 'utf8'));
+    for (const r of sym.rader) { delete r.fraga; r['regel-ok'] = '2026-12-20'; }
+    const symFil = path.join(kat, 'symboler.json');
+    fs.writeFileSync(symFil, JSON.stringify(sym));
+    const fore = korKedja({ kalla: fixtur, symbolerSokvag: symFil, utKatalog: kat, datum: '2026-12-20' });
+    const lexIn = fs.readFileSync(fixtur, 'utf8').split('\n').map((l) => (l.match(/^"(\d+)"/) ?? [])[1]).filter(Boolean);
+    sym.rader.push({ kod: 'U+TEST', grupp: 'test', namn: 'test', token: {}, 'regel-ok': '', fraga: 'öppen testfråga', forekomst: lexIn });
+    fs.writeFileSync(symFil, JSON.stringify(sym));
+    const r = korKedja({ kalla: fixtur, symbolerSokvag: symFil, utKatalog: kat, datum: '2026-12-20' });
+    assert.strictEqual(r.grona, 0, 'inget tecken med öppen regelfråga får vara grönt');
+    assert.strictEqual(r.fel, 0);
+    assert.deepStrictEqual(agentko(r), []);
+    assert.strictEqual(r.vantar, fore.grona + fore.vantar + fore.fel);
+    if (fore.grona + fore.fel > 0) assert.match(r.md.split('## ' + VANTARUBRIK)[1], /regelfråga, U\+TEST: öppen testfråga/);
+  } finally { fs.rmSync(kat, { recursive: true, force: true }); }
+});
+
+// Testaren (sprint 39): den incheckade kön skiljer väntande tecken från Inte gröna, och inget
+// väntande tecken står också i tabellen Inte gröna (den lista som agenten får).
+test('testaren: incheckade teckenko.md har inga väntande tecken bland Inte gröna', async () => {
+  const { VANTARUBRIK } = await lasTecken();
+  const md = fs.readFileSync(path.join(rot, 'planering/teckenko.md'), 'utf8');
+  assert.ok(md.includes('## ' + VANTARUBRIK), 'rubriken Väntar saknas');
+  const [fore, vantarDel] = md.split('## ' + VANTARUBRIK);
+  const inteGrona = fore.split('## Inte gröna')[1] ?? '';
+  const vantande = [...vantarDel.matchAll(/^- (.+?) \((\d+)\):/gm)].map((m) => m[2]);
+  for (const lex of vantande) assert.ok(!inteGrona.includes('| ' + lex + ' |'), lex + ' står både som väntande och i Inte gröna');
+  assert.match(md, /Körtid: \d+ ms \(gräns 60 s\)\./);
 });

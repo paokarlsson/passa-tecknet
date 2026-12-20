@@ -45,7 +45,7 @@
     'slå': ['hall', 'grader', 'langd', 'form'],
     'vrid': ['till', 'grader', 'form'],
     'form': ['till'],
-    'cirkel': ['u', 'w', 'radie', 'varv'],
+    'cirkel': ['u', 'w', 'radie', 'varv', 'form'],  // B7: form = handform att byta till under varven
     'upprepa': ['n', 'steg', 'krymp'],
     'sicksack': ['hall', 'tvär', 'tvar', 'antal', 'bredd', 'langd'],
     'spiral': ['u', 'w', 'radie', 'slutradie', 'varv', 'fram', 'langd'],

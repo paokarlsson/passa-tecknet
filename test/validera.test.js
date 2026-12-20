@@ -460,7 +460,7 @@ test('B18: fält som inte hör till stegtypen ger fel', () => {
     [{ typ: 'håll', del: 'toppar' }, 'del'],
     [{ typ: 'för', hall: 'fram', mot: 'mun' }, 'mot'],
     [{ typ: 'för', hall: 'fram', lyft: 0.02 }, 'lyft'],
-    [{ typ: 'cirkel', u: 'upp', w: 'höger', form: 'flat' }, 'form'],
+    [{ typ: 'cirkel', u: 'upp', w: 'höger', langd: 0.1 }, 'langd'],
     [{ typ: 'form', till: 'flat', andraDel: 'rygg' }, 'andraDel'],
     [{ typ: 'slå', hall: 'fram', kontakt: 'mun' }, 'kontakt'],
   ];
@@ -534,4 +534,19 @@ test('B10: okänt fält och okänt håll i stegV samt okänt läge i startV ger 
   r.startV = undefined; delete r.startV;
   r.stegV = {};
   assert.deepStrictEqual(valideraRecept('tack', r), ['tack: stegV: måste vara en lista']);
+});
+
+// B7: cirkel tar form (handform att byta till under rörelsen) och en okänd handform larmar.
+test('B7: cirkel med form godkänns', () => {
+  const r = kopia('tack');
+  r.steg.push({ typ: 'cirkel', u: 'upp', w: 'höger', form: 'pek' });
+  assert.deepStrictEqual(valideraRecept('tack', r), []);
+  assert.doesNotThrow(() => T.kompilera(r));
+});
+
+test('B7: cirkel med okänd form ger fel med sökväg', () => {
+  const r = kopia('tack');
+  r.steg.push({ typ: 'cirkel', u: 'upp', w: 'höger', form: 'okänd' });
+  const i = r.steg.length - 1;
+  assert.deepStrictEqual(valideraRecept('tack', r), ['tack: steg[' + i + "].form: okänd handform 'okänd'"]);
 });

@@ -2,7 +2,7 @@
   "kalla": "Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se)",
   "licens": "CC BY-NC-SA 4.0",
   "status": "ogranskat utkast",
-  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35). B32:s tre former (långfingret, måtthanden och hållhanden) har token och regel-ok med datum (sprint 36). regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark. B29: ark är antalet närbildsark som har setts för regeln (heltal, 0 om inget), och fraga är en valfri öppen fråga i text; en regel som pilotbatchen använder ska ha regel-ok eller fraga (test/regelok.test.js). B29 (sprint 38): arkfil är kontaktarket där regeln renderades, '<arknamn> <datum>' (verktyg/regelark.mjs, B37:s filläge, ca 20 regler per bild och högst två tecken per regel; bilderna checkas inte in), eller 'ej renderat'. Fältet heter arkfil eftersom ark redan är antalet sedda närbildsark (heltal) och används av verktyg/tecken.mjs.",
+  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35). B32:s tre former (långfingret, måtthanden och hållhanden) har token och regel-ok med datum (sprint 36). regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark. B29: ark är antalet närbildsark som har setts för regeln (heltal, 0 om inget), och fraga är en valfri öppen fråga i text; en regel som pilotbatchen använder ska ha regel-ok eller fraga (test/regelok.test.js). B29 (sprint 38): arkfil är kontaktarket där regeln renderades, '<arknamn> <datum>' (verktyg/regelark.mjs, B37:s filläge, ca 20 regler per bild och högst två tecken per regel; bilderna checkas inte in), eller 'ej renderat'. Fältet heter arkfil eftersom ark redan är antalet sedda närbildsark (heltal) och används av verktyg/tecken.mjs. B29 (sprint 39, teamets val 2026-12-20, kan ändras av produktägaren): pilotregler utan regel-ok har fått en öppen fråga i fraga; regel-ok sätts först när någon har granskat regeln mot närbildsarket, inte bara renderat arket.",
   "rader": [
     {
       "kod": "U+10C922",
@@ -14,6 +14,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer handformen för flata handen (form flat) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["00032", "00123", "00274", "00278", "00644", "00646", "02890", "10053", "11736", "19924"]
     },
     {
@@ -26,6 +27,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer handformen för vinkelhanden (form vinkel) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["00123", "11736"]
     },
     {
@@ -38,6 +40,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer handformen för A-handen (form A) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["00083", "01267", "09027"]
     },
     {
@@ -50,6 +53,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer handformen för knutna handen (form knuten) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["02042", "02158"]
     },
     {
@@ -62,6 +66,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer handformen för tumhanden (form tum) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["00083"]
     },
     {
@@ -99,6 +104,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer handformen för V-handen (form V) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["03176"]
     },
     {
@@ -135,6 +141,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer handformen för flata tumhanden (form flattum) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["09027"]
     },
     {
@@ -147,6 +154,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer handformen för sprethanden (form spret) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["05382"]
     },
     {
@@ -159,6 +167,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer handformen för S-handen (form S) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["01377"]
     },
     {
@@ -171,6 +180,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer handformen för pekfingret (form pek) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["02570", "02664", "02842", "02847", "02890"]
     },
     {
@@ -183,6 +193,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer handformen för T-handen (form T) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["03442"]
     },
     {
@@ -219,6 +230,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer startläget för pannan (start.lage panna) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["00032", "02570"]
     },
     {
@@ -231,6 +243,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer startläget för örat, höger (sidan av huvudet) (start.lage öra) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["02664"]
     },
     {
@@ -243,6 +256,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer startläget för kinden, höger (start.lage kind) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["10053"]
     },
     {
@@ -255,6 +269,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer startläget för munnen (start.lage mun) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["01267", "01377"]
     },
     {
@@ -267,6 +282,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer startläget för hakan (start.lage haka) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["00123"]
     },
     {
@@ -279,6 +295,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer kontaktpunkten för kontakt (interaktionsart) (start.kontakt start.lage) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Lägessymbolens LAGE-nyckel (start.lage) läggs i start.kontakt i stället för start.lage. Handdelen (start.del) väljs ur formbeskrivningen.",
       "forekomst": ["00032", "00123", "01267", "02042", "02664", "02890", "03176", "05382", "10053"]
     },
@@ -292,6 +309,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer kontaktpunkten för medial kontakt (kontakt mitt i rörelsen) (steg.typ kontakt) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Ges som ett steg av typen kontakt mellan rörelsestegen, inte som start.kontakt.",
       "forekomst": ["02570", "05382"]
     },
@@ -315,6 +333,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: bredvid (vid sidan av) väntar på B9; stämmer placeringen mot närbilden i regelark-02.jpg? Regeln är inte granskad mot arket än.",
       "not": "Motorn har bara fasta sidolägen (pannsida, bröstsida), inget allmänt läge bredvid ett annat läge (B9).",
       "forekomst": ["00032"]
     },
@@ -341,6 +360,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för förs höger (steg.typ för, steg.hall höger) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["00032", "02664", "02842", "02890", "05382", "10053"]
     },
     {
@@ -354,6 +374,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för förs uppåt (steg.typ för, steg.hall upp) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["02570", "19924"]
     },
     {
@@ -367,6 +388,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för förs nedåt (steg.typ för, steg.hall ned) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["05382", "10053"]
     },
     {
@@ -380,6 +402,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för förs framåt (steg.typ för, steg.hall fram) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["00032", "00278", "03176", "03442"]
     },
     {
@@ -393,6 +416,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för förs i höjdled (uppåt–nedåt) (steg.typ för, steg.hall upp) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Fram och tillbaka: ett för-steg upp och ett ned (eller upprepa).",
       "forekomst": ["02158"]
     },
@@ -406,6 +430,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för cirkel (handextern rörelseart) (steg.typ cirkel) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Cirkelns plan ges av modifikatorn efter (till exempel U+10C989 i sidled).",
       "forekomst": ["02042"]
     },
@@ -419,6 +444,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för slås (handextern rörelseart) (steg.typ slå) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["00083", "00274", "00278", "00646", "01377", "02842", "02847", "05382"]
     },
     {
@@ -431,6 +457,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för vrids (handextern rörelseart) (steg.typ vrid) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["02570", "05382"]
     },
     {
@@ -443,6 +470,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för förändras (handintern rörelseart) (steg.typ form) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Formbytet tar slutformen ur formbeskrivningen (steg.till).",
       "forekomst": ["00083", "00123", "09027", "11736"]
     },
@@ -456,6 +484,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för modifikator: åt höger (steg.hall höger) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["02842"]
     },
     {
@@ -468,6 +497,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för modifikator: framåt (steg.hall fram) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["00083", "00278", "00646"]
     },
     {
@@ -480,6 +510,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för modifikator: uppåt (steg.hall upp) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["01377"]
     },
     {
@@ -492,6 +523,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för modifikator: åt vänster (steg.hall vänster) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["05382"]
     },
     {
@@ -504,6 +536,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för modifikator: inåt/bakåt (steg.hall in) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": ["02570", "05382"]
     },
     {
@@ -524,6 +557,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: divergerar (händerna förs isär) väntar på B35; stämmer rörelsen mot närbilden i regelark-02.jpg? Regeln är inte granskad mot arket än.",
       "not": "Tvåhandsregel för händer som rör sig mot och från varandra (B35, bygger på B10:s rörliga andra hand).",
       "forekomst": ["00646"]
     },
@@ -535,6 +569,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: konvergerar (händerna förs ihop) väntar på B35; stämmer rörelsen mot närbilden i regelark-02.jpg? Regeln är inte granskad mot arket än.",
       "not": "Tvåhandsregel för händer som rör sig mot och från varandra (B35, bygger på B10:s rörliga andra hand).",
       "forekomst": ["00644"]
     },
@@ -549,6 +584,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för modifikator: i sidled (steg.u fram, steg.w vänster) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Riktning för cirkel enligt teamets val 2026-12-20 i docs/receptformat.md (kaffe 02042): vågrätt plan, börjar framåt och går mot vänster (inåt för aktiva högerhanden). Teamets val, kan ändras av produktägaren.",
       "forekomst": ["00274", "00646", "02042", "02847"]
     },
@@ -572,6 +608,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
+      "fraga": "Öppen fråga: stämmer rörelsen för upprepad artikulation (steg.typ upprepa) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Stegen före symbolen läggs i ett steg av typen upprepa (standard n = 2).",
       "forekomst": ["00123", "00644", "01267", "11736"]
     }

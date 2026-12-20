@@ -13,19 +13,6 @@ const FIL = path.join(ROT, 'data', 'lexikon', 'symboler.json');
 const URVAL = path.join(ROT, 'data', 'lexikon', 'urval.csv');
 const LEXIKON = pathToFileURL(path.join(ROT, 'verktyg', 'lexikon.mjs')).href;
 
-// Pilotregler utan regel-ok och utan fraga i dag (sprint 37, 2026-12-20; teamets val, kan
-// ändras av produktägaren). Listan ska KRYMPA: när en regel får regel-ok efter ett närbildsark
-// eller en öppen fråga tas den bort härifrån. Lägg aldrig till nya kodpunkter här för att få
-// testet grönt; en ny omärkt regel ska ge rött.
-const KAND_OMARKT = new Set([
-  'U+10C903', 'U+10C907', 'U+10C90A', 'U+10C90C', 'U+10C91B', 'U+10C91F', 'U+10C922',
-  'U+10C923', 'U+10C924', 'U+10C926', 'U+10C927', 'U+10C92D', 'U+10C93A', 'U+10C942',
-  'U+10C943', 'U+10C945', 'U+10C948', 'U+10C94A', 'U+10C961', 'U+10C963', 'U+10C966',
-  'U+10C967', 'U+10C968', 'U+10C970', 'U+10C971', 'U+10C972', 'U+10C979', 'U+10C97B',
-  'U+10C97D', 'U+10C97E', 'U+10C97F', 'U+10C983', 'U+10C985', 'U+10C986', 'U+10C988',
-  'U+10C989', 'U+10C98A',
-]);
-
 const tabell = () => JSON.parse(fs.readFileSync(FIL, 'utf8'));
 const normal = (s) => s.trim().toLowerCase();
 
@@ -59,31 +46,54 @@ test('B29: varje rad har ark som heltal >= 0, regel-ok tom eller ISO-datum och f
   }
 });
 
-test('B29: ingen pilotregel saknar både regel-ok och fraga utanför KAND_OMARKT', async () => {
+// Larmlista: en rad per pilotregel som saknar både regel-ok och fraga, med kodpunkt och namn.
+const larm = (regler) => regler.filter((r) => !markt(r)).map((r) => r.kod + ' (' + r.namn + ')');
+
+// B31 (dubbelkroken, stora nyphanden, 4-handen), B32 (långfingret, måtthanden, hållhanden) och
+// B10 (ovanpå; grepp om raden finns). Kontrolleras alltid, och dessutom som pilotregler när de
+// förekommer i pilotens transkription.
+const EXTRA = ['U+10C93D', 'U+10C932', 'U+10C9AA', 'U+10C92C', 'U+10C94B', 'U+10C92B', 'U+10C939'];
+
+test('B29: varje pilotregel har regel-ok med datum eller en öppen fråga (en kontroll per regel)', async (t) => {
   const regler = await pilotregler();
-  const omarkta = regler.filter((r) => !markt(r));
-  console.log('B29: ' + regler.length + ' regler i pilotbatchen, ' + (regler.length - omarkta.length) +
-    ' märkta (regel-ok eller fraga), ' + omarkta.length + ' omärkta');
-  const nya = omarkta.filter((r) => !KAND_OMARKT.has(r.kod));
-  assert.deepEqual(nya.map((r) => r.kod + ' ' + r.namn), [],
-    'omärkta pilotregler utan regel-ok och fraga: ' + nya.map((r) => r.kod + ' (' + r.namn + ')').join(', '));
+  for (const r of regler) {
+    await t.test(r.kod + ' ' + r.namn, () => {
+      assert.ok(markt(r), r.kod + ' (' + r.namn + '): pilotregeln saknar både regel-ok och fraga');
+    });
+  }
+  const ok = regler.filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r['regel-ok'])).length;
+  const fragor = regler.filter((r) => !/^\d{4}-\d{2}-\d{2}$/.test(r['regel-ok']) && markt(r)).length;
+  // Räkningen läses av B30-spåret (regel-tittar i produktionsloggen).
+  console.log('B29: ' + regler.length + ' pilotregler, regel-ok ' + ok + ', öppna frågor ' + fragor +
+    ', omärkta ' + larm(regler).length);
+  assert.deepEqual(larm(regler), []);
 });
 
-test('B29: KAND_OMARKT har bara omärkta pilotregler (listan krymper när regler märks)', async () => {
-  const regler = new Map((await pilotregler()).map((r) => [r.kod, r]));
-  for (const kod of KAND_OMARKT) {
-    const r = regler.get(kod);
-    assert.ok(r, kod + ' används inte av pilotbatchen; ta bort den ur KAND_OMARKT');
-    assert.ok(!markt(r), kod + ' (' + r.namn + ') är märkt; ta bort den ur KAND_OMARKT');
+test('B29: raderna från B31, B32 och B10 är märkta', () => {
+  const rader = new Map(tabell().rader.map((r) => [r.kod, r]));
+  for (const kod of EXTRA) {
+    const r = rader.get(kod);
+    assert.ok(r, kod + ' saknas i symboler.json');
+    assert.ok(markt(r), kod + ' (' + r.namn + '): saknar både regel-ok och fraga');
+  }
+  for (const r of tabell().rader) if (/grepp/i.test(r.namn)) {
+    assert.ok(markt(r), r.kod + ' (' + r.namn + '): greppet saknar både regel-ok och fraga');
   }
 });
 
-test('B29: en ny omärkt pilotregel ger fel med kodpunkt och namn', async () => {
-  const ny = { kod: 'U+10C9FF', namn: 'påhittad regel', 'regel-ok': '', ark: 0 };
-  const fel = [ny].filter((r) => !markt(r) && !KAND_OMARKT.has(r.kod)).map((r) => r.kod + ' (' + r.namn + ')');
-  assert.deepEqual(fel, ['U+10C9FF (påhittad regel)']);
-  assert.ok(markt({ ...ny, fraga: 'Öppen fråga.' }));
-  assert.ok(markt({ ...ny, 'regel-ok': '2026-12-20' }));
+test('B29 negativt: en kopia av en pilotregel utan regel-ok och fraga larmar med kodpunkt', async () => {
+  const regler = await pilotregler();
+  const orig = regler[0];
+  const kopia = { ...structuredClone(orig), 'regel-ok': '' };
+  delete kopia.fraga;
+  assert.deepEqual(larm([...regler.slice(1), kopia]), [orig.kod + ' (' + orig.namn + ')']);
+  assert.throws(() => assert.ok(markt(kopia), kopia.kod + ' (' + kopia.namn + '): pilotregeln saknar både regel-ok och fraga'),
+    (e) => e.message.includes(orig.kod));
+  // Tom fråga räknas inte; datum eller text gör raden märkt.
+  assert.ok(!markt({ ...kopia, fraga: '  ' }));
+  assert.ok(markt({ ...kopia, fraga: 'Öppen fråga.' }));
+  assert.ok(markt({ ...kopia, 'regel-ok': '2026-12-20' }));
+  assert.ok(!markt({ ...kopia, 'regel-ok': '20 dec' }));
 });
 
 // B29 (sprint 38): kontaktarket för pilotens regler (verktyg/regelark.mjs). Varje pilotregel ska
