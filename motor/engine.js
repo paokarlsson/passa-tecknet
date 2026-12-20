@@ -649,6 +649,75 @@
     return ut(spar[spar.length - 1].p);
   }
 
+  // ------------------------------------------------------------------ huvudet
+  /*
+   * C2: huvudets lägen och rörelser. nick (x, + nedåt), vrid (y), luta (z) i radianer
+   * och fram (z) i meter. nick och skaka är upprepade rörelser (svängning) kring
+   * neutralt läge. Lägena är egna utkast och inte granskade.
+   */
+  const HUVUDLAGE = {
+    neutral: { nick: 0, vrid: 0, luta: 0, fram: 0 },
+    nick: { nick: 0, vrid: 0, luta: 0, fram: 0, rorelse: 'nick' },
+    skaka: { nick: 0, vrid: 0, luta: 0, fram: 0, rorelse: 'skaka' },
+    'luta-vanster': { nick: 0, vrid: 0, luta: 0.22, fram: 0 },
+    'luta-hoger': { nick: 0, vrid: 0, luta: -0.22, fram: 0 },
+    fram: { nick: 0.06, vrid: 0, luta: 0, fram: 0.025 },
+    bak: { nick: -0.08, vrid: 0, luta: 0, fram: -0.015 },
+  };
+  const HUVUD_SVANG = { nick: { amp: 0.25, perioder: 2.5 }, skaka: { amp: 0.3, perioder: 2.5 } };
+  /**
+   * Huvudspår ur receptets fält huvud: ['nick'] eller { forlopp: ['luta-hoger', 'fram'] }.
+   * Byggs som brynspåret. Segment med rörelse får { r: namn, a, b } för svängningen.
+   */
+  function byggHuvud(r, t0, slag) {
+    const neutral = HUVUDLAGE.neutral, spar = [{ t: 0, p: neutral }];
+    if (!r.huvud) return spar;
+    const forlopp = Array.isArray(r.huvud) ? r.huvud : r.huvud.forlopp;
+    if (!Array.isArray(forlopp) || !forlopp.length) return spar;
+    const rampa = 0.12, d = Math.max(0.05, slag) / forlopp.length, byte = Math.min(0.2, 0.6 * d);
+    let t = t0;
+    spar.push({ t: Math.max(0.01, t - rampa), p: neutral });
+    spar.svang = [];
+    forlopp.forEach((namn, i) => {
+      const p = HUVUDLAGE[namn];
+      if (!p) throw new Error('Okänt huvudläge: ' + namn);
+      spar.push({ t: i === 0 ? t : t + byte, p });
+      spar.push({ t: Math.max(t + (i === 0 ? 0.02 : byte + 0.02), t + d), p });
+      if (p.rorelse) spar.svang.push({ rorelse: p.rorelse, a: t, b: t + d });
+      t += d;
+    });
+    spar.push({ t: t + rampa, p: neutral });
+    return spar;
+  }
+  /** Huvudets läge vid tiden t: { nick, vrid, luta, fram }. Utan spår neutralt. */
+  function huvudVid(spar, t) {
+    const ut = (p) => ({ nick: p.nick, vrid: p.vrid, luta: p.luta, fram: p.fram });
+    if (!spar || !spar.length) return ut(HUVUDLAGE.neutral);
+    let v = ut(spar[spar.length - 1].p);
+    if (t <= spar[0].t) v = ut(spar[0].p);
+    else {
+      for (let i = 1; i < spar.length; i++) {
+        const b = spar[i];
+        if (t <= b.t) {
+          const a = spar[i - 1], span = b.t - a.t;
+          if (span < 1e-6 || a.p === b.p) { v = ut(b.p); break; }
+          const k = MJUK.io((t - a.t) / span);
+          v = { nick: lerpN(a.p.nick, b.p.nick, k), vrid: lerpN(a.p.vrid, b.p.vrid, k), luta: lerpN(a.p.luta, b.p.luta, k), fram: lerpN(a.p.fram, b.p.fram, k) };
+          break;
+        }
+      }
+    }
+    (spar.svang || []).forEach((s) => {
+      if (t <= s.a || t >= s.b) return;
+      const x = (t - s.a) / (s.b - s.a), sv = HUVUD_SVANG[s.rorelse];
+      const ton = Math.min(1, x / 0.2, (1 - x) / 0.2);               // tonas in och ut
+      const y = sv.amp * ton * Math.sin(2 * Math.PI * sv.perioder * x);
+      if (s.rorelse === 'nick') v.nick += Math.abs(y);                // nedåtrörelser
+      else v.vrid += y;
+    });
+    return v;
+  }
+
   const TID = { paus: 0.22, fore: 0.44, hall: 0.34, efter: 0.5 };
 
   /** Kompilera ett recept till en tidslinje för båda händerna. */
@@ -701,6 +770,7 @@
       V: spar(vanNycklar, -1, vanR && vanR.bekvam != null ? vanR.bekvam : styrka),
       mun: byggMun(r, t0, slag),
       bryn: byggBryn(r, t0, slag),
+      huvud: byggHuvud(r, t0, slag),
     };
   }
 
@@ -728,5 +798,5 @@
   /** Spegelvänd pose (för vänsterhänt visning). */
   function speglaPose(p) { return { W: spegla(p.W), d: spegla(p.d), n: spegla(p.n), form: p.form, phi: p.phi }; }
 
-  root.Tecken = { kompilera, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
+  root.Tecken = { kompilera, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, huvudVid, HUVUDLAGE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
 })(typeof window !== 'undefined' ? window : globalThis);

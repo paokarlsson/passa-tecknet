@@ -47,8 +47,8 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
-| C1 | Ögonbryn | 2 Prototyp | Måste | Pågår | M | Brynen kan lyftas, sänkas och dras ihop, med ett eget spår i receptet som munnen har. | B2 |
-| C2 | Huvudrörelser | 2 Prototyp | Måste | Att göra | M | Nick, skakning, lutning och huvud framåt, med eget spår. | B1 |
+| C1 | Ögonbryn | 2 Prototyp | Måste | Klar | M | Brynen kan lyftas, sänkas och dras ihop, med ett eget spår i receptet som munnen har. | B2 |
+| C2 | Huvudrörelser | 2 Prototyp | Måste | Pågår | M | Nick, skakning, lutning och huvud framåt, med eget spår. | B1 |
 | C3 | Blick | 2 Prototyp | Måste | Att göra | M | Ögonen kan titta på betraktaren, på händerna eller mot en plats i rummet. | B1 |
 | C4 | Blinkning vid frasgräns | 3 Innehåll | Bör | Att göra | S | Figuren blinkar naturligt och vid slutet av en fras. | C3 |
 | C5 | Axlar och överkropp | 3 Innehåll | Bör | Att göra | M | Överkroppen kan luta och vrida sig, och axlarna kan ryckas. | B1 |

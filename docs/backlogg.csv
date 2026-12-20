@@ -27,8 +27,8 @@ B14;Kollisionskontroll;Motorn;2 Prototyp;Måste;Att göra;M;QA larmar när en ha
 B15;Tempo och betoning;Motorn;3 Innehåll;Bör;Att göra;S;Ett recept kan säga lugn, snabb eller betonad, och upprepningar kan krympa.;B1
 B16;Tecken som bygger på varandra;Motorn;3 Innehåll;Kan;Att göra;M;Ett recept kan ärva ett annat och ändra en del, för grupper som siffror eller färger.;B3
 B17;Utkastverktyg för recept;Motorn;3 Innehåll;Kan;Att göra;L;Ett verktyg föreslår receptutkast som sedan rättas mot film. Kräver licensbeslut först.;O2
-C1;Ögonbryn;Ansikte och kropp;2 Prototyp;Måste;Pågår;M;Brynen kan lyftas, sänkas och dras ihop, med ett eget spår i receptet som munnen har.;B2
-C2;Huvudrörelser;Ansikte och kropp;2 Prototyp;Måste;Att göra;M;Nick, skakning, lutning och huvud framåt, med eget spår.;B1
+C1;Ögonbryn;Ansikte och kropp;2 Prototyp;Måste;Klar;M;Brynen kan lyftas, sänkas och dras ihop, med ett eget spår i receptet som munnen har.;B2
+C2;Huvudrörelser;Ansikte och kropp;2 Prototyp;Måste;Pågår;M;Nick, skakning, lutning och huvud framåt, med eget spår.;B1
 C3;Blick;Ansikte och kropp;2 Prototyp;Måste;Att göra;M;Ögonen kan titta på betraktaren, på händerna eller mot en plats i rummet.;B1
 C4;Blinkning vid frasgräns;Ansikte och kropp;3 Innehåll;Bör;Att göra;S;Figuren blinkar naturligt och vid slutet av en fras.;C3
 C5;Axlar och överkropp;Ansikte och kropp;3 Innehåll;Bör;Att göra;M;Överkroppen kan luta och vrida sig, och axlarna kan ryckas.;B1

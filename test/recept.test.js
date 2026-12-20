@@ -13,8 +13,14 @@ test('recepten laddas ur data/tecken.json', async () => {
   assert.deepStrictEqual(json, require('../data/tecken.json'));
 });
 
+// Sprint 21: nyskrivna ansiktsfält (bryn, huvud) läggs till i utkasten. De finns inte i
+// originalet, så de lämnas utanför jämförelsen. Allt annat ska vara identiskt.
+const utanAnsikte = (r) => { const k = Object.assign({}, r); delete k.bryn; delete k.huvud; return k; };
+const utanAnsikteTl = (tl) => Object.assign({}, tl, { bryn: undefined, huvud: undefined });
+
 test('JSON-recepten är identiska med originalrecepten', () => {
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(original)), json);
+  const utan = Object.fromEntries(Object.entries(json).map(([id, r]) => [id, utanAnsikte(r)]));
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(original)), utan);
 });
 
 test('sex tecken finns', () => {
@@ -25,7 +31,7 @@ test('sex tecken finns', () => {
 for (const id of Object.keys(original)) {
   test(`${id}: samma tidslinje från JSON som från originalet`, () => {
     globalThis.Tecken.sattFigur();
-    assert.deepStrictEqual(globalThis.Tecken.kompilera(json[id]), globalThis.Tecken.kompilera(original[id]));
+    assert.deepStrictEqual(utanAnsikteTl(globalThis.Tecken.kompilera(json[id])), utanAnsikteTl(globalThis.Tecken.kompilera(original[id])));
   });
 }
 

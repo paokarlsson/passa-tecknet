@@ -147,6 +147,22 @@
       });
     };
 
+    // C2: huvud är en lista med lägen eller { forlopp: [...] }, som bryn.
+    const huvud = (sokvag, h) => {
+      if (h === undefined) return;
+      let lista = h, bas = sokvag;
+      if (!ARRAYFORM(h)) {
+        if (!h || typeof h !== 'object') return f(sokvag, "måste vara en lista med huvudlägen eller { forlopp: [...] }, fick " + visa(h));
+        lista = h.forlopp; bas = sokvag + '.forlopp';
+        if (!ARRAYFORM(lista)) return f(bas, 'måste vara en lista med huvudlägen');
+      }
+      if (!lista.length) return f(bas, 'måste ha minst ett huvudläge');
+      const tillatna = Object.keys(T.HUVUDLAGE);
+      lista.forEach((x, i) => {
+        if (typeof x !== 'string' || !Object.prototype.hasOwnProperty.call(T.HUVUDLAGE, x)) f(bas + '[' + i + ']', 'okänt huvudläge ' + visa(x) + ' (tillåtna: ' + tillatna.join(', ') + ')');
+      });
+    };
+
     if (!r || typeof r !== 'object' || ARRAYFORM(r)) { f('(recept)', 'måste vara ett objekt'); return fel; }
     saknas(r, ['form', 'rikt', 'vrid', 'steg'], '');
     if (r.form !== undefined) form('form', r.form);
@@ -156,6 +172,7 @@
     if (r.steg !== undefined) stegLista('steg', r.steg);
     mun('mun', r.mun);
     bryn('bryn', r.bryn);
+    huvud('huvud', r.huvud);
     if (r.hander !== undefined && r.hander !== 'höger' && r.hander !== 'båda') f('hander', "måste vara 'höger' eller 'båda', fick " + visa(r.hander));
     if (r.bekvam !== undefined) ändligt('bekvam', r.bekvam);
     if (r.V !== undefined) {

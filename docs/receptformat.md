@@ -48,6 +48,14 @@ som en lista som summeras (`["fram", "höger"]`) eller som `[x, y, z]`. Längder
   neutrala före och efter. `Tecken.brynVid(tl.bryn, t)` ger `{ lyft: -1..1, ihop: 0..1 }`.
   Tecknaren lyfter och sänker brynen och drar ihop dem mot mitten. Okända lägen ger fel i
   valideringen. Lägena är egna utkast och inte granskade.
+- **`huvud`** (receptfält, byggt likt `bryn`) ger huvudet ett eget spår: `"huvud": ["nick"]` eller
+  `"huvud": { "forlopp": ["luta-hoger", "fram"] }`. Lägen: `neutral`, `luta-vanster`,
+  `luta-hoger`, `fram` och `bak`. Rörelser: `nick` (upprepad nedåtrörelse) och `skaka`
+  (upprepad sidovridning), som svänger 2,5 gånger över sin del av slaget och tonas in och ut.
+  `Tecken.huvudVid(tl.huvud, t)` ger `{ nick, vrid, luta, fram }` i radianer och meter och är
+  neutralt före och efter slaget. Tecknaren vrider huvudet högst ca 25 grader. Vid
+  vänsterhänt visning speglas vrid och luta. Okända lägen ger fel i valideringen. Lägena är
+  egna utkast och inte granskade. Fraslång skakning (C8) kommer senare.
 
 Exempel (påhittade rörelser, inget riktigt tecken):
 

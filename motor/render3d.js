@@ -583,7 +583,8 @@ export class TeckenScen {
   }
   /**
    * Rita poserna {H, V}. val: vy (grader), zoom, sikte [x,y,z], helfigur,
-   * bryn (lyft som tal), brynLage ({lyft, ihop} från Tecken.brynVid), brynIhop, mun (munform), blink.
+   * bryn (lyft som tal), brynLage ({lyft, ihop} från Tecken.brynVid), brynIhop, mun (munform), blink,
+   * huvudLage ({nick, vrid, luta, fram} från Tecken.huvudVid).
    */
   visaPoser(poser, val = {}) {
     this._hand(this.H, poser.H, 1);
@@ -599,6 +600,16 @@ export class TeckenScen {
       b.position.x = u.x0 - u.s * ihop * 0.004;
       b.rotation.z = u.rz0 + u.s * ihop * 0.25;
     });
+    // C2: huvudets nick, vridning, lutning och framskjutning. Ursprunget sparas så att det läggs till.
+    const hv = this.huvud.grupp;
+    if (hv) {
+      const u = hv.userData;
+      if (!u.urspr) u.urspr = { x: hv.rotation.x, y: hv.rotation.y, z: hv.rotation.z, pz: hv.position.z };
+      const hl = val.huvudLage || { nick: 0, vrid: 0, luta: 0, fram: 0 };
+      const max = 25 * Math.PI / 180, klamp = (x, g) => Math.max(-g, Math.min(g, x || 0));
+      hv.rotation.set(u.urspr.x + klamp(hl.nick, max), u.urspr.y + klamp(hl.vrid, max), u.urspr.z + klamp(hl.luta, max));
+      hv.position.z = u.urspr.pz + klamp(hl.fram, 0.04);
+    }
     const mp = val.mun || T.MUNFORM.vila, nyckel = Object.values(mp).map((x) => x.toFixed(2)).join();
     if (nyckel !== a.mun.nyckel) { ritaMun(a.mun.ctx, mp, a.mun.farg); a.mun.tex.needsUpdate = true; a.mun.nyckel = nyckel; }
     const s = this.L.skala, golv = this.kropp.golv * s;
@@ -617,7 +628,9 @@ export class TeckenScen {
     const blink = Math.max(0, 1 - Math.abs(((t + 0.6) % 2.7) - 1.3) / 0.07);
     const mun = val.munAv || !tl.mun ? null : T.munVid(tl.mun, t);
     const brynLage = tl.bryn ? T.brynVid(tl.bryn, t) : null;
-    this.visaPoser({ H, V: Vp }, Object.assign({ blink, mun, brynLage }, val));
+    let huvudLage = tl.huvud ? T.huvudVid(tl.huvud, t) : null;
+    if (huvudLage && val.spegel) huvudLage = Object.assign({}, huvudLage, { vrid: -huvudLage.vrid, luta: -huvudLage.luta });
+    this.visaPoser({ H, V: Vp }, Object.assign({ blink, mun, brynLage, huvudLage }, val));
   }
   /** Figuren i vila, för porträtt och provning av kläder. */
   visaVila(val = {}) {
