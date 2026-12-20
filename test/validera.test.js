@@ -550,3 +550,46 @@ test('B7: cirkel med okänd form ger fel med sökväg', () => {
   const i = r.steg.length - 1;
   assert.deepStrictEqual(valideraRecept('tack', r), ['tack: steg[' + i + "].form: okänd handform 'okänd'"]);
 });
+
+// B7 (sprint 40): form på för, båge och cirkel ska vara en känd handform, och form på en
+// stegtyp utan formbyte ger ett eget svenskt fel. Testerna räknar inte antalet tecken (B38).
+test('B7: okänd handform i form på för, båge och cirkel ger svenskt fel', () => {
+  for (const steg of [
+    { typ: 'för', hall: 'höger', form: 'xyz' },
+    { typ: 'båge', hall: 'höger', bukt: 'upp', form: 'xyz' },
+    { typ: 'cirkel', u: 'upp', w: 'höger', form: 'xyz' },
+  ]) {
+    const r = { form: 'flat', rikt: 'upp', vrid: 'fram', steg: [{ typ: 'håll' }, steg] };
+    assert.deepStrictEqual(valideraRecept('prov', r), ["prov: steg[1].form: okänd handform 'xyz'"], steg.typ);
+  }
+  // Samma kontroll i vänsterhandens stegV.
+  const r2 = { hander: 'båda', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [{ typ: 'håll' }], stegV: [{ typ: 'cirkel', u: 'upp', w: 'vänster', form: 'xyz' }] };
+  assert.deepStrictEqual(valideraRecept('prov', r2), ["prov: stegV[0].form: okänd handform 'xyz'"]);
+});
+
+test('B7: känd form på för, båge och cirkel är giltig, och fristående formsteg likaså', () => {
+  const r = { form: 'flat', rikt: 'upp', vrid: 'fram', steg: [
+    { typ: 'för', hall: 'höger', form: 'pek' },
+    { typ: 'båge', hall: 'höger', bukt: 'upp', form: 'flat' },
+    { typ: 'cirkel', u: 'upp', w: 'höger', form: 'pek' },
+    { typ: 'form', till: 'flat' },
+  ] };
+  assert.deepStrictEqual(valideraRecept('prov', r), []);
+});
+
+test('B7: form på en stegtyp utan formbyte ger svenskt fel', () => {
+  for (const steg of [
+    { typ: 'sicksack', hall: 'höger', 'tvär': 'upp', antal: 3, form: 'pek' },
+    { typ: 'spiral', u: 'upp', w: 'höger', radie: 0.03, slutradie: 0.01, form: 'pek' },
+    { typ: 'håll', form: 'pek' },
+  ]) {
+    const r = { form: 'flat', rikt: 'upp', vrid: 'fram', steg: [steg] };
+    const fel = valideraRecept('prov', r);
+    assert.deepStrictEqual(fel, ["prov: steg[0].form: formbyte under rörelse är bara tillåtet på för, båge, cirkel (steget är '" + steg.typ + "')"], steg.typ);
+  }
+});
+
+test('testaren: form på stegtyp utan formbyte ger samma fel i stegV', () => {
+  const r = { hander: 'båda', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [{ typ: 'håll' }], stegV: [{ typ: 'håll', form: 'pek' }] };
+  assert.deepStrictEqual(valideraRecept('prov', r), ["prov: stegV[0].form: formbyte under rörelse är bara tillåtet på för, båge, cirkel (steget är 'håll')"]);
+});

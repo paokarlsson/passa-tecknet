@@ -96,3 +96,61 @@ test('testaren: cirkel med form flat från pek slutar på flat utan NaN', () => 
   assert.deepStrictEqual(varden(Tecken.poseVid(tl.H, tl.slagStart).form), varden(HANDFORM.pek));
   assert.deepStrictEqual(varden(Tecken.poseVid(tl.H, tl.slagStart + TID).form), varden(HANDFORM.flat));
 });
+
+// Sprint 40 (B7): formbytet under båge, och under för och cirkel i vänsterhandens stegV.
+test('B7: båge med form byter från flat till pek under bågen', () => {
+  kontrolleraFormbyte('båge',
+    { typ: 'båge', hall: 'höger', bukt: 'upp', langd: 0.12, tid: TID },
+    { typ: 'båge', hall: 'höger', bukt: 'upp', langd: 0.12, tid: TID, form: 'pek' });
+});
+
+/** Tvåhandsrecept: högerhanden står still, vänsterhanden gör stegV. */
+const tvaHand = (stegV) => ({
+  hander: 'båda', form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' },
+  steg: [{ typ: 'håll', tid: TID }], stegV: [stegV],
+});
+
+/** Samma kontroll som kontrolleraFormbyte, men mot vänsterhanden (tl.V). */
+function kontrolleraFormbyteV(namn, utan, med) {
+  const a = Tecken.kompilera(tvaHand(utan)), b = Tecken.kompilera(tvaHand(med));
+  const vidA = (x) => Tecken.poseVid(a.V, a.slagStart + x * TID), vidB = (x) => Tecken.poseVid(b.V, b.slagStart + x * TID);
+  const flat = varden(HANDFORM.flat), pek = varden(HANDFORM.pek);
+
+  assert.deepStrictEqual(varden(vidB(0).form), flat, `${namn}: start ska vara flat`);
+  const mitt = varden(vidB(0.5).form);
+  mitt.forEach((x, i) => {
+    assert.ok(Number.isFinite(x), `${namn}: NaN i mitten (${i})`);
+    if (flat[i] === pek[i]) assert.strictEqual(x, flat[i]);
+    else assert.ok(x > Math.min(flat[i], pek[i]) && x < Math.max(flat[i], pek[i]), `${namn}: värde ${i} = ${x} ligger inte mellan ${flat[i]} och ${pek[i]}`);
+  });
+  assert.deepStrictEqual(varden(vidB(1).form), pek, `${namn}: slut ska vara pek`);
+
+  for (let i = 0; i <= 20; i++) {
+    const x = i / 20, pa = vidA(x), pb = vidB(x);
+    for (const v of varden(pb.form).concat(pb.W, pb.d, pb.n)) assert.ok(Number.isFinite(v), `${namn}: NaN vid ${x}`);
+    assert.deepStrictEqual(pb.W, pa.W, `${namn}: banan ändras vid ${x}`);
+  }
+  for (let i = 0; i <= 10; i++) assert.deepStrictEqual(varden(vidA(i / 10).form), flat);
+  // Vänsterhanden rör sig verkligen (annars testas inte stegV).
+  assert.notDeepStrictEqual(vidB(0).W, vidB(1).W, `${namn}: vänsterhanden ska röra sig`);
+  // Högerhanden påverkas inte av vänsterhandens formbyte.
+  for (let i = 0; i <= 10; i++) assert.deepStrictEqual(Tecken.poseVid(b.H, b.slagStart + (i / 10) * TID), Tecken.poseVid(a.H, a.slagStart + (i / 10) * TID));
+}
+
+test('B7: för med form i stegV byter vänsterhandens form från flat till pek', () => {
+  kontrolleraFormbyteV('stegV för',
+    { typ: 'för', hall: 'vänster', langd: 0.12, tid: TID },
+    { typ: 'för', hall: 'vänster', langd: 0.12, tid: TID, form: 'pek' });
+});
+
+test('B7: cirkel med form i stegV byter vänsterhandens form från flat till pek', () => {
+  kontrolleraFormbyteV('stegV cirkel',
+    { typ: 'cirkel', u: 'upp', w: 'vänster', radie: 0.04, tid: TID },
+    { typ: 'cirkel', u: 'upp', w: 'vänster', radie: 0.04, tid: TID, form: 'pek' });
+});
+
+test('B7: båge med form i stegV byter vänsterhandens form från flat till pek', () => {
+  kontrolleraFormbyteV('stegV båge',
+    { typ: 'båge', hall: 'vänster', bukt: 'upp', langd: 0.12, tid: TID },
+    { typ: 'båge', hall: 'vänster', bukt: 'upp', langd: 0.12, tid: TID, form: 'pek' });
+});

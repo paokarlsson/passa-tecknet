@@ -97,7 +97,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 |---|---|---|---|---|---|---|---|
 | E1 | Arbetsflöde för nya tecken | 1 Grund | Måste | Klar | M | Recept, rendering, jämförelse mot referens, rättning och granskning beskrivna steg för steg. | B5 |
 | E2 | QA-ark per tecken | 1 Grund | Måste | Klar | S | Ett kommando ger framifrån, från sidan, munnen och tolv rutor för ett tecken. | E1 |
-| E3 | Batch 1 som pilot: räddning och samtal | 2 Prototyp | Måste | Att göra | M | Minst 15 av 20 tecken är gröna med status utkast och lex-länk. Resten är parkerade med lucka-kod. Högst ett fixvarv har körts. produktionslogg.csv visar uppmätta totala tokens per färdigt tecken, med målet under 40 000, och andelen gröna utan AI. | B29, B30, F4 |
+| E3 | Batch 1 som pilot: räddning och samtal | 2 Prototyp | Måste | Pågår | M | Minst 15 av 20 tecken är gröna med status utkast och lex-länk. Resten är parkerade med lucka-kod. Högst ett fixvarv har körts. produktionslogg.csv visar uppmätta totala tokens per färdigt tecken, med målet under 40 000, och andelen gröna utan AI. | B29, B30, F4 |
 | E4 | Batch 2: pekningar och personer | 2 Prototyp | Måste | Att göra | M | Cirka 20 tecken klara för granskning. | A7, E1 |
 | E5 | Batch 3: frågor, ja och nej, känslor | 2 Prototyp | Måste | Att göra | M | Cirka 25 tecken klara för granskning. | C1, C2 |
 | E6 | Batch 4: familj | 3 Innehåll | Måste | Att göra | M | Cirka 20 tecken klara för granskning. | E1 |

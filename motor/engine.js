@@ -527,6 +527,8 @@
             break;
           }
           case 'form': { const ny = kopia(nu); ny.form = handform(s.till); nu = ny; lagg(nu, s.tid || 0.2, s.mjuk); break; }
+          // B7: formbytet under för, båge och cirkel ligger i byggHand och gäller därför både
+          // högerhanden (steg) och vänsterhanden (stegV), som byggs med samma funktion.
           case 'cirkel': {         // cirklar: börjar åt u och går mot w
             const u = vek(s.u, sida), w = vek(s.w, sida);
             const rr = s.radie == null ? 0.03 : s.radie, varv = s.varv || 1, n8 = 10;
@@ -593,10 +595,13 @@
             // Kvadratisk Bézier: kontrollpunkten 2·hojd ut ger hojd mitt på banan.
             const kp = V.add(V.mul(korda, 0.5), V.mul(b, 2 * sb.hojd));
             const n6 = 6;
+            // B7: med form byts handformen under bågen, som i cirkel (lin-easing över stegets tid).
+            const F0 = nu.form, Fmal = s.form ? handform(s.form) : null;
             for (let i = 1; i <= n6; i++) {
               const u = i / n6;
               const f = V.add(V.mul(kp, 2 * u * (1 - u)), V.mul(korda, u * u));
               const p = kopia(nu);
+              if (Fmal) p.form = blandaForm(F0, Fmal, u);
               p.W = V.add(W0, f); p.los = bas ? (d, n, fm) => V.add(bas(d, n, fm), f) : null;
               if (i === n6) { if (malAns) p.ans = true; else delete p.ans; }
               lagg(p, (sb.tid || 0.3) / n6, 'lin');

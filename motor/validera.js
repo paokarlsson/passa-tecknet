@@ -49,8 +49,11 @@
     'upprepa': ['n', 'steg', 'krymp'],
     'sicksack': ['hall', 'tvär', 'tvar', 'antal', 'bredd', 'langd'],
     'spiral': ['u', 'w', 'radie', 'slutradie', 'varv', 'fram', 'langd'],
-    'båge': ['hall', 'bukt', 'till', 'langd', 'hojd'],
+    'båge': ['hall', 'bukt', 'till', 'langd', 'hojd', 'form'],  // B7: form byts under bågen
   };
+  // B7: stegtyper där form betyder formbyte under rörelsen (engine.js blandar formen över stegets tid).
+  // kontakt, slå och vrid tar också form (målformen i stegets slut). Övriga typer saknar stöd.
+  const FORMBYTE_TYPER = ['för', 'båge', 'cirkel'];
   // Gemensamma fält som en stegtyp ändå inte får ha (tom sedan sprint 30, då del flyttades
   // till kontakt). Kvar som krok om ett gemensamt fält behöver stängas för en typ.
   const STEGFALT_UTESLUTNA = {};
@@ -166,7 +169,12 @@
         if (!s || typeof s !== 'object') return f(p, 'måste vara ett objekt');
         if (!Object.prototype.hasOwnProperty.call(STEGTYPER, s.typ)) return f(p + '.typ', 'okänd stegtyp ' + visa(s.typ));
         saknas(s, STEGTYPER[s.typ], p + '.');
-        for (const k of Object.keys(s)) if (!STEGFALT[s.typ].has(k)) f(p + '.' + k, 'okänt fält ' + visa(k));
+        for (const k of Object.keys(s)) {
+          if (STEGFALT[s.typ].has(k)) continue;
+          // B7: form på en stegtyp utan formbyte ger ett eget fel i stället för 'okänt fält'.
+          if (k === 'form') f(p + '.form', 'formbyte under rörelse är bara tillåtet på ' + FORMBYTE_TYPER.join(', ') + ' (steget är ' + visa(s.typ) + ')');
+          else f(p + '.' + k, 'okänt fält ' + visa(k));
+        }
         if (s.typ === 'kontakt' && s.mot === undefined && s.kontakt === undefined) f(p + '.mot', 'saknat fält');
         if (s.mot !== undefined) lage(p + '.mot', s.mot);
         if (s.typ === 'kontakt' && s.kontakt !== undefined) lage(p + '.kontakt', s.kontakt);
@@ -176,7 +184,7 @@
         if (s.typ === 'form' && s.till !== undefined) form(p + '.till', s.till);
         if (s.typ === 'båge' && s.till !== undefined) lage(p + '.till', s.till);
         if (s.typ === 'båge' && s.till === 'andra') f(p + '.till', "bågen kan inte gå till 'andra'");
-        if (s.form !== undefined) form(p + '.form', s.form);
+        if (s.form !== undefined && STEGFALT[s.typ].has('form')) form(p + '.form', s.form);
         for (const k of ['tid', 'langd', 'radie', 'slutradie', 'varv', 'n', 'bredd', 'hojd']) if (s[k] !== undefined) positivt(p + '.' + k, s[k]);
         for (const k of ['grader', 'lyft', 'bagHojd']) if (s[k] !== undefined) ändligt(p + '.' + k, s[k]);
         if (typeof s.tid === 'number' && s.tid > MAXTID) f(p + '.tid', 'orimlig tid ' + s.tid + ' s (högst ' + MAXTID + ' s)');
