@@ -420,3 +420,147 @@ test('J1 (testare): nyttSpel utan omfang fungerar som förut', async () => {
   const f = S.nastaFraga(spel);
   assert.ok(Object.prototype.hasOwnProperty.call(r, f.tecken));
 });
+
+// J2: nivåväljare och svårighet.
+const omfangJ2 = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'omfang.json'), 'utf8'));
+const nivaerJ2 = omfangJ2.nivaer.map((n) => n.niva).sort((a, b) => a - b);
+
+test('J2: SVARIGHET har en rad per nivå i omfang.json, sorterad, med fart, vinkel, tecknare och likhet', () => {
+  assert.deepStrictEqual(S.SVARIGHET.map((r) => r.niva), nivaerJ2);
+  for (const niva of nivaerJ2) {
+    const s = S.svarighetForNiva(niva, omfangJ2);
+    assert.ok(Object.isFrozen(s));
+    assert.ok(Number.isFinite(s.fart) && s.fart > 0, `fart ${niva}`);
+    assert.ok(Number.isFinite(s.vinkel), `vinkel ${niva}`);
+    assert.ok(['fast', 'blandad'].includes(s.tecknare), `tecknare ${niva}`);
+    assert.ok(s.likhet >= 0 && s.likhet <= 1, `likhet ${niva}`);
+    assert.deepStrictEqual(s, S.svarighetForNiva(niva));
+  }
+});
+
+test('J2: fart, vinkel och likhet går mot svårare när nivån stiger; tecknaren är fast lågt och blandad högt', () => {
+  const rader = nivaerJ2.map((n) => S.svarighetForNiva(n, omfangJ2));
+  for (let i = 1; i < rader.length; i++) {
+    assert.ok(rader[i].fart >= rader[i - 1].fart, 'fart');
+    assert.ok(rader[i].vinkel >= rader[i - 1].vinkel, 'vinkel');
+    assert.ok(rader[i].likhet >= rader[i - 1].likhet, 'likhet');
+  }
+  const forsta = rader[0], sista = rader[rader.length - 1];
+  assert.ok(sista.fart > forsta.fart && sista.likhet > forsta.likhet && sista.vinkel > forsta.vinkel);
+  assert.strictEqual(forsta.tecknare, 'fast');
+  assert.strictEqual(sista.tecknare, 'blandad');
+  assert.strictEqual(forsta.likhet, 0);
+  assert.strictEqual(sista.likhet, 1);
+});
+
+test('J2: svarighetForNiva faller tillbaka på närmaste nivå, och ogiltig nivå ger lägsta', () => {
+  const lag = nivaerJ2[0], hog = nivaerJ2[nivaerJ2.length - 1];
+  assert.strictEqual(S.svarighetForNiva(hog + 50, omfangJ2).niva, hog);
+  assert.strictEqual(S.svarighetForNiva(lag - 3, omfangJ2).niva, lag);
+  assert.strictEqual(S.svarighetForNiva(2.2, omfangJ2).niva, 2);
+  for (const fel of [null, undefined, 'abc', NaN, {}]) assert.strictEqual(S.svarighetForNiva(fel, omfangJ2).niva, lag);
+  const gles = { nivaer: [{ niva: 1, kategorier: [] }, { niva: 5, kategorier: [] }] };
+  assert.strictEqual(S.svarighetForNiva(4, gles).niva, 5);
+  assert.strictEqual(S.svarighetForNiva(2, gles).niva, 1);
+  assert.strictEqual(S.svarighetForNiva(5, gles).tecknare, 'blandad');
+});
+
+test('J2: valjAlternativ med likhet=1 är som förut, och högre likhet ger mer lika felsvar med samma frö', async () => {
+  const r = await recept();
+  const kat = S.kategoriKarta(omfangJ2);
+  let lagSumma = 0, hogSumma = 0;
+  for (const ratt of Object.keys(r)) {
+    for (let f = 1; f < 15; f++) {
+      assert.deepStrictEqual(S.valjAlternativ(r, ratt, S.skapaSlump(f), 4, kat, 1), S.valjAlternativ(r, ratt, S.skapaSlump(f), 4, kat));
+      const summa = (alt) => alt.filter((id) => id !== ratt)
+        .reduce((s, id) => s + S.likhet(r[ratt], r[id], kat[ratt] || null, kat[id] || null), 0);
+      const lag = S.valjAlternativ(r, ratt, S.skapaSlump(f), 4, kat, 0);
+      const hog = S.valjAlternativ(r, ratt, S.skapaSlump(f), 4, kat, 1);
+      assert.strictEqual(lag.length, 4);
+      assert.strictEqual(new Set(lag).size, 4);
+      assert.ok(lag.includes(ratt));
+      assert.ok(summa(hog) >= summa(lag), `${ratt} frö ${f}`);
+      lagSumma += summa(lag); hogSumma += summa(hog);
+    }
+  }
+  assert.ok(hogSumma > lagSumma, 'hög nivå ska ge mer lika felsvar totalt');
+  // Det mest lika felsvaret till bil (kaffe) kommer inte med när likhet är 0.
+  assert.ok(!S.valjAlternativ(r, 'bil', S.skapaSlump(3), 4, null, 0).includes('kaffe'));
+});
+
+test('J2: nyttSpel med niva filtrerar leken och varje fråga bär sin svårighet', async () => {
+  const r = await recept();
+  const niva = 6;
+  const tillatna = S.teckenTillNiva(omfangJ2, Object.keys(r), niva);
+  assert.ok(tillatna.length >= 4 && tillatna.length < Object.keys(r).length, 'testet förutsätter ett filter som tar bort något');
+  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(4), rundor: 30, omfang: omfangJ2, kategorier: S.kategoriKarta(omfangJ2), niva });
+  assert.strictEqual(spel.niva, niva);
+  const sv = S.svarighetForNiva(niva, omfangJ2);
+  for (let i = 0; i < 30; i++) {
+    const f = S.nastaFraga(spel);
+    assert.ok(tillatna.includes(f.tecken), f.tecken);
+    assert.deepStrictEqual(f.svarighet, sv);
+    assert.strictEqual(f.alternativ.length, 4);
+    S.svara(spel, f.tecken);
+  }
+});
+
+test('J2: leken faller tillbaka på alla tecken om färre än 4 matchar nivån', async () => {
+  const r = await recept();
+  const lag = nivaerJ2[0];
+  assert.ok(S.teckenTillNiva(omfangJ2, Object.keys(r), lag).length < 4);
+  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(8), rundor: Object.keys(r).length, omfang: omfangJ2, niva: lag });
+  const sedda = new Set();
+  for (let i = 0; i < Object.keys(r).length; i++) { const f = S.nastaFraga(spel); sedda.add(f.tecken); S.svara(spel, f.tecken); }
+  assert.deepStrictEqual([...sedda].sort(), Object.keys(r).sort());
+  // Utan niva är frågans svårighet null och leken som förut.
+  const utan = S.nyttSpel({ recept: r, slump: S.skapaSlump(8) });
+  assert.strictEqual(S.nastaFraga(utan).svarighet, null);
+});
+
+test('J2: appen har en nivåväljare med etikett och skickar niva och svårighet vidare', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
+  assert.match(html, /<label for="niva">/);
+  assert.match(html, /<select id="niva"/);
+  assert.match(html, /nyttSpel\(\{[^}]*\bniva\b/);
+  assert.match(html, /svarighet\.fart/);
+  assert.match(html, /svarighet\.vinkel/);
+  assert.match(html, /svarighet\.tecknare/);
+});
+
+test('J2 (testare): med samma slumpfrö ger hög nivå i nyttSpel mer lika felsvar än låg nivå', async () => {
+  const r = await recept();
+  const kat = S.kategoriKarta(omfangJ2);
+  const lagN = nivaerJ2[0], hogN = nivaerJ2[nivaerJ2.length - 1];
+  let lagSumma = 0, hogSumma = 0;
+  for (let fro = 1; fro <= 10; fro++) {
+    // Utan omfang filtreras inte leken, så båda spelen får samma tecken i samma ordning.
+    const lag = S.nyttSpel({ recept: r, slump: S.skapaSlump(fro), rundor: 6, kategorier: kat, niva: lagN });
+    const hog = S.nyttSpel({ recept: r, slump: S.skapaSlump(fro), rundor: 6, kategorier: kat, niva: hogN });
+    for (let i = 0; i < 6; i++) {
+      const a = S.nastaFraga(lag), b = S.nastaFraga(hog);
+      assert.strictEqual(a.tecken, b.tecken);
+      assert.strictEqual(a.svarighet.likhet, 0);
+      assert.strictEqual(b.svarighet.likhet, 1);
+      const summa = (f) => f.alternativ.filter((id) => id !== f.tecken)
+        .reduce((s, id) => s + S.likhet(r[f.tecken], r[id], kat[f.tecken] || null, kat[id] || null), 0);
+      assert.ok(summa(b) >= summa(a), `frö ${fro} fråga ${i}`);
+      lagSumma += summa(a); hogSumma += summa(b);
+      S.svara(lag, a.tecken); S.svara(hog, b.tecken);
+    }
+  }
+  assert.ok(hogSumma > lagSumma);
+});
+
+test('J2 (testare): ogiltig niva i nyttSpel ger spel utan nivå, och svarighetForNiva ger samma värden som SVARIGHET', () => {
+  for (const fel of [null, undefined, '', 'x']) {
+    const spel = S.nyttSpel({ recept: { a: {}, b: {} }, niva: fel });
+    assert.strictEqual(spel.niva, null);
+    assert.strictEqual(spel.svarighet, null);
+  }
+  for (const rad of S.SVARIGHET) {
+    const s = S.svarighetForNiva(rad.niva);
+    for (const k of ['fart', 'vinkel', 'tecknare', 'likhet']) assert.strictEqual(s[k], rad[k]);
+  }
+  assert.ok(Object.isFrozen(S.SVARIGHET));
+});

@@ -5,7 +5,10 @@
  * J1: varje tecken får en nivå ur data/omfang.json (nivaer + kategorier), och kortleken i Förstå
  * börjar med de lägsta nivåerna. Kända begränsningar: bara 6 recept finns. Trappan i backloggen
  * (räddning, pekningar, ja/nej, munnen …) följer inte exakt nivaer i omfang.json; nivåerna är ett
- * utkast som produktägaren och döva granskare ska bekräfta. Nivåväljare och svårighet görs i J2.
+ * utkast som produktägaren och döva granskare ska bekräfta.
+ * J2: spelaren väljer nivå. Nivån styr fart, vinkel, tecknare och hur lika felsvaren är (SVARIGHET,
+ * svarighetForNiva), och leken innehåller bara tecken upp till nivån (alla om färre än 4 matchar).
+ * Svårighetsvärdena är utkast som ska justeras efter provspel (J5).
  * Kvar: bomben (G1). Felsvaren är bara spellogik; teckenrecepten är fortfarande ogranskade utkast.
  * Ren logik utan DOM, så att den går att testa i Node.
  * Sätter root.PassaSpel i webbläsaren och module.exports i Node.
@@ -126,12 +129,67 @@
       .sort((x, y) => y.l - x.l || x.r - y.r);
   }
 
-  /** Väljer antal alternativ: rätt svar plus de mest lika felsvaren, i blandad ordning. */
-  function valjAlternativ(recept, ratt, slump, antal = 4, kategorier = null) {
-    const ovriga = rangordnaFelsvar(recept, ratt, slump, kategorier)
-      .slice(0, Math.max(0, antal - 1))
-      .map((x) => x.id);
+  /**
+   * Väljer antal alternativ: rätt svar plus antal-1 felsvar, i blandad ordning.
+   * J2: likhet (0–1) väljer ett fönster i listan med felsvar (mest lika först). likhet=1 ger de
+   * mest lika, likhet=0 de minst lika.
+   */
+  function valjAlternativ(recept, ratt, slump, antal = 4, kategorier = null, likhetsGrad = 1) {
+    const rang = rangordnaFelsvar(recept, ratt, slump, kategorier);
+    const k = Math.max(0, antal - 1);
+    const l = Number.isFinite(likhetsGrad) ? Math.min(1, Math.max(0, likhetsGrad)) : 1;
+    const start = Math.round((1 - l) * Math.max(0, rang.length - k));
+    const ovriga = rang.slice(start, start + k).map((x) => x.id);
     return blanda(ovriga.concat([ratt]), slump);
+  }
+
+  /**
+   * J2: svårighet vid lägsta och högsta nivån. Mellan dem interpoleras över nivåns plats i
+   * omfang.json, så att tabellen följer nivåerna utan att hårdkoda antalet. Utkast (J5).
+   * tecknare: 'fast' = samma tecknare hela tiden, 'blandad' = slumpas per fråga.
+   */
+  const SVARIGHET_LAG = Object.freeze({ fart: 0.75, vinkel: 0, likhet: 0 });
+  const SVARIGHET_HOG = Object.freeze({ fart: 1.25, vinkel: 35, likhet: 1 });
+  const RESERV_NIVAER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const avrunda = (x, d) => Math.round(x * 10 ** d) / 10 ** d;
+
+  /** Tabell [{niva, fart, vinkel, tecknare, likhet}] sorterad på nivå, för nivåerna i omfang. */
+  function svarighetTabell(omfang) {
+    const sorterade = sorteradeNivaer(omfang).map((n) => n.niva);
+    const nivaer = sorterade.length ? sorterade : RESERV_NIVAER;
+    const n = nivaer.length;
+    return Object.freeze(nivaer.map((niva, i) => {
+      const a = n > 1 ? i / (n - 1) : 0;
+      return Object.freeze({
+        niva,
+        fart: avrunda(SVARIGHET_LAG.fart + a * (SVARIGHET_HOG.fart - SVARIGHET_LAG.fart), 3),
+        vinkel: Math.round(SVARIGHET_LAG.vinkel + a * (SVARIGHET_HOG.vinkel - SVARIGHET_LAG.vinkel)),
+        tecknare: a >= 0.5 ? 'blandad' : 'fast',
+        likhet: avrunda(SVARIGHET_LAG.likhet + a * (SVARIGHET_HOG.likhet - SVARIGHET_LAG.likhet), 3),
+      });
+    }));
+  }
+
+  /** Standardtabellen, byggd ur data/omfang.json i Node (i webbläsaren reservnivåerna 1–10). */
+  let SVARIGHET = svarighetTabell(null);
+  try {
+    if (typeof require === 'function' && typeof module !== 'undefined') {
+      SVARIGHET = svarighetTabell(require('../data/omfang.json'));
+    }
+  } catch (e) { /* behåll reserven */ }
+
+  /**
+   * Svårigheten {fart, vinkel, tecknare, likhet} för en nivå. Saknas nivån i omfang används
+   * närmaste nivå (lägre vid lika avstånd). Ogiltig nivå ger lägsta nivån. Fryst objekt.
+   */
+  function svarighetForNiva(niva, omfang) {
+    const tabell = omfang ? svarighetTabell(omfang) : SVARIGHET;
+    const n = Number(niva);
+    let rad = tabell[0];
+    if (niva !== null && niva !== '' && Number.isFinite(n)) {
+      for (const r of tabell) if (Math.abs(r.niva - n) < Math.abs(rad.niva - n)) rad = r;
+    }
+    return Object.freeze({ niva: rad.niva, fart: rad.fart, vinkel: rad.vinkel, tecknare: rad.tecknare, likhet: rad.likhet });
   }
 
   /** Namnlista till spelare: trimmar, tar bort tomma, högst 8, dubletter får suffix. */
@@ -148,9 +206,12 @@
   }
 
   /** Nytt spel. `rundor` är antal frågor per spelare. */
-  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null }) {
+  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null, niva = null }) {
     const lista = skapaSpelare(spelare);
+    const harNiva = niva !== null && niva !== undefined && niva !== '' && Number.isFinite(Number(niva));
     return {
+      niva: harNiva ? Number(niva) : null,
+      svarighet: harNiva ? svarighetForNiva(Number(niva), omfang) : null,
       recept, slump, kategorier: kategorier || null, omfang: omfang || null, lek: [], runda: 0, poang: 0, svit: 0, rundor, fraga: null, klart: false, forra: null,
       spelare: lista, tur: 0, totalt: rundor * lista.length,
     };
@@ -161,6 +222,8 @@
    * När en ny lek blandas och förra tecknet hamnar först flyttas det sist, så att samma tecken
    * aldrig kommer två gånger i rad (om det finns fler än ett tecken).
    * J1: med omfang sorteras den blandade leken stabilt på nivå (blandat inom samma nivå, utan nivå sist).
+   * J2: med niva innehåller leken bara tecken med nivå <= niva (alla om färre än 4 matchar).
+   * Felsvaren tas fortfarande ur alla recept.
    */
   function nastaFraga(spel) {
     if (spel.klart || spel.runda >= spel.totalt) return null;
@@ -168,7 +231,8 @@
     const forra = spel.fraga ? spel.fraga.tecken : null;
     if (!Array.isArray(spel.lek)) spel.lek = [];
     if (!spel.lek.length) {
-      let lek = blanda(Object.keys(spel.recept), spel.slump);
+      let lek = lekForNiva(spel);
+      blanda(lek, spel.slump);
       if (spel.omfang) {
         lek = sorteraPaNiva(spel.omfang, lek);
         // Byt plats med nästa tecken så att nivåordningen störs så lite som möjligt.
@@ -177,13 +241,22 @@
       spel.lek = lek;
     }
     const tecken = spel.lek.shift();
+    const svarighet = spel.svarighet || null;
     spel.fraga = {
-      tecken, alternativ: valjAlternativ(spel.recept, tecken, spel.slump, 4, spel.kategorier),
-      svarat: null, spelare: spel.tur, seIgen: false,
+      tecken, alternativ: valjAlternativ(spel.recept, tecken, spel.slump, 4, spel.kategorier, svarighet ? svarighet.likhet : 1),
+      svarat: null, spelare: spel.tur, seIgen: false, svarighet,
     };
     spel.svit = spel.spelare[spel.tur].svit;
     spel.runda += 1;
     return spel.fraga;
+  }
+
+  /** J2: tecknen som får vara med i leken för spelets nivå. */
+  function lekForNiva(spel) {
+    const alla = Object.keys(spel.recept);
+    if (spel.niva === null || spel.niva === undefined || !spel.omfang) return alla;
+    const valda = teckenTillNiva(spel.omfang, alla, spel.niva);
+    return valda.length >= 4 ? valda : alla;
   }
 
   /** "Se igen i halv fart": en gång per obesvarad fråga. Returnerar {fart:0.5} eller null. */
@@ -228,6 +301,7 @@
   }
 
   const PassaSpel = {
+    SVARIGHET, svarighetTabell, svarighetForNiva, lekForNiva,
     skapaSlump, likhet, kategoriKarta, nivaForTecken, teckenTillNiva, nivaText, sorteraPaNiva, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, seIgen, svara,
     aktuellSpelare, nastaSpelare, topplista,
   };

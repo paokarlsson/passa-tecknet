@@ -150,7 +150,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
 | J1 | Nybörjartrappan som nivåer | 2 Prototyp | Måste | Klar | M | Nivå 1–10 följer trappan: räddning, pekningar, ja och nej, munnen, gratistecken, frågor, limtecken, handformer, bokstavering, vardagsord. | A5 |
-| J2 | Nivån styr svårigheten | 2 Prototyp | Måste | Att göra | M | Fart, vinkel, tecknare och hur lika felsvaren är följer nivån. | J1, G5 |
+| J2 | Nivån styr svårigheten | 2 Prototyp | Måste | Klar | M | Fart, vinkel, tecknare och hur lika felsvaren är följer nivån. | J1, G5 |
 | J3 | Lås upp kategorier | 3 Innehåll | Bör | Att göra | M | En ny kategori öppnas när de flesta tecknen i den förra sitter. | J1, I1 |
 | J4 | Hur många tecken kan jag? | 3 Innehåll | Bör | Att göra | S | En räknare visar hur många tecken som sitter (låda 2 eller högre). | I1 |
 | J5 | Justera svårigheten efter provspel | 4 Provspel | Bör | Att göra | M | Andelen rätt per tecken flyttar tecken mellan nivåer. | N2 |

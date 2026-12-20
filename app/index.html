@@ -11,7 +11,10 @@
 <style>
 *{box-sizing:border-box}
 body{font:1.0625rem/1.45 system-ui,sans-serif;margin:0;background:#f6f4f0;color:#1d1d1f;overflow-wrap:anywhere}
-button,input{max-width:100%}
+button,input,select{max-width:100%}
+#niva-val{margin:.6rem 0;text-align:left}
+#niva-val label{display:block;font-weight:600;margin-bottom:.25rem}
+#niva{width:100%;min-height:48px;font-size:1.1rem;padding:.4rem .6rem;border-radius:10px;border:2px solid #6b6458;background:#fff;color:#1d1d1f}
 main{max-width:26.25rem;margin:0 auto;padding:.75rem 1rem 1.5rem}
 h1{font-size:1.4rem;margin:.25rem 0 .35rem;text-align:center}
 .tillbaka{font-size:.95rem;color:#0b57d0}
@@ -69,6 +72,10 @@ footer{max-width:26.25rem;margin:0 auto;padding:0 1rem 1.5rem;font-size:.9rem;co
       <p>Namnen och topplistan sparas bara i den här mobilen medan ni spelar. De raderas när du väljer Nya spelare eller stänger sidan.</p>
     </details>
     <div id="namnlista"></div>
+    <div id="niva-val">
+      <label for="niva">Nivå</label>
+      <select id="niva"><option value="1">Nivå 1</option></select>
+    </div>
     <div class="rad">
       <button id="laggTill" class="sekundar" type="button">+ Spelare</button>
     </div>
@@ -146,7 +153,19 @@ function starta() {
 
   const tidslinjer = {};
   for (const id of Object.keys(recept)) tidslinjer[id] = Tecken.kompilera(recept[id]);
-  let spel = null, t = 0, fart = 1, forraTid = 0, namn = [];
+  let spel = null, t = 0, fart = 1, forraTid = 0, namn = [], vinkel = 0;
+
+  // J2: nivåväljaren fylls med nivåerna ur omfang.json (eller nivå 1–10 om hämtningen gick fel).
+  const nivaVal = $('niva');
+  const nivaLista = (omfang && Array.isArray(omfang.nivaer) ? omfang.nivaer.map((n) => n.niva) : S.SVARIGHET.map((r) => r.niva))
+    .filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
+  nivaVal.replaceChildren(...nivaLista.map((n) => {
+    const o = document.createElement('option');
+    o.value = String(n);
+    o.textContent = `Nivå ${n}`;
+    return o;
+  }));
+  const F = typeof TeckenUtseende !== 'undefined' ? TeckenUtseende.FORVAL : [];
 
   // Startskärm med namnfält.
   function laggTillFalt(varde = '') {
@@ -176,7 +195,8 @@ function starta() {
 
   function visaPoang() {
     const sp = S.aktuellSpelare(spel);
-    $('poang').textContent = `${sp.namn} · ${sp.poang} p · Fråga ${spel.runda} av ${spel.totalt}`;
+    const niva = spel.niva !== null ? `Nivå ${spel.niva} · ` : '';
+    $('poang').textContent = `${niva}${sp.namn} · ${sp.poang} p · Fråga ${spel.runda} av ${spel.totalt}`;
   }
 
   function fore() {
@@ -193,7 +213,10 @@ function starta() {
   function nyRunda() {
     const f = S.nastaFraga(spel);
     if (!f) return;
-    t = 0; fart = 1;
+    // J2: nivåns svårighet styr fart, vinkel och tecknare.
+    if (!f.svarighet) f.svarighet = { fart: 1, vinkel: 0, tecknare: 'fast', likhet: 1 };
+    t = 0; fart = f.svarighet.fart; vinkel = f.svarighet.vinkel;
+    if (scen && F.length && f.svarighet.tecknare === 'blandad') scen.utseende(F[Math.floor(Math.random() * F.length)]);
     const svar = $('svar');
     svar.replaceChildren();
     for (const id of f.alternativ) {
@@ -218,7 +241,8 @@ function starta() {
     const r = S.seIgen(spel);
     $('seIgen').disabled = true;
     if (!r) return;
-    t = 0; fart = r.fart;
+    // Se igen ger halva nivåns fart.
+    t = 0; fart = r.fart * (spel.fraga.svarighet ? spel.fraga.svarighet.fart : 1);
   });
 
   function valt(id, knapp) {
@@ -258,12 +282,14 @@ function starta() {
   }
 
   function startaSpel() {
-    spel = S.nyttSpel({ recept, slump: Math.random, rundor: 10, spelare: namn, kategorier, omfang });
+    const niva = Number(nivaVal.value) || nivaLista[0] || 1;
+    spel = S.nyttSpel({ recept, slump: Math.random, rundor: 10, spelare: namn, kategorier, omfang, niva });
     namn = spel.spelare.map((s) => s.namn);
     window.__spel = spel;
-    if (scen) {
-      const F = TeckenUtseende.FORVAL;
-      scen.utseende(F[Math.floor(Math.random() * F.length)]);
+    // J2: 'fast' tecknare = första förvalet på låga nivåer, 'blandad' slumpas (även per fråga).
+    if (scen && F.length) {
+      const blandad = spel.svarighet && spel.svarighet.tecknare === 'blandad';
+      scen.utseende(blandad ? F[Math.floor(Math.random() * F.length)] : F[0]);
     }
     fore();
   }
@@ -284,7 +310,7 @@ function starta() {
         const tl = tidslinjer[spel.fraga.tecken];
         t += dt * fart;
         if (t > tl.total + 0.35) t = 0;
-        scen.visa(tl, t, { zoom: 0.96 });
+        scen.visa(tl, t, { zoom: 0.96, vy: vinkel }); // vy: vinkel i grader runt y-axeln
       }
       requestAnimationFrame(loop);
     };
