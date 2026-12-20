@@ -66,7 +66,7 @@ F4;Bara godkända tecken i spelet;Granskning;2 Prototyp;Måste;Att göra;S;Utkas
 F5;Granska munbilderna för sig;Granskning;3 Innehåll;Bör;Att göra;S;Munnen bedöms separat, i närbild.;F2
 F6;Läsbarhetstest;Granskning;4 Provspel;Måste;Att göra;M;Döva tecknare läser tecknen utan facit. Mål: 9 av 10 rätt för varje tecken.;F2
 F7;Rättning och omgranskning;Granskning;2 Prototyp;Måste;Att göra;S;Ett underkänt tecken går tillbaka med kommentaren och granskas igen av samma person.;F2
-G1;Spelmotorn från Kluriga kartan;Spelet: Passa tecknet;2 Prototyp;Måste;Att göra;M;Bomben, liv, turordning, frikort och sparad match fungerar med tecken i stället för kluringar.;L1
+G1;Spelmotorn från Kluriga kartan;Spelet: Passa tecknet;2 Prototyp;Måste;Pågår;M;Bomben, liv, turordning, frikort och sparad match fungerar med tecken i stället för kluringar.;L1
 G2;Bomb som syns;Spelet: Passa tecknet;2 Prototyp;Måste;Att göra;M;Pulsen syns i skärmens kant och känns som vibration, så att spelet går att spela helt tyst.;G1
 G3;Läget Förstå;Spelet: Passa tecknet;2 Prototyp;Måste;Klar;M;Mobilen tecknar, spelaren väljer betydelse och skickar vidare.;G1, B3
 G4;Läget Stafett;Spelet: Passa tecknet;2 Prototyp;Måste;Att göra;L;Spelaren ser tecknet, lägger ner mobilen och tecknar för nästa, som tar mobilen och svarar.;G3

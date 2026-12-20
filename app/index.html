@@ -87,6 +87,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
   </div>
   <div id="passa" hidden>
    <div class="kort">
+    <p id="smallText" class="smalltext" role="status" aria-live="assertive"></p>
     <div id="avatar" class="avatar" aria-hidden="true">?</div>
     <p id="passaText">Passa mobilen till …</p>
     <button id="redo" class="stor" type="button">Jag är … – visa tecknet</button>
@@ -96,6 +97,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <section id="poang" class="poangkort" aria-live="polite" aria-label="Poäng">
       <div class="rad"><span id="poang-namn" class="namn">Spelare</span><span id="poang-tal" class="poangtal">0 p</span></div>
       <div class="rad"><span id="poang-fraga" class="fragetext">Fråga 0 av 10</span><span id="poang-niva" class="fragetext"></span></div>
+      <div class="rad"><span id="poang-liv" class="livtext" hidden></span><span id="bomb-rad" class="fragetext bombrad" hidden>Bomben tickar</span></div>
       <div class="forlopp" aria-hidden="true"><span id="poang-stapel" style="--andel:0"></span></div>
     </section>
     <div id="tecknarkort" class="kort">
@@ -242,23 +244,67 @@ function starta() {
     $('poang-fraga').textContent = `Fråga ${spel.runda} av ${spel.totalt}`;
     $('poang-niva').textContent = spel.niva !== null ? `Nivå ${spel.niva}` : '';
     $('poang-stapel').style.setProperty('--andel', String(spel.totalt ? spel.runda / spel.totalt : 0));
+    // G1: liven som symbol plus text, inte bara färg. Stubinen är dold (synlig puls hör till G2).
+    const liv = S.livText(sp);
+    $('poang-liv').hidden = !liv;
+    $('bomb-rad').hidden = !spel.bomb;
+    if (liv) {
+      $('poang-liv').textContent = sp.ute ? 'Ute' : `♥ ${liv}`;
+      $('poang-liv').setAttribute('aria-label', sp.ute ? `${sp.namn} är ute` : liv);
+      $('poang-liv').classList.toggle('ute', !!sp.ute);
+    }
   }
 
-  function fore() {
+  // G1: text = smälltexten efter en smäll (visas på passa-skärmen), annars tom.
+  let redoAtgard = nyRunda;
+  function fore(text = '') {
+    $('smallText').textContent = text;
+    if (S.arSlut(spel)) {
+      spel.klart = true;
+      if (!text) { visaSlut(); return; }
+      $('avatar').textContent = '!';
+      $('passaText').textContent = 'Spelet är slut';
+      $('redo').textContent = 'Se resultat';
+      redoAtgard = visaSlut;
+      visaVy('passa');
+      $('redo').focus();
+      return;
+    }
     const nasta = S.nastaSpelare(spel);
-    if (spel.spelare.length >= 2) {
+    S.passa(spel);
+    if (spel.spelare.length >= 2 || text) {
       $('avatar').textContent = (String(nasta).trim()[0] || '?').toUpperCase();
-      $('passaText').textContent = `Passa mobilen till ${nasta}`;
+      $('passaText').textContent = spel.spelare.length >= 2 ? `Passa mobilen till ${nasta}` : 'Redo för nästa tecken?';
       $('redo').textContent = `Jag är ${nasta} – visa tecknet`;
+      redoAtgard = nyRunda;
       visaVy('passa');
       $('redo').focus();
     } else nyRunda();
   }
-  $('redo').addEventListener('click', nyRunda);
+  $('redo').addEventListener('click', () => redoAtgard());
+
+  // G1: bomben tickar under spelvyn och passa-skärmen. En dold flik pausar den.
+  function bombSmall(res) {
+    for (const b of $('svar').children) b.disabled = true;
+    $('seIgen').disabled = true;
+    fore(S.smallText(res));
+  }
+  setInterval(() => {
+    if (!spel || !spel.bomb || spel.klart || document.hidden) return;
+    if ($('spelvy').hidden && $('passa').hidden) return;
+    const res = S.tickaBomb(spel, performance.now());
+    if (res) bombSmall(res);
+  }, 250);
+  document.addEventListener('visibilitychange', () => {
+    if (!spel || !spel.bomb) return;
+    if (document.hidden) S.pausaBomb(spel, performance.now());
+    else if (spel.bomb.stubin !== null && (!$('spelvy').hidden || !$('passa').hidden)) S.startaBomb(spel, performance.now());
+  });
 
   function nyRunda() {
     const f = S.nastaFraga(spel);
-    if (!f) return;
+    if (!f) { visaSlut(); return; }
+    S.startaBomb(spel, performance.now());
     // J2: nivåns svårighet styr fart, vinkel och tecknare.
     if (!f.svarighet) f.svarighet = { fart: 1, vinkel: 0, tecknare: 'fast', likhet: 1 };
     t = 0; fart = f.svarighet.fart; vinkel = f.svarighet.vinkel;
@@ -326,6 +372,7 @@ function starta() {
   }
 
   function visaSlut() {
+    S.pausaBomb(spel, performance.now());
     const l = S.topplista(spel);
     const vinnare = l.filter((s) => s.placering === 1).map((s) => s.namn);
     $('slutText').textContent = l.length === 1 ? `Du fick ${l[0].poang} poäng`
@@ -347,6 +394,8 @@ function starta() {
       if (rad.markering) namnDel.append(span('markering', rad.markering));
       const poang = span('poang', `${rad.poang} p`);
       poang.append(span('rattantal', `${rad.ratt} rätt`));
+      // G1: liv eller 'ute' per spelare, som text.
+      if (rad.livText) poang.append(span('livrad', rad.ute ? 'Ute' : `♥ ${rad.livText}`));
       li.append(plats, namnDel, poang);
       ol.append(li);
     }

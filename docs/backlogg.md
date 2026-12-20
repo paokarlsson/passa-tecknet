@@ -106,7 +106,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
-| G1 | Spelmotorn från Kluriga kartan | 2 Prototyp | Måste | Att göra | M | Bomben, liv, turordning, frikort och sparad match fungerar med tecken i stället för kluringar. | L1 |
+| G1 | Spelmotorn från Kluriga kartan | 2 Prototyp | Måste | Pågår | M | Bomben, liv, turordning, frikort och sparad match fungerar med tecken i stället för kluringar. | L1 |
 | G2 | Bomb som syns | 2 Prototyp | Måste | Att göra | M | Pulsen syns i skärmens kant och känns som vibration, så att spelet går att spela helt tyst. | G1 |
 | G3 | Läget Förstå | 2 Prototyp | Måste | Klar | M | Mobilen tecknar, spelaren väljer betydelse och skickar vidare. | G1, B3 |
 | G4 | Läget Stafett | 2 Prototyp | Måste | Att göra | L | Spelaren ser tecknet, lägger ner mobilen och tecknar för nästa, som tar mobilen och svarar. | G3 |

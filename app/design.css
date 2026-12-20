@@ -87,6 +87,12 @@ a{color:var(--accent)}
 .topplista li.forst .placering{background:var(--accent);color:var(--accent-text)}
 .slutknappar{display:flex;flex-direction:column;gap:var(--s-2)}
 .slutknappar .knapp{width:100%;min-height:48px}
+.livtext{font-weight:700;color:var(--fel)}
+.livtext.ute{color:var(--text-2)}
+.bombrad{font-style:italic}
+.smalltext{margin:0 0 var(--s-4);padding:var(--s-3) var(--s-4);border-radius:var(--rund-liten);background:var(--fel-ljus);color:var(--fel);border:2px solid var(--fel);font-weight:700;font-size:var(--t-2)}
+.smalltext:empty{display:none}
+.topplista .livrad{display:block;font-size:var(--t-1);font-weight:700;color:var(--fel)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
