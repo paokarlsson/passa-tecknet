@@ -3,7 +3,9 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "start": "python3 -m http.server 8000"
+    "start": "python3 -m http.server 8000",
+    "test": "node --test \"test/**/*.test.js\"",
+    "bygg": "node verktyg/bygg-sajt.mjs _site"
   },
   "devDependencies": {
     "three": "0.170.0"

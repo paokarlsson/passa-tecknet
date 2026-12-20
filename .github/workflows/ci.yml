@@ -1,0 +1,52 @@
+# CI och befordran: varje push testas. En grön push på en utvecklingsgren
+# (claude/**) spolas fram till main och startar deployen. Main ändras bara
+# som fast-forward, så en gren som har gått isär från main stoppas här.
+name: CI
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Bygg sajten (torrkörning)
+        run: node verktyg/bygg-sajt.mjs _site
+
+  befordra:
+    needs: test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/claude/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Spola fram main till den testade committen
+        run: |
+          git fetch origin main
+          if git merge-base --is-ancestor origin/main "$GITHUB_SHA"; then
+            git push origin "$GITHUB_SHA:refs/heads/main"
+          else
+            echo "::error::main har commits som grenen saknar. Slå ihop main i grenen först."
+            exit 1
+          fi
+      - name: Starta deployen på main
+        # Pushar gjorda med GITHUB_TOKEN startar inga nya körningar, men workflow_dispatch gör det.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main -R "$GITHUB_REPOSITORY"

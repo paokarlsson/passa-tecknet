@@ -1,0 +1,160 @@
+{
+ "matt": "2026-12-20T09:12:17.152Z",
+ "agenter": [
+  {
+   "etikett": "skatta:A-B:utvecklare",
+   "fas": "Skatta",
+   "roll": "skatta",
+   "input": 8,
+   "cache_skapad": 35792,
+   "cache_last": 278295,
+   "output": 5566,
+   "total": 319661,
+   "svar": 4,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "skatta:J-P:arkitekt",
+   "fas": "Skatta",
+   "roll": "skatta",
+   "input": 8,
+   "cache_skapad": 33192,
+   "cache_last": 276179,
+   "output": 7609,
+   "total": 316988,
+   "svar": 4,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "skatta:C-E:arkitekt",
+   "fas": "Skatta",
+   "roll": "skatta",
+   "input": 8,
+   "cache_skapad": 38279,
+   "cache_last": 284415,
+   "output": 7436,
+   "total": 330138,
+   "svar": 4,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "granska:1",
+   "fas": "Granska",
+   "roll": "granska",
+   "input": 12,
+   "cache_skapad": 35056,
+   "cache_last": 440953,
+   "output": 4060,
+   "total": 480081,
+   "svar": 6,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "skatta:F-I:utvecklare",
+   "fas": "Skatta",
+   "roll": "skatta",
+   "input": 6,
+   "cache_skapad": 32065,
+   "cache_last": 197482,
+   "output": 6781,
+   "total": 236334,
+   "svar": 3,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "granska:0",
+   "fas": "Granska",
+   "roll": "granska",
+   "input": 6,
+   "cache_skapad": 31492,
+   "cache_last": 199685,
+   "output": 2551,
+   "total": 233734,
+   "svar": 3,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "skatta:J-P:utvecklare",
+   "fas": "Skatta",
+   "roll": "skatta",
+   "input": 6,
+   "cache_skapad": 30695,
+   "cache_last": 196832,
+   "output": 7516,
+   "total": 235049,
+   "svar": 3,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "skatta:A-B:arkitekt",
+   "fas": "Skatta",
+   "roll": "skatta",
+   "input": 8,
+   "cache_skapad": 86827,
+   "cache_last": 228393,
+   "output": 5570,
+   "total": 320798,
+   "svar": 4,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "skatta:C-E:utvecklare",
+   "fas": "Skatta",
+   "roll": "skatta",
+   "input": 10,
+   "cache_skapad": 39477,
+   "cache_last": 364766,
+   "output": 7862,
+   "total": 412115,
+   "svar": 5,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "skatta:F-I:arkitekt",
+   "fas": "Skatta",
+   "roll": "skatta",
+   "input": 10,
+   "cache_skapad": 44389,
+   "cache_last": 368902,
+   "output": 8227,
+   "total": 421528,
+   "svar": 5,
+   "modell": "claude-opus-5-5"
+  }
+ ],
+ "perRoll": {
+  "skatta": {
+   "input": 64,
+   "cache_skapad": 340716,
+   "cache_last": 2195264,
+   "output": 56567,
+   "total": 2592611,
+   "svar": 32
+  },
+  "granska": {
+   "input": 18,
+   "cache_skapad": 66548,
+   "cache_last": 640638,
+   "output": 6611,
+   "total": 713815,
+   "svar": 9
+  }
+ },
+ "workflows": {
+  "input": 82,
+  "cache_skapad": 407264,
+  "cache_last": 2835902,
+  "output": 63178,
+  "total": 3306426,
+  "svar": 41
+ },
+ "huvud": null,
+ "totalt": {
+  "input": 82,
+  "cache_skapad": 407264,
+  "cache_last": 2835902,
+  "output": 63178,
+  "total": 3306426,
+  "svar": 41
+ }
+}
