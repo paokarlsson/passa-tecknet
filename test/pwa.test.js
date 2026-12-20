@@ -1,0 +1,116 @@
+// L1 + O3: PWA (manifest, ikoner, service worker, versionsstämpel) och STS-informationen.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const ROT = path.join(__dirname, '..');
+const APP = path.join(ROT, 'app');
+const html = fs.readFileSync(path.join(APP, 'index.html'), 'utf8');
+const { VERSION, FILER } = require('../app/sw.js');
+
+const losAp = (f) => (f === './' ? path.join(APP, 'index.html') : path.resolve(APP, f));
+const precache = new Set(FILER.map(losAp));
+
+test('alla precache-poster pekar på filer som finns', () => {
+  assert.strictEqual(VERSION, 'utv');
+  for (const f of FILER) assert.ok(fs.existsSync(losAp(f)), `saknas: ${f}`);
+});
+
+test('alla skript och importer i appen ligger i precachen', () => {
+  const skript = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => path.resolve(APP, m[1]));
+  assert.ok(skript.length >= 5);
+  const importer = (text, bas) => [...text.matchAll(/import\s[^'"]*?from\s*['"]([^'"]+)['"]/g)]
+    .map((m) => path.resolve(bas, m[1]));
+  const r3d = path.join(ROT, 'motor', 'render3d.js');
+  const alla = [
+    ...skript,
+    ...importer(html, APP),
+    ...importer(fs.readFileSync(r3d, 'utf8'), path.dirname(r3d)),
+    path.resolve(APP, '../data/tecken.json'),
+  ];
+  assert.ok(alla.some((p) => p.endsWith('three.module.min.js')));
+  for (const p of alla) assert.ok(precache.has(p), `inte precachad: ${path.relative(ROT, p)}`);
+});
+
+test('manifestet är giltigt och ikonerna finns', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(APP, 'manifest.webmanifest'), 'utf8'));
+  assert.ok(m.name);
+  assert.ok(m.start_url);
+  assert.strictEqual(m.display, 'standalone');
+  assert.ok(m.icons.length >= 2);
+  for (const i of m.icons) {
+    const fil = path.resolve(APP, i.src);
+    assert.ok(fs.existsSync(fil), `ikon saknas: ${i.src}`);
+    assert.match(fs.readFileSync(fil, 'utf8'), /<svg[\s\S]*viewBox="0 0 512 512"/);
+  }
+  assert.ok(m.icons.some((i) => i.purpose === 'maskable'));
+  assert.match(m.description, /svenskt teckenspråk/i);
+  assert.match(m.description, /TAKK/);
+  assert.match(m.description, /inte granskade/i);
+  assert.match(m.description, /ersätter inte/i);
+});
+
+test('index.html länkar manifestet och registrerar service workern', () => {
+  assert.ok(html.includes('rel="manifest"'));
+  assert.ok(html.includes('serviceWorker'));
+  assert.ok(html.includes("register('./sw.js')"));
+});
+
+test('bygget stämplar GITHUB_SHA som VERSION i sw.js', () => {
+  const ut = fs.mkdtempSync(path.join(os.tmpdir(), 'passa-sajt-'));
+  try {
+    execFileSync('node', [path.join(ROT, 'verktyg/bygg-sajt.mjs'), ut], {
+      cwd: ROT, env: { ...process.env, GITHUB_SHA: 'abcdef1234' }, stdio: 'pipe',
+    });
+    const sw = fs.readFileSync(path.join(ut, 'app/sw.js'), 'utf8');
+    assert.ok(sw.includes("const VERSION = 'abcdef1';"));
+    assert.ok(fs.existsSync(path.join(ut, 'app/manifest.webmanifest')));
+    // Källfilen ska vara orörd.
+    assert.ok(fs.readFileSync(path.join(APP, 'sw.js'), 'utf8').includes("const VERSION = 'utv';"));
+  } finally {
+    fs.rmSync(ut, { recursive: true, force: true });
+  }
+});
+
+test('O3: startvyn och sidfoten säger STS, inte TAKK, ogranskat och ersätter inte kurs', () => {
+  const start = html.slice(html.indexOf('<div id="start"'), html.indexOf('<div id="passa"'));
+  const fot = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+  for (const del of [start, fot]) {
+    const t = del.toLowerCase();
+    for (const s of ['svenskt teckenspråk', 'takk', 'inte granskade', 'ersätter inte']) {
+      assert.ok(t.includes(s), `saknar "${s}"`);
+    }
+  }
+  assert.ok(start.includes('id="om-sts"'));
+});
+
+test('manifestets ikoner, faviconen och teckendatat som signs.js hämtar ligger i precachen', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(APP, 'manifest.webmanifest'), 'utf8'));
+  for (const i of m.icons) assert.ok(precache.has(path.resolve(APP, i.src)), `ikon inte precachad: ${i.src}`);
+  const ikon = html.match(/<link rel="icon" href="([^"]+)"/);
+  assert.ok(ikon && precache.has(path.resolve(APP, ikon[1])), 'faviconen är inte precachad');
+  assert.ok(precache.has(path.join(APP, 'manifest.webmanifest')));
+  // signs.js hämtar teckendatat relativt motor/, och sökvägen ska finnas i precachen.
+  const signs = fs.readFileSync(path.join(ROT, 'motor', 'signs.js'), 'utf8');
+  const url = signs.match(/new URL\('([^']+tecken\.json)'/);
+  assert.ok(url, 'hittar inte hämtningen av tecken.json i signs.js');
+  assert.ok(precache.has(path.resolve(ROT, 'motor', url[1])));
+  // start_url och scope ska ligga inom appmappen där service workern bor.
+  for (const u of [m.start_url, m.scope]) assert.ok(path.resolve(APP, u).startsWith(APP), `utanför app/: ${u}`);
+});
+
+test('bygget utan GITHUB_SHA ger en annan versionsnyckel än källfilens', () => {
+  const ut = fs.mkdtempSync(path.join(os.tmpdir(), 'passa-sajt-'));
+  try {
+    const env = { ...process.env }; delete env.GITHUB_SHA;
+    execFileSync('node', [path.join(ROT, 'verktyg/bygg-sajt.mjs'), ut], { cwd: ROT, env, stdio: 'pipe' });
+    const sw = fs.readFileSync(path.join(ut, 'app/sw.js'), 'utf8');
+    const v = sw.match(/const VERSION = '([^']*)';/);
+    assert.ok(v && v[1] && v[1] !== 'utv', 'versionen stämplades inte');
+  } finally {
+    fs.rmSync(ut, { recursive: true, force: true });
+  }
+});

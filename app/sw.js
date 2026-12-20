@@ -1,0 +1,54 @@
+/* Service worker för Passa tecknet: precachar appen, motorn och teckendatat
+   så att spelet fungerar offline. VERSION byts av verktyg/bygg-sajt.mjs vid varje deploy. */
+const VERSION = 'utv'; // byts av verktyg/bygg-sajt.mjs
+const CACHE = 'passa-tecknet-' + VERSION;
+const FILER = [
+  './',
+  './index.html',
+  './spel.js',
+  './manifest.webmanifest',
+  './ikoner/ikon.svg',
+  './ikoner/ikon-maskable.svg',
+  '../motor/engine.js',
+  '../motor/validera.js',
+  '../motor/signs.js',
+  '../motor/utseende.js',
+  '../motor/render3d.js',
+  '../motor/vendor/three.module.min.js',
+  '../data/tecken.json',
+];
+
+if (typeof module !== 'undefined') module.exports = { VERSION, CACHE, FILER };
+
+if (typeof self !== 'undefined' && self.addEventListener) {
+  self.addEventListener('install', (e) => {
+    e.waitUntil(
+      caches.open(CACHE)
+        .then((c) => c.addAll(FILER.map((f) => new Request(f, { cache: 'reload' }))))
+        .then(() => self.skipWaiting())
+    );
+  });
+
+  self.addEventListener('activate', (e) => {
+    e.waitUntil(
+      caches.keys()
+        .then((nycklar) => Promise.all(nycklar
+          .filter((k) => k.startsWith('passa-tecknet-') && k !== CACHE)
+          .map((k) => caches.delete(k))))
+        .then(() => self.clients.claim())
+    );
+  });
+
+  self.addEventListener('fetch', (e) => {
+    const req = e.request;
+    if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+    e.respondWith(
+      caches.match(req, { ignoreSearch: true }).then((svar) => svar || fetch(req).catch((fel) => {
+        if (req.mode === 'navigate') {
+          return caches.match(new URL('./index.html', self.location.href).href).then((s) => s || Promise.reject(fel));
+        }
+        throw fel;
+      }))
+    );
+  });
+}

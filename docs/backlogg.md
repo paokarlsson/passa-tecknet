@@ -171,7 +171,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
-| L1 | Nytt repo efter Kluriga kartans mall | 2 Prototyp | Måste | Pågår | S | Installerbar webbapp med service worker, precache, build-skript och GitHub Pages. |  |
+| L1 | Nytt repo efter Kluriga kartans mall | 2 Prototyp | Måste | Klar | S | Installerbar webbapp med service worker, precache, build-skript och GitHub Pages. |  |
 | L2 | 3D-biblioteket som lokal fil | 2 Prototyp | Måste | Klar | S | three.js ligger i repot och fungerar offline. | L1 |
 | L3 | Mät på riktiga mobiler | 2 Prototyp | Måste | Att göra | M | En billig Android och en äldre iPhone klarar 30 bilder per sekund. | L2 |
 | L4 | Reservläge utan WebGL | 3 Innehåll | Bör | Att göra | M | Utan 3D visas ett tydligt meddelande eller en enklare ritning. | L2 |
@@ -207,7 +207,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 |---|---|---|---|---|---|---|---|
 | O1 | Licensregel för materialet | 1 Grund | Måste | Att göra | S | README säger att allt är nyskapat och hur recepten har tagits fram och jämförts. |  |
 | O2 | Fråga SU om lexikonet | 1 Grund | Bör | Att göra | S | Svar från SU om lexikonets beskrivningar får användas som underlag för recept. |  |
-| O3 | STS, inte TAKK | 2 Prototyp | Måste | Att göra | S | Appen säger tydligt att det är svenskt teckenspråk och att den inte ersätter kurs eller döva lärare. |  |
+| O3 | STS, inte TAKK | 2 Prototyp | Måste | Klar | S | Appen säger tydligt att det är svenskt teckenspråk och att den inte ersätter kurs eller döva lärare. |  |
 | O4 | Förankra hos döva | 1 Grund | Bör | Att göra | M | Kontakt med SDR eller en lokal dövförening om idén innan innehållet byggs. |  |
 | O5 | Tack till granskarna | 5 Lansering | Måste | Att göra | S | Granskarna står med namn i appen om de vill. | F1 |
 | O6 | Ingen data lämnar mobilen | 2 Prototyp | Måste | Att göra | S | Inga konton och ingen server, som i Kluriga kartan. | L1 |

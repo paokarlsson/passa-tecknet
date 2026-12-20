@@ -9,12 +9,17 @@ const ROT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const UT = process.argv[2] || join(ROT, '_site');
 const MAPPAR = ['motor', 'data', 'planering', 'docs'];
 
+const sha = process.env.GITHUB_SHA ? process.env.GITHUB_SHA.slice(0, 7) : 'lokal';
 rmSync(UT, { recursive: true, force: true });
 mkdirSync(UT, { recursive: true });
 for (const m of MAPPAR) if (existsSync(join(ROT, m))) cpSync(join(ROT, m), join(UT, m), { recursive: true });
 if (existsSync(join(ROT, 'app'))) cpSync(join(ROT, 'app'), join(UT, 'app'), { recursive: true });
+// Stämpla service workerns versionsnyckel så att varje deploy får en ny cache.
+const swUt = join(UT, 'app/sw.js');
+if (existsSync(swUt)) {
+  writeFileSync(swUt, readFileSync(swUt, 'utf8').replace(/const VERSION = '[^']*';/, `const VERSION = '${sha}';`));
+}
 
-const sha = process.env.GITHUB_SHA ? process.env.GITHUB_SHA.slice(0, 7) : 'lokal';
 const sprintar = existsSync(join(ROT, 'planering/sprintar.csv'))
   ? readFileSync(join(ROT, 'planering/sprintar.csv'), 'utf8').trim().split('\n').length - 1 : 0;
 const app = existsSync(join(ROT, 'app/index.html')) ? '<li><a href="app/">Spelet</a></li>' : '';

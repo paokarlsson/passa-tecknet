@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vad betyder tecknet? – Passa tecknet</title>
+<meta name="description" content="Sällskapsspel i svenskt teckenspråk (STS), inte TAKK. Tecknen är inte granskade än. Ersätter inte kurs eller döva lärare.">
+<meta name="theme-color" content="#0b57d0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box}
 body{font:1.0625rem/1.45 system-ui,sans-serif;margin:0;background:#f6f4f0;color:#1d1d1f;overflow-wrap:anywhere}
@@ -36,6 +40,8 @@ h1{font-size:1.4rem;margin:.25rem 0 .35rem;text-align:center}
 #topplista{text-align:left;font-size:1.2rem;margin:.6rem auto 1rem;max-width:20rem}
 #topplista li{margin:.25rem 0}
 #laddfel{padding:1rem;background:#fbdcdc;border-radius:12px;text-align:center}
+.info{background:#e8f0fe;color:#1d1d1f;border-radius:12px;padding:.6rem .8rem;font-size:.95rem;text-align:left;margin:.4rem 0 .8rem}
+footer{max-width:26.25rem;margin:0 auto;padding:0 1rem 1.5rem;font-size:.9rem;color:#3c3c40;text-align:center}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -48,6 +54,9 @@ h1{font-size:1.4rem;margin:.25rem 0 .35rem;text-align:center}
     <button id="laddaOm" class="stor" type="button">Ladda om</button>
   </div>
   <div id="start" hidden>
+    <aside id="om-sts" class="info" aria-label="Om tecknen">
+      <p>Det här är <strong>svenskt teckenspråk (STS)</strong>, inte TAKK. Tecknen är inte granskade av döva teckenspråkslärare än. Appen ersätter inte en kurs eller döva lärare.</p>
+    </aside>
     <p>Skriv in 1–8 spelare. Ni turas om runt bordet.</p>
     <div id="namnlista"></div>
     <div class="rad">
@@ -75,6 +84,12 @@ h1{font-size:1.4rem;margin:.25rem 0 .35rem;text-align:center}
     <div class="rad"><button id="nyaSpelare" class="sekundar" type="button">Nya spelare</button></div>
   </div>
 </main>
+<footer>
+  <p>Svenskt teckenspråk (STS), inte TAKK. Tecknen är inte granskade av döva teckenspråkslärare än. Appen ersätter inte en kurs eller döva lärare.</p>
+</footer>
+<script>
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+</script>
 <script src="../motor/engine.js"></script>
 <script src="../motor/validera.js"></script>
 <script src="../motor/signs.js"></script>
