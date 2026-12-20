@@ -5,6 +5,7 @@
 //        [--huvud <session.jsonl> --fran <ISO-tid> --till <ISO-tid>] [--ut fil.json]
 //
 // --workflow: en workflow-körnings transkriptkatalog (agent-*.jsonl + meta.json).
+// --etikett:  reguljärt uttryck; bara agenter vars etikett matchar räknas (en sprint i en sprintserie).
 // --huvud:    huvudsessionens transkript; bara svar mellan --fran och --till räknas
 //             (orkestreringen: commit, push, CI-koll, prognosuppdatering).
 // Varje API-svar räknas en gång (dubbletter med samma message.id tas bort).
@@ -13,7 +14,7 @@ import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
 import { join, basename } from 'node:path';
 
 const args = process.argv.slice(2);
-const opt = { workflow: [], huvud: null, fran: null, till: null, ut: null };
+const opt = { workflow: [], huvud: null, fran: null, till: null, ut: null, etikett: null };
 for (let i = 0; i < args.length; i++) {
   const k = args[i].replace(/^--/, '');
   if (k === 'workflow') opt.workflow.push(args[++i]);
@@ -52,6 +53,7 @@ for (const kat of opt.workflow) {
     const meta = existsSync(metaFil) ? JSON.parse(readFileSync(metaFil, 'utf8')) : {};
     const s = summera(join(kat, f));
     const etikett = meta.description || basename(f);
+    if (opt.etikett && !new RegExp(opt.etikett).test(etikett)) continue; // t.ex. ':s12$' för en sprint i en sprintserie
     const roll = etikett.split(':')[0];
     resultat.agenter.push({ etikett, fas: meta.workflowPhase || null, roll, ...s });
     resultat.perRoll[roll] = plus(resultat.perRoll[roll] || tom(), s);

@@ -363,6 +363,18 @@
     395819500,
     606614025
    ]
+  },
+  {
+   "typ": "strukturbrott",
+   "sprint": 8,
+   "tid": "2026-12-20T10:31:49.000Z",
+   "falt": [
+    "C_T",
+    "C_O",
+    "D",
+    "G"
+   ],
+   "orsak": "Sprintserier från sprint 9: sprintarna körs i följd i ett workflow och en release-agent committar, mäter och väntar på CI. Huvudsessionen (25–40 % av kostnaden hittills) är då nästan passiv"
   }
  ],
  "tid": 0.44989871058486286,
@@ -380,7 +392,13 @@
   "sd_V": 0.1899335998494885,
   "sd_O": 8409.282344740925,
   "B_bas": 22662115.55,
-  "B_es": 8.549999999999999
+  "B_es": 8.549999999999999,
+  "nPar": {
+   "C_T": 0,
+   "C_O": 0,
+   "D": 0,
+   "G": 0
+  }
  },
  "obs": [
   {
@@ -471,5 +489,16 @@
    "huvud_total": 1114124,
    "huvud_svar": 4
   }
- ]
+ ],
+ "vecka": {
+  "punkter": [
+   {
+    "sprint": 8,
+    "tid": "2026-12-20T10:31:49.000Z",
+    "andel": 4,
+    "tokens": 43100000
+   }
+  ],
+  "procent_per_M": 0.09280742459396751
+ }
 }

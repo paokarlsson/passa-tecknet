@@ -36,7 +36,7 @@ const FALT_S = ['sprint', 'start', 'slut', 'minuter', 'mal', 'plan', 'klart', 'p
   'prognos_klart_total', 'faktisk_output', 'faktisk_total', 'kvot_output', 'kvot_total', 'faktor_output', 'faktor_total',
   'kvar_total_fore', 'kvar_total_efter', 'kvar_sprintar', 'commit', 'prognos_minuter', 'kvot_tid', 'faktor_tid', 'kvar_minuter', 'ci',
   'prognos_sprint_total', 'prognos_sprint_output', 'plan_es', 'V_fore', 'V_utfall', 'kostnadskvot_T', 'kostnadskvot_O',
-  'leveranskvot', 'tidskvot', 'huvud_per_svar', 'kvar_output', 'kvar_minuter_vagg', 'intervall'];
+  'leveranskvot', 'tidskvot', 'huvud_per_svar', 'kvar_output', 'kvar_minuter_vagg', 'intervall', 'kvar_vecka_procent'];
 
 // ------------------------------------------------------------------ csv
 const ren = (v) => String(v ?? '').replace(/\s*[;\r\n]+\s*/g, ', ').trim();
@@ -161,7 +161,7 @@ function justera() {
   skrivCsv(P('prognos.csv'), FALT_P, rader);
   const efter = rund(kvarTotal(rader));
   if (fore !== efter) logga({ sprint, id: 'TOTAL', falt: 'kvar_total', gammalt: fore, nytt: efter, faktor: '', metod, orsak: `Justering av ${id}: ${opt.orsak}` });
-  if (falt === 'status' && ['Klar', 'Pågår', 'Att göra'].includes(varde)) sattBackloggStatus(id, varde);
+  if (falt === 'status' && ['Klar', 'AI klar', 'Pågår', 'Att göra'].includes(varde)) sattBackloggStatus(id, varde);
   console.log(`${id}.${falt} = ${varde}`);
 }
 
@@ -485,9 +485,11 @@ function sprintKapacitet() {
     const nyKvar = Math.max(0, Math.round((tal(g.r.kvar_andel) - g.andel) * 1000) / 1000);
     logga({ sprint: n, id: g.id, falt: 'kvar_andel', gammalt: g.r.kvar_andel, nytt: nyKvar, faktor: '', metod: 'sprintutfall', orsak: `${Math.round(g.andel * 100)} % av uppgiften klar i sprint ${n}` });
     g.r.kvar_andel = nyKvar;
-    if (nyKvar === 0 && g.r.status !== 'Klar') {
-      logga({ sprint: n, id: g.id, falt: 'status', gammalt: g.r.status, nytt: 'Klar', faktor: '', metod: 'sprintutfall', orsak: `Levererad i sprint ${n}` });
-      g.r.status = 'Klar'; sattBackloggStatus(g.id, 'Klar');
+    // En delvis-uppgift blir «AI klar»: AI-delen är gjord, människor gör resten (granskning, provspel, kontakter).
+    const klarStatus = g.r.ai_genomforbarhet === 'delvis' ? 'AI klar' : 'Klar';
+    if (nyKvar === 0 && g.r.status !== klarStatus) {
+      logga({ sprint: n, id: g.id, falt: 'status', gammalt: g.r.status, nytt: klarStatus, faktor: '', metod: 'sprintutfall', orsak: klarStatus === 'Klar' ? `Levererad i sprint ${n}` : `AI-delen levererad i sprint ${n}, resten kräver människor` });
+      g.r.status = klarStatus; sattBackloggStatus(g.id, klarStatus);
     } else if (nyKvar > 0 && g.r.status === 'Att göra') {
       logga({ sprint: n, id: g.id, falt: 'status', gammalt: g.r.status, nytt: 'Pågår', faktor: '', metod: 'sprintutfall', orsak: `Påbörjad i sprint ${n}` });
       g.r.status = 'Pågår'; sattBackloggStatus(g.id, 'Pågår');
@@ -505,8 +507,12 @@ function sprintKapacitet() {
   const sdFor = { C_T: p.sd_T, C_O: p.sd_O, V: p.sd_V };
   for (const x of ['C_T', 'C_O', 'V', 'D', 'G']) {
     if (utfall[x] === null || utfall[x] === undefined) continue;
-    p[x] = p0[x] + w * (utfall[x] - p0[x]);
-    logga({ sprint: n, id: 'PARAM', falt: x, gammalt: Number(p0[x]).toFixed(4), nytt: Number(p[x]).toFixed(4), faktor: w.toFixed(4), metod: 'kapacitet: X+w(utfall−X)',
+    // Efter ett strukturbrott räknas parametern om från noll: w = max(1/k, W_MIN), k = sprintar sedan brottet.
+    const nx = p0.nPar && p0.nPar[x] !== undefined ? p0.nPar[x] + 1 : nn;
+    if (p0.nPar && p0.nPar[x] !== undefined) p.nPar = { ...(p.nPar || p0.nPar), [x]: nx };
+    const wx = Math.max(1 / nx, p0.W_MIN ?? 0.2);
+    p[x] = p0[x] + wx * (utfall[x] - p0[x]);
+    logga({ sprint: n, id: 'PARAM', falt: x, gammalt: Number(p0[x]).toFixed(4), nytt: Number(p[x]).toFixed(4), faktor: wx.toFixed(4), metod: wx !== w ? 'kapacitet efter strukturbrott: X+w(utfall−X)' : 'kapacitet: X+w(utfall−X)',
       orsak: `sprint ${n}: utfall=${Number(utfall[x]).toFixed(3)}, n=${nn}, sd=${sdFor[x] !== undefined ? sdFor[x].toFixed(3) : sd(senaste(kal.obs).map((o) => o[x === 'D' ? 'D' : 'G']).filter((v) => v !== null)).toFixed(3)}` });
   }
   for (const g of gjort) if (tal(g.r.est_sprintar) > 0) { p.B_bas = tal(p.B_bas) + tal(g.r.bas_total) * g.andel; p.B_es = tal(p.B_es) + tal(g.r.est_sprintar) * g.andel; }
@@ -534,6 +540,11 @@ function sprintKapacitet() {
     const roller = Object.entries(matning.perRoll || {}).map(([roll, v]) => `${roll} ${tal(v.svar)} svar`).join(', ');
     logga({ sprint: n, id: 'TOTAL', falt: 'avvikelse', gammalt: rund(p0.C_T), nytt: T, faktor: kvT.toFixed(3), metod: 'kapacitet: avvikelse', orsak: `Sprint ${n}: kostnad ${(kvT * 100).toFixed(0)} % av C_T. ${roller}` });
   }
+  if (kal.vecka) {
+    const pr = kal.vecka.procent_per_M;
+    logga({ sprint: n, id: 'TOTAL', falt: 'kvar_vecka_procent', gammalt: (R0.total / 1e6 * pr).toFixed(1), nytt: (R.total / 1e6 * pr).toFixed(1), faktor: pr.toFixed(4), metod: 'kapacitet: andel av veckogränsen',
+      orsak: `${fmtM(R.total)} × ${pr.toFixed(4)} %/M; intervall ${(R.lo / 1e6 * pr).toFixed(1)}–${(R.hi / 1e6 * pr).toFixed(1)} %` });
+  }
   kal.historik.push({ typ: 'kapacitet', sprint: n, tid, w, param_fore: p0, param_efter: { ...p }, utfall: obs, kvar_total_fore: foreTot, kvar_total_efter: rund(R.total), intervall: [rund(R.lo), rund(R.hi)] });
   writeFileSync(P('kalibrering.json'), JSON.stringify(kal, null, 1) + '\n');
 
@@ -547,11 +558,50 @@ function sprintKapacitet() {
     V_fore: p0.V.toFixed(3), V_utfall: Vn.toFixed(3), kostnadskvot_T: kvT.toFixed(3), kostnadskvot_O: (O / p0.C_O).toFixed(3),
     leveranskvot: (Vn / p0.V).toFixed(3), tidskvot: Dn ? (Dn / p0.D).toFixed(3) : '', huvud_per_svar: huvud ? rund(huvud) : '',
     kvar_output: rund(R.output), kvar_minuter_vagg: R.vagg.toFixed(0), intervall: `${rund(R.lo)}–${rund(R.hi)}`,
+    kvar_vecka_procent: kal.vecka ? (R.total / 1e6 * kal.vecka.procent_per_M).toFixed(1) : '',
   });
   console.log(`Sprint ${n} (kapacitet, w=${w.toFixed(2)}): ${T.toLocaleString('sv')} total (kvot ${kvT.toFixed(2)}), levererat ${Vn.toFixed(2)} mot V ${p0.V.toFixed(2)}. ` +
     `${andrade} prognoser omräknade. Kvar ${fmtM(R.total)} [${fmtM(R.lo)}, ${fmtM(R.hi)}], ${R.sprintar.toFixed(1)} sprintar, ${R.minuter.toFixed(0)} min.`);
 }
 
-const K = { init, justera, sprint, ny, kvittera, sammanfatta, modellbyte }[kommando];
+// Andel av veckogränsen: användaren läser av mätaren, vi vet hur många tokens som gått åt.
+//   node verktyg/prognos.mjs vecka --sprint N --andel 4 --tokens 43100000 --orsak "..."
+function vecka() {
+  const n = tal(opt.sprint), andel = Number(opt.andel), tokens = Number(opt.tokens);
+  if (!n || !andel || !tokens || !opt.orsak) throw new Error('--sprint, --andel (procent), --tokens och --orsak krävs');
+  const kal = lasKal();
+  const fore = kal.vecka ? kal.vecka.procent_per_M : null;
+  const punkter = [...(kal.vecka?.punkter || []), { sprint: n, tid, andel, tokens }];
+  const procent_per_M = punkter.reduce((a, x) => a + x.andel, 0) / (punkter.reduce((a, x) => a + x.tokens, 0) / 1e6);
+  kal.vecka = { punkter, procent_per_M };
+  writeFileSync(P('kalibrering.json'), JSON.stringify(kal, null, 1) + '\n');
+  logga({ sprint: n, id: 'PARAM', falt: 'vecka_procent_per_M', gammalt: fore === null ? '' : fore.toFixed(4), nytt: procent_per_M.toFixed(4), faktor: '', metod: 'avläsning av användningsmätaren', orsak: `${opt.orsak} (${andel} % efter ${fmtM(tokens)})` });
+  if (kal.modell === 'kapacitet') {
+    const R = restKap(lasCsv(P('prognos.csv')), kal.param);
+    logga({ sprint: n, id: 'TOTAL', falt: 'kvar_vecka_procent', gammalt: '', nytt: (R.total / 1e6 * procent_per_M).toFixed(1), faktor: procent_per_M.toFixed(4), metod: 'avläsning av användningsmätaren',
+      orsak: `${fmtM(R.total)} kvar × ${procent_per_M.toFixed(4)} %/M; intervall ${(R.lo / 1e6 * procent_per_M).toFixed(1)}–${(R.hi / 1e6 * procent_per_M).toFixed(1)} %` });
+    console.log(`Kvar ${fmtM(R.total)} ≈ ${(R.total / 1e6 * procent_per_M).toFixed(1)} % av veckan (${(R.lo / 1e6 * procent_per_M).toFixed(1)}–${(R.hi / 1e6 * procent_per_M).toFixed(1)} %)`);
+  }
+}
+
+// Strukturbrott (retro 1): parametrarna räknas om från nästa sprint, med w = 1 för första sprinten efter brottet.
+//   node verktyg/prognos.mjs strukturbrott --sprint N --falt C_T,C_O,D,G --orsak "..."
+function strukturbrott() {
+  const n = tal(opt.sprint), falt = lista(opt.falt);
+  if (!n || !falt.length || !opt.orsak) throw new Error('--sprint, --falt och --orsak krävs');
+  const kal = lasKal();
+  if (kal.modell !== 'kapacitet') throw new Error('Kräver kapacitetsmodellen');
+  kal.param.nPar = { ...(kal.param.nPar || {}) };
+  for (const x of falt) {
+    if (kal.param[x] === undefined) throw new Error(`Okänd parameter ${x}`);
+    kal.param.nPar[x] = 0;
+    logga({ sprint: n, id: 'PARAM', falt: x, gammalt: Number(kal.param[x]).toFixed(4), nytt: Number(kal.param[x]).toFixed(4), faktor: '', metod: 'strukturbrott', orsak: `${opt.orsak}. Nästa sprint ersätter värdet (w=1), därefter w=max(1/k, 0,2)` });
+  }
+  kal.historik.push({ typ: 'strukturbrott', sprint: n, tid, falt, orsak: opt.orsak });
+  writeFileSync(P('kalibrering.json'), JSON.stringify(kal, null, 1) + '\n');
+  console.log(`Strukturbrott loggat för ${falt.join(', ')}`);
+}
+
+const K = { init, justera, sprint, ny, kvittera, sammanfatta, modellbyte, vecka, strukturbrott }[kommando];
 if (!K) { console.error('Kommandon: init, justera, sprint, ny, kvittera, sammanfatta, modellbyte'); process.exit(1); }
 K();
