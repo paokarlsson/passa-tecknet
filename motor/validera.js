@@ -54,8 +54,8 @@
   // Gemensamma fält som en stegtyp ändå inte får ha (tom sedan sprint 30, då del flyttades
   // till kontakt). Kvar som krok om ett gemensamt fält behöver stängas för en typ.
   const STEGFALT_UTESLUTNA = {};
-  // B33: relationen mellan händerna i ett kontaktsteg mot 'andra'. Bara kors är byggt i motorn,
-  // hakning och flatas ger ett svenskt fel där (inte byggd än).
+  // B33: relationen mellan händerna i ett kontaktsteg mot 'andra'. Alla tre är byggda i motorn
+  // (kors, hakning med krokade fingrar som möts, flatas med fingrar som griper in) och har samma krav.
   const RELATIONER = ['kors', 'hakning', 'flatas'];
   const STEGFALT = {};
   for (const typ of Object.keys(STEGTYPER)) {

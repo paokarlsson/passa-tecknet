@@ -375,31 +375,63 @@
       if (s.lyft) m = V.mad(m, vek(s.lyftHall || 'fram', sida), s.lyft);
       return m;
     };
-    // B33: relation mellan händerna. 'kors' vrider högerhanden så att långaxlarna korsar varandra
-    // (ca 90° i vänsterhandens handflateplan) och ytorna vetter mot varandra. Kontaktpunkten är
-    // andraDel (standard 'rygg', mitt på vänsterhandens långaxel) och del (standard 'flata', mitt på
-    // högerhandens långaxel), så punkten ligger där axlarna korsar. Samma kontaktlösning som B10.
-    const korsa = (pose, s, tid) => {
-      if (s.relation === 'hakning' || s.relation === 'flatas') throw new Error('relationen ' + s.relation + ' är inte byggd än (B33)');
-      if (s.relation !== 'kors') throw new Error('Okänd relation: ' + s.relation + ' (giltiga: kors, hakning, flatas)');
+    // B33: relation mellan händerna i ett kontaktsteg mot 'andra'. Alla relationer kräver kontakt
+    // mot 'andra' och en vänsterhand med pose, och använder samma kontaktlösning (handledFor) som B10.
+    // 'kors': högerhanden vrids så att långaxlarna korsar varandra (ca 90° i vänsterhandens
+    //   handflateplan) och ytorna vetter mot varandra. Kontaktpunkt: andraDel (standard 'rygg') och
+    //   del (standard 'flata'), mitt på långaxlarna, så punkten ligger där axlarna korsar.
+    // 'hakning': högerhanden får vänsterhandens riktning vriden 180° runt n (fingrarna pekar mot
+    //   varandra) och flatorna vetter mot varandra (n = -v.n). Kontaktpunkt: toppar mot toppar som
+    //   standard, så att de krokade fingertopparna möts.
+    // 'flatas': vänsterhandens riktning vriden ca 90° runt n så att fingrarna korsar i fingerplanet,
+    //   flatorna mot varandra. Kontaktpunkt: flata mot flata (mitt på fingrarna) som standard.
+    const RELATIONER = ['kors', 'hakning', 'flatas'];
+    const STANDARDDEL = {
+      kors: { del: 'flata', andraDel: 'rygg' },
+      hakning: { del: 'toppar', andraDel: 'toppar' },
+      flatas: { del: 'flata', andraDel: 'flata' },
+    };
+    const relationsdelar = (s) => {
+      const std = STANDARDDEL[s.relation];
+      return { del: s.del || std.del, andraDel: s.andraDel || std.andraDel };
+    };
+    const relatera = (pose, s, tid) => {
+      if (RELATIONER.indexOf(s.relation) < 0) throw new Error('Okänd relation: ' + s.relation + ' (giltiga: ' + RELATIONER.join(', ') + ')');
       if ((s.kontakt || s.mot) !== 'andra' || typeof andra !== 'function' || typeof andra.pose !== 'function') {
-        throw new Error("relationen kors kräver kontakt mot 'andra' och två händer (V eller hander: 'båda')");
+        throw new Error('relationen ' + s.relation + " kräver kontakt mot 'andra' och två händer (V eller hander: 'båda')");
       }
       const v = andra.pose(tid);
-      const sL = (s.andraDel || 'rygg') === 'flata' ? 1 : -1;   // vänsterytans utåtriktning längs n
-      const sR = s.del === 'rygg' ? -1 : 1;                     // högerdelens riktning längs n
-      const n = V.mul(v.n, -sL * sR);
-      let d = V.norm(V.cross(v.n, v.d));
-      // Det håll som ligger närmast handens riktning, med framåt (+z, bort från kroppen) som
-      // utslagsfråga så att handleden inte bryts bakåt mot kroppen.
-      if (V.dot(d, pose.d) + 0.5 * d[2] < 0) d = V.mul(d, -1);
+      const { del, andraDel } = relationsdelar(s);
+      let n, d;
+      if (s.relation === 'kors') {
+        const sL = andraDel === 'flata' ? 1 : -1;   // vänsterytans utåtriktning längs n
+        const sR = del === 'rygg' ? -1 : 1;         // högerdelens riktning längs n
+        n = V.mul(v.n, -sL * sR);
+        d = V.norm(V.cross(v.n, v.d));
+        // Det håll som ligger närmast handens riktning, med framåt (+z, bort från kroppen) som
+        // utslagsfråga så att handleden inte bryts bakåt mot kroppen.
+        if (V.dot(d, pose.d) + 0.5 * d[2] < 0) d = V.mul(d, -1);
+      } else if (s.relation === 'hakning') {
+        n = V.mul(v.n, -1);
+        d = rot(v.d, V.norm(v.n), Math.PI);            // fingrarna pekar mot varandra
+      } else {                                         // flatas
+        n = V.mul(v.n, -1);
+        d = rot(v.d, V.norm(v.n), Math.PI / 2);        // fingrarna korsar i fingerplanet
+        if (V.dot(d, pose.d) + 0.5 * d[2] < 0) d = V.mul(d, -1);
+      }
       const dn = ortho(d, n);
       pose.d = dn[0]; pose.n = dn[1];
       return pose;
     };
     const medKontakt = (pose, s, tid) => {
-      if (s.relation !== undefined) korsa(pose, s, tid || 0);
-      const m = malpunkt(s, tid || 0), del = s.del || (s.relation ? 'flata' : 'toppar');
+      let sm = s, del = s.del || 'toppar';
+      if (s.relation !== undefined) {
+        relatera(pose, s, tid || 0);
+        const delar = relationsdelar(s);
+        sm = Object.assign({}, s, { andraDel: delar.andraDel });
+        del = delar.del;
+      }
+      const m = malpunkt(sm, tid || 0);
       pose.los = (d, n, form) => handledFor(m, del, d, n, sida, form);
       if (iAnsiktet(s.kontakt || s.mot)) pose.ans = true; else delete pose.ans;
       pose.W = pose.los(pose.d, pose.n, pose.form);

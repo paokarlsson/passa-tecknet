@@ -93,11 +93,108 @@ test('testaren: ord som saknas i källan står i tabellen Inte gröna med orsak,
     assert.strictEqual(r.tecken, 1);
     const md = fs.readFileSync(path.join(kat, 'teckenko.md'), 'utf8');
     const [fore, efter] = md.split('## ' + VANTARUBRIK);
-    assert.match(fore, /\| Glosa \| Lex-id \| Orsak \|/);
-    assert.match(fore, /\| kaffe \|  \| saknas i källan \|/);
+    assert.match(fore, /\| Glosa \| Lex-id \| Orsak \| Mätvärde \|/);
+    assert.match(fore, /\| kaffe \|  \| saknas i källan \| ej mätt \|/);
     assert.doesNotMatch(efter, /kaffe/);
     assert.ok(r.loggrad.startsWith('2026-12-20;1;'));
   } finally {
     fs.rmSync(kat, { recursive: true, force: true });
   }
+});
+
+test('teckenkoMd har kolumnen Mätvärde och varje icke-grönt tecken har orsak och mätvärde', async () => {
+  const { teckenkoMd, mattvarde } = await lasTecken();
+  const md = teckenkoMd({
+    kallnamn: 'x.csv',
+    grona: [],
+    inteGrona: [
+      { ord: 'tack', lex: '00001', orsak: 'handform saknas; läge saknas', matt: mattvarde({ avvikelser: 2 }) },
+      { ord: 'kaffe', lex: '', orsak: 'saknas i källan', matt: mattvarde({ saknas: true }) },
+    ],
+    vantar: [{ ord: 'hej', lex: '00032', lucka: 'B12', orsak: '', matt: mattvarde({ lucka: 'B12' }) }],
+  });
+  assert.match(md, /\| Glosa \| Lex-id \| Orsak \| Mätvärde \|\n\| --- \| --- \| --- \| --- \|/);
+  assert.match(md, /\| tack \| 00001 \| handform saknas; läge saknas \| 2 avvikelser \|/);
+  assert.match(md, /\| kaffe \|  \| saknas i källan \| ej mätt \|/);
+  assert.strictEqual(mattvarde({ lucka: 'B12' }), 'lucka B12');
+  assert.strictEqual(mattvarde({ avvikelser: 1 }), '1 avvikelse');
+});
+
+test('kedjan mot fixturen: varje rad i Inte gröna har icke-tom orsak och mätvärde', async () => {
+  const { korKedja, VANTARUBRIK } = await lasTecken();
+  const kat = fs.mkdtempSync(path.join(os.tmpdir(), 'teckenko-'));
+  try {
+    const r = korKedja({ kalla: fixtur, utKatalog: kat, datum: '2026-12-20' });
+    for (const t of r.inteGrona) {
+      assert.ok(t.orsak, `${t.ord} saknar orsak`);
+      assert.ok(t.matt, `${t.ord} saknar mätvärde`);
+    }
+    const fore = r.md.split('## ' + VANTARUBRIK)[0];
+    const rader = fore.split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| Glosa') && !l.startsWith('| ---'));
+    assert.strictEqual(rader.length, r.inteGrona.length);
+    for (const l of rader) {
+      const celler = l.slice(2, -2).split(' | ');
+      assert.strictEqual(celler.length, 4, l);
+      assert.ok(celler[2].trim() && celler[3].trim(), `orsak och mätvärde krävs: ${l}`);
+    }
+  } finally {
+    fs.rmSync(kat, { recursive: true, force: true });
+  }
+});
+
+test('källan väljs från LEXIKON_CSV, sedan LEXIKON_DUMP, sedan fixturen, utan hårdkodad sökväg', async () => {
+  const { valjKalla, FIXTUR } = await lasTecken();
+  const kod = fs.readFileSync(path.join(rot, 'verktyg/tecken.mjs'), 'utf8');
+  assert.doesNotMatch(kod, /scratchpad/);
+  assert.doesNotMatch(kod, /['"`]\/tmp\//);
+  assert.match(kod, /LEXIKON_DUMP/);
+  const kat = fs.mkdtempSync(path.join(os.tmpdir(), 'teckenko-'));
+  try {
+    const a = path.join(kat, 'a.csv'), b = path.join(kat, 'b.csv');
+    fs.writeFileSync(a, ''); fs.writeFileSync(b, '');
+    const saknad = path.join(kat, 'finns-inte.csv');
+    assert.strictEqual(valjKalla({ LEXIKON_CSV: a, LEXIKON_DUMP: b }), a);
+    assert.strictEqual(valjKalla({ LEXIKON_CSV: saknad, LEXIKON_DUMP: b }), b);
+    assert.strictEqual(valjKalla({ LEXIKON_DUMP: b }), b);
+    assert.strictEqual(valjKalla({ LEXIKON_DUMP: saknad }), FIXTUR);
+    assert.strictEqual(valjKalla({}), FIXTUR);
+  } finally {
+    fs.rmSync(kat, { recursive: true, force: true });
+  }
+});
+
+test('npm run tecken går utan nätverk och använder fixturen när dumpen saknas', async () => {
+  const { execFileSync } = require('node:child_process');
+  const kat = fs.mkdtempSync(path.join(os.tmpdir(), 'teckenko-'));
+  try {
+    // Kör kedjan i en underprocess där fetch och http är spärrade, mot en kopia av ut-katalogen.
+    const skript = `
+      globalThis.fetch = () => { throw new Error('nätverk förbjudet'); };
+      const net = require('node:net');
+      net.connect = net.createConnection = () => { throw new Error('nätverk förbjudet'); };
+      import(${JSON.stringify(pathToFileURL(path.join(rot, 'verktyg/tecken.mjs')).href)}).then((m) => {
+        const r = m.korKedja({ utKatalog: ${JSON.stringify(kat)}, datum: '2026-12-20' });
+        process.stdout.write(r.kalla === m.FIXTUR ? 'fixtur' : 'annan');
+      });`;
+    const env = { ...process.env, LEXIKON_DUMP: path.join(kat, 'finns-inte.csv') };
+    delete env.LEXIKON_CSV;
+    const ut = execFileSync(process.execPath, ['-e', skript], { env, encoding: 'utf8' });
+    assert.strictEqual(ut, 'fixtur');
+    assert.ok(fs.existsSync(path.join(kat, 'teckenko.md')));
+    assert.match(fs.readFileSync(path.join(kat, 'teckenko.md'), 'utf8'), /Mätvärde/);
+  } finally {
+    fs.rmSync(kat, { recursive: true, force: true });
+  }
+});
+
+test('testaren (sprint 38): varje väntande tecken har orsak och mätvärdet ej mätt i teckenko.md', async () => {
+  const { korKedja, VANTARUBRIK } = await lasTecken();
+  const ut = fs.mkdtempSync(path.join(os.tmpdir(), 'teckenko-'));
+  try {
+    const r = korKedja({ kalla: fixtur, utKatalog: ut, datum: '2026-12-20' });
+    const efter = r.md.split('## ' + VANTARUBRIK)[1];
+    const rader = efter.split('\n').filter((x) => x.startsWith('- '));
+    assert.ok(rader.length > 0, 'fixturen ger väntande tecken');
+    for (const x of rader) assert.match(x, /: lucka B\d+.*\(mätvärde: ej mätt\)$/, x);
+  } finally { fs.rmSync(ut, { recursive: true, force: true }); }
 });

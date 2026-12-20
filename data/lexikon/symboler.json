@@ -2,7 +2,7 @@
   "kalla": "Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se)",
   "licens": "CC BY-NC-SA 4.0",
   "status": "ogranskat utkast",
-  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35). B32:s tre former (långfingret, måtthanden och hållhanden) har token och regel-ok med datum (sprint 36). regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark. B29: ark är antalet närbildsark som har setts för regeln (heltal, 0 om inget), och fraga är en valfri öppen fråga i text; en regel som pilotbatchen använder ska ha regel-ok eller fraga (test/regelok.test.js).",
+  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35). B32:s tre former (långfingret, måtthanden och hållhanden) har token och regel-ok med datum (sprint 36). regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark. B29: ark är antalet närbildsark som har setts för regeln (heltal, 0 om inget), och fraga är en valfri öppen fråga i text; en regel som pilotbatchen använder ska ha regel-ok eller fraga (test/regelok.test.js). B29 (sprint 38): arkfil är kontaktarket där regeln renderades, '<arknamn> <datum>' (verktyg/regelark.mjs, B37:s filläge, ca 20 regler per bild och högst två tecken per regel; bilderna checkas inte in), eller 'ej renderat'. Fältet heter arkfil eftersom ark redan är antalet sedda närbildsark (heltal) och används av verktyg/tecken.mjs.",
   "rader": [
     {
       "kod": "U+10C922",
@@ -13,6 +13,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["00032", "00123", "00274", "00278", "00644", "00646", "02890", "10053", "11736", "19924"]
     },
     {
@@ -24,6 +25,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["00123", "11736"]
     },
     {
@@ -35,6 +37,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["00083", "01267", "09027"]
     },
     {
@@ -46,6 +49,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["02042", "02158"]
     },
     {
@@ -57,6 +61,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["00083"]
     },
     {
@@ -80,6 +85,7 @@
       },
       "regel-ok": "2026-12-20",
       "ark": 1,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "not": "Närbildsark (filläget qaFil, tack med formen utbytt, framifrån och från sidan) renderat och sett en gång 2026-12-20; formen stämmer med symbolens beskrivning. Ogranskat utkast.",
       "forekomst": ["00083"]
     },
@@ -92,6 +98,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["03176"]
     },
     {
@@ -127,6 +134,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["09027"]
     },
     {
@@ -138,6 +146,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["05382"]
     },
     {
@@ -149,6 +158,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["01377"]
     },
     {
@@ -160,6 +170,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["02570", "02664", "02842", "02847", "02890"]
     },
     {
@@ -171,6 +182,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["03442"]
     },
     {
@@ -206,6 +218,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["00032", "02570"]
     },
     {
@@ -217,6 +230,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["02664"]
     },
     {
@@ -228,6 +242,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["10053"]
     },
     {
@@ -239,6 +254,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["01267", "01377"]
     },
     {
@@ -250,6 +266,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": ["00123"]
     },
     {
@@ -261,6 +278,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "not": "Lägessymbolens LAGE-nyckel (start.lage) läggs i start.kontakt i stället för start.lage. Handdelen (start.del) väljs ur formbeskrivningen.",
       "forekomst": ["00032", "00123", "01267", "02042", "02664", "02890", "03176", "05382", "10053"]
     },
@@ -273,6 +291,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "not": "Ges som ett steg av typen kontakt mellan rörelsestegen, inte som start.kontakt.",
       "forekomst": ["02570", "05382"]
     },
@@ -283,6 +302,7 @@
       "lucka": "B10",
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-01.jpg 2026-12-20",
       "fraga": "Öppen fråga: hand ovanpå hand väntar på kontaktpunkter mot andra handen (B10), trots att B10 står som klar. Tas upp i en senare sprint eller hos produktägaren.",
       "not": "Hand ovanpå hand kräver kontakt mot andra handen med rätt kontaktpunkter (B10).",
       "forekomst": ["02042"]
@@ -294,6 +314,7 @@
       "lucka": "B9",
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "not": "Motorn har bara fasta sidolägen (pannsida, bröstsida), inget allmänt läge bredvid ett annat läge (B9).",
       "forekomst": ["00032"]
     },
@@ -304,6 +325,7 @@
       "lucka": "B33",
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: kors byggs i B33; regeln är inte kontrollerad mot ett närbildsark.",
       "not": "Kors flyttades från B10 till B33 enligt backloggen.",
       "forekomst": ["00646", "19924"]
@@ -318,6 +340,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "forekomst": ["00032", "02664", "02842", "02890", "05382", "10053"]
     },
     {
@@ -330,6 +353,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "forekomst": ["02570", "19924"]
     },
     {
@@ -342,6 +366,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "forekomst": ["05382", "10053"]
     },
     {
@@ -354,6 +379,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "forekomst": ["00032", "00278", "03176", "03442"]
     },
     {
@@ -366,6 +392,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "not": "Fram och tillbaka: ett för-steg upp och ett ned (eller upprepa).",
       "forekomst": ["02158"]
     },
@@ -378,6 +405,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "not": "Cirkelns plan ges av modifikatorn efter (till exempel U+10C989 i sidled).",
       "forekomst": ["02042"]
     },
@@ -390,6 +418,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "forekomst": ["00083", "00274", "00278", "00646", "01377", "02842", "02847", "05382"]
     },
     {
@@ -401,6 +430,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "forekomst": ["02570", "05382"]
     },
     {
@@ -412,6 +442,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "not": "Formbytet tar slutformen ur formbeskrivningen (steg.till).",
       "forekomst": ["00083", "00123", "09027", "11736"]
     },
@@ -424,6 +455,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "forekomst": ["02842"]
     },
     {
@@ -435,6 +467,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "forekomst": ["00083", "00278", "00646"]
     },
     {
@@ -446,6 +479,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "forekomst": ["01377"]
     },
     {
@@ -457,6 +491,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "forekomst": ["05382"]
     },
     {
@@ -468,6 +503,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "forekomst": ["02570", "05382"]
     },
     {
@@ -487,6 +523,7 @@
       "lucka": "B35",
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "not": "Tvåhandsregel för händer som rör sig mot och från varandra (B35, bygger på B10:s rörliga andra hand).",
       "forekomst": ["00646"]
     },
@@ -497,6 +534,7 @@
       "lucka": "B35",
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "not": "Tvåhandsregel för händer som rör sig mot och från varandra (B35, bygger på B10:s rörliga andra hand).",
       "forekomst": ["00644"]
     },
@@ -510,6 +548,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "not": "Riktning för cirkel enligt teamets val 2026-12-20 i docs/receptformat.md (kaffe 02042): vågrätt plan, börjar framåt och går mot vänster (inåt för aktiva högerhanden). Teamets val, kan ändras av produktägaren.",
       "forekomst": ["00274", "00646", "02042", "02847"]
     },
@@ -532,6 +571,7 @@
       },
       "regel-ok": "",
       "ark": 0,
+      "arkfil": "regelark-02.jpg 2026-12-20",
       "not": "Stegen före symbolen läggs i ett steg av typen upprepa (standard n = 2).",
       "forekomst": ["00123", "00644", "01267", "11736"]
     }

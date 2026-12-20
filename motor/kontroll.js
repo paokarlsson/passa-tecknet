@@ -253,6 +253,15 @@
    * malpunkt: läget (speglat för vänsterhanden) eller andra handens del, plus
    * flytt och lyft. Mål i ansiktet följer huvudspåret.
    */
+  // Standarddelar per relation (B33), samma som STANDARDDEL i engine.js.
+  const RELATIONSDEL = {
+    kors: { del: 'flata', andraDel: 'rygg' },
+    hakning: { del: 'toppar', andraDel: 'toppar' },
+    flatas: { del: 'flata', andraDel: 'flata' },
+  };
+  const delFor = (s) => s.del || (RELATIONSDEL[s.relation] || {}).del || 'toppar';
+  const andraDelFor = (s) => s.andraDel || (RELATIONSDEL[s.relation] || {}).andraDel || 'rygg';
+
   function kontaktMal(s, sida, tl, t) {
     const T = root.Tecken, { V, LAGE } = T;
     const sp = (v) => (sida < 0 ? [-v[0], v[1], v[2]] : v);
@@ -260,7 +269,7 @@
     let m;
     if (l === 'andra') {
       const p = T.poseVid(sida > 0 ? tl.V : tl.H, t);
-      m = T.handGeom(p.W, p.d, p.n, -sida, p.form).delar[s.andraDel || 'rygg'];
+      m = T.handGeom(p.W, p.d, p.n, -sida, p.form).delar[andraDelFor(s)];
     } else {
       m = sp(LAGE[l]);
       if (HUVUDLAGEN.includes(l) && tl.huvud && T.huvudVid && T.foljHuvud) {
@@ -309,7 +318,7 @@
           t = ks[ks.length - 4].t;   // [vila, vila, ...nycklar, håll, vila, vila]
         }
         const p = T.poseVid(spar, t);
-        const P = T.handGeom(p.W, p.d, p.n, h.sida, p.form).delar[s.del || 'toppar'];
+        const P = T.handGeom(p.W, p.d, p.n, h.sida, p.form).delar[delFor(s)];
         if (!P) continue;
         const M = kontaktMal(s, h.sida, tl, t);
         matt.push({ hand: h.hand, steg: i < 0 ? 'start' : i, t, mm: T.V.len(T.V.sub(P, M)) * 1000 });

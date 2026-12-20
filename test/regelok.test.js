@@ -85,3 +85,58 @@ test('B29: en ny omärkt pilotregel ger fel med kodpunkt och namn', async () => 
   assert.ok(markt({ ...ny, fraga: 'Öppen fråga.' }));
   assert.ok(markt({ ...ny, 'regel-ok': '2026-12-20' }));
 });
+
+// B29 (sprint 38): kontaktarket för pilotens regler (verktyg/regelark.mjs). Varje pilotregel ska
+// ha arkfil ('<arknamn> <datum>' eller 'ej renderat') eller en öppen fråga. arkfil är alltid text.
+const REGELARK = pathToFileURL(path.join(ROT, 'verktyg', 'regelark.mjs')).href;
+const ARKFIL = /^(regelark-\d{2}\.jpg \d{4}-\d{2}-\d{2}|ej renderat)$/;
+
+test('B29: arkfil är text på formen "<arknamn> <datum>" eller "ej renderat"', () => {
+  for (const r of tabell().rader) {
+    if (!('arkfil' in r)) continue;
+    assert.equal(typeof r.arkfil, 'string', r.kod + ': arkfil ska vara en sträng');
+    assert.match(r.arkfil, ARKFIL, r.kod + ' ' + r.namn + ': arkfil');
+  }
+});
+
+test('B29: varje pilotregel har arkfil eller en öppen fråga', async () => {
+  const saknar = (await pilotregler()).filter((r) => typeof r.arkfil !== 'string' &&
+    !(typeof r.fraga === 'string' && r.fraga.trim() !== ''));
+  assert.deepEqual(saknar.map((r) => r.kod + ' (' + r.namn + ')'), []);
+});
+
+test('B29: regelark väljer samma regler som testet, högst två tecken per regel och 20 per ark', async () => {
+  const ra = await import(REGELARK);
+  const regler = await pilotregler();
+  assert.deepEqual((await ra.pilotregler()).map((r) => r.kod), regler.map((r) => r.kod));
+  const tecken = JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'tecken.json'), 'utf8'));
+  const plan = ra.planera(regler, tecken);
+  assert.equal(plan.flatMap((a) => a.regler).length, regler.length);
+  for (const a of plan) {
+    assert.ok(a.regler.length <= 20 && a.regler.length > 0, a.namn);
+    for (const r of a.regler) {
+      assert.ok(r.tecken.length <= 2, r.kod);
+      for (const id of r.tecken) assert.ok(tecken[id], id);
+    }
+  }
+  // Varje pilotregels arkfil pekar på det ark planen lägger regeln i (eller 'ej renderat').
+  const arkFor = new Map(plan.flatMap((a) => a.regler.map((r) => [r.kod, a.namn])));
+  for (const r of regler) if (typeof r.arkfil === 'string' && r.arkfil !== 'ej renderat') {
+    assert.equal(r.arkfil.split(' ')[0], arkFor.get(r.kod), r.kod + ': fel ark');
+  }
+});
+
+test('B29: valjTecken matchar lex mot forekomst och skrivArkfil ändrar inga andra fält', async () => {
+  const ra = await import(REGELARK);
+  const tecken = { c: { lex: '1' }, a: { lex: '1' }, b: { lex: '1' }, d: { lex: '2' } };
+  assert.deepEqual(ra.valjTecken({ forekomst: ['1'] }, tecken), ['a', 'b']);
+  assert.deepEqual(ra.valjTecken({ forekomst: ['9'] }, tecken), []);
+  assert.deepEqual(ra.grupper([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);
+  const text = JSON.stringify({ rader: [{ kod: 'X', 'regel-ok': '', ark: 1, forekomst: [] }, { kod: 'Y', ark: 0 }] }, null, 2);
+  const ny = JSON.parse(ra.skrivArkfil(text, new Map([['X', 'regelark-01.jpg 2026-12-20']])));
+  assert.deepEqual(ny.rader[0], { kod: 'X', 'regel-ok': '', ark: 1, arkfil: 'regelark-01.jpg 2026-12-20', forekomst: [] });
+  assert.deepEqual(ny.rader[1], { kod: 'Y', ark: 0 });
+  // Idempotent: en andra körning byter värdet i stället för att lägga till en rad till.
+  const igen = JSON.parse(ra.skrivArkfil(ra.skrivArkfil(text, new Map([['X', 'ej renderat']])), new Map([['X', 'regelark-02.jpg 2026-12-21']])));
+  assert.equal(igen.rader[0].arkfil, 'regelark-02.jpg 2026-12-21');
+});

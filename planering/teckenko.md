@@ -11,25 +11,25 @@ Inga.
 
 ## Väntar (skickas aldrig till agenten)
 
-- bil (02158): lucka B28, okänd symbol U+10C954
-- bra (00083): lucka B28, okänd symbol U+10C92C
-- dricka (01377): lucka B28, rörelsen slå
-- döv (09448): lucka B28, ingen handform
-- förlåt (10053): lucka B28, okänd symbol U+10C960
-- förstå (02570): lucka B28, rörelsen vrid
-- hej (00032): lucka B9, bredvid (vid sidan av)
-- hejdå (11736): lucka B28, okänd symbol U+10C923
-- hjälp (19924): lucka B33, kors (korskontakt)
-- hörande (02664): lucka B28, okänd symbol U+10C97C
-- igen (03176): lucka B28, okänd symbol U+10C934
-- inte (00646): lucka B33, kors (korskontakt)
-- ja (09027): lucka B28, okänd symbol U+10C924
-- kaffe (02042): lucka B10, ovanför (ovanpå)
-- långsam (02842): lucka B28, rörelsen slå
-- nej (00274): lucka B28, rörelsen slå
-- teckenspråk (05382): lucka B28, okänd symbol U+10C97C
-- vad (00644): lucka B35, konvergerar (händerna förs ihop)
-- var (02847): lucka B28, rörelsen slå
-- varsågod (00278): lucka B28, rörelsen slå
-- vem (00123): lucka B28, okänd symbol U+10C97C
-- äta (01267): lucka B28, okänd symbol U+10C97C
+- bil (02158): lucka B28, okänd symbol U+10C954 (mätvärde: ej mätt)
+- bra (00083): lucka B28, okänd symbol U+10C92C (mätvärde: ej mätt)
+- dricka (01377): lucka B28, rörelsen slå (mätvärde: ej mätt)
+- döv (09448): lucka B28, ingen handform (mätvärde: ej mätt)
+- förlåt (10053): lucka B28, okänd symbol U+10C960 (mätvärde: ej mätt)
+- förstå (02570): lucka B28, rörelsen vrid (mätvärde: ej mätt)
+- hej (00032): lucka B9, bredvid (vid sidan av) (mätvärde: ej mätt)
+- hejdå (11736): lucka B28, okänd symbol U+10C923 (mätvärde: ej mätt)
+- hjälp (19924): lucka B33, kors (korskontakt) (mätvärde: ej mätt)
+- hörande (02664): lucka B28, okänd symbol U+10C97C (mätvärde: ej mätt)
+- igen (03176): lucka B28, okänd symbol U+10C934 (mätvärde: ej mätt)
+- inte (00646): lucka B33, kors (korskontakt) (mätvärde: ej mätt)
+- ja (09027): lucka B28, okänd symbol U+10C924 (mätvärde: ej mätt)
+- kaffe (02042): lucka B10, ovanför (ovanpå) (mätvärde: ej mätt)
+- långsam (02842): lucka B28, rörelsen slå (mätvärde: ej mätt)
+- nej (00274): lucka B28, rörelsen slå (mätvärde: ej mätt)
+- teckenspråk (05382): lucka B28, okänd symbol U+10C97C (mätvärde: ej mätt)
+- vad (00644): lucka B35, konvergerar (händerna förs ihop) (mätvärde: ej mätt)
+- var (02847): lucka B28, rörelsen slå (mätvärde: ej mätt)
+- varsågod (00278): lucka B28, rörelsen slå (mätvärde: ej mätt)
+- vem (00123): lucka B28, okänd symbol U+10C97C (mätvärde: ej mätt)
+- äta (01267): lucka B28, okänd symbol U+10C97C (mätvärde: ej mätt)

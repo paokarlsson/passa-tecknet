@@ -4,8 +4,8 @@
 // CC BY-NC-SA 4.0. Alla recept är ogranskade utkast tills döva granskare godkänt dem.
 //
 // Användning: npm run tecken   (eller node verktyg/tecken.mjs)
-// Källan är den lokala lexikondumpen om den finns (miljövariabeln LEXIKON_CSV eller
-// scratchpad-sökvägen nedan), annars test/fixtur/lexikon-utdrag.csv.
+// Källan väljs i ordningen: miljövariabeln LEXIKON_CSV, sedan LEXIKON_DUMP (sökvägen till
+// den lokala lexikondumpen), sedan test/fixtur/lexikon-utdrag.csv. Ingen sökväg är hårdkodad.
 // regel_tittar är summan av fältet ark i data/lexikon/symboler.json (0 om fältet saknas),
 // enligt avtalet med B29. Symboler.json läses bara, den skrivs aldrig härifrån.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, appendFileSync } from 'node:fs';
@@ -19,16 +19,27 @@ const rot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const { valideraRecept } = require(join(rot, 'motor/validera.js'));
 
-export const DUMP = '/tmp/claude-0/s/110202904289/scratchpad/lexikon/lexicon-data.csv';
+// Dumpsökvägen från miljön vid inläsning (tom sträng om den saknas); valjKalla läser miljön på nytt.
+export const DUMP = process.env.LEXIKON_DUMP ?? '';
+export const KALLVARIABLER = ['LEXIKON_CSV', 'LEXIKON_DUMP'];
 export const FIXTUR = join(rot, 'test/fixtur/lexikon-utdrag.csv');
 export const LOGGRUBRIK = 'datum;tecken;grona;vantar;fel;regel-tittar';
 export const VANTARUBRIK = 'Väntar (skickas aldrig till agenten)';
 
-export function valjKalla() {
-  const env = process.env.LEXIKON_CSV;
-  if (env && existsSync(env)) return env;
-  if (existsSync(DUMP)) return DUMP;
+export function valjKalla(miljo = process.env) {
+  for (const namn of KALLVARIABLER) {
+    const fil = miljo[namn];
+    if (fil && existsSync(fil)) return fil;
+  }
   return FIXTUR;
+}
+
+// Mätvärde för ett tecken som inte är grönt: antal avvikelser, 'ej mätt' eller 'lucka <id>'.
+export function mattvarde({ avvikelser, saknas, lucka } = {}) {
+  if (lucka) return `lucka ${lucka}`;
+  if (saknas) return 'ej mätt';
+  const n = avvikelser ?? 0;
+  return `${n} ${n === 1 ? 'avvikelse' : 'avvikelser'}`;
 }
 
 const idag = () => new Date().toISOString().slice(0, 10);
@@ -62,11 +73,11 @@ export function teckenkoMd({ kallnamn, grona, inteGrona, vantar }) {
     '',
   ];
   if (inteGrona.length) {
-    ut.push('| Glosa | Lex-id | Orsak |', '| --- | --- | --- |');
-    for (const r of inteGrona) ut.push(`| ${cell(r.ord)} | ${cell(r.lex)} | ${cell(r.orsak)} |`);
+    ut.push('| Glosa | Lex-id | Orsak | Mätvärde |', '| --- | --- | --- | --- |');
+    for (const r of inteGrona) ut.push(`| ${cell(r.ord)} | ${cell(r.lex)} | ${cell(r.orsak)} | ${cell(r.matt ?? 'ej mätt')} |`);
   } else ut.push('Inga.');
   ut.push('', `## ${VANTARUBRIK}`, '');
-  if (vantar.length) for (const r of vantar) ut.push(`- ${r.ord} (${r.lex}): lucka ${r.lucka}${r.orsak ? ', ' + r.orsak : ''}`);
+  if (vantar.length) for (const r of vantar) ut.push(`- ${r.ord} (${r.lex}): lucka ${r.lucka}${r.orsak ? ', ' + r.orsak : ''} (mätvärde: ej mätt)`);
   else ut.push('Inga.');
   ut.push('');
   return ut.join('\n');
@@ -85,12 +96,12 @@ export function korKedja({ kalla, symbolerSokvag, utKatalog, datum } = {}) {
   let fel = 0;
   for (const t of sortera(traffar)) {
     const r = lex2recept([t.id, t.transkription, t.ord], symboler);
-    if (r.lucka) { vantar.push({ ord: t.ord, lex: t.id, lucka: r.lucka, orsak: r.orsak ?? '' }); continue; }
+    if (r.lucka) { vantar.push({ ord: t.ord, lex: t.id, lucka: r.lucka, orsak: r.orsak ?? '', matt: mattvarde({ lucka: r.lucka }) }); continue; }
     const f = valideraRecept(t.ord + '-utkast', r);
-    if (f.length) { fel++; inteGrona.push({ ord: t.ord, lex: t.id, orsak: f.join('; ') }); continue; }
+    if (f.length) { fel++; inteGrona.push({ ord: t.ord, lex: t.id, orsak: f.join('; '), matt: mattvarde({ avvikelser: f.length }) }); continue; }
     grona.push({ ord: t.ord, lex: t.id });
   }
-  for (const o of [...saknas].sort(jfr)) inteGrona.push({ ord: o, lex: '', orsak: 'saknas i källan' });
+  for (const o of [...saknas].sort(jfr)) inteGrona.push({ ord: o, lex: '', orsak: 'saknas i källan', matt: mattvarde({ saknas: true }) });
 
   const md = teckenkoMd({ kallnamn: kallfil === FIXTUR ? 'test/fixtur/lexikon-utdrag.csv' : basename(kallfil), grona, inteGrona, vantar });
   mkdirSync(ut, { recursive: true });
@@ -102,7 +113,7 @@ export function korKedja({ kalla, symbolerSokvag, utKatalog, datum } = {}) {
   const logg = join(ut, 'produktionslogg.csv');
   if (!existsSync(logg)) writeFileSync(logg, LOGGRUBRIK + '\n');
   appendFileSync(logg, loggrad + '\n');
-  return { tecken, grona: grona.length, vantar: vantar.length, fel, regelTittar: tittar, md, loggrad };
+  return { tecken, grona: grona.length, vantar: vantar.length, fel, regelTittar: tittar, md, loggrad, inteGrona, kalla: kallfil };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -138,11 +138,67 @@ for (const [namn, r] of [['vänsterhand med stegV', KORS], ['statisk vänsterhan
   });
 }
 
-test('B33: hakning och flatas ger ett svenskt fel om att de inte är byggda än, inte NaN', () => {
-  for (const rel of ['hakning', 'flatas']) {
+// B33 (hakning och flatas): kontaktsteg mot 'andra' med relation och vänsterhand i V.
+// hakning: krokade fingrar, fingertopparna möts med flatorna mot varandra (toppar mot toppar).
+// flatas: fingrarna korsar i fingerplanet med flatorna mot varandra (flata mot flata).
+// del och andraDel anges uttryckligen så att kontrollen (B20) mäter samma punkter som motorn.
+const RELATIONSFALL = {
+  // Motorn sätter 180° (hakning) och 90° (flatas) mellan fingrarna, men bekväm handled (bekvam)
+  // vrider sedan varje hand en bit mot underarmen, så den färdiga posen får ett intervall.
+  hakning: { form: 'krokfinger', del: 'toppar', andraDel: 'toppar', vinkel: [110, 180],
+    H: ['vänster', 'in'], V: ['höger', 'in'] },
+  flatas: { form: 'flat', del: 'flata', andraDel: 'flata', vinkel: [60, 120],
+    H: ['vänster', 'ned'], V: ['fram', 'upp'] },
+};
+const relationsRecept = (rel) => {
+  const f = RELATIONSFALL[rel];
+  const steg = (tid) => ({ typ: 'kontakt', mot: 'andra', relation: rel, del: f.del, andraDel: f.andraDel, tid });
+  return {
+    ord: 'prov-' + rel, form: f.form, rikt: f.H[0], vrid: f.H[1],
+    start: { lage: 'neutral', flytt: [0.04, 0.02, 0] },
+    steg: [steg(0.3), { typ: 'håll', tid: 0.2 }],
+    V: { form: f.form, rikt: f.V[0], vrid: f.V[1], start: { lage: 'neutral', flytt: [0, 0, 0] } },
+  };
+};
+
+for (const rel of Object.keys(RELATIONSFALL)) {
+  const r = relationsRecept(rel), f = RELATIONSFALL[rel];
+  test(`B33 ${rel}: validerar, posen saknar NaN och kontaktfelet är högst 10 mm`, () => {
+    assert.deepStrictEqual(valideraRecept(r.ord, r), []);
+    const tl = Tecken.kompilera(r);
+    for (const p of tl.H.concat(tl.V)) assert.ok(!arNaN(p), `NaN i pose vid t=${p.t}`);
+    const res = TeckenKontroll.kontaktfel(r);
+    const h = res.matt.filter((m) => m.hand === 'H');
+    assert.strictEqual(h.length, 1, 'kontaktsteget mäts');
+    for (const m of h) {
+      assert.ok(Number.isFinite(m.mm), `steg ${m.steg}: mm är inte ett tal`);
+      assert.ok(m.mm <= GRANS_MM, `steg ${m.steg}: ${m.mm.toFixed(1)} mm`);
+    }
+    // Direkt mätning i slutet av slaget mellan de angivna delarna.
+    const t = tl.slagSlut;
+    const ph = Tecken.poseVid(tl.H, t), pv = Tecken.poseVid(tl.V, t);
+    const gh = Tecken.handGeom(ph.W, ph.d, ph.n, 1, ph.form), gv = Tecken.handGeom(pv.W, pv.d, pv.n, -1, pv.form);
+    const mm = Tecken.V.len(Tecken.V.sub(gh.delar[f.del], gv.delar[f.andraDel])) * 1000;
+    assert.ok(mm <= GRANS_MM, `${f.del} mot ${f.andraDel}: ${mm.toFixed(1)} mm`);
+    // Flatorna vetter mot varandra och fingrarna har relationens vinkel.
+    assert.ok(Tecken.V.dot(ph.n, pv.n) < -0.85, 'flatorna ska vetta mot varandra');
+    const vinkel = Math.acos(Math.max(-1, Math.min(1, Tecken.V.dot(ph.d, pv.d)))) * 180 / Math.PI;
+    assert.ok(vinkel >= f.vinkel[0] && vinkel <= f.vinkel[1], `vinkel mellan fingrarna ${vinkel.toFixed(0)}°`);
+  });
+
+  test(`B33 ${rel}: relation utan V ger valideringsfel och ett svenskt fel i motorn, inte NaN`, () => {
+    const ensam = Object.assign({}, r); delete ensam.V;
+    assert.ok(valideraRecept(ensam.ord, ensam).some((x) => /kräver en vänsterhand/.test(x)));
+    assert.throws(() => Tecken.kompilera(ensam), /kräver (kontakt mot 'andra' och )?två händer/);
+    const utanAndra = Object.assign({}, r, { steg: [{ typ: 'kontakt', mot: 'haka', relation: rel, tid: 0.25 }] });
+    assert.ok(valideraRecept(utanAndra.ord, utanAndra).some((x) => /kräver mot: 'andra'/.test(x)));
+  });
+}
+
+test('B33: ingen relation kastar längre felet om att den inte är byggd än', () => {
+  for (const rel of ['kors', 'hakning', 'flatas']) {
     const r = Object.assign({}, KORS, { steg: [Object.assign(kontakt(0.25), { relation: rel })] });
-    assert.deepStrictEqual(valideraRecept(r.ord, r), [], `${rel} är ett giltigt värde i validera`);
-    assert.throws(() => Tecken.kompilera(r), new RegExp(`relationen ${rel} är inte byggd än \\(B33\\)`));
+    assert.doesNotThrow(() => Tecken.kompilera(r), rel);
   }
 });
 
@@ -155,3 +211,16 @@ test('B33: okänd relation, relation utan mot andra och relation utan vänsterha
   const ensam = Object.assign({}, KORS_STILLA); delete ensam.V;
   assert.ok(valideraRecept(ensam.ord, ensam).some((x) => /kräver en vänsterhand/.test(x)));
 });
+
+// Testaren (sprint 38): utan uttryckliga del och andraDel ska kontrollen (B20) använda samma
+// standarddelar per relation som motorn (kors: flata/rygg, hakning: toppar/toppar, flatas: flata/flata).
+for (const rel of Object.keys(RELATIONSFALL)) {
+  test(`B33 ${rel}: standarddelarna mäts lika i motor och kontroll, kontaktfel högst 10 mm`, () => {
+    const r = relationsRecept(rel);
+    r.steg = [{ typ: 'kontakt', mot: 'andra', relation: rel, tid: 0.3 }, { typ: 'håll', tid: 0.2 }];
+    assert.deepStrictEqual(valideraRecept(r.ord, r), []);
+    const h = TeckenKontroll.kontaktfel(r).matt.filter((m) => m.hand === 'H');
+    assert.strictEqual(h.length, 1);
+    assert.ok(Number.isFinite(h[0].mm) && h[0].mm <= GRANS_MM, `${rel}: ${h[0].mm.toFixed(1)} mm`);
+  });
+}
