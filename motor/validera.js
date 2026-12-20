@@ -28,6 +28,7 @@
     'upprepa': ['steg'],
     'sicksack': ['hall', 'tvär', 'antal'],
     'spiral': ['u', 'w', 'radie', 'slutradie'],
+    'båge': ['hall', 'bukt'],
   };
   const ARRAYFORM = (x) => Array.isArray(x);
   const visa = (v) => (typeof v === 'string' ? "'" + v + "'" : JSON.stringify(v));
@@ -101,11 +102,13 @@
         if (s.typ === 'kontakt' && s.mot === undefined && s.kontakt === undefined) f(p + '.mot', 'saknat fält');
         if (s.mot !== undefined) lage(p + '.mot', s.mot);
         if (s.typ === 'kontakt' && s.kontakt !== undefined) lage(p + '.kontakt', s.kontakt);
-        for (const k of ['hall', 'rikt', 'vrid', 'u', 'w', 'bage', 'lyftHall', 'tvär', 'fram']) if (s[k] !== undefined) hall(p + '.' + k, s[k]);
+        for (const k of ['hall', 'rikt', 'vrid', 'u', 'w', 'bage', 'lyftHall', 'tvär', 'fram', 'bukt']) if (s[k] !== undefined) hall(p + '.' + k, s[k]);
         if (s.typ === 'vrid' && s.till !== undefined) hall(p + '.till', s.till);
         if (s.typ === 'form' && s.till !== undefined) form(p + '.till', s.till);
+        if (s.typ === 'båge' && s.till !== undefined) lage(p + '.till', s.till);
+        if (s.typ === 'båge' && s.till === 'andra') f(p + '.till', "bågen kan inte gå till 'andra'");
         if (s.form !== undefined) form(p + '.form', s.form);
-        for (const k of ['tid', 'langd', 'radie', 'slutradie', 'varv', 'n', 'bredd']) if (s[k] !== undefined) positivt(p + '.' + k, s[k]);
+        for (const k of ['tid', 'langd', 'radie', 'slutradie', 'varv', 'n', 'bredd', 'hojd']) if (s[k] !== undefined) positivt(p + '.' + k, s[k]);
         for (const k of ['grader', 'lyft', 'bagHojd']) if (s[k] !== undefined) ändligt(p + '.' + k, s[k]);
         if (s.flytt !== undefined) flytt(p + '.flytt', s.flytt);
         if (s.typ === 'upprepa' && s.steg !== undefined) stegLista(p + '.steg', s.steg);
@@ -128,6 +131,21 @@
       if (m.start !== undefined) ändligt(sokvag + '.start', m.start);
       if (m.langd !== undefined) positivt(sokvag + '.langd', m.langd);
     };
+    // C1: bryn är en lista med lägen eller { forlopp: [...] }.
+    const bryn = (sokvag, b) => {
+      if (b === undefined) return;
+      let lista = b, bas = sokvag;
+      if (!ARRAYFORM(b)) {
+        if (!b || typeof b !== 'object') return f(sokvag, "måste vara en lista med brynlägen eller { forlopp: [...] }, fick " + visa(b));
+        lista = b.forlopp; bas = sokvag + '.forlopp';
+        if (!ARRAYFORM(lista)) return f(bas, 'måste vara en lista med brynlägen');
+      }
+      if (!lista.length) return f(bas, 'måste ha minst ett brynläge');
+      const tillatna = Object.keys(T.BRYNLAGE);
+      lista.forEach((x, i) => {
+        if (typeof x !== 'string' || !Object.prototype.hasOwnProperty.call(T.BRYNLAGE, x)) f(bas + '[' + i + ']', 'okänt brynläge ' + visa(x) + ' (tillåtna: ' + tillatna.join(', ') + ')');
+      });
+    };
 
     if (!r || typeof r !== 'object' || ARRAYFORM(r)) { f('(recept)', 'måste vara ett objekt'); return fel; }
     saknas(r, ['form', 'rikt', 'vrid', 'steg'], '');
@@ -137,6 +155,7 @@
     start('start', r.start);
     if (r.steg !== undefined) stegLista('steg', r.steg);
     mun('mun', r.mun);
+    bryn('bryn', r.bryn);
     if (r.hander !== undefined && r.hander !== 'höger' && r.hander !== 'båda') f('hander', "måste vara 'höger' eller 'båda', fick " + visa(r.hander));
     if (r.bekvam !== undefined) ändligt('bekvam', r.bekvam);
     if (r.V !== undefined) {

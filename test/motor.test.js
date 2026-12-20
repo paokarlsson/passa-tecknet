@@ -83,7 +83,7 @@ const inomArm = (tl) => {
 test('B8: befintliga recept ger identiska nycklar som före de nya stegen', () => {
   const fore = require('./fixtur/nycklar-fore-b8.json');
   for (const [id, r] of Object.entries(TeckenRecept)) {
-    const h = crypto.createHash('sha1').update(JSON.stringify(Tecken.kompilera(r))).digest('hex');
+    const h = crypto.createHash('sha1').update(JSON.stringify(Object.assign(Tecken.kompilera(r), { bryn: undefined }))).digest('hex');
     assert.strictEqual(h, fore[id], `${id} har ändrade nycklar`);
   }
   assert.deepStrictEqual(Object.keys(fore).sort(), Object.keys(TeckenRecept).sort());
@@ -157,4 +157,99 @@ test('B8 (testare): krymp skalar sicksackens standardlängd och bredd, och krymp
   assert.ok(Math.abs(Math.abs(k[3].W[1] - k[2].W[1]) - 0.0075) < 1e-9);
   assert.deepStrictEqual(nycklarH([{ typ: 'upprepa', n: 2, krymp: 0, steg }]).map((x) => x.W),
     nycklarH([{ typ: 'upprepa', n: 2, steg }]).map((x) => x.W));
+});
+
+// B8 (sprint 20): bågen och krymp av standardvärden.
+test('B8: bågen slutar på målet och buktar ut ungefär hojd mitt på banan', () => {
+  const hojd = 0.05, langd = 0.12;
+  const k = nycklarH([{ typ: 'båge', hall: 'höger', bukt: 'upp', langd, hojd, tid: 0.3 }]);
+  assert.strictEqual(k.length, 1 + 6);
+  const p0 = k[0].W, mal = V.add(p0, V.mul(Tecken.hall('höger'), langd));
+  assert.ok(avstand(k[6].W, mal) < 1e-9, 'bågen ska sluta på målet');
+  // Avvikelse från den raka linjen: största mitt på banan och ungefär hojd.
+  const h = Tecken.hall('höger');
+  const avv = k.map((x) => { const d = V.sub(x.W, p0); return V.len(V.sub(d, V.mul(h, V.dot(d, h)))); });
+  const storst = avv.indexOf(Math.max(...avv));
+  assert.strictEqual(storst, 3);
+  assert.ok(Math.abs(avv[3] - hojd) < 1e-6, `avvikelse ${avv[3]}`);
+  assert.ok(k[3].W[1] > p0[1], 'bågen ska bukta uppåt');
+  // Standardvärden: langd 0,1 och hojd 0,04.
+  const s = nycklarH([{ typ: 'båge', hall: 'höger', bukt: 'upp' }]);
+  assert.ok(Math.abs(avstand(s[6].W, s[0].W) - 0.1) < 1e-9);
+  assert.ok(Math.abs(s[3].W[1] - s[0].W[1] - 0.04) < 1e-9);
+});
+
+test('B8: bågen kan gå till ett läge och håller sig inom armlängd utan NaN', () => {
+  const tl = Tecken.kompilera(bas([{ typ: 'båge', hall: 'höger', bukt: 'fram', till: 'haka' }]));
+  arAndlig(tl, 'båge');
+  inomArm(tl);
+});
+
+test('B8 (sprint 20): upprepa med krymp skalar standardlängder, varv 2 är hälften av varv 1', () => {
+  const k = nycklarH([{ typ: 'upprepa', n: 2, krymp: 0.5, steg: [{ typ: 'för', hall: 'höger' }] }]);
+  const v1 = avstand(k[1].W, k[0].W), v2 = avstand(k[2].W, k[1].W);
+  assert.ok(Math.abs(v2 / v1 - 0.5) < 1e-9, `kvot ${v2 / v1}`);
+  // Bågens standardlängd och höjd krymper också.
+  const b = nycklarH([{ typ: 'upprepa', n: 2, krymp: 0.5, steg: [{ typ: 'båge', hall: 'höger', bukt: 'upp' }] }]);
+  assert.ok(Math.abs(avstand(b[12].W, b[6].W) / avstand(b[6].W, b[0].W) - 0.5) < 1e-9);
+  assert.ok(Math.abs((b[9].W[1] - b[6].W[1]) - 0.02) < 1e-9);
+  // Spiralens standardlängd framåt krymper.
+  const sp = nycklarH([{ typ: 'upprepa', n: 2, krymp: 0.5, steg: [{ typ: 'spiral', u: 'höger', w: 'upp', radie: 0.02, slutradie: 0.02, fram: 'fram' }] }]);
+  const fr1 = sp[10].W[2] - sp[0].W[2], fr2 = sp[20].W[2] - sp[10].W[2];
+  assert.ok(Math.abs(fr2 / fr1 - 0.5) < 1e-9, `fram ${fr1} ${fr2}`);
+});
+
+// C1 (sprint 20): ögonbrynens eget spår.
+const brynMitt = (bryn) => {
+  const tl = Tecken.kompilera(Object.assign(bas([{ typ: 'för', hall: 'höger', tid: 0.5 }]), bryn === undefined ? {} : { bryn }));
+  return { tl, b: Tecken.brynVid(tl.bryn, (tl.slagStart + tl.slagSlut) / 2) };
+};
+test('C1: brynVid ger lyft, sänkning och ihop mitt i slaget', () => {
+  assert.ok(brynMitt(['lyft']).b.lyft > 0.9);
+  assert.ok(brynMitt(['sank']).b.lyft < -0.9);
+  assert.ok(brynMitt(['ihop']).b.ihop > 0.9);
+  assert.ok(brynMitt({ forlopp: ['lyft+ihop'] }).b.ihop > 0.5);
+  const utan = brynMitt(undefined).b;
+  assert.strictEqual(utan.lyft, 0); assert.strictEqual(utan.ihop, 0);
+  assert.deepStrictEqual(Tecken.brynVid(undefined, 1), { lyft: 0, ihop: 0 });
+});
+
+test('C1: brynen är neutrala före och efter slaget och övergår mjukt', () => {
+  const { tl } = brynMitt(['lyft', 'sank']);
+  assert.deepStrictEqual(Tecken.brynVid(tl.bryn, 0), { lyft: 0, ihop: 0 });
+  assert.deepStrictEqual(Tecken.brynVid(tl.bryn, tl.total), { lyft: 0, ihop: 0 });
+  let forra = 0;
+  for (let t = 0; t <= tl.total; t += 0.01) {
+    const b = Tecken.brynVid(tl.bryn, t);
+    arAndlig(b, 'bryn');
+    assert.ok(Math.abs(b.lyft - forra) < 0.5, `hopp vid ${t}`);
+    forra = b.lyft;
+  }
+  assert.ok(Tecken.brynVid(tl.bryn, tl.slagStart + 0.1).lyft > 0.5);
+  assert.ok(Tecken.brynVid(tl.bryn, tl.slagSlut - 0.05).lyft < -0.5);
+});
+
+// Testare (sprint 20): fall som saknades.
+test('C1 (testare): bryn ändrar inte händernas nycklar, och okänt läge ger fel i kompilera', () => {
+  const r = bas([{ typ: 'för', hall: 'höger', tid: 0.4 }]);
+  const utan = Tecken.kompilera(r), med = Tecken.kompilera(Object.assign({}, r, { bryn: ['lyft', 'ihop'] }));
+  assert.deepStrictEqual(JSON.stringify(med.H), JSON.stringify(utan.H));
+  assert.deepStrictEqual(JSON.stringify(med.V), JSON.stringify(utan.V));
+  assert.strictEqual(med.total, utan.total);
+  assert.throws(() => Tecken.kompilera(Object.assign({}, r, { bryn: ['lyfta'] })), /brynläge/);
+  // Brynspåret följer slaget: neutralt strax före slaget, lyft strax efter att det börjat.
+  assert.ok(Math.abs(Tecken.brynVid(med.bryn, med.slagStart - 0.13).lyft) < 1e-9);
+  assert.ok(Tecken.brynVid(med.bryn, med.slagStart + 0.01).lyft > 0.9);
+  assert.ok(Tecken.brynVid(med.bryn, med.slagSlut - 0.02).ihop > 0.9);
+});
+
+test('B8 (testare): krymp skalar även utskriven hojd i bågen och standardradien i cirkeln', () => {
+  const b = nycklarH([{ typ: 'upprepa', n: 2, krymp: 0.5, steg: [{ typ: 'båge', hall: 'höger', bukt: 'upp', langd: 0.1, hojd: 0.06 }] }]);
+  assert.ok(Math.abs((b[3].W[1] - b[0].W[1]) - 0.06) < 1e-9);
+  assert.ok(Math.abs((b[9].W[1] - b[6].W[1]) - 0.03) < 1e-9);
+  const c1 = nycklarH([{ typ: 'cirkel', u: 'höger', w: 'upp' }]);
+  const c2 = nycklarH([{ typ: 'upprepa', n: 2, krymp: 0.5, steg: [{ typ: 'cirkel', u: 'höger', w: 'upp' }] }]);
+  const ut = (k) => Math.max(...k.map((x) => avstand(x.W, k[0].W)));
+  const n = c1.length - 1;
+  assert.ok(Math.abs(ut(c2.slice(n, 2 * n + 1)) / ut(c1) - 0.5) < 1e-6, 'andra varvets radie ska vara hälften');
 });

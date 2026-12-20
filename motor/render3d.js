@@ -292,6 +292,7 @@ function byggHuvud(L) {
     bryn.position.set(s * 0.022, ey + 0.027 * (0.9 + 0.1 * og), pa(s * 0.034, ey + 0.03) + 0.001);
     bryn.rotation.z = s * -(Math.PI / 2 + 0.03);
     bryn.userData.y0 = bryn.position.y;
+    bryn.userData.x0 = bryn.position.x; bryn.userData.rz0 = bryn.rotation.z; bryn.userData.s = s;
     hv.add(bryn); ansikte.bryn.push(bryn);
     const kx = s * 0.057, ky = -0.03, kz = pa(kx, ky);
     const ut = new THREE.Vector3(kx / R[0] ** 2, ky / R[1] ** 2, kz / R[2] ** 2).normalize();
@@ -582,14 +583,22 @@ export class TeckenScen {
   }
   /**
    * Rita poserna {H, V}. val: vy (grader), zoom, sikte [x,y,z], helfigur,
-   * bryn, mun (munform), blink.
+   * bryn (lyft som tal), brynLage ({lyft, ihop} från Tecken.brynVid), brynIhop, mun (munform), blink.
    */
   visaPoser(poser, val = {}) {
     this._hand(this.H, poser.H, 1);
     this._hand(this.Vh, poser.V, -1);
     const a = this.huvud.ansikte, blink = val.blink || 0;
     a.ogon.forEach(([oga, blank]) => { oga.scale.y = 1 - 0.88 * blink; blank.visible = blink < 0.5; });
-    a.bryn.forEach((b) => { b.position.y = b.userData.y0 + (val.bryn || 0) * 0.011; });
+    // C1: val.bryn (tal) vinner över tidslinjens brynspår, så att äldre anrop fungerar som förut.
+    const bl = val.brynLage || { lyft: 0, ihop: 0 };
+    const lyft = val.bryn != null ? val.bryn : bl.lyft, ihop = val.brynIhop != null ? val.brynIhop : bl.ihop;
+    a.bryn.forEach((b) => {
+      const u = b.userData;
+      b.position.y = u.y0 + lyft * 0.011;
+      b.position.x = u.x0 - u.s * ihop * 0.004;
+      b.rotation.z = u.rz0 + u.s * ihop * 0.25;
+    });
     const mp = val.mun || T.MUNFORM.vila, nyckel = Object.values(mp).map((x) => x.toFixed(2)).join();
     if (nyckel !== a.mun.nyckel) { ritaMun(a.mun.ctx, mp, a.mun.farg); a.mun.tex.needsUpdate = true; a.mun.nyckel = nyckel; }
     const s = this.L.skala, golv = this.kropp.golv * s;
@@ -607,7 +616,8 @@ export class TeckenScen {
     if (val.spegel) { const h2 = T.speglaPose(Vp); Vp = T.speglaPose(H); H = h2; }
     const blink = Math.max(0, 1 - Math.abs(((t + 0.6) % 2.7) - 1.3) / 0.07);
     const mun = val.munAv || !tl.mun ? null : T.munVid(tl.mun, t);
-    this.visaPoser({ H, V: Vp }, Object.assign({ blink, mun }, val));
+    const brynLage = tl.bryn ? T.brynVid(tl.bryn, t) : null;
+    this.visaPoser({ H, V: Vp }, Object.assign({ blink, mun, brynLage }, val));
   }
   /** Figuren i vila, för porträtt och provning av kläder. */
   visaVila(val = {}) {

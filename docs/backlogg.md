@@ -32,7 +32,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B5 | Tester i Node | 1 Grund | Måste | Klar | S | Alla recept kompilerar, inga NaN, händerna inom räckhåll, på alla tio tecknare. | B3 |
 | B6 | Fler handformer | 3 Innehåll | Måste | Att göra | L | De 30 vanligaste handformerna i lexikonet finns (i dag 19) och är kontrollerade i närbild. | B1 |
 | B7 | Fingerrörelser | 2 Prototyp | Måste | Att göra | M | Fingrar kan spela, öppnas, stängas och böjas medan handen rör sig. | B1 |
-| B8 | Fler rörelser | 2 Prototyp | Måste | Pågår | M | Båge, sicksack, spiral, slag och upprepning som krymper finns som rörelsesteg. | B1 |
+| B8 | Fler rörelser | 2 Prototyp | Måste | Klar | M | Båge, sicksack, spiral, slag och upprepning som krymper finns som rörelsesteg. | B1 |
 | B9 | Fler lägen på kroppen | 3 Innehåll | Bör | Att göra | M | Överarm, underarm, handled, armbåge, handrygg, axel och höft går att sikta på. | B1 |
 | B10 | Händer mot varandra | 2 Prototyp | Måste | Att göra | M | Grepp, krok, korsade händer och hand ovanpå hand fungerar med rätt kontaktpunkter. | B1 |
 | B11 | Handalfabetet | 2 Prototyp | Måste | Att göra | M | Alla bokstäver i svenska handalfabetet som recept, och ett ord bokstaveras i jämn takt. | B6 |
@@ -47,7 +47,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
-| C1 | Ögonbryn | 2 Prototyp | Måste | Att göra | M | Brynen kan lyftas, sänkas och dras ihop, med ett eget spår i receptet som munnen har. | B2 |
+| C1 | Ögonbryn | 2 Prototyp | Måste | Pågår | M | Brynen kan lyftas, sänkas och dras ihop, med ett eget spår i receptet som munnen har. | B2 |
 | C2 | Huvudrörelser | 2 Prototyp | Måste | Att göra | M | Nick, skakning, lutning och huvud framåt, med eget spår. | B1 |
 | C3 | Blick | 2 Prototyp | Måste | Att göra | M | Ögonen kan titta på betraktaren, på händerna eller mot en plats i rummet. | B1 |
 | C4 | Blinkning vid frasgräns | 3 Innehåll | Bör | Att göra | S | Figuren blinkar naturligt och vid slutet av en fras. | C3 |

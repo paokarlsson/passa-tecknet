@@ -17,6 +17,7 @@ som en lista som summeras (`["fram", "höger"]`) eller som `[x, y, z]`. Längder
 | `cirkel` | `u`, `w` | `radie`, `varv`, `tid` | cirkel som börjar åt `u` och går mot `w` |
 | `sicksack` | `hall`, `tvär`, `antal` | `langd`, `bredd`, `tid` | se nedan |
 | `spiral` | `u`, `w`, `radie`, `slutradie` | `varv`, `fram`, `langd`, `tid` | se nedan |
+| `båge` | `hall`, `bukt` | `langd`, `hojd`, `till`, `tid` | se nedan |
 | `upprepa` | `steg` | `n`, `krymp` | stegen körs `n` gånger (standard 2) |
 
 ## Nya steg i sprint 19 (B8)
@@ -31,11 +32,29 @@ som en lista som summeras (`["fram", "höger"]`) eller som `[x, y, z]`. Längder
   `bredd` och `bagHojd` med (1 − krymp)^i, där i är varvets nummer från 0. Utan `krymp` är
   upprepningen exakt som förut.
 
+## Nytt i sprint 20 (B8 och C1)
+
+- **`båge`** för handen från där den står till ett mål: `langd` (standard 0,1) längs `hall`, eller
+  till läget `till` om det anges. Banan är en kvadratisk Bézierkurva i 6 nycklar som buktar ut åt
+  `bukt` (görs vinkelrät mot den raka linjen). Mitt på banan är avståndet från linjen `hojd`
+  (standard 0,04). Rörelsen är jämn (`lin`) och standardtiden 0,3 s.
+- **`upprepa` med `krymp`** skalar nu också standardvärden som inte står utskrivna: `langd` i
+  `för`, `sicksack` och `båge`, `bagHojd` i `för` med `bage`, `radie` i `cirkel` och `spiral`,
+  spiralens `langd` framåt, bågens `hojd` och `flytt` i `slå`. `kontakt` går till fasta lägen och
+  krymper inte.
+- **`bryn`** (receptfält, likt `mun`) ger ögonbrynen ett eget spår: `"bryn": ["lyft"]` eller
+  `"bryn": { "forlopp": ["lyft", "ihop"] }`. Lägen: `neutral`, `lyft`, `sank`, `ihop`,
+  `lyft+ihop` och `sank+ihop`. Lägena delar slaget lika, tonas in och ut på 0,12 s och är
+  neutrala före och efter. `Tecken.brynVid(tl.bryn, t)` ger `{ lyft: -1..1, ihop: 0..1 }`.
+  Tecknaren lyfter och sänker brynen och drar ihop dem mot mitten. Okända lägen ger fel i
+  valideringen. Lägena är egna utkast och inte granskade.
+
 Exempel (påhittade rörelser, inget riktigt tecken):
 
 ```json
 { "typ": "sicksack", "hall": "ned", "tvär": "höger", "antal": 4, "langd": 0.12, "bredd": 0.04 }
 { "typ": "spiral", "u": "höger", "w": "upp", "varv": 2, "radie": 0.05, "slutradie": 0.01 }
+{ "typ": "båge", "hall": "höger", "bukt": "upp", "langd": 0.12, "hojd": 0.05 }
 { "typ": "upprepa", "n": 3, "krymp": 0.4, "steg": [{ "typ": "för", "hall": "höger", "langd": 0.08 }] }
 ```
 

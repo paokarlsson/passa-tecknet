@@ -230,3 +230,40 @@ test('B8 (testare): spiral med okänt fram-håll och sicksack med decimalt antal
   assert.deepStrictEqual(valideraRecept('x', b8([{ typ: 'sicksack', hall: 'höger', 'tvär': 'upp', antal: 2.5 }])),
     ['x: steg[0].antal: måste vara ett heltal som är minst 1, fick 2.5']);
 });
+
+// B8 (sprint 20): steget båge.
+const bage = (steg) => ({ form: 'flat', rikt: 'upp', vrid: 'fram', steg: [Object.assign({ typ: 'båge' }, steg)] });
+test('båge godkänns med hall och bukt, och med till, langd och hojd', () => {
+  assert.deepStrictEqual(valideraRecept('x', bage({ hall: 'höger', bukt: 'upp' })), []);
+  assert.deepStrictEqual(valideraRecept('x', bage({ hall: 'höger', bukt: 'fram', till: 'haka', hojd: 0.03, tid: 0.4 })), []);
+  assert.deepStrictEqual(valideraRecept('x', bage({ hall: 'höger', bukt: 'upp', langd: 0.08 })), []);
+});
+test('båge ger svenska fel för saknade och felaktiga fält', () => {
+  const fel = valideraRecept('x', bage({ hall: 'höger' }));
+  assert.ok(fel.some((x) => x.includes('steg[0].bukt: saknat fält')), fel.join('\n'));
+  assert.ok(valideraRecept('x', bage({ hall: 'höger', bukt: 'uppp' })).some((x) => x.includes("okänt håll 'uppp'")));
+  assert.ok(valideraRecept('x', bage({ hall: 'höger', bukt: 'upp', hojd: -1 })).some((x) => x.includes('steg[0].hojd: måste vara ett positivt tal')));
+  assert.ok(valideraRecept('x', bage({ hall: 'höger', bukt: 'upp', till: 'månen' })).some((x) => x.includes("steg[0].till: okänt läge 'månen'")));
+  assert.ok(valideraRecept('x', bage({ hall: 'höger', bukt: 'upp', till: 'andra' })).length > 0);
+});
+
+// C1 (sprint 20): ögonbrynen.
+const medBryn = (bryn) => ({ form: 'flat', rikt: 'upp', vrid: 'fram', steg: [], bryn });
+test('bryn godkänns som lista eller { forlopp }', () => {
+  assert.deepStrictEqual(valideraRecept('x', medBryn(['lyft'])), []);
+  assert.deepStrictEqual(valideraRecept('x', medBryn({ forlopp: ['ihop', 'lyft+ihop', 'sank', 'neutral'] })), []);
+});
+test('bryn med okänt läge eller fel form ger tydliga svenska fel', () => {
+  const fel = valideraRecept('x', medBryn(['lyfta']));
+  assert.ok(fel.some((x) => x.includes("bryn[0]: okänt brynläge 'lyfta'") && x.includes('tillåtna')), fel.join('\n'));
+  assert.ok(valideraRecept('x', medBryn({ forlopp: ['ihop', 7] })).some((x) => x.includes('bryn.forlopp[1]: okänt brynläge')));
+  assert.ok(valideraRecept('x', medBryn('lyft')).some((x) => x.startsWith('x: bryn: måste vara')));
+  assert.ok(valideraRecept('x', medBryn([])).some((x) => x.includes('minst ett brynläge')));
+  assert.ok(valideraRecept('x', medBryn({})).some((x) => x.includes('bryn.forlopp: måste vara en lista')));
+});
+
+test('båge (testare): hojd 0 och fel typ på langd ger fel', () => {
+  assert.ok(valideraRecept('x', bage({ hall: 'höger', bukt: 'upp', hojd: 0 })).some((x) => x.includes('steg[0].hojd')));
+  assert.ok(valideraRecept('x', bage({ hall: 'höger', bukt: 'upp', langd: 'lång' })).some((x) => x.includes('steg[0].langd')));
+  assert.ok(valideraRecept('x', bage({ bukt: 'upp' })).some((x) => x.includes('steg[0].hall: saknat fält')));
+});

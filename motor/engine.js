@@ -374,16 +374,30 @@
     const lagg = (pose, tid, mjuk) => { t += tid; nycklar.push(Object.assign(kopia(pose), { t, mjuk: mjuk || 'io' })); };
     nycklar.push(Object.assign(kopia(nu), { t: 0, mjuk: 'io' }));
 
-    // B8: kopia av stegen där rörelsens storlek (langd, radie, slutradie, bredd, bagHojd) skalas med f.
-    const skalaSteg = (steg, f) => steg.map((x) => {
+    // B8: standardvärden för rörelsens storlek, skalade med f (1 utan krymp).
+    // Samma funktion används när steget körs och när upprepa krymper stegen,
+    // så att även standardlängder som inte står utskrivna krymper varv för varv.
+    const medStandard = (x, f) => {
       const y = Object.assign({}, x);
-      for (const k of ['langd', 'radie', 'slutradie', 'bredd', 'bagHojd']) if (typeof y[k] === 'number') y[k] *= f;
       if (y.typ === 'för' && y.langd == null) y.langd = 0.1 * f;
+      if (y.typ === 'för' && y.bage && y.bagHojd == null) y.bagHojd = 0.04 * f;
       if ((y.typ === 'cirkel' || y.typ === 'spiral') && y.radie == null) y.radie = 0.03 * f;
+      if (y.typ === 'spiral' && y.fram && y.langd == null) y.langd = 0.05 * f;
       if (y.typ === 'sicksack' && y.bredd == null) y.bredd = 0.03 * f;
       if (y.typ === 'sicksack' && y.langd == null) y.langd = 0.1 * f;
-      if (Array.isArray(y.steg)) y.steg = skalaSteg(y.steg, f);
+      if (y.typ === 'båge' && y.langd == null && y.till == null) y.langd = 0.1 * f;
+      if (y.typ === 'båge' && y.hojd == null) y.hojd = 0.04 * f;
       return y;
+    };
+    // Kopia av stegen där rörelsens storlek (langd, radie, slutradie, bredd, bagHojd, hojd
+    // och slåstegets flytt) skalas med f. Standardvärden fylls i först och skalas också.
+    const skalaSteg = (steg, f) => steg.map((x) => {
+      const y = Object.assign({}, x);
+      for (const k of ['langd', 'radie', 'slutradie', 'bredd', 'bagHojd', 'hojd']) if (typeof y[k] === 'number') y[k] *= f;
+      if (y.typ === 'slå' && Array.isArray(y.flytt)) y.flytt = y.flytt.map((v) => v * f);
+      const z = medStandard(y, f);
+      if (Array.isArray(z.steg)) z.steg = skalaSteg(z.steg, f);
+      return z;
     });
     const kor = (steg) => {
       for (const s of steg) {
@@ -475,6 +489,30 @@
             }
             break;
           }
+          case 'båge': {           // båge: från där handen står till ett mål, buktar åt bukt
+            const sb = medStandard(s, 1);
+            const W0 = nu.W, bas = sb.till == null ? nu.los : null;
+            const mal = sb.till != null ? lage(sb.till, sida) : V.add(W0, V.mul(vek(sb.hall, sida), sb.langd));
+            const korda = V.sub(mal, W0), kl = V.len(korda);
+            // Buktens riktning görs vinkelrät mot kordan, så att hojd blir avståndet från den raka linjen.
+            let b = vek(sb.bukt, sida);
+            if (kl > 1e-9) {
+              const kh = V.mul(korda, 1 / kl), vinkel = V.sub(b, V.mul(kh, V.dot(b, kh)));
+              if (V.len(vinkel) > 1e-6) b = V.norm(vinkel);
+            }
+            // Kvadratisk Bézier: kontrollpunkten 2·hojd ut ger hojd mitt på banan.
+            const kp = V.add(V.mul(korda, 0.5), V.mul(b, 2 * sb.hojd));
+            const n6 = 6;
+            for (let i = 1; i <= n6; i++) {
+              const u = i / n6;
+              const f = V.add(V.mul(kp, 2 * u * (1 - u)), V.mul(korda, u * u));
+              const p = kopia(nu);
+              p.W = V.add(W0, f); p.los = bas ? (d, n, fm) => V.add(bas(d, n, fm), f) : null;
+              lagg(p, (sb.tid || 0.3) / n6, 'lin');
+              if (i === n6) nu = p;
+            }
+            break;
+          }
           case 'upprepa': {
             const krymp = s.krymp || 0;
             for (let i = 0; i < (s.n || 2); i++) kor(krymp ? skalaSteg(s.steg, Math.pow(1 - krymp, i)) : s.steg);
@@ -559,6 +597,58 @@
     return spar[spar.length - 1].p;
   }
 
+  // ------------------------------------------------------------------ brynen
+  /*
+   * C1: ögonbrynens lägen. l är lyft (-1 sänkt .. 1 lyft), i är hur mycket brynen
+   * dras ihop mot mitten (0..1). Lägena är egna utkast och inte granskade.
+   */
+  const BRYNLAGE = {
+    neutral: { l: 0, i: 0 },
+    lyft: { l: 1, i: 0 },
+    sank: { l: -1, i: 0 },
+    ihop: { l: 0, i: 1 },
+    'lyft+ihop': { l: 0.7, i: 0.8 },
+    'sank+ihop': { l: -0.8, i: 1 },
+  };
+  /**
+   * Brynspår ur receptets fält bryn: ['lyft'] eller { forlopp: ['lyft', 'ihop'] }.
+   * Lägena delar slaget lika och tonas in och ut på 0,12 s. Neutralt före och efter.
+   */
+  function byggBryn(r, t0, slag) {
+    const neutral = BRYNLAGE.neutral, spar = [{ t: 0, p: neutral }];
+    if (!r.bryn) return spar;
+    const forlopp = Array.isArray(r.bryn) ? r.bryn : r.bryn.forlopp;
+    if (!Array.isArray(forlopp) || !forlopp.length) return spar;
+    const rampa = 0.12, d = Math.max(0.05, slag) / forlopp.length, byte = Math.min(0.2, 0.6 * d);
+    let t = t0;
+    spar.push({ t: Math.max(0.01, t - rampa), p: neutral });
+    forlopp.forEach((namn, i) => {
+      const p = BRYNLAGE[namn];
+      if (!p) throw new Error('Okänt brynläge: ' + namn);
+      spar.push({ t: i === 0 ? t : t + byte, p });
+      spar.push({ t: Math.max(t + (i === 0 ? 0.02 : byte + 0.02), t + d), p });
+      t += d;
+    });
+    spar.push({ t: t + rampa, p: neutral });
+    return spar;
+  }
+  /** Brynens läge vid tiden t: { lyft: -1..1, ihop: 0..1 }. Utan spår neutralt. */
+  function brynVid(spar, t) {
+    const ut = (p) => ({ lyft: p.l, ihop: p.i });
+    if (!spar || !spar.length) return ut(BRYNLAGE.neutral);
+    if (t <= spar[0].t) return ut(spar[0].p);
+    for (let i = 1; i < spar.length; i++) {
+      const b = spar[i];
+      if (t <= b.t) {
+        const a = spar[i - 1], span = b.t - a.t;
+        if (span < 1e-6 || a.p === b.p) return ut(b.p);
+        const k = MJUK.io((t - a.t) / span);
+        return { lyft: lerpN(a.p.l, b.p.l, k), ihop: lerpN(a.p.i, b.p.i, k) };
+      }
+    }
+    return ut(spar[spar.length - 1].p);
+  }
+
   const TID = { paus: 0.22, fore: 0.44, hall: 0.34, efter: 0.5 };
 
   /** Kompilera ett recept till en tidslinje för båda händerna. */
@@ -610,6 +700,7 @@
       H: spar(hogNycklar, 1, styrka),
       V: spar(vanNycklar, -1, vanR && vanR.bekvam != null ? vanR.bekvam : styrka),
       mun: byggMun(r, t0, slag),
+      bryn: byggBryn(r, t0, slag),
     };
   }
 
@@ -637,5 +728,5 @@
   /** Spegelvänd pose (för vänsterhänt visning). */
   function speglaPose(p) { return { W: spegla(p.W), d: spegla(p.d), n: spegla(p.n), form: p.form, phi: p.phi }; }
 
-  root.Tecken = { kompilera, sattFigur, poseVid, speglaPose, munVid, munform, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
+  root.Tecken = { kompilera, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
 })(typeof window !== 'undefined' ? window : globalThis);
