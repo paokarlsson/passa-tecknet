@@ -455,3 +455,71 @@ test('E5 (sprint 58): teckenspråk och vem ligger i spelet som ogranskade utkast
     assert.equal(tecken[ord].mun, undefined, 'munspåret är neutralt');
   }
 });
+
+// E5 (sprint 59): reglerna för hörande (02664) och förstå (02570). Raderna ur lexikonet (SU,
+// CC BY-NC-SA 4.0) står här som använda rader; dumpen checkas aldrig in.
+const HORANDE = ['02664', '\u{10C907}\u{10C948}\u{10C953}\u{10C959}\u{10C91F}\u{10C97C}\u{10C963}', 'hörande'];
+const FORSTA = ['02570', '\u{10C903}\u{10C948}\u{10C935}\u{10C936}\u{10C966}\u{10C961}\u{10C972}\u{10C98A}', 'förstå'];
+const ladda = () => { for (const f of ['engine', 'signs', 'utseende', 'kontroll']) require(path.join(rot, 'motor', f + '.js')); return globalThis; };
+
+test('E5 sidhuvudet: startkontakt mot örat lyfts minst 0,05 m utåt och framåt, och handen slutar vid ytan', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const r = lex2recept(HORANDE, symboler);
+  assert.equal(r.lucka, undefined, JSON.stringify(r));
+  assert.equal(r.start.kontakt, 'öra');
+  assert.ok(r.start.lyft >= 0.05, 'lyftet är minst 0,05 m');
+  assert.deepStrictEqual(r.start.lyftHall, ['höger', 'fram']);
+  assert.deepStrictEqual(valideraRecept('hörande-utkast', r), []);
+  const { Tecken: T, TeckenUtseende: U, TeckenKontroll: K } = ladda();
+  // Utan lyftet går pekfingret in i huvudkapseln; med lyftet är kollisionen 0 för alla tecknare.
+  const utan = structuredClone(r);
+  delete utan.start.lyft; delete utan.start.lyftHall;
+  assert.ok(K.kollision(utan).fel.length > 0, 'utan lyft går handen in i huvudet');
+  try {
+    for (const u of U.FORVAL) {
+      T.sattFigur(U.los(u).matt);
+      assert.deepStrictEqual(K.kontrolleraTecken(r, { utseende: u }).fel, [], u.namn);
+    }
+  } finally { T.sattFigur(); }
+  // Hakan och bålen behåller sitt lyft på 0,04 m (vem).
+  assert.deepStrictEqual(lex2recept(VEM, symboler).start, { kontakt: 'haka', lyft: 0.04 });
+});
+
+test('E5 pannan: startläget vid pannan sänks med rörelsens amplitud så att handen håller sig i bild', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const r = lex2recept(FORSTA, symboler);
+  assert.equal(r.lucka, undefined, JSON.stringify(r));
+  assert.equal(r.start.lage, 'panna');
+  const upp = r.steg.filter((s) => s.typ === 'för' && s.hall === 'upp').reduce((s, x) => s + x.langd, 0);
+  assert.ok(upp > 0, 'förstå förs uppåt');
+  assert.ok(-r.start.flytt[1] >= upp, 'startläget sänks minst med uppåtrörelsens amplitud');
+  assert.ok(r.start.flytt[2] > 0, 'och flyttas fram från pannan');
+  assert.deepStrictEqual(valideraRecept('förstå-utkast', r), []);
+  const { Tecken: T, TeckenUtseende: U, TeckenKontroll: K } = ladda();
+  const utan = structuredClone(r);
+  delete utan.start.flytt;
+  assert.ok(K.bild(utan).fel.length > 0, 'utan sänkningen hamnar handen utanför bild');
+  try {
+    for (const u of U.FORVAL) {
+      T.sattFigur(U.los(u).matt);
+      assert.deepStrictEqual(K.kontrolleraTecken(r, { utseende: u }).fel, [], u.namn);
+    }
+  } finally { T.sattFigur(); }
+});
+
+test('E5 (sprint 59): hörande och förstå ligger i spelet som ogranskade utkast, och spelet har 22 tecken', () => {
+  ladda();
+  const tecken = JSON.parse(fs.readFileSync(path.join(rot, 'data/tecken.json'), 'utf8'));
+  const granskning = JSON.parse(fs.readFileSync(path.join(rot, 'data/granskning.json'), 'utf8'));
+  const omfang = JSON.parse(fs.readFileSync(path.join(rot, 'data/omfang.json'), 'utf8'));
+  const kat = (ord) => omfang.kategorier.find((k) => k.tecken.includes(ord))?.id;
+  assert.equal(Object.keys(tecken).length, 22);
+  for (const [ord, lex, k] of [['hörande', '02664', 'pekningar-personer'], ['förstå', '02570', 'raddning']]) {
+    assert.equal(tecken[ord]?.lex, lex, `${ord} har lex ${lex}`);
+    assert.deepStrictEqual(valideraRecept(ord, tecken[ord]), []);
+    assert.deepStrictEqual(globalThis.TeckenKontroll.kontrolleraTecken(tecken[ord]).fel, []);
+    assert.equal(granskning.tecken[ord]?.status, 'utkast', `${ord} är ett ogranskat utkast`);
+    assert.equal(kat(ord), k, `${ord} har kategorin ${k}`);
+    assert.equal(tecken[ord].mun, undefined, 'munspåret är neutralt');
+  }
+});

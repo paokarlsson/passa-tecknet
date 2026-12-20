@@ -2,8 +2,8 @@
   "status": "utkast",
   "anteckning": "AI-utkast. Produktägaren ska bekräfta omfånget innan det används för urval. Inga tecken är granskade av döva granskare. Räddningspaketet är ett ogranskat utkast och ligger först i trappan (nivå 1, kategori raddning). Limpaketet (50 vanliga funktionstecken) är också ett ogranskat utkast som ska rangordnas mot data/frekvens.json. Variantreglerna beskrivs i docs/varianter.md och granskarna har sista ordet.",
   "kategorier": [
-    { "id": "raddning", "namn": "Räddning", "ordning": 1, "tecken": ["hej", "tack", "igen", "långsam", "varsågod", "hejdå", "hjälp", "teckenspråk"] },
-    { "id": "pekningar-personer", "namn": "Pekningar och personer", "ordning": 2, "tecken": ["namn"] },
+    { "id": "raddning", "namn": "Räddning", "ordning": 1, "tecken": ["hej", "tack", "igen", "långsam", "varsågod", "hejdå", "hjälp", "teckenspråk", "förstå"] },
+    { "id": "pekningar-personer", "namn": "Pekningar och personer", "ordning": 2, "tecken": ["namn", "hörande"] },
     { "id": "fragor", "namn": "Frågor", "ordning": 3, "tecken": ["var", "vad", "vem"] },
     { "id": "ja-nej", "namn": "Ja och nej", "ordning": 4, "tecken": ["ja", "nej", "inte"] },
     { "id": "kanslor", "namn": "Känslor", "ordning": 5, "tecken": [] },

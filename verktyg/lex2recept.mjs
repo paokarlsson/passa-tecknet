@@ -57,6 +57,23 @@ const TID_KONTAKT_NY = 0.45;
 const TID_FORM_UPPREPAD = 0.4;
 const LYFT_KROPP = 0.04;
 const LYFT_LAGEN = new Set(['haka', 'hals', 'axel', 'bröst', 'bröstsida', 'mage']);
+// E5 (sprint 59): hörande (02664) och förstå (02570).
+// - Sidhuvudet: en startkontakt mot örat eller tinningen lyfts LYFT_SIDHUVUD utåt i sidled och
+//   framåt (lyftHall ['höger', 'fram'], speglas för vänsterhanden). Pekfingret i hörande pekar in
+//   mot huvudet, så hakans och bålens 0,04 m räcker inte: fingret gick 79 mm in i huvudet. Lyftet
+//   är minst 0,05 m från huvudytan längs normalen; 0,09 m ger 0 fel för alla förvalda tecknare
+//   (0,07 m gav 13-20 mm in i huvudet).
+// - Pannan och huvudet: ett tecken som börjar i ett läge (utan kontakt) vid pannan eller hjässan
+//   och sedan förs uppåt eller vrids får startläget sänkt (flytt ned) med KLAM_PANNA plus
+//   uppåtrörelsens amplitud och flyttat FRAM_PANNA framåt (bort från pannan), så att handen plus
+//   rörelsen håller sig inom bildrutan (förstå: 99 mm över bildrutans överkant -> 0 fel). Ett
+//   uppåtriktat pekfinger vid pannan står redan ca 50 mm över rutan, därav KLAM_PANNA 0,08 m;
+//   utan framflyttet går fingret in i pannan (1-7 mm).
+const LYFT_SIDHUVUD = 0.09;
+const SIDHUVUD = new Set(['öra', 'tinning']);
+const KLAM_PANNA = 0.08;
+const FRAM_PANNA = 0.04;
+const HUVUD_TOPP = new Set(['panna', 'hjässa', 'pannsida']);
 const SIDLED = { vänster: 'höger', höger: 'vänster', upp: 'ned', ned: 'upp', fram: 'in', in: 'fram' };
 
 function lasRad(rad) {
@@ -270,6 +287,7 @@ export function lex2recept(rad, symboler, { segment: dela = true } = {}) {
   if (t.V) recept.start = t.kontakt ? { kontakt: 'andra' } : { lage: 'neutralmitt' };
   else recept.start = t.kontakt ? { kontakt: motorLage(t.lage) } : { lage: motorLage(t.lage) };
   if (recept.start.kontakt && LYFT_LAGEN.has(recept.start.kontakt)) recept.start.lyft = LYFT_KROPP;
+  if (recept.start.kontakt && SIDHUVUD.has(recept.start.kontakt)) Object.assign(recept.start, { lyft: LYFT_SIDHUVUD, lyftHall: ['höger', 'fram'] });
   const alla = [...rorelser];
   const nu = { ...h, tva: Boolean(t.V), V: t.V ? hand(t.V) : undefined, lage: t.V ? 'andra' : motorLage(t.lage) };
   for (let i = 1; i < segment.length; i++) {
@@ -279,6 +297,13 @@ export function lex2recept(rad, symboler, { segment: dela = true } = {}) {
   }
   for (let i = 0; i + 1 < alla.length; i++) {
     if (alla[i].typ === 'för' && (alla[i + 1].typ === 'vrid' || alla[i + 1].typ === 'slå')) alla[i] = { ...alla[i], langd: LANGD_FOR_VRID };
+  }
+  if (recept.start.lage && HUVUD_TOPP.has(recept.start.lage)) {
+    const uppat = (x) => x.typ === 'för' && [].concat(x.hall ?? []).includes('upp');
+    const amp = alla.filter(uppat).reduce((s, x) => s + x.langd, 0);
+    if (amp > 0 || alla.some((x) => x.typ === 'vrid' || x.typ === 'slå')) {
+      recept.start.flytt = [0, -Math.round((KLAM_PANNA + amp) * 1000) / 1000, FRAM_PANNA];
+    }
   }
   if (nu.V && !recept.V) recept.V = { ...nu.V, start: { lage: 'neutralmitt' }, steg: [] };
   const ut = upprepning(alla, recept.start);

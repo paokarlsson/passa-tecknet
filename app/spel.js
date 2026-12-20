@@ -155,7 +155,7 @@
   /**
    * J2: svårighet vid lägsta och högsta nivån. Mellan dem interpoleras över nivåns plats i
    * omfang.json, så att tabellen följer nivåerna utan att hårdkoda antalet. Utkast (J5).
-   * tecknare: 'fast' = samma tecknare hela tiden, 'blandad' = slumpas per fråga.
+   * tecknare: alltid 'blandad' (K3): tecknaren byts för varje tecken på alla nivåer.
    */
   const SVARIGHET_LAG = Object.freeze({ fart: 0.75, vinkel: 0, likhet: 0, stubinMin: 25000, stubinMax: 45000 });
   const SVARIGHET_HOG = Object.freeze({ fart: 1.25, vinkel: 35, likhet: 1, stubinMin: 15000, stubinMax: 30000 });
@@ -173,7 +173,7 @@
         niva,
         fart: avrunda(SVARIGHET_LAG.fart + a * (SVARIGHET_HOG.fart - SVARIGHET_LAG.fart), 3),
         vinkel: Math.round(SVARIGHET_LAG.vinkel + a * (SVARIGHET_HOG.vinkel - SVARIGHET_LAG.vinkel)),
-        tecknare: a >= 0.5 ? 'blandad' : 'fast',
+        tecknare: 'blandad', // K3: ny tecknare för varje tecken på alla nivåer
         likhet: avrunda(SVARIGHET_LAG.likhet + a * (SVARIGHET_HOG.likhet - SVARIGHET_LAG.likhet), 3),
         // G1: stubinens intervall i ms (utkast, J5).
         stubinMin: Math.round(SVARIGHET_LAG.stubinMin + a * (SVARIGHET_HOG.stubinMin - SVARIGHET_LAG.stubinMin)),
@@ -607,7 +607,7 @@
     if (rad && Number.isFinite(rad.tecken)) delar.push(`${rad.tecken} tecken`);
     delar.push(s.fart >= 1 ? 'full fart' : `${Math.round(s.fart * 100)} % fart`);
     delar.push(s.vinkel ? 'tecknaren lite från sidan' : 'tecknaren rakt framifrån');
-    delar.push(s.tecknare === 'blandad' ? 'olika tecknare' : 'samma tecknare');
+    delar.push(s.tecknare === 'blandad' ? 'ny tecknare för varje tecken' : 'samma tecknare');
     return `Nivå ${s.niva}: ${delar.join(', ')}.`;
   }
 

@@ -188,9 +188,18 @@ import { TeckenScen } from '../motor/render3d.js';
     const duk = $('plugg-duk');
     let scen = null;
     try { scen = new TeckenScen(duk, {}); } catch (e) { scen = null; duk.hidden = true; $('plugg-webgl').hidden = false; }
-    const F = typeof TeckenUtseende !== 'undefined' ? TeckenUtseende.FORVAL : [];
-    if (scen && F && F.length) scen.utseende(F[0]);
+    // K3: tecknaren byts vid varje nytt kort, aldrig samma två gånger i rad.
+    const U = typeof TeckenUtseende !== 'undefined' ? TeckenUtseende : null;
+    let forraTecknare = null;
+    function bytTecknare() {
+      if (!U || !U.nastaTecknare) return;
+      forraTecknare = U.nastaTecknare(forraTecknare);
+      if (scen) scen.utseende(forraTecknare);
+      // Måtten följer tecknaren (sattFigur), så tidslinjerna kompileras om efter bytet.
+      for (const k of Object.keys(tidslinjer)) delete tidslinjer[k];
+    }
     const tidslinjer = {};
+    bytTecknare();
     /** Tidslinjen för ett tecken, kompilerad första gången den behövs (null om receptet inte går att kompilera). */
     function tidslinje(id) {
       if (!(id in tidslinjer)) {
@@ -348,6 +357,7 @@ import { TeckenScen } from '../motor/render3d.js';
 
     function visaKort() {
       aktuellt = ko[0];
+      bytTecknare(); // K3: ny tecknare för varje kort
       // I3: var tredje kort är Teckna själv. I7: utan WebGL blir ord-tecken tecken-ord.
       riktning = P.riktningIOmgang(svarade, !!scen);
       const r = recept[aktuellt.id] || {};
@@ -519,11 +529,10 @@ import { TeckenScen } from '../motor/render3d.js';
     $('feedback-spara').addEventListener('click', () => {
       if (!feedbackKort) return;
       const kategorier = [...dialog.querySelectorAll('input[name="fel"]:checked')].map((b) => b.value);
-      const forval = F && F[0];
       const indata = P.feedbackIndata({
         id: feedbackKort.id, recept: recept[feedbackKort.id], omfang, kategorier,
         kommentar: $('feedback-kommentar').value,
-        tecknare: forval ? (forval.id || forval.namn) : undefined,
+        tecknare: forraTecknare ? (forraTecknare.id || forraTecknare.namn) : undefined, // F8: den aktuella tecknaren
       });
       try {
         P.sparaTeckenFeedback(FB, localStorage, indata, Date.now());

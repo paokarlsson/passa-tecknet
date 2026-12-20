@@ -232,7 +232,16 @@ function starta() {
   // G7: nivån väljs per spelare (Lätt/Medel/Svår) i stället för en gemensam rullista.
   let lagring = null;
   try { lagring = window.localStorage; } catch (e) { /* ingen lagring */ }
-  const F = typeof TeckenUtseende !== 'undefined' ? TeckenUtseende.FORVAL : [];
+  // K3: tecknaren byts vid varje ny fråga på alla nivåer, aldrig samma två gånger i rad.
+  const U = typeof TeckenUtseende !== 'undefined' ? TeckenUtseende : null;
+  let forraTecknare = null;
+  function bytTecknare() {
+    if (!scen || !U || !U.nastaTecknare) return;
+    forraTecknare = U.nastaTecknare(forraTecknare);
+    scen.utseende(forraTecknare);
+    // Måtten följer tecknaren (sattFigur), så tidslinjerna kompileras om efter bytet (som motor/index.html).
+    for (const id of Object.keys(recept)) tidslinjer[id] = Tecken.kompilera(recept[id]);
+  }
 
   // F4: inställningen 'Dölj utkast' sparas i localStorage.
   const UTKASTNYCKEL = 'passa-tecknet-dolj-utkast';
@@ -496,7 +505,7 @@ function starta() {
     // J2: nivåns svårighet styr fart, vinkel och tecknare.
     if (!f.svarighet) f.svarighet = { fart: 1, vinkel: 0, tecknare: 'fast', likhet: 1 };
     t = 0; fart = f.svarighet.fart; vinkel = f.svarighet.vinkel;
-    if (scen && F.length && f.svarighet.tecknare === 'blandad') scen.utseende(F[Math.floor(Math.random() * F.length)]);
+    bytTecknare(); // K3: ny tecknare för varje tecken
     const svar = $('svar');
     svar.replaceChildren();
     for (const id of f.alternativ) {
@@ -609,11 +618,7 @@ function starta() {
       alderPerSpelare: aldrar.length === namn.length ? aldrar : null });
     namn = spel.spelare.map((s) => s.namn);
     window.__spel = spel;
-    // J2: 'fast' tecknare = första förvalet på låga nivåer, 'blandad' slumpas (även per fråga).
-    if (scen && F.length) {
-      const blandad = spel.svarighet && spel.svarighet.tecknare === 'blandad';
-      scen.utseende(blandad ? F[Math.floor(Math.random() * F.length)] : F[0]);
-    }
+    bytTecknare(); // K3: tecknaren byts också vid varje fråga (visaFraga)
     fore();
   }
 
@@ -625,7 +630,7 @@ function starta() {
     namn = spel.spelare.map((s) => s.namn);
     grupper = spel.spelare.map((s) => s.grupp || 'Medel');
     window.__spel = spel;
-    if (scen && F.length) scen.utseende(F[0]);
+    bytTecknare();
     const f = spel.fraga;
     const oppen = f && f.svarat === null;
     if (!oppen) S.passa(spel);

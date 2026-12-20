@@ -4,7 +4,7 @@ Källa: Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexiko
 Maskinomvandlade recept. Alla tecken är ogranskade utkast tills döva granskare godkänt dem.
 
 Genererad av `npm run tecken` (verktyg/tecken.mjs) från lexicon-data.csv. Gröna tecken: 22.
-Körtid: 277 ms (gräns 60 s).
+Körtid: 301 ms (gräns 60 s).
 
 ## Inte gröna
 
@@ -24,6 +24,8 @@ Inga.
 | Summa |  | 2 |  |
 
 ## Pilotrapport (sprint 51, pilot 2: B42 och E16)
+
+Uppdaterat i sprint 59 (E5), 2026-12-20: lex2recept har två nya regler mot motorns kontroller (verktyg/lex2recept.mjs, enhetstest per regel i test/lex2recept.test.js med lexikonraden som fixtur): en startkontakt mot örat eller tinningen (sidhuvudet) lyfts 0,09 m utåt i sidled och framåt (lyft med lyftHall höger och fram, minst 0,05 m från huvudytan; hakans och bålens 0,04 m räckte inte, pekfingret gick 79 mm in i huvudet), och ett tecken som börjar i ett läge utan kontakt vid pannan eller hjässan och sedan förs uppåt eller vrids får startläget sänkt med 0,08 m plus uppåtrörelsens amplitud och flyttat 0,04 m framåt, så att handen plus rörelsen håller sig inom bildrutan (förstå låg 99 mm över rutan). hörande (02664) och förstå (02570) klarar nu valideraRecept och kontrolleraTecken med 0 fel för alla förvalda tecknare och ligger i data/tecken.json som ogranskade utkast med lex-nummer (lexikonlänk), post i data/granskning.json (utkast, ogranskad) och kategori i data/omfang.json (hörande i Pekningar och personer, förstå i Räddning). Munspåren är neutrala. Spelet har 22 tecken: 22 av 24 pilottecken ligger i spelet (21 gröna och bil, som väntar på regelfrågan för växelvis). Kvar utanför spelet: döv (F1) och förlåt. förlåt (10053) är grönt i omvandlaren men läggs inte in: bruten handled (ca 67 mm över gränsen) vid kontakten ovanpå den passiva handen. Tokens för de 21 gröna recepten i spelet: 1790 (tokens_per_tecken 1790/22 = 81), se sista raden i planering/produktionslogg.csv.
 
 Uppdaterat i sprint 58 (E5), 2026-12-20: lex2recept har fyra nya regler mot motorns kontroller (verktyg/lex2recept.mjs, enhetstest per regel i test/lex2recept.test.js): en för-rörelse direkt före vrid eller slå kortas till halva längden (0,06 m) så att handleden inte bryts, en kontakt i ett senare segment får tiden 0,45 s så att farten håller sig under 2,2 m/s, en kontakt utan eget läge i ett senare segment går till föregående segments läge (mot den passiva handen 'andra', inte i neutralrummet), ett upprepat formbyte får 0,4 s per byte, och en startkontakt mot hakan eller bålen lyfts 0,04 m framåt (motorns lyft) så att handen slutar vid ytan. teckenspråk (05382) och vem (00123) klarar nu valideraRecept och kontrolleraTecken med 0 fel för alla förvalda tecknare och ligger i data/tecken.json som ogranskade utkast med lex-nummer (lexikonlänk), post i data/granskning.json (utkast, ogranskad) och kategori i data/omfang.json (teckenspråk i Räddning, vem i Frågor). Munspåren är neutrala. Spelet har 20 tecken. Faller fortfarande: förlåt (10053, bruten handled vid kontakten ovanpå den passiva handen och genom bålen i för ned från kinden), hörande (02664, pekfingret går in i huvudet vid örat, lyft under 0,1 m räcker inte) och förstå (02570, utanför bild). Tokens för de 19 gröna recepten i spelet: 1660 (tokens_per_tecken 1660/22 = 75), se sista raden i planering/produktionslogg.csv.
 

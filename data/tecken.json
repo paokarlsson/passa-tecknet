@@ -890,5 +890,72 @@
     "tid": 0.1
    }
   ]
+ },
+ "förstå": {
+  "ord": "förstå",
+  "lex": "02570",
+  "form": "pek",
+  "rikt": "upp",
+  "vrid": "vänster",
+  "start": {
+   "lage": "panna",
+   "flytt": [
+    0,
+    -0.14,
+    0.04
+   ]
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.06,
+    "tid": 0.3,
+    "hall": "upp"
+   },
+   {
+    "typ": "vrid",
+    "till": "in",
+    "tid": 0.25
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "hörande": {
+  "ord": "hörande",
+  "lex": "02664",
+  "form": "pek",
+  "rikt": "vänster",
+  "vrid": "ned",
+  "start": {
+   "kontakt": "öra",
+   "lyft": 0.09,
+   "lyftHall": [
+    "höger",
+    "fram"
+   ]
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "höger"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
  }
 }

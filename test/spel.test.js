@@ -477,7 +477,7 @@ test('J2: SVARIGHET har en rad per nivå i omfang.json, sorterad, med fart, vink
   }
 });
 
-test('J2: fart, vinkel och likhet går mot svårare när nivån stiger; tecknaren är fast lågt och blandad högt', () => {
+test('J2: fart, vinkel och likhet går mot svårare när nivån stiger; tecknaren är blandad på alla nivåer (K3)', () => {
   const rader = nivaerJ2.map((n) => S.svarighetForNiva(n, omfangJ2));
   for (let i = 1; i < rader.length; i++) {
     assert.ok(rader[i].fart >= rader[i - 1].fart, 'fart');
@@ -486,8 +486,7 @@ test('J2: fart, vinkel och likhet går mot svårare när nivån stiger; tecknare
   }
   const forsta = rader[0], sista = rader[rader.length - 1];
   assert.ok(sista.fart > forsta.fart && sista.likhet > forsta.likhet && sista.vinkel > forsta.vinkel);
-  assert.strictEqual(forsta.tecknare, 'fast');
-  assert.strictEqual(sista.tecknare, 'blandad');
+  for (const r of rader) assert.strictEqual(r.tecknare, 'blandad', `tecknare nivå ${r.niva}`);
   assert.strictEqual(forsta.likhet, 0);
   assert.strictEqual(sista.likhet, 1);
 });
@@ -574,7 +573,8 @@ test('J2/G7: appen har nivåval per spelare med etikett och skickar nivaPerSpela
   assert.match(html, /nyttSpel\(\{[^}]*\bnivaPerSpelare\b/);
   assert.match(html, /svarighet\.fart/);
   assert.match(html, /svarighet\.vinkel/);
-  assert.match(html, /svarighet\.tecknare/);
+  // K3: tecknaren byts vid varje fråga på alla nivåer i stället för att styras av svarighet.tecknare.
+  assert.match(html, /nastaTecknare/);
 });
 
 test('J2 (testare): med samma slumpfrö ger hög nivå i nyttSpel mer lika felsvar än låg nivå', async () => {
@@ -620,7 +620,8 @@ test('R2: nivaHint förklarar nivån och har en reservtext', () => {
   const h1 = S.nivaHint(1, omfang);
   assert.match(h1, /^Nivå 1: /);
   assert.match(h1, /fart/);
-  assert.match(S.nivaHint(10, omfang), /olika tecknare/);
+  assert.match(S.nivaHint(10, omfang), /ny tecknare för varje tecken/);
+  assert.match(h1, /ny tecknare för varje tecken/);
   assert.strictEqual(typeof S.nivaHint('x', null), 'string');
   assert.ok(S.nivaHint(null, null).length > 5);
 });

@@ -103,7 +103,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | E2 | QA-ark per tecken | 1 Grund | Måste | Klar | S | Ett kommando ger framifrån, från sidan, munnen och tolv rutor för ett tecken. | E1 |
 | E3 | Batch 1 som pilot: räddning och samtal | 2 Prototyp | Måste | AI klar | M | Minst 15 av 20 tecken är gröna med status utkast och lex-länk. Resten är parkerade med lucka-kod. Högst ett fixvarv har körts. produktionslogg.csv visar uppmätta totala tokens per färdigt tecken, med målet under 40 000, och andelen gröna utan AI. | B29, B30, F4 |
 | E4 | Batch 2: pekningar och personer | 2 Prototyp | Måste | Att göra | M | Cirka 20 tecken klara för granskning. | A7, E1 |
-| E5 | Batch 3: frågor, ja och nej, känslor | 2 Prototyp | Måste | Pågår | M | Cirka 25 tecken klara för granskning. | C1, C2 |
+| E5 | Batch 3: frågor, ja och nej, känslor | 2 Prototyp | Måste | Klar | M | Cirka 25 tecken klara för granskning. | C1, C2 |
 | E6 | Batch 4: familj | 3 Innehåll | Måste | Att göra | M | Cirka 20 tecken klara för granskning. | E1 |
 | E7 | Batch 5: mat och fika | 3 Innehåll | Måste | Att göra | M | Cirka 30 tecken klara för granskning. | E1 |
 | E8 | Batch 6: tid, dagar och siffror | 3 Innehåll | Måste | Att göra | M | Cirka 35 tecken klara för granskning. | B12 |
@@ -198,9 +198,9 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 |---|---|---|---|---|---|---|---|
 | K1 | Utbytbar tecknare | 1 Grund | Måste | Klar | L | Hudton, hår, kön, ålder, kroppsform, kläder, skor och huvudbonad, och kroppens mått följer rörelserna. | B1 |
 | K2 | Tio färdiga tecknare | 1 Grund | Bör | Klar | S | Tio tecknare med god kontrast mellan händer och tröja. | K1 |
-| K3 | Tecknaren varierar alltid | 3 Innehåll | Måste | Att göra | S | I spelet och i pluggläget byts tecknaren för varje tecken på alla nivåer, bland de tio färdiga och slumpade tecknare (hudton, hår, ålder, kläder, huvudbonad). Samma tecknare kommer inte två gånger i rad. Ett test visar att minst fem olika tecknare syns på tio tecken. | K1 |
+| K3 | Tecknaren varierar alltid | 3 Innehåll | Måste | Klar | S | I spelet och i pluggläget byts tecknaren för varje tecken på alla nivåer, bland de tio färdiga och slumpade tecknare (hudton, hår, ålder, kläder, huvudbonad). Samma tecknare kommer inte två gånger i rad. Ett test visar att minst fem olika tecknare syns på tio tecken. | K1 |
 | K4 | Hatt och hår krockar inte med handen | 2 Prototyp | Måste | Klar | S | Tecken vid pannan och huvudet ser rätt ut med hatt, keps, sjal och långt hår. | B14 |
-| K5 | Snabbt byte av tecknare | 2 Prototyp | Måste | Att göra | S | Ett byte tar under 100 ms på en mellanklassmobil. | L3 |
+| K5 | Snabbt byte av tecknare | 2 Prototyp | Måste | Pågår | S | Ett byte tar under 100 ms på en mellanklassmobil. | L3 |
 | K6 | Fler kroppar | 5 Lansering | Bör | Att göra | M | Fler åldrar och kroppstyper, och en tecknare i rullstol. | K1 |
 | K7 | Spelarens egen tecknare | 5 Lansering | Kan | Att göra | M | Varje spelare kan bygga sin figur, som tecknar när det är deras tur. | K1 |
 

@@ -197,5 +197,35 @@
     return ut;
   }
 
-  root.TeckenUtseende = { HUD, HARFARG, TYG, VAL, STANDARD, FORVAL, HATT, los, slumpa, kontrast, autoFarg, tillbehorKapslar };
+  /* K3: tecknaren byts vid varje tecken i spelet och i pluggläget.
+   * nastaTecknare(forra, slump) väljer nästa tecknare: ungefär varannan gång en av de
+   * färdiga (FORVAL), annars en slumpad. Samma tecknare kommer aldrig två gånger i rad:
+   * varken samma id eller samma nyckel (hudton, hår, ålder och kläder) som forra.
+   * Returnerar ett nytt utseendeobjekt med id ('Alma' … eller 'slump-<n>'). */
+  let slumpNr = 0;
+  /** Det som gör två tecknare lika för ögat: hudton, hår, ålder och kläder. */
+  function tecknarNyckel(u) {
+    u = Object.assign({}, STANDARD, u);
+    return [u.hud, u.har, u.harfarg, u.alder, u.overdel, u.overdelFarg, u.underdel, u.underdelFarg].join('|');
+  }
+  function nastaTecknare(forra, slump) {
+    slump = slump || Math.random;
+    const forraId = forra && (forra.id || forra.namn), forraNyckel = forra ? tecknarNyckel(forra) : null;
+    let u = null;
+    for (let forsok = 0; forsok < 10; forsok++) {
+      if (slump() < 0.5) {
+        const f = FORVAL[Math.floor(slump() * FORVAL.length)] || FORVAL[0];
+        u = Object.assign({ id: f.namn }, f);
+      } else {
+        slumpNr += 1;
+        u = Object.assign({ id: 'slump-' + slumpNr }, slumpa(slump));
+      }
+      if (!forra || (u.id !== forraId && tecknarNyckel(u) !== forraNyckel)) return u;
+    }
+    // Tio försök utan träff (osannolikt): ta första förvalet som skiljer sig från forra.
+    const f = FORVAL.find((x) => x.namn !== forraId && tecknarNyckel(x) !== forraNyckel) || FORVAL[0];
+    return Object.assign({ id: f.namn }, f);
+  }
+
+  root.TeckenUtseende = { HUD, HARFARG, TYG, VAL, STANDARD, FORVAL, HATT, los, slumpa, kontrast, autoFarg, tillbehorKapslar, nastaTecknare, tecknarNyckel };
 })(typeof window !== 'undefined' ? window : globalThis);

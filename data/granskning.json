@@ -120,6 +120,18 @@
    "av": null,
    "datum": null,
    "kommentar": ""
+  },
+  "hörande": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "förstå": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
   }
  }
 }

@@ -550,6 +550,9 @@ function undanVidHuvud(hv, undan) {
   }
 }
 
+// K5: så många byggda tecknare sparas för snabbt byte (förvalen är tio, plus några slumpade).
+const FIGURCACHE = 14;
+
 function stada(obj) {                                     // frigör minnet när figuren byts
   obj.traverse((o) => {
     if (o.geometry && o.geometry !== klot) o.geometry.dispose();
@@ -569,19 +572,36 @@ export class TeckenScen {
     this.utseende(val.utseende || {});
     this.storlek(val.bredd || canvas.clientWidth || 360, val.hojd || canvas.clientHeight || 360, val.dpr);
   }
-  /** Byt tecknarens utseende. Efter ett byte måste tidslinjerna kompileras om, eftersom måtten ändras. */
+  /** Byt tecknarens utseende. Efter ett byte måste tidslinjerna kompileras om, eftersom måtten ändras.
+   *  K5: byggda figurer sparas per utseende (högst FIGURCACHE, äldst används kastas). Ett byte till
+   *  en tecknare som redan visats bygger inte om scenen: material, geometri och tillbehör återanvänds
+   *  och bara figurgruppen byts. Signaturen är densamma som förut. */
   utseende(u) {
-    if (this.figur) { this.scen.remove(this.figur); stada(this.figur); }
-    const L = this.L = U.los(u);
-    T.sattFigur(L.matt);
-    this.figur = new THREE.Group();
-    this.kropp = byggKropp(L);
-    this.huvud = byggHuvud(L);
-    this.H = byggHand(L); this.Vh = byggHand(L);
-    this.figur.add(this.kropp.grupp, this.huvud.grupp, this.H.grupp, this.Vh.grupp);
-    this.figur.scale.setScalar(L.skala);
+    if (!this._figurer) this._figurer = new Map();
+    const nyckel = JSON.stringify(u || {});
+    if (this.figur) this.scen.remove(this.figur);
+    let f = this._figurer.get(nyckel);
+    if (f) {
+      this._figurer.delete(nyckel);                       // flyttas sist i LRU-ordningen nedan
+      T.sattFigur(f.L.matt);
+    } else {
+      const L = U.los(u);
+      T.sattFigur(L.matt);
+      const figur = new THREE.Group();
+      const kropp = byggKropp(L), huvud = byggHuvud(L), H = byggHand(L), Vh = byggHand(L);
+      figur.add(kropp.grupp, huvud.grupp, H.grupp, Vh.grupp);
+      figur.scale.setScalar(L.skala);
+      f = { L, figur, kropp, huvud, H, Vh };
+      this.byggda = (this.byggda || 0) + 1;               // K5: antal hela byggen, för test och mätning
+    }
+    this._figurer.set(nyckel, f);
+    for (const [k, g] of this._figurer) {                 // kasta de äldsta när cachen är full
+      if (this._figurer.size <= FIGURCACHE) break;
+      if (g !== f) { stada(g.figur); this._figurer.delete(k); }
+    }
+    this.L = f.L; this.figur = f.figur; this.kropp = f.kropp; this.huvud = f.huvud; this.H = f.H; this.Vh = f.Vh;
     this.scen.add(this.figur);
-    return L;
+    return f.L;
   }
   storlek(b, h, dpr) {
     this.renderer.setPixelRatio(dpr || Math.min(2, window.devicePixelRatio || 1));
@@ -679,5 +699,10 @@ export class TeckenScen {
     const vila = T.kompilera({ ord: '', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [] });
     this.visaPoser({ H: T.poseVid(vila.H, 0), V: T.poseVid(vila.V, 0) }, val);
   }
-  stang() { stada(this.figur); this.renderer.dispose(); }
+  stang() {
+    if (this._figurer) for (const g of this._figurer.values()) stada(g.figur);
+    else if (this.figur) stada(this.figur);
+    this._figurer = new Map();
+    this.renderer.dispose();
+  }
 }
