@@ -149,13 +149,25 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <p>Namnen och topplistan sparas bara i den här mobilen. En pågående match sparas i mobilens lagring så att ni kan fortsätta den, och den raderas när matchen är slut.</p>
   </details>
   <nav aria-label="Mer om projektet">
-    <a href="./plugg.html">Pluggkort – plugga själv</a>
+    <a href="./plugg.html" aria-describedby="plugg-pa-tur">Pluggkort – plugga själv</a>
+    <span id="plugg-pa-tur" class="markering" hidden></span>
     <a href="../motor/">Teckenmotorns testsida</a>
     <a href="../planering/">Sprintar och prognoser</a>
     <span>Utkast – ogranskade tecken</span>
     <span>Version <span id="version">utv</span></span>
   </nav>
 </footer>
+<script src="./paminnelse.js"></script>
+<script>
+// I5: hur många pluggkort som är på tur, räknat lokalt. Inget konto, inget nätverk.
+(function () {
+  try {
+    const n = window.Paminnelse.antalPaTur(localStorage.getItem(window.Paminnelse.NYCKEL), Date.now());
+    const marke = document.getElementById('plugg-pa-tur');
+    if (marke && n > 0) { marke.textContent = window.Paminnelse.etikett(n); marke.hidden = false; }
+  } catch (e) { /* ingen lagring: inget märke */ }
+})();
+</script>
 <script>
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 </script>

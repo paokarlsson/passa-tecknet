@@ -34,7 +34,7 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
 .lanklik{background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;min-height:44px;padding:0 var(--s-2);cursor:pointer}
 #kortfraga{text-align:center;font-weight:700;margin:var(--s-2) 0 0}
 #plugg-duk{display:block;width:100%;aspect-ratio:1/1;background:var(--yta-2);border-radius:var(--rund-liten);margin-top:var(--s-2)}
-#plugg-duk[hidden],#kortord[hidden],#visaord[hidden],#valj[hidden]{display:none}
+#plugg-duk[hidden],#kortord[hidden],#visaord[hidden],#valj[hidden],#visafacit[hidden],#bedomning[hidden]{display:none}
 #plugg-webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
 #alternativ button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);border:2px solid var(--accent)}
 #visaord,#valj{width:100%;margin:var(--s-3) 0 0}
@@ -80,6 +80,12 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
       <div class="knapprad" id="svarsknappar">
         <button type="button" class="knapp ja" id="kunde">Kunde</button>
         <button type="button" class="sekundar" id="kundeinte">Kunde inte</button>
+      </div>
+      <button type="button" class="knapp ja" id="visafacit" hidden>Visa facit</button>
+      <div class="knapprad" id="bedomning" role="group" aria-label="Hur gick det?" hidden>
+        <button type="button" class="knapp ja" id="bedom-ratt" data-bedomning="ratt">Rätt</button>
+        <button type="button" class="sekundar" id="bedom-nastan" data-bedomning="nastan">Nästan</button>
+        <button type="button" class="sekundar" id="bedom-fel" data-bedomning="fel">Fel</button>
       </div>
       <button type="button" class="lanklik" id="avbryt">Sluta öva</button>
     </div>
@@ -294,30 +300,41 @@ import { TeckenScen } from '../motor/render3d.js';
       const nu = Date.now();
       ko = paTurNu(nu);
       if (!ko.length && tillatSvagaste) { ko = P.svagaste(allaKort(nu), P.OMGANG); ovaAnda = true; }
+      // I7: samma tecken står aldrig två gånger i följd bland de nya korten.
+      ko = P.spridNya(ko);
     }
 
     function visaKort() {
       aktuellt = ko[0];
-      riktning = R.riktningFor(svarade);
+      // I3: var tredje kort är Teckna själv. I7: utan WebGL blir ord-tecken tecken-ord.
+      riktning = P.riktningIOmgang(svarade, !!scen);
       const r = recept[aktuellt.id] || {};
       $('kortnr').textContent = `Kort ${svarade + 1} · låda ${riktningsKort().lada}`;
-      $('kortfraga').textContent = R.fraga(riktning);
+      const teckna = riktning === P.TECKNA;
+      $('kortfraga').textContent = teckna ? 'Teckna själv' : R.fraga(riktning);
       const ordTecken = riktning === R.ORD_TECKEN;
       const ordEl = $('kortord');
       ordEl.textContent = r.ord || aktuellt.id;
       // Tecken-ord: figuren visar tecknet och ordet är dolt tills man har svarat (Visa ordet).
       // Ord-tecken: ordet visas och man väljer bland fyra figurer märkta Tecken A–D.
-      ordEl.hidden = !ordTecken;
-      $('visaord').hidden = ordTecken;
+      // Teckna själv: ordet visas stort, man tecknar och trycker Visa facit.
+      ordEl.hidden = !ordTecken && !teckna;
+      $('visaord').hidden = ordTecken || teckna;
+      $('visafacit').hidden = !teckna;
+      $('bedomning').hidden = true;
       $('svarsknappar').hidden = true;
       $('alternativ').hidden = !ordTecken;
       $('valj').hidden = !ordTecken;
       $('valj').disabled = true;
       vald = null;
-      $('kortinstruktion').textContent = ordTecken
+      $('kortinstruktion').textContent = teckna
+        ? 'Teckna ordet själv. Tryck sedan på Visa facit.'
+        : ordTecken
         ? 'Tryck på ett tecken för att se det i figuren. Tryck sedan på Välj.'
         : 'Vad betyder tecknet? Tänk ut ordet och tryck på Visa ordet.';
-      spela(ordTecken ? null : aktuellt.id);
+      spela(ordTecken || teckna ? null : aktuellt.id);
+      // Utan WebGL: reservtexten visas bara när figuren skulle ha visats.
+      if (!scen) $('plugg-webgl').hidden = ordTecken || teckna;
       const alt = $('alternativ');
       alt.textContent = '';
       if (ordTecken) {
@@ -353,7 +370,7 @@ import { TeckenScen } from '../motor/render3d.js';
         info.append(a);
       }
       visaVy('kortvy');
-      (ordTecken ? ordEl : $('kortfraga')).focus();
+      (ordTecken || teckna ? ordEl : $('kortfraga')).focus();
     }
 
     function sluta() {
@@ -366,14 +383,17 @@ import { TeckenScen } from '../motor/render3d.js';
 
     /** Kortet i lådschemat för aktuellt tecken och riktning (egen låda per riktning, I2). */
     function riktningsKort() {
-      const n = R.nyckel(aktuellt.id, riktning);
+      const n = P.kortNyckel(aktuellt.id, riktning);
       if (n === aktuellt.id) return aktuellt;
       return sparat.lador.find((k) => k.id === n) || K.nyttKort(n, Date.now());
     }
 
+    /** ratt: true/false, eller självbedömningen 'ratt', 'nastan', 'fel' (Teckna själv, I3). */
     function svara(ratt) {
       if (!aktuellt) return;
-      const nytt = K.svara(riktningsKort(), ratt, Date.now());
+      const nytt = typeof ratt === 'string'
+        ? P.bedomSjalv(riktningsKort(), ratt, Date.now())
+        : K.svara(riktningsKort(), ratt, Date.now());
       sparat.lador = P.uppdateraLador(sparat.lador, nytt);
       spara(sparat);
       ko.shift();
@@ -402,6 +422,18 @@ import { TeckenScen } from '../motor/render3d.js';
       $('kortinstruktion').textContent = 'Kunde du det?';
       $('kunde').focus();
     });
+    $('visafacit').addEventListener('click', () => {
+      // Facit: figuren visar tecknet, eller reservtexten utan WebGL.
+      spela(aktuellt.id);
+      if (!scen) $('plugg-webgl').hidden = false;
+      $('visafacit').hidden = true;
+      $('bedomning').hidden = false;
+      $('kortinstruktion').textContent = 'Hur gick det?';
+      $('bedom-ratt').focus();
+    });
+    for (const b of $('bedomning').querySelectorAll('button')) {
+      b.addEventListener('click', () => svara(b.dataset.bedomning));
+    }
     $('valj').addEventListener('click', () => { if (vald) svara(vald === aktuellt.id); });
     $('kunde').addEventListener('click', () => svara(true));
     $('kundeinte').addEventListener('click', () => svara(false));

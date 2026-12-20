@@ -174,11 +174,11 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 |---|---|---|---|---|---|---|---|
 | I1 | Lådschemat från kort.js | 2 Prototyp | Måste | Klar | S | Schemat med lådor 0–6 används för tecken. | L1 |
 | I2 | Kort åt båda håll | 2 Prototyp | Måste | Klar | M | Tecken till ord, och ord till val mellan fyra tecken. | I1 |
-| I3 | Teckna själv | 2 Prototyp | Måste | Att göra | M | Se ordet, teckna, se facit och bedöm dig själv: rätt, nästan eller fel. | I1 |
+| I3 | Teckna själv | 2 Prototyp | Måste | Pågår | M | Se ordet, teckna, se facit och bedöm dig själv: rätt, nästan eller fel. | I1 |
 | I4 | Kategorier som ämnen | 2 Prototyp | Måste | Klar | S | Ämnena på startskärmen är teckenkategorierna. | A5 |
-| I5 | Påminnelse om repetition | 2 Prototyp | Måste | Att göra | S | Appen visar när kort är på tur, utan konto. | I1 |
+| I5 | Påminnelse om repetition | 2 Prototyp | Måste | Klar | S | Appen visar när kort är på tur, utan konto. | I1 |
 | I6 | Pluggkortsskärmen | 2 Prototyp | Måste | Klar | M | Startskärm där man kryssar i kategorier och ser per kategori hur många tecken som sitter, är på tur och är nya. En omgång har paus efter 20 kort, och Öva ändå ger de svagaste korten när inget är på tur. Allt sparas i webbläsaren, som i Kluriga kartan. | I1 |
-| I7 | Troliga felsvar | 2 Prototyp | Måste | Pågår | S | När man väljer mellan fyra tecken kommer felsvaren från samma kategori eller liknar rätt tecken i handform eller rörelse, som grannlandskapen i Kluriga kartan. Två kort om samma tecken kommer inte tätt efter varandra som nya. | I2 |
+| I7 | Troliga felsvar | 2 Prototyp | Måste | Klar | S | När man väljer mellan fyra tecken kommer felsvaren från samma kategori eller liknar rätt tecken i handform eller rörelse, som grannlandskapen i Kluriga kartan. Två kort om samma tecken kommer inte tätt efter varandra som nya. | I2 |
 | I8 | Nivån följs automatiskt i pluggläget | 2 Prototyp | Måste | Klar | M | Pluggläget har ingen nivåväljare. Nivån räknas fram ur lådorna: nya kort tas från den lägsta nivån där de flesta tecknen inte sitter ännu, och nästa nivå öppnas när minst 80 % av nivåns tecken ligger i låda 2 eller högre. Pluggkortsskärmen visar nuvarande nivå och hur långt det är kvar till nästa. Regeln testas i Node. | I1, I6, J1 |
 
 

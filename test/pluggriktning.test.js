@@ -102,7 +102,8 @@ test('plugg.html laddar riktningsmodulen, visar frågan och har fyra alternativ 
   assert.ok(html.includes('id="kortfraga"'));
   assert.ok(html.includes('id="alternativ"'));
   assert.ok(html.includes('R.fyraAlternativ('));
-  assert.ok(html.includes('R.nyckel('));
+  // Lådnyckeln går via PluggSkarm.kortNyckel (I3), som lämnar tecken-ord/ord-tecken till R.nyckel.
+  assert.ok(html.includes('P.kortNyckel(') || html.includes('R.nyckel('));
   assert.ok(require('../app/sw.js').FILER.includes('./pluggriktning.js'));
 });
 

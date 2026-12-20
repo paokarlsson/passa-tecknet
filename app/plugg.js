@@ -52,6 +52,17 @@
  *     (samma härledning som teckenMedKategori). Ge den till PluggRiktning.fyraAlternativ som
  *     fjärde parameter, eftersom data/tecken.json saknar kategori i recepten.
  *
+ * riktningUtanWebGL(riktning, harWebGL) -> riktningen som visas: utan WebGL blir 'ord-tecken'
+ *     'tecken-ord' (figuren ersätts av reservtext), så att alla kort går att svara på.
+ *
+ * Teckna själv (I3): ordet visas, man tecknar, trycker Visa facit och bedömer sig själv.
+ * TECKNA = 'teckna'. kortNyckel(id, riktning) -> 'id', 'id|ord-tecken' eller 'id|teckna' (egen låda).
+ * tolkaKortnyckel(n) -> { id, riktning }, även för 'id|teckna'. spridNya räknar den som samma tecken.
+ * riktningIOmgang(index, harWebGL) -> var tredje kort (index 2, 5, 8, …) är 'teckna', annars
+ *     PluggRiktning.riktningFor(index), utan WebGL via riktningUtanWebGL.
+ * bedomSjalv(kort, bedomning, nu) -> nytt kort: 'ratt' en låda upp, 'nastan' samma låda med
+ *     nasta = forfaller(lada, nu), 'fel' låda 0 (samma lådschema som app/kort.js).
+ *
  * Sätter globalThis.PluggSkarm (webbläsaren: window.PluggSkarm) och module.exports.
  */
 (function (root) {
@@ -224,7 +235,58 @@
   // --- I7: samma tecken kommer inte två gånger i rad. ---
   function teckenId(kort) {
     const n = typeof kort === 'string' ? kort : kort && typeof kort.id === 'string' ? kort.id : '';
-    return PluggRiktning ? PluggRiktning.tolkaNyckel(n).id : n;
+    const t = tolkaKortnyckel(n);
+    return t.riktning === TECKNA ? t.id : PluggRiktning ? PluggRiktning.tolkaNyckel(n).id : n;
+  }
+
+  // --- I7: utan WebGL visas bara kort som går att svara på. ---
+  /** Utan WebGL kan man inte se Tecken A–D, så 'ord-tecken' blir 'tecken-ord' (med reservtext). */
+  function riktningUtanWebGL(riktning, harWebGL) {
+    if (harWebGL) return riktning;
+    return riktning === ORD_TECKEN ? TECKEN_ORD : riktning;
+  }
+
+  // --- I3: Teckna själv. Ordet visas, man tecknar, ser facit och bedömer sig själv. ---
+  const TECKNA = 'teckna';
+  const TECKEN_ORD = PluggRiktning ? PluggRiktning.TECKEN_ORD : 'tecken-ord';
+  const ORD_TECKEN = PluggRiktning ? PluggRiktning.ORD_TECKEN : 'ord-tecken';
+  const BEDOMNINGAR = Object.freeze(['ratt', 'nastan', 'fel']);
+
+  /** Kortnyckeln för tecken och riktning. 'teckna' får en egen låda: 'id|teckna'. */
+  function kortNyckel(id, riktning) {
+    if (riktning === TECKNA) {
+      if (typeof id !== 'string' || !id) throw new TypeError('nyckeln behöver ett tecken-id');
+      return id + '|' + TECKNA;
+    }
+    return PluggRiktning.nyckel(id, riktning);
+  }
+
+  /** { id, riktning } ur en kortnyckel, även 'id|teckna'. */
+  function tolkaKortnyckel(n) {
+    const text = typeof n === 'string' ? n : '';
+    const slut = '|' + TECKNA;
+    if (text.length > slut.length && text.endsWith(slut)) return { id: text.slice(0, -slut.length), riktning: TECKNA };
+    return PluggRiktning ? PluggRiktning.tolkaNyckel(text) : { id: text, riktning: TECKEN_ORD };
+  }
+
+  /** Riktningen för kort nummer index i omgången: var tredje kort (2, 5, 8, …) är Teckna själv,
+   *  annars riktningsmodulens turordning. Utan WebGL blir ord-tecken tecken-ord. */
+  function riktningIOmgang(index, harWebGL = true) {
+    const i = Number.isInteger(index) ? Math.abs(index) : 0;
+    if (i % 3 === 2) return TECKNA;
+    return riktningUtanWebGL(PluggRiktning.riktningFor(i), harWebGL);
+  }
+
+  /** Självbedömning mot lådschemat: 'ratt' = en låda upp, 'fel' = låda 0,
+   *  'nastan' = samma låda med nytt förfallodatum räknat från nu. */
+  function bedomSjalv(kort, bedomning, nu) {
+    if (bedomning === 'ratt') return Pluggkort.svara(kort, true, nu);
+    if (bedomning === 'fel') return Pluggkort.svara(kort, false, nu);
+    if (bedomning === 'nastan') {
+      if (!kort || !Pluggkort.LADOR.includes(kort.lada)) throw new TypeError('ogiltigt kort');
+      return Object.assign({}, kort, { nasta: Pluggkort.forfaller(kort.lada, nu) });
+    }
+    throw new RangeError('okänd bedömning: ' + bedomning);
   }
 
   function spridNya(ko) {
@@ -258,7 +320,8 @@
   }
 
   const PluggSkarm = {
-    spridNya, receptMedKategori,
+    spridNya, receptMedKategori, riktningUtanWebGL,
+    TECKNA, BEDOMNINGAR, kortNyckel, tolkaKortnyckel, riktningIOmgang, bedomSjalv,
     NIVANAMN, nivaGrupp, teckenMedNiva, valjNya, ovningsTecken, nivaRad,
     NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, kategoriEtikett, tolkaSparat, sparatTillText,
     kortForTecken, omgang, svagaste, behoverPaus, uppdateraLador,

@@ -160,3 +160,10 @@ test('I2: ord-tecken-knapparna heter Tecken A–D och avslöjar inte ordet', () 
   assert.match(plugg, /ordEl\.hidden = !ordTecken/);
   assert.match(plugg, /<button type="button"[^>]*id="visaord"[^>]*>Visa ordet<\/button>/);
 });
+
+test('alla lokala skript som index.html laddar finns i FILER, även påminnelsen (I5)', () => {
+  const lokala = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1])
+    .filter((src) => !/^(https?:)?\/\//.test(src));
+  assert.ok(lokala.includes('./paminnelse.js'), 'index.html laddar inte ./paminnelse.js');
+  for (const src of lokala) assert.ok(FILER.includes(src), `saknas i FILER: ${src}`);
+});
