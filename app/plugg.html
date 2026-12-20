@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pluggkort – Passa tecknet</title>
 <meta name="description" content="Pluggkort: plugga tecken i svenskt teckenspråk (STS) på egen hand. Tecknen är ogranskade utkast.">
-<meta name="theme-color" content="#0f5e66">
+<meta name="theme-color" content="#7ad3ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f2a3d" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="design.css">
@@ -23,7 +24,8 @@ input[type=checkbox]{accent-color:var(--lila)}
 #startvy[hidden]{display:none}
 #startvy .hint{margin-top:var(--s-1)}
 #startvy #borja{width:100%}
-.pill{border-radius:999px;display:block;margin:var(--s-3) auto 0;padding:0 var(--s-4)}
+/* R8: Sluta plugga är en tydlig pill-knapp med kontur och hård skugga. */
+.pill{border-radius:999px;display:block;margin:var(--s-3) auto 0;padding:0 var(--s-4);min-height:44px;border:var(--linje);box-shadow:var(--skugga)}
 .katrad label{display:flex;gap:var(--s-2);align-items:center;min-height:44px;cursor:pointer}
 .katrad input{width:1.4rem;height:1.4rem;flex:0 0 auto}
 .katrad details{margin:0 0 0 calc(1.4rem + var(--s-2));font-size:var(--t-1);color:var(--text-2)}
@@ -31,15 +33,18 @@ input[type=checkbox]{accent-color:var(--lila)}
 .katrad ul{margin:0;padding:0;list-style:none}
 .katrad li{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-2);align-items:center;margin:var(--s-1) 0}
 #borja:disabled{opacity:.55;cursor:not-allowed}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #ovning{margin-top:var(--s-4)}
+/* R8: under en omgång är ämneslistan dold och övningskortet är en egen vy. */
+main.ovar #ovning{margin-top:var(--s-2)}
+#ingress[hidden],#kategoriform[hidden],#plugg-niva[hidden]{display:none}
 .tecknamn{font-size:var(--t-4);font-weight:700;text-align:center;margin:var(--s-3) 0}
 #kortinfo{text-align:center;font-size:var(--t-1);margin:0 0 var(--s-3)}
 .knapprad{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:var(--s-3) 0}
 .knapp.ja{background:var(--accent);color:var(--accent-text);border:2px solid var(--accent)}
 .lanklik{background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;min-height:44px;padding:0 var(--s-2);cursor:pointer}
 #kortfraga{text-align:center;font-weight:700;margin:var(--s-2) 0 0}
-#plugg-duk{display:block;width:100%;aspect-ratio:1/1;background:var(--yta-2);border-radius:var(--rund-liten);margin-top:var(--s-2)}
+/* R8: tecknarduken är ljus även i mörkt läge, så att figuren har god kontrast. */
+#plugg-duk{display:block;width:100%;aspect-ratio:1/1;background:#fff;border:var(--linje);border-radius:var(--rund);box-sizing:border-box;margin-top:var(--s-2)}
 #plugg-duk[hidden],#kortord[hidden],#visaord[hidden],#valj[hidden],#visafacit[hidden],#bedomning[hidden]{display:none}
 #plugg-webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
 #alternativ button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);border:2px solid var(--accent)}
@@ -75,7 +80,7 @@ input[type=checkbox]{accent-color:var(--lila)}
     <h1>Pluggkort</h1>
   </header>
   <p id="plugg-niva" aria-live="polite"></p>
-  <p class="ingress">Plugga tecken på egen hand. Välj ämnen, se hur många tecken som sitter, är på tur och är nya, och öva 20 kort i taget.</p>
+  <p class="ingress" id="ingress">Plugga tecken på egen hand. Välj ämnen, se hur många tecken som sitter, är på tur och är nya, och öva 20 kort i taget.</p>
   <p id="laddfel" role="alert" hidden>Tecknen gick inte att läsa in. Ladda om sidan.</p>
   <form id="kategoriform" onsubmit="return false">
     <fieldset id="kategorier" aria-describedby="amnen-hint">
@@ -355,6 +360,11 @@ import { TeckenScen } from '../motor/render3d.js';
 
     function visaVy(id) {
       for (const v of ['startvy', 'kortvy', 'pausruta']) $(v).hidden = v !== id;
+      // R8: övningskortet och pausen är en egen vy: ämneslistan döljs medan man övar.
+      const ovar = id !== 'startvy';
+      for (const v of ['ingress', 'kategoriform', 'plugg-niva']) $(v).hidden = ovar;
+      $('plugg').classList.toggle('ovar', ovar);
+      if (ovar && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
     }
 
     function visaStart() {

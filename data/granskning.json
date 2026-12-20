@@ -1086,6 +1086,42 @@
    "av": null,
    "datum": null,
    "kommentar": ""
+  },
+  "mat": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "middag": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "saft": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "gröt": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "pasta": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "mos": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
   }
  }
 }

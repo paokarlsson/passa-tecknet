@@ -20,6 +20,8 @@ const FILER = [
   './manifest.webmanifest',
   './ikoner/ikon.svg',
   './ikoner/ikon-maskable.svg',
+  './ikoner/ikon-192.png',
+  './ikoner/ikon-512.png',
   '../motor/engine.js',
   '../motor/validera.js',
   '../motor/signs.js',

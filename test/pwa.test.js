@@ -44,9 +44,17 @@ test('manifestet är giltigt och ikonerna finns', () => {
   for (const i of m.icons) {
     const fil = path.resolve(APP, i.src);
     assert.ok(fs.existsSync(fil), `ikon saknas: ${i.src}`);
+    assert.ok(precache.has(fil), `ikonen är inte precachad: ${i.src}`);
+    if (i.type === 'image/png') continue; // PNG-storlekarna kontrolleras i ikoner.test.js
     assert.match(fs.readFileSync(fil, 'utf8'), /<svg[\s\S]*viewBox="0 0 512 512"/);
   }
   assert.ok(m.icons.some((i) => i.purpose === 'maskable'));
+  // R9: färgerna följer paletten (--yta), och PNG finns i 192 och 512 px.
+  assert.strictEqual(m.theme_color, '#7ad3ff');
+  assert.strictEqual(m.background_color, '#7ad3ff');
+  for (const s of ['192x192', '512x512']) {
+    assert.ok(m.icons.some((i) => i.type === 'image/png' && i.sizes === s && i.purpose === 'any'), `PNG ${s} saknas`);
+  }
   assert.match(m.description, /svenskt teckenspråk/i);
   assert.match(m.description, /TAKK/);
   assert.match(m.description, /inte granskade/i);

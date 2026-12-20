@@ -1,0 +1,230 @@
+{
+ "sprint": 74,
+ "start": "2026-12-20T20:29:29.000Z",
+ "slut": "2026-12-20T20:37:32.000Z",
+ "tid_s": 572,
+ "mal": "Pluggkorten blir klara i nya stilen (R8): övningskortet visas i en egen vy med ljus duk, och chips, toggles och en klistrad Starta-knapp är på plats. Appen får ",
+ "plan": "R8:0.5,R9:0.5,R6:0.03,E4:0.027",
+ "lage": "godkand",
+ "utfall": "committad",
+ "leverans_fran_testaren": {
+  "klara": "",
+  "delvis": "R8:0.5,R9:0.5,R6:0.03,E4:0.027"
+ },
+ "leverans_registrerad": {
+  "klara": "",
+  "delvis": "R8:0.5,R9:0.5,R6:0.03,E4:0.027"
+ },
+ "skriptets_rattningar": [
+  "E4 RAKNAT 6 nya tecken -> 0.027"
+ ],
+ "tecken_i_spelet": 187,
+ "tester": {
+  "tests": 999,
+  "pass": 998,
+  "fail": 0,
+  "roda": []
+ },
+ "tokens": {
+  "input": 151,
+  "cache_skapad": 467573,
+  "cache_last": 6745489,
+  "output": 45196,
+  "total": 7258409,
+  "svar": 78
+ },
+ "commit": "",
+ "ci": "",
+ "arkitektens_justeringar_ej_tillampade": [
+  {
+   "id": "M6",
+   "falt": "ai_genomforbarhet",
+   "varde": "delvis",
+   "orsak": "Oförändrat, men den automatiska kontrollen kräver Playwright och nedladdade webbläsare, som saknas i node_modules. Den skjuts till sprint 75 och behöver troligen ett eget spår för installation och CI."
+  }
+ ],
+ "agenter": {
+  "arkitekt:s74": {
+   "mal": "Pluggkorten blir klara i nya stilen (R8): övningskortet visas i en egen vy med ljus duk, och chips, toggles och en klistrad Starta-knapp är på plats. Appen får en ny appikon med PNG i 192 och 512 px, och theme-color följer paletten i ljust och mörkt läge (R9 klar, R6:s sista rest). Cirka 6 nya teckenutkast kommer in i Mat och fika (E4).",
+   "uppgifter": [
+    {
+     "id": "R8",
+     "andel": 0.5,
+     "klart_nar": "Klart-när för R8 i docs/backlogg.csv är uppfyllt. Övningskortet öppnas i en egen vy med ljus duk och god kontrast, Sluta plugga är en pill-knapp, och räknaren visar 'Kort N av M'. Starta omgång är klistrad längst ner och syns utan scroll i 390x844. Det finns inga egna regler för body, main, h1, #laddfel eller .sr kvar i plugg.html. theme-color i plugg.html är rättad. test/plugg.test.js och kontrasttestet är gröna."
+    },
+    {
+     "id": "R9",
+     "andel": 0.5,
+     "klart_nar": "ikon.svg och ikon-maskable.svg är nyritade i paletten, med en hand och pilar, svart kontur och hård skugga. app/ikoner/ikon-192.png och ikon-512.png finns och ligger i manifestet. theme_color och background_color i manifestet är uppdaterade. test/ikoner.test.js kontrollerar PNG-storlekarna. pwa.test.js och ikoner.test.js är gröna."
+    },
+    {
+     "id": "R6",
+     "andel": 0.03,
+     "klart_nar": "index.html har theme-color med media för ljust (#7ad3ff) och mörkt (#0f2a3d) läge. Kommentaren 'Vad betyder tecknet?' i app/spel.js är rättad. Ett Node-test kontrollerar att index.html saknar egna body- och h1-regler. Hela sviten är grön."
+    },
+    {
+     "id": "E4",
+     "andel": 0.027,
+     "klart_nar": "Cirka 6 nya gröna tecken i kategorin Mat och fika ligger i data/tecken.json och data/omfang.json som utkast med lexikonlänk. Bara använda rader ligger i data/lexikon/. Varje nytt tecken har rätt betydelse enligt lexikonet och inga dubbletter. npm test är grönt, med k4- och snapshot-testerna."
+    }
+   ],
+   "design": "Sprinten är mindre, cirka 59 % av en vanlig sprint, eftersom sprint 73 tog 913 s. Vi kör tre spår i stället för fyra eller fem, med ett teckenspår i stället för två. Spår 1 gör klart Pluggkort (R8, båda filerna för plugg). Spår 2 gör klart ikonerna (R9) och R6:s sista rest, och äger index.html, spel.js, manifestet och ikonfilerna. Spår 3 lägger in cirka 6 tecken i Mat och fika och äger datafilerna. Vi skjuter upp till sprint 75: M6 (axe-core i Playwright, eftersom Playwright inte är installerat och kräver nedladdning av webbläsare), det andra teckenspåret och spår 3 för övrig backlogg (B12, B11, H4). Ingen fil ägs av två spår. Gemensamma värden för theme-color: ljust #7ad3ff (--yta), mörkt #0f2a3d (mörkt --yta), skrivna som två meta-taggar med media=\"(prefers-color-scheme: light|dark)\". Det rättar också testarens fynd från sprint 70. Commita inte.",
+   "spar": [
+    {
+     "namn": "Spår 1: Pluggkort klart (R8)",
+     "uppgifter": [
+      "R8"
+     ],
+     "filer": [
+      "app/plugg.html",
+      "app/plugg.js",
+      "test/plugg.test.js"
+     ],
+     "tester": [
+      "test/plugg.test.js",
+      "test/pluggniva.test.js",
+      "test/pluggriktning.test.js"
+     ],
+     "design": "Läs R8:s klart-när med grep '^R8;' docs/backlogg.csv. Första halvan är gjord: ämneskort, chips och kortRaknare ('Kort 1 av N') finns redan. Gör resten i plugg.html och plugg.js. (1) Övningskortet visas i en egen vy: när en omgång startar döljs ämneslistan med hidden, och övningssektionen tar hela skärmen. Tecknarduken får ljus bakgrund (var(--kort) eller #fff med var(--linje) och var(--rund)), så att figuren har god kontrast även i mörkt läge. (2) Sluta plugga blir en pill-knapp: border-radius 999px, var(--linje), var(--skugga), minst 44 px hög. (3) Starta omgång: position:sticky; bottom:0 med bakgrund, så att den syns utan scroll i 390x844. (4) Kontrollera att kryssrutorna har accent-color:var(--accent) eller egna toggles. (5) Ta bort de egna reglerna för body, main, h1, #laddfel och .sr ur plugg.html, till exempel .sr på rad 34, om design.css redan har dem. Kolla med grep i app/design.css, och lägg en regel i design.css bara om den saknas (rör inte design.css annars). (6) Byt <meta name=\"theme-color\" content=\"#0f5e66\"> mot två taggar: content=\"#7ad3ff\" media=\"(prefers-color-scheme: light)\" och content=\"#0f2a3d\" media=\"(prefers-color-scheme: dark)\". (7) Ersätt synlig text av typen 'låda 0' i plugg.js med kortRaknare om den finns kvar. Lägg till ett test i test/plugg.test.js som läser plugg.html och kontrollerar att det inte finns någon egen .sr{-regel och att Sluta plugga och Starta omgång finns. Kör testa.sh med testerna ovan och sedan hela sviten. Ta skärmbilder med verktyg/shoot.py om du hinner."
+    },
+    {
+     "namn": "Spår 2: Appikon, PNG, theme-color och R6-rest (R9, R6)",
+     "uppgifter": [
+      "R9",
+      "R6"
+     ],
+     "filer": [
+      "app/ikoner/ikon.svg",
+      "app/ikoner/ikon-maskable.svg",
+      "app/ikoner/ikon-192.png",
+      "app/ikoner/ikon-512.png",
+      "app/manifest.webmanifest",
+      "app/index.html",
+      "app/spel.js",
+      "app/sw.js",
+      "test/ikoner.test.js",
+      "test/pwa.test.js",
+      "test/r6-start.test.js"
+     ],
+     "tester": [
+      "test/ikoner.test.js",
+      "test/pwa.test.js",
+      "test/r6-start.test.js"
+     ],
+     "design": "(1) Rita om app/ikoner/ikon.svg i 512x512 (pwa.test.js kräver viewBox \"0 0 512 512\"). Bakgrunden är en rundad ruta i --yta #7ad3ff. Mitt i ligger en hand i --sol #ffd23f med svart kontur (#111, stroke-width ca 16, stroke-linejoin round) och två böjda pilar i --korall #ff6b5b och --mint #43d6a0. Under handen ligger en hård skugga, samma form förskjuten 16 px i #111. Behåll <title>. Ingenting får likna Kluriga kartans logga. ikon-maskable.svg har samma motiv, men fullt utfallande bakgrund och motivet inom den mittersta säkra zonen (80 %). (2) Gör PNG med ImageMagick: convert -background none -resize 192x192 app/ikoner/ikon.svg app/ikoner/ikon-192.png, och samma för 512. Fungerar inte det, använd PIL och rita en förenklad version. (3) I manifestet ska theme_color vara #7ad3ff och background_color #7ad3ff, och de två PNG-filerna läggs in i icons med sizes \"192x192\" och \"512x512\", type image/png och purpose any. Lägg in PNG-filerna i cachelistan i app/sw.js om den listar ikoner. (4) I index.html ska theme-color vara två meta-taggar: #7ad3ff med media=\"(prefers-color-scheme: light)\" och #0f2a3d med media=\"(prefers-color-scheme: dark)\". (5) Rätta kommentaren 'Vad betyder tecknet?' i app/spel.js. (6) Utöka test/ikoner.test.js så att det läser PNG-huvudet (bredd och höjd ligger på byte 16–23 i IHDR) och kontrollerar 192 och 512. Skapa test/r6-start.test.js, som kontrollerar att <style> i index.html saknar egna body{- och h1{-regler och att theme-color har en media-variant för mörkt läge. Kör testa.sh på testerna och sedan hela sviten."
+    },
+    {
+     "namn": "Spår 3: Teckenutkast i Mat och fika (E4)",
+     "uppgifter": [
+      "E4"
+     ],
+     "filer": [
+      "data/tecken.json",
+      "data/omfang.json",
+      "data/lexikon/",
+      "test/fixtur/tecken-snapshot.json",
+      "verktyg/lex2recept.mjs"
+     ],
+     "tester": [
+      "test/lexikon.test.js",
+      "test/lexikon-utdrag.test.js"
+     ],
+     "design": "Mat och fika har 18 av 30 tecken. Lägg in cirka 6 nya, och hellre färre om tiden tar slut. Följ arbetsflödet med npm run tecken mot lexikondumpen i /tmp/claude-0/s/110202904289/scratchpad/lexikon/. Hämta den bara om den saknas, och checka aldrig in den. Välj vanliga ord som saknas, till exempel smör, ost, ägg, socker, glass, frukost, middag, juice, tårta och kaka. Läs inte tecken.json i sin helhet, kolla dubbletter med node -e. Lärdom från sprint 73: kontrollera för varje kandidat att lexikonets betydelse är den avsedda, till exempel att ordet inte är en bokstav eller ett homonym, och att tecknet har ett ämne. Ta bara gröna tecken, utan regelfel. Lägg in id:n i kategorin mat-fika i data/omfang.json och bara använda rader i data/lexikon/ (med SU-erkännande som för befintliga). Varianter väljs enligt docs/varianter.md. Uppdatera snapshoten med npm run snapshot. Kör testa.sh på lexikontesterna och sedan hela sviten. Var särskilt noga med test/k4-*.test.js, där vind fällde k4-huvudbonad förra gången. Fäller ett nytt tecken ett test, ta bort tecknet hellre än att ändra testet. Rätta lex2recept.mjs bara om en regelucka stoppar flera tecken. E4-andelen räknas av releaseskriptet."
+    }
+   ],
+   "justeringar": [
+    {
+     "id": "M6",
+     "falt": "ai_genomforbarhet",
+     "varde": "delvis",
+     "orsak": "Oförändrat, men den automatiska kontrollen kräver Playwright och nedladdade webbläsare, som saknas i node_modules. Den skjuts till sprint 75 och behöver troligen ett eget spår för installation och CI."
+    }
+   ],
+   "slut_pa_ai_arbete": false,
+   "tog_med_nasta": false
+  },
+  "utvecklare1:s74": {
+   "sammanfattning": "R8 är klart. Övningskortet öppnas nu i en egen vy. När en omgång startar döljer visaVy ingressen, ämneslistan (#kategoriform) och nivåraden. Main får klassen 'ovar' och sidan scrollar till toppen. Tecknarduken har vit bakgrund med var(--linje) och var(--rund), så figuren har god kontrast även i mörkt läge. Sluta plugga (.pill) är en pill-knapp med radien 999px, var(--linje), var(--skugga) och höjden 44 px. Starta omgång var redan klistrad med position:sticky och bottom:0, och syns utan scroll i 390x844. Kryssrutorna hade redan accent-color i paletten (var(--lila)). Den egna .sr-regeln är borttagen ur plugg.html och ligger nu i design.css, där den saknades. plugg.html hade inga egna regler för body, main, h1 eller #laddfel. theme-color är utbytt mot två meta-taggar: #7ad3ff för ljust läge och #0f2a3d för mörkt. Räknaren visar 'Kort N av M' via kortRaknare, och texten 'låda' syns inte längre i gränssnittet. Jag har lagt till ett R8-test i test/plugg.test.js. Det kontrollerar att det inte finns egna regler för body, main, h1, #laddfel eller .sr, att .sr finns i design.css, att Sluta plugga är en pill-knapp, att Starta omgång är klistrad, att duken är ljus, att ämneslistan döljs, att kortRaknare används och att båda theme-color-taggarna finns. Jag körde Playwright i 390x844 i ljust och mörkt läge och i 1280x800. Det gav inga konsolfel, Starta omgång syns utan scroll, kortvyn döljer ämneslistan, räknaren visar 'Kort 1 av 20' och pill-knappen är 44 px. Skärmbilderna ligger i /tmp/claude-0/s/110202904289/scratchpad/ (r8-lista-*.png och r8-kort-*.png). Om användarens önskan 'Pluggkorten bör ha alternativ': korten har redan fyra ordalternativ i riktningen tecken-ord (I9), och de syns på skärmbilden av övningskortet.",
+   "filer": [
+    "/home/user/passa-tecknet/app/plugg.html",
+    "/home/user/passa-tecknet/app/design.css",
+    "/home/user/passa-tecknet/test/plugg.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Jag körde inte hela sviten, eftersom uppgiften förbjöd det medan de andra spåren arbetar. Dessa tester är gröna: plugg, pluggniva, pluggriktning, tillganglighet, design-r5, sajt och k6-kroppar (kontrasttestet). Jag ändrade app/design.css, som inte står bland mina filer. Jag lade bara till .sr-regeln i slutet, eftersom den saknades där. Det följer spårets design ('lägg en regel i design.css bara om den saknas'). Skärmbilderna togs med ett eget Playwright-skript, inte med verktyg/shoot.py. Jag har inte rättat statusen för R8 i docs/backlogg.csv.",
+   "tid_kvar": 458
+  },
+  "utvecklare2:s74": {
+   "sammanfattning": "R9 och R6:s sista rest är klara. Appikonen är nyritad i 512x512. Den har en rundad ruta i --yta #7ad3ff med svart kant. I mitten ligger en hand i --sol #ffd23f med svart kontur (#111, stroke-width 16, linejoin round). Under handen ligger en hård skugga, samma form förskjuten 16 px i #111. Runt handen går två böjda pilar i --korall #ff6b5b och --mint #43d6a0 med svart kontur. Ingenting liknar Kluriga kartans logga. Maskable-ikonen har samma motiv på fullt utfallande bakgrund, skalat till 0,7 så att det ligger inom säkra zonen. ImageMagick saknade rsvg, så PNG-filerna (192 och 512 px) renderades i stället med Playwright/Chromium från ikon.svg. Jag har tittat på bilderna och de ser rätt ut. Skriptet ligger i /tmp/claude-0/s/110202904289/scratchpad/ikon/rendera.js och SVG-generatorn i /tmp/claude-0/s/110202904289/scratchpad/ikon/gen.py. I manifestet är theme_color och background_color nu #7ad3ff, och båda PNG-filerna ligger i icons (sizes 192x192 och 512x512, image/png, purpose any). sw.js precachar PNG-filerna. index.html har två theme-color-taggar: #7ad3ff för ljust läge och #0f2a3d för mörkt, och dessutom en apple-touch-icon med 192-PNG:n. Kommentaren 'Vad betyder tecknet?' i spel.js var redan rättad i sprint 73. Jag rättade i stället den inaktuella raden 'bara 6 recept finns' i samma kommentar. ikoner.test.js läser nu PNG-huvudet (signatur, IHDR, bredd och höjd på byte 16–23) och kontrollerar 192 och 512 och att filerna finns i manifestet. Testet kontrollerar också palettfärgerna, konturen, den hårda skuggan och säkra zonen i maskable-ikonen. pwa.test.js tål nu PNG-ikoner och kontrollerar theme_color, background_color, PNG-posterna och att varje ikon är precachad. Det nya testet r6-start.test.js kontrollerar att style i index.html saknar egna regler för body, h1, main, footer och #laddfel, att theme-color har exakt en ljus och en mörk variant, och att kommentaren i spel.js är rättad. ikoner-, pwa-, r6-start- och sajt-testerna är gröna (32 av 32). I Playwright (390x844) laddar index.html utan konsolfel i både ljust och mörkt läge, rätt theme-color matchar i varje läge och PNG-filen svarar 200.",
+   "filer": [
+    "/home/user/passa-tecknet/app/ikoner/ikon.svg",
+    "/home/user/passa-tecknet/app/ikoner/ikon-maskable.svg",
+    "/home/user/passa-tecknet/app/ikoner/ikon-192.png",
+    "/home/user/passa-tecknet/app/ikoner/ikon-512.png",
+    "/home/user/passa-tecknet/app/manifest.webmanifest",
+    "/home/user/passa-tecknet/app/sw.js",
+    "/home/user/passa-tecknet/app/index.html",
+    "/home/user/passa-tecknet/app/spel.js",
+    "/home/user/passa-tecknet/test/ikoner.test.js",
+    "/home/user/passa-tecknet/test/pwa.test.js",
+    "/home/user/passa-tecknet/test/r6-start.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Hela sviten har inte körts. Spårinstruktionen förbjuder det, eftersom de andra spåren kan ha halvfärdigt arbete. Releasesteget behöver köra den. Klart-när i R9 nämner theme-color även i plugg.html, men den filen ägs av spår 1 (R8). Där finns redan ett test i plugg.test.js för theme-color i ljust och mörkt läge. Om ikonerna ändras behöver PNG-filerna renderas om med /tmp/claude-0/s/110202904289/scratchpad/ikon/rendera.js (Playwright), eftersom ImageMagick i miljön saknar rsvg-delegat.",
+   "tid_kvar": 423
+  },
+  "utvecklare3:s74": {
+   "sammanfattning": "E4 är klart. Sex nya gröna teckenutkast har lagts in i Mat och fika, som nu har 24 tecken: mat (01266), middag (04024), saft (01425), gröt (01996), pasta (04973) och mos (02083). Jag tog fram dem med lex2recept mot den lokala lexikondumpen, som inte checkas in. Varje tecken klarar valideringen och kontrollerna av alla figurer, och för vart och ett kontrollerade jag att lexikonets ämne är Mat och dryck. Två kandidater valdes bort. ris (00903) betyder riset i Växter, inte maträtten. lunch (02756) har ett formsteg till flat som fällde testet 'ändrad flat' i snapshot.test.js, så jag tog bort tecknet i stället för att ändra testet. Varianterna valdes med regeln tydlig-3d enligt A8, granskad: false och neutralt munspår. Urvalsraderna ligger i data/lexikon/urval.csv med samma SU-erkännande som de befintliga. Snapshoten är uppdaterad med npm run snapshot (187 tecken). Den nya testfilen test/e4-mat-sprint74.test.js kontrollerar de sex tecknen: rätt lexikon-id, ogranskat utkast, urvalsrad, kategori, inga dubbletter och inga kopierade recept. Mina egna tester och k4-testerna gick igenom, 275 av 275. Hela sviten kördes en gång utan att något ändrades, med de andra spårens halvfärdiga arbete i katalogen, och gav 998 godkända och 0 fel. Tre filer utanför min ägarlista behövde ändras för att testerna skulle gå igenom. data/granskning.json fick en utkastpost per nytt tecken, eftersom granskning.test.js kräver att filen täcker tecken.json exakt. I test/symboler.test.js uppdaterades bara listan URVAL_RORELSE och en kommentarrad för sprint 74, så som tidigare sprintar gjort. Testet B26 kräver det. Samma ändring gjordes i forekomst i data/lexikon/symboler.json. Ingen commit är gjord.",
+   "filer": [
+    "/home/user/passa-tecknet/data/tecken.json",
+    "/home/user/passa-tecknet/data/omfang.json",
+    "/home/user/passa-tecknet/data/granskning.json",
+    "/home/user/passa-tecknet/data/lexikon/urval.csv",
+    "/home/user/passa-tecknet/data/lexikon/symboler.json",
+    "/home/user/passa-tecknet/test/fixtur/tecken-snapshot.json",
+    "/home/user/passa-tecknet/test/symboler.test.js",
+    "/home/user/passa-tecknet/test/e4-mat-sprint74.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Inget saknas för E4. Mat och fika har 24 av målets 30 tecken. Fler gröna kandidater finns till en senare sprint: yoghurt, peppar, hamburgare och ananas. lunch kräver att hjälpfunktionen formerI i snapshot.test.js också räknar formsteg ('till'). lex2recept.mjs är inte ändrad, och planering/teckenko.md är inte omskriven, eftersom jag körde kedjan direkt med skript och inte via npm run tecken.",
+   "tid_kvar": 332
+  },
+  "testare:s74": {
+   "godkand": true,
+   "fel": [
+    {
+     "allvar": "mindre",
+     "beskrivning": "planering/sprintar.csv och planering/sprintloggar/sprint-73.json är ändrade i arbetskatalogen. Det ser ut som releasesteget för sprint 73 (commit 06daa28, ok) och inte som utvecklarnas arbete. Jag har lämnat filerna orörda."
+    },
+    {
+     "allvar": "mindre",
+     "beskrivning": "R8-rapporten säger att statusen för R8 i docs/backlogg.csv inte är uppdaterad. Releasesteget eller bokföringen behöver göra det."
+    },
+    {
+     "allvar": "mindre",
+     "beskrivning": "R9: PNG-filerna renderas med ett Playwright-skript i scratchpad (ikon/rendera.js). Skriptet finns inte i repot, så om ikonerna ändras går PNG-filerna inte att återskapa från repot."
+    }
+   ],
+   "uppgifter": [
+    {
+     "id": "R8",
+     "andel_klar": 0.5
+    },
+    {
+     "id": "R9",
+     "andel_klar": 0.5
+    },
+    {
+     "id": "R6",
+     "andel_klar": 0.03
+    },
+    {
+     "id": "E4",
+     "andel_klar": 0.027
+    }
+   ],
+   "kommentar": "Hela sviten är grön: 999 tester, 998 godkända, 0 fel och 1 överhoppat. Det kördes med alla tre spårens ändringar på plats. node verktyg/bygg-sajt.mjs /tmp/sajt-s74 bygger utan fel, och sajten innehåller plugg.html och ikon-192.png och ikon-512.png.\n\nJag laddade sidorna i Playwright i 390x844 i ljust och mörkt läge. index.html och plugg.html hade 0 konsolfel. I plugg.html slutar Starta omgång på y=806 och syns alltså utan scroll. Efter start visar räknaren 'Kort 1 av 20', ämneslistan är dold och kortet har 4 ordalternativ.\n\nDiffen stämmer med rapporterna. theme-color har en ljus och en mörk variant (#7ad3ff och #0f2a3d) i både index.html och plugg.html. Manifestet har PNG 192 och 512 och theme_color och background_color #7ad3ff. sw.js precachar PNG-filerna. .sr ligger nu i design.css och är borttagen ur plugg.html. De 6 nya tecknen (mat, middag, saft, gröt, pasta, mos) finns i omfang.json under mat-fika.\n\nOm användarens önskan 'Pluggkorten bör ha alternativ': i plugg.html anropar både tecken-ord och ord-tecken R.fyraAlternativ, så korten har redan fyra alternativ i båda riktningarna. Bara 'Teckna själv' saknar alternativ, och det är avsiktligt. Någon ändring behövs inte.\n\nJag har inte lagt till några tester eller rättat något, eftersom jag inte hittade något blockerande och de nya testerna täcker klart-när. Varje uppgift är helt klar mätt mot sin planerade andel.",
+   "tid_kvar": 141
+  }
+ }
+}

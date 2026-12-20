@@ -476,3 +476,28 @@ test('R8 plugg.html: emblem och rubrik som spelet, ämneskort med chips, accent-
   assert.match(html, /P\.kortRaknare\(svarade, ko\.length\)/);
   assert.match(html, /<button type="button" class="sekundar pill" id="avbryt">Sluta plugga<\/button>/);
 });
+
+test('R8: plugg.html har egen övningsvy, pill-knapp, klistrad Starta omgång och ingen dubblerad grund-CSS', () => {
+  const html = las('app/plugg.html');
+  const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+  // Grundreglerna ägs av design.css, inte av plugg.html.
+  for (const sel of ['body', 'main', 'h1', '#laddfel', '\\.sr']) {
+    assert.doesNotMatch(css, new RegExp(`(^|[}\\n])${sel}\\s*\\{`), `egen regel för ${sel}`);
+  }
+  assert.match(las('app/design.css'), /(^|\n)\.sr\{/);
+  // Knapparna finns, Sluta plugga är en pill-knapp och Starta omgång är klistrad längst ner.
+  assert.match(html, /id="avbryt">Sluta plugga<\/button>/);
+  assert.match(html, /class="[^"]*\bpill\b[^"]*" id="avbryt"/);
+  assert.match(css, /\.pill\{[^}]*border-radius:999px[^}]*min-height:44px/);
+  assert.match(html, /id="borja"[^>]*>Starta omgång<\/button>/);
+  assert.match(css, /#startvy\{[^}]*position:sticky;bottom:0/);
+  // Tecknarduken är ljus, och ämneslistan döljs när övningskortet visas.
+  assert.match(css, /#plugg-duk\{[^}]*background:#fff/);
+  assert.match(html, /for \(const v of \['ingress', 'kategoriform', 'plugg-niva'\]\) \$\(v\)\.hidden = ovar;/);
+  assert.match(html, /P\.kortRaknare\(/);
+  assert.doesNotMatch(html, /· låda/);
+  // theme-color följer paletten i ljust och mörkt läge.
+  assert.match(html, /<meta name="theme-color" content="#7ad3ff" media="\(prefers-color-scheme: light\)">/);
+  assert.match(html, /<meta name="theme-color" content="#0f2a3d" media="\(prefers-color-scheme: dark\)">/);
+  assert.doesNotMatch(html, /#0f5e66/);
+});

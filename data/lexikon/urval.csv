@@ -186,3 +186,9 @@ id;ord;regel;varianter;formbeskrivning
 03756;bro;tydlig-3d;03649,03756,08047,08081;Måtthänder, uppåtriktade och vända mot varandra, förs framåt i en uppåtgående båge
 04036;åka;tydlig-3d;04036;N-händer, framåtriktade och nedåtvända, korskontakt ovanpå varandra, förs framåt
 00272;kust;tydlig-3d;00272;Flata handen, vänsterriktad och inåtvänd, förs åt höger med bibehållen kontakt ovanpå flata handen, högerriktad och inåtvänd
+01266;mat;tydlig-3d;01266,05565,09801;A-handen, uppåtriktad och inåtvänd, upprepade kontakter med munnen
+04024;middag;tydlig-3d;04024;N-händer, riktade mot varandra och inåtvända, korskontakt ovanpå varandra, förs från varandra
+01425;saft;tydlig-3d;01425,02762,09337;S-handen, vänsterriktad och inåtvänd, kontakt ovanpå knutna handen, framåtriktad och högervänd, förs uppåt samtidigt som den förändras till knuten hand
+01996;gröt;tydlig-3d;01996,07432,10027;Knutna handen, vänsterriktad och nedåtvänd, förs inåt samtidigt som den vrids inåt bakom flata handen, högerriktad och inåtvänd, upprepas
+04973;pasta;tydlig-3d;04973,06194,06204,06252,08596,08598;N-händer, riktade mot varandra och nedåtvända, kontakt med varandra, förs sedan från varandra samtidigt som fingrarna spelar
+02083;mos;tydlig-3d;02083,03403,07462;Knutna handen, framåtriktad och vänstervänd, förs nedåt till kontakt ovanpå flata handen, högerriktad och uppåtvänd

@@ -7050,5 +7050,269 @@
    "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
    "granskad": false
   }
+ },
+ "mat": {
+  "ord": "mat",
+  "lex": "01266",
+  "form": "A",
+  "rikt": "upp",
+  "vrid": "in",
+  "start": {
+   "kontakt": "mun"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "hall": "fram",
+      "langd": 0.04,
+      "tid": 0.15
+     },
+     {
+      "typ": "kontakt",
+      "kontakt": "mun",
+      "tid": 0.15
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "middag": {
+  "ord": "middag",
+  "lex": "04024",
+  "form": "N",
+  "rikt": "vänster",
+  "vrid": "in",
+  "V": {
+   "form": "N",
+   "rikt": "vänster",
+   "vrid": "in",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "tvahand": "divergera"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
+   "granskad": false
+  }
+ },
+ "saft": {
+  "ord": "saft",
+  "lex": "01425",
+  "form": "S",
+  "rikt": "fram",
+  "vrid": "vänster",
+  "V": {
+   "form": "knuten",
+   "rikt": "fram",
+   "vrid": "vänster",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "kontakt": "andra"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "upp"
+   },
+   {
+    "typ": "form",
+    "till": "knuten",
+    "tid": 0.2
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "gröt": {
+  "ord": "gröt",
+  "lex": "01996",
+  "form": "knuten",
+  "rikt": "vänster",
+  "vrid": "ned",
+  "V": {
+   "form": "flat",
+   "rikt": "vänster",
+   "vrid": "in",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.3,
+      "hall": "in"
+     },
+     {
+      "typ": "vrid",
+      "till": "in",
+      "tid": 0.25
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "pasta": {
+  "ord": "pasta",
+  "lex": "04973",
+  "form": "N",
+  "rikt": "vänster",
+  "vrid": "ned",
+  "V": {
+   "form": "N",
+   "rikt": "vänster",
+   "vrid": "ned",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "kontakt": "andra"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "fingrar": "spela",
+    "tvahand": "divergera"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "mos": {
+  "ord": "mos",
+  "lex": "02083",
+  "form": "knuten",
+  "rikt": "fram",
+  "vrid": "vänster",
+  "V": {
+   "form": "flat",
+   "rikt": "vänster",
+   "vrid": "upp",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "ned"
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "andra",
+    "tid": 0.45
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
  }
 }

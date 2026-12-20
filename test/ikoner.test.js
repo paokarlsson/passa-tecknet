@@ -63,3 +63,46 @@ test('okänt namn kastar ett fel', () => {
   assert.throws(() => Ikoner.svg('finnsinte'), /Okänd ikon: finnsinte/);
   assert.throws(() => Ikoner.svg('toString'), /Okänd ikon/);
 });
+
+// R9 (andra halvan): appikonen i paletten och PNG-filerna i 192 och 512 px.
+const fs = require('node:fs');
+const path = require('node:path');
+const IKONMAPP = path.join(__dirname, '..', 'app', 'ikoner');
+
+// Läser bredd och höjd ur PNG-huvudet (IHDR: byte 16–19 och 20–23, big endian).
+function pngStorlek(fil) {
+  const b = fs.readFileSync(fil);
+  assert.ok(b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), `${fil}: inte PNG`);
+  assert.strictEqual(b.toString('ascii', 12, 16), 'IHDR');
+  return { bredd: b.readUInt32BE(16), hojd: b.readUInt32BE(20) };
+}
+
+test('appikonens PNG finns i 192 och 512 px och ligger i manifestet', () => {
+  for (const s of [192, 512]) {
+    assert.deepStrictEqual(pngStorlek(path.join(IKONMAPP, `ikon-${s}.png`)), { bredd: s, hojd: s });
+  }
+  const m = JSON.parse(fs.readFileSync(path.join(IKONMAPP, '..', 'manifest.webmanifest'), 'utf8'));
+  for (const s of [192, 512]) {
+    const i = m.icons.find((x) => x.src === `ikoner/ikon-${s}.png`);
+    assert.ok(i, `ikon-${s}.png saknas i manifestet`);
+    assert.strictEqual(i.sizes, `${s}x${s}`);
+    assert.strictEqual(i.type, 'image/png');
+  }
+});
+
+test('appikonerna är ritade i paletten med hand, pilar, svart kontur och hård skugga', () => {
+  for (const f of ['ikon.svg', 'ikon-maskable.svg']) {
+    const s = fs.readFileSync(path.join(IKONMAPP, f), 'utf8');
+    assert.match(s, /viewBox="0 0 512 512"/, f);
+    assert.match(s, /<title>Passa tecknet<\/title>/, f);
+    assert.ok(balanserad(s.replace(/<!--[\s\S]*?-->/g, '')), `${f}: obalanserade taggar`);
+    for (const farg of ['#7ad3ff', '#ffd23f', '#ff6b5b', '#43d6a0', '#111']) assert.ok(s.includes(farg), `${f}: saknar ${farg}`);
+    assert.match(s, /stroke="#111" stroke-width="16" stroke-linejoin="round"/, `${f}: handen saknar svart kontur`);
+    assert.match(s, /fill="#111"[^>]*transform="translate\(16 16\)"/, `${f}: hård skugga saknas`);
+    assert.doesNotMatch(s, /#0b57d0|href|<image|<script/i, f);
+  }
+  const mask = fs.readFileSync(path.join(IKONMAPP, 'ikon-maskable.svg'), 'utf8');
+  assert.match(mask, /<rect width="512" height="512"/, 'maskable ska ha fullt utfallande bakgrund');
+  const skala = Number((mask.match(/scale\(([\d.]+)\)/) || [])[1]);
+  assert.ok(skala > 0 && skala <= 0.8, `motivet ska ligga i säkra zonen (skala ${skala})`);
+});

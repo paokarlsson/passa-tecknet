@@ -3,7 +3,7 @@
  * Läget Förstå är klart för de tecken som finns: tecknen dras ur en blandad kortlek (G3),
  * och felsvaren väljs efter likhet i handform, läge, riktning och kategori (G5).
  * J1: varje tecken får en nivå ur data/omfang.json (nivaer + kategorier), och kortleken i Förstå
- * börjar med de lägsta nivåerna. Kända begränsningar: bara 6 recept finns. Trappan i backloggen
+ * börjar med de lägsta nivåerna. Kända begränsningar: alla recept är ogranskade utkast. Trappan i backloggen
  * (räddning, pekningar, ja/nej, munnen …) följer inte exakt nivaer i omfang.json; nivåerna är ett
  * utkast som produktägaren och döva granskare ska bekräfta.
  * J2: spelaren väljer nivå. Nivån styr fart, vinkel, tecknare och hur lika felsvaren är (SVARIGHET,

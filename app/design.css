@@ -212,3 +212,5 @@ body.bomb-aktiv.puls::after{animation:bombpuls .15s ease-out;box-shadow:inset 0 
 .nivaval [role="radio"]{min-height:44px;padding:var(--s-1) var(--s-3);font:inherit;font-weight:800;border:2px solid var(--kant);border-radius:var(--radie-rund);background:var(--kort);color:var(--text);cursor:pointer}
 .nivaval [role="radio"][aria-checked="true"]{background:var(--sol);color:var(--black);border-color:var(--black);box-shadow:2px 2px 0 var(--black)}
 .nivaval [role="radio"][aria-checked="true"]::before{content:"✓ "}
+/* R8 (sprint 74): skärmläsartext, gemensam för alla sidor (flyttad från plugg.html). */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
