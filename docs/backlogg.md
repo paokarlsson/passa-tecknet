@@ -15,8 +15,8 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | A4 | Gissbarhet per tecken | 2 Prototyp | Bör | Att göra | M | Varje tecken har betyg 1–5 för hur lätt nybörjare gissar det, satt av provspelare utan STS. | E3 |
 | A5 | Kategorilistan | 1 Grund | Måste | Klar | S | Räddning, pekningar och personer, frågor, ja och nej, känslor, familj, mat och fika, tid, siffror, färger, djur, hemma, skola och jobb, resa och väder, vardagsverb, beskrivande ord. | A1 |
 | A6 | Räddningspaketet | 1 Grund | Måste | Klar | S | Igen, långsamt, förstår inte, vad betyder, bokstavera, tack och förlåt är valda och ligger först i trappan. | A5 |
-| A7 | Limpaketet | 1 Grund | Måste | Att göra | S | De 50 vanligaste funktionstecknen i korpusen (jag, du, men, ha, vill, kan, bra, inte …) är valda. | A2 |
-| A8 | Regler för varianter | 1 Grund | Måste | Att göra | S | En variant per tecken är vald, och datat säger vilken och varför. Granskarna får tycka till. | F1 |
+| A7 | Limpaketet | 1 Grund | Måste | AI klar | S | De 50 vanligaste funktionstecknen i korpusen (jag, du, men, ha, vill, kan, bra, inte …) är valda. | A2 |
+| A8 | Regler för varianter | 1 Grund | Måste | AI klar | S | En variant per tecken är vald, och datat säger vilken och varför. Granskarna får tycka till. | F1 |
 | A9 | Meningslistan | 3 Innehåll | Måste | Att göra | M | 60 vardagsmeningar, som VAD HETER DU och JAG VILL HA KAFFE, byggda bara av ordlistans tecken. | A5 |
 | A10 | Test: meningar med bara inlärda tecken | 3 Innehåll | Bör | Att göra | S | Ett test larmar om en mening på nivå 3 innehåller ett tecken från nivå 5. | A9, J1 |
 | A11 | Svenskt ord och munbild per tecken | 3 Innehåll | Måste | Att göra | M | Varje tecken har svensk glosa, synonymer som räknas som rätt och vilket munsegment som visas. | A5 |

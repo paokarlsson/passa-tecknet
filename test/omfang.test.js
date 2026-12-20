@@ -126,3 +126,98 @@ test('räddningspaketet ligger först i trappan och är märkt som ogranskat utk
   assert.ok(omfang.nivaer[0].kategorier.includes('raddning'), 'raddning ska införas på nivå 1');
   assert.match(omfang.anteckning, /[Rr]äddningspaketet är ett ogranskat utkast/);
 });
+
+// A7: limpaketet. 50 vanliga funktionstecken, ogranskat utkast.
+const ID_MONSTER = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+test('limpaketet har exakt 50 poster av formen {ord, id, recept} och är märkt som utkast', () => {
+  const p = omfang.limpaket;
+  assert.ok(Array.isArray(p), 'limpaket saknas');
+  assert.strictEqual(p.length, 50);
+  assert.strictEqual(omfang.limpaket_status, 'utkast – ska rangordnas mot data/frekvens.json');
+  for (const x of p) {
+    assert.deepStrictEqual(Object.keys(x).sort(), ['id', 'ord', 'recept'], JSON.stringify(x));
+    assert.strictEqual(typeof x.ord, 'string');
+    assert.ok(x.ord.trim().length > 0);
+    assert.strictEqual(typeof x.recept, 'boolean', `${x.ord}: recept ska vara true/false`);
+  }
+  assert.match(omfang.anteckning, /[Ll]impaketet/);
+});
+
+test('limpaketet innehåller de viktigaste funktionstecknen', () => {
+  const ord = new Set(omfang.limpaket.map((x) => x.ord));
+  for (const o of ['jag', 'du', 'men', 'ha', 'vill', 'kan', 'bra', 'inte']) assert.ok(ord.has(o), `${o} saknas i limpaketet`);
+});
+
+test('limpaketets id är unika, gemena ASCII och krockar inte med räddningspaketet', () => {
+  const ids = omfang.limpaket.map((x) => x.id);
+  assert.strictEqual(new Set(ids).size, 50, 'dubbla id i limpaketet');
+  assert.strictEqual(new Set(omfang.limpaket.map((x) => x.ord)).size, 50, 'dubbla ord i limpaketet');
+  const radd = new Set(omfang.raddningspaket.map((x) => x.id));
+  for (const id of ids) {
+    assert.match(id, ID_MONSTER, `ogiltigt id '${id}'`);
+    assert.ok(!radd.has(id), `'${id}' finns redan i räddningspaketet`);
+  }
+  for (const id of radd) assert.match(id, ID_MONSTER, `ogiltigt id '${id}' i räddningspaketet`);
+});
+
+test('limpaketets recept stämmer mot tecken.json', () => {
+  for (const x of omfang.limpaket) {
+    const finns = Object.prototype.hasOwnProperty.call(tecken, x.id);
+    assert.strictEqual(x.recept, finns, `${x.id}: recept ska vara ${finns}`);
+  }
+});
+
+// A8: regler för varianter.
+test('variantregler har unika id och en regeltext var', () => {
+  const r = omfang.variantregler;
+  assert.ok(Array.isArray(r) && r.length >= 4, 'variantregler saknas');
+  assert.strictEqual(new Set(r.map((x) => x.id)).size, r.length, 'dubbla regel-id');
+  for (const x of r) {
+    assert.match(x.id, ID_MONSTER, `ogiltigt regel-id '${x.id}'`);
+    assert.strictEqual(typeof x.regel, 'string');
+    assert.ok(x.regel.trim().length > 0, `${x.id} saknar regeltext`);
+  }
+  for (const id of ['vanligast', 'regionsneutral', 'tydlig-3d', 'inte-takk', 'granskarval']) {
+    assert.ok(r.some((x) => x.id === id), `regeln ${id} saknas`);
+  }
+});
+
+test('varje variant i tecken.json pekar på en befintlig regel och är giltig', () => {
+  require('../motor/engine.js');
+  const { valideraRecept } = require('../motor/validera.js');
+  const regler = new Set(omfang.variantregler.map((x) => x.id));
+  for (const id of Object.keys(tecken)) {
+    const v = tecken[id].variant;
+    if (v === undefined) continue;
+    assert.ok(regler.has(v.regel), `${id}: okänd variantregel '${v.regel}'`);
+    assert.deepStrictEqual(valideraRecept(id, tecken[id], { regler }), [], id);
+  }
+  // Ett påhittat recept med okänd regel ska fångas av samma kontroll.
+  const falskt = structuredClone(tecken.tack);
+  falskt.variant = { regel: 'finns-inte', varfor: 'x', granskad: false };
+  assert.strictEqual(valideraRecept('tack', falskt, { regler }).length, 1);
+  falskt.variant.regel = 'vanligast';
+  assert.deepStrictEqual(valideraRecept('tack', falskt, { regler }), []);
+});
+
+test('docs/varianter.md finns, nämner reglerna och länkas från arbetssättet', () => {
+  const doc = readFileSync(join(rot, 'docs/varianter.md'), 'utf8');
+  for (const x of omfang.variantregler) assert.ok(doc.includes(x.id), `varianter.md nämner inte ${x.id}`);
+  assert.match(doc, /granskar/);
+  assert.match(doc, /TAKK/);
+  assert.match(readFileSync(join(rot, 'docs/arbetssatt.md'), 'utf8'), /\(varianter\.md\)/);
+});
+
+test('variantregler ligger i samma prioritetsordning som docs/varianter.md, med granskarval först', () => {
+  const ids = omfang.variantregler.map((x) => x.id);
+  assert.strictEqual(ids[0], 'granskarval', 'granskarna har sista ordet och ska ligga först');
+  const doc = readFileSync(join(rot, 'docs/varianter.md'), 'utf8');
+  const lagen = ids.map((id) => doc.indexOf('**' + id + '**'));
+  for (const l of lagen) assert.ok(l >= 0, 'regeln saknas som rubrik i varianter.md');
+  assert.deepStrictEqual([...lagen].sort((a, b) => a - b), lagen, 'ordningen skiljer sig från varianter.md');
+});
+
+test('arbetsflödet (E1) länkar till reglerna för varianter', () => {
+  assert.match(readFileSync(join(rot, 'docs/arbetsflode.md'), 'utf8'), /\(varianter\.md\)/);
+});

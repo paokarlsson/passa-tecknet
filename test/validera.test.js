@@ -139,3 +139,61 @@ test('felText är tom utan fel och listar fel med id annars', () => {
   assert.ok(t.includes("tack: form: okänd handform 'flatt'"));
   assert.ok(t.includes('hej: rikt: saknat fält'));
 });
+
+// A8: valfritt variantfält { regel, varfor, granskad } i ett recept.
+const variantregler = require('../data/omfang.json').variantregler.map((x) => x.id);
+
+test('giltigt variantfält ger inga fel, med och utan regellista', () => {
+  const r = structuredClone(recept.tack);
+  r.variant = { regel: 'regionsneutral', varfor: 'Egen motivering för testet.', granskad: false };
+  assert.deepStrictEqual(valideraRecept('tack', r), []);
+  assert.deepStrictEqual(valideraRecept('tack', r, { regler: variantregler }), []);
+  assert.deepStrictEqual(valideraRecept('tack', r, { regler: new Set(variantregler) }), []);
+});
+
+const variantFall = [
+  ['variant ej objekt', (r) => { r.variant = 'vanligast'; }, 'tack: variant: måste vara ett objekt'],
+  ['variant som lista', (r) => { r.variant = []; }, 'tack: variant: måste vara ett objekt'],
+  ['tom regel', (r) => { r.variant = { regel: '', varfor: 'x', granskad: false }; }, 'tack: variant.regel: måste vara en icke-tom sträng'],
+  ['saknad varfor', (r) => { r.variant = { regel: 'vanligast', granskad: false }; }, 'tack: variant.varfor: måste vara en icke-tom sträng'],
+  ['granskad som sträng', (r) => { r.variant = { regel: 'vanligast', varfor: 'x', granskad: 'nej' }; }, 'tack: variant.granskad: måste vara true eller false'],
+  ['okänd regel', (r) => { r.variant = { regel: 'snyggast', varfor: 'x', granskad: false }; }, "tack: variant.regel: okänd variantregel 'snyggast'"],
+];
+
+for (const [namn, mutera, vantat] of variantFall) {
+  test(`ogiltigt variantfält: ${namn}`, () => {
+    const r = structuredClone(recept.tack);
+    mutera(r);
+    const fel = valideraRecept('tack', r, { regler: variantregler });
+    assert.strictEqual(fel.length, 1, JSON.stringify(fel));
+    assert.ok(fel[0].startsWith(vantat), `${fel[0]} borde börja med ${vantat}`);
+    const alla = structuredClone(recept);
+    alla.tack = r;
+    assert.deepStrictEqual(valideraAlla(alla, { regler: variantregler }), fel);
+  });
+}
+
+test('okänd regel godtas bara till formen när ingen regellista finns', () => {
+  const r = structuredClone(recept.tack);
+  r.variant = { regel: 'snyggast', varfor: 'x', granskad: false };
+  assert.deepStrictEqual(valideraRecept('tack', r), []);
+});
+
+test('variantfält som null eller med tom varfor ger fel, granskad:true godtas', () => {
+  const r = structuredClone(recept.tack);
+  r.variant = null;
+  assert.deepStrictEqual(valideraRecept('tack', r, { regler: variantregler }), ['tack: variant: måste vara ett objekt']);
+  r.variant = { regel: 'inte-takk', varfor: '   ', granskad: false };
+  assert.strictEqual(valideraRecept('tack', r, { regler: variantregler }).length, 1);
+  r.variant = { regel: 'granskarval', varfor: 'Granskarna valde den.', granskad: true };
+  assert.deepStrictEqual(valideraRecept('tack', r, { regler: variantregler }), []);
+});
+
+test('delaUpp sorterar bort recept med okänd variantregel', () => {
+  const alla = structuredClone(recept);
+  alla.tack.variant = { regel: 'snyggast', varfor: 'x', granskad: false };
+  const { giltiga, fel } = delaUpp(alla, { regler: variantregler });
+  assert.ok(!('tack' in giltiga));
+  assert.ok('hej' in giltiga);
+  assert.strictEqual(fel.length, 1);
+});

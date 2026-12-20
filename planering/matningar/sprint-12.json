@@ -1,0 +1,112 @@
+{
+ "matt": "2026-12-20T10:49:46.869Z",
+ "agenter": [
+  {
+   "etikett": "utvecklare:s12",
+   "fas": "Sprintar",
+   "roll": "utvecklare",
+   "input": 19,
+   "cache_skapad": 47396,
+   "cache_last": 824984,
+   "output": 10215,
+   "total": 882614,
+   "svar": 10,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "release:s12",
+   "fas": "Sprintar",
+   "roll": "release",
+   "input": 4,
+   "cache_skapad": 23364,
+   "cache_last": 118070,
+   "output": 623,
+   "total": 142061,
+   "svar": 2,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "arkitekt:s12",
+   "fas": "Sprintar",
+   "roll": "arkitekt",
+   "input": 8,
+   "cache_skapad": 37169,
+   "cache_last": 280270,
+   "output": 4397,
+   "total": 321844,
+   "svar": 4,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "testare:s12",
+   "fas": "Sprintar",
+   "roll": "testare",
+   "input": 16,
+   "cache_skapad": 38355,
+   "cache_last": 621338,
+   "output": 4676,
+   "total": 664385,
+   "svar": 8,
+   "modell": "claude-opus-5-5"
+  }
+ ],
+ "perRoll": {
+  "utvecklare": {
+   "input": 19,
+   "cache_skapad": 47396,
+   "cache_last": 824984,
+   "output": 10215,
+   "total": 882614,
+   "svar": 10
+  },
+  "release": {
+   "input": 4,
+   "cache_skapad": 23364,
+   "cache_last": 118070,
+   "output": 623,
+   "total": 142061,
+   "svar": 2
+  },
+  "arkitekt": {
+   "input": 8,
+   "cache_skapad": 37169,
+   "cache_last": 280270,
+   "output": 4397,
+   "total": 321844,
+   "svar": 4
+  },
+  "testare": {
+   "input": 16,
+   "cache_skapad": 38355,
+   "cache_last": 621338,
+   "output": 4676,
+   "total": 664385,
+   "svar": 8
+  }
+ },
+ "workflows": {
+  "input": 47,
+  "cache_skapad": 146284,
+  "cache_last": 1844662,
+  "output": 19911,
+  "total": 2010904,
+  "svar": 24
+ },
+ "huvud": {
+  "input": 0,
+  "cache_skapad": 0,
+  "cache_last": 0,
+  "output": 0,
+  "total": 0,
+  "svar": 0,
+  "modell": null
+ },
+ "totalt": {
+  "input": 47,
+  "cache_skapad": 146284,
+  "cache_last": 1844662,
+  "output": 19911,
+  "total": 2010904,
+  "svar": 24
+ }
+}

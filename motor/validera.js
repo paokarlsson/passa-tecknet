@@ -3,7 +3,10 @@
  * begripliga fel av typen «tack: steg[1].hall: okänt håll 'framm'».
  *
  * Kräver att engine.js redan är laddad (globalThis.Tecken). Sätter
- * root.ReceptValidering = { valideraRecept(id, r), valideraAlla(recept), delaUpp, felText }.
+ * root.ReceptValidering = { valideraRecept(id, r, val), valideraAlla(recept, val), delaUpp, felText }.
+ * val är valfritt: { regler: [...regel-id] } (eller ett Set). Skickas regellistan med
+ * ska variant.regel finnas i den (se docs/varianter.md). Annars används
+ * root.VariantRegler om den finns; saknas båda kontrolleras bara formen.
  * De två första returnerar en lista med felsträngar. Tom lista betyder giltigt.
  * delaUpp(recept) ger { giltiga, fel } och felText(fel) en text för felrutan. */
 (function (root) {
@@ -25,7 +28,16 @@
   const ARRAYFORM = (x) => Array.isArray(x);
   const visa = (v) => (typeof v === 'string' ? "'" + v + "'" : JSON.stringify(v));
 
-  function valideraRecept(id, r) {
+  // Regel-id för varianter: från val.regler, annars root.VariantRegler, annars null.
+  function regelMangd(val) {
+    const k = val && val.regler !== undefined ? val.regler : root.VariantRegler;
+    if (!k) return null;
+    if (k instanceof Set) return k;
+    if (ARRAYFORM(k)) return new Set(k.map((x) => (x && typeof x === 'object' ? x.id : x)));
+    return null;
+  }
+
+  function valideraRecept(id, r, val) {
     const fel = [];
     const f = (sokvag, text) => fel.push(id + ': ' + sokvag + ': ' + text);
 
@@ -129,20 +141,35 @@
         if (r.V.bekvam !== undefined) ändligt('V.bekvam', r.V.bekvam);
       }
     }
+    // Valfritt variantfält (A8): { regel, varfor, granskad }.
+    if (r.variant !== undefined) {
+      const v = r.variant;
+      const icketom = (x) => typeof x === 'string' && x.trim().length > 0;
+      if (!v || typeof v !== 'object' || ARRAYFORM(v)) f('variant', 'måste vara ett objekt');
+      else {
+        if (!icketom(v.regel)) f('variant.regel', 'måste vara en icke-tom sträng, fick ' + visa(v.regel));
+        else {
+          const regler = regelMangd(val);
+          if (regler && !regler.has(v.regel)) f('variant.regel', 'okänd variantregel ' + visa(v.regel));
+        }
+        if (!icketom(v.varfor)) f('variant.varfor', 'måste vara en icke-tom sträng, fick ' + visa(v.varfor));
+        if (typeof v.granskad !== 'boolean') f('variant.granskad', 'måste vara true eller false, fick ' + visa(v.granskad));
+      }
+    }
     return fel;
   }
 
-  function valideraAlla(recept) {
+  function valideraAlla(recept, val) {
     if (!recept || typeof recept !== 'object') return ['(recept): måste vara ett objekt med recept'];
-    return Object.keys(recept).reduce((alla, id) => alla.concat(valideraRecept(id, recept[id])), []);
+    return Object.keys(recept).reduce((alla, id) => alla.concat(valideraRecept(id, recept[id], val)), []);
   }
 
   // Delar upp recepten i giltiga (samma objekt) och en lista med alla fel.
-  function delaUpp(recept) {
+  function delaUpp(recept, val) {
     if (!recept || typeof recept !== 'object' || ARRAYFORM(recept)) return { giltiga: {}, fel: ['(recept): måste vara ett objekt med recept'] };
     const giltiga = {}, fel = [];
     for (const id of Object.keys(recept)) {
-      const f = valideraRecept(id, recept[id]);
+      const f = valideraRecept(id, recept[id], val);
       if (f.length) fel.push(...f); else giltiga[id] = recept[id];
     }
     return { giltiga, fel };

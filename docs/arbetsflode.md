@@ -7,6 +7,8 @@ Fas 1 av teckenproduktionen. Varje tecken går igenom samma sju steg. Alla tecke
 
 Fil: `data/tecken.json`. Skriv receptet själv från egen kunskap och egen referens.
 Inget får kopieras från lexikon, kurser eller filmer, varken text, bild eller rörelsebeskrivning.
+Har tecknet flera varianter väljs en enligt [reglerna för varianter](varianter.md), och valet
+skrivs i receptets valfria fält `variant` med `granskad: false`.
 
 ## 2. Validera
 
