@@ -39,6 +39,11 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 /* K8: personens namn vid figuren. Läses inte upp (aria-hidden), ingår inte i frågan. */
 .personnamn{position:absolute;top:var(--s-3);right:var(--s-3);z-index:1;padding:2px 8px;border-radius:var(--rund-liten);background:#ffffff;color:#1d2430;font-size:.85rem;font-weight:700;border:1px solid #c9d1da;pointer-events:none}
 .personnamn[hidden]{display:none}
+/* K8: rekvisitan i dukens nedre vänstra hörn. Utan top/bottom hamnar den direkt under duken
+   (statisk position), och negativ marginal lyfter upp den 8px ovanför dukens underkant. */
+.rekvisita{position:absolute;display:block;width:44px;height:44px;margin:-52px 0 0 8px;pointer-events:none;animation:none;transition:none}
+.rekvisita svg{display:block;width:100%;height:100%}
+.rekvisita[hidden]{display:none}
 #aterkoppling{min-height:1.6em;text-align:center;font-weight:600;margin:var(--s-3) 0 var(--s-1)}
 .ljudknapp{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;margin-left:auto;padding:0;border-radius:var(--radie-rund);background:var(--duk-yta);color:var(--black);border:var(--linje);border-color:var(--black);box-shadow:2px 2px 0 var(--black);cursor:pointer;--kontur:var(--black)}
 .ljudknapp .ikon{width:24px;height:24px}
@@ -147,6 +152,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <div id="tecknarkort" class="kort">
       <p id="status-etikett" class="etikett">Utkast, maskinomvandlat, ogranskat</p>
       <canvas id="duk" aria-label="Tecknaren visar ett tecken"></canvas>
+      <span id="rekvisita" class="rekvisita" aria-hidden="true" hidden></span>
       <span class="personnamn" id="personnamn" aria-hidden="true" hidden></span>
       <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL)</p>
       <p id="utkast-rad" class="utkastrad" hidden><span class="utkastmarke">Utkast</span> <a id="lexlank" target="_blank" rel="noopener" hidden>Se tecknet i Svenskt teckenspråkslexikon</a><span class="sr">Maskinomvandlat och ogranskat.</span></p>
@@ -321,6 +327,10 @@ function starta() {
       const etikett = $('personnamn');
       etikett.textContent = namn;
       etikett.hidden = false; // bara när figuren ritas (utan WebGL returnerar vi ovan)
+      // K8: situationens rekvisita i hörnet (döljs när situationen saknar rekvisita, t.ex. standard).
+      const rekv = $('rekvisita');
+      const svg = Pers.rekvisitaSvg ? Pers.rekvisitaSvg(forraTecknare.rekvisita && forraTecknare.rekvisita.namn) : '';
+      if (rekv) { rekv.innerHTML = svg; rekv.hidden = !svg; }
     } else {
       if (!U || !U.nastaTecknare) return;
       forraTecknare = U.nastaTecknare(forraTecknare);

@@ -8441,5 +8441,54 @@
    "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
    "granskad": false
   }
+ },
+ "svärson": {
+  "ord": "svärson",
+  "lex": "12528",
+  "form": "tum",
+  "rikt": "vänster",
+  "vrid": "ned",
+  "start": {
+   "kontakt": "haka",
+   "lyft": 0.04
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "höger"
+   },
+   {
+    "typ": "form",
+    "till": "knuten",
+    "rikt": "fram",
+    "tid": 0.1
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "haka",
+    "tid": 0.45
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "ned"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
+   "granskad": false
+  }
  }
 }

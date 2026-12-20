@@ -1,0 +1,154 @@
+{
+ "sprint": 82,
+ "start": "2026-12-20T22:29:04.000Z",
+ "slut": "2026-12-20T22:37:42.000Z",
+ "tid_s": 618,
+ "mal": "Sprint 82 är liten, ungefär 67 % av sprint 81 som tog 803 s, och har två parallella spår. (1) Familj får sitt 20:e tecken, med Mat och fika som reserv (E4). (2)",
+ "plan": "E4:0.005,K8:0.07",
+ "lage": "godkand",
+ "utfall": "committad",
+ "leverans_fran_testaren": {
+  "klara": "",
+  "delvis": "E4:0.005,K8:0.07"
+ },
+ "leverans_registrerad": {
+  "klara": "",
+  "delvis": "K8:0.07,E4:0.004"
+ },
+ "skriptets_rattningar": [
+  "E4 RAKNAT 1 nya tecken -> 0.004"
+ ],
+ "tecken_i_spelet": 215,
+ "tester": {
+  "tests": 1109,
+  "pass": 1108,
+  "fail": 0,
+  "roda": []
+ },
+ "tokens": {
+  "input": 133,
+  "cache_skapad": 340298,
+  "cache_last": 5963577,
+  "output": 36096,
+  "total": 6340104,
+  "svar": 69
+ },
+ "commit": "",
+ "ci": "",
+ "arkitektens_justeringar_ej_tillampade": null,
+ "agenter": {
+  "arkitekt:s82": {
+   "mal": "Sprint 82 är liten, ungefär 67 % av sprint 81 som tog 803 s, och har två parallella spår. (1) Familj får sitt 20:e tecken, med Mat och fika som reserv (E4). (2) I spelet syns situationens rekvisita, till exempel kaffekoppen i köket och paraplyet ute, som en liten bild i hörnet av tecknarduken (K8, femte delen). Rekvisitan i Pluggkort får vänta till nästa sprint.",
+   "uppgifter": [
+    {
+     "id": "E4",
+     "andel": 0.005,
+     "klart_nar": "1 nytt tecken (högst 2) i kategorin Familj, så att Familj når 20 i data/omfang.json. Bara om inget Familj-ord fungerar tas ett ord ur reserven Mat och fika. Tecknet är kört med npm run tecken mot lexikondumpen och ligger som utkast med lexikonlänk och SU-erkännande i data/tecken.json. Bara använda lexikonrader checkas in i data/lexikon/. Attityden (B24) är jämförd mot lexikonets film och skriven som teamets val med datum. Hela testsviten är grön."
+    },
+    {
+     "id": "K8",
+     "andel": 0.07,
+     "klart_nar": "TeckenPersoner.rekvisitaSvg(namn) i motor/personer.js ger en liten, enkel inline-SVG för varje rekvisita i SITUATIONER (soffkudde, bok, kaffekopp, paraply, resväska, hund) och en tom sträng för 'ingen'. I spelet (app/index.html) visas rekvisitan för den aktuella situationen i nedre vänstra hörnet av tecknarduken. Den är aria-hidden, döljs i situationen standard och täcker inte figurens händer. test/k8-rekvisita.test.js är grön, och resten av sviten också."
+    }
+   ],
+   "design": "Sprinten är mindre: ungefär 67 % av sprint 81 (som tog 803 s). Två spår som inte delar några filer. Spår 1 äger teckendatat (data/, planering/produktionslogg.csv) och tar ett enda tecken, så att Familj når 20. Spår 2 äger motor/personer.js och app/index.html och visar K8:s rekvisita i spelet. Testaren påpekade i sprint 79 att rekvisitan finns i datat men inte syns. Rekvisitan i Pluggkort (app/plugg.html) skjuts till nästa sprint, så att spåret ryms på tre minuter. Ingen prognos justeras.",
+   "spar": [
+    {
+     "namn": "Familjens 20:e tecken (E4)",
+     "uppgifter": [
+      "E4"
+     ],
+     "filer": [
+      "data/tecken.json",
+      "data/omfang.json",
+      "data/lexikon/",
+      "planering/produktionslogg.csv",
+      "test/fixtur/tecken-snapshot.json"
+     ],
+     "tester": [
+      "test/pilot.test.js",
+      "test/utkast.test.js"
+     ],
+     "design": "Mål: 1 nytt tecken i Familj (som har 19 i data/omfang.json), högst 2. Ta inte fler, eftersom sprinten ska vara liten. Välj ett vanligt Familj-ord som inte finns i listan, till exempel mamma, pappa, mamma/mor, pappa/far, son, dotter, kusin, man/make, farmor eller mormor-varianter. Undvik ord som i sprint 81 blev dubblettrecept eller hade luckor i lex2recept. Kontrollera först med grep i den lokala dumpen (/tmp/claude-0/s/110202904289/scratchpad/lexikon/lexicon-data.csv) att ordet har en transkription som lex2recept klarar. Kör npm run tecken för ordet på samma sätt som tidigare sprintar (se docs/arbetssatt.md). Lägg till ordet i familj-listan i data/omfang.json, och checka in bara den använda lexikonraden i data/lexikon/. Om varianter finns gäller regeln i docs/varianter.md. B24: jämför attityden mot lexikonets film (hämta tillfälligt, checka aldrig in) och skriv 'teamets val 2026-12-20, kan ändras av produktägaren'. Recept som är dubbletter av ett befintligt tecken eller ger fel i geometrispärren hoppas över. Då tas nästa Familj-ord, och först i sista hand ett ord ur Mat och fika. Uppdatera snapshot-fixturen bara om testerna kräver det, och då med projektets eget verktyg, aldrig för hand. Produktionsloggen följer pilot.test.js: skriv bara en rad om en fixvarvskörning faktiskt gjordes. Kör testa.sh på pilot och utkast och sedan hela sviten. Läs aldrig data/tecken.json eller snapshoten i sin helhet."
+    },
+    {
+     "namn": "Rekvisita i spelet (K8, femte delen)",
+     "uppgifter": [
+      "K8"
+     ],
+     "filer": [
+      "motor/personer.js",
+      "app/index.html",
+      "test/k8-rekvisita.test.js"
+     ],
+     "tester": [
+      "test/k8-rekvisita.test.js",
+      "test/k8-personer.test.js",
+      "test/k8-spel.test.js",
+      "test/r7-kontrast.test.js"
+     ],
+     "design": "motor/personer.js: lägg till REKVISITA_SVG, en karta från rekvisitans namn till en liten inline-SVG (viewBox 0 0 48 48, 2–4 enkla former, egna färger ur personernas palett, inga externa resurser). Formerna: soffkudde (rundad rektangel), bok (två sidor), kaffekopp (kopp med ånga), paraply (kupol och skaft), resväska (låda med handtag) och hund (enkel siluett). Lägg till funktionen rekvisitaSvg(namn), som returnerar SVG-strängen med aria-hidden=\"true\" och focusable=\"false\", eller '' för 'ingen' och okända namn. Exportera både funktionen och kartan i root.TeckenPersoner. Ändra inget annat i filen. app/index.html: lägg till <span id=\"rekvisita\" class=\"rekvisita\" aria-hidden=\"true\" hidden></span> i samma behållare som canvas#duk. CSS: position absolute, left och bottom 8px, 40–48px stor, pointer-events none, och ingen animation. I bytTecknare() sätts innerHTML till Pers.rekvisitaSvg(forraTecknare.rekvisita.namn), och hidden sätts när strängen är tom. Tecknen ritas centrerat, så hörnet täcker inte händerna. test/k8-rekvisita.test.js (node:test, require motor/utseende.js och sedan motor/personer.js): varje situation utom standard ger en icke-tom sträng som börjar med <svg, har aria-hidden och saknar <script och http; alla strängar skiljer sig åt; 'ingen' och okänt namn ger ''; varje personISituation(namn, situation).rekvisita.namn finns i kartan. Testet läser också app/index.html som text och kräver #rekvisita med aria-hidden samt anropet rekvisitaSvg. Kör testa.sh med k8-testerna och r7-kontrast, och sedan hela sviten (utkast-testet kontrollerar index.html)."
+    }
+   ],
+   "slut_pa_ai_arbete": false,
+   "justeringar": [],
+   "tog_med_nasta": false
+  },
+  "utvecklare2:s82": {
+   "sammanfattning": "K8 (femte delen) är klar: rekvisitan för den aktuella situationen syns nu i spelets tecknarduk.\n\nI motor/personer.js finns nu kartan REKVISITA_SVG med en liten inline-SVG för var och en av soffkudde, bok, kaffekopp, paraply, resväska och hund. Varje bild har viewBox 0 0 48 48, 2–4 enkla former och egna färger, och använder inga externa resurser. Attributet xmlns är borttaget så att strängarna inte innehåller \"http\". Funktionen rekvisitaSvg(namn) returnerar bilden med aria-hidden=\"true\" och focusable=\"false\", och en tom sträng för 'ingen' och för okända namn. Den använder hasOwnProperty, så ett namn som 'toString' ger också tom sträng. Både funktionen och kartan exporteras i TeckenPersoner. Inget annat i filen är ändrat.\n\nI app/index.html ligger <span id=\"rekvisita\" class=\"rekvisita\" aria-hidden=\"true\" hidden> direkt efter canvas#duk i #tecknarkort. Den är 44 px stor, har pointer-events none och ingen animation, och .rekvisita[hidden] ger display:none. bytTecknare() sätter innerHTML till Pers.rekvisitaSvg(...) och hidden när strängen är tom, så den döljs i situationen standard. Ett null-skydd behövdes eftersom k8-spel-testet kör funktionen med ett falskt $().\n\nAvvikelse från designen: jag använder inte left/bottom 8px. #tecknarkort har fler element under duken (utkast-raden), så bottom 8px skulle ha hamnat under duken. Att lägga duken i en egen div skulle ha brutit k8-spel-testet, som skär ut behållaren fram till första </div>. I stället står spannen absolut utan top/bottom, alltså på sin statiska plats direkt under duken, och marginalen -52px 0 0 8px lyfter upp den. Uppmätt i Playwright hamnar den 8 px från dukens vänsterkant och 8 px från dukens underkant, och den täcker inte figurens händer. Sidan gav inga konsolfel. Kontrollen gjordes genom att sätta kaffekoppen direkt i sidan, eftersom det inte gick att klicka sig fram till en annan situation än standard.\n\ntest/k8-rekvisita.test.js har 4 tester. De kontrollerar att varje situation utom standard ger en egen SVG som börjar med <svg och slutar med </svg>, har aria-hidden, focusable och viewBox, och saknar script, http och händelseattribut. De kontrollerar också 2–4 former, att alla sex bilder skiljer sig åt, att 'ingen' och okända namn ger '', att varje personISituation-rekvisita finns i kartan, och att index.html har #rekvisita med aria-hidden och hidden direkt efter canvas#duk, anropet rekvisitaSvg i bytTecknare och rätt CSS.\n\nJag körde inte hela npm test, eftersom det andra spåret arbetar i samma katalog. I stället körde jag k8-rekvisita, k8-personer, k8-spel, k8-sida, k8-plugg, r7-kontrast, integritet, tillganglighet, utkast, r7-spelvy, r10-skak och alla testfiler som läser app/index.html (bland annat sajt.test.js). Det blev 208 tester, alla gröna.",
+   "filer": [
+    "/home/user/passa-tecknet/motor/personer.js",
+    "/home/user/passa-tecknet/app/index.html",
+    "/home/user/passa-tecknet/test/k8-rekvisita.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Inget inom K8:s femte del saknas. Rekvisitan i Pluggkort (app/plugg.html) väntar till nästa sprint, som planerat. Hela npm test kördes inte, eftersom det andra spåret kan ha halvfärdigt arbete. Release-steget bör köra hela sviten.",
+   "tid_kvar": 342
+  },
+  "utvecklare1:s82": {
+   "sammanfattning": "E4 är klart. Familj har nu 20 tecken. Det nya tecknet är svärson (lexikonrad 12528). Det ligger som ogranskat utkast i data/tecken.json med variantregeln tydlig-3d. Varfor-texten säger att lexikonet bara har den här varianten. Tecknet har lexikonlänk, neutralt munspår och status utkast i data/granskning.json. Familj-listan i data/omfang.json har fått svärson. I data/lexikon/urval.csv finns en ny rad (12528), och SU-erkännandet och CC BY-NC-SA 4.0 står kvar i filen. I data/lexikon/symboler.json har 12528 lagts till i förekomsten för rörelsekoderna U+10C963 och U+10C967. Recepten togs fram med lex2recept mot den lokala dumpen. npm run tecken kördes mot dumpen (LEXIKON_DUMP), men verktyget kör sin fasta pilotlista: 24 tecken, 22 gröna, 2 väntar, 0 fel. Svärson ingick alltså inte i den körningen. Raden som körningen skrev i produktionsloggen togs bort igen, eftersom inget fixvarv gjordes. planering/teckenko.md återställdes också från en kopia. B24: lexikonets film för 12528 hämtades tillfälligt, granskades som bildark och raderades sedan. Ansiktet är neutralt, så receptet har ingen attityd. Det står som 'teamets val 2026-12-20, kan ändras av produktägaren' i testfilens huvud och kontrolleras i testet. Följande ord valdes bort: föräldrar (24214 ger samma recept som familj, 05787 och 13821 är för snabba), gifta (19826 ger samma recept som man), tvilling (samma recept som dålig), son och dotter (handen går genom bålen), svärmor (för snabbt), svåger, pojkvän och flickvän (lucka i lex2recept). Reserven Mat och fika behövdes inte. Snapshot-fixturen skrevs om med node verktyg/snapshot.mjs, eftersom snapshot-testet krävde det. URVAL_RORELSE i test/symboler.test.js uppdaterades för 12528, som i sprint 81. Det nya testet test/e4-familj-sprint82.test.js kontrollerar utkast, lexikonlänk, urvalsrad, att Familj har 20 tecken, validering, att receptet inte är en kopia, kroppskontrollen och bildkontrollen. Mina testfiler gav 175 av 175 gröna. Hela sviten (med K8-spårets filer som de låg) gav 1108 godkända och 0 fel av 1109.",
+   "filer": [
+    "/home/user/passa-tecknet/data/tecken.json",
+    "/home/user/passa-tecknet/data/omfang.json",
+    "/home/user/passa-tecknet/data/granskning.json",
+    "/home/user/passa-tecknet/data/lexikon/urval.csv",
+    "/home/user/passa-tecknet/data/lexikon/symboler.json",
+    "/home/user/passa-tecknet/test/fixtur/tecken-snapshot.json",
+    "/home/user/passa-tecknet/test/symboler.test.js",
+    "/home/user/passa-tecknet/test/e4-familj-sprint82.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Inget saknas för E4. Två saker gick utanför filerna jag ägde, och båda behövdes för att testerna skulle bli gröna, på samma sätt som i sprint 81. data/granskning.json fick en utkastpost för svärson, och test/symboler.test.js fick 12528 i URVAL_RORELSE. Ingen rad skrevs i produktionsloggen, eftersom inget fixvarv kördes. npm run tecken kör bara verktygets fasta pilotlista. Svärson togs därför fram med lex2recept direkt och kontrollerades med valideringen och kontrollerna i det nya testet, inte i den körningen.",
+   "tid_kvar": 306
+  },
+  "testare:s82": {
+   "godkand": true,
+   "fel": [
+    {
+     "allvar": "mindre",
+     "beskrivning": "E4: npm run tecken kör bara verktygets fasta pilotlista, så svärson ingick inte i den körningen. Receptet togs fram med lex2recept direkt och kontrolleras i test/e4-familj-sprint82.test.js med validering, kropps- och bildkontroll. Klart-när säger 'kört med npm run tecken', så det kravet är uppfyllt bara formellt. Verktyget borde kunna ta ett enskilt ord som argument."
+    },
+    {
+     "allvar": "mindre",
+     "beskrivning": "K8: rekvisitans placering bygger på margin:-52px från spannens statiska plats under duken, inte på left/bottom. Det fungerar enligt utvecklarens mätning men är skört om kortets layout ändras. Ingen test kontrollerar geometrin i en riktig webbläsare. Jag hann inte själv mäta det i en situation som inte är standard."
+    },
+    {
+     "allvar": "mindre",
+     "beskrivning": "planering/sprintar.csv och planering/sprintloggar/sprint-81.json har ändringar i arbetskatalogen som ingen av utvecklarnas rapporter nämner. De ser ut att komma från sprintflödet. Jag har inte rört dem."
+    }
+   ],
+   "uppgifter": [
+    {
+     "id": "E4",
+     "andel_klar": 0.005
+    },
+    {
+     "id": "K8",
+     "andel_klar": 0.07
+    }
+   ],
+   "kommentar": "Godkänd. Hela sviten kördes med testa.sh: 1109 tester, 1108 gröna, 0 fel. bygg-sajt.mjs till /tmp/sajt-s82 gick igenom (exit 0).\n\nPlaywright: app/index.html och startsidan i den byggda sajten laddades utan konsolfel och utan sidfel. #rekvisita har aria-hidden=\"true\" och är dold vid start, alltså i situationen standard. TeckenPersoner.rekvisitaSvg ger en SVG som inte är tom för soffkudde, bok, kaffekopp, paraply, resväska och hund, och en tom sträng för 'ingen'. Jag kom inte förbi spelflödet automatiskt (ett överliggande #passa tog klicken), så rekvisitan har inte setts i en riktig situation. Det bygger på utvecklarens mätning (8 px från dukens kanter) och de statiska testerna i test/k8-rekvisita.test.js.\n\nKodgranskning:\n- K8: personer.js använder hasOwnProperty. Strängarna är statiska utan script och http. index.html har ett null-skydd och sätter hidden när strängen är tom. Det ser korrekt ut.\n- E4: svärson (12528) har lex-länk, variant.granskad=false och status utkast i granskning.json. Raden finns i urval.csv och Familj har 20 tecken i omfang.json. Inga nya tester behövdes och jag rättade inget.",
+   "tid_kvar": 95
+  }
+ }
+}

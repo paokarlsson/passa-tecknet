@@ -2,11 +2,11 @@
  "sprint": 81,
  "start": "2026-12-20T22:15:41.000Z",
  "slut": "2026-12-20T22:22:39.000Z",
- "tid_s": 504,
+ "tid_s": 803,
  "mal": "Sprint 81 har ungefär 65 % av innehållet i sprint 80 (837 s) och två parallella spår. (1) Cirka 2 nya tecken i Familj, som då når sina 20, med Mat och fika som ",
  "plan": "E4:0.009,K8:0.15",
  "lage": "godkand",
- "utfall": "committad",
+ "utfall": "slappt",
  "leverans_fran_testaren": {
   "klara": "",
   "delvis": "E4:0.009,K8:0.15"
@@ -33,8 +33,8 @@
   "total": 5791930,
   "svar": 65
  },
- "commit": "",
- "ci": "",
+ "commit": "1761104",
+ "ci": "ok",
  "arkitektens_justeringar_ej_tillampade": null,
  "agenter": {
   "arkitekt:s81": {

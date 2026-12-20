@@ -162,9 +162,26 @@
     return p ? { namn: p.namn, alder: p.alder, aldersgrupp: p.aldersgrupp, gillar: p.gillar, presentation: p.presentation } : null;
   }
 
+  /** K8: situationens rekvisita som en liten inline-SVG (viewBox 0 0 48 48, 2–4 enkla former,
+   *  inga externa resurser). Visas i dukens nedre vänstra hörn, aria-hidden (ren dekor). */
+  const SVG_START = '<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false">';
+  const REKVISITA_SVG = {
+    soffkudde: SVG_START + '<rect x="6" y="14" width="36" height="22" rx="8" fill="#c8553d"/><rect x="12" y="19" width="24" height="12" rx="5" fill="#e08e6d"/><circle cx="24" cy="25" r="2" fill="#7a2e22"/></svg>',
+    bok: SVG_START + '<path d="M24 12 L6 9 V37 L24 40 Z" fill="#2f6f9f"/><path d="M24 12 L42 9 V37 L24 40 Z" fill="#4a90c2"/><path d="M24 12 V40" stroke="#1d3f5c" stroke-width="2"/></svg>',
+    kaffekopp: SVG_START + '<path d="M18 6 q-3 4 0 8 M25 6 q-3 4 0 8" fill="none" stroke="#8a8f98" stroke-width="2" stroke-linecap="round"/><rect x="10" y="18" width="24" height="22" rx="4" fill="#ffffff" stroke="#6b4a3a" stroke-width="2"/><path d="M34 23 h4 a5 5 0 0 1 0 10 h-4" fill="none" stroke="#6b4a3a" stroke-width="3"/><rect x="13" y="21" width="18" height="5" fill="#6b4a3a"/></svg>',
+    paraply: SVG_START + '<path d="M4 24 A20 18 0 0 1 44 24 Z" fill="#d6336c"/><path d="M24 24 V38 a4 4 0 0 1 -8 0" fill="none" stroke="#3b3f46" stroke-width="3" stroke-linecap="round"/><path d="M24 6 V9" stroke="#3b3f46" stroke-width="3" stroke-linecap="round"/></svg>',
+    resväska: SVG_START + '<path d="M18 14 V9 h12 v5" fill="none" stroke="#3b3f46" stroke-width="3"/><rect x="6" y="14" width="36" height="26" rx="4" fill="#2b8a6e"/><rect x="6" y="24" width="36" height="3" fill="#1d5e4b"/></svg>',
+    hund: SVG_START + '<ellipse cx="22" cy="30" rx="13" ry="7" fill="#8b5a2b"/><circle cx="36" cy="22" r="6" fill="#8b5a2b"/><path d="M12 36 V43 M18 36 V43 M26 36 V43 M32 36 V43 M9 28 L4 22" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="21" r="1.3" fill="#1d2430"/></svg>',
+  };
+
+  /** K8: SVG-strängen för rekvisitan, eller '' för 'ingen' och okända namn. */
+  function rekvisitaSvg(namn) {
+    return Object.prototype.hasOwnProperty.call(REKVISITA_SVG, namn) ? REKVISITA_SVG[namn] : '';
+  }
+
   root.TeckenPersoner = {
-    PERSONER, SITUATIONER, KATEGORI_SITUATION, DUKAR,
+    PERSONER, SITUATIONER, KATEGORI_SITUATION, DUKAR, REKVISITA_SVG,
     NAMN: PERSONER.map((p) => p.namn),
-    person, personISituation, situationFor, nastaInomSex,
+    person, personISituation, situationFor, nastaInomSex, rekvisitaSvg,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
