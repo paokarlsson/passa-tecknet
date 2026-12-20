@@ -772,3 +772,164 @@ test('G1: en bomb i ett avslutat spel smäller inte och kan inte startas', () =>
   assert.strictEqual(S.livText({ liv: 0, ute: true }), 'ute');
   assert.strictEqual(S.livText({ namn: 'X' }), '');
 });
+
+// G1: frikort och sparad match.
+const lillaRecept = () => ({
+  a: { ord: 'A', form: 'f1' }, b: { ord: 'B', form: 'f2' }, c: { ord: 'C', form: 'f3' },
+  d: { ord: 'D', form: 'f4' }, e: { ord: 'E', form: 'f5' },
+});
+
+test('G1: frikort ger ingen poäng, rör inte svit och tar slut', () => {
+  const spel = S.nyttSpel({ recept: lillaRecept(), slump: S.skapaSlump(3), rundor: 5, spelare: ['Ada', 'Bo'] });
+  assert.ok(spel.spelare.every((s) => s.frikort === 1));
+  let f = S.nastaFraga(spel);
+  S.svara(spel, f.tecken); // Ada rätt, svit 1
+  S.passa(spel);
+  f = S.nastaFraga(spel);
+  S.svara(spel, f.tecken); // Bo rätt
+  S.passa(spel);
+  f = S.nastaFraga(spel);
+  assert.strictEqual(spel.tur, 0);
+  const ada = spel.spelare[0];
+  const fore = { poang: ada.poang, svit: ada.svit, ratt: ada.ratt };
+  const stubin = spel.bomb && S.startaBomb(spel, 1000) && spel.bomb.stubin;
+  const res = S.anvandFrikort(spel);
+  assert.deepStrictEqual(res, { hoppade: true, kvar: 0 });
+  assert.deepStrictEqual({ poang: ada.poang, svit: ada.svit, ratt: ada.ratt }, fore);
+  assert.strictEqual(spel.haller, 1, 'mobilen går vidare till Bo');
+  assert.strictEqual(spel.bomb.stubin, stubin, 'stubinen nollställs inte');
+  assert.ok(spel.bomb.startad !== null, 'bomben tickar vidare');
+  assert.strictEqual(S.anvandFrikort(spel), null, 'samma fråga kan inte hoppas igen');
+  f = S.nastaFraga(spel);
+  assert.strictEqual(spel.tur, 1);
+  S.passa(spel);
+  S.svara(spel, f.tecken);
+  f = S.nastaFraga(spel);
+  assert.strictEqual(spel.tur, 0);
+  assert.strictEqual(S.anvandFrikort(spel), null, 'Ada har inga frikort kvar');
+});
+
+test('G1: frikort 0 stänger av, ogiltigt ger 1, och slutet spel ger null', () => {
+  const r = lillaRecept();
+  assert.ok(S.nyttSpel({ recept: r, spelare: ['A'], frikort: 0 }).spelare.every((s) => s.frikort === 0));
+  assert.ok(S.nyttSpel({ recept: r, spelare: ['A'], frikort: -2 }).spelare.every((s) => s.frikort === 1));
+  assert.ok(S.nyttSpel({ recept: r, spelare: ['A'], frikort: 'x' }).spelare.every((s) => s.frikort === 1));
+  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(1), rundor: 1, spelare: ['A'], frikort: 2 });
+  S.nastaFraga(spel);
+  spel.klart = true;
+  assert.strictEqual(S.anvandFrikort(spel), null);
+});
+
+test('G1: frikort hoppar över spelare som är ute', () => {
+  const spel = S.nyttSpel({ recept: lillaRecept(), slump: S.skapaSlump(5), rundor: 5, spelare: ['A', 'B', 'C'] });
+  spel.spelare[1].liv = 0; spel.spelare[1].ute = true;
+  S.nastaFraga(spel);
+  assert.strictEqual(spel.tur, 0);
+  S.anvandFrikort(spel);
+  assert.strictEqual(spel.haller, 2);
+});
+
+test('G1: sparaSpel tål JSON och laddaSpel fortsätter lika med bombens tid bevarad', () => {
+  const r = lillaRecept();
+  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(9), rundor: 4, spelare: ['Ada', 'Bo', 'Cy'] });
+  let f = S.nastaFraga(spel);
+  S.startaBomb(spel, 0);
+  S.svara(spel, f.tecken);
+  S.passa(spel);
+  f = S.nastaFraga(spel);
+  S.anvandFrikort(spel);
+  f = S.nastaFraga(spel);
+  spel.spelare[1].liv = 0; spel.spelare[1].ute = true;
+  const kvarFore = S.bombKvar(spel, 5000);
+  const data = S.sparaSpel(spel, 5000);
+  assert.strictEqual(data.version, S.SPARVERSION);
+  assert.strictEqual(data.bomb.startad, null);
+  assert.strictEqual(data.bomb.kvar, kvarFore);
+  assert.ok(!('recept' in data) && !('slump' in data) && !('kategorier' in data));
+  const kopia = JSON.parse(JSON.stringify(data));
+  assert.deepStrictEqual(kopia, data);
+  const laddat = S.laddaSpel(kopia, { recept: r, slump: S.skapaSlump(2) });
+  assert.ok(laddat);
+  assert.deepStrictEqual(laddat.spelare.map((s) => ({ ...s })), spel.spelare.map((s) => ({ ...s })));
+  assert.strictEqual(laddat.tur, spel.tur);
+  assert.strictEqual(laddat.runda, spel.runda);
+  assert.strictEqual(laddat.totalt, spel.totalt);
+  assert.strictEqual(laddat.niva, spel.niva);
+  assert.strictEqual(laddat.fraga.tecken, spel.fraga.tecken);
+  assert.deepStrictEqual(laddat.fraga.alternativ, spel.fraga.alternativ);
+  assert.strictEqual(laddat.bomb.startad, null, 'bomben är pausad');
+  assert.strictEqual(S.bombKvar(laddat, 999999), kvarFore, 'pausad bomb tappar ingen tid');
+  assert.ok(laddat.spelare[1].ute, 'en spelare som är ute är fortfarande ute');
+  assert.deepStrictEqual(S.sparaSpel(laddat, 0), data, 'en ny sparning ger samma data');
+  // Fortsätter: bomben tickar från den sparade tiden, och turen hoppar över den som är ute.
+  S.startaBomb(laddat, 100);
+  assert.strictEqual(S.bombKvar(laddat, 100), kvarFore);
+  S.svara(laddat, laddat.fraga.tecken);
+  const nasta = S.nastaFraga(laddat);
+  assert.ok(nasta && laddat.tur !== 1);
+  assert.ok(r[nasta.tecken]);
+});
+
+test('G1: laddaSpel ger null för trasig data, fel version och saknade tecken', () => {
+  const r = lillaRecept();
+  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(4), rundor: 3, spelare: ['Ada', 'Bo'] });
+  S.nastaFraga(spel);
+  const data = S.sparaSpel(spel, 0);
+  const ctx = { recept: r, slump: S.skapaSlump(1) };
+  assert.ok(S.laddaSpel(data, ctx));
+  const andrad = (fn) => { const d = JSON.parse(JSON.stringify(data)); fn(d); return d; };
+  assert.strictEqual(S.laddaSpel(andrad((d) => { d.version = 99; }), ctx), null);
+  assert.strictEqual(S.laddaSpel(null, ctx), null);
+  assert.strictEqual(S.laddaSpel('trasig', ctx), null);
+  assert.strictEqual(S.laddaSpel(andrad((d) => { d.spelare = []; }), ctx), null);
+  assert.strictEqual(S.laddaSpel(andrad((d) => { d.tur = 7; }), ctx), null);
+  assert.strictEqual(S.laddaSpel(andrad((d) => { d.spelare[0].poang = 'x'; }), ctx), null);
+  assert.strictEqual(S.laddaSpel(andrad((d) => { d.fraga.tecken = 'finns-inte'; }), ctx), null);
+  assert.strictEqual(S.laddaSpel(andrad((d) => { d.fraga.alternativ[0] = 'finns-inte'; }), ctx), null);
+  assert.strictEqual(S.laddaSpel(andrad((d) => { d.bomb = { stubin: -1, kvar: 3 }; }), ctx), null);
+  assert.strictEqual(S.laddaSpel(data, {}), null);
+});
+
+test('G1: kommentaren om vad som är kvar för G1 är borttagen', () => {
+  const kod = fs.readFileSync(path.join(__dirname, '..', 'app', 'spel.js'), 'utf8');
+  assert.ok(!/Kvar för G1/.test(kod));
+});
+
+test('G8: appen har Frikort och Fortsätt match, sparar under passa-tecknet-match och skickar inte matchen över nätet', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
+  assert.match(html, /id="frikort"[^>]*>Frikort \(1\)</);
+  assert.match(html, /aria-label="Använd frikort, 1 kvar"/);
+  assert.match(html, /id="fortsatt"[^>]*>Fortsätt match</);
+  assert.match(html, /'passa-tecknet-match'/);
+  assert.match(html, /localStorage\.setItem\(MATCHNYCKEL, JSON\.stringify\(S\.sparaSpel\(/);
+  assert.match(html, /localStorage\.removeItem\(MATCHNYCKEL\)/);
+  assert.match(html, /S\.laddaSpel\(/);
+  assert.match(html, /Frikort! Mobilen går vidare/);
+  // Alla fetch-anrop hämtar bara egna datafiler, inget skickar matchdata.
+  for (const m of html.matchAll(/\bfetch\(([^)]*)\)/g)) {
+    assert.match(m[1], /^'\.\.\/data\/[a-z]+\.json'$/, `oväntat fetch-anrop: ${m[0]}`);
+  }
+  assert.ok(!/sendBeacon|XMLHttpRequest|WebSocket/.test(html));
+});
+test('G1: en match som sparas direkt efter ett frikort fortsätter med rätt spelare och tickande stubin', () => {
+  const r = lillaRecept();
+  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(4), rundor: 3, spelare: ['Ada', 'Bo', 'Cy'] });
+  S.nastaFraga(spel);
+  S.startaBomb(spel, 0);
+  assert.deepStrictEqual(S.anvandFrikort(spel), { hoppade: true, kvar: 0 });
+  assert.strictEqual(S.anvandFrikort(spel), null, 'frågan är redan hoppad');
+  const data = JSON.parse(JSON.stringify(S.sparaSpel(spel, 2000)));
+  const laddat = S.laddaSpel(data, { recept: r, slump: S.skapaSlump(5) });
+  assert.ok(laddat);
+  assert.strictEqual(laddat.haller, 1, 'Bo håller mobilen efter frikortet');
+  assert.strictEqual(laddat.spelare[0].frikort, 0);
+  assert.strictEqual(laddat.spelare[0].poang, 0);
+  assert.strictEqual(S.bombKvar(laddat, 0), S.bombKvar(spel, 2000));
+  const f = S.nastaFraga(laddat);
+  assert.ok(f);
+  assert.strictEqual(f.spelare, 1, 'nästa fråga går till Bo');
+});
+test('G8: sparad match som inte är giltig JSON tas bort tyst', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
+  assert.match(html, /try \{ return JSON\.parse\(t\); \} catch \(e\) \{ glomMatch\(\); return null; \}/);
+});

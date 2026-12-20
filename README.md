@@ -61,8 +61,8 @@ Hur ett nytt tecken tas fram steg för steg står i [docs/arbetsflode.md](docs/a
 ## Om din data
 
 Inga konton och ingen server. Spelet skickar ingenting från mobilen: namnen och topplistan
-sparas bara i den här mobilen medan ni spelar och raderas när du väljer Nya spelare eller
-stänger sidan. Inga cookies, ingen analys och inga typsnitt eller skript från andra domäner.
+sparas bara i den här mobilen. En pågående match sparas i mobilens lagring (localStorage,
+nyckeln `passa-tecknet-match`) så att den kan fortsättas, och raderas när matchen är slut. Inga cookies, ingen analys och inga typsnitt eller skript från andra domäner.
 Allt hämtas med relativa sökvägar från samma sajt. Det kontrolleras av
 `test/integritet.test.js`. Appen har samma text under Om din data på startskärmen.
 

@@ -14,7 +14,10 @@
  * testbar. Den som håller mobilen när bomben smäller förlorar ett liv (3 som standard); den som har
  * 0 liv är ute och hoppas över i turordningen. Spelet slutar när högst en spelare har liv kvar
  * (solo: när liven är slut) eller när rundorna är slut. bomb: false ger spelet utan bomb.
- * Kvar för G1: frikort och sparad match (G8). Synlig puls och vibration hör till G2.
+ * G1 (klar): frikort och sparad match. Varje spelare har frikort (1 som standard, 0 stänger av).
+ * anvandFrikort hoppar över ett svårt tecken utan poäng och skickar mobilen vidare medan stubinen
+ * tickar. sparaSpel ger ett rent JSON-objekt med bomben pausad, och laddaSpel bygger upp spelet igen
+ * (G8 sparar det i mobilen). Synlig puls och vibration hör till G2.
  * Felsvaren är bara spellogik; teckenrecepten är fortfarande ogranskade utkast.
  * Ren logik utan DOM, så att den går att testa i Node.
  * Sätter root.PassaSpel i webbläsaren och module.exports i Node.
@@ -218,8 +221,10 @@
   }
 
   /** Nytt spel. `rundor` är antal frågor per spelare. */
-  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null, niva = null, liv = 3, bomb = true }) {
+  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null, niva = null, liv = 3, bomb = true, frikort = 1 }) {
     const lista = skapaSpelare(spelare);
+    const startFrikort = tolkaFrikort(frikort);
+    for (const sp of lista) sp.frikort = startFrikort;
     const startLiv = Number.isFinite(Number(liv)) && Number(liv) >= 1 ? Math.floor(Number(liv)) : 3;
     if (bomb) for (const sp of lista) { sp.liv = startLiv; sp.ute = false; }
     const harNiva = niva !== null && niva !== undefined && niva !== '' && Number.isFinite(Number(niva));
@@ -230,8 +235,122 @@
       spelare: lista, tur: 0, totalt: rundor * lista.length,
       // G1: bomben. stubin = lottad längd (ms), startad = när den senast startades, kvar = ms kvar vid start.
       bomb: bomb ? { stubin: null, startad: null, kvar: null } : null,
-      liv: bomb ? startLiv : null, haller: 0,
+      liv: bomb ? startLiv : null, haller: 0, frikort: startFrikort,
     };
+  }
+
+  /** G1: antal frikort per spelare. 0 stänger av; ogiltigt eller negativt ger 1. */
+  function tolkaFrikort(v) {
+    const n = Number(v);
+    return v !== null && v !== '' && Number.isFinite(n) && n >= 0 ? Math.floor(n) : 1;
+  }
+
+  /**
+   * G1: frikort. Hoppar över aktuell obesvarad fråga utan poäng; rätt, fel och svit ändras inte.
+   * Turen går vidare som vid passa och bomben tickar vidare (stubinen nollställs inte).
+   * Returnerar { hoppade: true, kvar } eller null (slut, inga frikort eller ingen öppen fråga).
+   */
+  function anvandFrikort(spel) {
+    if (!spel || spel.klart || arSlut(spel)) return null;
+    const f = spel.fraga;
+    if (!f || f.svarat !== null) return null;
+    const sp = spel.spelare[f.spelare];
+    if (!sp || !(sp.frikort > 0)) return null;
+    sp.frikort -= 1;
+    f.svarat = '';
+    f.hoppad = true;
+    passa(spel);
+    return { hoppade: true, kvar: sp.frikort };
+  }
+
+  /** G1/G8: versionen på sparat data. Höjs när formatet ändras. */
+  const SPARVERSION = 1;
+
+  const arTal = (x) => typeof x === 'number' && Number.isFinite(x);
+
+  /**
+   * G1/G8: sparar spelet som ett rent JSON-objekt. Bomben sparas pausad (kvar räknas vid tiden nu).
+   * Recept, slump, kategorier och funktioner tas inte med.
+   */
+  function sparaSpel(spel, nu) {
+    const f = spel.fraga;
+    const b = spel.bomb;
+    const kvar = b ? bombKvar(spel, nu) : null;
+    return {
+      version: SPARVERSION,
+      spelare: spel.spelare.map((s) => ({
+        namn: s.namn, poang: s.poang, svit: s.svit, ratt: s.ratt,
+        liv: s.liv === undefined ? null : s.liv, ute: !!s.ute, frikort: s.frikort | 0,
+      })),
+      tur: spel.tur, haller: spel.haller, runda: spel.runda, rundor: spel.rundor, niva: spel.niva,
+      liv: spel.liv, frikort: spel.frikort === undefined ? 1 : spel.frikort, klart: !!spel.klart,
+      lek: Array.isArray(spel.lek) ? spel.lek.slice() : [],
+      fraga: f ? {
+        tecken: f.tecken, alternativ: f.alternativ.slice(), spelare: f.spelare,
+        svarat: f.svarat, seIgen: !!f.seIgen,
+      } : null,
+      bomb: b ? { stubin: b.stubin, kvar: b.stubin === null ? null : kvar, startad: null } : null,
+    };
+  }
+
+  /**
+   * G1/G8: bygger upp ett sparat spel. ctx = { recept, slump, kategorier, omfang }.
+   * Ger null om versionen är fel, datat trasigt eller ett tecken i frågan saknas i recepten.
+   * Bomben är pausad; den startar med startaBomb. Slumpen tas ur ctx, så nya frågor får vara nya.
+   */
+  function laddaSpel(data, ctx = {}) {
+    try {
+      const recept = ctx && ctx.recept;
+      if (!recept || typeof recept !== 'object') return null;
+      if (!data || typeof data !== 'object' || data.version !== SPARVERSION) return null;
+      const sl = data.spelare;
+      if (!Array.isArray(sl) || !sl.length || sl.length > 8) return null;
+      const harBomb = !!data.bomb;
+      for (const s of sl) {
+        if (!s || typeof s.namn !== 'string' || !s.namn) return null;
+        if (![s.poang, s.svit, s.ratt, s.frikort].every((x) => arTal(x) && x >= 0)) return null;
+        if (harBomb && !(arTal(s.liv) && s.liv >= 0)) return null;
+      }
+      const n = sl.length;
+      if (!Number.isInteger(data.tur) || data.tur < 0 || data.tur >= n) return null;
+      if (!arTal(data.runda) || data.runda < 0 || !arTal(data.rundor) || data.rundor < 1) return null;
+      const har = (id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(recept, id);
+      const f = data.fraga;
+      if (f !== null && f !== undefined) {
+        if (typeof f !== 'object' || !har(f.tecken) || !Array.isArray(f.alternativ) || !f.alternativ.every(har)) return null;
+        if (!Number.isInteger(f.spelare) || f.spelare < 0 || f.spelare >= n) return null;
+      }
+      if (harBomb) {
+        const b = data.bomb;
+        if (typeof b !== 'object' || !(b.stubin === null || (arTal(b.stubin) && b.stubin > 0))) return null;
+        if (b.stubin !== null && !(arTal(b.kvar) && b.kvar >= 0)) return null;
+      }
+      const spel = nyttSpel({
+        recept, slump: (ctx && ctx.slump) || Math.random, rundor: data.rundor, spelare: sl.map((s) => s.namn),
+        kategorier: ctx.kategorier || null, omfang: ctx.omfang || null, niva: data.niva,
+        liv: arTal(data.liv) ? data.liv : 3, bomb: harBomb, frikort: arTal(data.frikort) ? data.frikort : 1,
+      });
+      spel.spelare = sl.map((s) => {
+        const sp = { namn: s.namn, poang: s.poang, svit: s.svit, ratt: s.ratt, frikort: Math.floor(s.frikort) };
+        if (harBomb) { sp.liv = Math.floor(s.liv); sp.ute = !!s.ute || sp.liv === 0; }
+        return sp;
+      });
+      spel.tur = data.tur;
+      spel.haller = Number.isInteger(data.haller) && data.haller >= 0 && data.haller < n ? data.haller : data.tur;
+      spel.runda = data.runda;
+      spel.klart = !!data.klart;
+      spel.lek = Array.isArray(data.lek) ? data.lek.filter(har) : [];
+      spel.poang = spel.spelare.reduce((s, x) => s + x.poang, 0);
+      spel.svit = spel.spelare[spel.tur].svit;
+      spel.fraga = f ? {
+        tecken: f.tecken, alternativ: f.alternativ.slice(), spelare: f.spelare,
+        svarat: typeof f.svarat === 'string' ? f.svarat : null, seIgen: !!f.seIgen, svarighet: spel.svarighet,
+      } : null;
+      if (harBomb) spel.bomb = { stubin: data.bomb.stubin, kvar: data.bomb.stubin === null ? null : data.bomb.kvar, startad: null };
+      return spel;
+    } catch (e) {
+      return null;
+    }
   }
 
   /**
@@ -466,6 +585,7 @@
     SVARIGHET, svarighetTabell, svarighetForNiva, lekForNiva, nivaHint,
     skapaSlump, likhet, kategoriKarta, nivaForTecken, teckenTillNiva, nivaText, sorteraPaNiva, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, seIgen, svara,
     aktuellSpelare, nastaSpelare, topplista, topplisteRader,
+    anvandFrikort, sparaSpel, laddaSpel, SPARVERSION,
     nastaTur, arSlut, lottaStubin, startaBomb, pausaBomb, bombKvar, passa, tickaBomb, smallText, livText,
   };
   root.PassaSpel = PassaSpel;

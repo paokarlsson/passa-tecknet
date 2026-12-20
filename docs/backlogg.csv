@@ -66,14 +66,14 @@ F4;Bara godkända tecken i spelet;Granskning;2 Prototyp;Måste;Att göra;S;Utkas
 F5;Granska munbilderna för sig;Granskning;3 Innehåll;Bör;Att göra;S;Munnen bedöms separat, i närbild.;F2
 F6;Läsbarhetstest;Granskning;4 Provspel;Måste;Att göra;M;Döva tecknare läser tecknen utan facit. Mål: 9 av 10 rätt för varje tecken.;F2
 F7;Rättning och omgranskning;Granskning;2 Prototyp;Måste;Att göra;S;Ett underkänt tecken går tillbaka med kommentaren och granskas igen av samma person.;F2
-G1;Spelmotorn från Kluriga kartan;Spelet: Passa tecknet;2 Prototyp;Måste;Pågår;M;Bomben, liv, turordning, frikort och sparad match fungerar med tecken i stället för kluringar.;L1
+G1;Spelmotorn från Kluriga kartan;Spelet: Passa tecknet;2 Prototyp;Måste;Klar;M;Bomben, liv, turordning, frikort och sparad match fungerar med tecken i stället för kluringar.;L1
 G2;Bomb som syns;Spelet: Passa tecknet;2 Prototyp;Måste;Att göra;M;Pulsen syns i skärmens kant och känns som vibration, så att spelet går att spela helt tyst.;G1
 G3;Läget Förstå;Spelet: Passa tecknet;2 Prototyp;Måste;Klar;M;Mobilen tecknar, spelaren väljer betydelse och skickar vidare.;G1, B3
 G4;Läget Stafett;Spelet: Passa tecknet;2 Prototyp;Måste;Att göra;L;Spelaren ser tecknet, lägger ner mobilen och tecknar för nästa, som tar mobilen och svarar.;G3
 G5;Felsvar som liknar;Spelet: Passa tecknet;2 Prototyp;Måste;Klar;M;Felsvaren räknas ur recepten: samma handform, läge eller kategori, och mer lika högre upp.;B3
 G6;Se igen;Spelet: Passa tecknet;2 Prototyp;Bör;Klar;S;Spelaren kan se tecknet en gång till i halv fart, och det kostar sekunder.;G3
 G7;Startskärmen;Spelet: Passa tecknet;2 Prototyp;Måste;Att göra;M;Spelare med alias och ålder, nivå och kategorier, som i Kluriga kartan.;G1
-G8;Sparad match;Spelet: Passa tecknet;2 Prototyp;Måste;Att göra;S;Stängs appen mitt i en runda fortsätter den pausad.;G1
+G8;Sparad match;Spelet: Passa tecknet;2 Prototyp;Måste;Pågår;S;Stängs appen mitt i en runda fortsätter den pausad.;G1
 G9;Dagens tecken på vinnarskärmen;Spelet: Passa tecknet;4 Provspel;Kan;Att göra;S;Vinnarskärmen visar ett tecken som alla gör tillsammans.;G1
 G10;Hemligt uppdrag;Spelet: Passa tecknet;4 Provspel;Kan;Att göra;M;En spelare får i uppdrag att få någon att göra något, utan röst.;G1
 G11;Viskleken;Spelet: Passa tecknet;4 Provspel;Kan;Att göra;M;Ett tecken eller en mening går runt bordet, och sista spelaren väljer vad det var.;G4
@@ -92,8 +92,10 @@ H12;Svara i tecken;Sorter;4 Provspel;Kan;Att göra;M;Tecknaren frågar, spelaren
 I1;Lådschemat från kort.js;Pluggkort;2 Prototyp;Måste;Att göra;S;Schemat med lådor 0–6 används för tecken.;L1
 I2;Kort åt båda håll;Pluggkort;2 Prototyp;Måste;Att göra;M;Tecken till ord, och ord till val mellan fyra tecken.;I1
 I3;Teckna själv;Pluggkort;2 Prototyp;Måste;Att göra;M;Se ordet, teckna, se facit och bedöm dig själv: rätt, nästan eller fel.;I1
-I4;Kategorier som ämnen;Pluggkort;3 Innehåll;Måste;Att göra;S;Ämnena på startskärmen är teckenkategorierna.;A5
-I5;Påminnelse om repetition;Pluggkort;5 Lansering;Kan;Att göra;S;Appen visar när kort är på tur, utan konto.;I1
+I4;Kategorier som ämnen;Pluggkort;2 Prototyp;Måste;Att göra;S;Ämnena på startskärmen är teckenkategorierna.;A5
+I5;Påminnelse om repetition;Pluggkort;2 Prototyp;Måste;Att göra;S;Appen visar när kort är på tur, utan konto.;I1
+I6;Pluggkortsskärmen;Pluggkort;2 Prototyp;Måste;Att göra;M;Startskärm där man kryssar i kategorier och ser per kategori hur många tecken som sitter, är på tur och är nya. En omgång har paus efter 20 kort, och Öva ändå ger de svagaste korten när inget är på tur. Allt sparas i webbläsaren, som i Kluriga kartan.;I1
+I7;Troliga felsvar;Pluggkort;2 Prototyp;Måste;Att göra;S;När man väljer mellan fyra tecken kommer felsvaren från samma kategori eller liknar rätt tecken i handform eller rörelse, som grannlandskapen i Kluriga kartan. Två kort om samma tecken kommer inte tätt efter varandra som nya.;I2
 J1;Nybörjartrappan som nivåer;Progression;2 Prototyp;Måste;Klar;M;Nivå 1–10 följer trappan: räddning, pekningar, ja och nej, munnen, gratistecken, frågor, limtecken, handformer, bokstavering, vardagsord.;A5
 J2;Nivån styr svårigheten;Progression;2 Prototyp;Måste;Klar;M;Fart, vinkel, tecknare och hur lika felsvaren är följer nivån.;J1, G5
 J3;Lås upp kategorier;Progression;3 Innehåll;Bör;Att göra;M;En ny kategori öppnas när de flesta tecknen i den förra sitter.;J1, I1
@@ -141,3 +143,6 @@ Q2;Kapacitetsmodell för prognoserna;Arbetssätt;2 Prototyp;Måste;Klar;M;verkty
 R1;Spelet som förstasida;Utseende och förstasida;2 Prototyp;Måste;Klar;S;Sajtens rot öppnar spelet direkt. Gamla adressen app/ leder dit. Service workern, manifestet och offline fungerar från roten. Motorns testsida och prognospanelen nås via diskreta länkar i sidfoten. Testat i Node och i Playwright.;
 R2;Designsystem och ny startskärm;Utseende och förstasida;2 Prototyp;Måste;Klar;M;Ett eget, sammanhållet utseende för spelet: färgpalett, typografi, knappar, kort och avstånd som CSS-variabler i en egen fil. Startskärmen (titel, spelare, nivå, STS-rutan) är omgjord med det och ser inbjudande ut på 390 px. Kontrasten klarar WCAG AA (testet uppdaterat), och mindre rörelse respekteras. Inget kopierat.;
 R3;Spelvyn, passa-skärmen och slutskärmen i nya designen;Utseende och förstasida;2 Prototyp;Måste;Klar;M;Spelvyn (tecknaren, svarsknappar, poängrad, Se igen), skärmen Passa mobilen och slutskärmen med topplistan använder designsystemet från R2. Rätt och fel syns tydligt utan att bara lita på färg. Skärmdumpar i 390 px bredd är granskade av testaren, utan konsolfel, och kontrasttestet är grönt.;R2
+R4;STS-rutan och Om din data längre ner;Utseende och förstasida;2 Prototyp;Måste;Att göra;S;Startskärmen börjar med titel, kort beskrivning och spelare. Den stora STS-rutan överst är borta: texten om STS, TAKK och ogranskade tecken finns bara längst ner i sidfoten. Om din data ligger också i sidfoten under Starta, inte som ett eget kort mellan nivå och Starta. Inga tester eller kontrastkrav tappas.;R2
+G12;Nivå per spelare: Lätt, Medel och Svår;Spelet: Passa tecknet;2 Prototyp;Måste;Att göra;M;Den gemensamma rullistan Nivå 1–10 på startskärmen är borta. Varje spelare väljer Lätt, Medel eller Svår på sin rad, och spelarens tur använder den nivån (tecken, fart, vinkel, tecknare och hur lika felsvaren är, via nivåerna från J1 och J2). Valen sparas till nästa match. Fungerar med tangentbord och skärmläsare på 390 px.;J2, R2
+I8;Nivån följs automatiskt i pluggläget;Pluggkort;2 Prototyp;Måste;Att göra;M;Pluggläget har ingen nivåväljare. Nivån räknas fram ur lådorna: nya kort tas från den lägsta nivån där de flesta tecknen inte sitter ännu, och nästa nivå öppnas när minst 80 % av nivåns tecken ligger i låda 2 eller högre. Pluggkortsskärmen visar nuvarande nivå och hur långt det är kvar till nästa. Regeln testas i Node.;I1, I6, J1

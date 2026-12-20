@@ -34,6 +34,12 @@ h1{font-size:var(--t-4);line-height:1.15;margin:0 0 var(--s-2);letter-spacing:-.
 #passa{text-align:center;padding-top:var(--s-6)}
 #passaText{font-size:var(--t-3);font-weight:700;margin:0 0 var(--s-5)}
 #seIgen{display:flex;width:100%;margin-top:var(--s-2)}
+.hjalprad{display:grid;grid-template-columns:1fr auto;gap:var(--s-2);margin-top:var(--s-2)}
+.hjalprad #seIgen{margin-top:0}
+#frikort{white-space:nowrap}
+#frikort:disabled,#seIgen:disabled{opacity:.55;cursor:not-allowed}
+#fortsatt-kort{text-align:center;margin-bottom:var(--s-4)}
+#fortsatt-kort p{margin:0 0 var(--s-3);color:var(--text-2)}
 #laddfel{padding:var(--s-4);background:var(--fel-ljus);border-radius:var(--rund);text-align:center}
 #spelvy{text-align:center}
 #om-data{background:var(--kort);color:var(--text);border:1px solid var(--kant);border-radius:var(--rund-liten);padding:var(--s-2) var(--s-4);margin:0 0 var(--s-4);text-align:left;font-size:var(--t-1)}
@@ -61,6 +67,11 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <button id="laddaOm" class="stor" type="button">Ladda om</button>
   </div>
   <div id="start" hidden>
+    <section id="fortsatt-kort" class="kort" aria-labelledby="fortsatt-rubrik" hidden>
+      <h2 id="fortsatt-rubrik">Pausad match</h2>
+      <p id="fortsatt-text">En match är sparad i den här mobilen.</p>
+      <button id="fortsatt" class="stor" type="button">Fortsätt match</button>
+    </section>
     <p class="ingress">Ett sällskapsspel med en mobil. En tecknare visar ett tecken, och ni gissar i tur och ordning vad det betyder.</p>
     <aside id="om-sts" class="info" aria-label="Om tecknen">
       <p>Det här är <strong>svenskt teckenspråk (STS)</strong>, inte TAKK. Tecknen är inte granskade av döva teckenspråkslärare än. Appen ersätter inte en kurs eller döva lärare.</p>
@@ -81,7 +92,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <details id="om-data">
       <summary>Om din data</summary>
       <p>Inga konton och ingen server. Appen skickar ingenting från mobilen.</p>
-      <p>Namnen och topplistan sparas bara i den här mobilen medan ni spelar. De raderas när du väljer Nya spelare eller stänger sidan.</p>
+      <p>Namnen och topplistan sparas bara i den här mobilen. En pågående match sparas i mobilens lagring så att ni kan fortsätta den, och den raderas när matchen är slut.</p>
     </details>
     <div id="starta-fot"><button id="starta" class="stor" type="button">Starta</button></div>
   </div>
@@ -105,7 +116,10 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <canvas id="duk" aria-label="Tecknaren visar ett tecken"></canvas>
       <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL)</p>
     </div>
-    <button id="seIgen" class="sekundar" type="button">Se igen (halv fart) – rätt svar ger 1 p</button>
+    <div class="hjalprad">
+      <button id="seIgen" class="sekundar" type="button">Se igen (halv fart) – rätt svar ger 1 p</button>
+      <button id="frikort" class="sekundar" type="button" aria-label="Använd frikort, 1 kvar">Frikort (1)</button>
+    </div>
     <div id="svar"></div>
     <p id="aterkoppling" role="status"></p>
     <p id="niva-rad" hidden></p>
@@ -155,6 +169,8 @@ const S = window.PassaSpel;
 const VYER = ['start', 'passa', 'spelvy', 'slut'];
 const visaVy = (vy) => { for (const v of VYER) $(v).hidden = v !== vy; document.body.dataset.vy = vy || ''; };
 
+// G8: matchen sparas bara i den här mobilen (localStorage), aldrig över nätet.
+const MATCHNYCKEL = 'passa-tecknet-match';
 let recept = null;
 try { recept = await TeckenLaddning; } catch (e) { recept = null; }
 // G5: kategorierna gör felsvaren mer lika rätt svar. Går hämtningen fel spelar man utan kategori.
@@ -178,6 +194,15 @@ if (!laddat) {
 } else {
   starta();
 }
+
+function lasMatch() {
+  let t = null;
+  try { t = localStorage.getItem(MATCHNYCKEL); } catch (e) { return null; }
+  if (!t) return null;
+  // Trasig JSON tas bort tyst, precis som annat ogiltigt data.
+  try { return JSON.parse(t); } catch (e) { glomMatch(); return null; }
+}
+function glomMatch() { try { localStorage.removeItem(MATCHNYCKEL); } catch (e) { /* ingen lagring */ } }
 
 function starta() {
   const duk = $('duk');
@@ -217,7 +242,24 @@ function starta() {
     $('laggTill').disabled = lista.children.length >= 8;
     return inp;
   }
+  // G8: finns en giltig sparad match visas Fortsätt match. Ogiltigt data tas bort tyst.
+  let sparad = null;
+  function provaSparad() {
+    const data = lasMatch();
+    sparad = data ? S.laddaSpel(data, { recept, slump: Math.random, kategorier, omfang }) : null;
+    if (data && (!sparad || S.arSlut(sparad))) { sparad = null; glomMatch(); }
+    $('fortsatt-kort').hidden = !sparad;
+    if (sparad) {
+      const namnLista = sparad.spelare.map((s) => s.namn).join(', ');
+      $('fortsatt-text').textContent = `${namnLista} · fråga ${sparad.runda} av ${sparad.totalt}`;
+    }
+  }
+  function spara() {
+    if (!spel || spel.klart) return;
+    try { localStorage.setItem(MATCHNYCKEL, JSON.stringify(S.sparaSpel(spel, performance.now()))); } catch (e) { /* full eller avstängd lagring */ }
+  }
   function visaStart() {
+    provaSparad();
     $('namnlista').replaceChildren();
     const forval = namn.length ? namn : ['', ''];
     for (const n of forval) laggTillFalt(n);
@@ -248,12 +290,32 @@ function starta() {
     const liv = S.livText(sp);
     $('poang-liv').hidden = !liv;
     $('bomb-rad').hidden = !spel.bomb;
+    visaFrikort();
     if (liv) {
       $('poang-liv').textContent = sp.ute ? 'Ute' : `♥ ${liv}`;
       $('poang-liv').setAttribute('aria-label', sp.ute ? `${sp.namn} är ute` : liv);
       $('poang-liv').classList.toggle('ute', !!sp.ute);
     }
   }
+
+  // G1: frikortsknappen visar antalet och är inaktiv när det är 0 eller frågan är besvarad.
+  function visaFrikort() {
+    const f = spel.fraga;
+    const sp = f ? spel.spelare[f.spelare] : S.aktuellSpelare(spel);
+    const n = sp && sp.frikort > 0 ? sp.frikort : 0;
+    const k = $('frikort');
+    k.textContent = `Frikort (${n})`;
+    k.setAttribute('aria-label', `Använd frikort, ${n} kvar`);
+    k.disabled = n === 0 || !f || f.svarat !== null;
+  }
+  $('frikort').addEventListener('click', () => {
+    const res = S.anvandFrikort(spel);
+    if (!res) return;
+    for (const b of $('svar').children) b.disabled = true;
+    $('seIgen').disabled = true;
+    spara();
+    fore('Frikort! Mobilen går vidare');
+  });
 
   // G1: text = smälltexten efter en smäll (visas på passa-skärmen), annars tom.
   let redoAtgard = nyRunda;
@@ -272,6 +334,7 @@ function starta() {
     }
     const nasta = S.nastaSpelare(spel);
     S.passa(spel);
+    spara();
     if (spel.spelare.length >= 2 || text) {
       $('avatar').textContent = (String(nasta).trim()[0] || '?').toUpperCase();
       $('passaText').textContent = spel.spelare.length >= 2 ? `Passa mobilen till ${nasta}` : 'Redo för nästa tecken?';
@@ -287,6 +350,7 @@ function starta() {
   function bombSmall(res) {
     for (const b of $('svar').children) b.disabled = true;
     $('seIgen').disabled = true;
+    $('frikort').disabled = true;
     fore(S.smallText(res));
   }
   setInterval(() => {
@@ -297,13 +361,18 @@ function starta() {
   }, 250);
   document.addEventListener('visibilitychange', () => {
     if (!spel || !spel.bomb) return;
-    if (document.hidden) S.pausaBomb(spel, performance.now());
+    if (document.hidden) { S.pausaBomb(spel, performance.now()); spara(); }
     else if (spel.bomb.stubin !== null && (!$('spelvy').hidden || !$('passa').hidden)) S.startaBomb(spel, performance.now());
   });
 
   function nyRunda() {
     const f = S.nastaFraga(spel);
     if (!f) { visaSlut(); return; }
+    visaFraga(f);
+    spara();
+  }
+
+  function visaFraga(f) {
     S.startaBomb(spel, performance.now());
     // J2: nivåns svårighet styr fart, vinkel och tecknare.
     if (!f.svarighet) f.svarighet = { fart: 1, vinkel: 0, tecknare: 'fast', likhet: 1 };
@@ -325,7 +394,7 @@ function starta() {
     $('aterkoppling').className = '';
     $('niva-rad').hidden = true;
     $('nasta').hidden = true;
-    $('seIgen').disabled = false;
+    $('seIgen').disabled = !!f.seIgen;
     visaVy('spelvy');
     visaPoang();
   }
@@ -341,6 +410,7 @@ function starta() {
   function valt(id, knapp) {
     const res = S.svara(spel, id);
     if (!res) return;
+    spara();
     $('seIgen').disabled = true;
     // R3: rätt och fel syns med ✓/✗ och dold text, inte bara med färg.
     const markera = (b, ratt) => {
@@ -373,6 +443,7 @@ function starta() {
 
   function visaSlut() {
     S.pausaBomb(spel, performance.now());
+    glomMatch();
     const l = S.topplista(spel);
     const vinnare = l.filter((s) => s.placering === 1).map((s) => s.namn);
     $('slutText').textContent = l.length === 1 ? `Du fick ${l[0].poang} poäng`
@@ -416,6 +487,26 @@ function starta() {
     fore();
   }
 
+  // G8: en inläst match öppnar passa-skärmen med bomben pausad. Bomben startar när spelaren
+  // trycker på knappen. En obesvarad fråga visas igen, annars dras en ny.
+  $('fortsatt').addEventListener('click', () => {
+    if (!sparad) return;
+    spel = sparad; sparad = null;
+    namn = spel.spelare.map((s) => s.namn);
+    window.__spel = spel;
+    if (scen && F.length) scen.utseende(F[0]);
+    const f = spel.fraga;
+    const oppen = f && f.svarat === null;
+    if (!oppen) S.passa(spel);
+    const vem = spel.spelare[oppen ? f.spelare : spel.haller] || spel.spelare[0];
+    $('smallText').textContent = 'Matchen är pausad';
+    $('avatar').textContent = (String(vem.namn).trim()[0] || '?').toUpperCase();
+    $('passaText').textContent = spel.spelare.length >= 2 ? `Passa mobilen till ${vem.namn}` : 'Redo att fortsätta?';
+    $('redo').textContent = `Jag är ${vem.namn} – fortsätt`;
+    redoAtgard = oppen ? () => visaFraga(f) : nyRunda;
+    visaVy('passa');
+    $('redo').focus();
+  });
   $('nasta').addEventListener('click', () => { if (spel.klart) visaSlut(); else fore(); });
   $('igen').addEventListener('click', startaSpel);
   $('nyaSpelare').addEventListener('click', () => { namn = []; visaStart(); });
