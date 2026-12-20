@@ -8368,5 +8368,78 @@
    "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
    "granskad": false
   }
+ },
+ "morfar": {
+  "ord": "morfar",
+  "lex": "20229",
+  "form": "L",
+  "rikt": "vänster",
+  "vrid": "in",
+  "start": {
+   "kontakt": "mun"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "form",
+      "till": "tum",
+      "tid": 0.4
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna och som inte får samma recept som ett befintligt tecken (01937 ger exakt samma recept som mormor).",
+   "granskad": false
+  }
+ },
+ "frukost": {
+  "ord": "frukost",
+  "lex": "17872",
+  "form": "pek",
+  "rikt": "upp",
+  "vrid": "vänster",
+  "start": {
+   "kontakt": "haka",
+   "lyft": 0.04
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "vrid",
+      "till": "in",
+      "tid": 0.25
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
  }
 }

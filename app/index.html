@@ -36,6 +36,9 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #duk{display:block;width:100%;aspect-ratio:1/1;background:var(--duk-yta);border:3px solid var(--duk-kontur);border-radius:var(--rund-liten)}
 #tecknarkort{position:relative;padding:var(--s-2)}
 #tecknarkort .etikett{position:absolute;top:var(--s-3);left:var(--s-3);margin:0;z-index:1}
+/* K8: personens namn vid figuren. Läses inte upp (aria-hidden), ingår inte i frågan. */
+.personnamn{position:absolute;top:var(--s-3);right:var(--s-3);z-index:1;padding:2px 8px;border-radius:var(--rund-liten);background:#ffffff;color:#1d2430;font-size:.85rem;font-weight:700;border:1px solid #c9d1da;pointer-events:none}
+.personnamn[hidden]{display:none}
 #aterkoppling{min-height:1.6em;text-align:center;font-weight:600;margin:var(--s-3) 0 var(--s-1)}
 .ljudknapp{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;margin-left:auto;padding:0;border-radius:var(--radie-rund);background:var(--duk-yta);color:var(--black);border:var(--linje);border-color:var(--black);box-shadow:2px 2px 0 var(--black);cursor:pointer;--kontur:var(--black)}
 .ljudknapp .ikon{width:24px;height:24px}
@@ -144,6 +147,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <div id="tecknarkort" class="kort">
       <p id="status-etikett" class="etikett">Utkast, maskinomvandlat, ogranskat</p>
       <canvas id="duk" aria-label="Tecknaren visar ett tecken"></canvas>
+      <span class="personnamn" id="personnamn" aria-hidden="true" hidden></span>
       <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL)</p>
       <p id="utkast-rad" class="utkastrad" hidden><span class="utkastmarke">Utkast</span> <a id="lexlank" target="_blank" rel="noopener" hidden>Se tecknet i Svenskt teckenspråkslexikon</a><span class="sr">Maskinomvandlat och ogranskat.</span></p>
     </div>
@@ -212,6 +216,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script src="../motor/validera.js"></script>
 <script src="../motor/signs.js"></script>
 <script src="../motor/utseende.js"></script>
+<script src="../motor/personer.js"></script>
 <script src="../motor/kontroll.js"></script>
 <script src="./ikoner.js"></script>
 <script src="./ljud.js"></script>
@@ -297,11 +302,29 @@ function starta() {
   let lagring = null;
   try { lagring = window.localStorage; } catch (e) { /* ingen lagring */ }
   // K3: tecknaren byts vid varje ny fråga på alla nivåer, aldrig samma två gånger i rad.
+  // K8: tecknaren är en av de sex personerna (TeckenPersoner), klädd efter frågans kategori.
   const U = typeof TeckenUtseende !== 'undefined' ? TeckenUtseende : null;
+  const Pers = typeof TeckenPersoner !== 'undefined' ? TeckenPersoner : null;
   let forraTecknare = null;
+  let fragaKategori; // K8: kategorin för frågan som visas (sätts före bytTecknare, som plugg.html)
+  /** K8: kategorin (id i omfang.json) för frågans tecken, eller undefined. */
+  function fragansKategori(f) {
+    const id = f && f.tecken;
+    return kategorier && id && Object.prototype.hasOwnProperty.call(kategorier, id) ? kategorier[id] : undefined;
+  }
   function bytTecknare() {
-    if (!scen || !U || !U.nastaTecknare) return;
-    forraTecknare = U.nastaTecknare(forraTecknare);
+    if (!scen) return;
+    if (Pers && Pers.nastaInomSex && Pers.personISituation) {
+      const namn = Pers.nastaInomSex(forraTecknare ? forraTecknare.id : null, Math.random);
+      forraTecknare = Pers.personISituation(namn, fragaKategori);
+      duk.style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
+      const etikett = $('personnamn');
+      etikett.textContent = namn;
+      etikett.hidden = false; // bara när figuren ritas (utan WebGL returnerar vi ovan)
+    } else {
+      if (!U || !U.nastaTecknare) return;
+      forraTecknare = U.nastaTecknare(forraTecknare);
+    }
     scen.utseende(forraTecknare);
     // Måtten följer tecknaren (sattFigur), så tidslinjerna kompileras om efter bytet (som motor/index.html).
     for (const id of Object.keys(recept)) tidslinjer[id] = Tecken.kompilera(recept[id]);
@@ -598,6 +621,7 @@ function starta() {
     // J2: nivåns svårighet styr fart, vinkel och tecknare.
     if (!f.svarighet) f.svarighet = { fart: 1, vinkel: 0, tecknare: 'fast', likhet: 1 };
     t = 0; fart = f.svarighet.fart; vinkel = f.svarighet.vinkel;
+    fragaKategori = fragansKategori(f); // K8: personen kläs efter frågans kategori
     bytTecknare(); // K3: ny tecknare för varje tecken
     const svar = $('svar');
     svar.replaceChildren();
@@ -786,6 +810,7 @@ function starta() {
       alderPerSpelare: aldrar.length === namn.length ? aldrar : null });
     namn = spel.spelare.map((s) => s.namn);
     window.__spel = spel;
+    fragaKategori = fragansKategori(spel.fraga);
     bytTecknare(); // K3: tecknaren byts också vid varje fråga (visaFraga)
     fore();
   }
@@ -798,6 +823,7 @@ function starta() {
     namn = spel.spelare.map((s) => s.namn);
     grupper = spel.spelare.map((s) => s.grupp || 'Medel');
     window.__spel = spel;
+    fragaKategori = fragansKategori(spel.fraga);
     bytTecknare();
     const f = spel.fraga;
     const oppen = f && f.svarat === null;

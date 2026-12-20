@@ -1272,6 +1272,18 @@
    "av": null,
    "datum": null,
    "kommentar": ""
+  },
+  "morfar": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "frukost": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
   }
  }
 }
