@@ -288,6 +288,108 @@
    "av": null,
    "datum": null,
    "kommentar": ""
+  },
+  "hund": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "häst": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "ko": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "gris": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "älg": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "räv": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "apa": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "elefant": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "blå": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "grön": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "gul": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "vit": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "rosa": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "stor": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "liten": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "gammal": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "glad": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
   }
  }
 }

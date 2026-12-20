@@ -24,7 +24,12 @@
         "02890",
         "10053",
         "11736",
-        "19924"
+        "19924",
+        "20225",
+        "01149",
+        "00607",
+        "00604",
+        "05136"
       ],
       "not": "B41 (sprint 46): regel-ok efter en titt på regelark-01.jpg (hej: öppen, flat hand vid pannan). Ogranskat utkast tills döva granskare godkänt det."
     },
@@ -42,7 +47,8 @@
       "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer vinkelhanden ({\"form\":\"vinkel\"})? Väntar på ett tecken som använder den.",
       "forekomst": [
         "00123",
-        "11736"
+        "11736",
+        "01149"
       ]
     },
     {
@@ -60,7 +66,8 @@
       "forekomst": [
         "00083",
         "01267",
-        "09027"
+        "09027",
+        "00820"
       ]
     },
     {
@@ -152,7 +159,9 @@
       "regel-ok": "2026-12-20",
       "ark": 1,
       "not": "Närbildsark (filläget qaFil, tack med formen utbytt, framifrån och från sidan) renderat och sett en gång 2026-12-20; formen stämmer med symbolens beskrivning. Ogranskat utkast.",
-      "forekomst": []
+      "forekomst": [
+        "03390"
+      ]
     },
     {
       "kod": "U+10C93D",
@@ -164,7 +173,9 @@
       "regel-ok": "2026-12-20",
       "ark": 1,
       "not": "Närbildsark (filläget qaFil, tack med formen utbytt, framifrån och från sidan) renderat och sett en gång 2026-12-20; formen stämmer med symbolens beskrivning. Ogranskat utkast.",
-      "forekomst": []
+      "forekomst": [
+        "04399"
+      ]
     },
     {
       "kod": "U+10C942",
@@ -195,7 +206,9 @@
       "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
       "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer sprethanden ({\"form\":\"spret\"})? Väntar på ett tecken som använder den.",
       "forekomst": [
-        "05382"
+        "05382",
+        "00931",
+        "09007"
       ]
     },
     {
@@ -211,7 +224,9 @@
       "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); token stämmer med symbolens namn, ingen rättning.",
       "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång. dricka: en böjd hand vid munnen syns, men S-handens tumme över fingrarna går inte att skilja i 40 px-rutorna. Behöver ett närbildsark med större rutor för handen.",
       "forekomst": [
-        "01377"
+        "01377",
+        "20458",
+        "01374"
       ]
     },
     {
@@ -231,7 +246,11 @@
         "02664",
         "02842",
         "02847",
-        "02890"
+        "02890",
+        "03058",
+        "07660",
+        "03390",
+        "02773"
       ]
     },
     {
@@ -276,7 +295,10 @@
       "regel-ok": "2026-12-20",
       "ark": 1,
       "not": "Närbildsark (filläget qaFil, tack med formen utbytt, framifrån och från sidan) renderat och sett en gång 2026-12-20; formen stämmer med symbolens beskrivning. Ogranskat utkast.",
-      "forekomst": []
+      "forekomst": [
+        "00814",
+        "00789"
+      ]
     },
     {
       "kod": "U+10C903",
@@ -290,7 +312,10 @@
       "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": [
         "00032",
-        "02570"
+        "02570",
+        "03058",
+        "00931",
+        "00789"
       ],
       "not": "B41 (sprint 46): regel-ok efter en titt på regelark-01.jpg (hej: handen vid pannan i närbilden av ansiktet). Ogranskat utkast tills döva granskare godkänt det."
     },
@@ -323,7 +348,8 @@
       "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
       "fraga-fore": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer kinden, höger ({\"start.lage\":\"kind\"})? Väntar på ett tecken som använder den.",
       "forekomst": [
-        "10053"
+        "10053",
+        "09007"
       ]
     },
     {
@@ -338,7 +364,8 @@
       "arkfil": "regelark-01.jpg 2026-12-20",
       "forekomst": [
         "01267",
-        "01377"
+        "01377",
+        "20458"
       ],
       "not": "B41 (sprint 46): regel-ok efter en titt på regelark-01.jpg (dricka och äta: handen vid munnen i närbilden av ansiktet). Ogranskat utkast tills döva granskare godkänt det."
     },
@@ -378,7 +405,18 @@
         "02890",
         "03176",
         "05382",
-        "10053"
+        "10053",
+        "20225",
+        "03058",
+        "01149",
+        "00931",
+        "20458",
+        "01374",
+        "07660",
+        "00814",
+        "09007",
+        "00789",
+        "05136"
       ]
     },
     {
@@ -396,7 +434,9 @@
       "not": "Ges som ett steg av typen kontakt mellan rörelsestegen, inte som start.kontakt.",
       "forekomst": [
         "02570",
-        "05382"
+        "05382",
+        "03390",
+        "02773"
       ]
     },
     {
@@ -412,7 +452,10 @@
       "arkfil": "regelark-01.jpg 2026-12-20",
       "not": "B10/B33: hand ovanpå hand är kontakt mot andra (start.kontakt andra) med del och andraDel. Token följer kaffe (02042, enda förekomsten i urvalet): knutna händer med lillsidan på andra handens peksida. Andra attityder (t.ex. flata mot rygg) anger del och andraDel i receptet. Närbildsarket kontaktark-b33.jpg (B33) är sett 2026-12-20: knytnäve ovanpå knytnäve. arkfil pekar på pilotens regelark-01.jpg, där regeln också finns. Ogranskat utkast.",
       "forekomst": [
-        "02042"
+        "02042",
+        "20225",
+        "03390",
+        "05136"
       ]
     },
     {
@@ -426,7 +469,12 @@
       "fraga-fore": "Öppen fråga (B40, sprint 49): stämmer bredvid som fingertoppen (start.del pektopp) bredvid läget eller andra handens peksida (start.andraDel)? Token följer hej (00032, enda förekomsten i urvalet). För två händer sida vid sida är peksida mot peksida troligare; det får receptet ange. Regeln är inte renderad eller granskad mot ett närbildsark än.",
       "not": "Motorn har bara fasta sidolägen (pannsida, bröstsida), inget allmänt läge bredvid ett annat läge (B9). B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; bredvid: start.del pektopp och start.andraDel peksida. Token följer hej (00032, enda förekomsten i urvalet, fingertopparna vid pannans sida). Testaren ändrade start.del från peksida till pektopp, eftersom peksida gav en falsk avvikelse för hej. Ogranskat utkast.",
       "forekomst": [
-        "00032"
+        "00032",
+        "03058",
+        "00931",
+        "07660",
+        "00814",
+        "02773"
       ],
       "token": {
         "start.del": "pektopp",
@@ -514,7 +562,9 @@
         "05491",
         "10053",
         "15606",
-        "15855"
+        "15855",
+        "03390",
+        "00789"
       ]
     },
     {
@@ -553,7 +603,8 @@
         "01939",
         "05382",
         "10053",
-        "19918"
+        "19918",
+        "01374"
       ]
     },
     {
@@ -574,7 +625,12 @@
         "00234",
         "00278",
         "03176",
-        "03442"
+        "03442",
+        "00931",
+        "00820",
+        "01374",
+        "02773",
+        "09007"
       ]
     },
     {
@@ -594,7 +650,8 @@
       "not": "Fram och tillbaka: ett för-steg upp och ett ned (eller upprepa). E4 (sprint 62): token steg.tur true, handen förs åt tokenens håll och tillbaka, ett par gånger (upprepa n 2, halva längden och tiden per sträcka). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast.",
       "forekomst": [
         "02158",
-        "05627"
+        "05627",
+        "00814"
       ]
     },
     {
@@ -638,7 +695,10 @@
         "02847",
         "05382",
         "15606",
-        "24114"
+        "24114",
+        "04399",
+        "01374",
+        "02773"
       ]
     },
     {
@@ -657,7 +717,8 @@
         "00234",
         "02365",
         "02570",
-        "05382"
+        "05382",
+        "00931"
       ]
     },
     {
@@ -678,7 +739,10 @@
         "00123",
         "09027",
         "11736",
-        "24114"
+        "24114",
+        "01149",
+        "00820",
+        "09007"
       ]
     },
     {
@@ -713,7 +777,11 @@
       "forekomst": [
         "00083",
         "00278",
-        "00646"
+        "00646",
+        "04399",
+        "00931",
+        "01374",
+        "02773"
       ]
     },
     {
@@ -729,7 +797,8 @@
       "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); token stämmer med symbolens namn, ingen rättning.",
       "fraga-fore": "Öppen fråga: stämmer rörelsen för modifikator: uppåt (steg.hall upp) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
-        "01377"
+        "01377",
+        "01374"
       ]
     },
     {
@@ -778,7 +847,9 @@
       "ark": 0,
       "fraga": "Öppen fråga: stämmer spelar (steg.fingrar spela) mot motorns fingerrörelse från B34? Ingen har granskat regeln mot ett ark än.",
       "not": "Fingrarna spelar under rörelsen läggs som steg.fingrar spela på senaste steget (B7, motorn från B34). Token tillagd 2026-12-20.",
-      "forekomst": []
+      "forekomst": [
+        "00789"
+      ]
     },
     {
       "kod": "U+10C979",
@@ -795,7 +866,9 @@
       "not": "Tvåhandsregel för händer som rör sig mot och från varandra: steg.tvahand divergera på senaste steget (B35, bygger på B10:s rörliga andra hand). Token tillagd 2026-12-20.",
       "forekomst": [
         "00646",
-        "24114"
+        "24114",
+        "00931",
+        "00607"
       ]
     },
     {
@@ -812,7 +885,8 @@
       "fraga-fore": "Öppen fråga: konvergerar (händerna förs ihop) väntar på B35; stämmer rörelsen mot närbilden i regelark-02.jpg? Regeln är inte granskad mot arket än.",
       "not": "Tvåhandsregel för händer som rör sig mot och från varandra: steg.tvahand konvergera på senaste steget (B35, bygger på B10:s rörliga andra hand). Token tillagd 2026-12-20.",
       "forekomst": [
-        "00644"
+        "00644",
+        "00604"
       ]
     },
     {
@@ -836,7 +910,9 @@
         "02847",
         "03709",
         "20361",
-        "24114"
+        "24114",
+        "00931",
+        "00607"
       ]
     },
     {
@@ -877,7 +953,14 @@
         "04538",
         "05376",
         "11736",
-        "19918"
+        "19918",
+        "20225",
+        "04399",
+        "01149",
+        "20458",
+        "07660",
+        "00604",
+        "05136"
       ]
     },
     {
@@ -891,7 +974,13 @@
       "ark": 0,
       "arkfil": "ej renderat",
       "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
-      "forekomst": [],
+      "forekomst": [
+        "20225",
+        "01149",
+        "03390",
+        "00607",
+        "00604"
+      ],
       "fraga": "Öppen fråga: stämmer attitydriktning: framåtriktad ({\"rikt\": \"fram\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
     },
     {
@@ -905,7 +994,17 @@
       "ark": 0,
       "arkfil": "ej renderat",
       "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
-      "forekomst": [],
+      "forekomst": [
+        "04399",
+        "03058",
+        "00931",
+        "00820",
+        "20458",
+        "01374",
+        "07660",
+        "00814",
+        "09007"
+      ],
       "fraga": "Öppen fråga: stämmer attitydriktning: uppåtriktad ({\"rikt\": \"upp\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
     },
     {
@@ -919,7 +1018,11 @@
       "ark": 0,
       "arkfil": "ej renderat",
       "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
-      "forekomst": [],
+      "forekomst": [
+        "02773",
+        "00789",
+        "05136"
+      ],
       "fraga": "Öppen fråga: stämmer attitydriktning: vänsterriktad ({\"rikt\": \"vänster\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
     },
     {
@@ -933,7 +1036,10 @@
       "ark": 0,
       "arkfil": "ej renderat",
       "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
-      "forekomst": [],
+      "forekomst": [
+        "03390",
+        "05136"
+      ],
       "fraga": "Öppen fråga: stämmer attitydriktning: högerriktad ({\"rikt\": \"höger\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
     },
     {
@@ -975,7 +1081,14 @@
       "ark": 0,
       "arkfil": "ej renderat",
       "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
-      "forekomst": [],
+      "forekomst": [
+        "00931",
+        "01374",
+        "07660",
+        "00814",
+        "00607",
+        "00604"
+      ],
       "fraga": "Öppen fråga: stämmer attitydvändning: vänstervänd ({\"vrid\": \"vänster\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
     },
     {
@@ -989,7 +1102,10 @@
       "ark": 0,
       "arkfil": "ej renderat",
       "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
-      "forekomst": [],
+      "forekomst": [
+        "04399",
+        "03058"
+      ],
       "fraga": "Öppen fråga: stämmer attitydvändning: framåtvänd ({\"vrid\": \"fram\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
     },
     {
@@ -1003,7 +1119,9 @@
       "ark": 0,
       "arkfil": "ej renderat",
       "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
-      "forekomst": [],
+      "forekomst": [
+        "01149"
+      ],
       "fraga": "Öppen fråga: stämmer attitydvändning: uppåtvänd ({\"vrid\": \"upp\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
     },
     {
@@ -1017,7 +1135,11 @@
       "ark": 0,
       "arkfil": "ej renderat",
       "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
-      "forekomst": [],
+      "forekomst": [
+        "00931",
+        "00607",
+        "00604"
+      ],
       "fraga": "Öppen fråga: stämmer attitydvändning: högervänd ({\"vrid\": \"höger\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
     },
     {
@@ -1031,7 +1153,13 @@
       "ark": 0,
       "arkfil": "ej renderat",
       "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
-      "forekomst": [],
+      "forekomst": [
+        "00820",
+        "20458",
+        "03390",
+        "09007",
+        "05136"
+      ],
       "fraga": "Öppen fråga: stämmer attitydvändning: inåtvänd/bakåtvänd ({\"vrid\": \"in\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
     },
     {
@@ -1045,7 +1173,13 @@
       "ark": 0,
       "arkfil": "ej renderat",
       "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
-      "forekomst": [],
+      "forekomst": [
+        "20225",
+        "01149",
+        "03390",
+        "02773",
+        "00789"
+      ],
       "fraga": "Öppen fråga: stämmer attitydvändning: nedåtvänd ({\"vrid\": \"ned\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
     },
     {
@@ -1059,7 +1193,18 @@
       "ark": 0,
       "arkfil": "ej renderat",
       "not": "B39 (sprint 45, teamets val 2026-12-20, kan ändras av produktägaren): avgränsaren är en segmentgräns utan egen rörelse; lex2recept hoppar över den (token avgr). forekomst lämnas tom med avsikt så att pilotens tecken inte parkeras på frågan nedan.",
-      "forekomst": [],
+      "forekomst": [
+        "20225",
+        "04399",
+        "01149",
+        "00931",
+        "20458",
+        "01374",
+        "07660",
+        "09007",
+        "00604",
+        "05136"
+      ],
       "fraga": "Öppen fråga: ska segmenten på var sida om avgränsaren (separator mellan artikulationsgrupper) bli separata steg i receptet i stället för att avgränsaren hoppas över?"
     },
     {
@@ -1220,7 +1365,8 @@
       "fraga": "Avgjord (E4, sprint 61): teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast, inte renderat på ett närbildsark än.",
       "forekomst": [
         "00275",
-        "02817"
+        "02817",
+        "01149"
       ],
       "not": "E4 (sprint 61): avgjord, en kort rörelse på 0,06 m och 0,3 s (token steg.langd 0.06), samma längd som halva för-rörelsen (sprint 58). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast."
     },
@@ -1328,7 +1474,12 @@
       "arkfil": "ej renderat",
       "fraga": "Öppen fråga (B40, sprint 48): stämmer näsan ({\"start.lage\":\"näsa\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
       "not": "B40 (sprint 48): vanlig symbol (578 lexikontecken). Motorn har läget näsa. Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "forekomst": [
+        "00820",
+        "01374",
+        "07660",
+        "00814"
+      ]
     },
     {
       "kod": "U+10C928",
@@ -1457,7 +1608,9 @@
       "arkfil": "ej renderat",
       "fraga": "Öppen fråga (B40, sprint 49): stämmer tumvinkelhanden: motorns L-hand, närmaste befintliga form? Regeln är inte renderad eller granskad mot ett närbildsark än.",
       "not": "B40 (sprint 48): vanlig symbol (379 lexikontecken). Motorn har vinkelhanden men inte tumvinkelhanden (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; tumvinkelhanden: motorns L-hand, närmaste befintliga form. Ogranskat utkast.",
-      "forekomst": [],
+      "forekomst": [
+        "00820"
+      ],
       "token": {
         "form": "L"
       }
@@ -1530,7 +1683,9 @@
       "arkfil": "ej renderat",
       "fraga": "Öppen fråga (B40, sprint 48): stämmer halsen ({\"start.lage\":\"hals\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
       "not": "B40 (sprint 48): vanlig symbol (306 lexikontecken). Motorn har läget hals. Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "forekomst": [
+        "02773"
+      ]
     },
     {
       "kod": "U+10C977",

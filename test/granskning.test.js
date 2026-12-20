@@ -59,10 +59,10 @@ test('okänd status avvisas', () => {
 test('saknad post och främmande id avvisas', () => {
   const g = kopia();
   delete g.tecken.dricka;
-  g.tecken.hund = post('utkast');
+  g.tecken.zebra = post('utkast');
   const fel = V.valideraGranskning(g, recept);
   assert.ok(fel.includes('dricka: saknar granskningspost'), fel.join('\n'));
-  assert.ok(fel.some((f) => f.startsWith('hund: granskningspost för tecken som inte finns')), fel.join('\n'));
+  assert.ok(fel.some((f) => f.startsWith('zebra: granskningspost för tecken som inte finns')), fel.join('\n'));
 });
 
 test('__proto__ och toString slås upp med hasOwnProperty', () => {

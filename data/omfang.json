@@ -11,12 +11,12 @@
     { "id": "mat-fika", "namn": "Mat och fika", "ordning": 7, "tecken": ["kaffe", "bröd", "vatten", "fika", "glass", "te", "ost", "socker", "godis", "tårta", "fisk"] },
     { "id": "tid", "namn": "Tid", "ordning": 8, "tecken": [] },
     { "id": "siffror", "namn": "Siffror", "ordning": 9, "tecken": [] },
-    { "id": "farger", "namn": "Färger", "ordning": 10, "tecken": [] },
-    { "id": "djur", "namn": "Djur", "ordning": 11, "tecken": [] },
+    { "id": "farger", "namn": "Färger", "ordning": 10, "tecken": ["blå", "grön", "gul", "vit", "rosa"] },
+    { "id": "djur", "namn": "Djur", "ordning": 11, "tecken": ["hund", "häst", "ko", "gris", "älg", "räv", "apa", "elefant"] },
     { "id": "hemma-skola-jobb", "namn": "Hemma, skola och jobb", "ordning": 12, "tecken": [] },
     { "id": "resa-vader", "namn": "Resa och väder", "ordning": 13, "tecken": ["bil"] },
     { "id": "vardagsverb", "namn": "Vardagsverb", "ordning": 14, "tecken": ["äta", "dricka"] },
-    { "id": "beskrivande", "namn": "Beskrivande ord", "ordning": 15, "tecken": ["bra"] }
+    { "id": "beskrivande", "namn": "Beskrivande ord", "ordning": 15, "tecken": ["bra", "stor", "liten", "gammal", "glad"] }
   ],
   "raddningspaket": [
     { "ord": "igen", "id": "igen", "recept": true },

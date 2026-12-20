@@ -23,6 +23,28 @@ Inga.
 | regelfråga | öppen regelfråga | 1 | bil |
 | Summa |  | 2 |  |
 
+## Pilotrapport (sprint 64, E4 Djur, färger och beskrivande)
+
+Körda med lex2recept och motorns kontroller (alla förvalda tecknare) mot den lokala lexikondumpen 2026-12-20.
+Variant enligt A8 (tydlig-3d): första varianten som klarar kontrollerna. Munspår neutrala, attityd enligt
+lexikonet (teamets val 2026-12-20, kan ändras av produktägaren). Nya i spelet (ogranskade utkast med lexikonlänk):
+- djur (ny kategori): hund (20225), häst (04399), ko (03058), gris (01149), älg (00931), räv (00820), apa (20458), elefant (01374).
+- färger: blå (07660), grön (00814), gul (03390), vit (02773), rosa (09007).
+- beskrivande: stor (00607), liten (00604), gammal (00789), glad (05136).
+17 nya tecken, spelet har nu 65.
+
+Öppna frågor: rosa använder O-handen (U+10C946) och glad bröstet (U+10C913). Båda raderna hör till B39:s 14 extra
+rader med öppen fråga och tom forekomst, så forekomst lämnades tom där; regeln ska ses på ett närbildsark.
+
+Parkerade (lucka-kod):
+- katt (00344), björn (05034), fågel (03275), anka (01240): kollisionskontrollen (handen in i bålen eller huvudet).
+- mus (03635, 04443), lejon (01639), fågel (19356), apa (01539, 05890), räv (01770): bruten handled (K-kontroll).
+- älg (05454): för snabbt (K-kontroll).
+- får (03536), svart (00017): förs vänster (U+10C962) och bröstet är B39-rader med öppen fråga (regelfråga).
+- ny (08479): handformen byts från N-handen till flata handen; snapshotens formlista ser inte bytet (regelfråga).
+- höna, kanin, orm, uggla, fjäril och övriga varianter: lucka i lex2recept (28 varianter, mest B28 och B6).
+- fisk finns redan (sprint 63).
+
 ## Pilotrapport (sprint 63, E4 Mat och fika)
 
 Körda med lex2recept mot den lokala lexikondumpen 2026-12-20. Nya i spelet (ogranskade utkast med

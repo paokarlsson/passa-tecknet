@@ -161,6 +161,20 @@
     T: { f: [[84, 4, 2, 0], F.knuten, F.knuten, F.knuten], t: [70, 4, 0, 0] },
     nyp: { f: [[52, 58, 28, 0], F.knuten, F.knuten, F.knuten], t: [34, 70, 12, 22] },
     avslappnad: { f: [F.los, [26, 32, 18, 0], [30, 36, 20, 0], [34, 38, 22, 0]], t: [30, 40, 12, 14] },
+    // B6 (sprint 64): tre handformer som är bland lexikonets vanligaste som saknar token i
+    // data/lexikon/symboler.json (räknat på den lokala dumpen 2026-12-20). Siffran 2 är V och
+    // siffran 5 är spret, så bara siffran 3 saknades. Formerna ligger före B31/B32-blocket eftersom
+    // test/handform.test.js kräver att B31/B32 ligger sist. Mappningen i symboler.json och
+    // närbildskontrollen (regelark) återstår; tills dess är formerna ogranskade utkast.
+    // W-handen (U+10C930, «tre gånger», «klockan tre»): siffran 3 och handalfabetets W.
+    // Pek-, lång- och ringfinger raka och isär, lillfingret knutet, tummen över lillfingret
+    tre: { f: [sp(F.rak, 12), sp(F.rak, 1), sp(F.rak, -11), F.knuten], t: [47, 55, 47, 54] },
+    // D-handen (U+10C9AB, «taxi», «måne»): handalfabetets D. Pekfingret rakt, de andra
+    // fingrarna rundade som i O med topparna mot tummen
+    D: { f: [F.rak, [50, 60, 34, 0], [52, 60, 34, 0], [54, 58, 34, 0]], t: [30, 84, 20, 30] },
+    // Böjda tupphanden (U+10C92F, «dinosaurie»): fingrarna samlade och raka men böjda i den inre
+    // knogen, topparna mot den motställda tummen som en näbb
+    bojdTupp: { f: [[62, 14, 8, 2], [64, 14, 8, 0], [64, 14, 8, -2], [62, 16, 8, -4]], t: [34, 80, 6, 8] },
     // Dubbelkroken (U+10C93D, B31): pek- och långfinger i krok och lite isär, ring- och lillfinger knutna, tummen som i V
     dubbelkrok: { f: [sp(F.krok, 9), sp(F.krok, -7), F.knuten, F.knuten], t: [47, 55, 47, 54] },
     // Stora nyphanden (932, B31): pekfingret och tummen bildar en stor öppen nyp med glipa, rundare än nyp, de andra knutna

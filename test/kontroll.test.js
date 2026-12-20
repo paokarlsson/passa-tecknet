@@ -241,12 +241,13 @@ test('kontrolleraTecken samlar alla tre kontrollerna och ger samma svar som var 
 // långsam (t.ex. en O(n²)-regression), inte jitter på maskinen. Därför körs
 // först ett uppvärmningsvarv (JIT och cachar), sedan mäts hela slingan
 // 3 gånger och den snabbaste tiden används.
-test('tidstest: 6 recept × 10 tecknare kontrolleras på under 3000 ms (bästa av 3, efter uppvärmning)', () => {
+test('tidstest: alla recept × 10 tecknare kontrolleras inom tidsgränsen (10 ms per kontroll, minst 3000 ms, bästa av 3)', () => {
   const { performance } = require('node:perf_hooks');
   const recept = Object.values(R);
   const tecknare = U.FORVAL;
   assert.ok(recept.length >= 6 && tecknare.length >= 10);
-  const GRANS_MS = 3000;
+  // Gränsen följer antalet kontroller så att fler tecken inte gör testet rött (sprint 64: 65 recept).
+  const GRANS_MS = Math.max(3000, 10 * recept.length * tecknare.length);
   const VARV = 3;
   const tider = [];
   try {

@@ -53,3 +53,20 @@ id;ord;regel;varianter;formbeskrivning
 02740;godis;tydlig-3d;02740,07717;Pekfingret, framåtriktat och vänstervänt, upprepade kontakter ovanpå pekfingret, högerriktat och inåtvänt
 03709;tårta;tydlig-3d;03709,18400;Måtthanden, uppåtriktad och framåtvänd, förs i vänstergående cirkel med bibehållen kontakt ovanpå flata handen, högerriktad och uppåtvänd
 00234;fisk;tydlig-3d;00234,02895;Flata handen, framåtriktad och vänstervänd, förs framåt med upprepade upp och nedvridningar
+20225;hund;tydlig-3d;00222,20225;Flata handen, framåtriktad och nedåtvänd, upprepade kontakter ovanpå flata handen, framåtriktad och nedåtvänd
+04399;häst;tydlig-3d;04399,09619;Dubbelkroken, uppåtriktad och framåtvänd, slås framåt, upprepas
+03058;ko;tydlig-3d;03058,07836,09680,15484;Pekfingrar, uppåtriktade och framåtvända, kontakt bredvid respektive sida av pannan
+01149;gris;tydlig-3d;01149,01918;Vinkelhanden, framåtriktad och nedåtvänd, kontakt ovanpå flata handen, framåtriktad och uppåtvänd, förs sedan kort framåt samtidigt som den förändras till flata handen, upprepas
+00931;älg;tydlig-3d;00931,01084,05454;Sprethänder, uppåtriktade och vända mot varandra, kontakt vid respektive sida av pannan, förs framåt och från varandra samtidigt som de vrids framåt
+00820;räv;tydlig-3d;00820,01770,02770,09932,09943,14127,17996;Tumvinkelhanden, uppåtriktad och inåtvänd, förs framåt från näsan samtidigt som den förändras till A-hand
+20458;apa;tydlig-3d;01539,04677,05890,20457,20458,20502;S-handen, uppåtriktad och inåtvänd, upprepade kontakter med munnen
+01374;elefant;tydlig-3d;01374;S-handen, uppåtriktad och vänstervänd, kontakt med näsan, förs nedåt samtidigt som den slås framåt, förs slutligen framåt samtidigt som den slås uppåt
+07660;blå;tydlig-3d;02647,07660,09351;Pekfingret, uppåtriktat och vänstervänt, upprepade kontakter bredvid näsan
+00814;grön;tydlig-3d;00419,00814,09584,20372;4-handen, uppåtriktad och vänstervänd, förs upp och ner med bibehållen kontakt vid sidan av näsan
+03390;gul;tydlig-3d;03390,09588,20017;Stora nyphanden, framåtriktad och nedåtvänd, förs åt höger med medial kontakt ovanpå pekfingret, högerriktat och inåtvänt
+02773;vit;tydlig-3d;02773,10323;Pekfingret, inåtriktat och nedåtvänt, förs framåt med medial kontakt bredvid halsen samtidigt som det slås framåt 
+09007;rosa;tydlig-3d;01098,09007;O-handen, uppåtriktad och inåtvänd, kontakt bredvid kinden, förs framåt samtidigt som den förändras till sprethand
+00607;stor;tydlig-3d;00607,01116,05680,18883,20217,20491,20578,20579;Flata händer, framåtriktade och vända mot varandra, förs från varandra
+00604;liten;tydlig-3d;00256,00604,02724,19410;Flata händer, framåtriktade och vända mot varandra, förs mot varandra, upprepas
+00789;gammal;tydlig-3d;00789,01934,05348,07407,09565,20477;4-handen, vänsterriktad och nedåtvänd, förs åt höger med spelande fingrar och bibehållen kontakt med pannan
+05136;glad;tydlig-3d;00165,05136,09573;Flata händer, riktade mot varandra och inåtvända, den högra ovanför den vänstra, upprepade kontakter med bröstet

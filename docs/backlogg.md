@@ -30,7 +30,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B3 | Recepten som data/tecken.json | 1 Grund | Måste | Klar | S | Recepten laddas ur en JSON-fil. Rundturen är testad: samma tidslinje för sex av sex. | B1 |
 | B4 | Receptschema och validering | 1 Grund | Måste | Klar | S | Ett fel i ett recept ger ett begripligt felmeddelande med tecken och fält, inte en trasig figur. | B3 |
 | B5 | Tester i Node | 1 Grund | Måste | Klar | S | Alla recept kompilerar, inga NaN, händerna inom räckhåll, på alla tio tecknare. | B3 |
-| B6 | Fler handformer | 3 Innehåll | Måste | Att göra | L | De 30 vanligaste handformerna i lexikonet finns (i dag 19) och är kontrollerade i närbild. | B1 |
+| B6 | Fler handformer | 3 Innehåll | Måste | Pågår | L | De 30 vanligaste handformerna i lexikonet finns (i dag 19) och är kontrollerade i närbild. | B1 |
 | B7 | Formbyte och böjda fingrar under rörelse | 2 Prototyp | Måste | Klar | M | Steget form kan gå samtidigt med för, båge och cirkel. B19 och B20 är gröna. Formbytessymbolen har en token, och rapporten visar hur många tecken som låses upp (cirka 1 074 med det som enda lucka). | B26 |
 | B8 | Fler rörelser | 2 Prototyp | Måste | Klar | M | Båge, sicksack, spiral, slag och upprepning som krymper finns som rörelsesteg. | B1 |
 | B9 | Fler lägen på kroppen | 3 Innehåll | Bör | Att göra | M | Överarm, underarm, handled, armbåge, handrygg, axel och höft går att sikta på. | B1 |
