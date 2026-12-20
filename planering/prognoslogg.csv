@@ -1504,3 +1504,775 @@ nr;tid;sprint;id;falt;gammalt;nytt;faktor;metod;orsak
 1503;2026-12-20T09:40:10.000Z;5;P5;est_output;32049;29071;0.4310;kalibrering (global);Sprint 5: faktiskt/prognos output = 0.814
 1504;2026-12-20T09:40:10.000Z;5;TOTAL;kvar_total;506817367;470541747;1.1491;sprintutfall + kalibrering;Sprint 5: 3 uppgifter arbetade, 96 prognoser omräknade. Kvar 148.9 sprintar
 1505;2026-12-20T09:40:10.000Z;5;TOTAL;kvar_minuter;675;670;0.4499;sprintutfall + tidskalibrering;Sprint 5: 5.5 min mot prognos 5.5 min (kvot 1.002)
+1506;2026-12-20T09:45:04.770Z;5;Q2;est_total;;5217409;1.1594;ny uppgift;Retro 1 beslöt byte från kvot-EMA till kapacitetsmodell. Skattat av orkestreraren: större omskrivning av prognos.mjs, tester och panel.
+1507;2026-12-20T09:45:04.770Z;5;Q2;est_output;;38721;0.6453;ny uppgift;Retro 1 beslöt byte från kvot-EMA till kapacitetsmodell. Skattat av orkestreraren: större omskrivning av prognos.mjs, tester och panel.
+1508;2026-12-20T09:45:04.770Z;5;TOTAL;kvar_total;470541747;475759156;;ny uppgift;Ny uppgift Q2: Kapacitetsmodell för prognoserna
+1509;2026-12-20T09:51:55.000Z;5;PARAM;C_T;1.1491;3514383.0000;;modellbyte;Skattat ur sprint 1–5 (n=5), sd=477475.392. Retro 1: kostnad per sprint × sprintar
+1510;2026-12-20T09:51:55.000Z;5;PARAM;C_O;0.4310;26386.8000;;modellbyte;Skattat ur sprint 1–5 (n=5), sd=8058.473. Retro 1: kostnad per sprint × sprintar
+1511;2026-12-20T09:51:55.000Z;5;PARAM;V;;1.1100;;modellbyte;Skattat ur sprint 1–5 (n=5), sd=0.235. Retro 1: kostnad per sprint × sprintar
+1512;2026-12-20T09:51:55.000Z;5;PARAM;D;0.4499;4.7000;;modellbyte;Skattat ur sprint 1–5 (n=5). Retro 1: kostnad per sprint × sprintar
+1513;2026-12-20T09:51:55.000Z;5;PARAM;G;;0.2875;;modellbyte;Skattat ur sprint 1–5 (n=5). Retro 1: kostnad per sprint × sprintar
+1514;2026-12-20T09:51:55.000Z;5;PARAM;B;;2587768.5676;;modellbyte;Skattat ur sprint 1–5 (n=5). Retro 1: kostnad per sprint × sprintar
+1515;2026-12-20T09:51:55.000Z;5;A1;est_total;1216138;1583055;1.3017;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1516;2026-12-20T09:51:55.000Z;5;A1;est_output;10015;11886;1.1868;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1517;2026-12-20T09:51:55.000Z;5;A1;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1518;2026-12-20T09:51:55.000Z;5;A2;est_total;3188738;4749166;1.4894;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1519;2026-12-20T09:51:55.000Z;5;A2;est_output;24189;35658;1.4741;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1520;2026-12-20T09:51:55.000Z;5;A2;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1521;2026-12-20T09:51:55.000Z;5;A3;est_total;1149142;1583055;1.3776;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1522;2026-12-20T09:51:55.000Z;5;A3;est_output;8620;11886;1.3789;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1523;2026-12-20T09:51:55.000Z;5;A3;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1524;2026-12-20T09:51:55.000Z;5;A4;est_total;1137592;1583055;1.3916;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1525;2026-12-20T09:51:55.000Z;5;A4;est_output;9142;11886;1.3002;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1526;2026-12-20T09:51:55.000Z;5;A4;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1527;2026-12-20T09:51:55.000Z;5;A5;est_total;713024;1583055;2.2202;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1528;2026-12-20T09:51:55.000Z;5;A5;est_output;5782;11886;2.0557;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1529;2026-12-20T09:51:55.000Z;5;A5;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1530;2026-12-20T09:51:55.000Z;5;A6;est_total;762254;1583055;2.0768;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1531;2026-12-20T09:51:55.000Z;5;A6;est_output;5782;11886;2.0557;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1532;2026-12-20T09:51:55.000Z;5;A6;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1533;2026-12-20T09:51:55.000Z;5;A7;est_total;1258821;1583055;1.2576;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1534;2026-12-20T09:51:55.000Z;5;A7;est_output;10107;11886;1.1760;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1535;2026-12-20T09:51:55.000Z;5;A7;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1536;2026-12-20T09:51:55.000Z;5;A8;est_total;1053206;1583055;1.5031;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1537;2026-12-20T09:51:55.000Z;5;A8;est_output;8346;11886;1.4242;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1538;2026-12-20T09:51:55.000Z;5;A8;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1539;2026-12-20T09:51:55.000Z;5;A9;est_total;2298283;3166111;1.3776;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1540;2026-12-20T09:51:55.000Z;5;A9;est_output;18029;23772;1.3185;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1541;2026-12-20T09:51:55.000Z;5;A9;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1542;2026-12-20T09:51:55.000Z;5;A10;est_total;1320264;1583055;1.1990;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1543;2026-12-20T09:51:55.000Z;5;A10;est_output;10107;11886;1.1760;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1544;2026-12-20T09:51:55.000Z;5;A10;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1545;2026-12-20T09:51:55.000Z;5;A11;est_total;3930669;4749166;1.2082;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1546;2026-12-20T09:51:55.000Z;5;A11;est_output;30322;35658;1.1760;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1547;2026-12-20T09:51:55.000Z;5;A11;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1548;2026-12-20T09:51:55.000Z;5;B6;est_total;10012108;7915277;0.7906;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1549;2026-12-20T09:51:55.000Z;5;B6;est_output;87718;59430;0.6775;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1550;2026-12-20T09:51:55.000Z;5;B6;est_minuter;;10.6;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1551;2026-12-20T09:51:55.000Z;5;B7;est_total;6204276;6332222;1.0206;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1552;2026-12-20T09:51:55.000Z;5;B7;est_output;54363;47544;0.8746;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1553;2026-12-20T09:51:55.000Z;5;B7;est_minuter;;8.5;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1554;2026-12-20T09:51:55.000Z;5;B8;est_total;5422583;4749166;0.8758;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1555;2026-12-20T09:51:55.000Z;5;B8;est_output;49697;35658;0.7175;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1556;2026-12-20T09:51:55.000Z;5;B8;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1557;2026-12-20T09:51:55.000Z;5;B9;est_total;4904912;4749166;0.9682;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1558;2026-12-20T09:51:55.000Z;5;B9;est_output;43100;35658;0.8273;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1559;2026-12-20T09:51:55.000Z;5;B9;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1560;2026-12-20T09:51:55.000Z;5;B10;est_total;8651450;7915277;0.9149;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1561;2026-12-20T09:51:55.000Z;5;B10;est_output;74652;59430;0.7961;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1562;2026-12-20T09:51:55.000Z;5;B10;est_minuter;;10.6;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1563;2026-12-20T09:51:55.000Z;5;B11;est_total;12664426;9498332;0.7500;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1564;2026-12-20T09:51:55.000Z;5;B11;est_output;100661;71316;0.7085;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1565;2026-12-20T09:51:55.000Z;5;B11;est_minuter;;12.7;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1566;2026-12-20T09:51:55.000Z;5;B12;est_total;11327406;9498332;0.8385;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1567;2026-12-20T09:51:55.000Z;5;B12;est_output;87658;71316;0.8136;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1568;2026-12-20T09:51:55.000Z;5;B12;est_minuter;;12.7;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1569;2026-12-20T09:51:55.000Z;5;B13;est_total;9344634;7915277;0.8470;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1570;2026-12-20T09:51:55.000Z;5;B13;est_output;77972;59430;0.7622;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1571;2026-12-20T09:51:55.000Z;5;B13;est_minuter;;10.6;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1572;2026-12-20T09:51:55.000Z;5;B14;est_total;6674739;6332222;0.9487;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1573;2026-12-20T09:51:55.000Z;5;B14;est_output;58479;47544;0.8130;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1574;2026-12-20T09:51:55.000Z;5;B14;est_minuter;;8.5;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1575;2026-12-20T09:51:55.000Z;5;B15;est_total;2335205;1583055;0.6779;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1576;2026-12-20T09:51:55.000Z;5;B15;est_output;22742;11886;0.5226;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1577;2026-12-20T09:51:55.000Z;5;B15;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1578;2026-12-20T09:51:55.000Z;5;B16;est_total;1934523;1583055;0.8183;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1579;2026-12-20T09:51:55.000Z;5;B16;est_output;19493;11886;0.6098;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1580;2026-12-20T09:51:55.000Z;5;B16;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1581;2026-12-20T09:51:55.000Z;5;B17;est_total;8009686;7915277;0.9882;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1582;2026-12-20T09:51:55.000Z;5;B17;est_output;64976;59430;0.9146;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1583;2026-12-20T09:51:55.000Z;5;B17;est_minuter;;10.6;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1584;2026-12-20T09:51:55.000Z;5;C1;est_total;3330529;3166111;0.9506;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1585;2026-12-20T09:51:55.000Z;5;C1;est_output;24758;23772;0.9602;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1586;2026-12-20T09:51:55.000Z;5;C1;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1587;2026-12-20T09:51:55.000Z;5;C2;est_total;4458018;4749166;1.0653;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1588;2026-12-20T09:51:55.000Z;5;C2;est_output;33244;35658;1.0726;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1589;2026-12-20T09:51:55.000Z;5;C2;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1590;2026-12-20T09:51:55.000Z;5;C3;est_total;3447425;3166111;0.9184;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1591;2026-12-20T09:51:55.000Z;5;C3;est_output;25859;23772;0.9193;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1592;2026-12-20T09:51:55.000Z;5;C3;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1593;2026-12-20T09:51:55.000Z;5;C4;est_total;1378970;1583055;1.1480;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1594;2026-12-20T09:51:55.000Z;5;C4;est_output;10774;11886;1.1032;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1595;2026-12-20T09:51:55.000Z;5;C4;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1596;2026-12-20T09:51:55.000Z;5;C5;est_total;5139118;6332222;1.2322;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1597;2026-12-20T09:51:55.000Z;5;C5;est_output;38548;47544;1.2334;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1598;2026-12-20T09:51:55.000Z;5;C5;est_minuter;;8.5;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1599;2026-12-20T09:51:55.000Z;5;C6;est_total;2985557;3166111;1.0605;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1600;2026-12-20T09:51:55.000Z;5;C6;est_output;22600;23772;1.0519;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1601;2026-12-20T09:51:55.000Z;5;C6;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1602;2026-12-20T09:51:55.000Z;5;C7;est_total;2118913;1583055;0.7471;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1603;2026-12-20T09:51:55.000Z;5;C7;est_output;16126;11886;0.7371;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1604;2026-12-20T09:51:55.000Z;5;C7;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1605;2026-12-20T09:51:55.000Z;5;C8;est_total;1604689;1583055;0.9865;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1606;2026-12-20T09:51:55.000Z;5;C8;est_output;11803;11886;1.0070;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1607;2026-12-20T09:51:55.000Z;5;C8;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1608;2026-12-20T09:51:55.000Z;5;C9;est_total;4299694;4749166;1.1045;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1609;2026-12-20T09:51:55.000Z;5;C9;est_output;32251;35658;1.1056;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1610;2026-12-20T09:51:55.000Z;5;C9;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1611;2026-12-20T09:51:55.000Z;5;D1;est_total;4875396;4749166;0.9741;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1612;2026-12-20T09:51:55.000Z;5;D1;est_output;36570;35658;0.9751;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1613;2026-12-20T09:51:55.000Z;5;D1;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1614;2026-12-20T09:51:55.000Z;5;D2;est_total;6870867;7915277;1.1520;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1615;2026-12-20T09:51:55.000Z;5;D2;est_output;51538;59430;1.1531;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1616;2026-12-20T09:51:55.000Z;5;D2;est_minuter;;10.6;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1617;2026-12-20T09:51:55.000Z;5;D3;est_total;7708677;9498332;1.2322;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1618;2026-12-20T09:51:55.000Z;5;D3;est_output;57822;71316;1.2334;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1619;2026-12-20T09:51:55.000Z;5;D3;est_minuter;;12.7;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1620;2026-12-20T09:51:55.000Z;5;D4;est_total;5171137;4749166;0.9184;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1621;2026-12-20T09:51:55.000Z;5;D4;est_output;38788;35658;0.9193;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1622;2026-12-20T09:51:55.000Z;5;D4;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1623;2026-12-20T09:51:55.000Z;5;D5;est_total;679841;1583055;2.3286;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1624;2026-12-20T09:51:55.000Z;5;D5;est_output;5782;11886;2.0557;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1625;2026-12-20T09:51:55.000Z;5;D5;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1626;2026-12-20T09:51:55.000Z;5;D6;est_total;3040343;3166111;1.0414;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1627;2026-12-20T09:51:55.000Z;5;D6;est_output;22600;23772;1.0519;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1628;2026-12-20T09:51:55.000Z;5;D6;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1629;2026-12-20T09:51:55.000Z;5;D7;est_total;5515880;6332222;1.1480;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1630;2026-12-20T09:51:55.000Z;5;D7;est_output;40943;47544;1.1612;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1631;2026-12-20T09:51:55.000Z;5;D7;est_minuter;;8.5;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1632;2026-12-20T09:51:55.000Z;5;D8;est_total;629411;0;0.0000;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1633;2026-12-20T09:51:55.000Z;5;D8;est_output;5278;0;0.0000;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1634;2026-12-20T09:51:55.000Z;5;D8;est_minuter;;0.0;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1635;2026-12-20T09:51:55.000Z;5;E1;est_total;1421410;1583055;1.1137;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1636;2026-12-20T09:51:55.000Z;5;E1;est_output;11403;11886;1.0424;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1637;2026-12-20T09:51:55.000Z;5;E1;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1638;2026-12-20T09:51:55.000Z;5;E2;est_total;2298283;1583055;0.6888;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1639;2026-12-20T09:51:55.000Z;5;E2;est_output;17239;11886;0.6895;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1640;2026-12-20T09:51:55.000Z;5;E2;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1641;2026-12-20T09:51:55.000Z;5;E3;est_total;8043992;7915277;0.9840;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1642;2026-12-20T09:51:55.000Z;5;E3;est_output;60337;59430;0.9850;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1643;2026-12-20T09:51:55.000Z;5;E3;est_minuter;;10.6;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1644;2026-12-20T09:51:55.000Z;5;E4;est_total;7469421;7915277;1.0597;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1645;2026-12-20T09:51:55.000Z;5;E4;est_output;53872;59430;1.1032;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1646;2026-12-20T09:51:55.000Z;5;E4;est_minuter;;10.6;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1647;2026-12-20T09:51:55.000Z;5;E5;est_total;11491417;11081388;0.9643;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1648;2026-12-20T09:51:55.000Z;5;E5;est_output;86195;83202;0.9653;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1649;2026-12-20T09:51:55.000Z;5;E5;est_minuter;;14.8;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1650;2026-12-20T09:51:55.000Z;5;E6;est_total;8043992;9498332;1.1808;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1651;2026-12-20T09:51:55.000Z;5;E6;est_output;58182;71316;1.2257;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1652;2026-12-20T09:51:55.000Z;5;E6;est_minuter;;12.7;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1653;2026-12-20T09:51:55.000Z;5;E7;est_total;12065987;11081388;0.9184;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1654;2026-12-20T09:51:55.000Z;5;E7;est_output;90505;83202;0.9193;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1655;2026-12-20T09:51:55.000Z;5;E7;est_minuter;;14.8;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1656;2026-12-20T09:51:55.000Z;5;E8;est_total;11491417;12664443;1.1021;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1657;2026-12-20T09:51:55.000Z;5;E8;est_output;81886;95088;1.1612;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1658;2026-12-20T09:51:55.000Z;5;E8;est_minuter;;16.9;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1659;2026-12-20T09:51:55.000Z;5;E9;est_total;12065987;11081388;0.9184;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1660;2026-12-20T09:51:55.000Z;5;E9;est_output;90505;83202;0.9193;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1661;2026-12-20T09:51:55.000Z;5;E9;est_minuter;;14.8;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1662;2026-12-20T09:51:55.000Z;5;E10;est_total;8618562;9498332;1.1021;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1663;2026-12-20T09:51:55.000Z;5;E10;est_output;62492;71316;1.1412;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1664;2026-12-20T09:51:55.000Z;5;E10;est_minuter;;12.7;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1665;2026-12-20T09:51:55.000Z;5;E11;est_total;13215129;12664443;0.9583;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1666;2026-12-20T09:51:55.000Z;5;E11;est_output;99125;95088;0.9593;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1667;2026-12-20T09:51:55.000Z;5;E11;est_minuter;;16.9;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1668;2026-12-20T09:51:55.000Z;5;E12;est_total;11491417;12664443;1.1021;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1669;2026-12-20T09:51:55.000Z;5;E12;est_output;84040;95088;1.1315;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1670;2026-12-20T09:51:55.000Z;5;E12;est_minuter;;16.9;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1671;2026-12-20T09:51:55.000Z;5;E13;est_total;18386267;17413609;0.9471;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1672;2026-12-20T09:51:55.000Z;5;E13;est_output;137913;130745;0.9480;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1673;2026-12-20T09:51:55.000Z;5;E13;est_minuter;;23.3;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1674;2026-12-20T09:51:55.000Z;5;E14;est_total;1378970;1583055;1.1480;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1675;2026-12-20T09:51:55.000Z;5;E14;est_output;10774;11886;1.1032;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1676;2026-12-20T09:51:55.000Z;5;E14;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1677;2026-12-20T09:51:55.000Z;5;E15;est_total;2569559;3166111;1.2322;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1678;2026-12-20T09:51:55.000Z;5;E15;est_output;19274;23772;1.2334;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1679;2026-12-20T09:51:55.000Z;5;E15;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1680;2026-12-20T09:51:55.000Z;5;F1;est_total;125883;0;0.0000;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1681;2026-12-20T09:51:55.000Z;5;F1;est_output;2111;0;0.0000;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1682;2026-12-20T09:51:55.000Z;5;F1;est_minuter;;0.0;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1683;2026-12-20T09:51:55.000Z;5;F2;est_total;5220696;4749166;0.9097;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1684;2026-12-20T09:51:55.000Z;5;F2;est_output;38728;35658;0.9207;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1685;2026-12-20T09:51:55.000Z;5;F2;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1686;2026-12-20T09:51:55.000Z;5;F3;est_total;1378970;1583055;1.1480;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1687;2026-12-20T09:51:55.000Z;5;F3;est_output;10774;11886;1.1032;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1688;2026-12-20T09:51:55.000Z;5;F3;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1689;2026-12-20T09:51:55.000Z;5;F4;est_total;1264056;1583055;1.2524;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1690;2026-12-20T09:51:55.000Z;5;F4;est_output;9481;11886;1.2537;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1691;2026-12-20T09:51:55.000Z;5;F4;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1692;2026-12-20T09:51:55.000Z;5;F5;est_total;1757849;1583055;0.9006;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1693;2026-12-20T09:51:55.000Z;5;F5;est_output;13492;11886;0.8810;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1694;2026-12-20T09:51:55.000Z;5;F5;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1695;2026-12-20T09:51:55.000Z;5;F6;est_total;2800702;3166111;1.1305;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1696;2026-12-20T09:51:55.000Z;5;F6;est_output;21441;23772;1.1087;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1697;2026-12-20T09:51:55.000Z;5;F6;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1698;2026-12-20T09:51:55.000Z;5;F7;est_total;1939974;3166111;1.6320;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1699;2026-12-20T09:51:55.000Z;5;F7;est_output;14552;23772;1.6336;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1700;2026-12-20T09:51:55.000Z;5;F7;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1701;2026-12-20T09:51:55.000Z;5;G1;est_total;9351401;7915277;0.8464;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1702;2026-12-20T09:51:55.000Z;5;G1;est_output;65886;59430;0.9020;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1703;2026-12-20T09:51:55.000Z;5;G1;est_minuter;;10.6;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1704;2026-12-20T09:51:55.000Z;5;G2;est_total;3117134;3166111;1.0157;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1705;2026-12-20T09:51:55.000Z;5;G2;est_output;23531;23772;1.0102;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1706;2026-12-20T09:51:55.000Z;5;G2;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1707;2026-12-20T09:51:55.000Z;5;G3;est_total;5794851;4749166;0.8195;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1708;2026-12-20T09:51:55.000Z;5;G3;est_output;43516;35658;0.8194;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1709;2026-12-20T09:51:55.000Z;5;G3;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1710;2026-12-20T09:51:55.000Z;5;G4;est_total;6668044;6332222;0.9496;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1711;2026-12-20T09:51:55.000Z;5;G4;est_output;49359;47544;0.9632;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1712;2026-12-20T09:51:55.000Z;5;G4;est_minuter;;8.5;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1713;2026-12-20T09:51:55.000Z;5;G5;est_total;3414649;3166111;0.9272;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1714;2026-12-20T09:51:55.000Z;5;G5;est_output;25777;23772;0.9222;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1715;2026-12-20T09:51:55.000Z;5;G5;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1716;2026-12-20T09:51:55.000Z;5;G7;est_total;4665298;4749166;1.0180;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1717;2026-12-20T09:51:55.000Z;5;G7;est_output;35218;35658;1.0125;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1718;2026-12-20T09:51:55.000Z;5;G7;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1719;2026-12-20T09:51:55.000Z;5;G8;est_total;1741136;1583055;0.9092;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1720;2026-12-20T09:51:55.000Z;5;G8;est_output;12888;11886;0.9223;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1721;2026-12-20T09:51:55.000Z;5;G8;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1722;2026-12-20T09:51:55.000Z;5;G9;est_total;1246853;1583055;1.2696;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1723;2026-12-20T09:51:55.000Z;5;G9;est_output;9412;11886;1.2629;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1724;2026-12-20T09:51:55.000Z;5;G9;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1725;2026-12-20T09:51:55.000Z;5;G10;est_total;2924131;3166111;1.0828;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1726;2026-12-20T09:51:55.000Z;5;G10;est_output;22323;23772;1.0649;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1727;2026-12-20T09:51:55.000Z;5;G10;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1728;2026-12-20T09:51:55.000Z;5;G11;est_total;3732239;3166111;0.8483;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1729;2026-12-20T09:51:55.000Z;5;G11;est_output;28139;23772;0.8448;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1730;2026-12-20T09:51:55.000Z;5;G11;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1731;2026-12-20T09:51:55.000Z;5;H2;est_total;2527210;1583055;0.6264;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1732;2026-12-20T09:51:55.000Z;5;H2;est_output;19092;11886;0.6226;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1733;2026-12-20T09:51:55.000Z;5;H2;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1734;2026-12-20T09:51:55.000Z;5;H3;est_total;3845028;3166111;0.8234;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1735;2026-12-20T09:51:55.000Z;5;H3;est_output;29459;23772;0.8070;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1736;2026-12-20T09:51:55.000Z;5;H3;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1737;2026-12-20T09:51:55.000Z;5;H4;est_total;1787007;1583055;0.8859;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1738;2026-12-20T09:51:55.000Z;5;H4;est_output;13691;11886;0.8682;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1739;2026-12-20T09:51:55.000Z;5;H4;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1740;2026-12-20T09:51:55.000Z;5;H5;est_total;1613080;1583055;0.9814;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1741;2026-12-20T09:51:55.000Z;5;H5;est_output;12359;11886;0.9617;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1742;2026-12-20T09:51:55.000Z;5;H5;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1743;2026-12-20T09:51:55.000Z;5;H6;est_total;2663914;1583055;0.5943;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1744;2026-12-20T09:51:55.000Z;5;H6;est_output;20410;11886;0.5824;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1745;2026-12-20T09:51:55.000Z;5;H6;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1746;2026-12-20T09:51:55.000Z;5;H7;est_total;2456007;1583055;0.6446;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1747;2026-12-20T09:51:55.000Z;5;H7;est_output;19092;11886;0.6226;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1748;2026-12-20T09:51:55.000Z;5;H7;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1749;2026-12-20T09:51:55.000Z;5;H8;est_total;4212017;3166111;0.7517;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1750;2026-12-20T09:51:55.000Z;5;H8;est_output;32271;23772;0.7366;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1751;2026-12-20T09:51:55.000Z;5;H8;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1752;2026-12-20T09:51:55.000Z;5;H9;est_total;2228790;1583055;0.7103;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1753;2026-12-20T09:51:55.000Z;5;H9;est_output;17076;11886;0.6961;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1754;2026-12-20T09:51:55.000Z;5;H9;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1755;2026-12-20T09:51:55.000Z;5;H10;est_total;4983725;4749166;0.9529;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1756;2026-12-20T09:51:55.000Z;5;H10;est_output;38183;35658;0.9339;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1757;2026-12-20T09:51:55.000Z;5;H10;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1758;2026-12-20T09:51:55.000Z;5;H11;est_total;1150941;1583055;1.3754;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1759;2026-12-20T09:51:55.000Z;5;H11;est_output;8838;11886;1.3449;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1760;2026-12-20T09:51:55.000Z;5;H11;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1761;2026-12-20T09:51:55.000Z;5;H12;est_total;3606956;3166111;0.8778;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1762;2026-12-20T09:51:55.000Z;5;H12;est_output;27947;23772;0.8506;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1763;2026-12-20T09:51:55.000Z;5;H12;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1764;2026-12-20T09:51:55.000Z;5;I1;est_total;1888233;1583055;0.8384;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1765;2026-12-20T09:51:55.000Z;5;I1;est_output;13965;11886;0.8511;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1766;2026-12-20T09:51:55.000Z;5;I1;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1767;2026-12-20T09:51:55.000Z;5;I2;est_total;3723644;4749166;1.2754;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1768;2026-12-20T09:51:55.000Z;5;I2;est_output;27930;35658;1.2767;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1769;2026-12-20T09:51:55.000Z;5;I2;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1770;2026-12-20T09:51:55.000Z;5;I3;est_total;2298283;3166111;1.3776;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1771;2026-12-20T09:51:55.000Z;5;I3;est_output;17239;23772;1.3790;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1772;2026-12-20T09:51:55.000Z;5;I3;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1773;2026-12-20T09:51:55.000Z;5;I4;est_total;1027823;1583055;1.5402;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1774;2026-12-20T09:51:55.000Z;5;I4;est_output;7465;11886;1.5922;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1775;2026-12-20T09:51:55.000Z;5;I4;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1776;2026-12-20T09:51:55.000Z;5;I5;est_total;1320264;1583055;1.1990;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1777;2026-12-20T09:51:55.000Z;5;I5;est_output;10107;11886;1.1760;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1778;2026-12-20T09:51:55.000Z;5;I5;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1779;2026-12-20T09:51:55.000Z;5;J1;est_total;3723644;4749166;1.2754;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1780;2026-12-20T09:51:55.000Z;5;J1;est_output;27930;35658;1.2767;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1781;2026-12-20T09:51:55.000Z;5;J1;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1782;2026-12-20T09:51:55.000Z;5;J2;est_total;3723644;3166111;0.8503;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1783;2026-12-20T09:51:55.000Z;5;J2;est_output;27930;23772;0.8511;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1784;2026-12-20T09:51:55.000Z;5;J2;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1785;2026-12-20T09:51:55.000Z;5;J3;est_total;2528112;3166111;1.2524;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1786;2026-12-20T09:51:55.000Z;5;J3;est_output;19394;23772;1.2257;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1787;2026-12-20T09:51:55.000Z;5;J3;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1788;2026-12-20T09:51:55.000Z;5;J4;est_total;1149142;1583055;1.3776;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1789;2026-12-20T09:51:55.000Z;5;J4;est_output;9040;11886;1.3148;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1790;2026-12-20T09:51:55.000Z;5;J4;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1791;2026-12-20T09:51:55.000Z;5;J5;est_total;1835032;1583055;0.8627;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1792;2026-12-20T09:51:55.000Z;5;J5;est_output;13965;11886;0.8511;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1793;2026-12-20T09:51:55.000Z;5;J5;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1794;2026-12-20T09:51:55.000Z;5;K3;est_total;1149142;1583055;1.3776;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1795;2026-12-20T09:51:55.000Z;5;K3;est_output;8620;11886;1.3789;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1796;2026-12-20T09:51:55.000Z;5;K3;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1797;2026-12-20T09:51:55.000Z;5;K4;est_total;4007194;3166111;0.7901;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1798;2026-12-20T09:51:55.000Z;5;K4;est_output;27930;23772;0.8511;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1799;2026-12-20T09:51:55.000Z;5;K4;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1800;2026-12-20T09:51:55.000Z;5;K5;est_total;2517643;3166111;1.2576;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1801;2026-12-20T09:51:55.000Z;5;K5;est_output;18285;23772;1.3001;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1802;2026-12-20T09:51:55.000Z;5;K5;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1803;2026-12-20T09:51:55.000Z;5;K6;est_total;5450857;6332222;1.1617;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1804;2026-12-20T09:51:55.000Z;5;K6;est_output;38788;47544;1.2257;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1805;2026-12-20T09:51:55.000Z;5;K6;est_minuter;;8.5;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1806;2026-12-20T09:51:55.000Z;5;K7;est_total;4480179;4749166;1.0600;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1807;2026-12-20T09:51:55.000Z;5;K7;est_output;33383;35658;1.0681;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1808;2026-12-20T09:51:55.000Z;5;K7;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1809;2026-12-20T09:51:55.000Z;5;L1;est_total;4219813;3166111;0.7503;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1810;2026-12-20T09:51:55.000Z;5;L1;est_output;38172;23772;0.6228;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1811;2026-12-20T09:51:55.000Z;5;L1;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1812;2026-12-20T09:51:55.000Z;5;L3;est_total;1687925;1583055;0.9379;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1813;2026-12-20T09:51:55.000Z;5;L3;est_output;15905;11886;0.7473;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1814;2026-12-20T09:51:55.000Z;5;L3;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1815;2026-12-20T09:51:55.000Z;5;L4;est_total;2246167;1583055;0.7048;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1816;2026-12-20T09:51:55.000Z;5;L4;est_output;20616;11886;0.5765;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1817;2026-12-20T09:51:55.000Z;5;L4;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1818;2026-12-20T09:51:55.000Z;5;L5;est_total;1540858;1583055;1.0274;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1819;2026-12-20T09:51:55.000Z;5;L5;est_output;14226;11886;0.8355;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1820;2026-12-20T09:51:55.000Z;5;L5;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1821;2026-12-20T09:51:55.000Z;5;L6;est_total;2246167;1583055;0.7048;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1822;2026-12-20T09:51:55.000Z;5;L6;est_output;20616;11886;0.5765;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1823;2026-12-20T09:51:55.000Z;5;L6;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1824;2026-12-20T09:51:55.000Z;5;L7;est_total;2038364;1583055;0.7766;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1825;2026-12-20T09:51:55.000Z;5;L7;est_output;19086;11886;0.6228;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1826;2026-12-20T09:51:55.000Z;5;L7;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1827;2026-12-20T09:51:55.000Z;5;L8;est_total;1964216;1583055;0.8059;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1828;2026-12-20T09:51:55.000Z;5;L8;est_output;18439;11886;0.6446;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1829;2026-12-20T09:51:55.000Z;5;L8;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1830;2026-12-20T09:51:55.000Z;5;L9;est_total;2460554;1583055;0.6434;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1831;2026-12-20T09:51:55.000Z;5;L9;est_output;22267;11886;0.5338;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1832;2026-12-20T09:51:55.000Z;5;L9;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1833;2026-12-20T09:51:55.000Z;5;M1;est_total;1205230;1583055;1.3135;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1834;2026-12-20T09:51:55.000Z;5;M1;est_output;9040;11886;1.3148;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1835;2026-12-20T09:51:55.000Z;5;M1;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1836;2026-12-20T09:51:55.000Z;5;M2;est_total;445060;473856;1.0647;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1837;2026-12-20T09:51:55.000Z;5;M2;est_output;3855;3558;0.9230;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1838;2026-12-20T09:51:55.000Z;5;M2;est_minuter;;0.6;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1839;2026-12-20T09:51:55.000Z;5;M3;est_total;2068455;1583055;0.7653;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1840;2026-12-20T09:51:55.000Z;5;M3;est_output;15084;11886;0.7880;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1841;2026-12-20T09:51:55.000Z;5;M3;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1842;2026-12-20T09:51:55.000Z;5;M4;est_total;2338157;3166111;1.3541;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1843;2026-12-20T09:51:55.000Z;5;M4;est_output;17104;23772;1.3899;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1844;2026-12-20T09:51:55.000Z;5;M4;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1845;2026-12-20T09:51:55.000Z;5;M5;est_total;744729;1583055;2.1257;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1846;2026-12-20T09:51:55.000Z;5;M5;est_output;5782;11886;2.0557;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1847;2026-12-20T09:51:55.000Z;5;M5;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1848;2026-12-20T09:51:55.000Z;5;N1;est_total;1320264;1583055;1.1990;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1849;2026-12-20T09:51:55.000Z;5;N1;est_output;10774;11886;1.1032;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1850;2026-12-20T09:51:55.000Z;5;N1;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1851;2026-12-20T09:51:55.000Z;5;N2;est_total;162513;0;0.0000;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1852;2026-12-20T09:51:55.000Z;5;N2;est_output;1829;0;0.0000;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1853;2026-12-20T09:51:55.000Z;5;N2;est_minuter;;0.0;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1854;2026-12-20T09:51:55.000Z;5;N3;est_total;162513;0;0.0000;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1855;2026-12-20T09:51:55.000Z;5;N3;est_output;1829;0;0.0000;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1856;2026-12-20T09:51:55.000Z;5;N3;est_minuter;;0.0;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1857;2026-12-20T09:51:55.000Z;5;N4;est_total;2118913;3166111;1.4942;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1858;2026-12-20T09:51:55.000Z;5;N4;est_output;16126;23772;1.4741;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1859;2026-12-20T09:51:55.000Z;5;N4;est_minuter;;4.2;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1860;2026-12-20T09:51:55.000Z;5;N5;est_total;1489458;1583055;1.0628;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1861;2026-12-20T09:51:55.000Z;5;N5;est_output;11803;11886;1.0070;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1862;2026-12-20T09:51:55.000Z;5;N5;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1863;2026-12-20T09:51:55.000Z;5;O1;est_total;459657;489396;1.0647;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1864;2026-12-20T09:51:55.000Z;5;O1;est_output;3855;3675;0.9533;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1865;2026-12-20T09:51:55.000Z;5;O1;est_minuter;;0.7;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1866;2026-12-20T09:51:55.000Z;5;O2;est_total;112593;0;0.0000;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1867;2026-12-20T09:51:55.000Z;5;O2;est_output;1219;0;0.0000;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1868;2026-12-20T09:51:55.000Z;5;O2;est_minuter;;0.0;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1869;2026-12-20T09:51:55.000Z;5;O3;est_total;574571;611745;1.0647;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1870;2026-12-20T09:51:55.000Z;5;O3;est_output;4721;4593;0.9729;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1871;2026-12-20T09:51:55.000Z;5;O3;est_minuter;;0.8;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1872;2026-12-20T09:51:55.000Z;5;O4;est_total;140740;0;0.0000;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1873;2026-12-20T09:51:55.000Z;5;O4;est_output;1669;0;0.0000;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1874;2026-12-20T09:51:55.000Z;5;O4;est_minuter;;0.0;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1875;2026-12-20T09:51:55.000Z;5;O5;est_total;689485;1583055;2.2960;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1876;2026-12-20T09:51:55.000Z;5;O5;est_output;5782;11886;2.0557;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1877;2026-12-20T09:51:55.000Z;5;O5;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1878;2026-12-20T09:51:55.000Z;5;O6;est_total;919313;1583055;1.7220;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1879;2026-12-20T09:51:55.000Z;5;O6;est_output;7082;11886;1.6783;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1880;2026-12-20T09:51:55.000Z;5;O6;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1881;2026-12-20T09:51:55.000Z;5;P1;est_total;1320264;1583055;1.1990;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1882;2026-12-20T09:51:55.000Z;5;P1;est_output;10774;11886;1.1032;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1883;2026-12-20T09:51:55.000Z;5;P1;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1884;2026-12-20T09:51:55.000Z;5;P2;est_total;8043992;7915277;0.9840;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1885;2026-12-20T09:51:55.000Z;5;P2;est_output;60337;59430;0.9850;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1886;2026-12-20T09:51:55.000Z;5;P2;est_minuter;;10.6;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1887;2026-12-20T09:51:55.000Z;5;P3;est_total;796148;1583055;1.9884;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1888;2026-12-20T09:51:55.000Z;5;P3;est_output;6465;11886;1.8385;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1889;2026-12-20T09:51:55.000Z;5;P3;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1890;2026-12-20T09:51:55.000Z;5;P4;est_total;1149142;1583055;1.3776;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1891;2026-12-20T09:51:55.000Z;5;P4;est_output;9637;11886;1.2334;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1892;2026-12-20T09:51:55.000Z;5;P4;est_minuter;;2.1;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1893;2026-12-20T09:51:55.000Z;5;P5;est_total;3845763;4749166;1.2349;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1894;2026-12-20T09:51:55.000Z;5;P5;est_output;29071;35658;1.2266;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1895;2026-12-20T09:51:55.000Z;5;P5;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1896;2026-12-20T09:51:55.000Z;5;Q2;est_total;5217409;4749166;0.9103;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1897;2026-12-20T09:51:55.000Z;5;Q2;est_output;38721;35658;0.9209;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1898;2026-12-20T09:51:55.000Z;5;Q2;est_minuter;;6.4;;modellbyte;Byte till kapacitetsmodell: est = es_eff × C/V (C_T=3514383, V=1.110)
+1899;2026-12-20T09:51:55.000Z;5;TOTAL;kvar_total;475759156;477916369;1.0045;modellbyte;byte från kvot-EMA till kapacitetsmodell, n=5, intervall [328699675,627133062], vägg 678 min
+1900;2026-12-20T09:51:55.000Z;5;TOTAL;kvar_output;3686046;3588307;0.9735;modellbyte;byte från kvot-EMA till kapacitetsmodell, n=5, intervall [1933082,5243531]
+1901;2026-12-20T09:51:55.000Z;5;TOTAL;kvar_minuter;677;639;0.9443;modellbyte;byte från kvot-EMA till kapacitetsmodell, n=5, 136.0 sprintar à 4.70 min, vägg 678 min
+1902;2026-12-20T09:51:59.000Z;6;Q2;kvar_andel;1;0.3;;sprintutfall;70 % av uppgiften klar i sprint 6
+1903;2026-12-20T09:51:59.000Z;6;Q2;status;Att göra;Pågår;;sprintutfall;Påbörjad i sprint 6
+1904;2026-12-20T09:51:59.000Z;6;PARAM;C_T;3514383.0000;3681691.2000;0.2000;kapacitet: X+w(utfall−X);sprint 6: utfall=4350924.000, n=6, sd=546826.914
+1905;2026-12-20T09:51:59.000Z;6;PARAM;C_O;26386.8000;29384.0400;0.2000;kapacitet: X+w(utfall−X);sprint 6: utfall=41373.000, n=6, sd=9454.217
+1906;2026-12-20T09:51:59.000Z;6;PARAM;V;1.1100;1.0980;0.2000;kapacitet: X+w(utfall−X);sprint 6: utfall=1.050, n=6, sd=0.212
+1907;2026-12-20T09:51:59.000Z;6;PARAM;D;4.7000;5.1300;0.2000;kapacitet: X+w(utfall−X);sprint 6: utfall=6.850, n=6, sd=1.166
+1908;2026-12-20T09:51:59.000Z;6;PARAM;G;0.2875;1.2233;0.2000;kapacitet: X+w(utfall−X);sprint 6: utfall=4.967, n=6, sd=2.110
+1909;2026-12-20T09:51:59.000Z;6;PARAM;B;2587768.5676;2653350.8409;;kapacitet: poolat bas_total/est_sprintar;sprint 6: klara uppgifter med est_sprintar poolade
+1910;2026-12-20T09:51:59.000Z;6;A1;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1911;2026-12-20T09:51:59.000Z;6;A1;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1912;2026-12-20T09:51:59.000Z;6;A1;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1913;2026-12-20T09:51:59.000Z;6;A2;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1914;2026-12-20T09:51:59.000Z;6;A2;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1915;2026-12-20T09:51:59.000Z;6;A2;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1916;2026-12-20T09:51:59.000Z;6;A3;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1917;2026-12-20T09:51:59.000Z;6;A3;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1918;2026-12-20T09:51:59.000Z;6;A3;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1919;2026-12-20T09:51:59.000Z;6;A4;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1920;2026-12-20T09:51:59.000Z;6;A4;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1921;2026-12-20T09:51:59.000Z;6;A4;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1922;2026-12-20T09:51:59.000Z;6;A5;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1923;2026-12-20T09:51:59.000Z;6;A5;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1924;2026-12-20T09:51:59.000Z;6;A5;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1925;2026-12-20T09:51:59.000Z;6;A6;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1926;2026-12-20T09:51:59.000Z;6;A6;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1927;2026-12-20T09:51:59.000Z;6;A6;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1928;2026-12-20T09:51:59.000Z;6;A7;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1929;2026-12-20T09:51:59.000Z;6;A7;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1930;2026-12-20T09:51:59.000Z;6;A7;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1931;2026-12-20T09:51:59.000Z;6;A8;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1932;2026-12-20T09:51:59.000Z;6;A8;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1933;2026-12-20T09:51:59.000Z;6;A8;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1934;2026-12-20T09:51:59.000Z;6;A9;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1935;2026-12-20T09:51:59.000Z;6;A9;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1936;2026-12-20T09:51:59.000Z;6;A9;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1937;2026-12-20T09:51:59.000Z;6;A10;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1938;2026-12-20T09:51:59.000Z;6;A10;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1939;2026-12-20T09:51:59.000Z;6;A10;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1940;2026-12-20T09:51:59.000Z;6;A11;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1941;2026-12-20T09:51:59.000Z;6;A11;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1942;2026-12-20T09:51:59.000Z;6;A11;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1943;2026-12-20T09:51:59.000Z;6;B6;est_total;7915277;8382721;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1944;2026-12-20T09:51:59.000Z;6;B6;est_output;59430;66904;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1945;2026-12-20T09:51:59.000Z;6;B6;est_minuter;10.6;11.7;1.1038;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1946;2026-12-20T09:51:59.000Z;6;B7;est_total;6332222;6706177;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1947;2026-12-20T09:51:59.000Z;6;B7;est_output;47544;53523;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1948;2026-12-20T09:51:59.000Z;6;B7;est_minuter;8.5;9.3;1.0941;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1949;2026-12-20T09:51:59.000Z;6;B8;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1950;2026-12-20T09:51:59.000Z;6;B8;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1951;2026-12-20T09:51:59.000Z;6;B8;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1952;2026-12-20T09:51:59.000Z;6;B9;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1953;2026-12-20T09:51:59.000Z;6;B9;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1954;2026-12-20T09:51:59.000Z;6;B9;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1955;2026-12-20T09:51:59.000Z;6;B10;est_total;7915277;8382721;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1956;2026-12-20T09:51:59.000Z;6;B10;est_output;59430;66904;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1957;2026-12-20T09:51:59.000Z;6;B10;est_minuter;10.6;11.7;1.1038;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1958;2026-12-20T09:51:59.000Z;6;B11;est_total;9498332;10059266;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1959;2026-12-20T09:51:59.000Z;6;B11;est_output;71316;80284;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1960;2026-12-20T09:51:59.000Z;6;B11;est_minuter;12.7;14.0;1.1024;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1961;2026-12-20T09:51:59.000Z;6;B12;est_total;9498332;10059266;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1962;2026-12-20T09:51:59.000Z;6;B12;est_output;71316;80284;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1963;2026-12-20T09:51:59.000Z;6;B12;est_minuter;12.7;14.0;1.1024;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1964;2026-12-20T09:51:59.000Z;6;B13;est_total;7915277;8382721;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1965;2026-12-20T09:51:59.000Z;6;B13;est_output;59430;66904;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1966;2026-12-20T09:51:59.000Z;6;B13;est_minuter;10.6;11.7;1.1038;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1967;2026-12-20T09:51:59.000Z;6;B14;est_total;6332222;6706177;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1968;2026-12-20T09:51:59.000Z;6;B14;est_output;47544;53523;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1969;2026-12-20T09:51:59.000Z;6;B14;est_minuter;8.5;9.3;1.0941;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1970;2026-12-20T09:51:59.000Z;6;B15;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1971;2026-12-20T09:51:59.000Z;6;B15;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1972;2026-12-20T09:51:59.000Z;6;B15;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1973;2026-12-20T09:51:59.000Z;6;B16;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1974;2026-12-20T09:51:59.000Z;6;B16;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1975;2026-12-20T09:51:59.000Z;6;B16;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1976;2026-12-20T09:51:59.000Z;6;B17;est_total;7915277;8382721;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1977;2026-12-20T09:51:59.000Z;6;B17;est_output;59430;66904;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1978;2026-12-20T09:51:59.000Z;6;B17;est_minuter;10.6;11.7;1.1038;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1979;2026-12-20T09:51:59.000Z;6;C1;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1980;2026-12-20T09:51:59.000Z;6;C1;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1981;2026-12-20T09:51:59.000Z;6;C1;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1982;2026-12-20T09:51:59.000Z;6;C2;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1983;2026-12-20T09:51:59.000Z;6;C2;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1984;2026-12-20T09:51:59.000Z;6;C2;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1985;2026-12-20T09:51:59.000Z;6;C3;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1986;2026-12-20T09:51:59.000Z;6;C3;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1987;2026-12-20T09:51:59.000Z;6;C3;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1988;2026-12-20T09:51:59.000Z;6;C4;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1989;2026-12-20T09:51:59.000Z;6;C4;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1990;2026-12-20T09:51:59.000Z;6;C4;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1991;2026-12-20T09:51:59.000Z;6;C5;est_total;6332222;6706177;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1992;2026-12-20T09:51:59.000Z;6;C5;est_output;47544;53523;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1993;2026-12-20T09:51:59.000Z;6;C5;est_minuter;8.5;9.3;1.0941;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1994;2026-12-20T09:51:59.000Z;6;C6;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1995;2026-12-20T09:51:59.000Z;6;C6;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1996;2026-12-20T09:51:59.000Z;6;C6;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1997;2026-12-20T09:51:59.000Z;6;C7;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1998;2026-12-20T09:51:59.000Z;6;C7;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+1999;2026-12-20T09:51:59.000Z;6;C7;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2000;2026-12-20T09:51:59.000Z;6;C8;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2001;2026-12-20T09:51:59.000Z;6;C8;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2002;2026-12-20T09:51:59.000Z;6;C8;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2003;2026-12-20T09:51:59.000Z;6;C9;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2004;2026-12-20T09:51:59.000Z;6;C9;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2005;2026-12-20T09:51:59.000Z;6;C9;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2006;2026-12-20T09:51:59.000Z;6;D1;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2007;2026-12-20T09:51:59.000Z;6;D1;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2008;2026-12-20T09:51:59.000Z;6;D1;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2009;2026-12-20T09:51:59.000Z;6;D2;est_total;7915277;8382721;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2010;2026-12-20T09:51:59.000Z;6;D2;est_output;59430;66904;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2011;2026-12-20T09:51:59.000Z;6;D2;est_minuter;10.6;11.7;1.1038;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2012;2026-12-20T09:51:59.000Z;6;D3;est_total;9498332;10059266;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2013;2026-12-20T09:51:59.000Z;6;D3;est_output;71316;80284;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2014;2026-12-20T09:51:59.000Z;6;D3;est_minuter;12.7;14.0;1.1024;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2015;2026-12-20T09:51:59.000Z;6;D4;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2016;2026-12-20T09:51:59.000Z;6;D4;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2017;2026-12-20T09:51:59.000Z;6;D4;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2018;2026-12-20T09:51:59.000Z;6;D5;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2019;2026-12-20T09:51:59.000Z;6;D5;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2020;2026-12-20T09:51:59.000Z;6;D5;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2021;2026-12-20T09:51:59.000Z;6;D6;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2022;2026-12-20T09:51:59.000Z;6;D6;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2023;2026-12-20T09:51:59.000Z;6;D6;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2024;2026-12-20T09:51:59.000Z;6;D7;est_total;6332222;6706177;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2025;2026-12-20T09:51:59.000Z;6;D7;est_output;47544;53523;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2026;2026-12-20T09:51:59.000Z;6;D7;est_minuter;8.5;9.3;1.0941;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2027;2026-12-20T09:51:59.000Z;6;E1;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2028;2026-12-20T09:51:59.000Z;6;E1;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2029;2026-12-20T09:51:59.000Z;6;E1;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2030;2026-12-20T09:51:59.000Z;6;E2;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2031;2026-12-20T09:51:59.000Z;6;E2;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2032;2026-12-20T09:51:59.000Z;6;E2;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2033;2026-12-20T09:51:59.000Z;6;E3;est_total;7915277;8382721;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2034;2026-12-20T09:51:59.000Z;6;E3;est_output;59430;66904;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2035;2026-12-20T09:51:59.000Z;6;E3;est_minuter;10.6;11.7;1.1038;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2036;2026-12-20T09:51:59.000Z;6;E4;est_total;7915277;8382721;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2037;2026-12-20T09:51:59.000Z;6;E4;est_output;59430;66904;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2038;2026-12-20T09:51:59.000Z;6;E4;est_minuter;10.6;11.7;1.1038;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2039;2026-12-20T09:51:59.000Z;6;E5;est_total;11081388;11735810;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2040;2026-12-20T09:51:59.000Z;6;E5;est_output;83202;93665;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2041;2026-12-20T09:51:59.000Z;6;E5;est_minuter;14.8;16.4;1.1081;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2042;2026-12-20T09:51:59.000Z;6;E6;est_total;9498332;10059266;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2043;2026-12-20T09:51:59.000Z;6;E6;est_output;71316;80284;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2044;2026-12-20T09:51:59.000Z;6;E6;est_minuter;12.7;14.0;1.1024;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2045;2026-12-20T09:51:59.000Z;6;E7;est_total;11081388;11735810;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2046;2026-12-20T09:51:59.000Z;6;E7;est_output;83202;93665;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2047;2026-12-20T09:51:59.000Z;6;E7;est_minuter;14.8;16.4;1.1081;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2048;2026-12-20T09:51:59.000Z;6;E8;est_total;12664443;13412354;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2049;2026-12-20T09:51:59.000Z;6;E8;est_output;95088;107046;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2050;2026-12-20T09:51:59.000Z;6;E8;est_minuter;16.9;18.7;1.1065;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2051;2026-12-20T09:51:59.000Z;6;E9;est_total;11081388;11735810;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2052;2026-12-20T09:51:59.000Z;6;E9;est_output;83202;93665;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2053;2026-12-20T09:51:59.000Z;6;E9;est_minuter;14.8;16.4;1.1081;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2054;2026-12-20T09:51:59.000Z;6;E10;est_total;9498332;10059266;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2055;2026-12-20T09:51:59.000Z;6;E10;est_output;71316;80284;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2056;2026-12-20T09:51:59.000Z;6;E10;est_minuter;12.7;14.0;1.1024;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2057;2026-12-20T09:51:59.000Z;6;E11;est_total;12664443;13412354;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2058;2026-12-20T09:51:59.000Z;6;E11;est_output;95088;107046;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2059;2026-12-20T09:51:59.000Z;6;E11;est_minuter;16.9;18.7;1.1065;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2060;2026-12-20T09:51:59.000Z;6;E12;est_total;12664443;13412354;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2061;2026-12-20T09:51:59.000Z;6;E12;est_output;95088;107046;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2062;2026-12-20T09:51:59.000Z;6;E12;est_minuter;16.9;18.7;1.1065;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2063;2026-12-20T09:51:59.000Z;6;E13;est_total;17413609;18441987;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2064;2026-12-20T09:51:59.000Z;6;E13;est_output;130745;147188;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2065;2026-12-20T09:51:59.000Z;6;E13;est_minuter;23.3;25.7;1.1030;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2066;2026-12-20T09:51:59.000Z;6;E14;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2067;2026-12-20T09:51:59.000Z;6;E14;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2068;2026-12-20T09:51:59.000Z;6;E14;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2069;2026-12-20T09:51:59.000Z;6;E15;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2070;2026-12-20T09:51:59.000Z;6;E15;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2071;2026-12-20T09:51:59.000Z;6;E15;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2072;2026-12-20T09:51:59.000Z;6;F2;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2073;2026-12-20T09:51:59.000Z;6;F2;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2074;2026-12-20T09:51:59.000Z;6;F2;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2075;2026-12-20T09:51:59.000Z;6;F3;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2076;2026-12-20T09:51:59.000Z;6;F3;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2077;2026-12-20T09:51:59.000Z;6;F3;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2078;2026-12-20T09:51:59.000Z;6;F4;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2079;2026-12-20T09:51:59.000Z;6;F4;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2080;2026-12-20T09:51:59.000Z;6;F4;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2081;2026-12-20T09:51:59.000Z;6;F5;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2082;2026-12-20T09:51:59.000Z;6;F5;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2083;2026-12-20T09:51:59.000Z;6;F5;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2084;2026-12-20T09:51:59.000Z;6;F6;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2085;2026-12-20T09:51:59.000Z;6;F6;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2086;2026-12-20T09:51:59.000Z;6;F6;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2087;2026-12-20T09:51:59.000Z;6;F7;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2088;2026-12-20T09:51:59.000Z;6;F7;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2089;2026-12-20T09:51:59.000Z;6;F7;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2090;2026-12-20T09:51:59.000Z;6;G1;est_total;7915277;8382721;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2091;2026-12-20T09:51:59.000Z;6;G1;est_output;59430;66904;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2092;2026-12-20T09:51:59.000Z;6;G1;est_minuter;10.6;11.7;1.1038;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2093;2026-12-20T09:51:59.000Z;6;G2;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2094;2026-12-20T09:51:59.000Z;6;G2;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2095;2026-12-20T09:51:59.000Z;6;G2;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2096;2026-12-20T09:51:59.000Z;6;G3;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2097;2026-12-20T09:51:59.000Z;6;G3;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2098;2026-12-20T09:51:59.000Z;6;G3;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2099;2026-12-20T09:51:59.000Z;6;G4;est_total;6332222;6706177;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2100;2026-12-20T09:51:59.000Z;6;G4;est_output;47544;53523;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2101;2026-12-20T09:51:59.000Z;6;G4;est_minuter;8.5;9.3;1.0941;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2102;2026-12-20T09:51:59.000Z;6;G5;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2103;2026-12-20T09:51:59.000Z;6;G5;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2104;2026-12-20T09:51:59.000Z;6;G5;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2105;2026-12-20T09:51:59.000Z;6;G7;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2106;2026-12-20T09:51:59.000Z;6;G7;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2107;2026-12-20T09:51:59.000Z;6;G7;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2108;2026-12-20T09:51:59.000Z;6;G8;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2109;2026-12-20T09:51:59.000Z;6;G8;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2110;2026-12-20T09:51:59.000Z;6;G8;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2111;2026-12-20T09:51:59.000Z;6;G9;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2112;2026-12-20T09:51:59.000Z;6;G9;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2113;2026-12-20T09:51:59.000Z;6;G9;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2114;2026-12-20T09:51:59.000Z;6;G10;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2115;2026-12-20T09:51:59.000Z;6;G10;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2116;2026-12-20T09:51:59.000Z;6;G10;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2117;2026-12-20T09:51:59.000Z;6;G11;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2118;2026-12-20T09:51:59.000Z;6;G11;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2119;2026-12-20T09:51:59.000Z;6;G11;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2120;2026-12-20T09:51:59.000Z;6;H2;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2121;2026-12-20T09:51:59.000Z;6;H2;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2122;2026-12-20T09:51:59.000Z;6;H2;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2123;2026-12-20T09:51:59.000Z;6;H3;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2124;2026-12-20T09:51:59.000Z;6;H3;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2125;2026-12-20T09:51:59.000Z;6;H3;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2126;2026-12-20T09:51:59.000Z;6;H4;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2127;2026-12-20T09:51:59.000Z;6;H4;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2128;2026-12-20T09:51:59.000Z;6;H4;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2129;2026-12-20T09:51:59.000Z;6;H5;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2130;2026-12-20T09:51:59.000Z;6;H5;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2131;2026-12-20T09:51:59.000Z;6;H5;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2132;2026-12-20T09:51:59.000Z;6;H6;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2133;2026-12-20T09:51:59.000Z;6;H6;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2134;2026-12-20T09:51:59.000Z;6;H6;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2135;2026-12-20T09:51:59.000Z;6;H7;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2136;2026-12-20T09:51:59.000Z;6;H7;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2137;2026-12-20T09:51:59.000Z;6;H7;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2138;2026-12-20T09:51:59.000Z;6;H8;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2139;2026-12-20T09:51:59.000Z;6;H8;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2140;2026-12-20T09:51:59.000Z;6;H8;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2141;2026-12-20T09:51:59.000Z;6;H9;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2142;2026-12-20T09:51:59.000Z;6;H9;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2143;2026-12-20T09:51:59.000Z;6;H9;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2144;2026-12-20T09:51:59.000Z;6;H10;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2145;2026-12-20T09:51:59.000Z;6;H10;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2146;2026-12-20T09:51:59.000Z;6;H10;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2147;2026-12-20T09:51:59.000Z;6;H11;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2148;2026-12-20T09:51:59.000Z;6;H11;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2149;2026-12-20T09:51:59.000Z;6;H11;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2150;2026-12-20T09:51:59.000Z;6;H12;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2151;2026-12-20T09:51:59.000Z;6;H12;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2152;2026-12-20T09:51:59.000Z;6;H12;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2153;2026-12-20T09:51:59.000Z;6;I1;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2154;2026-12-20T09:51:59.000Z;6;I1;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2155;2026-12-20T09:51:59.000Z;6;I1;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2156;2026-12-20T09:51:59.000Z;6;I2;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2157;2026-12-20T09:51:59.000Z;6;I2;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2158;2026-12-20T09:51:59.000Z;6;I2;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2159;2026-12-20T09:51:59.000Z;6;I3;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2160;2026-12-20T09:51:59.000Z;6;I3;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2161;2026-12-20T09:51:59.000Z;6;I3;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2162;2026-12-20T09:51:59.000Z;6;I4;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2163;2026-12-20T09:51:59.000Z;6;I4;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2164;2026-12-20T09:51:59.000Z;6;I4;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2165;2026-12-20T09:51:59.000Z;6;I5;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2166;2026-12-20T09:51:59.000Z;6;I5;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2167;2026-12-20T09:51:59.000Z;6;I5;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2168;2026-12-20T09:51:59.000Z;6;J1;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2169;2026-12-20T09:51:59.000Z;6;J1;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2170;2026-12-20T09:51:59.000Z;6;J1;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2171;2026-12-20T09:51:59.000Z;6;J2;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2172;2026-12-20T09:51:59.000Z;6;J2;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2173;2026-12-20T09:51:59.000Z;6;J2;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2174;2026-12-20T09:51:59.000Z;6;J3;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2175;2026-12-20T09:51:59.000Z;6;J3;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2176;2026-12-20T09:51:59.000Z;6;J3;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2177;2026-12-20T09:51:59.000Z;6;J4;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2178;2026-12-20T09:51:59.000Z;6;J4;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2179;2026-12-20T09:51:59.000Z;6;J4;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2180;2026-12-20T09:51:59.000Z;6;J5;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2181;2026-12-20T09:51:59.000Z;6;J5;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2182;2026-12-20T09:51:59.000Z;6;J5;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2183;2026-12-20T09:51:59.000Z;6;K3;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2184;2026-12-20T09:51:59.000Z;6;K3;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2185;2026-12-20T09:51:59.000Z;6;K3;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2186;2026-12-20T09:51:59.000Z;6;K4;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2187;2026-12-20T09:51:59.000Z;6;K4;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2188;2026-12-20T09:51:59.000Z;6;K4;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2189;2026-12-20T09:51:59.000Z;6;K5;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2190;2026-12-20T09:51:59.000Z;6;K5;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2191;2026-12-20T09:51:59.000Z;6;K5;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2192;2026-12-20T09:51:59.000Z;6;K6;est_total;6332222;6706177;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2193;2026-12-20T09:51:59.000Z;6;K6;est_output;47544;53523;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2194;2026-12-20T09:51:59.000Z;6;K6;est_minuter;8.5;9.3;1.0941;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2195;2026-12-20T09:51:59.000Z;6;K7;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2196;2026-12-20T09:51:59.000Z;6;K7;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2197;2026-12-20T09:51:59.000Z;6;K7;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2198;2026-12-20T09:51:59.000Z;6;L1;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2199;2026-12-20T09:51:59.000Z;6;L1;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2200;2026-12-20T09:51:59.000Z;6;L1;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2201;2026-12-20T09:51:59.000Z;6;L3;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2202;2026-12-20T09:51:59.000Z;6;L3;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2203;2026-12-20T09:51:59.000Z;6;L3;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2204;2026-12-20T09:51:59.000Z;6;L4;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2205;2026-12-20T09:51:59.000Z;6;L4;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2206;2026-12-20T09:51:59.000Z;6;L4;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2207;2026-12-20T09:51:59.000Z;6;L5;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2208;2026-12-20T09:51:59.000Z;6;L5;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2209;2026-12-20T09:51:59.000Z;6;L5;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2210;2026-12-20T09:51:59.000Z;6;L6;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2211;2026-12-20T09:51:59.000Z;6;L6;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2212;2026-12-20T09:51:59.000Z;6;L6;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2213;2026-12-20T09:51:59.000Z;6;L7;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2214;2026-12-20T09:51:59.000Z;6;L7;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2215;2026-12-20T09:51:59.000Z;6;L7;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2216;2026-12-20T09:51:59.000Z;6;L8;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2217;2026-12-20T09:51:59.000Z;6;L8;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2218;2026-12-20T09:51:59.000Z;6;L8;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2219;2026-12-20T09:51:59.000Z;6;L9;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2220;2026-12-20T09:51:59.000Z;6;L9;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2221;2026-12-20T09:51:59.000Z;6;L9;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2222;2026-12-20T09:51:59.000Z;6;M1;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2223;2026-12-20T09:51:59.000Z;6;M1;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2224;2026-12-20T09:51:59.000Z;6;M1;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2225;2026-12-20T09:51:59.000Z;6;M2;est_total;473856;489436;1.0329;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2226;2026-12-20T09:51:59.000Z;6;M2;est_output;3558;3906;1.0978;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2227;2026-12-20T09:51:59.000Z;6;M2;est_minuter;0.6;0.7;1.1667;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2228;2026-12-20T09:51:59.000Z;6;M3;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2229;2026-12-20T09:51:59.000Z;6;M3;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2230;2026-12-20T09:51:59.000Z;6;M3;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2231;2026-12-20T09:51:59.000Z;6;M4;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2232;2026-12-20T09:51:59.000Z;6;M4;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2233;2026-12-20T09:51:59.000Z;6;M4;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2234;2026-12-20T09:51:59.000Z;6;M5;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2235;2026-12-20T09:51:59.000Z;6;M5;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2236;2026-12-20T09:51:59.000Z;6;M5;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2237;2026-12-20T09:51:59.000Z;6;N1;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2238;2026-12-20T09:51:59.000Z;6;N1;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2239;2026-12-20T09:51:59.000Z;6;N1;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2240;2026-12-20T09:51:59.000Z;6;N4;est_total;3166111;3353089;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2241;2026-12-20T09:51:59.000Z;6;N4;est_output;23772;26761;1.1257;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2242;2026-12-20T09:51:59.000Z;6;N4;est_minuter;4.2;4.7;1.1190;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2243;2026-12-20T09:51:59.000Z;6;N5;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2244;2026-12-20T09:51:59.000Z;6;N5;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2245;2026-12-20T09:51:59.000Z;6;N5;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2246;2026-12-20T09:51:59.000Z;6;O1;est_total;489396;505487;1.0329;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2247;2026-12-20T09:51:59.000Z;6;O1;est_output;3675;4034;1.0977;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2248;2026-12-20T09:51:59.000Z;6;O3;est_total;611745;631859;1.0329;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2249;2026-12-20T09:51:59.000Z;6;O3;est_output;4593;5043;1.0980;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2250;2026-12-20T09:51:59.000Z;6;O3;est_minuter;0.8;0.9;1.1250;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2251;2026-12-20T09:51:59.000Z;6;O5;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2252;2026-12-20T09:51:59.000Z;6;O5;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2253;2026-12-20T09:51:59.000Z;6;O5;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2254;2026-12-20T09:51:59.000Z;6;O6;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2255;2026-12-20T09:51:59.000Z;6;O6;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2256;2026-12-20T09:51:59.000Z;6;O6;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2257;2026-12-20T09:51:59.000Z;6;P1;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2258;2026-12-20T09:51:59.000Z;6;P1;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2259;2026-12-20T09:51:59.000Z;6;P1;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2260;2026-12-20T09:51:59.000Z;6;P2;est_total;7915277;8382721;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2261;2026-12-20T09:51:59.000Z;6;P2;est_output;59430;66904;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2262;2026-12-20T09:51:59.000Z;6;P2;est_minuter;10.6;11.7;1.1038;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2263;2026-12-20T09:51:59.000Z;6;P3;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2264;2026-12-20T09:51:59.000Z;6;P3;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2265;2026-12-20T09:51:59.000Z;6;P3;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2266;2026-12-20T09:51:59.000Z;6;P4;est_total;1583055;1676544;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2267;2026-12-20T09:51:59.000Z;6;P4;est_output;11886;13381;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2268;2026-12-20T09:51:59.000Z;6;P4;est_minuter;2.1;2.3;1.0952;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2269;2026-12-20T09:51:59.000Z;6;P5;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2270;2026-12-20T09:51:59.000Z;6;P5;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2271;2026-12-20T09:51:59.000Z;6;P5;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2272;2026-12-20T09:51:59.000Z;6;Q2;est_total;4749166;5029633;1.0591;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2273;2026-12-20T09:51:59.000Z;6;Q2;est_output;35658;40142;1.1258;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2274;2026-12-20T09:51:59.000Z;6;Q2;est_minuter;6.4;7.0;1.0938;omräkning kapacitet;Sprint 6: C_T=3681691, V=1.098
+2275;2026-12-20T09:51:59.000Z;6;TOTAL;kvar_total;477916369;502578208;0.2000;kapacitet: sprintutfall;kvar 477.9 M→502.6 M: levererat −3.3 M, kostnad/sprint 3514383→3681691 +22.6 M, hastighet 1.110→1.098 +5.4 M, scope +0.0 M, intervall [374253185,630903230]
+2276;2026-12-20T09:51:59.000Z;6;TOTAL;kvar_output;3588307;4011140;0.2000;kapacitet: sprintutfall;kvar 136.5 sprintar × C_O 29384, intervall [2432266,5590014]
+2277;2026-12-20T09:51:59.000Z;6;TOTAL;kvar_minuter;639;700;0.2000;kapacitet: sprintutfall;136.5 sprintar × D 5.13 min, vägg 867 min

@@ -1,0 +1,80 @@
+{
+ "matt": "2026-12-20T09:45:04.730Z",
+ "agenter": [
+  {
+   "etikett": "retro:testare",
+   "fas": "Granska",
+   "roll": "retro",
+   "input": 25,
+   "cache_skapad": 137536,
+   "cache_last": 1339892,
+   "output": 32730,
+   "total": 1510183,
+   "svar": 13,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "retro:planerare",
+   "fas": "Analys",
+   "roll": "retro",
+   "input": 21,
+   "cache_skapad": 80050,
+   "cache_last": 1088774,
+   "output": 28194,
+   "total": 1197039,
+   "svar": 11,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "retro:statistiker",
+   "fas": "Analys",
+   "roll": "retro",
+   "input": 14,
+   "cache_skapad": 123852,
+   "cache_last": 595096,
+   "output": 18952,
+   "total": 737914,
+   "svar": 7,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "retro:process",
+   "fas": "Analys",
+   "roll": "retro",
+   "input": 14,
+   "cache_skapad": 79234,
+   "cache_last": 658667,
+   "output": 22540,
+   "total": 760455,
+   "svar": 7,
+   "modell": "claude-opus-5-5"
+  }
+ ],
+ "perRoll": {
+  "retro": {
+   "input": 74,
+   "cache_skapad": 420672,
+   "cache_last": 3682429,
+   "output": 102416,
+   "total": 4205591,
+   "svar": 38
+  }
+ },
+ "workflows": {
+  "input": 74,
+  "cache_skapad": 420672,
+  "cache_last": 3682429,
+  "output": 102416,
+  "total": 4205591,
+  "svar": 38
+ },
+ "huvud": null,
+ "totalt": {
+  "input": 74,
+  "cache_skapad": 420672,
+  "cache_last": 3682429,
+  "output": 102416,
+  "total": 4205591,
+  "svar": 38
+ }
+}

@@ -227,3 +227,4 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
 | Q1 | Prognospanel | 2 Prototyp | Bör | Klar | S | planering/index.html visar sprintar, prognos mot faktiskt utfall och loggen över prognosjusteringar, och deployas med sajten. |  |
+| Q2 | Kapacitetsmodell för prognoserna | 2 Prototyp | Måste | Pågår | M | verktyg/prognos.mjs räknar enligt planering/retro-1.md: C_T, C_O, V, D, G, B med vikt max(1/n, 0,2), est per uppgift = es_eff × k, restprognos med intervall, PARAM- och TOTAL-rader med fyra termer, kommandot modellbyte. Panelen visar det. |  |
