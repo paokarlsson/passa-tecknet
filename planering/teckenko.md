@@ -4,7 +4,7 @@ Källa: Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexiko
 Maskinomvandlade recept. Alla tecken är ogranskade utkast tills döva granskare godkänt dem.
 
 Genererad av `npm run tecken` (verktyg/tecken.mjs) från lexicon-data.csv. Gröna tecken: 22.
-Körtid: 267 ms (gräns 60 s).
+Körtid: 311 ms (gräns 60 s).
 
 ## Inte gröna
 
@@ -22,6 +22,19 @@ Inga.
 | F1 | ingen transkription och ingen handform | 1 | döv |
 | regelfråga | öppen regelfråga | 1 | bil |
 | Summa |  | 2 |  |
+
+## Pilotrapport (sprint 63, E4 Mat och fika)
+
+Körda med lex2recept mot den lokala lexikondumpen 2026-12-20. Nya i spelet (ogranskade utkast med
+lexikonlänk, kategorin mat-fika): te (05376), ost (02449), socker (03431), godis (02740),
+tårta (03709), fisk (00234). Mat och fika har nu 11 tecken och spelet 48.
+
+Parkerade (lucka-kod):
+- äpple (01924): B28, ofullständig rörelse cirkel. Samma lucka för frukt (01923), korv (01515) och jos (00149).
+- mjölk (02312), kaka (01512): grön i lex2recept men kontrollen ger bruten handled (K-kontroll, handled > 70°).
+- smör (05228), choklad (00821): grön i lex2recept men kollisionskontrollen ger handen in i bålen respektive huvudet.
+- mat (01266/05565), smörgås (00481): inte valda, nästan samma utförande som äta respektive smör (risk för förväxling i spelet).
+- äta, dricka: finns redan i spelet sedan piloten.
 
 ## Pilotrapport (sprint 51, pilot 2: B42 och E16)
 

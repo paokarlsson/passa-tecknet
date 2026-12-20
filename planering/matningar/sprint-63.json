@@ -1,0 +1,112 @@
+{
+ "matt": "2026-12-20T18:16:27.872Z",
+ "agenter": [
+  {
+   "etikett": "arkitekt:s63",
+   "fas": "Sprintar",
+   "roll": "arkitekt",
+   "input": 14,
+   "cache_skapad": 91373,
+   "cache_last": 505700,
+   "output": 5106,
+   "total": 602193,
+   "svar": 7,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "utvecklare2:s63",
+   "fas": "Sprintar",
+   "roll": "utvecklare2",
+   "input": 6,
+   "cache_skapad": 30908,
+   "cache_last": 197785,
+   "output": 4588,
+   "total": 233287,
+   "svar": 3,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "testare:s63",
+   "fas": "Sprintar",
+   "roll": "testare",
+   "input": 29,
+   "cache_skapad": 101528,
+   "cache_last": 1282249,
+   "output": 7918,
+   "total": 1391724,
+   "svar": 15,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "utvecklare1:s63",
+   "fas": "Sprintar",
+   "roll": "utvecklare1",
+   "input": 48,
+   "cache_skapad": 102710,
+   "cache_last": 2182818,
+   "output": 11360,
+   "total": 2296936,
+   "svar": 25,
+   "modell": "claude-opus-5-5"
+  }
+ ],
+ "perRoll": {
+  "arkitekt": {
+   "input": 14,
+   "cache_skapad": 91373,
+   "cache_last": 505700,
+   "output": 5106,
+   "total": 602193,
+   "svar": 7
+  },
+  "utvecklare2": {
+   "input": 6,
+   "cache_skapad": 30908,
+   "cache_last": 197785,
+   "output": 4588,
+   "total": 233287,
+   "svar": 3
+  },
+  "testare": {
+   "input": 29,
+   "cache_skapad": 101528,
+   "cache_last": 1282249,
+   "output": 7918,
+   "total": 1391724,
+   "svar": 15
+  },
+  "utvecklare1": {
+   "input": 48,
+   "cache_skapad": 102710,
+   "cache_last": 2182818,
+   "output": 11360,
+   "total": 2296936,
+   "svar": 25
+  }
+ },
+ "workflows": {
+  "input": 97,
+  "cache_skapad": 326519,
+  "cache_last": 4168552,
+  "output": 28972,
+  "total": 4524140,
+  "svar": 50
+ },
+ "huvud": {
+  "input": 11,
+  "cache_skapad": 9901,
+  "cache_last": 1233617,
+  "output": 4772,
+  "total": 1248301,
+  "svar": 6,
+  "modell": "claude-opus-5-5"
+ },
+ "totalt": {
+  "input": 108,
+  "cache_skapad": 336420,
+  "cache_last": 5402169,
+  "output": 33744,
+  "total": 5772441,
+  "svar": 56
+ }
+}

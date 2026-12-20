@@ -571,6 +571,7 @@
       "fraga-fore": "Öppen fråga: stämmer rörelsen för förs framåt (steg.typ för, steg.hall fram) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
         "00032",
+        "00234",
         "00278",
         "03176",
         "03442"
@@ -611,6 +612,7 @@
       "not": "Cirkelns plan ges av modifikatorn efter (till exempel U+10C989 i sidled).",
       "forekomst": [
         "02042",
+        "03709",
         "20361"
       ]
     },
@@ -652,6 +654,7 @@
       "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
       "fraga-fore": "Öppen fråga: stämmer rörelsen för vrids (handextern rörelseart) (steg.typ vrid) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
+        "00234",
         "02365",
         "02570",
         "05382"
@@ -831,6 +834,7 @@
         "00646",
         "02042",
         "02847",
+        "03709",
         "20361",
         "24114"
       ]
@@ -868,7 +872,10 @@
         "01267",
         "01938",
         "01939",
+        "02740",
+        "03431",
         "04538",
+        "05376",
         "11736",
         "19918"
       ]
@@ -1160,6 +1167,7 @@
       "arkfil": "ej renderat",
       "fraga": "Avgjord (E4, sprint 62): teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast, inte renderat på ett närbildsark än.",
       "forekomst": [
+        "02449",
         "02798"
       ],
       "not": "E4 (sprint 62): avgjord. 'förs inåt' blir ett för-steg inåt; 'förs inåt till kontakt med bröstet' med inåtriktat pekfinger (jag 02798) blir regeln för pekning mot den egna kroppen i lex2recept (start 0,12 m framför bröstet, kontakt med lyft 0,04 m, pekfingret inåt och lite mot kroppens mitt). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast."
@@ -1192,7 +1200,8 @@
       "arkfil": "ej renderat",
       "fraga": "Avgjord (E4, sprint 61): teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast, inte renderat på ett närbildsark än.",
       "forekomst": [
-        "00257"
+        "00257",
+        "05376"
       ],
       "not": "E4 (sprint 61): avgjord, en kort rörelse på 0,06 m och 0,3 s (token steg.langd 0.06), samma längd som halva för-rörelsen (sprint 58). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast."
     },
@@ -1303,7 +1312,9 @@
       "arkfil": "ej renderat",
       "fraga": "Öppen fråga (B40, sprint 48): stämmer modifikator: i höjdled ({\"steg.hall\":\"upp\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
       "not": "B40 (sprint 48): vanlig symbol (587 lexikontecken). Samma mönster som i djupled (U+10C98B, steg.hall fram): höjdled blir håll upp. Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "forekomst": [
+        "00234"
+      ]
     },
     {
       "kod": "U+10C93C",
