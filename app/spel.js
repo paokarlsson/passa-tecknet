@@ -1,5 +1,8 @@
 /**
  * Spellogik för "Vad betyder tecknet?" (H1, läget Förstå).
+ * Läget Förstå är klart för de tecken som finns: tecknen dras ur en blandad kortlek (G3),
+ * och felsvaren väljs efter likhet i handform, läge, riktning och kategori (G5).
+ * Kvar: bomben (G1). Felsvaren är bara spellogik; teckenrecepten är fortfarande ogranskade utkast.
  * Ren logik utan DOM, så att den går att testa i Node.
  * Sätter root.PassaSpel i webbläsaren och module.exports i Node.
  */
@@ -18,8 +21,11 @@
     };
   }
 
-  /** Hur lika två recept är: handform (+2), kontakt/läge (+1), riktning (+1). Symmetrisk. */
-  function likhet(a, b) {
+  /**
+   * Hur lika två recept är: handform (+2), kontakt/läge (+1), riktning (+1),
+   * och samma kategori (+1) om båda kategorierna är kända. Symmetrisk.
+   */
+  function likhet(a, b, ka, kb) {
     let p = 0;
     if (a.form === b.form) p += 2;
     const sa = a.start || {}, sb = b.start || {};
@@ -29,7 +35,26 @@
       p += 1;
     }
     if ((a.rikt !== undefined || b.rikt !== undefined) && JSON.stringify(a.rikt) === JSON.stringify(b.rikt)) p += 1;
+    if (ka != null && kb != null && ka === kb) p += 1;
     return p;
+  }
+
+  /** Gör om data/omfang.json till {teckenId: kategoriId}. Kartan saknar prototyp. */
+  function kategoriKarta(omfang) {
+    const karta = Object.create(null);
+    const kat = omfang && Array.isArray(omfang.kategorier) ? omfang.kategorier : [];
+    for (const k of kat) {
+      if (!k || typeof k.id !== 'string' || !Array.isArray(k.tecken)) continue;
+      for (const t of k.tecken) {
+        if (typeof t === 'string' && !Object.prototype.hasOwnProperty.call(karta, t)) karta[t] = k.id;
+      }
+    }
+    return karta;
+  }
+
+  /** Kategorin för ett tecken, eller null. Läser bara egna nycklar (så att t.ex. 'toString' inte slår igenom). */
+  function kategoriFor(kategorier, id) {
+    return kategorier && Object.prototype.hasOwnProperty.call(kategorier, id) ? kategorier[id] : null;
   }
 
   /** Fisher–Yates med given slump. Ändrar listan och returnerar den. */
@@ -41,11 +66,17 @@
     return lista;
   }
 
+  /** Alla felsvar sorterade efter likhet med rätt svar (sjunkande), lika likhet i slumpordning. */
+  function rangordnaFelsvar(recept, ratt, slump, kategorier) {
+    const kr = kategoriFor(kategorier, ratt);
+    return Object.keys(recept).filter((id) => id !== ratt)
+      .map((id) => ({ id, l: likhet(recept[ratt], recept[id], kr, kategoriFor(kategorier, id)), r: slump() }))
+      .sort((x, y) => y.l - x.l || x.r - y.r);
+  }
+
   /** Väljer antal alternativ: rätt svar plus de mest lika felsvaren, i blandad ordning. */
-  function valjAlternativ(recept, ratt, slump, antal = 4) {
-    const ovriga = Object.keys(recept).filter((id) => id !== ratt)
-      .map((id) => ({ id, l: likhet(recept[ratt], recept[id]), r: slump() }))
-      .sort((x, y) => y.l - x.l || x.r - y.r)
+  function valjAlternativ(recept, ratt, slump, antal = 4, kategorier = null) {
+    const ovriga = rangordnaFelsvar(recept, ratt, slump, kategorier)
       .slice(0, Math.max(0, antal - 1))
       .map((x) => x.id);
     return blanda(ovriga.concat([ratt]), slump);
@@ -65,23 +96,34 @@
   }
 
   /** Nytt spel. `rundor` är antal frågor per spelare. */
-  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare }) {
+  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null }) {
     const lista = skapaSpelare(spelare);
     return {
-      recept, slump, runda: 0, poang: 0, svit: 0, rundor, fraga: null, klart: false, forra: null,
+      recept, slump, kategorier: kategorier || null, lek: [], runda: 0, poang: 0, svit: 0, rundor, fraga: null, klart: false, forra: null,
       spelare: lista, tur: 0, totalt: rundor * lista.length,
     };
   }
 
-  /** Ny fråga: ett tecken som inte är samma som förra frågans. */
+  /**
+   * Ny fråga: nästa tecken ur en blandad kortlek. Alla tecken visas en gång innan något upprepas.
+   * När en ny lek blandas och förra tecknet hamnar först flyttas det sist, så att samma tecken
+   * aldrig kommer två gånger i rad (om det finns fler än ett tecken).
+   */
   function nastaFraga(spel) {
     if (spel.klart || spel.runda >= spel.totalt) return null;
     spel.tur = spel.runda % spel.spelare.length;
     const forra = spel.fraga ? spel.fraga.tecken : null;
-    const ids = Object.keys(spel.recept);
-    const kandidater = ids.length > 1 ? ids.filter((id) => id !== forra) : ids;
-    const tecken = kandidater[Math.floor(spel.slump() * kandidater.length)];
-    spel.fraga = { tecken, alternativ: valjAlternativ(spel.recept, tecken, spel.slump), svarat: null, spelare: spel.tur, seIgen: false };
+    if (!Array.isArray(spel.lek)) spel.lek = [];
+    if (!spel.lek.length) {
+      const lek = blanda(Object.keys(spel.recept), spel.slump);
+      if (lek.length > 1 && lek[0] === forra) lek.push(lek.shift());
+      spel.lek = lek;
+    }
+    const tecken = spel.lek.shift();
+    spel.fraga = {
+      tecken, alternativ: valjAlternativ(spel.recept, tecken, spel.slump, 4, spel.kategorier),
+      svarat: null, spelare: spel.tur, seIgen: false,
+    };
     spel.svit = spel.spelare[spel.tur].svit;
     spel.runda += 1;
     return spel.fraga;
@@ -129,7 +171,7 @@
   }
 
   const PassaSpel = {
-    skapaSlump, likhet, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, seIgen, svara,
+    skapaSlump, likhet, kategoriKarta, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, seIgen, svara,
     aktuellSpelare, nastaSpelare, topplista,
   };
   root.PassaSpel = PassaSpel;

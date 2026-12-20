@@ -105,6 +105,12 @@ const visaVy = (vy) => { for (const v of VYER) $(v).hidden = v !== vy; };
 
 let recept = null;
 try { recept = await TeckenLaddning; } catch (e) { recept = null; }
+// G5: kategorierna gör felsvaren mer lika rätt svar. Går hämtningen fel spelar man utan kategori.
+let kategorier = null;
+try {
+  const svar = await fetch('../data/omfang.json');
+  if (svar.ok) kategorier = S.kategoriKarta(await svar.json());
+} catch (e) { kategorier = null; }
 const laddat = !!recept && Object.keys(recept).length >= 2;
 if (!laddat) {
   visaVy(null);
@@ -229,7 +235,7 @@ function starta() {
   }
 
   function startaSpel() {
-    spel = S.nyttSpel({ recept, slump: Math.random, rundor: 10, spelare: namn });
+    spel = S.nyttSpel({ recept, slump: Math.random, rundor: 10, spelare: namn, kategorier });
     namn = spel.spelare.map((s) => s.namn);
     window.__spel = spel;
     if (scen) {

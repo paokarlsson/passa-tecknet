@@ -225,3 +225,93 @@ test('nyttSpel utan spelare ger en spelare och totalt = rundor', () => {
   assert.strictEqual(spel.spelare.length, 1);
   assert.strictEqual(spel.totalt, 5);
 });
+
+// G5: felsvaren räknas också på kategori.
+const omfang = () => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'omfang.json'), 'utf8'));
+
+test('G5: likhet med samma kategori ger 1 poäng mer, utan kategori som förut', async () => {
+  const r = await recept();
+  for (const a of Object.keys(r)) for (const b of Object.keys(r)) {
+    const utan = S.likhet(r[a], r[b]);
+    assert.strictEqual(S.likhet(r[a], r[b], 'x', 'x'), utan + 1);
+    assert.strictEqual(S.likhet(r[a], r[b], 'x', 'y'), utan);
+    assert.strictEqual(S.likhet(r[a], r[b], null, null), utan);
+    assert.strictEqual(S.likhet(r[a], r[b], 'x', 'x'), S.likhet(r[b], r[a], 'x', 'x'));
+  }
+});
+
+test('G5: kategoriKarta byggs ur riktiga omfang.json och saknar toString', async () => {
+  const k = S.kategoriKarta(omfang());
+  assert.strictEqual(k.hej, 'raddning');
+  assert.strictEqual(k.tack, 'raddning');
+  assert.strictEqual(k.kaffe, 'mat-fika');
+  assert.strictEqual(k.toString, undefined);
+  assert.ok(!('toString' in k));
+  assert.deepStrictEqual({ ...S.kategoriKarta(null) }, {});
+  const r = await recept();
+  assert.strictEqual(S.likhet(r.hej, r.tack, k.hej, k.tack), S.likhet(r.hej, r.tack) + 1);
+});
+
+test('G5: med kategorier blir hej och tack mer lika, och felsvaren sorteras sjunkande efter likhet', async () => {
+  const r = await recept();
+  const k = S.kategoriKarta(omfang());
+  for (let f = 1; f < 10; f++) {
+    const l = S.rangordnaFelsvar(r, 'hej', S.skapaSlump(f), k);
+    for (let i = 1; i < l.length; i++) assert.ok(l[i - 1].l >= l[i].l, `ordning bruten vid ${i}`);
+    assert.strictEqual(l.find((x) => x.id === 'tack').l, S.likhet(r.hej, r.tack) + 1);
+    const alt = S.valjAlternativ(r, 'hej', S.skapaSlump(f), 4, k);
+    assert.ok(alt.includes('hej') && new Set(alt).size === alt.length);
+    const valda = new Set(alt.filter((id) => id !== 'hej'));
+    const lMin = Math.min(...l.filter((x) => valda.has(x.id)).map((x) => x.l));
+    for (const x of l) if (!valda.has(x.id)) assert.ok(x.l <= lMin, 'ett mer likt felsvar valdes bort');
+  }
+  // Utan karta blir rangordningen samma som förut.
+  const a = S.rangordnaFelsvar(r, 'bil', S.skapaSlump(5));
+  const b = S.rangordnaFelsvar(r, 'bil', S.skapaSlump(5), null);
+  assert.deepStrictEqual(a, b);
+  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(1), kategorier: k });
+  assert.strictEqual(spel.kategorier, k);
+});
+
+// G3: kortlek i läget Förstå.
+test('G3: 6 tecken ger 6 olika i de första 6 frågorna och ingen direkt upprepning på 30, med 1 och 3 spelare', () => {
+  const sex = {};
+  for (const id of ['a', 'b', 'c', 'd', 'e', 'f']) sex[id] = { form: id, start: { lage: id } };
+  for (const antal of [1, 3]) for (let fro = 1; fro <= 20; fro++) {
+    const spelare = Array.from({ length: antal }, (_, i) => `S${i + 1}`);
+    const spel = S.nyttSpel({ recept: sex, slump: S.skapaSlump(fro), rundor: Math.ceil(30 / antal), spelare });
+    assert.deepStrictEqual(spel.lek, []);
+    const sedda = [];
+    for (let i = 0; i < 30; i++) {
+      const f = S.nastaFraga(spel);
+      assert.ok(f, `fråga ${i} saknas`);
+      sedda.push(f.tecken);
+      S.svara(spel, f.tecken);
+    }
+    for (let i = 0; i < 30; i += 6) assert.strictEqual(new Set(sedda.slice(i, i + 6)).size, 6, `lek ${i / 6} är inte hel`);
+    for (let i = 1; i < 30; i++) assert.notStrictEqual(sedda[i], sedda[i - 1], `upprepning vid ${i}`);
+  }
+});
+
+test('G3: ett enda tecken fungerar fortfarande', () => {
+  const spel = S.nyttSpel({ recept: { a: { form: 'a' } }, slump: S.skapaSlump(2), rundor: 3 });
+  for (let i = 0; i < 3; i++) { const f = S.nastaFraga(spel); assert.strictEqual(f.tecken, 'a'); S.svara(spel, 'a'); }
+});
+
+// Testaren (sprint 13): extra kantfall.
+test('G5: med riktiga kategorier kommer tack alltid med bland felsvaren för hej', async () => {
+  const r = await recept();
+  const k = S.kategoriKarta(omfang());
+  for (let f = 1; f <= 30; f++) assert.ok(S.valjAlternativ(r, 'hej', S.skapaSlump(f), 4, k).includes('tack'), `frö ${f}`);
+});
+
+test('G3: två tecken växlar alltid, även över nya kortlekar', () => {
+  const spel = S.nyttSpel({ recept: { a: { form: 'a' }, b: { form: 'b' } }, slump: S.skapaSlump(7), rundor: 40 });
+  let forra = null;
+  for (let i = 0; i < 40; i++) {
+    const f = S.nastaFraga(spel);
+    assert.notStrictEqual(f.tecken, forra, `upprepning vid ${i}`);
+    forra = f.tecken; S.svara(spel, 'a');
+  }
+  assert.strictEqual(S.nastaFraga(spel), null);
+});
