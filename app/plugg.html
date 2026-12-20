@@ -42,6 +42,17 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
 #alternativ[hidden],#svarsknappar[hidden]{display:none}
 #pausruta h2{margin:0 0 var(--s-2);font-size:var(--t-3)}
 #laddfel{padding:var(--s-4);background:var(--fel-ljus);border-radius:var(--rund);text-align:center}
+#tecknarram{position:relative}
+#prickar{position:absolute;top:var(--s-1);right:var(--s-1);min-width:44px;min-height:44px;font-size:1.5rem;line-height:1;border-radius:var(--rund-liten);border:1px solid var(--kant);background:var(--yta);color:var(--text);cursor:pointer}
+#prickar[hidden]{display:none}
+#feedbackDialog{max-width:24rem;width:calc(100% - 2rem);border:1px solid var(--kant);border-radius:var(--rund);background:var(--yta);color:var(--text);padding:var(--s-4)}
+#feedbackDialog::backdrop{background:rgba(0,0,0,.45)}
+#feedbackDialog h2{margin:0 0 var(--s-2);font-size:var(--t-3)}
+#feedbackDialog label.val{display:flex;gap:var(--s-2);align-items:center;min-height:44px;cursor:pointer}
+#feedbackDialog input[type=checkbox]{width:1.4rem;height:1.4rem;flex:0 0 auto}
+#feedbackDialog textarea{width:100%;min-height:5rem;font:inherit;margin-top:var(--s-1)}
+#feedbackDialog .knapprad{grid-template-columns:1fr 1fr}
+#feedback-stang{grid-column:1/-1}
 footer{max-width:26.25rem;margin:0 auto;padding:var(--s-2) var(--s-4) var(--s-5);color:var(--text-2)}
 footer p{margin:var(--s-2) 0}
 footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var(--s-3)}
@@ -69,7 +80,10 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
     <div class="kort" id="kortvy" hidden>
       <p class="hint" id="kortnr" role="status"></p>
       <p id="kortfraga" tabindex="-1"></p>
-      <canvas id="plugg-duk" aria-label="Tecknaren visar ett tecken"></canvas>
+      <div id="tecknarram">
+        <canvas id="plugg-duk" aria-label="Tecknaren visar ett tecken"></canvas>
+        <button type="button" id="prickar" hidden aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut">⋯</button>
+      </div>
       <p id="plugg-webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så tecknet kan inte visas här. Använd länken till lexikonet.</p>
       <p class="tecknamn" id="kortord" tabindex="-1"></p>
       <p id="kortinfo"></p>
@@ -98,6 +112,31 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
       </div>
     </div>
   </section>
+  <dialog id="feedbackDialog" aria-labelledby="feedback-rubrik">
+    <form method="dialog" id="feedbackForm">
+      <h2 id="feedback-rubrik">Tecknet ser fel ut</h2>
+      <p class="hint" id="feedback-tecken"></p>
+      <fieldset>
+        <legend>Vad ser fel ut?</legend>
+        <label class="val"><input type="checkbox" name="fel" value="handform"> Handform</label>
+        <label class="val"><input type="checkbox" name="fel" value="lage"> Läge</label>
+        <label class="val"><input type="checkbox" name="fel" value="rorelse"> Rörelse</label>
+        <label class="val"><input type="checkbox" name="fel" value="riktning"> Riktning</label>
+        <label class="val"><input type="checkbox" name="fel" value="mun-ansikte"> Mun eller ansikte</label>
+        <label class="val"><input type="checkbox" name="fel" value="fel-tecken"> Fel tecken</label>
+        <label class="val"><input type="checkbox" name="fel" value="annat"> Annat</label>
+      </fieldset>
+      <label for="feedback-kommentar">Kommentar (frivillig)</label>
+      <textarea id="feedback-kommentar" maxlength="500"></textarea>
+      <p class="hint" id="feedback-status" role="status"></p>
+      <div class="knapprad">
+        <button type="button" class="knapp ja" id="feedback-spara">Spara</button>
+        <button type="button" class="sekundar" id="feedback-dela">Dela feedback</button>
+        <button type="button" class="lanklik" id="feedback-stang">Stäng</button>
+      </div>
+      <p class="hint">Det du sparar stannar i den här webbläsaren tills du själv delar det.</p>
+    </form>
+  </dialog>
 </main>
 <footer class="sidfot">
   <p>Svenskt teckenspråk (STS), inte TAKK. Alla tecken är <span class="utkastmarke">Utkast</span> tills döva granskare har godkänt dem. Pluggkort ersätter inte en kurs eller döva lärare.</p>
@@ -116,6 +155,7 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
 <script src="./spel.js"></script>
 <script src="./pluggniva.js"></script>
 <script src="./pluggriktning.js"></script>
+<script src="./feedback.js"></script>
 <script src="./plugg.js"></script>
 <script type="module">
 // I2: tecknen visas som 3D-figur i kortet (samma motor som spelet i index.html).
@@ -163,6 +203,8 @@ import { TeckenScen } from '../motor/render3d.js';
     function spela(id) {
       visatTecken = id; tid = 0;
       if (scen) duk.hidden = !id;
+      // F8: prickarna syns bara när figuren visar ett tecken (feedbacken gäller det tecknet).
+      $('prickar').hidden = !(scen && id);
     }
     if (scen) {
       new ResizeObserver(([e]) => {
@@ -318,10 +360,12 @@ import { TeckenScen } from '../motor/render3d.js';
       // Tecken-ord: figuren visar tecknet och ordet är dolt tills man har svarat (Visa ordet).
       // Ord-tecken: ordet visas och man väljer bland fyra figurer märkta Tecken A–D.
       // Teckna själv: ordet visas stort, man tecknar och trycker Visa facit.
-      ordEl.hidden = !ordTecken && !teckna;
+      // I3: på fråge-steget syns ordet och Visa facit, men inte tecknet eller bedömningen.
+      const syn = teckna ? P.synligtForTeckna('fraga', !!scen) : null;
+      ordEl.hidden = teckna ? !syn.ord : !ordTecken;
       $('visaord').hidden = ordTecken || teckna;
-      $('visafacit').hidden = !teckna;
-      $('bedomning').hidden = true;
+      $('visafacit').hidden = teckna ? !syn.visafacit : true;
+      $('bedomning').hidden = teckna ? !syn.bedomning : true;
       $('svarsknappar').hidden = true;
       $('alternativ').hidden = !ordTecken;
       $('valj').hidden = !ordTecken;
@@ -334,7 +378,7 @@ import { TeckenScen } from '../motor/render3d.js';
         : 'Vad betyder tecknet? Tänk ut ordet och tryck på Visa ordet.';
       spela(ordTecken || teckna ? null : aktuellt.id);
       // Utan WebGL: reservtexten visas bara när figuren skulle ha visats.
-      if (!scen) $('plugg-webgl').hidden = ordTecken || teckna;
+      if (!scen) $('plugg-webgl').hidden = teckna ? !syn.reserv : ordTecken;
       const alt = $('alternativ');
       alt.textContent = '';
       if (ordTecken) {
@@ -424,10 +468,12 @@ import { TeckenScen } from '../motor/render3d.js';
     });
     $('visafacit').addEventListener('click', () => {
       // Facit: figuren visar tecknet, eller reservtexten utan WebGL.
-      spela(aktuellt.id);
-      if (!scen) $('plugg-webgl').hidden = false;
-      $('visafacit').hidden = true;
-      $('bedomning').hidden = false;
+      const syn = P.synligtForTeckna('facit', !!scen);
+      spela(syn.figur ? aktuellt.id : null);
+      if (!scen) $('plugg-webgl').hidden = !syn.reserv;
+      $('kortord').hidden = !syn.ord;
+      $('visafacit').hidden = !syn.visafacit;
+      $('bedomning').hidden = !syn.bedomning;
       $('kortinstruktion').textContent = 'Hur gick det?';
       $('bedom-ratt').focus();
     });
@@ -443,6 +489,64 @@ import { TeckenScen } from '../motor/render3d.js';
       if (ko.length) visaKort(); else sluta();
     });
     $('sluta').addEventListener('click', sluta);
+
+    // --- F8: tre prickar vid tecknaren -> 'Tecknet ser fel ut'. Sparas bara i webbläsaren. ---
+    const FB = window.Feedback;
+    const dialog = $('feedbackDialog');
+    let feedbackKort = null;
+    /** Öppnar dialogen för kortets tecken med tomma kryssrutor och kommentar. */
+    function oppnaFeedback(kort) {
+      if (!kort || !FB) return;
+      // Feedbacken gäller tecknet i figuren (på ord-tecken-kortet kan det vara ett felsvar),
+      // och rubriken avslöjar inte ordet innan spelaren har sett det.
+      const mal = P.feedbackMal({
+        visat: visatTecken, aktuellt: kort.id, ord: (recept[kort.id] || {}).ord,
+        ordSynligt: !$('kortord').hidden, valjer: !$('alternativ').hidden,
+      });
+      if (!mal) return;
+      feedbackKort = { id: mal.id };
+      for (const b of dialog.querySelectorAll('input[name="fel"]')) b.checked = false;
+      $('feedback-kommentar').value = '';
+      $('feedback-status').textContent = '';
+      $('feedback-tecken').textContent = mal.rubrik;
+      if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+    }
+    function stangFeedback() {
+      if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open');
+      $('prickar').focus();
+    }
+    $('prickar').addEventListener('click', () => oppnaFeedback(aktuellt));
+    $('feedback-spara').addEventListener('click', () => {
+      if (!feedbackKort) return;
+      const kategorier = [...dialog.querySelectorAll('input[name="fel"]:checked')].map((b) => b.value);
+      const forval = F && F[0];
+      const indata = P.feedbackIndata({
+        id: feedbackKort.id, recept: recept[feedbackKort.id], omfang, kategorier,
+        kommentar: $('feedback-kommentar').value,
+        tecknare: forval ? (forval.id || forval.namn) : undefined,
+      });
+      try {
+        P.sparaTeckenFeedback(FB, localStorage, indata, Date.now());
+        $('feedback-status').textContent = 'Tack, sparat';
+      } catch (e) {
+        $('feedback-status').textContent = 'Det gick inte att spara här.';
+      }
+    });
+    $('feedback-dela').addEventListener('click', async () => {
+      let lista = [];
+      try { lista = FB.lasLista(localStorage); } catch (e) { lista = []; }
+      const svar = await FB.delaFil(lista, navigator, Date.now());
+      if (svar.satt === 'delad') { $('feedback-status').textContent = 'Delad.'; return; }
+      if (svar.satt === 'avbruten') { $('feedback-status').textContent = 'Delningen avbröts.'; return; }
+      // Reserv: ladda ner filen (ingen server).
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([svar.text], { type: 'application/json' }));
+      a.download = svar.filnamn;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      $('feedback-status').textContent = `Filen ${svar.filnamn} laddades ner (${lista.length} poster).`;
+    });
+    $('feedback-stang').addEventListener('click', stangFeedback);
     visa();
   }
   start();

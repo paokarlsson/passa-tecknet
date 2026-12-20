@@ -368,3 +368,90 @@ test('B42 (sprint 51): förlåt (10053) läser passiva handen i segment 2 som en
   const { valideraRecept } = require(path.join(rot, 'motor/validera.js'));
   assert.deepEqual(valideraRecept('förlåt', r), []);
 });
+
+// E5 (sprint 57): startläget 'andra' finns bara som kontaktmål i motorn. Tvåhandstecken utan
+// startkontakt börjar i neutralrummet. vad (00644) ur lexikonet (SU, CC BY-NC-SA 4.0) står här
+// som en använd rad, eftersom fixturen inte har den.
+const VAD = ['00644', '\u{10C934}\u{10C938}\u{10C922}\u{10C922}\u{10C934}\u{10C938}\u{10C985}\u{10C97C}\u{10C97B}', 'vad'];
+
+test('E5: inget recept har start.lage andra, och vad börjar i neutralrummet och klarar valideraRecept', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const { lasCsv } = await imp('verktyg/lexikon.mjs');
+  const rader = lasCsv(fs.readFileSync(path.join(rot, 'test/fixtur/lexikon-utdrag.csv'), 'utf8'));
+  for (const rad of [...rader, VAD]) {
+    const r = lex2recept(rad, symboler);
+    if (r.lucka) continue;
+    assert.notEqual(r.start?.lage, 'andra', `${rad[2]} (${rad[0]}) har start.lage 'andra'`);
+  }
+  const vad = lex2recept(VAD, symboler);
+  assert.equal(vad.lucka, undefined, JSON.stringify(vad));
+  assert.ok(vad.V, 'vad är ett tvåhandstecken');
+  assert.deepStrictEqual(vad.start, { lage: 'neutralmitt' });
+  assert.deepStrictEqual(valideraRecept('vad-utkast', vad), []);
+});
+
+test('E5: de inlagda pilottecknen hjälp, inte och vad ligger i spelet som ogranskade utkast med lex', () => {
+  const tecken = JSON.parse(fs.readFileSync(path.join(rot, 'data/tecken.json'), 'utf8'));
+  const granskning = JSON.parse(fs.readFileSync(path.join(rot, 'data/granskning.json'), 'utf8'));
+  const omfang = JSON.parse(fs.readFileSync(path.join(rot, 'data/omfang.json'), 'utf8'));
+  const kategoriserade = new Set(omfang.kategorier.flatMap((k) => k.tecken));
+  for (const [ord, lex] of [['hjälp', '19924'], ['inte', '00646'], ['vad', '00644']]) {
+    assert.equal(tecken[ord]?.lex, lex, `${ord} har lex ${lex}`);
+    assert.notEqual(tecken[ord].start?.lage, 'andra');
+    assert.deepStrictEqual(valideraRecept(ord, tecken[ord]), []);
+    assert.equal(granskning.tecken[ord]?.status, 'utkast', `${ord} är ett ogranskat utkast`);
+    assert.ok(kategoriserade.has(ord), `${ord} har en kategori i omfang.json`);
+  }
+});
+
+// E5 (sprint 58): reglerna för pilottecknen som föll i kontrolleraTecken. teckenspråk (05382) och
+// vem (00123) ur lexikonet (SU, CC BY-NC-SA 4.0) står här som använda rader.
+const TECKENSPRAK = ['05382', '\u{10C943}\u{10C954}\u{10C958}\u{10C943}\u{10C935}\u{10C937}\u{10C967}\u{10C961}\u{10C97C}\u{10C972}\u{10C98A}\u{10C971}\u{10C988}\u{10C97C}\u{10C91F}\u{10C963}', 'teckenspråk'];
+const VEM = ['00123', '\u{10C91B}\u{10C922}\u{10C935}\u{10C958}\u{10C91F}\u{10C97C}\u{10C986}\u{10C923}\u{10C97C}\u{10C97B}', 'vem'];
+
+test('E5 handleden: en för-rörelse direkt före vrid eller slå kortas till halva längden', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const r = lex2recept(TECKENSPRAK, symboler);
+  assert.equal(r.lucka, undefined, JSON.stringify(r));
+  const i = r.steg.findIndex((s) => s.typ === 'vrid' || s.typ === 'slå');
+  assert.ok(i > 0, 'teckenspråk har en vridning');
+  assert.equal(r.steg[i - 1].typ, 'för');
+  assert.equal(r.steg[i - 1].langd, 0.06);
+  // Övriga för-rörelser behåller standardlängden.
+  assert.ok(r.steg.slice(i).filter((s) => s.typ === 'för').every((s) => s.langd === 0.12));
+});
+
+test('E5 farten och läget: kontakt utan eget läge i ett senare segment går till föregående läge, långsammare', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const r = lex2recept(TECKENSPRAK, symboler);
+  const kontakt = r.steg.filter((s) => s.typ === 'kontakt');
+  assert.deepStrictEqual(kontakt, [{ typ: 'kontakt', kontakt: 'andra', tid: 0.45 }]);
+  assert.deepStrictEqual(valideraRecept('teckenspråk-utkast', r), []);
+});
+
+test('E5 kroppen: startkontakt mot hakan lyfts framåt, och ett upprepat formbyte går långsammare', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const r = lex2recept(VEM, symboler);
+  assert.equal(r.lucka, undefined, JSON.stringify(r));
+  assert.deepStrictEqual(r.start, { kontakt: 'haka', lyft: 0.04 });
+  const upp = r.steg.find((s) => s.typ === 'upprepa');
+  assert.deepStrictEqual(upp.steg, [{ typ: 'form', till: 'vinkel', tid: 0.4 }]);
+  assert.deepStrictEqual(valideraRecept('vem-utkast', r), []);
+  // Ansiktets lägen lyfts inte: äta börjar fortfarande i { kontakt: 'mun' } (testet för upprepa ovan).
+});
+
+test('E5 (sprint 58): teckenspråk och vem ligger i spelet som ogranskade utkast och klarar kontrolleraTecken', () => {
+  for (const f of ['engine', 'signs', 'utseende', 'kontroll']) require(path.join(rot, 'motor', f + '.js'));
+  const tecken = JSON.parse(fs.readFileSync(path.join(rot, 'data/tecken.json'), 'utf8'));
+  const granskning = JSON.parse(fs.readFileSync(path.join(rot, 'data/granskning.json'), 'utf8'));
+  const omfang = JSON.parse(fs.readFileSync(path.join(rot, 'data/omfang.json'), 'utf8'));
+  const kategoriserade = new Set(omfang.kategorier.flatMap((k) => k.tecken));
+  for (const [ord, lex] of [['teckenspråk', '05382'], ['vem', '00123']]) {
+    assert.equal(tecken[ord]?.lex, lex, `${ord} har lex ${lex}`);
+    assert.deepStrictEqual(valideraRecept(ord, tecken[ord]), []);
+    assert.deepStrictEqual(globalThis.TeckenKontroll.kontrolleraTecken(tecken[ord]).fel, []);
+    assert.equal(granskning.tecken[ord]?.status, 'utkast', `${ord} är ett ogranskat utkast`);
+    assert.ok(kategoriserade.has(ord), `${ord} har en kategori i omfang.json`);
+    assert.equal(tecken[ord].mun, undefined, 'munspåret är neutralt');
+  }
+});

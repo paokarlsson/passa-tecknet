@@ -90,6 +90,36 @@
    "av": null,
    "datum": null,
    "kommentar": ""
+  },
+  "hjälp": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "inte": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "vad": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "teckenspråk": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "vem": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
   }
  }
 }

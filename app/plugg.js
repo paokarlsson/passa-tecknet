@@ -63,6 +63,17 @@
  * bedomSjalv(kort, bedomning, nu) -> nytt kort: 'ratt' en låda upp, 'nastan' samma låda med
  *     nasta = forfaller(lada, nu), 'fel' låda 0 (samma lådschema som app/kort.js).
  *
+ * Feedback (F8): menyn med tre prickar vid tecknaren.
+ * feedbackIndata({ id, recept, omfang, kategorier, kommentar, tecknare, vinkel, fart })
+ *     -> indata till Feedback.skapaFeedback: tecken-id, receptet (för hashen), nivån (1–10 ur
+ *     omfang.json, annars null) och de valda felen. Tecknare, vinkel och fart tas med om de finns.
+ * feedbackMal({ visat, aktuellt, ord, ordSynligt, valjer }) -> { id, rubrik } eller null.
+ *     Feedbacken gäller tecknet som visas i figuren (visat), inte alltid kortets tecken: på
+ *     ord-tecken-kortet kan figuren visa ett felsvar. Ordet står i rubriken bara när det redan
+ *     syns för spelaren (inget facit avslöjas). null när figuren inte visar något tecken.
+ * sparaTeckenFeedback(F, lagring, indata, nu) -> { post, lista }. F är Feedback-modulen
+ *     (app/feedback.js); posten sparas i lagring (localStorage) med F.sparaFeedback.
+ *
  * Sätter globalThis.PluggSkarm (webbläsaren: window.PluggSkarm) och module.exports.
  */
 (function (root) {
@@ -289,6 +300,16 @@
     throw new RangeError('okänd bedömning: ' + bedomning);
   }
 
+  /** I3: vilka delar som syns på Teckna själv-kortet. Steg 'fraga': ordet och Visa facit,
+   *  inget tecken och ingen bedömning. Steg 'facit': ordet, bedömningen (Rätt, Nästan, Fel)
+   *  och figuren med tecknet, eller reservtexten (med lexikonlänken) utan WebGL. */
+  function synligtForTeckna(steg, harWebGL) {
+    const gl = !!harWebGL;
+    if (steg === 'fraga') return { ord: true, visafacit: true, bedomning: false, figur: false, reserv: false };
+    if (steg === 'facit') return { ord: true, visafacit: false, bedomning: true, figur: gl, reserv: !gl };
+    throw new RangeError('okänt steg: ' + steg);
+  }
+
   function spridNya(ko) {
     const ut = Array.isArray(ko) ? ko.slice() : [];
     const id = ut.map(teckenId);
@@ -319,9 +340,39 @@
     return ut;
   }
 
+  function feedbackIndata(d) {
+    const x = d || {};
+    const S = spel();
+    const n = S && typeof S.nivaForTecken === 'function' && x.omfang ? S.nivaForTecken(x.omfang, x.id) : null;
+    return {
+      tecken: x.id,
+      recept: x.recept === undefined ? null : x.recept,
+      niva: n && Number.isFinite(n.niva) ? n.niva : null,
+      tecknare: x.tecknare,
+      vinkel: x.vinkel,
+      fart: x.fart,
+      kategorier: Array.isArray(x.kategorier) ? x.kategorier : [],
+      kommentar: x.kommentar || '',
+    };
+  }
+
+  function feedbackMal(d) {
+    const x = d || {};
+    if (!x.visat) return null;
+    const avslojat = x.visat === x.aktuellt && !!x.ordSynligt && !x.valjer;
+    return { id: x.visat, rubrik: avslojat ? 'Tecken: ' + (x.ord || x.visat) : 'Tecknet som visas i figuren' };
+  }
+
+  function sparaTeckenFeedback(F, lagring, indata, nu) {
+    const post = F.skapaFeedback(indata, nu);
+    const lista = F.sparaFeedback(lagring, post);
+    return { post, lista };
+  }
+
   const PluggSkarm = {
+    feedbackIndata, feedbackMal, sparaTeckenFeedback,
     spridNya, receptMedKategori, riktningUtanWebGL,
-    TECKNA, BEDOMNINGAR, kortNyckel, tolkaKortnyckel, riktningIOmgang, bedomSjalv,
+    TECKNA, BEDOMNINGAR, synligtForTeckna, kortNyckel, tolkaKortnyckel, riktningIOmgang, bedomSjalv,
     NIVANAMN, nivaGrupp, teckenMedNiva, valjNya, ovningsTecken, nivaRad,
     NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, kategoriEtikett, tolkaSparat, sparatTillText,
     kortForTecken, omgang, svagaste, behoverPaus, uppdateraLador,

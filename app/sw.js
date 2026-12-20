@@ -11,6 +11,7 @@ const FILER = [
   './pluggniva.js',
   './pluggriktning.js',
   './plugg.js',
+  './feedback.js',
   './paminnelse.js',
   './design.css',
   './manifest.webmanifest',

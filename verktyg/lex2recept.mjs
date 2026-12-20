@@ -40,6 +40,23 @@ export const LUCKA_UTAN_HANDFORM = 'F1';
 const TID_SLA = 0.22;
 const TID_VRID = 0.25;
 const GRADER_SLA = 40;
+// E5 (sprint 58): regler för pilottecken som föll i kontrolleraTecken (motor/kontroll.js).
+// - Handleden (GRANS.handled 51°): när handen vrids eller slås kring handleden (vrid, slå)
+//   direkt efter en för-rörelse tar vridningen handledens marginal, så den för-rörelsen
+//   kortas till LANGD_FOR_VRID, halva LANGD_FOR (teckenspråk 05382: 51,4° -> under 51° för alla förvalda tecknare), även över en segmentgräns.
+// - Farten (GRANS.fart 2,2 m/s): en kontakt i ett senare segment flyttar handen till ett nytt
+//   ställe och får TID_KONTAKT_NY i stället för TID_FOR. Ett upprepat formbyte (vem 00123)
+//   får TID_FORM_UPPREPAD per byte.
+// - Ett senare segment med kontakt men utan eget läge (lage 'neutral') tar kontakt där
+//   föregående segment var, t.ex. mot den passiva handen ('andra'), inte i neutralrummet.
+// - Kroppen: en startkontakt mot hakan eller bålen lyfts LYFT_KROPP framåt (motorns lyft,
+//   lyftHall 'fram' = längs kroppens normal), så att handen slutar vid ytan i stället för
+//   inne i bålen (vem 00123: 29 mm in i bålen).
+const LANGD_FOR_VRID = 0.06;
+const TID_KONTAKT_NY = 0.45;
+const TID_FORM_UPPREPAD = 0.4;
+const LYFT_KROPP = 0.04;
+const LYFT_LAGEN = new Set(['haka', 'hals', 'axel', 'bröst', 'bröstsida', 'mage']);
 const SIDLED = { vänster: 'höger', höger: 'vänster', upp: 'ned', ned: 'upp', fram: 'in', in: 'fram' };
 
 function lasRad(rad) {
@@ -168,8 +185,11 @@ function senareSegment(seg, nr, nu) {
   if (h.form !== undefined && h.form !== nu.form) ut.push({ typ: 'form', till: h.form, ...byt, tid: TID_HALL });
   else if (Object.keys(byt).length) ut.push({ typ: 'håll', ...byt, tid: TID_HALL });
   Object.assign(nu, h);
-  if (t.kontakt) ut.push({ typ: 'kontakt', kontakt: motorLage(t.lage), tid: TID_FOR });
-  else if (t.lage !== 'neutral') return lucka('B36', varfor('nytt läge utan kontakt'));
+  if (t.kontakt) {
+    const mal = t.lage === 'neutral' && nu.lage ? nu.lage : motorLage(t.lage);
+    ut.push({ typ: 'kontakt', kontakt: mal, tid: TID_KONTAKT_NY });
+    nu.lage = mal;
+  } else if (t.lage !== 'neutral') return lucka('B36', varfor('nytt läge utan kontakt'));
   if (!nu.tva && rorelser.some((s) => s.tvahand !== undefined)) return lucka('B28', 'tvåhandsrörelse utan passiv hand');
   ut.push(...rorelser);
   return ut;
@@ -189,7 +209,11 @@ function upprepning(alla, start) {
       ut.push(...tillbaka, ...ut.map((x) => ({ ...x })));
       continue;
     }
-    if (ut.length) { ut.splice(0, ut.length, { typ: 'upprepa', n: 2, steg: ut.slice() }); continue; }
+    if (ut.length) {
+      const inre = ut.every((x) => x.typ === 'form') ? ut.map((x) => ({ ...x, tid: TID_FORM_UPPREPAD })) : ut.slice();
+      ut.splice(0, ut.length, { typ: 'upprepa', n: 2, steg: inre });
+      continue;
+    }
     if (start.kontakt === undefined) return lucka('B28', 'upprepa utan rörelse före');
     ut.push({ typ: 'upprepa', n: 2, steg: [
       { typ: 'för', hall: 'fram', langd: LANGD_FOR / 3, tid: 0.15 },
@@ -240,14 +264,21 @@ export function lex2recept(rad, symboler, { segment: dela = true } = {}) {
   if (h.rikt !== undefined) recept.rikt = h.rikt;
   if (h.vrid !== undefined) recept.vrid = h.vrid;
   if (t.V) recept.V = { ...hand(t.V), start: { lage: 'neutralmitt' }, steg: [] };
-  const plats = t.V ? 'andra' : motorLage(t.lage);
-  recept.start = t.kontakt ? { kontakt: plats } : { lage: plats };
+  // Sprint 57 (E5): 'andra' finns bara som kontaktmål i motorn. Tvåhandstecken med
+  // startkontakt börjar i kontakt mot den passiva handen, utan startkontakt i neutralrummet
+  // där den passiva handen står (lage 'andra' fanns inte och fällde hjälp, inte, vad, teckenspråk).
+  if (t.V) recept.start = t.kontakt ? { kontakt: 'andra' } : { lage: 'neutralmitt' };
+  else recept.start = t.kontakt ? { kontakt: motorLage(t.lage) } : { lage: motorLage(t.lage) };
+  if (recept.start.kontakt && LYFT_LAGEN.has(recept.start.kontakt)) recept.start.lyft = LYFT_KROPP;
   const alla = [...rorelser];
-  const nu = { ...h, tva: Boolean(t.V), V: t.V ? hand(t.V) : undefined };
+  const nu = { ...h, tva: Boolean(t.V), V: t.V ? hand(t.V) : undefined, lage: t.V ? 'andra' : motorLage(t.lage) };
   for (let i = 1; i < segment.length; i++) {
     const s = senareSegment(segment[i], i + 1, nu);
     if (s.lucka) return s;
     alla.push(...s);
+  }
+  for (let i = 0; i + 1 < alla.length; i++) {
+    if (alla[i].typ === 'för' && (alla[i + 1].typ === 'vrid' || alla[i + 1].typ === 'slå')) alla[i] = { ...alla[i], langd: LANGD_FOR_VRID };
   }
   if (nu.V && !recept.V) recept.V = { ...nu.V, start: { lage: 'neutralmitt' }, steg: [] };
   const ut = upprepning(alla, recept.start);

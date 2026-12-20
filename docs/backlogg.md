@@ -103,14 +103,14 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | E2 | QA-ark per tecken | 1 Grund | Måste | Klar | S | Ett kommando ger framifrån, från sidan, munnen och tolv rutor för ett tecken. | E1 |
 | E3 | Batch 1 som pilot: räddning och samtal | 2 Prototyp | Måste | AI klar | M | Minst 15 av 20 tecken är gröna med status utkast och lex-länk. Resten är parkerade med lucka-kod. Högst ett fixvarv har körts. produktionslogg.csv visar uppmätta totala tokens per färdigt tecken, med målet under 40 000, och andelen gröna utan AI. | B29, B30, F4 |
 | E4 | Batch 2: pekningar och personer | 2 Prototyp | Måste | Att göra | M | Cirka 20 tecken klara för granskning. | A7, E1 |
-| E5 | Batch 3: frågor, ja och nej, känslor | 2 Prototyp | Måste | Att göra | M | Cirka 25 tecken klara för granskning. | C1, C2 |
+| E5 | Batch 3: frågor, ja och nej, känslor | 2 Prototyp | Måste | Pågår | M | Cirka 25 tecken klara för granskning. | C1, C2 |
 | E6 | Batch 4: familj | 3 Innehåll | Måste | Att göra | M | Cirka 20 tecken klara för granskning. | E1 |
 | E7 | Batch 5: mat och fika | 3 Innehåll | Måste | Att göra | M | Cirka 30 tecken klara för granskning. | E1 |
 | E8 | Batch 6: tid, dagar och siffror | 3 Innehåll | Måste | Att göra | M | Cirka 35 tecken klara för granskning. | B12 |
-| E9 | Batch 7: färger och beskrivande ord | 3 Innehåll | Bör | Att göra | M | Cirka 30 tecken klara för granskning. | E1 |
-| E10 | Batch 8: djur | 3 Innehåll | Bör | Att göra | M | Cirka 20 tecken klara för granskning. | E1 |
-| E11 | Batch 9: hemma, skola och jobb | 3 Innehåll | Bör | Att göra | M | Cirka 35 tecken klara för granskning. | E1 |
-| E12 | Batch 10: resa, platser och väder | 3 Innehåll | Bör | Att göra | M | Cirka 30 tecken klara för granskning. | E1 |
+| E9 | Batch 7: färger och beskrivande ord | 3 Innehåll | Måste | Att göra | M | Cirka 30 tecken klara för granskning. | E1 |
+| E10 | Batch 8: djur | 3 Innehåll | Måste | Att göra | M | Cirka 20 tecken klara för granskning. | E1 |
+| E11 | Batch 9: hemma, skola och jobb | 3 Innehåll | Måste | Att göra | M | Cirka 35 tecken klara för granskning. | E1 |
+| E12 | Batch 10: resa, platser och väder | 3 Innehåll | Måste | Att göra | M | Cirka 30 tecken klara för granskning. | E1 |
 | E13 | Batch 11: vardagsverb | 3 Innehåll | Måste | Att göra | L | Cirka 40 tecken klara för granskning. | B7, B8 |
 | E14 | Logg över produktionen | 2 Prototyp | Bör | Struken | S | Tid och antal rättningsvarv per tecken loggas, så att det syns vad som är dyrt. | E1 |
 | E15 | Under 15 minuter per tecken | 3 Innehåll | Bör | Att göra | S | Efter batch 3 tar ett tecken i snitt under en kvart från recept till klart för granskning. | E14 |
@@ -129,7 +129,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | F5 | Granska munbilderna för sig | 3 Innehåll | Bör | Att göra | S | Munnen bedöms separat, i närbild. | F2 |
 | F6 | Läsbarhetstest | 4 Provspel | Måste | Att göra | M | Döva tecknare läser tecknen utan facit. Mål: 9 av 10 rätt för varje tecken. | F2 |
 | F7 | Rättning och omgranskning | 2 Prototyp | Måste | Att göra | S | Ett underkänt tecken går tillbaka med kommentaren och granskas igen av samma person. | F2 |
-| F8 | Feedback på tecken via tre prickar | 2 Prototyp | Måste | Att göra | M | En meny med tre prickar vid tecknaren (i spelet, pluggläget och QA-arket) har valet Tecknet ser fel ut. Man kryssar i vad som är fel (handform, läge, rörelse, riktning, mun eller ansikte, fel tecken, annat) och kan skriva en kommentar. Varje feedback sparas som JSON i webbläsaren med tecken-id, receptets version eller hash, appversion, nivå, tecknare, vinkel, fart och tid. Dela feedback skickar en JSON-fil via mobilens dela-meny (navigator.share), med kopiera eller ladda ner som reserv. Ingen server och inget konto. Testat i Node och Playwright på 390 px. | O6, R2 |
+| F8 | Feedback på tecken via tre prickar | 2 Prototyp | Måste | Klar | M | En meny med tre prickar vid tecknaren (i spelet, pluggläget och QA-arket) har valet Tecknet ser fel ut. Man kryssar i vad som är fel (handform, läge, rörelse, riktning, mun eller ansikte, fel tecken, annat) och kan skriva en kommentar. Varje feedback sparas som JSON i webbläsaren med tecken-id, receptets version eller hash, appversion, nivå, tecknare, vinkel, fart och tid. Dela feedback skickar en JSON-fil via mobilens dela-meny (navigator.share), med kopiera eller ladda ner som reserv. Ingen server och inget konto. Testat i Node och Playwright på 390 px. | O6, R2 |
 | F9 | Läs in delad feedback | 2 Prototyp | Måste | Att göra | S | verktyg/feedback.mjs läser in delade JSON-filer till data/feedback/, slår ihop dubbletter och skriver en lista över flaggade tecken med antal och vanligaste fel, per receptversion. Feedback på en äldre receptversion räknas som åtgärdad när receptet ändrats. Listan styr vilka tecken som rättas eller granskas först. Tester i Node. | F8 |
 
 
@@ -165,7 +165,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | H8 | Vad säger tecknaren? | 3 Innehåll | Måste | Att göra | M | Se en mening och välj rätt översättning. | D4 |
 | H9 | Fråga eller inte? | 3 Innehåll | Bör | Att göra | S | Samma tecken med olika ansikte. Är det en fråga? | C7 |
 | H10 | Pussla meningen | 3 Innehåll | Bör | Att göra | M | Lägg tecknen i rätt ordning så att meningen stämmer. | D1 |
-| H11 | Ny tecknare | 3 Innehåll | Bör | Att göra | S | Samma tecken, en okänd tecknare varje gång. | K3 |
+| H11 | Ny tecknare | 3 Innehåll | Måste | Att göra | S | Samma tecken, en okänd tecknare varje gång. | K3 |
 | H12 | Svara i tecken | 4 Provspel | Kan | Att göra | M | Tecknaren frågar, spelaren svarar ja eller nej med huvudet och nästa spelare dömer. | C7 |
 
 ## Pluggkort
@@ -174,7 +174,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 |---|---|---|---|---|---|---|---|
 | I1 | Lådschemat från kort.js | 2 Prototyp | Måste | Klar | S | Schemat med lådor 0–6 används för tecken. | L1 |
 | I2 | Kort åt båda håll | 2 Prototyp | Måste | Klar | M | Tecken till ord, och ord till val mellan fyra tecken. | I1 |
-| I3 | Teckna själv | 2 Prototyp | Måste | Pågår | M | Se ordet, teckna, se facit och bedöm dig själv: rätt, nästan eller fel. | I1 |
+| I3 | Teckna själv | 2 Prototyp | Måste | Klar | M | Se ordet, teckna, se facit och bedöm dig själv: rätt, nästan eller fel. | I1 |
 | I4 | Kategorier som ämnen | 2 Prototyp | Måste | Klar | S | Ämnena på startskärmen är teckenkategorierna. | A5 |
 | I5 | Påminnelse om repetition | 2 Prototyp | Måste | Klar | S | Appen visar när kort är på tur, utan konto. | I1 |
 | I6 | Pluggkortsskärmen | 2 Prototyp | Måste | Klar | M | Startskärm där man kryssar i kategorier och ser per kategori hur många tecken som sitter, är på tur och är nya. En omgång har paus efter 20 kort, och Öva ändå ger de svagaste korten när inget är på tur. Allt sparas i webbläsaren, som i Kluriga kartan. | I1 |
@@ -198,10 +198,10 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 |---|---|---|---|---|---|---|---|
 | K1 | Utbytbar tecknare | 1 Grund | Måste | Klar | L | Hudton, hår, kön, ålder, kroppsform, kläder, skor och huvudbonad, och kroppens mått följer rörelserna. | B1 |
 | K2 | Tio färdiga tecknare | 1 Grund | Bör | Klar | S | Tio tecknare med god kontrast mellan händer och tröja. | K1 |
-| K3 | Ny tecknare varje runda | 3 Innehåll | Bör | Att göra | S | På högre nivåer byts tecknaren, eftersom flera tecknare verkar hjälpa minnet. | K1 |
+| K3 | Tecknaren varierar alltid | 3 Innehåll | Måste | Att göra | S | I spelet och i pluggläget byts tecknaren för varje tecken på alla nivåer, bland de tio färdiga och slumpade tecknare (hudton, hår, ålder, kläder, huvudbonad). Samma tecknare kommer inte två gånger i rad. Ett test visar att minst fem olika tecknare syns på tio tecken. | K1 |
 | K4 | Hatt och hår krockar inte med handen | 2 Prototyp | Måste | Klar | S | Tecken vid pannan och huvudet ser rätt ut med hatt, keps, sjal och långt hår. | B14 |
-| K5 | Snabbt byte av tecknare | 2 Prototyp | Bör | Att göra | S | Ett byte tar under 100 ms på en mellanklassmobil. | L3 |
-| K6 | Fler kroppar | 5 Lansering | Kan | Att göra | M | Fler åldrar och kroppstyper, och en tecknare i rullstol. | K1 |
+| K5 | Snabbt byte av tecknare | 2 Prototyp | Måste | Att göra | S | Ett byte tar under 100 ms på en mellanklassmobil. | L3 |
+| K6 | Fler kroppar | 5 Lansering | Bör | Att göra | M | Fler åldrar och kroppstyper, och en tecknare i rullstol. | K1 |
 | K7 | Spelarens egen tecknare | 5 Lansering | Kan | Att göra | M | Varje spelare kan bygga sin figur, som tecknar när det är deras tur. | K1 |
 
 ## Appen och tekniken

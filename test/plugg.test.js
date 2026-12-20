@@ -353,3 +353,51 @@ test('I3 plugg.html: Teckna själv, Visa facit och knapparna Rätt, Nästan, Fel
   assert.match(html, /data-bedomning="fel">Fel</);
   assert.match(html, /P\.bedomSjalv\(/);
 });
+
+test('I3 klart: på fråge-steget syns ordet och Visa facit men inte bedömningen', () => {
+  for (const gl of [true, false]) {
+    const s = P.synligtForTeckna('fraga', gl);
+    assert.deepStrictEqual(s, { ord: true, visafacit: true, bedomning: false, figur: false, reserv: false },
+      'inget tecken och ingen reservtext förrän facit visas (WebGL: ' + gl + ')');
+  }
+  assert.throws(() => P.synligtForTeckna('kanske', true), RangeError);
+});
+
+test('I3 klart: facit-steget visar bedömningen och figuren eller reservtexten utan WebGL', () => {
+  assert.deepStrictEqual(P.synligtForTeckna('facit', true),
+    { ord: true, visafacit: false, bedomning: true, figur: true, reserv: false });
+  assert.deepStrictEqual(P.synligtForTeckna('facit', false),
+    { ord: true, visafacit: false, bedomning: true, figur: false, reserv: true });
+  // Reservtexten pekar på lexikonlänken, och länken byggs för kortet.
+  const html = las('app/plugg.html');
+  assert.match(html, /id="plugg-webgl"[^>]*>[^<]*lexikonet/);
+  assert.match(html, /S\.lexikonLank\(r\.lex\)/);
+});
+
+test('I3 klart: nästan påverkar inte tecken-ord-lådan för samma tecken', () => {
+  const tecknaNyckel = P.kortNyckel('aaa', 'teckna');
+  const tecknOrd = { id: P.kortNyckel('aaa', 'tecken-ord'), lada: 2, nasta: NU + DAG };
+  const teckna = { id: tecknaNyckel, lada: 3, nasta: NU - DAG };
+  assert.notStrictEqual(tecknOrd.id, teckna.id, 'separata nycklar');
+  let lador = [tecknOrd, teckna];
+  lador = P.uppdateraLador(lador, P.bedomSjalv(teckna, 'nastan', NU));
+  const efter = new Map(lador.map((k) => [k.id, k]));
+  assert.deepStrictEqual(efter.get('aaa'), tecknOrd, 'tecken-ord-lådan är orörd');
+  assert.deepStrictEqual(efter.get('aaa|teckna'), { id: 'aaa|teckna', lada: 3, nasta: NU + 4 * DAG });
+  // Fel på teckna skickar bara teckna-kortet till låda 0.
+  lador = P.uppdateraLador(lador, P.bedomSjalv(efter.get('aaa|teckna'), 'fel', NU));
+  const efterFel = new Map(lador.map((k) => [k.id, k]));
+  assert.strictEqual(efterFel.get('aaa|teckna').lada, 0);
+  assert.deepStrictEqual(efterFel.get('aaa'), tecknOrd);
+});
+
+test('I3 klart: plugg.html spelar null på teckna-kortet och tecknet först i facit', () => {
+  const html = las('app/plugg.html');
+  assert.match(html, /spela\(ordTecken \|\| teckna \? null : aktuellt\.id\)/);
+  assert.match(html, /P\.synligtForTeckna\('fraga', !!scen\)/);
+  const facit = html.slice(html.indexOf("$('visafacit').addEventListener"));
+  assert.match(facit, /P\.synligtForTeckna\('facit', !!scen\)/);
+  assert.match(facit, /spela\(syn\.figur \? aktuellt\.id : null\)/);
+  assert.match(facit, /\$\('plugg-webgl'\)\.hidden = !syn\.reserv/);
+  assert.match(facit, /\$\('bedom-ratt'\)\.focus\(\)/);
+});

@@ -157,7 +157,7 @@ test('I2: ord-tecken-knapparna heter Tecken A–D och avslöjar inte ordet', () 
   assert.match(plugg, /svara\(vald === aktuellt\.id\)/);
   assert.match(plugg, /R\.fyraAlternativ\(aktuellt\.id, Object\.keys\(recept\), Math\.random, (recept|receptKat)\)/);
   // Tecken-ord: ordet är dolt tills man har svarat.
-  assert.match(plugg, /ordEl\.hidden = !ordTecken/);
+  assert.match(plugg, /ordEl\.hidden = (teckna \? !syn\.ord : )?!ordTecken/);
   assert.match(plugg, /<button type="button"[^>]*id="visaord"[^>]*>Visa ordet<\/button>/);
 });
 
@@ -166,4 +166,27 @@ test('alla lokala skript som index.html laddar finns i FILER, även påminnelsen
     .filter((src) => !/^(https?:)?\/\//.test(src));
   assert.ok(lokala.includes('./paminnelse.js'), 'index.html laddar inte ./paminnelse.js');
   for (const src of lokala) assert.ok(FILER.includes(src), `saknas i FILER: ${src}`);
+});
+
+test('F8: plugg.html har tre prickar vid tecknaren och dialogen Tecknet ser fel ut', () => {
+  const plugg = fs.readFileSync(path.join(APP, 'plugg.html'), 'utf8');
+  // Knappen ligger vid tecknarens canvas.
+  const duk = plugg.indexOf('id="plugg-duk"');
+  const prickar = plugg.indexOf('id="prickar"');
+  assert.ok(duk > 0 && prickar > duk && prickar - duk < 400, 'prickarna ska ligga vid tecknaren');
+  assert.match(plugg, /<button[^>]*id="prickar"[^>]*aria-label="Mer"[^>]*>⋯<\/button>/);
+  assert.match(plugg, /<dialog id="feedbackDialog"/);
+  const dialog = plugg.slice(plugg.indexOf('<dialog id="feedbackDialog"'), plugg.indexOf('</dialog>'));
+  assert.match(dialog, /Tecknet ser fel ut/);
+  assert.match(dialog, /<textarea/);
+  for (const t of ['Spara', 'Dela feedback', 'Stäng']) assert.match(dialog, new RegExp(`<button[^>]*>${t}</button>`), t);
+  // feedback.js laddas före plugg.js och ligger i precachen.
+  const fb = plugg.indexOf('src="./feedback.js"');
+  assert.ok(fb > 0 && fb < plugg.indexOf('src="./plugg.js"'), 'feedback.js ska laddas före plugg.js');
+  assert.ok(precache.has(path.join(APP, 'feedback.js')), 'feedback.js ska vara precachad');
+  // Spara och Dela går via feedbackmodulen, utan server.
+  assert.match(plugg, /sparaTeckenFeedback\(FB, localStorage/);
+  assert.match(plugg, /FB\.delaFil\(/);
+  assert.match(plugg, /Tack, sparat/);
+  assert.doesNotMatch(dialog, /action="http/);
 });

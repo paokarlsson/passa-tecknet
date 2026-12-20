@@ -48,14 +48,14 @@ E1;Arbetsflöde för nya tecken;Tecken: produktion;1 Grund;Måste;Klar;M;Recept,
 E2;QA-ark per tecken;Tecken: produktion;1 Grund;Måste;Klar;S;Ett kommando ger framifrån, från sidan, munnen och tolv rutor för ett tecken.;E1
 E3;Batch 1 som pilot: räddning och samtal;Tecken: produktion;2 Prototyp;Måste;AI klar;M;Minst 15 av 20 tecken är gröna med status utkast och lex-länk. Resten är parkerade med lucka-kod. Högst ett fixvarv har körts. produktionslogg.csv visar uppmätta totala tokens per färdigt tecken, med målet under 40 000, och andelen gröna utan AI.;B29, B30, F4
 E4;Batch 2: pekningar och personer;Tecken: produktion;2 Prototyp;Måste;Att göra;M;Cirka 20 tecken klara för granskning.;A7, E1
-E5;Batch 3: frågor, ja och nej, känslor;Tecken: produktion;2 Prototyp;Måste;Att göra;M;Cirka 25 tecken klara för granskning.;C1, C2
+E5;Batch 3: frågor, ja och nej, känslor;Tecken: produktion;2 Prototyp;Måste;Pågår;M;Cirka 25 tecken klara för granskning.;C1, C2
 E6;Batch 4: familj;Tecken: produktion;3 Innehåll;Måste;Att göra;M;Cirka 20 tecken klara för granskning.;E1
 E7;Batch 5: mat och fika;Tecken: produktion;3 Innehåll;Måste;Att göra;M;Cirka 30 tecken klara för granskning.;E1
 E8;Batch 6: tid, dagar och siffror;Tecken: produktion;3 Innehåll;Måste;Att göra;M;Cirka 35 tecken klara för granskning.;B12
-E9;Batch 7: färger och beskrivande ord;Tecken: produktion;3 Innehåll;Bör;Att göra;M;Cirka 30 tecken klara för granskning.;E1
-E10;Batch 8: djur;Tecken: produktion;3 Innehåll;Bör;Att göra;M;Cirka 20 tecken klara för granskning.;E1
-E11;Batch 9: hemma, skola och jobb;Tecken: produktion;3 Innehåll;Bör;Att göra;M;Cirka 35 tecken klara för granskning.;E1
-E12;Batch 10: resa, platser och väder;Tecken: produktion;3 Innehåll;Bör;Att göra;M;Cirka 30 tecken klara för granskning.;E1
+E9;Batch 7: färger och beskrivande ord;Tecken: produktion;3 Innehåll;Måste;Att göra;M;Cirka 30 tecken klara för granskning.;E1
+E10;Batch 8: djur;Tecken: produktion;3 Innehåll;Måste;Att göra;M;Cirka 20 tecken klara för granskning.;E1
+E11;Batch 9: hemma, skola och jobb;Tecken: produktion;3 Innehåll;Måste;Att göra;M;Cirka 35 tecken klara för granskning.;E1
+E12;Batch 10: resa, platser och väder;Tecken: produktion;3 Innehåll;Måste;Att göra;M;Cirka 30 tecken klara för granskning.;E1
 E13;Batch 11: vardagsverb;Tecken: produktion;3 Innehåll;Måste;Att göra;L;Cirka 40 tecken klara för granskning.;B7, B8
 E14;Logg över produktionen;Tecken: produktion;2 Prototyp;Bör;Struken;S;Tid och antal rättningsvarv per tecken loggas, så att det syns vad som är dyrt.;E1
 E15;Under 15 minuter per tecken;Tecken: produktion;3 Innehåll;Bör;Att göra;S;Efter batch 3 tar ett tecken i snitt under en kvart från recept till klart för granskning.;E14
@@ -87,11 +87,11 @@ H7;Hur många?;Sorter;3 Innehåll;Måste;Att göra;S;Läs en siffra eller ett ta
 H8;Vad säger tecknaren?;Sorter;3 Innehåll;Måste;Att göra;M;Se en mening och välj rätt översättning.;D4
 H9;Fråga eller inte?;Sorter;3 Innehåll;Bör;Att göra;S;Samma tecken med olika ansikte. Är det en fråga?;C7
 H10;Pussla meningen;Sorter;3 Innehåll;Bör;Att göra;M;Lägg tecknen i rätt ordning så att meningen stämmer.;D1
-H11;Ny tecknare;Sorter;3 Innehåll;Bör;Att göra;S;Samma tecken, en okänd tecknare varje gång.;K3
+H11;Ny tecknare;Sorter;3 Innehåll;Måste;Att göra;S;Samma tecken, en okänd tecknare varje gång.;K3
 H12;Svara i tecken;Sorter;4 Provspel;Kan;Att göra;M;Tecknaren frågar, spelaren svarar ja eller nej med huvudet och nästa spelare dömer.;C7
 I1;Lådschemat från kort.js;Pluggkort;2 Prototyp;Måste;Klar;S;Schemat med lådor 0–6 används för tecken.;L1
 I2;Kort åt båda håll;Pluggkort;2 Prototyp;Måste;Klar;M;Tecken till ord, och ord till val mellan fyra tecken.;I1
-I3;Teckna själv;Pluggkort;2 Prototyp;Måste;Pågår;M;Se ordet, teckna, se facit och bedöm dig själv: rätt, nästan eller fel.;I1
+I3;Teckna själv;Pluggkort;2 Prototyp;Måste;Klar;M;Se ordet, teckna, se facit och bedöm dig själv: rätt, nästan eller fel.;I1
 I4;Kategorier som ämnen;Pluggkort;2 Prototyp;Måste;Klar;S;Ämnena på startskärmen är teckenkategorierna.;A5
 I5;Påminnelse om repetition;Pluggkort;2 Prototyp;Måste;Klar;S;Appen visar när kort är på tur, utan konto.;I1
 I6;Pluggkortsskärmen;Pluggkort;2 Prototyp;Måste;Klar;M;Startskärm där man kryssar i kategorier och ser per kategori hur många tecken som sitter, är på tur och är nya. En omgång har paus efter 20 kort, och Öva ändå ger de svagaste korten när inget är på tur. Allt sparas i webbläsaren, som i Kluriga kartan.;I1
@@ -103,10 +103,10 @@ J4;Hur många tecken kan jag?;Progression;3 Innehåll;Bör;Att göra;S;En räkna
 J5;Justera svårigheten efter provspel;Progression;4 Provspel;Bör;Att göra;M;Andelen rätt per tecken flyttar tecken mellan nivåer.;N2
 K1;Utbytbar tecknare;Tecknaren;1 Grund;Måste;Klar;L;Hudton, hår, kön, ålder, kroppsform, kläder, skor och huvudbonad, och kroppens mått följer rörelserna.;B1
 K2;Tio färdiga tecknare;Tecknaren;1 Grund;Bör;Klar;S;Tio tecknare med god kontrast mellan händer och tröja.;K1
-K3;Ny tecknare varje runda;Tecknaren;3 Innehåll;Bör;Att göra;S;På högre nivåer byts tecknaren, eftersom flera tecknare verkar hjälpa minnet.;K1
+K3;Tecknaren varierar alltid;Tecknaren;3 Innehåll;Måste;Att göra;S;I spelet och i pluggläget byts tecknaren för varje tecken på alla nivåer, bland de tio färdiga och slumpade tecknare (hudton, hår, ålder, kläder, huvudbonad). Samma tecknare kommer inte två gånger i rad. Ett test visar att minst fem olika tecknare syns på tio tecken.;K1
 K4;Hatt och hår krockar inte med handen;Tecknaren;2 Prototyp;Måste;Klar;S;Tecken vid pannan och huvudet ser rätt ut med hatt, keps, sjal och långt hår.;B14
-K5;Snabbt byte av tecknare;Tecknaren;2 Prototyp;Bör;Att göra;S;Ett byte tar under 100 ms på en mellanklassmobil.;L3
-K6;Fler kroppar;Tecknaren;5 Lansering;Kan;Att göra;M;Fler åldrar och kroppstyper, och en tecknare i rullstol.;K1
+K5;Snabbt byte av tecknare;Tecknaren;2 Prototyp;Måste;Att göra;S;Ett byte tar under 100 ms på en mellanklassmobil.;L3
+K6;Fler kroppar;Tecknaren;5 Lansering;Bör;Att göra;M;Fler åldrar och kroppstyper, och en tecknare i rullstol.;K1
 K7;Spelarens egen tecknare;Tecknaren;5 Lansering;Kan;Att göra;M;Varje spelare kan bygga sin figur, som tecknar när det är deras tur.;K1
 L1;Nytt repo efter Kluriga kartans mall;Appen och tekniken;2 Prototyp;Måste;Klar;S;Installerbar webbapp med service worker, precache, build-skript och GitHub Pages.;
 L2;3D-biblioteket som lokal fil;Appen och tekniken;2 Prototyp;Måste;Klar;S;three.js ligger i repot och fungerar offline.;L1
@@ -146,7 +146,7 @@ R3;Spelvyn, passa-skärmen och slutskärmen i nya designen;Utseende och förstas
 R4;STS-rutan och Om din data längre ner;Utseende och förstasida;2 Prototyp;Måste;Klar;S;Startskärmen börjar med titel, kort beskrivning och spelare. Den stora STS-rutan överst är borta: texten om STS, TAKK och ogranskade tecken finns bara längst ner i sidfoten. Om din data ligger också i sidfoten under Starta, inte som ett eget kort mellan nivå och Starta. Inga tester eller kontrastkrav tappas.;R2
 G12;Nivå per spelare: Lätt, Medel och Svår;Spelet: Passa tecknet;2 Prototyp;Måste;Klar;M;Den gemensamma rullistan Nivå 1–10 på startskärmen är borta. Varje spelare väljer Lätt, Medel eller Svår på sin rad, och spelarens tur använder den nivån (tecken, fart, vinkel, tecknare och hur lika felsvaren är, via nivåerna från J1 och J2). Valen sparas till nästa match. Fungerar med tangentbord och skärmläsare på 390 px.;J2, R2
 I8;Nivån följs automatiskt i pluggläget;Pluggkort;2 Prototyp;Måste;Klar;M;Pluggläget har ingen nivåväljare. Nivån räknas fram ur lådorna: nya kort tas från den lägsta nivån där de flesta tecknen inte sitter ännu, och nästa nivå öppnas när minst 80 % av nivåns tecken ligger i låda 2 eller högre. Pluggkortsskärmen visar nuvarande nivå och hur långt det är kvar till nästa. Regeln testas i Node.;I1, I6, J1
-F8;Feedback på tecken via tre prickar;Granskning;2 Prototyp;Måste;Att göra;M;En meny med tre prickar vid tecknaren (i spelet, pluggläget och QA-arket) har valet Tecknet ser fel ut. Man kryssar i vad som är fel (handform, läge, rörelse, riktning, mun eller ansikte, fel tecken, annat) och kan skriva en kommentar. Varje feedback sparas som JSON i webbläsaren med tecken-id, receptets version eller hash, appversion, nivå, tecknare, vinkel, fart och tid. Dela feedback skickar en JSON-fil via mobilens dela-meny (navigator.share), med kopiera eller ladda ner som reserv. Ingen server och inget konto. Testat i Node och Playwright på 390 px.;O6, R2
+F8;Feedback på tecken via tre prickar;Granskning;2 Prototyp;Måste;Klar;M;En meny med tre prickar vid tecknaren (i spelet, pluggläget och QA-arket) har valet Tecknet ser fel ut. Man kryssar i vad som är fel (handform, läge, rörelse, riktning, mun eller ansikte, fel tecken, annat) och kan skriva en kommentar. Varje feedback sparas som JSON i webbläsaren med tecken-id, receptets version eller hash, appversion, nivå, tecknare, vinkel, fart och tid. Dela feedback skickar en JSON-fil via mobilens dela-meny (navigator.share), med kopiera eller ladda ner som reserv. Ingen server och inget konto. Testat i Node och Playwright på 390 px.;O6, R2
 F9;Läs in delad feedback;Granskning;2 Prototyp;Måste;Att göra;S;verktyg/feedback.mjs läser in delade JSON-filer till data/feedback/, slår ihop dubbletter och skriver en lista över flaggade tecken med antal och vanligaste fel, per receptversion. Feedback på en äldre receptversion räknas som åtgärdad när receptet ändrats. Listan styr vilka tecken som rättas eller granskas först. Tester i Node.;F8
 B18;Strikt receptvalidering;Motorn;2 Prototyp;Måste;Klar;S;test/validera.test.js: 'lang' i stället för 'langd' ger fel, del 'pektop' ger ett svenskt fel före kompilera, och andraDel med fel namn ger ett svenskt fel i stället för TypeError. tid 60 s ger fel. Parallella rikt och vrid ger varning, och recept med bara varning finns kvar i spelet. Alla 6 recept godkänns.;B4
 B19;Geometrispärr 1;Motorn;2 Prototyp;Måste;Klar;M;test/kontroll.test.js: de 6 recepten ger 0 fel på alla 10 tecknare. Fixturerna 'för långt', 'bruten handled' och 'för snabbt' i test/fixtur/ ger fel med mätvärde. Glidningen till och från vila larmar inte. Det tar under 1 s för 6 tecken × 10 tecknare.;B5
