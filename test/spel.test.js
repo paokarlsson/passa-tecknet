@@ -315,3 +315,108 @@ test('G3: två tecken växlar alltid, även över nya kortlekar', () => {
   }
   assert.strictEqual(S.nastaFraga(spel), null);
 });
+
+// J1: nivåer ur data/omfang.json.
+const omfangJ1 = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'omfang.json'), 'utf8'));
+const teckenIdn = Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tecken.json'), 'utf8')));
+
+test('J1: hej och tack ligger på nivå 1', () => {
+  const lagsta = Math.min(...omfangJ1.nivaer.map((n) => n.niva));
+  for (const id of ['hej', 'tack']) {
+    const n = S.nivaForTecken(omfangJ1, id);
+    assert.ok(n, id);
+    assert.strictEqual(n.niva, 1);
+    assert.strictEqual(n.niva, lagsta);
+    assert.strictEqual(typeof n.kategori, 'string');
+  }
+  assert.match(S.nivaText(omfangJ1, 'hej'), /^Nivå 1 · /);
+});
+
+test('J1: varje tecken i data/tecken.json får en nivå eller null utan krasch', () => {
+  const nivaer = new Set(omfangJ1.nivaer.map((n) => n.niva));
+  for (const id of teckenIdn) {
+    const n = S.nivaForTecken(omfangJ1, id);
+    if (n === null) assert.strictEqual(S.nivaText(omfangJ1, id), 'Nivå saknas');
+    else assert.ok(nivaer.has(n.niva), id);
+  }
+  assert.strictEqual(S.nivaForTecken(omfangJ1, 'finns-inte'), null);
+  assert.strictEqual(S.nivaForTecken(omfangJ1, 'toString'), null);
+  assert.strictEqual(S.nivaForTecken(null, 'hej'), null);
+  assert.strictEqual(S.nivaForTecken({}, 'hej'), null);
+  assert.strictEqual(S.nivaText(null, 'hej'), 'Nivå saknas');
+});
+
+test('J1: sorteringen på nivå är stabil och lägger tecken utan nivå sist', () => {
+  const o = {
+    kategorier: [{ id: 'a', namn: 'A', tecken: ['x', 'y'] }, { id: 'b', namn: 'B', tecken: ['z'] }],
+    nivaer: [{ niva: 2, kategorier: ['b'] }, { niva: 1, kategorier: ['a'] }],
+  };
+  assert.deepStrictEqual(S.sorteraPaNiva(o, ['q', 'z', 'y', 'x']), ['y', 'x', 'z', 'q']);
+  assert.deepStrictEqual(S.sorteraPaNiva(o, ['x', 'q', 'z', 'y']), ['x', 'y', 'z', 'q']);
+  const lek = S.sorteraPaNiva(omfangJ1, teckenIdn);
+  const nv = lek.map((id) => { const n = S.nivaForTecken(omfangJ1, id); return n ? n.niva : Infinity; });
+  for (let i = 1; i < nv.length; i++) assert.ok(nv[i - 1] <= nv[i]);
+});
+
+test('J1: teckenTillNiva respekterar gränsen', () => {
+  const alla = S.teckenTillNiva(omfangJ1, teckenIdn, Infinity);
+  for (const id of alla) assert.ok(S.nivaForTecken(omfangJ1, id));
+  const n1 = S.teckenTillNiva(omfangJ1, teckenIdn, 1);
+  assert.ok(n1.includes('hej') && n1.includes('tack'));
+  for (const id of n1) assert.ok(S.nivaForTecken(omfangJ1, id).niva <= 1);
+  assert.deepStrictEqual(S.teckenTillNiva(omfangJ1, teckenIdn, 0), []);
+  for (const max of omfangJ1.nivaer.map((n) => n.niva)) {
+    for (const id of S.teckenTillNiva(omfangJ1, teckenIdn, max)) assert.ok(S.nivaForTecken(omfangJ1, id).niva <= max);
+  }
+});
+
+test('J1: varje kategori i nivaer finns i kategorier', () => {
+  const ids = new Set(omfangJ1.kategorier.map((k) => k.id));
+  assert.ok(omfangJ1.nivaer.length > 0);
+  for (const n of omfangJ1.nivaer) for (const k of n.kategorier) assert.ok(ids.has(k), `nivå ${n.niva}: ${k}`);
+});
+
+test('J1: Förstå delar ut lägsta nivåerna först och visar alla innan upprepning', async () => {
+  const r = await recept();
+  const idn = Object.keys(r);
+  const niva = (id) => { const n = S.nivaForTecken(omfangJ1, id); return n ? n.niva : Infinity; };
+  for (const fro of [1, 2, 3, 99]) {
+    const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(fro), rundor: idn.length * 3, spelare: ['A'], omfang: omfangJ1 });
+    const sedda = [];
+    for (let i = 0; i < idn.length * 3; i++) { const f = S.nastaFraga(spel); sedda.push(f.tecken); S.svara(spel, f.tecken); }
+    for (let v = 0; v < 3; v++) {
+      const varv = sedda.slice(v * idn.length, (v + 1) * idn.length);
+      assert.strictEqual(new Set(varv).size, idn.length);
+    }
+    const forsta = sedda.slice(0, idn.length).map(niva);
+    for (let i = 1; i < forsta.length; i++) assert.ok(forsta[i - 1] <= forsta[i], `frö ${fro}`);
+    for (let i = 1; i < sedda.length; i++) assert.notStrictEqual(sedda[i], sedda[i - 1]);
+  }
+});
+
+test('J1: inget tecken märks som granskat av nivåerna', () => {
+  assert.notStrictEqual(omfangJ1.status, 'granskad');
+  const n = S.nivaForTecken(omfangJ1, 'hej');
+  assert.ok(!('granskad' in n));
+});
+
+test('J1 (testare): tecken på samma nivå blandas, nivåordningen ligger fast', async () => {
+  const r = await recept();
+  const ordningar = new Set();
+  for (let fro = 1; fro <= 30; fro++) {
+    const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(fro), rundor: 2, spelare: ['A'], omfang: omfangJ1 });
+    const a = S.nastaFraga(spel).tecken; S.svara(spel, a);
+    const b = S.nastaFraga(spel).tecken;
+    assert.deepStrictEqual([a, b].sort(), ['hej', 'tack'].sort(), `frö ${fro}`);
+    ordningar.add(a + ',' + b);
+  }
+  assert.strictEqual(ordningar.size, 2, 'hej och tack ska komma i båda ordningarna');
+});
+
+test('J1 (testare): nyttSpel utan omfang fungerar som förut', async () => {
+  const r = await recept();
+  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(5), rundor: 3, spelare: ['A'] });
+  assert.strictEqual(spel.omfang, null);
+  const f = S.nastaFraga(spel);
+  assert.ok(Object.prototype.hasOwnProperty.call(r, f.tecken));
+});

@@ -149,7 +149,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
-| J1 | Nybörjartrappan som nivåer | 2 Prototyp | Måste | Att göra | M | Nivå 1–10 följer trappan: räddning, pekningar, ja och nej, munnen, gratistecken, frågor, limtecken, handformer, bokstavering, vardagsord. | A5 |
+| J1 | Nybörjartrappan som nivåer | 2 Prototyp | Måste | Klar | M | Nivå 1–10 följer trappan: räddning, pekningar, ja och nej, munnen, gratistecken, frågor, limtecken, handformer, bokstavering, vardagsord. | A5 |
 | J2 | Nivån styr svårigheten | 2 Prototyp | Måste | Att göra | M | Fart, vinkel, tecknare och hur lika felsvaren är följer nivån. | J1, G5 |
 | J3 | Lås upp kategorier | 3 Innehåll | Bör | Att göra | M | En ny kategori öppnas när de flesta tecknen i den förra sitter. | J1, I1 |
 | J4 | Hur många tecken kan jag? | 3 Innehåll | Bör | Att göra | S | En räknare visar hur många tecken som sitter (låda 2 eller högre). | I1 |
@@ -177,7 +177,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | L4 | Reservläge utan WebGL | 3 Innehåll | Bör | Att göra | M | Utan 3D visas ett tydligt meddelande eller en enklare ritning. | L2 |
 | L5 | Spara batteri | 2 Prototyp | Bör | Att göra | S | Ritningen pausar när inget rör sig och när appen ligger i bakgrunden. | L2 |
 | L6 | Datafiler per kategori | 3 Innehåll | Bör | Att göra | S | Recepten ligger i en fil per kategori och laddas när de behövs. | B3 |
-| L7 | CI | 2 Prototyp | Måste | Att göra | S | Tester, receptvalidering och precache kontrolleras vid varje push. | B5, L1 |
+| L7 | CI | 2 Prototyp | Måste | Klar | S | Tester, receptvalidering och precache kontrolleras vid varje push. | B5, L1 |
 | L8 | Inställningar | 2 Prototyp | Bör | Att göra | S | Fart, vänsterhänt, tecknare och ljud sparas på mobilen. | L1 |
 | L9 | Uppdateringar utan att tappa framsteg | 3 Innehåll | Måste | Att göra | S | En ny version av datat behåller pluggkortens lådor, även när tecken byts ut. | I1 |
 

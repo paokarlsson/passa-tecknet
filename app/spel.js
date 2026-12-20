@@ -2,6 +2,10 @@
  * Spellogik för "Vad betyder tecknet?" (H1, läget Förstå).
  * Läget Förstå är klart för de tecken som finns: tecknen dras ur en blandad kortlek (G3),
  * och felsvaren väljs efter likhet i handform, läge, riktning och kategori (G5).
+ * J1: varje tecken får en nivå ur data/omfang.json (nivaer + kategorier), och kortleken i Förstå
+ * börjar med de lägsta nivåerna. Kända begränsningar: bara 6 recept finns. Trappan i backloggen
+ * (räddning, pekningar, ja/nej, munnen …) följer inte exakt nivaer i omfang.json; nivåerna är ett
+ * utkast som produktägaren och döva granskare ska bekräfta. Nivåväljare och svårighet görs i J2.
  * Kvar: bomben (G1). Felsvaren är bara spellogik; teckenrecepten är fortfarande ogranskade utkast.
  * Ren logik utan DOM, så att den går att testa i Node.
  * Sätter root.PassaSpel i webbläsaren och module.exports i Node.
@@ -57,6 +61,54 @@
     return kategorier && Object.prototype.hasOwnProperty.call(kategorier, id) ? kategorier[id] : null;
   }
 
+  /** Nivåerna ur omfang.json i stigande ordning. Ogiltiga poster hoppas över. */
+  function sorteradeNivaer(omfang) {
+    const n = omfang && Array.isArray(omfang.nivaer) ? omfang.nivaer : [];
+    return n.filter((x) => x && Number.isFinite(x.niva) && Array.isArray(x.kategorier))
+      .slice().sort((a, b) => a.niva - b.niva);
+  }
+
+  /**
+   * J1: lägsta nivå vars kategorier innehåller tecknet, som {niva, kategori, kategoriId}, annars null.
+   * Kategoriordningen inom nivån följer omfang.json. Inget hårdkodas.
+   */
+  function nivaForTecken(omfang, id) {
+    const kat = omfang && Array.isArray(omfang.kategorier) ? omfang.kategorier : [];
+    const perId = Object.create(null);
+    for (const k of kat) if (k && typeof k.id === 'string') perId[k.id] = k;
+    for (const n of sorteradeNivaer(omfang)) {
+      for (const kid of n.kategorier) {
+        const k = Object.prototype.hasOwnProperty.call(perId, kid) ? perId[kid] : null;
+        if (k && Array.isArray(k.tecken) && k.tecken.includes(id)) {
+          return { niva: n.niva, kategori: typeof k.namn === 'string' ? k.namn : k.id, kategoriId: k.id };
+        }
+      }
+    }
+    return null;
+  }
+
+  /** J1: de id:n (i given ordning) som har en nivå <= maxNiva. Tecken utan nivå tas inte med. */
+  function teckenTillNiva(omfang, idn, maxNiva) {
+    return (Array.isArray(idn) ? idn : []).filter((id) => {
+      const n = nivaForTecken(omfang, id);
+      return n !== null && n.niva <= maxNiva;
+    });
+  }
+
+  /** Text för facit/svarsvyn: 'Nivå N · Kategori' eller 'Nivå saknas'. */
+  function nivaText(omfang, id) {
+    const n = nivaForTecken(omfang, id);
+    return n ? `Nivå ${n.niva} · ${n.kategori}` : 'Nivå saknas';
+  }
+
+  /** Stabil sortering på nivå (lägst först, tecken utan nivå sist). Returnerar en ny lista. */
+  function sorteraPaNiva(omfang, idn) {
+    return idn.map((id, i) => {
+      const n = nivaForTecken(omfang, id);
+      return { id, i, n: n ? n.niva : Infinity };
+    }).sort((a, b) => a.n - b.n || a.i - b.i).map((x) => x.id);
+  }
+
   /** Fisher–Yates med given slump. Ändrar listan och returnerar den. */
   function blanda(lista, slump) {
     for (let i = lista.length - 1; i > 0; i--) {
@@ -96,10 +148,10 @@
   }
 
   /** Nytt spel. `rundor` är antal frågor per spelare. */
-  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null }) {
+  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null }) {
     const lista = skapaSpelare(spelare);
     return {
-      recept, slump, kategorier: kategorier || null, lek: [], runda: 0, poang: 0, svit: 0, rundor, fraga: null, klart: false, forra: null,
+      recept, slump, kategorier: kategorier || null, omfang: omfang || null, lek: [], runda: 0, poang: 0, svit: 0, rundor, fraga: null, klart: false, forra: null,
       spelare: lista, tur: 0, totalt: rundor * lista.length,
     };
   }
@@ -108,6 +160,7 @@
    * Ny fråga: nästa tecken ur en blandad kortlek. Alla tecken visas en gång innan något upprepas.
    * När en ny lek blandas och förra tecknet hamnar först flyttas det sist, så att samma tecken
    * aldrig kommer två gånger i rad (om det finns fler än ett tecken).
+   * J1: med omfang sorteras den blandade leken stabilt på nivå (blandat inom samma nivå, utan nivå sist).
    */
   function nastaFraga(spel) {
     if (spel.klart || spel.runda >= spel.totalt) return null;
@@ -115,8 +168,12 @@
     const forra = spel.fraga ? spel.fraga.tecken : null;
     if (!Array.isArray(spel.lek)) spel.lek = [];
     if (!spel.lek.length) {
-      const lek = blanda(Object.keys(spel.recept), spel.slump);
-      if (lek.length > 1 && lek[0] === forra) lek.push(lek.shift());
+      let lek = blanda(Object.keys(spel.recept), spel.slump);
+      if (spel.omfang) {
+        lek = sorteraPaNiva(spel.omfang, lek);
+        // Byt plats med nästa tecken så att nivåordningen störs så lite som möjligt.
+        if (lek.length > 1 && lek[0] === forra) [lek[0], lek[1]] = [lek[1], lek[0]];
+      } else if (lek.length > 1 && lek[0] === forra) lek.push(lek.shift());
       spel.lek = lek;
     }
     const tecken = spel.lek.shift();
@@ -171,7 +228,7 @@
   }
 
   const PassaSpel = {
-    skapaSlump, likhet, kategoriKarta, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, seIgen, svara,
+    skapaSlump, likhet, kategoriKarta, nivaForTecken, teckenTillNiva, nivaText, sorteraPaNiva, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, seIgen, svara,
     aktuellSpelare, nastaSpelare, topplista,
   };
   root.PassaSpel = PassaSpel;

@@ -94,7 +94,7 @@ I2;Kort åt båda håll;Pluggkort;2 Prototyp;Måste;Att göra;M;Tecken till ord,
 I3;Teckna själv;Pluggkort;2 Prototyp;Måste;Att göra;M;Se ordet, teckna, se facit och bedöm dig själv: rätt, nästan eller fel.;I1
 I4;Kategorier som ämnen;Pluggkort;3 Innehåll;Måste;Att göra;S;Ämnena på startskärmen är teckenkategorierna.;A5
 I5;Påminnelse om repetition;Pluggkort;5 Lansering;Kan;Att göra;S;Appen visar när kort är på tur, utan konto.;I1
-J1;Nybörjartrappan som nivåer;Progression;2 Prototyp;Måste;Att göra;M;Nivå 1–10 följer trappan: räddning, pekningar, ja och nej, munnen, gratistecken, frågor, limtecken, handformer, bokstavering, vardagsord.;A5
+J1;Nybörjartrappan som nivåer;Progression;2 Prototyp;Måste;Klar;M;Nivå 1–10 följer trappan: räddning, pekningar, ja och nej, munnen, gratistecken, frågor, limtecken, handformer, bokstavering, vardagsord.;A5
 J2;Nivån styr svårigheten;Progression;2 Prototyp;Måste;Att göra;M;Fart, vinkel, tecknare och hur lika felsvaren är följer nivån.;J1, G5
 J3;Lås upp kategorier;Progression;3 Innehåll;Bör;Att göra;M;En ny kategori öppnas när de flesta tecknen i den förra sitter.;J1, I1
 J4;Hur många tecken kan jag?;Progression;3 Innehåll;Bör;Att göra;S;En räknare visar hur många tecken som sitter (låda 2 eller högre).;I1
@@ -112,7 +112,7 @@ L3;Mät på riktiga mobiler;Appen och tekniken;2 Prototyp;Måste;Att göra;M;En 
 L4;Reservläge utan WebGL;Appen och tekniken;3 Innehåll;Bör;Att göra;M;Utan 3D visas ett tydligt meddelande eller en enklare ritning.;L2
 L5;Spara batteri;Appen och tekniken;2 Prototyp;Bör;Att göra;S;Ritningen pausar när inget rör sig och när appen ligger i bakgrunden.;L2
 L6;Datafiler per kategori;Appen och tekniken;3 Innehåll;Bör;Att göra;S;Recepten ligger i en fil per kategori och laddas när de behövs.;B3
-L7;CI;Appen och tekniken;2 Prototyp;Måste;Att göra;S;Tester, receptvalidering och precache kontrolleras vid varje push.;B5, L1
+L7;CI;Appen och tekniken;2 Prototyp;Måste;Klar;S;Tester, receptvalidering och precache kontrolleras vid varje push.;B5, L1
 L8;Inställningar;Appen och tekniken;2 Prototyp;Bör;Att göra;S;Fart, vänsterhänt, tecknare och ljud sparas på mobilen.;L1
 L9;Uppdateringar utan att tappa framsteg;Appen och tekniken;3 Innehåll;Måste;Att göra;S;En ny version av datat behåller pluggkortens lådor, även när tecken byts ut.;I1
 M1;Spelbart helt utan ljud;Tillgänglighet;2 Prototyp;Måste;Att göra;S;Allt som hörs syns också.;G2

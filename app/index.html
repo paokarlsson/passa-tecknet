@@ -23,6 +23,7 @@ h1{font-size:1.4rem;margin:.25rem 0 .35rem;text-align:center}
 #svar button.fel{background:#fbdcdc;border-color:#b3261e}
 #svar button:disabled{cursor:default;opacity:1}
 #aterkoppling{min-height:1.6em;text-align:center;font-weight:600;margin:.6rem 0 .3rem}
+#niva-rad{text-align:center;font-size:.95rem;color:#3c3c40;margin:0 0 .4rem}
 #aterkoppling.ratt{color:#186c2d}#aterkoppling.fel{color:#b3261e}
 .stor{display:block;width:100%;background:#0b57d0;color:#fff;border-color:#0b57d0}
 #slut{text-align:center}
@@ -85,6 +86,7 @@ footer{max-width:26.25rem;margin:0 auto;padding:0 1rem 1.5rem;font-size:.9rem;co
     <button id="seIgen" class="sekundar" type="button">Se igen (halv fart) – rätt svar ger 1 p</button>
     <div id="svar"></div>
     <p id="aterkoppling" role="status"></p>
+    <p id="niva-rad" hidden></p>
     <button id="nasta" class="stor" hidden>Nästa</button>
   </div>
   <div id="slut" hidden>
@@ -116,11 +118,12 @@ const visaVy = (vy) => { for (const v of VYER) $(v).hidden = v !== vy; };
 let recept = null;
 try { recept = await TeckenLaddning; } catch (e) { recept = null; }
 // G5: kategorierna gör felsvaren mer lika rätt svar. Går hämtningen fel spelar man utan kategori.
-let kategorier = null;
+// J1: omfang ger också nivåerna, så att leken börjar med de lägsta nivåerna.
+let kategorier = null, omfang = null;
 try {
   const svar = await fetch('../data/omfang.json');
-  if (svar.ok) kategorier = S.kategoriKarta(await svar.json());
-} catch (e) { kategorier = null; }
+  if (svar.ok) { omfang = await svar.json(); kategorier = S.kategoriKarta(omfang); }
+} catch (e) { kategorier = null; omfang = null; }
 // F3: granskningsstatus per tecken. Går hämtningen fel visas alla som utkast.
 let granskning = null;
 try {
@@ -204,6 +207,7 @@ function starta() {
     $('status-etikett').textContent = ReceptValidering.statusEtikett(granskning, f.tecken);
     $('aterkoppling').textContent = '';
     $('aterkoppling').className = '';
+    $('niva-rad').hidden = true;
     $('nasta').hidden = true;
     $('seIgen').disabled = false;
     visaVy('spelvy');
@@ -229,6 +233,8 @@ function starta() {
     const a = $('aterkoppling');
     a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel – det var «${recept[res.facit].ord}»`;
     a.className = res.ratt ? 'ratt' : 'fel';
+    $('niva-rad').textContent = S.nivaText(omfang, res.facit);
+    $('niva-rad').hidden = false;
     visaPoang();
     $('nasta').textContent = spel.klart ? 'Se resultat' : 'Nästa';
     $('nasta').hidden = false;
@@ -252,7 +258,7 @@ function starta() {
   }
 
   function startaSpel() {
-    spel = S.nyttSpel({ recept, slump: Math.random, rundor: 10, spelare: namn, kategorier });
+    spel = S.nyttSpel({ recept, slump: Math.random, rundor: 10, spelare: namn, kategorier, omfang });
     namn = spel.spelare.map((s) => s.namn);
     window.__spel = spel;
     if (scen) {
