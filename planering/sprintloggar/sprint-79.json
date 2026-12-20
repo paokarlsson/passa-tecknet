@@ -2,11 +2,11 @@
  "sprint": 79,
  "start": "2026-12-20T21:48:16.000Z",
  "slut": "2026-12-20T21:55:33.000Z",
- "tid_s": 524,
+ "tid_s": 808,
  "mal": "Sprint 79 är mindre än sprint 78 (757 s), ungefär 71 % av innehållet, i tre parallella spår. (1) Cirka 4 nya tecken i Pekningar och personer, med Resa och väder",
  "plan": "E4:0.018,K8:0.2,R10:0.2",
  "lage": "godkand",
- "utfall": "committad",
+ "utfall": "slappt",
  "leverans_fran_testaren": {
   "klara": "",
   "delvis": "E4:0.018,K8:0.2,R10:0.2"
@@ -33,8 +33,8 @@
   "total": 5724900,
   "svar": 62
  },
- "commit": "",
- "ci": "",
+ "commit": "747d811",
+ "ci": "ok",
  "arkitektens_justeringar_ej_tillampade": null,
  "agenter": {
   "arkitekt:s79": {

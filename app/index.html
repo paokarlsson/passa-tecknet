@@ -656,6 +656,47 @@ function starta() {
     blixtTimer = setTimeout(gom, 450);
   }
 
+  // R10 (sprint 80): spelvyns kort skakar kort vid fel (cirka 350 ms). Klassen .skak tas bort vid
+  // animationend eller efter en timeout. Beskedet läses upp via #aterkoppling, inte via animationen.
+  // Ingen skakning vid prefers-reduced-motion: reduce.
+  let skakTimer = null;
+  function skaka() {
+    const k = $('tecknarkort');
+    if (!k) return;
+    clearTimeout(skakTimer);
+    k.classList.remove('skak');
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    void k.offsetWidth; // starta om animationen
+    k.classList.add('skak');
+    const sluta = () => { clearTimeout(skakTimer); k.classList.remove('skak'); };
+    k.addEventListener('animationend', sluta, { once: true });
+    skakTimer = setTimeout(sluta, 450);
+  }
+
+  // R10 (sprint 80): konfetti i vinnarkortet, cirka 30 bitar som faller i cirka 1,8 s. Lagret är
+  // aria-hidden och tas bort efter 2 s. Skapas inte alls vid prefers-reduced-motion: reduce.
+  let konfettiTimer = null;
+  function visaKonfetti() {
+    const kort = document.querySelector('#slut .vinnarkort');
+    if (!kort) return;
+    clearTimeout(konfettiTimer);
+    for (const gammal of kort.querySelectorAll('.konfetti')) gammal.remove();
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const lager = document.createElement('div');
+    lager.className = 'konfetti';
+    lager.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 30; i++) {
+      const bit = document.createElement('span');
+      bit.style.left = `${(i * 37 + Math.random() * 20) % 100}%`;
+      bit.style.animationDelay = `${Math.round(Math.random() * 150)}ms`;
+      bit.style.setProperty('--fall', `${200 + Math.round(Math.random() * 160)}px`);
+      bit.style.setProperty('--snurr', `${(Math.random() < 0.5 ? -1 : 1) * (360 + Math.round(Math.random() * 360))}deg`);
+      lager.append(bit);
+    }
+    kort.append(lager);
+    konfettiTimer = setTimeout(() => lager.remove(), 2000);
+  }
+
   function valt(id, knapp) {
     const res = S.svara(spel, id);
     if (!res) return;
@@ -685,6 +726,7 @@ function starta() {
     a.className = res.ratt ? 'ratt' : 'fel';
     if (window.Ljud) window.Ljud.spela(res.ratt ? 'ratt' : 'fel'); // R10: tyst om ljudet är av
     visaBlixt(res.ratt); // R10: kort blixt, ingen vid minskad rörelse
+    if (!res.ratt) skaka(); // R10: kortet skakar kort vid fel, inte vid minskad rörelse
     $('niva-rad').textContent = S.nivaText(omfang, res.facit);
     // F4: länk till lexikonet (ny flik, ingen film bäddas in).
     const lank = S.arUtkast(granskning, res.facit) ? S.lexikonLank(recept[res.facit].lex) : null;
@@ -728,6 +770,7 @@ function starta() {
       ol.append(li);
     }
     visaVy('slut');
+    visaKonfetti(); // R10: konfetti i vinnarkortet i cirka 2 s, ingen vid minskad rörelse
     // R7: fokus till rubriken utan att webbläsaren scrollar, sedan skärmen överst så att 'X vann!' syns.
     $('slutText').focus({ preventScroll: true });
     $('slut').scrollIntoView({ block: 'start' });

@@ -146,7 +146,7 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .dold{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .avatar{display:flex;align-items:center;justify-content:center;width:5rem;height:5rem;margin:0 auto var(--s-4);border-radius:50%;background:var(--lila);color:var(--black);border:var(--linje);box-shadow:var(--skugga);font-family:var(--rubrik);font-size:var(--t-4);font-weight:400}
 /* Sprint 19 (R3): slutskärmen med vinnarkort och topplista som kortrader. */
-.vinnarkort{text-align:center}
+.vinnarkort{text-align:center;position:relative;overflow:hidden}
 .vinnarkort .emblem{width:3.5rem;height:3.5rem}
 .kort.vinnarkort h2{font-size:var(--t-4);line-height:1.15;margin:0}
 .topplista{list-style:none;margin:0 0 var(--s-4);padding:0;display:flex;flex-direction:column;gap:var(--s-2);text-align:left}
@@ -166,8 +166,22 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .smalltext{margin:0 0 var(--s-4);padding:var(--s-3) var(--s-4);border-radius:var(--rund-liten);background:var(--fel-ljus);color:var(--fel);border:2px solid var(--fel);font-weight:700;font-size:var(--t-2)}
 .smalltext:empty{display:none}
 .topplista .livrad{display:block;font-size:var(--t-1);font-weight:700;color:var(--fel)}
+/* R10 (sprint 80): kort skakning av spelvyns kort vid fel (cirka 350 ms, ±6px). index.html lägger på
+   .skak och tar bort den vid animationend eller efter en timeout. */
+.skak{animation:skak 350ms ease-in-out}
+@keyframes skak{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+/* R10 (sprint 80): konfetti på vinnarskärmen. Ett lager med cirka 30 bitar i mint, korall och sol som
+   faller i cirka 1,8 s. Lagret är dekorativt (aria-hidden) och tar inte emot klick. */
+.konfetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.konfetti span{position:absolute;top:-12px;width:8px;height:12px;border:1px solid var(--black);border-radius:2px;background:var(--mint);opacity:0;animation:konfettifall 1.8s ease-in forwards}
+.konfetti span:nth-child(3n+1){background:var(--korall)}
+.konfetti span:nth-child(3n+2){background:var(--sol)}
+@keyframes konfettifall{0%{opacity:1;transform:translateY(0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translateY(var(--fall,260px)) rotate(var(--snurr,540deg))}}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  /* R10: ingen skakning och ingen konfetti alls vid minskad rörelse. */
+  .skak{animation:none}
+  .konfetti,.konfetti span{animation:none;display:none}
 }
 /* F4: diskret utkastmärke och lexikonlänk under tecknaren. */
 .utkastrad{margin:var(--s-2) 0 0;font-size:var(--t-1);color:var(--text-2);display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center;justify-content:center}

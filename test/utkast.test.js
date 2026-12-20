@@ -127,11 +127,19 @@ test('pluggvyn: finns den använder den samma märke och lexikonlänk som spelvy
   const plugg = appFiler()
     .map(([f, t]) => [f, t.split('\n').filter((r) => !/finns inte än/.test(r)).join('\n')])
     // Rena moduler utan DOM (lådschemat app/kort.js, I1) är ingen vy och räknas inte.
-    .filter(([, t]) => /Pluggkort|id="plugg/i.test(t) && /document\.|id="/.test(t));
+    .filter(([, t]) => /Pluggkort|id="plugg/i.test(t) && /document\.|id="/.test(t))
+    // Möt tecknarna (K8, app/personer.html) visar inga tecken, bara personerna, och nämner
+    // Pluggkort bara i länkar. Märket Utkast i sidfoten kontrolleras där i stället.
+    .filter(([f]) => !/personer\.html$/.test(f));
   for (const [f, t] of plugg) {
     assert.match(t, /arUtkast\(/, f + ': pluggvyn saknar utkastmärket');
     assert.match(t, /lexikonLank\(/, f + ': pluggvyn saknar lexikonlänken');
     assert.match(t, /utkastmarke/, f + ': pluggvyn saknar märket Utkast');
+  }
+  const personer = appFiler().find(([f]) => /personer\.html$/.test(f));
+  if (personer) {
+    assert.match(personer[1], /class="utkastmarke">Utkast</, 'personer.html: sidfoten saknar märket Utkast');
+    assert.doesNotMatch(personer[1], /tecken\.json/, 'personer.html visar tecken och måste då ha arUtkast och lexikonLank');
   }
   // Hjälparna som pluggvyn ska använda exporteras från spel.js.
   for (const fn of ['arUtkast', 'lexikonLank', 'filtreraUtkast']) assert.strictEqual(typeof S[fn], 'function', fn);

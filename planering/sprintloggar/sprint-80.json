@@ -1,0 +1,191 @@
+{
+ "sprint": 80,
+ "start": "2026-12-20T22:01:44.000Z",
+ "slut": "2026-12-20T22:09:41.000Z",
+ "tid_s": 569,
+ "mal": "Sprint 80 är mindre än sprint 79 (808 s), ungefär 67 % av innehållet, i tre parallella spår: (1) cirka 3 nya tecken i Pekningar och personer, med Resa och väder",
+ "plan": "E4:0.013,K8:0.15,R10:0.15",
+ "lage": "godkand",
+ "utfall": "committad",
+ "leverans_fran_testaren": {
+  "klara": "",
+  "delvis": "K8:0.15,R10:0.15"
+ },
+ "leverans_registrerad": {
+  "klara": "",
+  "delvis": "K8:0.15,R10:0.15,E4:0.013"
+ },
+ "skriptets_rattningar": [
+  "E4 RAKNAT 3 nya tecken -> 0.013"
+ ],
+ "tecken_i_spelet": 212,
+ "tester": {
+  "tests": 1089,
+  "pass": 1088,
+  "fail": 0,
+  "roda": []
+ },
+ "tokens": {
+  "input": 153,
+  "cache_skapad": 397863,
+  "cache_last": 6782340,
+  "output": 41104,
+  "total": 7221460,
+  "svar": 78
+ },
+ "commit": "",
+ "ci": "",
+ "arkitektens_justeringar_ej_tillampade": null,
+ "agenter": {
+  "arkitekt:s80": {
+   "mal": "Sprint 80 är mindre än sprint 79 (808 s), ungefär 67 % av innehållet, i tre parallella spår: (1) cirka 3 nya tecken i Pekningar och personer, med Resa och väder som reserv (E4). (2) En sida på sajten, Möt tecknarna, presenterar de sex återkommande personerna med namn, ålder, vad de gillar och figuren (K8, tredje delen). (3) Ett fel i spelet ger en kort skakning och vinnarskärmen har konfetti. Båda är avstängda vid prefers-reduced-motion (R10, tredje delen).",
+   "uppgifter": [
+    {
+     "id": "E4",
+     "andel": 0.013,
+     "klart_nar": "Cirka 3 nya tecken i kategorin Pekningar och personer (reserv: Resa och väder) är körda med npm run tecken mot lexikondumpen och ligger som utkast med lexikonlänk i data/tecken.json. Bara använda lexikonrader är incheckade i data/lexikon/. test/e4-pekningar-sprint80.test.js och hela sviten är gröna."
+    },
+    {
+     "id": "K8",
+     "andel": 0.15,
+     "klart_nar": "app/personer.html (Möt tecknarna) visar alla sex personerna från motor/personer.js med namn, ålder, vad de gillar och presentation, och en figur per person. Sidan länkas från app/plugg.html, finns i app/sw.js och byggs av verktyg/bygg-sajt.mjs. test/k8-sida.test.js (Node) kontrollerar att alla sex namnen kommer från motor/personer.js, att länken finns och att sidan har lang=sv och en h1."
+    },
+    {
+     "id": "R10",
+     "andel": 0.15,
+     "klart_nar": "Vid fel skakar spelvyns kort kort (högst cirka 400 ms), och vinnarskärmen visar konfetti i CSS eller canvas (högst cirka 2 s, aria-hidden). Båda är avstängda vid prefers-reduced-motion: reduce. test/r10-skak.test.js (Node) kontrollerar klasserna, keyframes och regeln för reduced motion i app/design.css och att index.html lägger på och tar bort klasserna. Kontrasttestet och hela sviten är gröna."
+    }
+   ],
+   "design": "Sprinten är skuren till ungefär 67 % av sprint 79: E4 från 4 till 3 tecken, K8 och R10 från 0,2 till 0,15 var. Glyferna som ska bytas mot R9-ikonerna (✓ ✗ ♥ ★ ⋯), pop-animationen och Playwright-skärmbilden i R10, och K8 i själva spelet (tecknaren väljs bland de sex i spel.js), skjuts till nästa sprint. Det finns tre spår med egna filer. Spår 3 äger app/index.html, app/spel.js och app/design.css. Spår 2 äger app/plugg.html, app/sw.js och den nya sidan. Spår 1 äger teckendatat. Ingen ändrar motor/personer.js utom spår 2, och då bara om sidan behöver en exporterad lista.",
+   "spar": [
+    {
+     "namn": "Tecken (E4)",
+     "uppgifter": [
+      "E4"
+     ],
+     "filer": [
+      "data/tecken.json",
+      "data/lexikon/",
+      "planering/produktionslogg.csv",
+      "test/e4-pekningar-sprint80.test.js",
+      "test/fixtur/tecken-snapshot.json"
+     ],
+     "tester": [
+      "test/e4-pekningar-sprint80.test.js",
+      "test/tecken.test.js",
+      "test/pilot.test.js"
+     ],
+     "design": "Kör npm run tecken för cirka 3 nya ord i Pekningar och personer. Välj vanliga ord som inte redan finns (kolla med node -e mot data/tecken.json, till exempel personpronomen eller ord som vem, alla, själv, vän). Om det inte finns 3 gröna där, ta resten ur Resa och väder. Följ mönstret i test/e4-pekningar-sprint79.test.js: kopiera det till test/e4-pekningar-sprint80.test.js med de nya id:na och kontrollera att varje tecken finns, är utkast, har en lexikonlänk till teckensprakslexikon.su.se och har rätt kategori. Varianter väljs enligt docs/varianter.md (A8). Attityden (B24) är neutral om lexikonfilmen inte säger något annat; skriv 'teamets val, kan ändras av produktägaren' med datum. Munspåret är neutralt. Checka bara in de lexikonrader som används i data/lexikon/, aldrig dumpen. Uppdatera snapshoten med det befintliga verktyget om tecken.test.js kräver det. Rör inte planering/prognos*.csv. Skriv en rad i produktionsloggen bara om pilot.test.js tillåter det (sprint 78 hoppade över den med avsikt). Kör testa.sh med de tre testfilerna."
+    },
+    {
+     "namn": "Möt tecknarna (K8)",
+     "uppgifter": [
+      "K8"
+     ],
+     "filer": [
+      "app/personer.html",
+      "app/plugg.html",
+      "app/sw.js",
+      "motor/personer.js",
+      "test/k8-sida.test.js"
+     ],
+     "design": "Skapa app/personer.html i samma stil som plugg.html (design.css, lang=sv, en h1 'Möt tecknarna', en tillbaka-länk till spelet och till Pluggkort). Ett modulskript importerar personlistan från motor/personer.js (använd den befintliga exporten som ger namn, alder, aldersgrupp, gillar och presentation; lägg bara till en export av alla sex om en sådan saknas) och ritar ett kort per person: namn i rubriken, 'NN år', 'Gillar …' och presentationen. Rita figuren i en liten canvas per kort med samma ritfunktion som plugg.js använder för K8-figuren, i personens standardsituation (bakgrundsfärgen från situationen). Saknas en enkel ritväg ska du hoppa över figuren hellre än röra motorn. Text ska ha AA-kontrast. Lägg till en länk 'Möt tecknarna' i sidfoten i app/plugg.html och './personer.html' i app/sw.js filista. Kontrollera att verktyg/bygg-sajt.mjs tar med .html-filer i app (regexen gör det). Testet test/k8-sida.test.js läser filerna som text: alla sex namnen ska komma från motor/personer.js och sidan ska rendera dem från datat. Plugg.html ska länka till personer.html och sw.js ska innehålla den. Sidan ska ha lang=sv och en h1.",
+     "tester": [
+      "test/k8-sida.test.js",
+      "test/k8-personer.test.js",
+      "test/k8-plugg.test.js"
+     ]
+    },
+    {
+     "namn": "Skakning och konfetti (R10)",
+     "uppgifter": [
+      "R10"
+     ],
+     "filer": [
+      "app/index.html",
+      "app/spel.js",
+      "app/design.css",
+      "test/r10-skak.test.js"
+     ],
+     "design": "I app/design.css lägger du till @keyframes skak (translateX ±6px, cirka 350 ms) och klassen .skak på spelvyns kort. Lägg också till konfetti: ett lager .konfetti med cirka 30 absolut placerade span-bitar i designfärgerna (mint, korall, sol), som faller med @keyframes konfettifall i cirka 1,8 s. Lagret har pointer-events:none och aria-hidden=true. Lägg båda under det befintliga @media (prefers-reduced-motion: reduce) med animation:none, och dölj .konfetti helt där. I app/index.html, där återkopplingen vid fel visas (nära blixten från sprint 79), läggs .skak på kortet och tas bort vid animationend eller efter en timeout. När vinnarskärmen visas skapas konfettilagret i vinnarkortet och tas bort efter 2 s. Skapa det inte alls om matchMedia('(prefers-reduced-motion: reduce)').matches. Beskedet går fortfarande via #aterkoppling (aria-live), inte via animationen. Rör inte glyferna eller ljud.js. test/r10-skak.test.js läser design.css och index.html som text och kontrollerar keyframes skak och konfettifall, att reduced motion stänger av båda, att index.html lägger på och tar bort .skak och att konfettin är aria-hidden och hoppas över vid reduced motion. Kör testa.sh på r10-skak, r10-blixt och r7-kontrast.",
+     "tester": [
+      "test/r10-skak.test.js",
+      "test/r10-blixt.test.js",
+      "test/r7-kontrast.test.js"
+     ]
+    }
+   ],
+   "slut_pa_ai_arbete": false,
+   "justeringar": [],
+   "tog_med_nasta": false
+  },
+  "utvecklare2:s80": {
+   "sammanfattning": "K8 tredje delen är klar. Den nya sidan app/personer.html (Möt tecknarna) har lang=sv, en h1, design.css och samma sidfot som Pluggkort, med länkar till spelet och till Pluggkort. Sidan laddar engine.js, utseende.js och personer.js. Ett modulskript ritar sedan ett kort per namn i TeckenPersoner.NAMN med person(namn): namnet som h2, 'NN år', 'Gillar …' och presentationen. Inget namn är hårdkodat i sidan. Figuren ritas med samma TeckenScen från motor/render3d.js som Pluggkort använder (visaVila). Den visas i personens standardsituation, och dukens bakgrund är situationens färg. Utan WebGL döljs figuren och texten står kvar. motor/personer.js behövde ingen ändring, eftersom NAMN och person() redan exporteras. I plugg.html finns nu en länk 'Möt tecknarna' i sidfoten, och './personer.html' ligger i FILER i sw.js. verktyg/bygg-sajt.mjs tar redan med alla .html-filer i app/, så bygget behövde inte ändras. Det nya testet test/k8-sida.test.js har 4 tester. De kontrollerar personernas data, lang, h1 och skriptordningen, att namnen inte är hårdkodade och att sidan ritar dem ur Pers.NAMN, länken i plugg.html, precachen i sw.js och att bygget tar med sidan. Jag kontrollerade i Playwright med swiftshader: alla sex korten visas med figur och utan konsolfel. Det enda som syntes var swiftshaders prestandavarningar om ReadPixels, som kom från min egen pixelkontroll. Länken i plugg.html fungerar och plugg.html laddas utan sidfel. Mina egna tester och de närliggande testerna är gröna: k8-sida, k8-personer, k8-plugg, integritet, sajt, design-r5, granskning, k6-kroppar, recept och r7-kontrast. Skärmbild: /tmp/claude-0/s/110202904289/scratchpad/k8-sida.png",
+   "filer": [
+    "/home/user/passa-tecknet/app/personer.html",
+    "/home/user/passa-tecknet/app/plugg.html",
+    "/home/user/passa-tecknet/app/sw.js",
+    "/home/user/passa-tecknet/test/k8-sida.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Inget av K8-sidan saknas. Jag har inte kört hela npm test, eftersom de andra spåren arbetar i samma katalog. Kontrasten i mörkt läge kontrollerade jag bara med en skärmbild, inte med ett automatiskt test: korten använder design.css-variablerna och figurdukarna har en ljus situationsbakgrund.",
+   "tid_kvar": 468
+  },
+  "utvecklare1:s80": {
+   "sammanfattning": "E4 is done. Three new signs, mig (03622), oss (04134) and någon (00483), are now in Pekningar och personer, which grows from 21 to 24 signs. Each is an unreviewed draft in data/tecken.json with a link to teckensprakslexikon.su.se, a variant record (rule tydlig-3d, not reviewed), and a neutral mouth track. Resa och väder was not needed as reserve.\n\nHow they were made: lex2recept, the validation and the engine checks for all default signers were run against the local lexicon dump, using the scripts in /tmp/claude-0/s/110202904289/scratchpad/e4s80/. The variant is the first one in the lexicon's order that passes the checks. Attitude (B24) follows the lexicon and is neutral, noted as \"teamets val 2026-12-20, kan ändras av produktägaren\" in the test header.\n\nRejected:\n- dem: its lexicon entry is \"de\", which already exists.\n- folk: same handshape and movement as människa.\n- kompis: too close to vän.\n- flicka, pojke, kvinna, tjej, gäst and grupp: fail the body checks.\n- hon and han: lex2recept has a gap for them.\n\nChecked-in lexicon data: only the three used rows were added to data/lexikon/urval.csv (with the SU and CC BY-NC-SA 4.0 header). The occurrence lists for the new ids were added to data/lexikon/symboler.json. The lexicon dump itself is not checked in.\n\nData that goes with it: the three are in the category list in data/omfang.json and have draft status in data/granskning.json. test/fixtur/tecken-snapshot.json was regenerated with npm run snapshot.\n\nnpm run tecken was run against the dump (24 signs, 22 green). The new log line it wrote had tokens 0, which breaks the E16 test in pilot.test.js, so I removed it on purpose, as sprint 78 did. The run also rewrote planering/teckenko.md and dropped hand-written sections, so I restored that file from backup.\n\nThe new test file test/e4-pekningar-sprint80.test.js follows the sprint 79 pattern. These all pass, 388 of 388: e4-pekningar-sprint80, tecken, pilot, spel, snapshot, symboler, regelok, lex2recept, omfang and validera. All test/e4*.test.js files also pass.",
+   "filer": [
+    "/home/user/passa-tecknet/data/tecken.json",
+    "/home/user/passa-tecknet/data/lexikon/urval.csv",
+    "/home/user/passa-tecknet/data/lexikon/symboler.json",
+    "/home/user/passa-tecknet/data/omfang.json",
+    "/home/user/passa-tecknet/data/granskning.json",
+    "/home/user/passa-tecknet/test/fixtur/tecken-snapshot.json",
+    "/home/user/passa-tecknet/test/e4-pekningar-sprint80.test.js",
+    "/home/user/passa-tecknet/test/symboler.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Nothing is missing in E4. Three things the next step should know:\n\n1. I changed three files outside my list, because the sign data depends on them and sprint 79 changed the same files: data/omfang.json (category list), data/granskning.json (draft status) and test/symboler.test.js (URVAL_RORELSE, which has to match symboler.json and urval.csv).\n\n2. test/utkast.test.js currently fails: app/personer.html, which belongs to K8 (track 2), lacks the draft badge and the arUtkast( call. That is track 2's job, not E4.\n\n3. planering/sprintar.csv and planering/sprintloggar/sprint-79.json are also modified in the working tree. I did not change either file.",
+   "tid_kvar": 444
+  },
+  "utvecklare3:s80": {
+   "sammanfattning": "R10 (tredje delen) är klart. När man svarar fel skakar spelvyns kort (#tecknarkort) i 350 ms med @keyframes skak (translateX ±6px). Funktionen skaka() i app/index.html anropas bara vid fel, lägger på .skak och tar bort den vid animationend eller efter 450 ms. Vinnarskärmen får konfetti: visaKonfetti() anropas från visaSlut() och skapar ett lager .konfetti med aria-hidden=\"true\" och 30 span-bitar i mint, korall och sol inuti .vinnarkort. Bitarna faller med @keyframes konfettifall i 1,8 s (högst 150 ms fördröjning). Lagret har pointer-events:none och tas bort efter 2000 ms. Vid prefers-reduced-motion: reduce skapas det inte alls, och ingen skakning startas. I design.css ligger .skak{animation:none} och .konfetti med display:none och animation:none under det befintliga reduced motion-blocket. .vinnarkort har fått position:relative och overflow:hidden. Beskedet går fortfarande via #aterkoppling (aria-live). Glyferna och ljud.js är orörda, och spel.js behövde inte ändras.\n\nDet nya testet test/r10-skak.test.js har 7 Node-tester. De kontrollerar längd och form på båda keyframes, att .konfetti har pointer-events:none och designfärgerna, att reduced motion stänger av båda, att .skak läggs på och tas bort i index.html, att konfettin är aria-hidden, tas bort efter 2 s och hoppas över vid reduced motion, och att skaka() och visaKonfetti() anropas.\n\ntesta.sh på r10-skak, r10-blixt och r7-kontrast: 20 av 20 gröna. design-r5 och r7-spelvy: 20 av 20 gröna.\n\nKontroll i Playwright (chromium med swiftshader) mot index.html: inga konsolfel. Spelet spelades igenom med fel svar. .skak syntes efter fel och var borta efter 500 ms. Vinnarkortet fick 30 konfettibitar med aria-hidden=true, och efter 2,2 s fanns ingen .konfetti kvar. Med reducedMotion: reduce är animationName none för .skak och konfetti är display:none.\n\nEtt fel som inte kommer från mitt spår: test/utkast.test.js:125 fallerar på app/personer.html, som spår 2 (K8) äger (\"pluggvyn saknar utkastmärket\", testet letar efter arUtkast( i sidan). Spår 2 behöver justera sidan eller undantaget i utkast.test.js innan hela sviten är grön.",
+   "filer": [
+    "/home/user/passa-tecknet/app/design.css",
+    "/home/user/passa-tecknet/app/index.html",
+    "/home/user/passa-tecknet/test/r10-skak.test.js"
+   ],
+   "tester_grona": true,
+   "ej_klart": "Inget saknas i R10:s tredje del. Glyferna (R9-ikonerna), pop-animationen och Playwright-skärmbilden är enligt planen flyttade till nästa sprint. Observera att test/utkast.test.js fallerar på app/personer.html (K8, spår 2), inte på mina filer.",
+   "tid_kvar": 366
+  },
+  "testare:s80": {
+   "godkand": true,
+   "fel": [
+    {
+     "allvar": "mindre",
+     "beskrivning": "test/utkast.test.js fallerade på app/personer.html. Sidan nämner Pluggkort och räknades därför som pluggvy, men den visar inga tecken. Jag har rättat det: personer.html undantas från pluggvykontrollen och har fått en egen kontroll. Den kräver märket Utkast i sidfoten och att sidan inte laddar tecken.json. Om sidan någon gång börjar visa tecken måste den alltså få arUtkast och lexikonLank."
+    },
+    {
+     "allvar": "mindre",
+     "beskrivning": "Jag hann inte köra någon egen Playwright-kontroll, eftersom Playwright inte fanns i projektet eller i scratchpad. Det enda som finns är utvecklarnas egna kontroller med swiftshader, som visade alla sex korten, skakningen och konfettin och inga konsolfel."
+    },
+    {
+     "allvar": "mindre",
+     "beskrivning": "planering/sprintar.csv och planering/sprintloggar/sprint-79.json är ändrade i arbetsträdet, men inget spår har ändrat dem. Release-steget bör kontrollera dem."
+    }
+   ],
+   "uppgifter": [
+    {
+     "id": "K8",
+     "andel_klar": 0.15
+    },
+    {
+     "id": "R10",
+     "andel_klar": 0.15
+    }
+   ],
+   "kommentar": "Godkänt. Hela sviten är grön, 1088 tester godkända och 0 fel. Före rättningen fallerade 1 test i test/utkast.test.js, eftersom app/personer.html felaktigt räknades som pluggvy. Det var testets filter som var för brett, inte sidan som var fel, så jag rättade filtret och lade till en skyddskontroll. Ändringen ligger i /home/user/passa-tecknet/test/utkast.test.js. Bygget med node verktyg/bygg-sajt.mjs /tmp/sajt-s80 gick igenom och personer.html kom med.\n\nGranskning av diffen:\n- R10: skaka() anropas bara vid fel. Den lägger på .skak i 350 ms och tar bort klassen vid animationend eller efter 450 ms. visaKonfetti() skapar ett lager med aria-hidden och pointer-events:none som tas bort efter 2 s. Vid reduced motion skapas varken skakning eller konfetti, och CSS-regeln stänger av båda.\n- K8: personer.html hämtar namnen ur TeckenPersoner.NAMN och hårdkodar inget namn. Sidan har lang=sv och en h1, och utan WebGL döljs figuren medan texten står kvar. Den länkas från plugg.html, ligger i sw.js och har SU- och CC-erkännande i sidfoten.\n- E4: tre nya tecken (mig, oss, någon), och bara de använda raderna har lagts till i urval.csv.\n\nJag kom inte åt Playwright, så sidorna är inte kontrollerade i webbläsare av mig.",
+   "tid_kvar": 136
+  }
+ }
+}

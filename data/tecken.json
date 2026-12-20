@@ -8256,5 +8256,117 @@
    "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
    "granskad": false
   }
+ },
+ "mig": {
+  "ord": "mig",
+  "lex": "03622",
+  "form": "matt",
+  "rikt": "vänster",
+  "vrid": "in",
+  "start": {
+   "kontakt": "bröst",
+   "lyft": 0.04
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "ned"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "oss": {
+  "ord": "oss",
+  "lex": "04134",
+  "form": "pek",
+  "rikt": "vänster",
+  "vrid": "ned",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.06,
+    "tid": 0.3,
+    "hall": "höger"
+   },
+   {
+    "typ": "slå",
+    "hall": "in",
+    "grader": 40,
+    "tid": 0.22
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "någon": {
+  "ord": "någon",
+  "lex": "00483",
+  "form": "nyp",
+  "rikt": "fram",
+  "vrid": "upp",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.15,
+      "hall": "höger"
+     },
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.15,
+      "hall": "vänster"
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
+   "granskad": false
+  }
  }
 }
