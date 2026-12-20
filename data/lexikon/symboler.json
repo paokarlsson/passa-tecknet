@@ -2,7 +2,7 @@
   "kalla": "Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se)",
   "licens": "CC BY-NC-SA 4.0",
   "status": "ogranskat utkast",
-  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35). B32:s tre former (långfingret, måtthanden och hållhanden) har token och regel-ok med datum (sprint 36). regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark. B29: ark är antalet närbildsark som har setts för regeln (heltal, 0 om inget), och fraga är en valfri öppen fråga i text; en regel som pilotbatchen använder ska ha regel-ok eller fraga (test/regelok.test.js). B29 (sprint 38): arkfil är kontaktarket där regeln renderades, '<arknamn> <datum>' (verktyg/regelark.mjs, B37:s filläge, ca 20 regler per bild och högst två tecken per regel; bilderna checkas inte in), eller 'ej renderat'. Fältet heter arkfil eftersom ark redan är antalet sedda närbildsark (heltal) och används av verktyg/tecken.mjs. B29 (sprint 39, teamets val 2026-12-20, kan ändras av produktägaren): pilotregler utan regel-ok har fått en öppen fråga i fraga; regel-ok sätts först när någon har granskat regeln mot närbildsarket, inte bara renderat arket. B39 (sprint 45): gruppen attityd har en rad per attitydriktning och attitydvändning enligt B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), och gruppen avgransare har avgränsarna U+10C97C och U+10C960 med token {avgr: true} (segmentgräns utan rörelse, ingen lucka; lex2recept hoppar över den). Vanliga handformer, lägen och rörelser utanför urvalet har fått rader med en öppen fråga så att täckningen (npm run tecken) når minst 40 %.",
+  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35). B32:s tre former (långfingret, måtthanden och hållhanden) har token och regel-ok med datum (sprint 36). regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark. B29: ark är antalet närbildsark som har setts för regeln (heltal, 0 om inget), och fraga är en valfri öppen fråga i text; en regel som pilotbatchen använder ska ha regel-ok eller fraga (test/regelok.test.js). B29 (sprint 38): arkfil är kontaktarket där regeln renderades, '<arknamn> <datum>' (verktyg/regelark.mjs, B37:s filläge, ca 20 regler per bild och högst två tecken per regel; bilderna checkas inte in), eller 'ej renderat'. Fältet heter arkfil eftersom ark redan är antalet sedda närbildsark (heltal) och används av verktyg/tecken.mjs. B29 (sprint 39, teamets val 2026-12-20, kan ändras av produktägaren): pilotregler utan regel-ok har fått en öppen fråga i fraga; regel-ok sätts först när någon har granskat regeln mot närbildsarket, inte bara renderat arket. B39 (sprint 45): gruppen attityd har en rad per attitydriktning och attitydvändning enligt B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), och gruppen avgransare har avgränsarna U+10C97C och U+10C960 med token {avgr: true} (segmentgräns utan rörelse, ingen lucka; lex2recept hoppar över den). Vanliga handformer, lägen och rörelser utanför urvalet har fått rader med en öppen fråga så att täckningen (npm run tecken) når minst 40 %. B39 (sprint 46): de 14 extra raderna utanför uppgiftens grupper (attityd och avgransare) har en öppen fråga (fraga) och tom forekomst: handformerna klohanden, N-handen, nyphanden och O-handen, lägena bröstet och hjässan samt åtta rörelser (U+10C984 förs inåt/bakåt, U+10C962 förs vänster, U+10C978 förs kort nedåt, U+10C975 förs kort framåt, U+10C964 förs i sidled, U+10C980 modifikator nedåt, U+10C98B modifikator i djupled och U+10C96F båge). De räknas som en förberedelse för B40 (regel-ok för rader utanför urvalet), inte som granskade regler. B41 (sprint 46): de 18 pilotreglerna på regelark-01.jpg som hade en öppen fråga sågs en gång (1 titt, ingen granskning per tecken och ingen lexikonfilm). 5 fick regel-ok 2026-12-20 (flata handen, knutna handen, pannan, munnen och kontakt), 0 rättades och 13 har kvar en öppen fråga: A-, S- och T-handen syns inte tydligt i 40 px-rutorna, och 10 regler har inget tecken i data/tecken.json att rendera. regel-ok betyder att formen, läget eller kontakten på arket stämmer med symbolens namn; tecknen är fortfarande ogranskade utkast.",
   "rader": [
     {
       "kod": "U+10C922",
@@ -11,11 +11,11 @@
       "token": {
         "form": "flat"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer handformen för flata handen (form flat) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "forekomst": ["00032", "00123", "00274", "00278", "00644", "00646", "02890", "10053", "11736", "19924"]
+      "forekomst": ["00032", "00123", "00274", "00278", "00644", "00646", "02890", "10053", "11736", "19924"],
+      "not": "B41 (sprint 46): regel-ok efter en titt på regelark-01.jpg (hej: öppen, flat hand vid pannan). Ogranskat utkast tills döva granskare godkänt det."
     },
     {
       "kod": "U+10C923",
@@ -27,7 +27,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer handformen för vinkelhanden (form vinkel) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer vinkelhanden ({\"form\":\"vinkel\"})? Väntar på ett tecken som använder den.",
       "forekomst": ["00123", "11736"]
     },
     {
@@ -38,9 +38,9 @@
         "form": "A"
       },
       "regel-ok": "",
-      "ark": 0,
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer handformen för A-handen (form A) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång. äta: en knuten hand vid munnen syns, men skillnaden mellan A-handen (tummen längs pekfingret) och andra knutna former syns inte i 40 px-rutorna. Behöver ett närbildsark med större rutor för handen.",
       "forekomst": ["00083", "01267", "09027"]
     },
     {
@@ -50,11 +50,11 @@
       "token": {
         "form": "knuten"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer handformen för knutna handen (form knuten) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "forekomst": ["02042", "02158"]
+      "forekomst": ["02042", "02158"],
+      "not": "B41 (sprint 46): regel-ok efter en titt på regelark-01.jpg (bil och kaffe: knutna händer framför bröstet). Ogranskat utkast tills döva granskare godkänt det."
     },
     {
       "kod": "U+10C927",
@@ -66,7 +66,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer handformen för tumhanden (form tum) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer tumhanden ({\"form\":\"tum\"})? Väntar på ett tecken som använder den.",
       "forekomst": ["00083"]
     },
     {
@@ -104,7 +104,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer handformen för V-handen (form V) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer V-handen ({\"form\":\"V\"})? Väntar på ett tecken som använder den.",
       "forekomst": ["03176"]
     },
     {
@@ -141,7 +141,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer handformen för flata tumhanden (form flattum) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer flata tumhanden ({\"form\":\"flattum\"})? Väntar på ett tecken som använder den.",
       "forekomst": ["09027"]
     },
     {
@@ -154,7 +154,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer handformen för sprethanden (form spret) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer sprethanden ({\"form\":\"spret\"})? Väntar på ett tecken som använder den.",
       "forekomst": ["05382"]
     },
     {
@@ -165,9 +165,9 @@
         "form": "S"
       },
       "regel-ok": "",
-      "ark": 0,
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer handformen för S-handen (form S) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång. dricka: en böjd hand vid munnen syns, men S-handens tumme över fingrarna går inte att skilja i 40 px-rutorna. Behöver ett närbildsark med större rutor för handen.",
       "forekomst": ["01377"]
     },
     {
@@ -180,7 +180,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer handformen för pekfingret (form pek) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer pekfingret ({\"form\":\"pek\"})? Väntar på ett tecken som använder den.",
       "forekomst": ["02570", "02664", "02842", "02847", "02890"]
     },
     {
@@ -191,9 +191,9 @@
         "form": "T"
       },
       "regel-ok": "",
-      "ark": 0,
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer handformen för T-handen (form T) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång. tack: handen syns framför hakan och bröstet, men T-handens tumme och pekfinger går inte att skilja i 40 px-rutorna. Behöver ett närbildsark med större rutor för handen.",
       "forekomst": ["03442"]
     },
     {
@@ -227,11 +227,11 @@
       "token": {
         "start.lage": "panna"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer startläget för pannan (start.lage panna) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "forekomst": ["00032", "02570"]
+      "forekomst": ["00032", "02570"],
+      "not": "B41 (sprint 46): regel-ok efter en titt på regelark-01.jpg (hej: handen vid pannan i närbilden av ansiktet). Ogranskat utkast tills döva granskare godkänt det."
     },
     {
       "kod": "U+10C907",
@@ -243,7 +243,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer startläget för örat, höger (sidan av huvudet) (start.lage öra) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer örat, höger (sidan av huvudet) ({\"start.lage\":\"öra\"})? Väntar på ett tecken som använder den.",
       "forekomst": ["02664"]
     },
     {
@@ -256,7 +256,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer startläget för kinden, höger (start.lage kind) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer kinden, höger ({\"start.lage\":\"kind\"})? Väntar på ett tecken som använder den.",
       "forekomst": ["10053"]
     },
     {
@@ -266,11 +266,11 @@
       "token": {
         "start.lage": "mun"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer startläget för munnen (start.lage mun) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "forekomst": ["01267", "01377"]
+      "forekomst": ["01267", "01377"],
+      "not": "B41 (sprint 46): regel-ok efter en titt på regelark-01.jpg (dricka och äta: handen vid munnen i närbilden av ansiktet). Ogranskat utkast tills döva granskare godkänt det."
     },
     {
       "kod": "U+10C91B",
@@ -282,7 +282,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer startläget för hakan (start.lage haka) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer hakan ({\"start.lage\":\"haka\"})? Väntar på ett tecken som använder den.",
       "forekomst": ["00123"]
     },
     {
@@ -292,11 +292,10 @@
       "token": {
         "start.kontakt": "start.lage"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer kontaktpunkten för kontakt (interaktionsart) (start.kontakt start.lage) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "not": "Lägessymbolens LAGE-nyckel (start.lage) läggs i start.kontakt i stället för start.lage. Handdelen (start.del) väljs ur formbeskrivningen.",
+      "not": "Lägessymbolens LAGE-nyckel (start.lage) läggs i start.kontakt i stället för start.lage. Handdelen (start.del) väljs ur formbeskrivningen. B41 (sprint 46): regel-ok efter en titt på regelark-01.jpg (hej och kaffe: kontakt mot pannan och mellan händerna). Ogranskat utkast tills döva granskare godkänt det.",
       "forekomst": ["00032", "00123", "01267", "02042", "02664", "02890", "03176", "05382", "10053"]
     },
     {
@@ -309,7 +308,7 @@
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "fraga": "Öppen fråga: stämmer kontaktpunkten för medial kontakt (kontakt mitt i rörelsen) (steg.typ kontakt) mot närbilden i regelark-01.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
+      "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer medial kontakt (kontakt mitt i rörelsen) ({\"steg.typ\":\"kontakt\"})? Väntar på ett tecken som använder den.",
       "not": "Ges som ett steg av typen kontakt mellan rörelsestegen, inte som start.kontakt.",
       "forekomst": ["02570", "05382"]
     },

@@ -150,3 +150,40 @@ test('B29: valjTecken matchar lex mot forekomst och skrivArkfil ändrar inga and
   const igen = JSON.parse(ra.skrivArkfil(ra.skrivArkfil(text, new Map([['X', 'ej renderat']])), new Map([['X', 'regelark-02.jpg 2026-12-21']])));
   assert.equal(igen.rader[0].arkfil, 'regelark-02.jpg 2026-12-21');
 });
+
+// B41 (sprint 46): regelgranskningen börjar med ett kontaktark (regelark-01.jpg, en titt).
+// Reglerna som fick regel-ok har datum, minst ett sett ark och arkfil mot arket; de övriga har
+// kvar en öppen fråga som säger vad som syntes. Antalet tittar finns i produktionsloggen.
+const B41_OK = ['U+10C922', 'U+10C926', 'U+10C903', 'U+10C90C', 'U+10C91F'];
+const B41_OPPNA = ['U+10C924', 'U+10C945', 'U+10C94A'];
+
+test('B41: regelark-01.jpg har setts och varje regel är regel-ok eller har en öppen fråga', async () => {
+  const rader = new Map(tabell().rader.map((r) => [r.kod, r]));
+  for (const kod of B41_OK) {
+    const r = rader.get(kod);
+    assert.equal(r['regel-ok'], '2026-12-20', kod);
+    assert.ok(r.ark >= 1, kod + ': ark ska vara minst 1');
+    assert.equal(r.arkfil, 'regelark-01.jpg 2026-12-20', kod);
+    assert.ok(!('fraga' in r), kod + ': fraga ska vara tömd');
+  }
+  for (const kod of B41_OPPNA) {
+    const r = rader.get(kod);
+    assert.equal(r['regel-ok'], '', kod);
+    assert.ok(r.ark >= 1, kod + ': arket har setts');
+    assert.match(r.fraga, /B41/, kod);
+  }
+  // Varje pilotregel på regelark-01.jpg är nu antingen regel-ok eller har en fråga från B41.
+  const pa01 = (await pilotregler()).filter((r) => r.arkfil === 'regelark-01.jpg 2026-12-20');
+  assert.ok(pa01.length > 0 && pa01.length <= 20);
+  for (const r of pa01) {
+    assert.ok(r['regel-ok'] || /B41/.test(r.fraga), r.kod + ' (' + r.namn + '): ska ha regel-ok eller en fråga från B41');
+  }
+});
+
+test('B41: produktionsloggen har en rad med regel-tittar som räknar in arket', () => {
+  const rader = fs.readFileSync(path.join(ROT, 'planering', 'produktionslogg.csv'), 'utf8').trim().split('\n');
+  const i = rader[0].split(';').indexOf('regel-tittar');
+  assert.ok(i >= 0);
+  // regel-tittar är summan av ark (verktyg/tecken.mjs); före B41 var den 10, B41 lade till 8.
+  assert.ok(rader.slice(1).some((r) => Number(r.split(';')[i]) >= 18), 'ingen rad med regel-tittar >= 18');
+});

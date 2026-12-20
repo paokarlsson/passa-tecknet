@@ -186,8 +186,11 @@ test('R2: startskärmen har emblem, numrerade spelare, nivåförklaring och en S
   assert.ok(!/<(image|img|use)\b/.test(titel), 'emblemet ska vara egen inline-SVG');
   assert.match(html, /<ol id="namnlista">/);
   assert.match(css, /#namnlista li::before\{content:counter\(spelare\)/);
-  assert.match(html, /<p class="hint" id="niva-hint">[^<]+<\/p>/);
-  assert.match(html, /aria-describedby="niva-hint"/);
+  // G7 (sprint 46): den gemensamma nivåförklaringen #niva-hint är borta; förklaringen står under
+  // spelarlistan och varje spelares nivårullista pekar på den.
+  assert.ok(!/id="niva-hint"/.test(html), '#niva-hint ska vara borta från startskärmen');
+  assert.match(html, /<p class="hint" id="spelare-hint">[^<]+<\/p>/);
+  assert.match(html, /sel\.setAttribute\('aria-describedby', 'spelare-hint'\)/);
   assert.match(html, /<div id="starta-fot"><button id="starta" class="stor"/);
   assert.strictEqual(R['#starta-fot'].position, 'sticky');
   assert.match(html, /<footer class="sidfot">/);

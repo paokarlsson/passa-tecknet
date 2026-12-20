@@ -451,6 +451,8 @@ test('B33: relationstoken läses av transkription.mjs (handdel ur ovanpå, inga 
 });
 
 // B39 (sprint 45): attityd och avgränsare har rader, och täckningen räknas rätt.
+// B24_ATTITYD är en fast lista med kodpunkterna för B24-tabellen i docs/receptformat.md
+// (avsnittet om attityd: lexikonets attitydriktning blir rikt och attitydvändning blir vrid).
 const B24_ATTITYD = {
   'U+10C934': { rikt: 'fram' }, 'U+10C935': { rikt: 'upp' }, 'U+10C953': { rikt: 'vänster' },
   'U+10C954': { rikt: 'höger' }, 'U+10C955': { rikt: 'in' }, 'U+10C956': { rikt: 'ned' },
@@ -513,4 +515,26 @@ test('B39: täckningen mot lexikondumpen är minst 40 % (kräver lokal lexikondu
   const r = tackning(lasCsv(fs.readFileSync(DUMP, 'utf8')), tabell());
   console.log('B39: ' + tackningsrad(r));
   assert.ok(r.andel >= 0.4, tackningsrad(r));
+});
+
+// B39 (sprint 46): beskrivningen nämner de 14 extra raderna utanför attityd och avgransare
+// som har en öppen fråga, och att de räknas som en förberedelse för B40.
+const B39_EXTRA = ['U+10C925', 'U+10C94C', 'U+10C929', 'U+10C946', 'U+10C913', 'U+10C900',
+  'U+10C984', 'U+10C962', 'U+10C978', 'U+10C975', 'U+10C964', 'U+10C980', 'U+10C98B', 'U+10C96F'];
+
+test('B39: de 14 extra raderna har öppen fråga, tom forekomst och nämns i beskrivningen (B40)', () => {
+  const t = tabell();
+  const rader = new Map(t.rader.map((r) => [r.kod, r]));
+  assert.match(t.beskrivning, /14 extra raderna/);
+  assert.match(t.beskrivning, /förberedelse för B40/);
+  for (const kod of B39_EXTRA) {
+    const r = rader.get(kod);
+    assert.ok(r, 'rad saknas för ' + kod);
+    assert.ok(['handform', 'läge', 'rorelse'].includes(r.grupp), kod);
+    assert.ok(typeof r.fraga === 'string' && r.fraga.trim(), kod + ': ska ha en öppen fråga');
+    assert.equal(r['regel-ok'], '', kod);
+    assert.deepEqual(r.forekomst, [], kod);
+    const namn = r.grupp === 'rorelse' ? kod : r.namn.replace(/hand(en)?$/, '').replace(/et$|an$/, '');
+    assert.ok(t.beskrivning.includes(namn), kod + ' (' + r.namn + ') ska nämnas i beskrivningen');
+  }
 });

@@ -221,14 +221,17 @@
   }
 
   /** Nytt spel. `rundor` är antal frågor per spelare. */
-  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null, niva = null, liv = 3, bomb = true, frikort = 1 }) {
+  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null, niva = null, liv = 3, bomb = true, frikort = 1, nivaPerSpelare = null }) {
     const lista = skapaSpelare(spelare);
+    // G7: nivågrupp per spelare (Lätt/Medel/Svår). Utan listan gäller den gemensamma nivån.
+    const perSpelare = Array.isArray(nivaPerSpelare) && nivaPerSpelare.length > 0;
+    if (perSpelare) lista.forEach((sp, i) => { sp.grupp = giltigGrupp(nivaPerSpelare[i]); });
     const startFrikort = tolkaFrikort(frikort);
     for (const sp of lista) sp.frikort = startFrikort;
     const startLiv = Number.isFinite(Number(liv)) && Number(liv) >= 1 ? Math.floor(Number(liv)) : 3;
     if (bomb) for (const sp of lista) { sp.liv = startLiv; sp.ute = false; }
     const harNiva = niva !== null && niva !== undefined && niva !== '' && Number.isFinite(Number(niva));
-    return {
+    const spel = {
       niva: harNiva ? Number(niva) : null,
       svarighet: harNiva ? svarighetForNiva(Number(niva), omfang) : null,
       recept, slump, kategorier: kategorier || null, omfang: omfang || null, lek: [], runda: 0, poang: 0, svit: 0, rundor, fraga: null, klart: false, forra: null,
@@ -236,7 +239,21 @@
       // G1: bomben. stubin = lottad längd (ms), startad = när den senast startades, kvar = ms kvar vid start.
       bomb: bomb ? { stubin: null, startad: null, kvar: null } : null,
       liv: bomb ? startLiv : null, haller: 0, frikort: startFrikort,
+      nivaPerSpelare: perSpelare,
     };
+    if (perSpelare) sattNivaForTur(spel);
+    return spel;
+  }
+
+  /** G7: sätter spel.niva och svårigheten från gruppen hos spelaren på tur. */
+  function sattNivaForTur(spel) {
+    if (!spel || !spel.nivaPerSpelare) return;
+    const sp = spel.spelare[spel.tur];
+    if (!sp) return;
+    const nivaer = spel.omfang && Array.isArray(spel.omfang.nivaer) ? spel.omfang.nivaer : null;
+    const niva = nivaForGrupp(sp.grupp, nivaer).start;
+    spel.niva = niva;
+    spel.svarighet = svarighetForNiva(niva, spel.omfang);
   }
 
   /** G1: antal frikort per spelare. 0 stänger av; ogiltigt eller negativt ger 1. */
@@ -281,6 +298,7 @@
       spelare: spel.spelare.map((s) => ({
         namn: s.namn, poang: s.poang, svit: s.svit, ratt: s.ratt,
         liv: s.liv === undefined ? null : s.liv, ute: !!s.ute, frikort: s.frikort | 0,
+        ...(spel.nivaPerSpelare && s.grupp ? { grupp: s.grupp } : {}),
       })),
       tur: spel.tur, haller: spel.haller, runda: spel.runda, rundor: spel.rundor, niva: spel.niva,
       liv: spel.liv, frikort: spel.frikort === undefined ? 1 : spel.frikort, klart: !!spel.klart,
@@ -329,13 +347,16 @@
         recept, slump: (ctx && ctx.slump) || Math.random, rundor: data.rundor, spelare: sl.map((s) => s.namn),
         kategorier: ctx.kategorier || null, omfang: ctx.omfang || null, niva: data.niva,
         liv: arTal(data.liv) ? data.liv : 3, bomb: harBomb, frikort: arTal(data.frikort) ? data.frikort : 1,
+        nivaPerSpelare: sl.every((s) => typeof s.grupp === 'string') ? sl.map((s) => s.grupp) : null,
       });
       spel.spelare = sl.map((s) => {
         const sp = { namn: s.namn, poang: s.poang, svit: s.svit, ratt: s.ratt, frikort: Math.floor(s.frikort) };
         if (harBomb) { sp.liv = Math.floor(s.liv); sp.ute = !!s.ute || sp.liv === 0; }
+        if (spel.nivaPerSpelare) sp.grupp = giltigGrupp(s.grupp);
         return sp;
       });
       spel.tur = data.tur;
+      sattNivaForTur(spel);
       spel.haller = Number.isInteger(data.haller) && data.haller >= 0 && data.haller < n ? data.haller : data.tur;
       spel.runda = data.runda;
       spel.klart = !!data.klart;
@@ -365,9 +386,12 @@
     if (arSlut(spel)) { spel.klart = true; return null; }
     spel.tur = nastaTur(spel);
     spel.haller = spel.tur;
+    sattNivaForTur(spel);
     const forra = spel.fraga ? spel.fraga.tecken : null;
-    if (!Array.isArray(spel.lek)) spel.lek = [];
-    if (!spel.lek.length) {
+    // G7: med nivå per spelare har varje spelare en egen kortlek för sin nivå.
+    const agare = spel.nivaPerSpelare ? spel.spelare[spel.tur] : spel;
+    if (!Array.isArray(agare.lek)) agare.lek = [];
+    if (!agare.lek.length) {
       let lek = lekForNiva(spel);
       blanda(lek, spel.slump);
       if (spel.omfang) {
@@ -375,9 +399,11 @@
         // Byt plats med nästa tecken så att nivåordningen störs så lite som möjligt.
         if (lek.length > 1 && lek[0] === forra) [lek[0], lek[1]] = [lek[1], lek[0]];
       } else if (lek.length > 1 && lek[0] === forra) lek.push(lek.shift());
-      spel.lek = lek;
+      agare.lek = lek;
     }
-    const tecken = spel.lek.shift();
+    let tecken = agare.lek.shift();
+    // Samma tecken två gånger i rad undviks även när en annan spelares lek gav förra tecknet.
+    if (tecken === forra && agare.lek.length) { agare.lek.push(tecken); tecken = agare.lek.shift(); }
     const svarighet = spel.svarighet || null;
     spel.fraga = {
       tecken, alternativ: valjAlternativ(spel.recept, tecken, spel.slump, 4, spel.kategorier, svarighet ? svarighet.likhet : 1),
@@ -648,8 +674,12 @@
     } catch (e) { return NIVAGRUPP_RESERV; }
   }
 
+  /** G7: korta namn för spara/läsa nivågrupp per spelare (samma som sparaSpelarniva/lasSpelarniva). */
+  const sparaGrupp = sparaSpelarniva;
+  const laddaGrupp = lasSpelarniva;
+
   const PassaSpel = {
-    NIVAGRUPPER, nivaForGrupp, sparaSpelarniva, lasSpelarniva,
+    NIVAGRUPPER, nivaForGrupp, sparaSpelarniva, lasSpelarniva, sparaGrupp, laddaGrupp, NIVANYCKEL, sattNivaForTur,
     arUtkast, lexikonLank, filtreraUtkast, LEXIKON_BAS,
     SVARIGHET, svarighetTabell, svarighetForNiva, lekForNiva, nivaHint,
     skapaSlump, likhet, kategoriKarta, nivaForTecken, teckenTillNiva, nivaText, sorteraPaNiva, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, seIgen, svara,

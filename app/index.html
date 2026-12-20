@@ -20,7 +20,10 @@ h1{font-size:var(--t-4);line-height:1.15;margin:0 0 var(--s-2);letter-spacing:-.
 #niva-val{text-align:left}
 #niva-val label{display:block;font-weight:600;margin-bottom:var(--s-1)}
 #namnlista{display:flex;flex-direction:column;gap:var(--s-2);margin:0 0 var(--s-3);padding:0;list-style:none;counter-reset:spelare}
-#namnlista li{display:flex;align-items:center;gap:var(--s-2);counter-increment:spelare}
+#namnlista li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);counter-increment:spelare}
+#namnlista li input{flex:1 1 8em;min-width:0}
+#namnlista .spelarniva{display:flex;align-items:center;gap:var(--s-1);flex:0 0 auto}
+#namnlista .spelarniva select{width:auto}
 #namnlista li::before{content:counter(spelare) ".";min-width:1.6em;font-weight:700;color:var(--accent);text-align:right}
 #starta-fot{position:sticky;bottom:0;background:var(--yta);padding:var(--s-3) 0 var(--s-2);margin:0 calc(-1 * var(--s-4));padding-left:var(--s-4);padding-right:var(--s-4);z-index:1}
 #duk{display:block;width:100%;aspect-ratio:1/1;background:var(--yta-2);border-radius:var(--rund-liten)}
@@ -77,14 +80,12 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <h2 id="spelare-rubrik">Spelare</h2>
       <p>Skriv in 1–8 spelare. Ni turas om runt bordet.</p>
       <ol id="namnlista"></ol>
+      <p class="hint" id="spelare-hint">Varje spelare väljer nivå. Lätt börjar med vanliga tecken i lugn fart, Svår går fortare.</p>
       <div class="rad">
         <button id="laggTill" class="sekundar" type="button">+ Spelare</button>
       </div>
     </section>
     <section class="kort" id="niva-val">
-      <label for="niva">Nivå</label>
-      <select id="niva" class="falt" aria-describedby="niva-hint"><option value="1">Nivå 1</option></select>
-      <p class="hint" id="niva-hint">Nivå 1 börjar med vanliga tecken i lugn fart. Högre nivåer går fortare.</p>
       <label class="kryss" for="doljUtkast"><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
       <p class="hint" id="utkast-notis" role="status" hidden></p>
     </section>
@@ -212,18 +213,11 @@ function starta() {
 
   const tidslinjer = {};
   for (const id of Object.keys(recept)) tidslinjer[id] = Tecken.kompilera(recept[id]);
-  let spel = null, t = 0, fart = 1, forraTid = 0, namn = [], vinkel = 0;
+  let spel = null, t = 0, fart = 1, forraTid = 0, namn = [], grupper = [], vinkel = 0;
 
-  // J2: nivåväljaren fylls med nivåerna ur omfang.json (eller nivå 1–10 om hämtningen gick fel).
-  const nivaVal = $('niva');
-  const nivaLista = (omfang && Array.isArray(omfang.nivaer) ? omfang.nivaer.map((n) => n.niva) : S.SVARIGHET.map((r) => r.niva))
-    .filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
-  nivaVal.replaceChildren(...nivaLista.map((n) => {
-    const o = document.createElement('option');
-    o.value = String(n);
-    o.textContent = `Nivå ${n}`;
-    return o;
-  }));
+  // G7: nivån väljs per spelare (Lätt/Medel/Svår) i stället för en gemensam rullista.
+  let lagring = null;
+  try { lagring = window.localStorage; } catch (e) { /* ingen lagring */ }
   const F = typeof TeckenUtseende !== 'undefined' ? TeckenUtseende.FORVAL : [];
 
   // F4: inställningen 'Dölj utkast' sparas i localStorage.
@@ -242,18 +236,46 @@ function starta() {
   visaUtkastNotis();
 
   // Startskärm med namnfält.
+  let radNr = 0;
   function laggTillFalt(varde = '') {
     const lista = $('namnlista');
     if (lista.children.length >= 8) return;
+    const nr = lista.children.length + 1;
     const li = document.createElement('li');
     const inp = document.createElement('input');
     inp.type = 'text';
     inp.className = 'falt';
     inp.maxLength = 20;
     inp.value = varde;
-    inp.placeholder = `Spelare ${lista.children.length + 1}`;
-    inp.setAttribute('aria-label', `Namn på spelare ${lista.children.length + 1}`);
-    li.append(inp);
+    inp.placeholder = `Spelare ${nr}`;
+    inp.setAttribute('aria-label', `Namn på spelare ${nr}`);
+    // G7: rullista Lätt/Medel/Svår per spelare. Standard Medel, eller det sparade valet för namnet.
+    const id = `spelarniva-${++radNr}`;
+    const falt = document.createElement('span');
+    falt.className = 'spelarniva';
+    const lab = document.createElement('label');
+    lab.htmlFor = id;
+    const syns = document.createElement('span');
+    syns.setAttribute('aria-hidden', 'true');
+    syns.textContent = 'Nivå';
+    const dold = document.createElement('span');
+    dold.className = 'dold';
+    lab.append(syns, dold);
+    const sel = document.createElement('select');
+    sel.id = id;
+    sel.className = 'falt';
+    sel.setAttribute('aria-describedby', 'spelare-hint');
+    sel.append(...S.NIVAGRUPPER.map((g) => { const o = document.createElement('option'); o.value = g; o.textContent = g; return o; }));
+    const vemHeter = () => inp.value.trim() || inp.placeholder;
+    const uppdateraEtikett = () => { dold.textContent = `Nivå för ${vemHeter()}`; };
+    const hamtaSparad = () => { sel.value = S.laddaGrupp(lagring, vemHeter()); };
+    uppdateraEtikett();
+    hamtaSparad();
+    let andrad = false;
+    sel.addEventListener('change', () => { andrad = true; S.sparaGrupp(lagring, vemHeter(), sel.value); });
+    inp.addEventListener('input', () => { uppdateraEtikett(); if (!andrad) hamtaSparad(); });
+    falt.append(lab, sel);
+    li.append(inp, falt);
     lista.append(li);
     $('laggTill').disabled = lista.children.length >= 8;
     return inp;
@@ -281,16 +303,16 @@ function starta() {
     for (const n of forval) laggTillFalt(n);
     visaVy('start');
   }
-  // R2: förklaringen under nivåvalet följer valet.
-  const visaNivaHint = () => {
-    const txt = S.nivaHint ? S.nivaHint(nivaVal.value, omfang) : '';
-    if (txt) $('niva-hint').textContent = txt;
-  };
-  nivaVal.addEventListener('change', visaNivaHint);
-  visaNivaHint();
   $('laggTill').addEventListener('click', () => { const i = laggTillFalt(); if (i) i.focus(); });
   $('starta').addEventListener('click', () => {
-    namn = [...$('namnlista').querySelectorAll('input')].map((i) => i.value.trim() || i.placeholder);
+    const rader = [...$('namnlista').children].map((li) => {
+      const i = li.querySelector('input');
+      const sel = li.querySelector('select');
+      return { namn: i.value.trim() || i.placeholder, grupp: sel ? sel.value : 'Medel' };
+    });
+    for (const r of rader) S.sparaGrupp(lagring, r.namn, r.grupp);
+    namn = rader.map((r) => r.namn);
+    grupper = rader.map((r) => r.grupp);
     startaSpel();
   });
 
@@ -497,12 +519,12 @@ function starta() {
   }
 
   function startaSpel() {
-    const niva = Number(nivaVal.value) || nivaLista[0] || 1;
     // F4: 'Dölj utkast' filtrerar ordlistan, men aldrig till en tom lista.
     const urval = S.filtreraUtkast(recept, granskning, doljUtkast.checked);
     $('utkast-notis').textContent = urval.notis || '';
     $('utkast-notis').hidden = !urval.notis;
-    spel = S.nyttSpel({ recept: urval.recept, slump: Math.random, rundor: 10, spelare: namn, kategorier, omfang, niva });
+    spel = S.nyttSpel({ recept: urval.recept, slump: Math.random, rundor: 10, spelare: namn, kategorier, omfang,
+      nivaPerSpelare: grupper.length === namn.length ? grupper : namn.map(() => 'Medel') });
     namn = spel.spelare.map((s) => s.namn);
     window.__spel = spel;
     // J2: 'fast' tecknare = första förvalet på låga nivåer, 'blandad' slumpas (även per fråga).
@@ -519,6 +541,7 @@ function starta() {
     if (!sparad) return;
     spel = sparad; sparad = null;
     namn = spel.spelare.map((s) => s.namn);
+    grupper = spel.spelare.map((s) => s.grupp || 'Medel');
     window.__spel = spel;
     if (scen && F.length) scen.utseende(F[0]);
     const f = spel.fraga;
@@ -535,7 +558,7 @@ function starta() {
   });
   $('nasta').addEventListener('click', () => { if (spel.klart) visaSlut(); else fore(); });
   $('igen').addEventListener('click', startaSpel);
-  $('nyaSpelare').addEventListener('click', () => { namn = []; visaStart(); });
+  $('nyaSpelare').addEventListener('click', () => { namn = []; grupper = []; visaStart(); });
 
   if (scen) {
     new ResizeObserver(([e]) => {

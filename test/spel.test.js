@@ -544,11 +544,17 @@ test('J2: leken faller tillbaka på alla tecken om färre än 4 matchar nivån',
   assert.strictEqual(S.nastaFraga(utan).svarighet, null);
 });
 
-test('J2: appen har en nivåväljare med etikett och skickar niva och svårighet vidare', () => {
+test('J2/G7: appen har nivåval per spelare med etikett och skickar nivaPerSpelare och svårighet vidare', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
-  assert.match(html, /<label for="niva">/);
-  assert.match(html, /<select id="niva"/);
-  assert.match(html, /nyttSpel\(\{[^}]*\bniva\b/);
+  // G7: den gemensamma rullistan är borta; varje spelarrad har en egen select med label.
+  assert.ok(!/<select id="niva"/.test(html), 'den gemensamma rullistan #niva ska vara borta');
+  assert.ok(!/<label for="niva">/.test(html));
+  assert.match(html, /S\.NIVAGRUPPER\.map/);
+  assert.match(html, /Nivå för \$\{/);
+  assert.match(html, /lab\.htmlFor = id/);
+  assert.match(html, /S\.laddaGrupp\(lagring/);
+  assert.match(html, /S\.sparaGrupp\(lagring/);
+  assert.match(html, /nyttSpel\(\{[^}]*\bnivaPerSpelare\b/);
   assert.match(html, /svarighet\.fart/);
   assert.match(html, /svarighet\.vinkel/);
   assert.match(html, /svarighet\.tecknare/);
@@ -932,4 +938,63 @@ test('G1: en match som sparas direkt efter ett frikort fortsätter med rätt spe
 test('G8: sparad match som inte är giltig JSON tas bort tyst', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
   assert.match(html, /try \{ return JSON\.parse\(t\); \} catch \(e\) \{ glomMatch\(\); return null; \}/);
+});
+
+// G7: nivå per spelare (Lätt/Medel/Svår) från startskärmen.
+test('G7: två spelare med olika grupper får olika nivåer på sina turer', async () => {
+  const r = await recept();
+  const om = omfang();
+  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(5), rundor: 3, spelare: ['Ada', 'Bo'], omfang: om, nivaPerSpelare: ['Lätt', 'Svår'], bomb: false });
+  const latt = S.nivaForGrupp('Lätt', om.nivaer).start;
+  const svar = S.nivaForGrupp('Svår', om.nivaer).start;
+  assert.notStrictEqual(latt, svar);
+  const sett = { 0: new Set(), 1: new Set() };
+  for (let i = 0; i < 6; i++) {
+    const f = S.nastaFraga(spel);
+    assert.ok(f, 'fråga finns');
+    sett[f.spelare].add(spel.niva);
+    assert.ok(spel.svarighet, 'svårigheten följer nivån');
+    S.svara(spel, f.tecken);
+  }
+  assert.deepStrictEqual([...sett[0]], [latt]);
+  assert.deepStrictEqual([...sett[1]], [svar]);
+});
+
+test('G7: okänd grupp ger Medel, och utan nivaPerSpelare gäller gemensam nivå', async () => {
+  const r = await recept();
+  const om = omfang();
+  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(2), spelare: ['Ada'], omfang: om, nivaPerSpelare: ['Påhittad'] });
+  assert.strictEqual(spel.spelare[0].grupp, 'Medel');
+  S.nastaFraga(spel);
+  assert.strictEqual(spel.niva, S.nivaForGrupp('Medel', om.nivaer).start);
+  const gammal = S.nyttSpel({ recept: r, slump: S.skapaSlump(2), spelare: ['Ada', 'Bo'], omfang: om, niva: 2 });
+  S.nastaFraga(gammal); S.nastaFraga(gammal);
+  assert.strictEqual(gammal.niva, 2);
+  assert.strictEqual(gammal.spelare[0].grupp, undefined);
+});
+
+test('G7: grupperna följer med när matchen sparas och laddas', async () => {
+  const r = await recept();
+  const om = omfang();
+  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(9), spelare: ['Ada', 'Bo'], omfang: om, nivaPerSpelare: ['Svår', 'Lätt'] });
+  S.nastaFraga(spel);
+  const data = JSON.parse(JSON.stringify(S.sparaSpel(spel, 0)));
+  const igen = S.laddaSpel(data, { recept: r, omfang: om });
+  assert.ok(igen);
+  assert.deepStrictEqual(igen.spelare.map((s) => s.grupp), ['Svår', 'Lätt']);
+  assert.strictEqual(igen.niva, S.nivaForGrupp('Svår', om.nivaer).start);
+});
+
+test('G7: sparaGrupp/laddaGrupp mot en låtsaslagring', () => {
+  const minne = {};
+  const lagring = { setItem: (k, v) => { minne[k] = String(v); }, getItem: (k) => (k in minne ? minne[k] : null) };
+  assert.strictEqual(S.laddaGrupp(lagring, 'Ada'), 'Medel');
+  assert.ok(S.sparaGrupp(lagring, 'Ada', 'Svår'));
+  assert.strictEqual(minne[S.NIVANYCKEL + 'Ada'], 'Svår');
+  assert.strictEqual(S.laddaGrupp(lagring, 'Ada'), 'Svår');
+  S.sparaGrupp(lagring, 'Bo', 'Konstig');
+  assert.strictEqual(S.laddaGrupp(lagring, 'Bo'), 'Medel');
+  const trasig = { setItem: () => { throw new Error('full'); }, getItem: () => { throw new Error('nej'); } };
+  assert.strictEqual(S.sparaGrupp(trasig, 'Ada', 'Lätt'), false);
+  assert.strictEqual(S.laddaGrupp(trasig, 'Ada'), 'Medel');
 });
