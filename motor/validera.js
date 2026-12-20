@@ -30,6 +30,30 @@
     'spiral': ['u', 'w', 'radie', 'slutradie'],
     'båge': ['hall', 'bukt'],
   };
+  // B18: tillåtna fält per stegtyp. Fält som alla steg får ha (byggHand läser
+  // tid, mjuk, rikt, vrid, form och flytt för flera typer, kontakt/mot/del/andraDel
+  // för målpunkter, lyft/lyftHall för lyft) plus typens egna fält.
+  // krymp har ett eget fel ('gäller bara steget upprepa') och räknas därför inte som okänt.
+  const STEGFALT_GEMENSAMMA = ['typ', 'tid', 'mjuk', 'rikt', 'vrid', 'form', 'flytt', 'kontakt', 'mot', 'del', 'andraDel', 'lyft', 'lyftHall', 'krymp'];
+  const STEGFALT_EGNA = {
+    'håll': [],
+    'för': ['hall', 'langd', 'bage', 'bagHojd'],
+    'kontakt': [],
+    'slå': ['hall', 'grader', 'langd'],
+    'vrid': ['till', 'grader'],
+    'form': ['till'],
+    'cirkel': ['u', 'w', 'radie', 'varv'],
+    'upprepa': ['n', 'steg', 'krymp'],
+    'sicksack': ['hall', 'tvär', 'tvar', 'antal', 'bredd', 'langd'],
+    'spiral': ['u', 'w', 'radie', 'slutradie', 'varv', 'fram', 'langd'],
+    'båge': ['hall', 'bukt', 'till', 'langd', 'hojd'],
+  };
+  const STEGFALT = {};
+  for (const typ of Object.keys(STEGTYPER)) STEGFALT[typ] = new Set(STEGFALT_GEMENSAMMA.concat(STEGTYPER[typ], STEGFALT_EGNA[typ] || []));
+  // B18: tillåtna fält på receptnivå (de fält engine.js läser plus metadata).
+  const RECEPTFALT = new Set(['ord', 'mun', 'bryn', 'huvud', 'blick', 'ansikte', 'hander', 'bekvam', 'V', 'variant', 'stegV', 'startV', 'lex', 'avvikelse',
+    'form', 'rikt', 'vrid', 'start', 'steg', 'vaxelvis']);
+  const LEX = /^\d{5}$/;
   const ARRAYFORM = (x) => Array.isArray(x);
   const visa = (v) => (typeof v === 'string' ? "'" + v + "'" : JSON.stringify(v));
 
@@ -99,6 +123,7 @@
         if (!s || typeof s !== 'object') return f(p, 'måste vara ett objekt');
         if (!Object.prototype.hasOwnProperty.call(STEGTYPER, s.typ)) return f(p + '.typ', 'okänd stegtyp ' + visa(s.typ));
         saknas(s, STEGTYPER[s.typ], p + '.');
+        for (const k of Object.keys(s)) if (!STEGFALT[s.typ].has(k)) f(p + '.' + k, 'okänt fält ' + visa(k));
         if (s.typ === 'kontakt' && s.mot === undefined && s.kontakt === undefined) f(p + '.mot', 'saknat fält');
         if (s.mot !== undefined) lage(p + '.mot', s.mot);
         if (s.typ === 'kontakt' && s.kontakt !== undefined) lage(p + '.kontakt', s.kontakt);
@@ -194,6 +219,9 @@
 
     if (!r || typeof r !== 'object' || ARRAYFORM(r)) { f('(recept)', 'måste vara ett objekt'); return fel; }
     saknas(r, ['form', 'rikt', 'vrid', 'steg'], '');
+    for (const k of Object.keys(r)) if (!RECEPTFALT.has(k)) f(k, 'okänt fält ' + visa(k));
+    if (r.lex !== undefined && !(typeof r.lex === 'string' && LEX.test(r.lex))) f('lex', 'lex ska vara fem siffror (en sträng), fick ' + visa(r.lex));
+    if (r.avvikelse !== undefined && !(typeof r.avvikelse === 'string' || (r.avvikelse && typeof r.avvikelse === 'object' && !ARRAYFORM(r.avvikelse)))) f('avvikelse', 'måste vara en sträng eller ett objekt, fick ' + visa(r.avvikelse));
     if (r.form !== undefined) form('form', r.form);
     if (r.rikt !== undefined) hall('rikt', r.rikt);
     if (r.vrid !== undefined) hall('vrid', r.vrid);
@@ -301,7 +329,7 @@
     return p && egen(ETIKETT, p.status) ? ETIKETT[p.status] : ETIKETT.utkast;
   }
 
-  const api = { valideraGranskning, statusEtikett, STATUSAR, valideraRecept, valideraAlla, delaUpp, felText, STEGTYPER: Object.keys(STEGTYPER) };
+  const api = { valideraGranskning, statusEtikett, STATUSAR, valideraRecept, valideraAlla, delaUpp, felText, STEGTYPER: Object.keys(STEGTYPER), RECEPTFALT: [...RECEPTFALT] };
   root.ReceptValidering = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

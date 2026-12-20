@@ -13,6 +13,13 @@
  * fart(recept): fingertoppens fart i m/s, där fingertoppen är
  *   W + d · handlängd. Över GRANS.fart = «för snabbt».
  *
+ * kontrolleraTecken(recept, val): kör alla tre på en och samma tidslinje
+ *   och ger {fel:[...], rackvidd, handled, fart}.
+ *
+ * Proven klipps strikt till [slagStart, slagSlut]. Vilan före och efter
+ * tecknet (TID.paus, fore, hall, efter) kan alltså ligga utom räckhåll eller
+ * glida hur fort som helst utan att något larmar.
+ *
  * Kräver att engine.js är laddad (root.Tecken). Sätter root.TeckenKontroll.
  * Kontaktfel kommer i en senare sprint.
  */
@@ -41,7 +48,7 @@
   function prov(recept, val, fn, nyHand) {
     const T = root.Tecken;
     const dt = (val && val.dt) || GRANS.dt;
-    const tl = T.kompilera(recept);
+    const tl = (val && val.tl) || T.kompilera(recept);
     const ut = [];
     for (const h of hander(recept, tl)) {
       const stat = nyHand ? nyHand(h) : null;
@@ -122,5 +129,13 @@
     return res;
   }
 
-  root.TeckenKontroll = { rackvidd, handled, fart, GRANS };
+  /** Alla tre kontrollerna på en gemensam tidslinje (kompileras en gång). */
+  function kontrolleraTecken(recept, val) {
+    const v = Object.assign({}, val, { tl: (val && val.tl) || root.Tecken.kompilera(recept) });
+    const res = { rackvidd: rackvidd(recept, v), handled: handled(recept, v), fart: fart(recept, v) };
+    res.fel = [...res.rackvidd.fel, ...res.handled.fel, ...res.fart.fel];
+    return res;
+  }
+
+  root.TeckenKontroll = { rackvidd, handled, fart, kontrolleraTecken, GRANS };
 })(typeof window !== 'undefined' ? window : globalThis);

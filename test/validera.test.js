@@ -267,3 +267,65 @@ test('båge (testare): hojd 0 och fel typ på langd ger fel', () => {
   assert.ok(valideraRecept('x', bage({ hall: 'höger', bukt: 'upp', langd: 'lång' })).some((x) => x.includes('steg[0].langd')));
   assert.ok(valideraRecept('x', bage({ bukt: 'upp' })).some((x) => x.includes('steg[0].hall: saknat fält')));
 });
+
+// B18: vitlistor för receptfält och stegfält, och lex som femsiffrig sträng.
+const kopia = (id) => JSON.parse(JSON.stringify(recept[id]));
+
+test("B18: 'lang' i stället för 'langd' i ett steg ger svenskt fel med sökväg", () => {
+  const r = kopia('tack');
+  const i = r.steg.findIndex((s) => s.langd !== undefined);
+  assert.ok(i >= 0, 'tack ska ha ett steg med langd');
+  r.steg[i].lang = r.steg[i].langd; delete r.steg[i].langd;
+  assert.deepStrictEqual(valideraRecept('tack', r), ['tack: steg[' + i + "].lang: okänt fält 'lang'"]);
+});
+
+test('B18: okänt fält i ett inre upprepa-steg ger fel', () => {
+  const r = kopia('tack');
+  r.steg.push({ typ: 'upprepa', n: 2, steg: [{ typ: 'för', hall: 'fram', lang: 0.1 }] });
+  assert.deepStrictEqual(valideraRecept('tack', r), ['tack: steg[' + (r.steg.length - 1) + "].steg[0].lang: okänt fält 'lang'"]);
+});
+
+test('B18: okänt receptfält ger fel', () => {
+  const r = kopia('kaffe');
+  r.hand = 'båda';
+  assert.deepStrictEqual(valideraRecept('kaffe', r), ["kaffe: hand: okänt fält 'hand'"]);
+});
+
+test("B18: lex måste vara en femsiffrig sträng", () => {
+  for (const fel of ['2042', 2042, '020420', 'a2042']) {
+    const r = kopia('kaffe');
+    r.lex = fel;
+    const f = valideraRecept('kaffe', r);
+    assert.strictEqual(f.length, 1, JSON.stringify(fel) + ': ' + f.join('\n'));
+    assert.ok(f[0].startsWith('kaffe: lex: lex ska vara fem siffror'), f[0]);
+  }
+  const r = kopia('kaffe');
+  r.lex = '02042';
+  assert.deepStrictEqual(valideraRecept('kaffe', r), []);
+});
+
+test('B18: avvikelse får vara sträng eller objekt', () => {
+  const r = kopia('hej');
+  r.avvikelse = 'teamets val';
+  assert.deepStrictEqual(valideraRecept('hej', r), []);
+  r.avvikelse = { varfor: 'x' };
+  assert.deepStrictEqual(valideraRecept('hej', r), []);
+  r.avvikelse = 3;
+  assert.ok(valideraRecept('hej', r).some((x) => x.startsWith('hej: avvikelse:')));
+});
+
+test('B18: alla 6 recept godkänns fortfarande med vitlistorna', () => {
+  assert.strictEqual(Object.keys(recept).length, 6);
+  assert.strictEqual(recept.kaffe.lex, '02042');
+  assert.deepStrictEqual(valideraAlla(recept), []);
+});
+
+test('B18 (testare): vitlistan gäller per stegtyp, så ett fält från en annan stegtyp ger fel', () => {
+  const r = kopia('tack');
+  const i = r.steg.findIndex((s) => s.typ === 'för');
+  r.steg[i].varv = 2; // varv hör till cirkel och spiral, inte till för
+  assert.deepStrictEqual(valideraRecept('tack', r), ['tack: steg[' + i + "].varv: okänt fält 'varv'"]);
+  const h = kopia('tack');
+  h.steg[0].langd = 0.1; // håll har ingen langd
+  assert.deepStrictEqual(valideraRecept('tack', h), ["tack: steg[0].langd: okänt fält 'langd'"]);
+});

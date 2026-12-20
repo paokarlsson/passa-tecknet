@@ -166,3 +166,84 @@ test('handled och fart: gränsen kan ändras via val och dt påverkar inte enhet
   const fin = K.fart(R.hej).varst, grov = K.fart(R.hej, { dt: 1 / 30 }).varst;
   assert.ok(grov > 0 && grov <= fin * 1.5 + 0.1, `fin ${fin}, grov ${grov}`);
 });
+
+// Sprint 28 (B19 klar): vilan utanför slaget larmar inte, men samma avvikelse inne i slaget gör det.
+test('glidningen till och från vila: vila långt ut och snabb glidning larmar inte utanför slaget', () => {
+  const { FIG, V } = T;
+  // vilaX i meter: vilan dras så långt ut som armen når (motorn klämmer den till
+  // räckvidden), så glidningen till och från vila blir mycket snabb.
+  const LANGT_UT = 1.0;
+  const r = structuredClone(R.hej);
+  try {
+    for (const u of U.FORVAL) {
+      T.sattFigur(Object.assign({}, U.los(u).matt, { vilaX: LANGT_UT }));
+      const tl = T.kompilera(r);
+      const arm = FIG.overarm + FIG.underarm;
+      // Kontroll av att avvikelsen finns: utanför [slagStart, slagSlut] går handleden
+      // ut till räckviddens kant och fingertoppen är snabbare än gränsen.
+      let langst = -Infinity, snabbast = 0, forra = null;
+      const dt = K.GRANS.dt, L = FIG.handlangd || 0.18;
+      for (let t = 0; t <= tl.total + 1e-9; t += dt) {
+        const p = T.poseVid(tl.H, t);
+        const P = V.add(p.W, V.mul(p.d, L));
+        const ute = t < tl.slagStart - 1e-9 || t > tl.slagSlut + 1e-9;
+        if (ute) langst = Math.max(langst, V.len(V.sub(p.W, FIG.axel.H)) - arm);
+        if (ute && forra) snabbast = Math.max(snabbast, V.len(V.sub(P, forra)) / dt);
+        forra = P;
+      }
+      assert.ok(langst > -0.02, `${u.namn}: vilan ska ligga vid räckviddens kant (${langst.toFixed(3)} m)`);
+      assert.ok(snabbast > 1.5 * K.GRANS.fart, `${u.namn}: glidningen ska vara snabbare än gränsen (${snabbast.toFixed(2)} m/s)`);
+      // ... men kontrollerna tittar bara på själva slaget.
+      const res = K.kontrolleraTecken(r);
+      assert.deepStrictEqual(res.fel, [], `${u.namn}: ${JSON.stringify(res.fel)}`);
+      for (const k of ['rackvidd', 'handled', 'fart']) {
+        assert.ok(res[k].t >= tl.slagStart && res[k].t <= tl.slagSlut, `${u.namn}/${k}: t=${res[k].t}`);
+      }
+    }
+  } finally {
+    T.sattFigur();
+  }
+  assert.deepStrictEqual(r, R.hej, 'receptet ändrades inte');
+});
+
+test('glidningen till och från vila: samma avvikelse inne i slaget larmar (testet kan falla)', () => {
+  // Handen förs snabbt 0,8 m fram och tillbaka inne i slaget: utom räckhåll och för snabbt.
+  const r = structuredClone(R.hej);
+  r.steg.push({ typ: 'för', hall: 'fram', langd: 0.8, tid: 0.15 }, { typ: 'för', hall: 'in', langd: 0.8, tid: 0.15 }, { typ: 'håll', tid: 0.1 });
+  const res = K.kontrolleraTecken(r);
+  const typer = res.fel.map((f) => f.typ);
+  assert.ok(typer.includes('för långt'), JSON.stringify(res.fel));
+  assert.ok(typer.includes('för snabbt'), JSON.stringify(res.fel));
+  const tl = T.kompilera(r);
+  for (const f of res.fel) assert.ok(f.t >= tl.slagStart && f.t <= tl.slagSlut, `t=${f.t}`);
+});
+
+test('kontrolleraTecken samlar alla tre kontrollerna och ger samma svar som var för sig', () => {
+  for (const namn of ['for-langt', 'bruten-handled', 'for-snabbt']) {
+    const r = fixtur(namn);
+    const res = K.kontrolleraTecken(r);
+    for (const k of ['rackvidd', 'handled', 'fart']) assert.deepStrictEqual(res[k], K[k](r), `${namn}/${k}`);
+    assert.strictEqual(res.fel.length, 1, namn);
+  }
+});
+
+test('tidstest: 6 recept × 10 tecknare kontrolleras på under 1000 ms (performance.now)', () => {
+  const { performance } = require('node:perf_hooks');
+  const recept = Object.values(R);
+  const tecknare = U.FORVAL;
+  assert.ok(recept.length >= 6 && tecknare.length >= 10);
+  let antal = 0, fel = 0;
+  const t0 = performance.now();
+  try {
+    for (const u of tecknare) {
+      T.sattFigur(U.los(u).matt);
+      for (const r of recept) { fel += K.kontrolleraTecken(r).fel.length; antal++; }
+    }
+  } finally {
+    T.sattFigur();
+  }
+  const ms = performance.now() - t0;
+  assert.strictEqual(antal, recept.length * tecknare.length);
+  assert.strictEqual(fel, 0);
+  assert.ok(ms < 1000, `tog ${ms.toFixed(0)} ms`);
+});

@@ -4,6 +4,7 @@ const assert = require('node:assert');
 require('../motor/engine.js');
 require('../motor/signs.js');
 require('../motor/utseende.js');
+require('../motor/kontroll.js');
 
 const { Tecken, TeckenRecept, TeckenUtseende } = globalThis;
 const { V, FIG } = Tecken;
@@ -68,6 +69,31 @@ for (const u of TeckenUtseende.FORVAL) {
     }
   });
 }
+
+// B19 (sprint 28): räckviddstestet ovan kontrollerar bara nycklarna. Här kontrolleras
+// också marginalen med mellanprov (dt 1/120) över hela slaget via kontroll.js.
+test('räckvidd med mellanprov: alla recept × alla tecknare har marginal ≥ 0 (kontroll.js)', () => {
+  const K = globalThis.TeckenKontroll;
+  const fel = [];
+  let antal = 0, minst = Infinity, varst = '';
+  try {
+    for (const u of TeckenUtseende.FORVAL) {
+      Tecken.sattFigur(TeckenUtseende.los(u).matt);
+      for (const [id, r] of Object.entries(TeckenRecept)) {
+        const res = K.rackvidd(r);
+        assert.ok(Number.isFinite(res.marginal), `${u.namn}/${id}: marginal är inte ett tal`);
+        if (res.marginal < minst) { minst = res.marginal; varst = `${u.namn}/${id}`; }
+        for (const f of res.fel) fel.push(`${u.namn}/${id}: ${f.typ} ${f.hand} ${f.varde.toFixed(3)} m vid ${f.t.toFixed(3)} s`);
+        antal++;
+      }
+    }
+  } finally {
+    Tecken.sattFigur();
+  }
+  assert.ok(antal >= 60, `minst 6 recept × 10 tecknare (${antal})`);
+  assert.deepStrictEqual(fel, [], `0 räckviddsfel (minsta marginal ${minst.toFixed(3)} m, ${varst})`);
+  assert.ok(minst >= K.GRANS.marg);
+});
 
 // B8 (sprint 19): nya rörelsesteg sicksack, spiral och upprepa med krymp.
 const crypto = require('node:crypto');
