@@ -23,6 +23,18 @@ h1{font-size:1.4rem;margin:.25rem 0 .35rem;text-align:center}
 #slut{text-align:center}
 #slut p{font-size:1.5rem;font-weight:700}
 #webgl{padding:1rem;background:#fff3cd;border-radius:12px;text-align:center}
+#start,#passa{text-align:center}
+#namnlista{display:flex;flex-direction:column;gap:.5rem;margin:.6rem 0}
+#namnlista input{font-size:1.15rem;padding:.6rem .7rem;border-radius:10px;border:2px solid #c9c2b6}
+.rad{display:flex;gap:.6rem;margin:.6rem 0}
+.rad button{flex:1}
+.sekundar{min-height:48px;font-size:1.05rem;border-radius:12px;border:2px solid #0b57d0;background:#fff;color:#0b57d0;cursor:pointer}
+.sekundar:disabled{opacity:.45;cursor:default}
+#passaText{font-size:1.6rem;font-weight:700;margin:2rem 0 1.2rem}
+#seIgen{display:block;width:100%;margin-top:.6rem}
+#topplista{text-align:left;font-size:1.2rem;margin:.6rem auto 1rem;max-width:320px}
+#topplista li{margin:.25rem 0}
+#laddfel{padding:1rem;background:#fbdcdc;border-radius:12px;text-align:center}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -30,17 +42,36 @@ h1{font-size:1.4rem;margin:.25rem 0 .35rem;text-align:center}
 <main>
   <a class="tillbaka" href="../">← Startsidan</a>
   <h1>Vad betyder tecknet?</h1>
-  <div id="spelvy">
-    <p id="poang" aria-live="polite">Poäng 0 · Runda 0 av 10</p>
+  <div id="laddfel" role="alert" hidden>
+    <p>Kunde inte ladda tecknen. Kontrollera anslutningen och ladda om sidan.</p>
+    <button id="laddaOm" class="stor" type="button">Ladda om</button>
+  </div>
+  <div id="start" hidden>
+    <p>Skriv in 1–8 spelare. Ni turas om runt bordet.</p>
+    <div id="namnlista"></div>
+    <div class="rad">
+      <button id="laggTill" class="sekundar" type="button">+ Spelare</button>
+    </div>
+    <button id="starta" class="stor" type="button">Starta</button>
+  </div>
+  <div id="passa" hidden>
+    <p id="passaText">Passa mobilen till …</p>
+    <button id="redo" class="stor" type="button">Jag är … – visa tecknet</button>
+  </div>
+  <div id="spelvy" hidden>
+    <p id="poang" aria-live="polite">Fråga 0 av 10</p>
     <canvas id="duk" aria-label="Tecknaren visar ett tecken"></canvas>
     <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL)</p>
+    <button id="seIgen" class="sekundar" type="button">Se igen (halv fart) – rätt svar ger 1 p</button>
     <div id="svar"></div>
     <p id="aterkoppling" role="status"></p>
     <button id="nasta" class="stor" hidden>Nästa</button>
   </div>
   <div id="slut" hidden>
-    <p id="slutText">Du fick 0 av 10</p>
-    <button id="igen" class="stor">Spela igen</button>
+    <p id="slutText">Resultat</p>
+    <ol id="topplista"></ol>
+    <button id="igen" class="stor" type="button">Spela igen</button>
+    <div class="rad"><button id="nyaSpelare" class="sekundar" type="button">Nya spelare</button></div>
   </div>
 </main>
 <script src="../motor/engine.js"></script>
@@ -53,99 +84,169 @@ import { TeckenScen } from '../motor/render3d.js';
 
 const $ = (id) => document.getElementById(id);
 const S = window.PassaSpel;
-const recept = await TeckenLaddning;
-if (!recept || Object.keys(recept).length < 2) throw new Error('Inga giltiga recept');
+const VYER = ['start', 'passa', 'spelvy', 'slut'];
+const visaVy = (vy) => { for (const v of VYER) $(v).hidden = v !== vy; };
 
-const duk = $('duk');
-let scen = null;
-try { scen = new TeckenScen(duk, {}); } catch (e) { duk.hidden = true; $('webgl').hidden = false; }
-
-const tidslinjer = {};
-const kompileraAlla = () => { for (const id of Object.keys(recept)) tidslinjer[id] = Tecken.kompilera(recept[id]); };
-let spel = null, t = 0, forraTid = 0;
-
-function visaPoang() {
-  $('poang').textContent = `Poäng ${spel.poang} · Runda ${spel.runda} av ${spel.rundor}`;
+let recept = null;
+try { recept = await TeckenLaddning; } catch (e) { recept = null; }
+const laddat = !!recept && Object.keys(recept).length >= 2;
+if (!laddat) {
+  visaVy(null);
+  $('laddfel').hidden = false;
+  $('laddaOm').addEventListener('click', () => location.reload());
+} else {
+  starta();
 }
 
-function nyRunda() {
-  const f = S.nastaFraga(spel);
-  t = 0;
-  const svar = $('svar');
-  svar.replaceChildren();
-  for (const id of f.alternativ) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = recept[id].ord || id;
-    b.dataset.id = id;
-    b.addEventListener('click', () => valt(id, b));
-    svar.append(b);
+function starta() {
+  const duk = $('duk');
+  let scen = null;
+  try { scen = new TeckenScen(duk, {}); } catch (e) { duk.hidden = true; $('webgl').hidden = false; }
+
+  const tidslinjer = {};
+  for (const id of Object.keys(recept)) tidslinjer[id] = Tecken.kompilera(recept[id]);
+  let spel = null, t = 0, fart = 1, forraTid = 0, namn = [];
+
+  // Startskärm med namnfält.
+  function laggTillFalt(varde = '') {
+    const lista = $('namnlista');
+    if (lista.children.length >= 8) return;
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.maxLength = 20;
+    inp.value = varde;
+    inp.placeholder = `Spelare ${lista.children.length + 1}`;
+    inp.setAttribute('aria-label', `Namn på spelare ${lista.children.length + 1}`);
+    lista.append(inp);
+    $('laggTill').disabled = lista.children.length >= 8;
+    return inp;
   }
-  $('aterkoppling').textContent = '';
-  $('aterkoppling').className = '';
-  $('nasta').hidden = true;
-  visaPoang();
-}
-
-function valt(id, knapp) {
-  const res = S.svara(spel, id);
-  if (!res) return;
-  for (const b of $('svar').children) {
-    b.disabled = true;
-    if (b.dataset.id === res.facit) b.classList.add('ratt');
+  function visaStart() {
+    $('namnlista').replaceChildren();
+    const forval = namn.length ? namn : ['', ''];
+    for (const n of forval) laggTillFalt(n);
+    visaVy('start');
   }
-  if (!res.ratt) knapp.classList.add('fel');
-  const a = $('aterkoppling');
-  a.textContent = res.ratt ? 'Rätt!' : `Fel – det var «${recept[res.facit].ord}»`;
-  a.className = res.ratt ? 'ratt' : 'fel';
-  visaPoang();
-  $('nasta').textContent = spel.klart ? 'Se resultat' : 'Nästa';
-  $('nasta').hidden = false;
-  $('nasta').focus();
-}
+  $('laggTill').addEventListener('click', () => { const i = laggTillFalt(); if (i) i.focus(); });
+  $('starta').addEventListener('click', () => {
+    namn = [...$('namnlista').querySelectorAll('input')].map((i) => i.value.trim() || i.placeholder);
+    startaSpel();
+  });
 
-function startaSpel() {
-  spel = S.nyttSpel({ recept, slump: Math.random, rundor: 10 });
-  window.__spel = spel;
-  if (scen) {
-    const F = TeckenUtseende.FORVAL;
-    scen.utseende(F[Math.floor(Math.random() * F.length)]);
+  function visaPoang() {
+    const sp = S.aktuellSpelare(spel);
+    $('poang').textContent = `${sp.namn} · ${sp.poang} p · Fråga ${spel.runda} av ${spel.totalt}`;
   }
-  kompileraAlla();
-  $('slut').hidden = true;
-  $('spelvy').hidden = false;
-  nyRunda();
-}
 
-$('nasta').addEventListener('click', () => {
-  if (spel.klart) {
-    $('slutText').textContent = `Du fick ${spel.poang} av ${spel.rundor}`;
-    $('spelvy').hidden = true;
-    $('slut').hidden = false;
-    $('igen').focus();
-  } else nyRunda();
-});
-$('igen').addEventListener('click', startaSpel);
+  function fore() {
+    const nasta = S.nastaSpelare(spel);
+    if (spel.spelare.length >= 2) {
+      $('passaText').textContent = `Passa mobilen till ${nasta}`;
+      $('redo').textContent = `Jag är ${nasta} – visa tecknet`;
+      visaVy('passa');
+      $('redo').focus();
+    } else nyRunda();
+  }
+  $('redo').addEventListener('click', nyRunda);
 
-if (scen) {
-  new ResizeObserver(([e]) => {
-    const w = Math.round(e.contentRect.width);
-    if (w > 0) scen.storlek(w, w);
-  }).observe(duk);
-  const loop = (nu) => {
-    const dt = forraTid ? Math.min(0.1, (nu - forraTid) / 1000) : 0;
-    forraTid = nu;
-    if (spel && spel.fraga && !$('spelvy').hidden) {
-      const tl = tidslinjer[spel.fraga.tecken];
-      t += dt;
-      if (t > tl.total + 0.35) t = 0;
-      scen.visa(tl, t, { zoom: 0.96 });
+  function nyRunda() {
+    const f = S.nastaFraga(spel);
+    if (!f) return;
+    t = 0; fart = 1;
+    const svar = $('svar');
+    svar.replaceChildren();
+    for (const id of f.alternativ) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = recept[id].ord || id;
+      b.dataset.id = id;
+      b.addEventListener('click', () => valt(id, b));
+      svar.append(b);
     }
+    $('aterkoppling').textContent = '';
+    $('aterkoppling').className = '';
+    $('nasta').hidden = true;
+    $('seIgen').disabled = false;
+    visaVy('spelvy');
+    visaPoang();
+  }
+
+  $('seIgen').addEventListener('click', () => {
+    const r = S.seIgen(spel);
+    $('seIgen').disabled = true;
+    if (!r) return;
+    t = 0; fart = r.fart;
+  });
+
+  function valt(id, knapp) {
+    const res = S.svara(spel, id);
+    if (!res) return;
+    $('seIgen').disabled = true;
+    for (const b of $('svar').children) {
+      b.disabled = true;
+      if (b.dataset.id === res.facit) b.classList.add('ratt');
+    }
+    if (!res.ratt) knapp.classList.add('fel');
+    const a = $('aterkoppling');
+    a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel – det var «${recept[res.facit].ord}»`;
+    a.className = res.ratt ? 'ratt' : 'fel';
+    visaPoang();
+    $('nasta').textContent = spel.klart ? 'Se resultat' : 'Nästa';
+    $('nasta').hidden = false;
+    $('nasta').focus();
+  }
+
+  function visaSlut() {
+    const l = S.topplista(spel);
+    const vinnare = l.filter((s) => s.placering === 1).map((s) => s.namn);
+    $('slutText').textContent = l.length === 1 ? `Du fick ${l[0].poang} poäng`
+      : vinnare.length > 1 ? `Delad seger: ${vinnare.join(' och ')}!` : `${vinnare[0]} vann!`;
+    const ol = $('topplista');
+    ol.replaceChildren();
+    for (const s of l) {
+      const li = document.createElement('li');
+      li.textContent = `${s.placering}. ${s.namn} – ${s.poang} p (${s.ratt} rätt)`;
+      ol.append(li);
+    }
+    visaVy('slut');
+    $('igen').focus();
+  }
+
+  function startaSpel() {
+    spel = S.nyttSpel({ recept, slump: Math.random, rundor: 10, spelare: namn });
+    namn = spel.spelare.map((s) => s.namn);
+    window.__spel = spel;
+    if (scen) {
+      const F = TeckenUtseende.FORVAL;
+      scen.utseende(F[Math.floor(Math.random() * F.length)]);
+    }
+    fore();
+  }
+
+  $('nasta').addEventListener('click', () => { if (spel.klart) visaSlut(); else fore(); });
+  $('igen').addEventListener('click', startaSpel);
+  $('nyaSpelare').addEventListener('click', () => { namn = []; visaStart(); });
+
+  if (scen) {
+    new ResizeObserver(([e]) => {
+      const w = Math.round(e.contentRect.width);
+      if (w > 0) scen.storlek(w, w);
+    }).observe(duk);
+    const loop = (nu) => {
+      const dt = forraTid ? Math.min(0.1, (nu - forraTid) / 1000) : 0;
+      forraTid = nu;
+      if (spel && spel.fraga && !$('spelvy').hidden) {
+        const tl = tidslinjer[spel.fraga.tecken];
+        t += dt * fart;
+        if (t > tl.total + 0.35) t = 0;
+        scen.visa(tl, t, { zoom: 0.96 });
+      }
+      requestAnimationFrame(loop);
+    };
     requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
+  }
+  visaStart();
 }
-startaSpel();
 </script>
 </body>
 </html>

@@ -111,7 +111,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | G3 | Läget Förstå | 2 Prototyp | Måste | Pågår | M | Mobilen tecknar, spelaren väljer betydelse och skickar vidare. | G1, B3 |
 | G4 | Läget Stafett | 2 Prototyp | Måste | Att göra | L | Spelaren ser tecknet, lägger ner mobilen och tecknar för nästa, som tar mobilen och svarar. | G3 |
 | G5 | Felsvar som liknar | 2 Prototyp | Måste | Pågår | M | Felsvaren räknas ur recepten: samma handform, läge eller kategori, och mer lika högre upp. | B3 |
-| G6 | Se igen | 2 Prototyp | Bör | Att göra | S | Spelaren kan se tecknet en gång till i halv fart, och det kostar sekunder. | G3 |
+| G6 | Se igen | 2 Prototyp | Bör | Klar | S | Spelaren kan se tecknet en gång till i halv fart, och det kostar sekunder. | G3 |
 | G7 | Startskärmen | 2 Prototyp | Måste | Att göra | M | Spelare med alias och ålder, nivå och kategorier, som i Kluriga kartan. | G1 |
 | G8 | Sparad match | 2 Prototyp | Måste | Att göra | S | Stängs appen mitt i en runda fortsätter den pausad. | G1 |
 | G9 | Dagens tecken på vinnarskärmen | 4 Provspel | Kan | Att göra | S | Vinnarskärmen visar ett tecken som alla gör tillsammans. | G1 |
