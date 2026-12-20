@@ -672,7 +672,12 @@
         "03410",
         "02091",
         "04647",
-        "10020"
+        "10020",
+        "00846",
+        "01133",
+        "01913",
+        "02089",
+        "05539"
       ]
     },
     {
@@ -691,7 +696,10 @@
       "forekomst": [
         "02570",
         "19924",
-        "01115"
+        "01115",
+        "00624",
+        "02383",
+        "03191"
       ]
     },
     {
@@ -716,7 +724,14 @@
         "01374",
         "18801",
         "08200",
-        "01382"
+        "01382",
+        "00017",
+        "00172",
+        "00223",
+        "02214",
+        "02727",
+        "05277",
+        "08097"
       ]
     },
     {
@@ -748,7 +763,11 @@
         "00904",
         "01176",
         "04403",
-        "05101"
+        "05101",
+        "00105",
+        "00588",
+        "01765",
+        "03238"
       ]
     },
     {
@@ -771,7 +790,8 @@
         "05627",
         "00814",
         "03378",
-        "01092"
+        "01092",
+        "03478"
       ]
     },
     {
@@ -823,7 +843,12 @@
         "00904",
         "04403",
         "11733",
-        "01115"
+        "01115",
+        "00017",
+        "01133",
+        "03018",
+        "03779",
+        "07930"
       ]
     },
     {
@@ -845,7 +870,14 @@
         "05382",
         "00931",
         "00610",
-        "01382"
+        "01382",
+        "01045",
+        "01913",
+        "03018",
+        "03191",
+        "03826",
+        "05277",
+        "10657"
       ]
     },
     {
@@ -872,7 +904,12 @@
         "09007",
         "00904",
         "01382",
-        "10020"
+        "10020",
+        "01765",
+        "02751",
+        "04152",
+        "05539",
+        "07930"
       ]
     },
     {
@@ -889,7 +926,8 @@
       "fraga-fore": "Öppen fråga: stämmer rörelsen för modifikator: åt höger (steg.hall höger) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
         "02842",
-        "15606"
+        "15606",
+        "01133"
       ]
     },
     {
@@ -934,7 +972,9 @@
         "01374",
         "04403",
         "01115",
-        "04647"
+        "04647",
+        "03018",
+        "05277"
       ]
     },
     {
@@ -950,7 +990,9 @@
       "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); regeln hade ingen rendering på arket (inget tecken i data/tecken.json), så titten jämförde bara token med symbolens namn; ingen rättning. Ska granskas mot ett renderat ark.",
       "fraga-fore": "Öppen fråga: stämmer rörelsen för modifikator: åt vänster (steg.hall vänster) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
-        "05382"
+        "05382",
+        "00017",
+        "03826"
       ]
     },
     {
@@ -970,7 +1012,9 @@
         "02570",
         "05382",
         "05491",
-        "00610"
+        "00610",
+        "01913",
+        "03018"
       ]
     },
     {
@@ -986,7 +1030,8 @@
       "not": "Fingrarna spelar under rörelsen läggs som steg.fingrar spela på senaste steget (B7, motorn från B34). Token tillagd 2026-12-20.",
       "forekomst": [
         "00789",
-        "05101"
+        "05101",
+        "00846"
       ]
     },
     {
@@ -1008,7 +1053,8 @@
         "00931",
         "00607",
         "00664",
-        "18801"
+        "18801",
+        "04606"
       ]
     },
     {
@@ -1055,7 +1101,9 @@
         "00931",
         "00607",
         "00664",
-        "18801"
+        "18801",
+        "04606",
+        "07930"
       ]
     },
     {
@@ -1111,7 +1159,17 @@
         "01930",
         "11733",
         "02091",
-        "10020"
+        "10020",
+        "00624",
+        "00659",
+        "01601",
+        "02727",
+        "03826",
+        "04152",
+        "05277",
+        "05539",
+        "07996",
+        "16382"
       ]
     },
     {
@@ -1500,7 +1558,8 @@
         "02449",
         "02798",
         "00730",
-        "00281"
+        "00281",
+        "00676"
       ],
       "not": "E4 (sprint 62): avgjord. 'förs inåt' blir ett för-steg inåt; 'förs inåt till kontakt med bröstet' med inåtriktat pekfinger (jag 02798) blir regeln för pekning mot den egna kroppen i lex2recept (start 0,12 m framför bröstet, kontakt med lyft 0,04 m, pekfingret inåt och lite mot kroppens mitt). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast."
     },
@@ -1516,7 +1575,13 @@
       "ark": 0,
       "arkfil": "ej renderat",
       "fraga": "Öppen fråga (B39, sprint 45): stämmer förs vänster ({\"steg.typ\":\"för\",\"steg.hall\":\"vänster\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "forekomst": []
+      "forekomst": [
+        "00017",
+        "00475",
+        "02404",
+        "05277",
+        "08033"
+      ]
     },
     {
       "kod": "U+10C978",
@@ -1536,7 +1601,8 @@
         "05376",
         "01720",
         "01121",
-        "04647"
+        "04647",
+        "03609"
       ],
       "not": "E4 (sprint 61): avgjord, en kort rörelse på 0,06 m och 0,3 s (token steg.langd 0.06), samma längd som halva för-rörelsen (sprint 58). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast."
     },
@@ -1574,7 +1640,8 @@
       "arkfil": "ej renderat",
       "fraga": "Avgjord (E4, sprint 62): teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast, inte renderat på ett närbildsark än.",
       "forekomst": [
-        "03513"
+        "03513",
+        "08097"
       ],
       "not": "E4 (sprint 62): token steg.tur true, handen förs åt tokenens håll och tillbaka, ett par gånger (upprepa n 2, halva längden och tiden per sträcka). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast."
     },
@@ -1591,7 +1658,8 @@
       "fraga": "Öppen fråga (B39, sprint 45): stämmer modifikator: nedåt ({\"steg.hall\":\"ned\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
       "forekomst": [
         "11733",
-        "01382"
+        "01382",
+        "03018"
       ]
     },
     {
@@ -1605,7 +1673,12 @@
       "ark": 0,
       "arkfil": "ej renderat",
       "fraga": "Öppen fråga (B39, sprint 45): stämmer modifikator: i djupled ({\"steg.hall\":\"fram\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "forekomst": []
+      "forekomst": [
+        "01045",
+        "03191",
+        "03779",
+        "10657"
+      ]
     },
     {
       "kod": "U+10C96F",
