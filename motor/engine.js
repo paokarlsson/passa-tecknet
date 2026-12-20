@@ -185,6 +185,19 @@
     // Tupphanden (U+10C92E): fingrarna samlade och jämnt böjda i alla leder så att topparna samlas mot
     // den motställda tummen som en spetsig näbb (mindre böjd i den inre knogen än böjda tupphanden)
     tupp: { f: [[52, 24, 8, 2], [54, 24, 8, 0], [54, 24, 8, -2], [52, 26, 8, -4]], t: [38, 84, 4, 4] },
+    // B6 (sprint 66): tre handformer till ur handalfabetet (B11), de vanligaste handformssymbolerna
+    // som saknade både form i motorn och rad i data/lexikon/symboler.json (räknat på den lokala
+    // dumpen 2026-12-20): E-handen (77 tecken), K-handen (46) och M-handen (44). De är kopplade i
+    // symboler.json med en öppen fråga; närbildskontrollen återstår, formerna är ogranskade utkast.
+    // E-handen (U+10C947, «mejl»): fingrarna samlade och krökta i mellan- och ytterleden så att
+    // topparna pekar ned mot tummen, som ligger inböjd tvärs över handflatan
+    E: { f: [[14, 86, 56, 1], [14, 88, 56, 0], [16, 88, 56, -1], [18, 86, 56, -2]], t: [40, 80, 24, 30] },
+    // K-handen (U+10C94E, «Krämaren»): pekfingret rakt, långfingret lätt framåtböjt i knogen och
+    // isär från pekfingret, ring- och lillfinger knutna, tummen rak och uppåt mellan dem
+    K: { f: [sp(F.rak, 10), [20, 0, 0, -6], F.knuten, F.knuten], t: [30, 30, 0, 0] },
+    // M-handen (U+10C93F, «mission», «måndag»): pek-, lång- och ringfinger raka och samlade
+    // (till skillnad från W-handen/tre där de är isär), lillfingret knutet, tummen över lillfingret
+    M: { f: [sp(F.rak, 2), F.rak, sp(F.rak, -2), F.knuten], t: [47, 55, 47, 54] },
     // Dubbelkroken (U+10C93D, B31): pek- och långfinger i krok och lite isär, ring- och lillfinger knutna, tummen som i V
     dubbelkrok: { f: [sp(F.krok, 9), sp(F.krok, -7), F.knuten, F.knuten], t: [47, 55, 47, 54] },
     // Stora nyphanden (932, B31): pekfingret och tummen bildar en stor öppen nyp med glipa, rundare än nyp, de andra knutna

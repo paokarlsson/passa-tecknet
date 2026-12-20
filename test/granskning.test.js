@@ -141,3 +141,34 @@ test('E4 (sprint 65): nya tecken är utkast med lexikon-id i urval.csv', () => {
     assert.equal(g.tecken[ord].status, 'utkast', ord);
   }
 });
+
+// E4 (sprint 66): nya tecken i Resa och väder och Vardagsverb är ogranskade utkast med
+// lexikonlänk, rad i urval.csv och rätt kategori i omfang.json. Nyckeln är ordet.
+test('E4 (sprint 66): nya tecken är utkast med lexikon-id, urval-rad och kategori', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const rot = path.join(__dirname, '..');
+  const g = JSON.parse(fs.readFileSync(path.join(rot, 'data', 'granskning.json'), 'utf8'));
+  const t = JSON.parse(fs.readFileSync(path.join(rot, 'data', 'tecken.json'), 'utf8'));
+  const om = JSON.parse(fs.readFileSync(path.join(rot, 'data', 'omfang.json'), 'utf8'));
+  const urval = fs.readFileSync(path.join(rot, 'data', 'lexikon', 'urval.csv'), 'utf8');
+  const urvalOrd = new Map(urval.split('\n').filter((l) => /^\d/.test(l)).map((l) => [l.split(';')[0], l.split(';')[1]]));
+  const nya = {
+    'resa-vader': ['resa', 'buss', 'tåg', 'regn', 'snö', 'cykel'],
+    vardagsverb: ['tänka', 'sitta', 'leka'],
+    familj: ['farbror', 'faster', 'barnbarn'],
+    djur: ['get', 'myra'],
+    beskrivande: ['kort', 'lång'],
+  };
+  for (const [kat, ordlista] of Object.entries(nya)) {
+    const k = om.kategorier.find((x) => x.id === kat);
+    for (const ord of ordlista) {
+      assert.ok(t[ord], ord);
+      assert.equal(t[ord].ord, ord, ord + ': nyckeln är ordet');
+      assert.match(t[ord].lex, /^\d{5}$/, ord + ': lexikonlänk');
+      assert.equal(urvalOrd.get(t[ord].lex), ord, ord + ': rad i urval.csv med samma ord');
+      assert.equal(g.tecken[ord].status, 'utkast', ord);
+      assert.ok(k.tecken.includes(ord), ord + ': i kategorin ' + kat);
+    }
+  }
+});

@@ -7,16 +7,16 @@
     { "id": "fragor", "namn": "Frågor", "ordning": 3, "tecken": ["var", "vad", "vem"] },
     { "id": "ja-nej", "namn": "Ja och nej", "ordning": 4, "tecken": ["ja", "nej", "inte"] },
     { "id": "kanslor", "namn": "Känslor", "ordning": 5, "tecken": [] },
-    { "id": "familj", "namn": "Familj", "ordning": 6, "tecken": ["barn", "bror", "syster", "mormor", "farfar", "familj"] },
+    { "id": "familj", "namn": "Familj", "ordning": 6, "tecken": ["barn", "bror", "syster", "mormor", "farfar", "familj", "farbror", "faster", "barnbarn"] },
     { "id": "mat-fika", "namn": "Mat och fika", "ordning": 7, "tecken": ["kaffe", "bröd", "vatten", "fika", "glass", "te", "ost", "socker", "godis", "tårta", "fisk"] },
     { "id": "tid", "namn": "Tid", "ordning": 8, "tecken": [] },
     { "id": "siffror", "namn": "Siffror", "ordning": 9, "tecken": [] },
     { "id": "farger", "namn": "Färger", "ordning": 10, "tecken": ["blå", "grön", "gul", "vit", "rosa"] },
-    { "id": "djur", "namn": "Djur", "ordning": 11, "tecken": ["hund", "häst", "ko", "gris", "älg", "räv", "apa", "elefant"] },
+    { "id": "djur", "namn": "Djur", "ordning": 11, "tecken": ["hund", "häst", "ko", "gris", "älg", "räv", "apa", "elefant", "get", "myra"] },
     { "id": "hemma-skola-jobb", "namn": "Hemma, skola och jobb", "ordning": 12, "tecken": ["arbeta", "bok", "säng", "penna", "bord", "papper"] },
-    { "id": "resa-vader", "namn": "Resa och väder", "ordning": 13, "tecken": ["bil"] },
-    { "id": "vardagsverb", "namn": "Vardagsverb", "ordning": 14, "tecken": ["äta", "dricka", "gå", "sova", "se", "komma", "köpa", "skriva"] },
-    { "id": "beskrivande", "namn": "Beskrivande ord", "ordning": 15, "tecken": ["bra", "stor", "liten", "gammal", "glad"] }
+    { "id": "resa-vader", "namn": "Resa och väder", "ordning": 13, "tecken": ["bil", "resa", "buss", "tåg", "regn", "snö", "cykel"] },
+    { "id": "vardagsverb", "namn": "Vardagsverb", "ordning": 14, "tecken": ["äta", "dricka", "gå", "sova", "se", "komma", "köpa", "skriva", "tänka", "sitta", "leka"] },
+    { "id": "beskrivande", "namn": "Beskrivande ord", "ordning": 15, "tecken": ["bra", "stor", "liten", "gammal", "glad", "kort", "lång"] }
   ],
   "raddningspaket": [
     { "ord": "igen", "id": "igen", "recept": true },

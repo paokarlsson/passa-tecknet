@@ -82,3 +82,19 @@ id;ord;regel;varianter;formbeskrivning
 00281;komma;tydlig-3d;00281,09684;Vinkelhanden, framåtriktad och uppåtvänd, förs inåt
 00904;köpa;tydlig-3d;00904,00935,01301,05587,06832,19476;Måtthanden, uppåtriktad och vänstervänd, förs framåt samtidigt som den slås framåt och förändras till hållhand
 03410;skriva;tydlig-3d;03410,09937,19591;Nyphanden, framåtriktad och nedåtvänd, förs åt höger med bibehållen kontakt ovanpå flata handen, högerriktad och uppåtvänd, upprepas
+04403;resa;tydlig-3d;04403,08343;Dubbelkroken, uppåtriktad och inåtvänd, förs framåt i en uppåtgående båge samtidigt som den slås framåt
+01176;buss;tydlig-3d;01176,01474,05499;Vinkelhänder, uppåtriktade och vända mot varandra, (kontakt med pannan), förs framåt
+04408;tåg;tydlig-3d;04408;Dubbelkroken, framåtriktad och uppåtvänd förs kort fram och tillbaka med bibehållen kontakt ovanpå flata handen, framåtriktad och uppåtvänd
+01720;regn;tydlig-3d;01720,09917,14391;Klohänder, framåtriktade och nedåtvända, förs kort nedåt, upprepas
+01930;snö;tydlig-3d;01930,02775,07403,13686;Knutna handen, framåtriktad och nedåtvänd, upprepade kontakter ovanpå knutna handen, framåtriktad och uppåtvänd
+11733;cykel;tydlig-3d;08433,11733,13982;Krokfingret, framåtriktat och nedåtvänt, slås nedåt ett par gånger bredvid krokfingret, framåtriktat och nedåtvänt
+02584;tänka;tydlig-3d;02584,10224,10225;Pekfingret, vänsterriktat och nedåtvänt, kontakt bredvid pannan
+08200;sitta;tydlig-3d;04009,08200,09992;Dubbelkroken, framåtriktad och nedåtvänd, förs nedåt till kontakt ovanpå N-handen, högerriktad och nedåtvänd
+01092;leka;tydlig-3d;01092,09748;Vinkelhanden, vänsterriktad och inåtvänd, förs upp och ner med bibehållen kontakt med kinden
+10020;farbror;tydlig-3d;02752,07540,08686,10020;Raka måtthanden, uppåtriktad och vänstervänd, förs åt höger med bibehållen kontakt bredvid munnen samtidigt som den förändras till nyphand, upprepas
+01382;get;tydlig-3d;01382,24317;S-handen, vänsterriktad och inåtvänd, kontakt under hakan, förs nedåt samtidigt som den vrids nedåt och förändras till knuten hand
+05101;myra;tydlig-3d;05101;Klohänder, framåtriktade och nedåtvända, förs framåt samtidigt som fingrarna spelar
+02091;faster;tydlig-3d;01399,02091,05631,25253;Knutna handen, framåtriktad och nedåtvänd, förs åt höger med medial kontakt ovanpå knutna handen, högerriktad och uppåtvänd, upprepas
+04647;barnbarn;tydlig-3d;04647;Flata handen, framåtriktad och nedåtvänd, förs kort nedåt och sedan åt höger i en uppåtgående båge, förs slutligen kort nedåt
+01121;kort;tydlig-3d;00602,01121,03757,09499,14362,15773;Vinkelhanden, uppåtriktad och vänstervänd, förs kort nedåt
+01115;lång;tydlig-3d;01115,13464,13484;Flata handen, framåtriktad och nedåtvänd, förs uppåt samtidigt som den slås uppåt

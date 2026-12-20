@@ -143,3 +143,21 @@ Under piloten såg luckorna B10 (kaffe) och B33 (hjälp, inte) föråldrade ut, 
 Obs: `npm run tecken` (verktyg/tecken.mjs) skriver om teckenko.md, men sedan sprint 41 förs det här avsnittet (från '## Pilotrapport' till nästa '## ') över oförändrat.
 
 Uppdaterat i sprint 44 (B7, B35), 2026-12-20: spelar (U+10C973) fick token steg.fingrar spela, och divergerar (U+10C979), konvergerar (U+10C985) och studs (U+10C9B6) fick token steg.tvahand divergera, konvergera och studs. Ingen av dem har lucka B7 eller B35 längre. Körningen med den riktiga lexikondumpen ger 0 tecken med väntar:B7 och 0 tecken med väntar:B35 (före: B7 0, B35 2). Låsta upp från B7/B35: 2 tecken (inte, vad), men de blir inte gröna än: båda väntar nu på B28 (okänd symbol U+10C934). Gröna tecken: 0 före och 0 efter. Inget tecken i urvalet använder spelar eller studs i dag. Tokenvärdena är ogranskade, se öppna frågor (fraga) i data/lexikon/symboler.json.
+
+## Pilotrapport (sprint 66, E4 Resa och väder, Vardagsverb, Familj, Djur och Beskrivande)
+
+Körda med lex2recept och motorns kontroller (alla förvalda tecknare, kollision och bild) mot den lokala
+lexikondumpen 2026-12-20. Variant enligt A8 (tydlig-3d): första varianten i lexikonets ordning som klarar
+kontrollerna. Munspår neutrala (teamets val 2026-12-20, kan ändras av produktägaren). 16 nya i spelet
+(ogranskade utkast med lexikonlänk), spelet har nu 93:
+- resa-vader: resa (04403), buss (01176), tåg (04408), regn (01720), snö (01930), cykel (11733).
+- vardagsverb: tänka (02584), sitta (08200), leka (01092).
+- familj: farbror (10020), faster (02091), barnbarn (04647). djur: get (01382), myra (05101).
+- beskrivande: kort (01121), lång (01115).
+
+Gröna i e4.mjs men stoppade av hela kontrollen (bruten handled, för snabbt, kollision eller bild):
+flygplan, flyg, sol (01189, 02542), stå (03035, 04218), sitta 04009, väder (bild), varg, mus, ekorre, lejon,
+katt, fågel, björn, anka, morfar, farmor, moster, son, dotter, gift, ung, kall, varm.
+ny (08479): formbyte till flata handen syns inte i snapshotens formlista (regelfråga, som student).
+Parkerade: båt, stad, moln, sommar, springa, hus (lucka eller fel i kontrollerna).
+Gröna reserver: titta, prata, vänta, laga, tvätta, ge, ta, läsa (00277), åka, vind, resväska, karta, hotell, semester, vinter.

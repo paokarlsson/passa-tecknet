@@ -72,7 +72,7 @@
   }
 
   function intervall(orsak) {
-    const m = /intervall \[(\d+),(\d+)\]/.exec(orsak || '');
+    const m = /intervall \[(-?\d+),(-?\d+)\]/.exec(orsak || '');
     return m ? [Number(m[1]), Number(m[2])] : [null, null];
   }
 

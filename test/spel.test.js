@@ -41,7 +41,15 @@ test('likhet är symmetrisk och bil liknar kaffe mer än hej', async () => {
 
 test('valjAlternativ tar med det mest lika felsvaret', async () => {
   const r = await recept();
-  for (let f = 1; f < 20; f++) assert.ok(S.valjAlternativ(r, 'bil', S.skapaSlump(f)).includes('kaffe'));
+  // Regelbaserat: mängden mest lika räknas fram ur receptet, så att nya tecken inte fäller testet.
+  const andra = Object.keys(r).filter((x) => x !== 'bil');
+  const maxLikhet = Math.max(...andra.map((x) => S.likhet(r.bil, r[x])));
+  const mestLika = andra.filter((x) => S.likhet(r.bil, r[x]) === maxLikhet);
+  assert.ok(mestLika.length > 0);
+  for (let f = 1; f < 20; f++) {
+    const alt = S.valjAlternativ(r, 'bil', S.skapaSlump(f));
+    assert.ok(alt.some((x) => mestLika.includes(x)), `frö ${f}: ${alt} saknar något av ${mestLika}`);
+  }
 });
 
 test('hela spelet: tio rätta svar ger 20 poäng och klart, dubbelsvar räknas inte', async () => {

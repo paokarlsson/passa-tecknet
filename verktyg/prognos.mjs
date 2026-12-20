@@ -602,6 +602,34 @@ function strukturbrott() {
   console.log(`Strukturbrott loggat för ${falt.join(', ')}`);
 }
 
-const K = { init, justera, sprint, ny, kvittera, sammanfatta, modellbyte, vecka, strukturbrott }[kommando];
-if (!K) { console.error('Kommandon: init, justera, sprint, ny, kvittera, sammanfatta, modellbyte'); process.exit(1); }
+
+// Rättar en parameter i kapacitetsmodellen (t.ex. efter ett felregistrerat sprintutfall), räknar om alla skattningar och loggar allt.
+// node verktyg/prognos.mjs param --sprint N --falt V --varde 0.99 [--falt2 sd_V --varde2 0.63] --orsak "..."
+function param() {
+  const n = tal(opt.sprint);
+  if (!n || !opt.falt || opt.varde === undefined || !opt.orsak) throw new Error('--sprint, --falt, --varde och --orsak krävs');
+  const kal = lasKal();
+  if (kal.modell !== 'kapacitet') throw new Error('param gäller bara kapacitetsmodellen');
+  const rader = lasCsv(P('prognos.csv'));
+  const foreTot = rund(kvarTotal(rader)), foreOut = rund(kvarTotal(rader, 'est_output')), foreMin = kvarMinuter(rader, kal);
+  const p = kal.param;
+  for (const [f, v] of [[opt.falt, opt.varde], [opt.falt2, opt.varde2]]) {
+    if (!f) continue;
+    if (!(f in p)) throw new Error(`Okänd parameter ${f}`);
+    logga({ sprint: n, id: 'PARAM', falt: f, gammalt: Number(p[f]).toFixed(4), nytt: Number(v).toFixed(4), faktor: '', metod: 'kapacitet: rättning av kalibrering', orsak: opt.orsak });
+    p[f] = Number(v);
+  }
+  const andrade = omraknaKapacitet(rader, p, n, 'rättning av kalibrering', opt.orsak);
+  skrivCsv(P('prognos.csv'), FALT_P, rader);
+  const r = restKap(rader, p);
+  logga({ sprint: n, id: 'TOTAL', falt: 'kvar_total', gammalt: foreTot, nytt: rund(r.total), faktor: (r.total / foreTot).toFixed(4), metod: 'kapacitet: rättning av kalibrering', orsak: `${opt.orsak}; intervall [${rund(r.lo)},${rund(r.hi)}]; vägg ${r.vagg.toFixed(0)} min` });
+  logga({ sprint: n, id: 'TOTAL', falt: 'kvar_output', gammalt: foreOut, nytt: rund(r.output), faktor: (r.output / foreOut).toFixed(4), metod: 'kapacitet: rättning av kalibrering', orsak: `${opt.orsak}; intervall [${rund(r.loO)},${rund(r.hiO)}]` });
+  logga({ sprint: n, id: 'TOTAL', falt: 'kvar_minuter', gammalt: foreMin.toFixed(0), nytt: r.minuter.toFixed(0), faktor: (r.minuter / foreMin).toFixed(4), metod: 'kapacitet: rättning av kalibrering', orsak: `${r.sprintar.toFixed(1)} sprintar × D ${p.D.toFixed(2)} min, vägg ${r.vagg.toFixed(0)} min` });
+  kal.historik.push({ typ: 'rättning', sprint: n, tid, param: { ...p }, kvar_total_fore: foreTot, kvar_total_efter: rund(r.total), intervall: [rund(r.lo), rund(r.hi)], orsak: opt.orsak });
+  writeFileSync(P('kalibrering.json'), JSON.stringify(kal, null, 1) + '\n');
+  console.log(`Rättning: ${andrade} uppgifter omräknade. Kvar ${fmtM(r.total)} [${fmtM(r.lo)}, ${fmtM(r.hi)}], ${r.sprintar.toFixed(1)} sprintar, ${r.minuter.toFixed(0)} min.`);
+}
+
+const K = { init, justera, sprint, ny, kvittera, sammanfatta, modellbyte, vecka, strukturbrott, param }[kommando];
+if (!K) { console.error('Kommandon: init, justera, sprint, ny, kvittera, sammanfatta, modellbyte, param'); process.exit(1); }
 K();
