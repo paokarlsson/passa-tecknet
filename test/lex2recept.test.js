@@ -1,0 +1,86 @@
+// B28: omvandlaren lexikonrad -> receptutkast (verktyg/lex2recept.mjs).
+// Källa: Svenskt teckenspråkslexikon, Stockholms universitet, CC BY-NC-SA 4.0.
+// Raderna läses ur test/fixtur/lexikon-utdrag.csv (använda rader), så testet kräver
+// inte dumpen. Alla tecken är ogranskade utkast tills döva granskare godkänt dem.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { valideraRecept } = require('../motor/validera.js');
+
+const rot = path.join(__dirname, '..');
+const symboler = JSON.parse(fs.readFileSync(path.join(rot, 'data/lexikon/symboler.json'), 'utf8'));
+const imp = (p) => import(pathToFileURL(path.join(rot, p)).href);
+
+async function fixturRad(id) {
+  const { lasCsv } = await imp('verktyg/lexikon.mjs');
+  const rader = lasCsv(fs.readFileSync(path.join(rot, 'test/fixtur/lexikon-utdrag.csv'), 'utf8'));
+  const rad = rader.find((r) => r[0] === id);
+  assert.ok(rad, `raden ${id} finns i fixturen`);
+  return rad;
+}
+
+test('tack (03442) ger ett recept som klarar valideraRecept', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const r = lex2recept(await fixturRad('03442'), symboler);
+  assert.equal(r.lucka, undefined, `inget luckfall: ${JSON.stringify(r)}`);
+  assert.equal(r.ord, 'tack');
+  assert.equal(r.lex, '03442');
+  assert.equal(r.form, 'T');
+  assert.equal(r.rikt, 'fram');
+  assert.equal(r.vrid, 'vänster');
+  assert.equal(r.mun, undefined, 'munnen är neutral');
+  assert.equal(r.variant, undefined, 'inga varianter');
+  assert.ok(r.steg.some((s) => s.typ === 'för' && s.hall === 'fram'), 'steget förs framåt');
+  assert.deepStrictEqual(valideraRecept('tack-utkast', r), []);
+});
+
+test('objektform av raden ger samma recept som fältlistan', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const rad = await fixturRad('03442');
+  assert.deepStrictEqual(lex2recept({ id: rad[0], transkription: rad[1], ord: rad[2] }, symboler), lex2recept(rad, symboler));
+});
+
+test('en rad med lucksymbol ger etikett och inget recept', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const hej = lex2recept(await fixturRad('00032'), symboler); // 'vid sidan av' är lucka B9
+  assert.equal(hej.lucka, 'B9');
+  assert.equal(hej.etikett, 'kräver B9');
+  assert.equal(hej.steg, undefined);
+  assert.equal(hej.form, undefined);
+  const kaffe = lex2recept(await fixturRad('02042'), symboler); // 'ovanpå' är lucka B10
+  assert.equal(kaffe.lucka, 'B10');
+  assert.equal(kaffe.etikett, 'kräver B10');
+});
+
+test('okänd symbol och tom rad ger lucka i stället för recept', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const okand = lex2recept(['99999', 'xyz', 'test'], symboler);
+  assert.equal(okand.lucka, 'B28');
+  assert.match(okand.etikett, /^kräver B28/);
+  assert.equal(lex2recept({ id: '99998', transkription: '', ord: 'tom' }, symboler).lucka, 'B28');
+});
+
+test('determinism: samma rad ger samma recept två gånger', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  for (const id of ['03442', '00032', '02042']) {
+    const rad = await fixturRad(id);
+    const a = lex2recept(rad, symboler);
+    const b = lex2recept(rad, symboler);
+    assert.deepStrictEqual(a, b);
+    assert.equal(JSON.stringify(a), JSON.stringify(b), 'samma nyckelordning');
+  }
+});
+
+test('kaffe utan ovanpå-symbolen ger tvåhandsrecept med cirkel som klarar valideraRecept', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const rad = await fixturRad('02042');
+  const utan = [...rad[1]].filter((c) => c.codePointAt(0) !== 0x10c939).join(''); // B10 bortplockad
+  const r = lex2recept([rad[0], utan, rad[2]], symboler);
+  assert.equal(r.lucka, undefined, JSON.stringify(r));
+  assert.equal(r.V.form, 'knuten');
+  assert.deepStrictEqual(r.start, { kontakt: 'andra' });
+  assert.ok(r.steg.some((s) => s.typ === 'cirkel' && s.u === 'fram' && s.w === 'vänster'));
+  assert.deepStrictEqual(valideraRecept('kaffe-utkast', r), []);
+});

@@ -19,10 +19,10 @@ test('data/granskning.json är giltig och täcker exakt tecken.json', () => {
   }
 });
 
-test('alla tecken står som utkast och får etiketten Utkast – ogranskat', () => {
+test('alla tecken står som utkast och får etiketten Utkast, maskinomvandlat, ogranskat', () => {
   for (const [id, p] of Object.entries(granskning.tecken)) {
     assert.strictEqual(p.status, 'utkast', id);
-    assert.strictEqual(V.statusEtikett(granskning, id), 'Utkast – ogranskat');
+    assert.strictEqual(V.statusEtikett(granskning, id), 'Utkast, maskinomvandlat, ogranskat');
   }
 });
 
@@ -77,7 +77,7 @@ test('__proto__ och toString slås upp med hasOwnProperty', () => {
   const fel = V.valideraGranskning({ version: 1, tecken: {} }, r);
   assert.ok(fel.includes('toString: saknar granskningspost'));
   assert.ok(fel.includes('__proto__: saknar granskningspost'));
-  assert.strictEqual(V.statusEtikett(granskning, 'toString'), 'Utkast – ogranskat');
+  assert.strictEqual(V.statusEtikett(granskning, 'toString'), 'Utkast, maskinomvandlat, ogranskat');
 });
 
 test('fellistan fungerar med felText och trasig form ger fel', () => {
@@ -93,7 +93,7 @@ test('fellistan fungerar med felText och trasig form ger fel', () => {
 test('appen visar etiketten och precachar granskning.json, QA-arket visar statusen', () => {
   const html = fs.readFileSync(path.join(ROT, 'app', 'index.html'), 'utf8');
   assert.match(html, /id="status-etikett"/);
-  assert.match(html, /Utkast – ogranskat/);
+  assert.match(html, /Utkast, maskinomvandlat, ogranskat/);
   assert.match(html, /\.\.\/data\/granskning\.json/);
   const { FILER } = require('../app/sw.js');
   assert.ok(FILER.includes('../data/granskning.json'));
@@ -109,9 +109,9 @@ test('statusEtikett visar granskat och godkant, och okänd status visas som utka
   g.tecken.bil = post('klar');
   assert.strictEqual(V.statusEtikett(g, 'hej'), 'Godkänt');
   assert.strictEqual(V.statusEtikett(g, 'tack'), 'Granskat – inte godkänt än');
-  assert.strictEqual(V.statusEtikett(g, 'bil'), 'Utkast – ogranskat');
-  assert.strictEqual(V.statusEtikett(null, 'hej'), 'Utkast – ogranskat');
-  assert.strictEqual(V.statusEtikett(g, 'finnsinte'), 'Utkast – ogranskat');
+  assert.strictEqual(V.statusEtikett(g, 'bil'), 'Utkast, maskinomvandlat, ogranskat');
+  assert.strictEqual(V.statusEtikett(null, 'hej'), 'Utkast, maskinomvandlat, ogranskat');
+  assert.strictEqual(V.statusEtikett(g, 'finnsinte'), 'Utkast, maskinomvandlat, ogranskat');
 });
 
 test('utkast kräver inte av eller datum, men kommentar måste vara text', () => {

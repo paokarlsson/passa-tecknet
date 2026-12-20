@@ -16,9 +16,17 @@
 // Resultat från tolka():
 //   { H: { form, rikt, vrid }, V: { form, rikt, vrid } | null,
 //     lage, relation, kontakt (bool), rorelse: [{ typ, hall: [], u, w }],
+//     kontaktMal: { mot, del } | null, medial (bool), luckfalt: [fält],
 //     luckor: [{ kod, lucka, namn }], okanda: [kod] }
-// jamfor(recept, forvantat) ger en lista { falt, forvantat, faktiskt }. Fält som receptets
+// kontaktMal (B27) är vad kontakten ska gå mot: läget ('panna', 'andra' ...) och handdelen
+// när relationssymbolen anger den (token 'del'). medial = kontakt mitt i rörelsen
+// (U+10C961), som i receptet blir ett steg av typen 'kontakt'. luckfalt listar fält vars
+// symbol har lucka (t.ex. 'kontakt.del' när relationen är en lucka, 'rorelse' när en
+// rörelsesymbol är en lucka); jamfor hoppar över dem i stället för att larma.
+// jamfor(recept, forvantat) ger en lista { falt, forvantat, fick }. Fält som receptets
 // 'avvikelse' motiverar (en sträng motiverar hela receptet, ett objekt per fält) hoppas över.
+// B27: falt 'kontakt' (kontakt saknas eller går mot fel läge), 'kontakt.del' och 'riktning'
+// (första rörelsestegets håll; för cirkel u/w jämförs som tidigare per steg).
 
 // Attityd enligt Unicode-tabellen för lexikonets transkription (zrajm/teckentranskription).
 export const ATTITYD = Object.freeze({
@@ -69,7 +77,10 @@ const lista = (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
 export function tolka(transkription, symboler) {
   const rader = new Map();
   for (const r of symboler?.rader ?? []) rader.set(String(r.kod).toUpperCase(), r);
-  const res = { H: null, V: null, lage: null, relation: null, kontakt: false, rorelse: [], luckor: [], okanda: [] };
+  const res = { H: null, V: null, lage: null, relation: null, kontakt: false, rorelse: [], luckor: [], okanda: [],
+    kontaktMal: null, medial: false, luckfalt: [] };
+  const luckfalt = new Set();
+  let del; // handdel ur relationssymbolen (token 'del' eller 'start.del')
   const hander = [];
   let lage = null;
   let fore = true; // före första kontakt eller rörelse
@@ -81,11 +92,17 @@ export function tolka(transkription, symboler) {
     if (!token) {
       if (rad && rad.lucka) {
         res.luckor.push({ kod, lucka: rad.lucka, namn: rad.namn });
-        if (rad.grupp === 'relation') res.relation = { kod, lucka: rad.lucka, namn: rad.namn };
+        if (rad.grupp === 'relation') { res.relation = { kod, lucka: rad.lucka, namn: rad.namn }; luckfalt.add('kontakt.del'); }
+        if (rad.grupp === 'rorelse') luckfalt.add('rorelse');
+        if (rad.grupp === 'kontakt') luckfalt.add('kontakt');
       } else res.okanda.push(kod);
       continue;
     }
-    if (rad?.grupp === 'relation') res.relation = { kod, token, namn: rad.namn };
+    if (rad?.grupp === 'relation') {
+      res.relation = { kod, token, namn: rad.namn };
+      const d = token.del ?? token['start.del'] ?? token['steg.del'];
+      if (d !== undefined) { del = d; continue; }
+    }
     if (token.form !== undefined && fore) { hander.push({ form: token.form }); continue; }
     if ((token.rikt !== undefined || token.vrid !== undefined) && hander.length) {
       const h = hander[hander.length - 1];
@@ -97,7 +114,7 @@ export function tolka(transkription, symboler) {
     if (token['start.kontakt'] !== undefined) { res.kontakt = true; fore = false; continue; }
     const typ = token['steg.typ'];
     const stegFalt = Object.keys(token).filter((k) => k.startsWith('steg.') && k !== 'steg.typ');
-    if (typ === 'kontakt') { fore = false; continue; } // medial kontakt jämförs inte än
+    if (typ === 'kontakt') { fore = false; res.medial = true; continue; } // jämförs som kontaktMal
     if (typ !== undefined) {
       fore = false;
       const hall = lista(token['steg.hall']);
@@ -132,6 +149,11 @@ export function tolka(transkription, symboler) {
     res.H = hander[0] ?? null;
     res.lage = lage ?? 'neutral';
   }
+  if (res.kontakt || res.medial) {
+    res.kontaktMal = { mot: res.lage };
+    if (del !== undefined) res.kontaktMal.del = del;
+  }
+  res.luckfalt = [...luckfalt];
   return res;
 }
 
@@ -146,9 +168,10 @@ const iFamilj = (lage, varde) => varde !== undefined && (LAGEFAMILJ[lage] ?? [la
 
 export function jamfor(recept, forvantat) {
   const ut = [];
-  const kolla = (falt, f, faktiskt, lika = (a, b) => a === b) => {
+  const lucka = new Set(forvantat.luckfalt ?? []);
+  const kolla = (falt, f, fick, lika = (a, b) => a === b) => {
     if (f === undefined) return;
-    if (!lika(f, faktiskt)) ut.push({ falt, forvantat: f, faktiskt });
+    if (!lika(f, fick)) ut.push({ falt, forvantat: f, fick });
   };
   const hand = (prefix, r, f) => {
     if (!f) return;
@@ -158,12 +181,21 @@ export function jamfor(recept, forvantat) {
   };
   hand('', recept, forvantat.H);
   if (forvantat.V) {
-    if (!recept.V) ut.push({ falt: 'V', forvantat: 'passiv hand', faktiskt: undefined });
+    if (!recept.V) ut.push({ falt: 'V', forvantat: 'passiv hand', fick: undefined });
     else hand('V.', recept.V, forvantat.V);
   }
   const start = recept.start ?? {};
-  if (forvantat.kontakt) {
-    kolla('start.kontakt', forvantat.lage, start.kontakt, (l, v) => iFamilj(l, v));
+  const allaSteg = recept.steg ?? [];
+  const mal = forvantat.kontaktMal ?? (forvantat.kontakt ? { mot: forvantat.lage } : null);
+  if (mal && !lucka.has('kontakt')) {
+    // Kontakten finns i start (start.kontakt) eller som ett steg av typen 'kontakt' (mot/kontakt).
+    const kandidater = [
+      ...(start.kontakt !== undefined ? [{ mot: start.kontakt, del: start.del }] : []),
+      ...allaSteg.filter((s) => s.typ === 'kontakt').map((s) => ({ mot: s.mot ?? s.kontakt, del: s.del })),
+    ];
+    const traff = kandidater.find((k) => iFamilj(mal.mot, k.mot));
+    if (!traff) ut.push({ falt: 'kontakt', forvantat: mal.mot, fick: kandidater[0]?.mot });
+    else if (mal.del !== undefined && !lucka.has('kontakt.del')) kolla('kontakt.del', mal.del, traff.del);
   } else if (forvantat.lage === 'neutral') {
     if (start.lage !== undefined || start.kontakt !== undefined) {
       kolla('start.lage', 'neutral', start.lage, (l, v) => iFamilj(l, v));
@@ -171,13 +203,23 @@ export function jamfor(recept, forvantat) {
   } else {
     kolla('start.lage', forvantat.lage, start.lage ?? start.kontakt, (l, v) => iFamilj(l, v));
   }
-  const steg = (recept.steg ?? []).filter((s) => s.typ !== 'håll');
+  // Rörelsestegen: håll- och kontaktsteg räknas inte (kontakten jämförs ovan).
+  const steg = allaSteg.filter((s) => s.typ !== 'håll' && s.typ !== 'kontakt');
+  // Har en rörelsesymbol lucka går stegen inte att para ihop; då jämförs inga steg.
+  if (lucka.has('rorelse')) return ut.filter((a) => !motiverad(recept.avvikelse, a.falt));
   forvantat.rorelse.forEach((f, i) => {
     const s = steg[i];
     if (f.typ !== undefined) kolla(`steg[${i}].typ`, f.typ, s?.typ);
     if (!s || (f.typ !== undefined && s.typ !== f.typ)) return;
     const hall = lista(s.hall);
-    for (const h of f.hall) if (!hall.includes(h)) ut.push({ falt: `steg[${i}].hall`, forvantat: h, faktiskt: s.hall });
+    if (i === 0 && f.hall.length) {
+      // Rörelseriktning (B27): alla lexikonets riktningar finns i stegets håll och det
+      // dominerande hållet är en av dem.
+      const ok = f.hall.every((h) => hall.includes(h)) && f.hall.includes(dominant(hall));
+      if (!ok) ut.push({ falt: 'riktning', forvantat: f.hall.length === 1 ? f.hall[0] : [...f.hall], fick: s.hall });
+    } else {
+      for (const h of f.hall) if (!hall.includes(h)) ut.push({ falt: `steg[${i}].hall`, forvantat: h, fick: s.hall });
+    }
     for (const k of Object.keys(f)) {
       if (k === 'typ' || k === 'hall') continue;
       kolla(`steg[${i}].${k}`, f[k], s[k]);

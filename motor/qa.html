@@ -7,7 +7,7 @@
 import { TeckenScen } from './render3d.js';
 await TeckenLaddning;
 // F3: granskningsstatus, laddas relativt som tecken.json. Saknas filen räknas allt som utkast.
-const STATUSTEXT = { utkast: 'utkast – ogranskat', granskat: 'granskat – inte godkänt än', godkant: 'godkänt' };
+const STATUSTEXT = { utkast: 'utkast, maskinomvandlat, ogranskat', granskat: 'granskat – inte godkänt än', godkant: 'godkänt' };
 let granskning = { version: 1, tecken: {} };
 try {
   const svar = await fetch(new URL('../data/granskning.json', location.href));

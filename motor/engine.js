@@ -362,7 +362,15 @@
     // tid: nyckelns tid (sekunder efter slagets start), så att kontakt mot 'andra'
     // kan följa en rörlig vänsterhand (B10).
     const malpunkt = (s, tid) => {
-      let m = (s.kontakt || s.mot) === 'andra' ? andra(s.andraDel || 'rygg', tid) : lage(s.kontakt || s.mot, sida);
+      // B10 (ovanpå): kontakt mot 'andra' med del och andraDel, t.ex. del 'flata' mot andraDel 'rygg',
+      // lägger högerhandens del på vänsterhandens yta (rygg = -n, flata = +n) vid nyckelns tid,
+      // både när vänsterhanden står still och när den har egna steg (stegV).
+      let m;
+      if ((s.kontakt || s.mot) === 'andra') {
+        if (typeof andra !== 'function') throw new Error("Kontakt mot 'andra' kräver två händer (V eller hander: 'båda')");
+        m = andra(s.andraDel || 'rygg', tid);
+        if (!m) throw new Error('Okänd handdel på andra handen: ' + s.andraDel);
+      } else m = lage(s.kontakt || s.mot, sida);
       if (s.flytt) m = V.add(m, sidoFlytt(s.flytt, sida));
       if (s.lyft) m = V.mad(m, vek(s.lyftHall || 'fram', sida), s.lyft);
       return m;

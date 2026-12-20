@@ -13,8 +13,12 @@ const filer = ['app', 'motor'].flatMap((mapp) => fs.readdirSync(path.join(ROT, m
 const las = (f) => fs.readFileSync(path.join(ROT, f), 'utf8');
 
 // Uttrycklig vitlista: vanliga länkar (<a href>) som spelaren själv klickar på för att jämföra
-// med lexikonet. De laddar ingenting och skickar inget förrän någon klickar.
-const NAVIGERING = ['https://teckensprakslexikon.su.se/'];
+// med lexikonet, och licenslänken i Om-rutan (F4). De laddar ingenting och skickar inget
+// förrän någon klickar.
+const NAVIGERING = [
+  'https://teckensprakslexikon.su.se/',
+  'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+];
 
 // Kommentarer kan nämna adresser utan att något laddas; de tas bort innan kontrollen.
 function utanKommentarer(text) {
@@ -43,7 +47,10 @@ test('inga absoluta adresser utom W3C-namnrymder och vitlistade lexikonlänkar',
       assert.ok(NAVIGERING.some((v) => url.startsWith(v)), `${f}: absolut adress ${url}`);
       // Vitlistade adresser får bara vara länkar, aldrig src, fetch, import eller <link>.
       const rad = text.slice(text.lastIndexOf('\n', m.index) + 1, text.indexOf('\n', m.index));
-      assert.ok(/<a\s[^>]*href=|\.href\s*=/.test(rad), `${f}: ${url} används inte som vanlig länk`);
+      // Undantag: konstanten LEXIKON_BAS i app/spel.js (F4), som bara används av lexikonLank()
+      // och sätts som .href på länken #lexlank (kontrolleras i testet nedan).
+      const basKonstant = f === path.join('app', 'spel.js') && /^\s*const LEXIKON_BAS\s*=/.test(rad);
+      assert.ok(basKonstant || /<a\s[^>]*href=|\.href\s*=/.test(rad), `${f}: ${url} används inte som vanlig länk`);
       assert.ok(!/\bsrc\s*=|fetch\(|import\b|<link\b/.test(rad), `${f}: ${url} laddas automatiskt`);
     }
   }
@@ -201,4 +208,13 @@ test('B22: ingen fil i repot är en film eller ett foto (mp4/webm/mov/m4v/jpg/jp
   assert.deepStrictEqual(traffar, [], 'filmer eller foton i repot: ' + traffar.join(', '));
   assert.ok(FILM_ELLER_FOTO.test('a/b.JPEG') && FILM_ELLER_FOTO.test('x.jpg') && FILM_ELLER_FOTO.test('y.gif'), 'självtest');
   assert.ok(!FILM_ELLER_FOTO.test('ikon.png') && !FILM_ELLER_FOTO.test('figur.svg'), 'självtest');
+});
+
+test('F4: LEXIKON_BAS används bara för att bygga länken, aldrig för att ladda något', () => {
+  const spel = utanKommentarer(las(path.join('app', 'spel.js')));
+  const rader = spel.split('\n').filter((r) => r.includes('LEXIKON_BAS'));
+  assert.ok(rader.length >= 1);
+  for (const r of rader) assert.ok(!/fetch\(|\bsrc\b|import\b|XMLHttpRequest/.test(r), r);
+  const index = utanKommentarer(las(path.join('app', 'index.html')));
+  assert.match(index, /\$\('lexlank'\)\.href\s*=\s*lank/);
 });

@@ -13,6 +13,7 @@ test('qa.html har window.qaArk och läser ?ark=', () => {
   assert.match(s, /window\.qaArk\s*=/);
   assert.match(s, /URLSearchParams/);
   assert.match(s, /get\('ark'\)/);
+  assert.match(s, /utkast: 'utkast, maskinomvandlat, ogranskat'/, 'F4: statustexten för utkast');
   assert.match(s, /Ogranskat utkast/);
   assert.match(s, /Okänt tecken/);
   assert.match(s, /n = 12/, 'tolv rutor över slaget');

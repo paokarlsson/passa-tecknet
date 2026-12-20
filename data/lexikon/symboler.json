@@ -2,7 +2,7 @@
   "kalla": "Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se)",
   "licens": "CC BY-NC-SA 4.0",
   "status": "ogranskat utkast",
-  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 och B32 har lucka B6 tills de läggs in (sprint 37 och 39).",
+  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35); övriga B32-former väntar. regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark.",
   "rader": [
     {
       "kod": "U+10C922",
@@ -58,8 +58,11 @@
       "kod": "U+10C92C",
       "grupp": "handform",
       "namn": "långfingret",
-      "lucka": "B6",
-      "regel-ok": "",
+      "token": {
+        "form": "lang"
+      },
+      "regel-ok": "2026-12-20",
+      "not": "Närbildsark (filläget qaFil, tack med formen utbytt, framifrån och från sidan) renderat och sett en gång 2026-12-20; formen stämmer med symbolens beskrivning. Ogranskat utkast.",
       "forekomst": ["00083"]
     },
     {
@@ -71,6 +74,28 @@
       },
       "regel-ok": "",
       "forekomst": ["03176"]
+    },
+    {
+      "kod": "U+10C932",
+      "grupp": "handform",
+      "namn": "stora nyphanden",
+      "token": {
+        "form": "storNyp"
+      },
+      "regel-ok": "2026-12-20",
+      "not": "Närbildsark (filläget qaFil, tack med formen utbytt, framifrån och från sidan) renderat och sett en gång 2026-12-20; formen stämmer med symbolens beskrivning. Ogranskat utkast.",
+      "forekomst": []
+    },
+    {
+      "kod": "U+10C93D",
+      "grupp": "handform",
+      "namn": "dubbelkroken",
+      "token": {
+        "form": "dubbelkrok"
+      },
+      "regel-ok": "2026-12-20",
+      "not": "Närbildsark (filläget qaFil, tack med formen utbytt, framifrån och från sidan) renderat och sett en gång 2026-12-20; formen stämmer med symbolens beskrivning. Ogranskat utkast.",
+      "forekomst": []
     },
     {
       "kod": "U+10C942",
@@ -121,6 +146,17 @@
       },
       "regel-ok": "",
       "forekomst": ["03442"]
+    },
+    {
+      "kod": "U+10C9AA",
+      "grupp": "handform",
+      "namn": "4-handen",
+      "token": {
+        "form": "fyra"
+      },
+      "regel-ok": "2026-12-20",
+      "not": "Närbildsark (filläget qaFil, tack med formen utbytt, framifrån och från sidan) renderat och sett en gång 2026-12-20; formen stämmer med symbolens beskrivning. Ogranskat utkast.",
+      "forekomst": []
     },
     {
       "kod": "U+10C903",

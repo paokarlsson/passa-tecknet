@@ -96,3 +96,8 @@ a{color:var(--accent)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
+/* F4: diskret utkastmärke och lexikonlänk under tecknaren. */
+.utkastrad{margin:var(--s-2) 0 0;font-size:var(--t-1);color:var(--text-2);display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center;justify-content:center}
+.utkastmarke{padding:.05rem .5rem;border-radius:999px;background:var(--varning-ljus);color:var(--varning-text);border:1px solid var(--kant-stark);font-weight:600}
+.utkastrad a{color:var(--accent)}
+#niva-val .kryss{display:flex;gap:var(--s-2);align-items:center;margin-top:var(--s-3);font-weight:400}

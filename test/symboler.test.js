@@ -77,13 +77,14 @@ test('symboler.json är giltig JSON med SU-erkännande, licens och under 200 kB'
   assert.ok(Array.isArray(t.rader) && t.rader.length > 0);
 });
 
-test('varje rad har kod, grupp, namn, token eller lucka och regel-ok tom', () => {
+test('varje rad har kod, grupp, namn, token eller lucka och regel-ok tom eller ett datum', () => {
   for (const r of tabell().rader) {
     assert.match(r.kod, /^U\+10C9[0-9A-F]{2}$/, r.kod);
     assert.equal(typeof r.grupp, 'string');
     assert.ok(r.namn && typeof r.namn === 'string', r.kod);
     assert.ok(('token' in r) !== ('lucka' in r), r.kod + ': exakt en av token och lucka');
-    assert.equal(r['regel-ok'], '', r.kod);
+    assert.match(r['regel-ok'], /^(|\d{4}-\d{2}-\d{2})$/, r.kod + ': regel-ok ska vara tom eller ett datum');
+    if (r['regel-ok']) assert.ok('token' in r, r.kod + ': regel-ok kräver token');
     if (r.grupp === 'handform') assert.ok(HANDFORMKODER.has(parseInt(r.kod.slice(2), 16)), r.kod);
   }
 });
@@ -198,10 +199,18 @@ test('B25: varje token är ett receptfält som motorn kan läsa (inga beskrivand
   }
 });
 
-test('B25: inga rader för handformerna i B31 och B32, långfingret har lucka B6', () => {
+test('B31: dubbelkroken, stora nyphanden, 4-handen och långfingret har token och regel-ok med datum', () => {
   const rader = tabell().rader.filter((r) => r.grupp === 'handform');
-  const lang = rader.find((r) => r.kod === 'U+10C92C');
-  assert.equal(lang.lucka, 'B6');
+  const FORMER = { 'U+10C93D': 'dubbelkrok', 'U+10C932': 'storNyp', 'U+10C9AA': 'fyra', 'U+10C92C': 'lang' };
+  for (const [kod, form] of Object.entries(FORMER)) {
+    const r = rader.find((x) => x.kod === kod);
+    assert.ok(r, 'rad saknas för ' + kod);
+    assert.ok(!('lucka' in r), kod + ': ska inte ha lucka');
+    assert.deepEqual(r.token, { form }, kod);
+    assert.ok(Object.hasOwn(Tecken.HANDFORM, form), kod + ': ' + form + ' saknas i HANDFORM');
+    assert.match(r['regel-ok'], /^\d{4}-\d{2}-\d{2}$/, kod + ': regel-ok ska vara ett datum');
+    assert.match(r.not, /[Nn]ärbildsark.*sett/, kod + ': noten ska säga att närbildsarket är sett');
+  }
   for (const r of rader) {
     if (r.token) assert.notEqual(r.token.form, 'langfinger', r.kod);
   }

@@ -581,7 +581,32 @@
     return `Nivå ${s.niva}: ${delar.join(', ')}.`;
   }
 
+  // F4: utkastläge. Ett tecken är utkast om granskning saknas, posten saknas eller status är utkast/okänd.
+  // Pluggvyn (Pluggkort) finns inte än (pausad); när den byggs ska den använda samma hjälpare.
+  const LEXIKON_BAS = 'https://teckensprakslexikon.su.se/ord/';
+  function arUtkast(granskning, id) {
+    const t = granskning && granskning.tecken;
+    const p = t && Object.prototype.hasOwnProperty.call(t, id) ? t[id] : null;
+    return !p || (p.status !== 'granskat' && p.status !== 'godkant');
+  }
+  /** Länk till tecknet i Svenskt teckenspråkslexikon (lex-fältet, B22), eller null. Bara siffror godtas. */
+  function lexikonLank(lex) {
+    return typeof lex === 'string' && /^\d{1,6}$/.test(lex) ? LEXIKON_BAS + lex : null;
+  }
+  /**
+   * 'Dölj utkast': filtrerar bort utkast ur ordlistan. Blir listan för kort för spelet (färre än 2)
+   * visas alla och notis sätts.
+   */
+  function filtreraUtkast(recept, granskning, dolj) {
+    if (!dolj || !recept) return { recept, notis: null };
+    const ut = {};
+    for (const id of Object.keys(recept)) if (!arUtkast(granskning, id)) ut[id] = recept[id];
+    if (Object.keys(ut).length < 2) return { recept, notis: 'Alla tecken är utkast än, så alla visas.' };
+    return { recept: ut, notis: null };
+  }
+
   const PassaSpel = {
+    arUtkast, lexikonLank, filtreraUtkast, LEXIKON_BAS,
     SVARIGHET, svarighetTabell, svarighetForNiva, lekForNiva, nivaHint,
     skapaSlump, likhet, kategoriKarta, nivaForTecken, teckenTillNiva, nivaText, sorteraPaNiva, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, seIgen, svara,
     aktuellSpelare, nastaSpelare, topplista, topplisteRader,

@@ -382,8 +382,8 @@
     return fel;
   }
 
-  // Etiketten som visas på tecknet, t.ex. 'Utkast – ogranskat'.
-  const ETIKETT = { utkast: 'Utkast – ogranskat', granskat: 'Granskat – inte godkänt än', godkant: 'Godkänt' };
+  // Etiketten som visas på tecknet, t.ex. 'Utkast, maskinomvandlat, ogranskat'.
+  const ETIKETT = { utkast: 'Utkast, maskinomvandlat, ogranskat', granskat: 'Granskat – inte godkänt än', godkant: 'Godkänt' };
   function statusEtikett(granskning, id) {
     const p = granskning && granskning.tecken && egen(granskning.tecken, id) ? granskning.tecken[id] : null;
     return p && egen(ETIKETT, p.status) ? ETIKETT[p.status] : ETIKETT.utkast;
