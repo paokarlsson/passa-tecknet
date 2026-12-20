@@ -2,7 +2,7 @@
   "kalla": "Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se)",
   "licens": "CC BY-NC-SA 4.0",
   "status": "ogranskat utkast",
-  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35). B32:s tre former (långfingret, måtthanden och hållhanden) har token och regel-ok med datum (sprint 36). regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark. B29: ark är antalet närbildsark som har setts för regeln (heltal, 0 om inget), och fraga är en valfri öppen fråga i text; en regel som pilotbatchen använder ska ha regel-ok eller fraga (test/regelok.test.js). B29 (sprint 38): arkfil är kontaktarket där regeln renderades, '<arknamn> <datum>' (verktyg/regelark.mjs, B37:s filläge, ca 20 regler per bild och högst två tecken per regel; bilderna checkas inte in), eller 'ej renderat'. Fältet heter arkfil eftersom ark redan är antalet sedda närbildsark (heltal) och används av verktyg/tecken.mjs. B29 (sprint 39, teamets val 2026-12-20, kan ändras av produktägaren): pilotregler utan regel-ok har fått en öppen fråga i fraga; regel-ok sätts först när någon har granskat regeln mot närbildsarket, inte bara renderat arket. B39 (sprint 45): gruppen attityd har en rad per attitydriktning och attitydvändning enligt B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), och gruppen avgransare har avgränsarna U+10C97C och U+10C960 med token {avgr: true} (segmentgräns utan rörelse, ingen lucka; lex2recept hoppar över den). Vanliga handformer, lägen och rörelser utanför urvalet har fått rader med en öppen fråga så att täckningen (npm run tecken) når minst 40 %. B39 (sprint 46): de 14 extra raderna utanför uppgiftens grupper (attityd och avgransare) har en öppen fråga (fraga) och tom forekomst: handformerna klohanden, N-handen, nyphanden och O-handen, lägena bröstet och hjässan samt åtta rörelser (U+10C984 förs inåt/bakåt, U+10C962 förs vänster, U+10C978 förs kort nedåt, U+10C975 förs kort framåt, U+10C964 förs i sidled, U+10C980 modifikator nedåt, U+10C98B modifikator i djupled och U+10C96F båge). De räknas som en förberedelse för B40 (regel-ok för rader utanför urvalet), inte som granskade regler. B41 (sprint 46): de 18 pilotreglerna på regelark-01.jpg som hade en öppen fråga sågs en gång (1 titt, ingen granskning per tecken och ingen lexikonfilm). 5 fick regel-ok 2026-12-20 (flata handen, knutna handen, pannan, munnen och kontakt), 0 rättades och 13 har kvar en öppen fråga: A-, S- och T-handen syns inte tydligt i 40 px-rutorna, och 10 regler har inget tecken i data/tecken.json att rendera. regel-ok betyder att formen, läget eller kontakten på arket stämmer med symbolens namn; tecknen är fortfarande ogranskade utkast. B40 (sprint 48): alla 99 symboler som förekommer i minst 200 lexikontecken har en rad (nyckeln vanliga är den frysta listan med antal). 27 nya rader i fallande frekvens: token där motorn redan har handform, läge eller rörelse (namn enligt tsplex), annars lucka B6 (handformer), B9 (lägen och relationer) eller B42 (växelvis, böjs, entré och vinkel: omvandlaren och motorn saknar rörelsearten; en egen samlande backloggrad kräver en prognosrad från planeringen och är inte lagd än). Alla nya rader har en öppen fråga (fraga). Lägen utan token har gruppen lägeslucka, och interaktions- och rörelsearter utanför rörelsegruppen har grupperna interaktion och rorelseart. Täckning: 11676 av 19297 (60,5 %) (npm run tecken med dumpen); målet 80 % återstår.",
+  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35). B32:s tre former (långfingret, måtthanden och hållhanden) har token och regel-ok med datum (sprint 36). regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark. B29: ark är antalet närbildsark som har setts för regeln (heltal, 0 om inget), och fraga är en valfri öppen fråga i text; en regel som pilotbatchen använder ska ha regel-ok eller fraga (test/regelok.test.js). B29 (sprint 38): arkfil är kontaktarket där regeln renderades, '<arknamn> <datum>' (verktyg/regelark.mjs, B37:s filläge, ca 20 regler per bild och högst två tecken per regel; bilderna checkas inte in), eller 'ej renderat'. Fältet heter arkfil eftersom ark redan är antalet sedda närbildsark (heltal) och används av verktyg/tecken.mjs. B29 (sprint 39, teamets val 2026-12-20, kan ändras av produktägaren): pilotregler utan regel-ok har fått en öppen fråga i fraga; regel-ok sätts först när någon har granskat regeln mot närbildsarket, inte bara renderat arket. B39 (sprint 45): gruppen attityd har en rad per attitydriktning och attitydvändning enligt B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), och gruppen avgransare har avgränsarna U+10C97C och U+10C960 med token {avgr: true} (segmentgräns utan rörelse, ingen lucka; lex2recept hoppar över den). Vanliga handformer, lägen och rörelser utanför urvalet har fått rader med en öppen fråga så att täckningen (npm run tecken) når minst 40 %. B39 (sprint 46): de 14 extra raderna utanför uppgiftens grupper (attityd och avgransare) har en öppen fråga (fraga) och tom forekomst: handformerna klohanden, N-handen, nyphanden och O-handen, lägena bröstet och hjässan samt åtta rörelser (U+10C984 förs inåt/bakåt, U+10C962 förs vänster, U+10C978 förs kort nedåt, U+10C975 förs kort framåt, U+10C964 förs i sidled, U+10C980 modifikator nedåt, U+10C98B modifikator i djupled och U+10C96F båge). De räknas som en förberedelse för B40 (regel-ok för rader utanför urvalet), inte som granskade regler. B41 (sprint 46): de 18 pilotreglerna på regelark-01.jpg som hade en öppen fråga sågs en gång (1 titt, ingen granskning per tecken och ingen lexikonfilm). 5 fick regel-ok 2026-12-20 (flata handen, knutna handen, pannan, munnen och kontakt), 0 rättades och 13 har kvar en öppen fråga: A-, S- och T-handen syns inte tydligt i 40 px-rutorna, och 10 regler har inget tecken i data/tecken.json att rendera. regel-ok betyder att formen, läget eller kontakten på arket stämmer med symbolens namn; tecknen är fortfarande ogranskade utkast. B40 (sprint 48): alla 99 symboler som förekommer i minst 200 lexikontecken har en rad (nyckeln vanliga är den frysta listan med antal). 27 nya rader i fallande frekvens: token där motorn redan har handform, läge eller rörelse (namn enligt tsplex), annars lucka B6 (handformer), B9 (lägen och relationer) eller B42 (växelvis, böjs, entré och vinkel: omvandlaren och motorn saknar rörelsearten; en egen samlande backloggrad kräver en prognosrad från planeringen och är inte lagd än). Alla nya rader har en öppen fråga (fraga). Lägen utan token har gruppen lägeslucka, och interaktions- och rörelsearter utanför rörelsegruppen har grupperna interaktion och rorelseart. Täckning då: 11676 av 19297 (60,5 %). B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): tretton rader med lucka fick token efter befintliga regler, i den ordning som fällde flest tecken (innanför/bakom, framför, nedanför och vinkel som start.del och start.andraDel som ovanför, bredvid som start.del pektopp och start.andraDel peksida efter hej, enda förekomsten i urvalet; ansiktet övre delen som panna, ansiktet/huvudhöjd som näsa, bröstet vänster sida som bröst; raka måtthanden som matt, tumvinkelhanden som L, tupphanden som nyp, flyghanden som lill; böjs som steg.fingrar vinka). Alla har en öppen fråga. Växelvis har kvar lucka B42 (omvandlaren läser inte receptfältet vaxelvis än). Täckning: 15546 av 19297 (80,6 %) (npm run tecken med dumpen).",
   "rader": [
     {
       "kod": "U+10C922",
@@ -14,7 +14,18 @@
       "regel-ok": "2026-12-20",
       "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "forekomst": ["00032", "00123", "00274", "00278", "00644", "00646", "02890", "10053", "11736", "19924"],
+      "forekomst": [
+        "00032",
+        "00123",
+        "00274",
+        "00278",
+        "00644",
+        "00646",
+        "02890",
+        "10053",
+        "11736",
+        "19924"
+      ],
       "not": "B41 (sprint 46): regel-ok efter en titt på regelark-01.jpg (hej: öppen, flat hand vid pannan). Ogranskat utkast tills döva granskare godkänt det."
     },
     {
@@ -28,7 +39,10 @@
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
       "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer vinkelhanden ({\"form\":\"vinkel\"})? Väntar på ett tecken som använder den.",
-      "forekomst": ["00123", "11736"]
+      "forekomst": [
+        "00123",
+        "11736"
+      ]
     },
     {
       "kod": "U+10C924",
@@ -41,7 +55,11 @@
       "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
       "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång. äta: en knuten hand vid munnen syns, men skillnaden mellan A-handen (tummen längs pekfingret) och andra knutna former syns inte i 40 px-rutorna. Behöver ett närbildsark med större rutor för handen.",
-      "forekomst": ["00083", "01267", "09027"]
+      "forekomst": [
+        "00083",
+        "01267",
+        "09027"
+      ]
     },
     {
       "kod": "U+10C926",
@@ -53,7 +71,10 @@
       "regel-ok": "2026-12-20",
       "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "forekomst": ["02042", "02158"],
+      "forekomst": [
+        "02042",
+        "02158"
+      ],
       "not": "B41 (sprint 46): regel-ok efter en titt på regelark-01.jpg (bil och kaffe: knutna händer framför bröstet). Ogranskat utkast tills döva granskare godkänt det."
     },
     {
@@ -67,7 +88,9 @@
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
       "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer tumhanden ({\"form\":\"tum\"})? Väntar på ett tecken som använder den.",
-      "forekomst": ["00083"]
+      "forekomst": [
+        "00083"
+      ]
     },
     {
       "kod": "U+10C92B",
@@ -79,7 +102,11 @@
       "regel-ok": "2026-12-20",
       "ark": 1,
       "not": "Närbildsark (filläget qaFil, tack med formen utbytt, framifrån och från sidan) renderat och sett en gång 2026-12-20; formen stämmer med symbolens beskrivning. Ogranskat utkast. Kodpunkten finns i lexikondumpens transkriptioner (794 uppslag) men inte i urvalet; forekomst är de tre första lexikon-id i dumpen.",
-      "forekomst": ["00012", "00054", "00115"]
+      "forekomst": [
+        "00012",
+        "00054",
+        "00115"
+      ]
     },
     {
       "kod": "U+10C92C",
@@ -92,7 +119,9 @@
       "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
       "not": "Närbildsark (filläget qaFil, tack med formen utbytt, framifrån och från sidan) renderat och sett en gång 2026-12-20; formen stämmer med symbolens beskrivning. Ogranskat utkast.",
-      "forekomst": ["00083"]
+      "forekomst": [
+        "00083"
+      ]
     },
     {
       "kod": "U+10C92D",
@@ -105,7 +134,9 @@
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
       "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer V-handen ({\"form\":\"V\"})? Väntar på ett tecken som använder den.",
-      "forekomst": ["03176"]
+      "forekomst": [
+        "03176"
+      ]
     },
     {
       "kod": "U+10C932",
@@ -142,7 +173,9 @@
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
       "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer flata tumhanden ({\"form\":\"flattum\"})? Väntar på ett tecken som använder den.",
-      "forekomst": ["09027"]
+      "forekomst": [
+        "09027"
+      ]
     },
     {
       "kod": "U+10C943",
@@ -155,7 +188,9 @@
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
       "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer sprethanden ({\"form\":\"spret\"})? Väntar på ett tecken som använder den.",
-      "forekomst": ["05382"]
+      "forekomst": [
+        "05382"
+      ]
     },
     {
       "kod": "U+10C945",
@@ -168,7 +203,9 @@
       "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
       "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång. dricka: en böjd hand vid munnen syns, men S-handens tumme över fingrarna går inte att skilja i 40 px-rutorna. Behöver ett närbildsark med större rutor för handen.",
-      "forekomst": ["01377"]
+      "forekomst": [
+        "01377"
+      ]
     },
     {
       "kod": "U+10C948",
@@ -181,7 +218,13 @@
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
       "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer pekfingret ({\"form\":\"pek\"})? Väntar på ett tecken som använder den.",
-      "forekomst": ["02570", "02664", "02842", "02847", "02890"]
+      "forekomst": [
+        "02570",
+        "02664",
+        "02842",
+        "02847",
+        "02890"
+      ]
     },
     {
       "kod": "U+10C94A",
@@ -194,7 +237,9 @@
       "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
       "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång. tack: handen syns framför hakan och bröstet, men T-handens tumme och pekfinger går inte att skilja i 40 px-rutorna. Behöver ett närbildsark med större rutor för handen.",
-      "forekomst": ["03442"]
+      "forekomst": [
+        "03442"
+      ]
     },
     {
       "kod": "U+10C94B",
@@ -206,7 +251,11 @@
       "regel-ok": "2026-12-20",
       "ark": 1,
       "not": "Närbildsark (filläget qaFil, tack med formen utbytt, framifrån och från sidan) renderat och sett en gång 2026-12-20; formen stämmer med symbolens beskrivning. Ogranskat utkast. Kodpunkten finns i lexikondumpens transkriptioner (917 uppslag) men inte i urvalet; forekomst är de tre första lexikon-id i dumpen.",
-      "forekomst": ["00054", "00194", "00397"]
+      "forekomst": [
+        "00054",
+        "00194",
+        "00397"
+      ]
     },
     {
       "kod": "U+10C9AA",
@@ -230,7 +279,10 @@
       "regel-ok": "2026-12-20",
       "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "forekomst": ["00032", "02570"],
+      "forekomst": [
+        "00032",
+        "02570"
+      ],
       "not": "B41 (sprint 46): regel-ok efter en titt på regelark-01.jpg (hej: handen vid pannan i närbilden av ansiktet). Ogranskat utkast tills döva granskare godkänt det."
     },
     {
@@ -244,7 +296,9 @@
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
       "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer örat, höger (sidan av huvudet) ({\"start.lage\":\"öra\"})? Väntar på ett tecken som använder den.",
-      "forekomst": ["02664"]
+      "forekomst": [
+        "02664"
+      ]
     },
     {
       "kod": "U+10C90A",
@@ -257,7 +311,9 @@
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
       "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer kinden, höger ({\"start.lage\":\"kind\"})? Väntar på ett tecken som använder den.",
-      "forekomst": ["10053"]
+      "forekomst": [
+        "10053"
+      ]
     },
     {
       "kod": "U+10C90C",
@@ -269,7 +325,10 @@
       "regel-ok": "2026-12-20",
       "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
-      "forekomst": ["01267", "01377"],
+      "forekomst": [
+        "01267",
+        "01377"
+      ],
       "not": "B41 (sprint 46): regel-ok efter en titt på regelark-01.jpg (dricka och äta: handen vid munnen i närbilden av ansiktet). Ogranskat utkast tills döva granskare godkänt det."
     },
     {
@@ -283,7 +342,9 @@
       "ark": 0,
       "arkfil": "regelark-01.jpg 2026-12-20",
       "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer hakan ({\"start.lage\":\"haka\"})? Väntar på ett tecken som använder den.",
-      "forekomst": ["00123"]
+      "forekomst": [
+        "00123"
+      ]
     },
     {
       "kod": "U+10C91F",
@@ -296,7 +357,17 @@
       "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
       "not": "Lägessymbolens LAGE-nyckel (start.lage) läggs i start.kontakt i stället för start.lage. Handdelen (start.del) väljs ur formbeskrivningen. B41 (sprint 46): regel-ok efter en titt på regelark-01.jpg (hej och kaffe: kontakt mot pannan och mellan händerna). Ogranskat utkast tills döva granskare godkänt det.",
-      "forekomst": ["00032", "00123", "01267", "02042", "02664", "02890", "03176", "05382", "10053"]
+      "forekomst": [
+        "00032",
+        "00123",
+        "01267",
+        "02042",
+        "02664",
+        "02890",
+        "03176",
+        "05382",
+        "10053"
+      ]
     },
     {
       "kod": "U+10C961",
@@ -310,7 +381,10 @@
       "arkfil": "regelark-01.jpg 2026-12-20",
       "fraga": "Öppen fråga (B41, sprint 46): regelark-01.jpg sågs en gång, men regeln har inget tecken i data/tecken.json och renderades därför inte. Stämmer medial kontakt (kontakt mitt i rörelsen) ({\"steg.typ\":\"kontakt\"})? Väntar på ett tecken som använder den.",
       "not": "Ges som ett steg av typen kontakt mellan rörelsestegen, inte som start.kontakt.",
-      "forekomst": ["02570", "05382"]
+      "forekomst": [
+        "02570",
+        "05382"
+      ]
     },
     {
       "kod": "U+10C939",
@@ -324,19 +398,26 @@
       "ark": 1,
       "arkfil": "regelark-01.jpg 2026-12-20",
       "not": "B10/B33: hand ovanpå hand är kontakt mot andra (start.kontakt andra) med del och andraDel. Token följer kaffe (02042, enda förekomsten i urvalet): knutna händer med lillsidan på andra handens peksida. Andra attityder (t.ex. flata mot rygg) anger del och andraDel i receptet. Närbildsarket kontaktark-b33.jpg (B33) är sett 2026-12-20: knytnäve ovanpå knytnäve. arkfil pekar på pilotens regelark-01.jpg, där regeln också finns. Ogranskat utkast.",
-      "forekomst": ["02042"]
+      "forekomst": [
+        "02042"
+      ]
     },
     {
       "kod": "U+10C93A",
       "grupp": "relation",
       "namn": "bredvid (vid sidan av)",
-      "lucka": "B9",
       "regel-ok": "",
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
-      "fraga": "Öppen fråga: bredvid (vid sidan av) väntar på B9; stämmer placeringen mot närbilden i regelark-02.jpg? Regeln är inte granskad mot arket än.",
-      "not": "Motorn har bara fasta sidolägen (pannsida, bröstsida), inget allmänt läge bredvid ett annat läge (B9).",
-      "forekomst": ["00032"]
+      "fraga": "Öppen fråga (B40, sprint 49): stämmer bredvid som fingertoppen (start.del pektopp) bredvid läget eller andra handens peksida (start.andraDel)? Token följer hej (00032, enda förekomsten i urvalet). För två händer sida vid sida är peksida mot peksida troligare; det får receptet ange. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "Motorn har bara fasta sidolägen (pannsida, bröstsida), inget allmänt läge bredvid ett annat läge (B9). B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; bredvid: start.del pektopp och start.andraDel peksida. Token följer hej (00032, enda förekomsten i urvalet, fingertopparna vid pannans sida). Testaren ändrade start.del från peksida till pektopp, eftersom peksida gav en falsk avvikelse för hej. Ogranskat utkast.",
+      "forekomst": [
+        "00032"
+      ],
+      "token": {
+        "start.del": "pektopp",
+        "start.andraDel": "peksida"
+      }
     },
     {
       "kod": "U+10C98E",
@@ -351,7 +432,10 @@
       "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
       "not": "B33: kontaktsteg mot andra med relation kors (motorns standarddelar flata mot rygg). Närbildsarket kontaktark-b33.jpg (B33) är sett 2026-12-20: flata händer med långaxlarna i kors, handflatan mot andra handens rygg. arkfil pekar på pilotens regelark-02.jpg, där regeln också finns. Ogranskat utkast.",
-      "forekomst": ["00646", "19924"]
+      "forekomst": [
+        "00646",
+        "19924"
+      ]
     },
     {
       "kod": "U+10C96B",
@@ -366,7 +450,16 @@
       "ark": 1,
       "arkfil": "kontaktark-b33.jpg 2026-12-20",
       "not": "B33: kontaktsteg mot andra med relation hakning (fingrarna mot varandra, toppar mot toppar). Närbildsarket kontaktark-b33.jpg är sett 2026-12-20: krokade fingertoppar möts. Förekomsten är exempel-id ur hela lexikondumpen (ingen i urvalet). Ogranskat utkast.",
-      "forekomst": ["00323", "00560", "00564", "00567", "00764", "01031", "01091", "01241"]
+      "forekomst": [
+        "00323",
+        "00560",
+        "00564",
+        "00567",
+        "00764",
+        "01031",
+        "01091",
+        "01241"
+      ]
     },
     {
       "kod": "U+10C9B4",
@@ -396,7 +489,14 @@
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för förs höger (steg.typ för, steg.hall höger) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "forekomst": ["00032", "02664", "02842", "02890", "05382", "10053"]
+      "forekomst": [
+        "00032",
+        "02664",
+        "02842",
+        "02890",
+        "05382",
+        "10053"
+      ]
     },
     {
       "kod": "U+10C966",
@@ -410,7 +510,10 @@
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för förs uppåt (steg.typ för, steg.hall upp) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "forekomst": ["02570", "19924"]
+      "forekomst": [
+        "02570",
+        "19924"
+      ]
     },
     {
       "kod": "U+10C967",
@@ -424,7 +527,10 @@
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för förs nedåt (steg.typ för, steg.hall ned) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "forekomst": ["05382", "10053"]
+      "forekomst": [
+        "05382",
+        "10053"
+      ]
     },
     {
       "kod": "U+10C983",
@@ -438,7 +544,12 @@
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för förs framåt (steg.typ för, steg.hall fram) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "forekomst": ["00032", "00278", "03176", "03442"]
+      "forekomst": [
+        "00032",
+        "00278",
+        "03176",
+        "03442"
+      ]
     },
     {
       "kod": "U+10C968",
@@ -453,7 +564,9 @@
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för förs i höjdled (uppåt–nedåt) (steg.typ för, steg.hall upp) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Fram och tillbaka: ett för-steg upp och ett ned (eller upprepa).",
-      "forekomst": ["02158"]
+      "forekomst": [
+        "02158"
+      ]
     },
     {
       "kod": "U+10C970",
@@ -467,7 +580,9 @@
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för cirkel (handextern rörelseart) (steg.typ cirkel) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Cirkelns plan ges av modifikatorn efter (till exempel U+10C989 i sidled).",
-      "forekomst": ["02042"]
+      "forekomst": [
+        "02042"
+      ]
     },
     {
       "kod": "U+10C971",
@@ -480,7 +595,16 @@
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för slås (handextern rörelseart) (steg.typ slå) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "forekomst": ["00083", "00274", "00278", "00646", "01377", "02842", "02847", "05382"]
+      "forekomst": [
+        "00083",
+        "00274",
+        "00278",
+        "00646",
+        "01377",
+        "02842",
+        "02847",
+        "05382"
+      ]
     },
     {
       "kod": "U+10C972",
@@ -493,7 +617,10 @@
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för vrids (handextern rörelseart) (steg.typ vrid) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "forekomst": ["02570", "05382"]
+      "forekomst": [
+        "02570",
+        "05382"
+      ]
     },
     {
       "kod": "U+10C986",
@@ -507,7 +634,12 @@
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för förändras (handintern rörelseart) (steg.typ form) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Formbytet tar slutformen ur formbeskrivningen (steg.till).",
-      "forekomst": ["00083", "00123", "09027", "11736"]
+      "forekomst": [
+        "00083",
+        "00123",
+        "09027",
+        "11736"
+      ]
     },
     {
       "kod": "U+10C97D",
@@ -520,7 +652,9 @@
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för modifikator: åt höger (steg.hall höger) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "forekomst": ["02842"]
+      "forekomst": [
+        "02842"
+      ]
     },
     {
       "kod": "U+10C97E",
@@ -533,7 +667,11 @@
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för modifikator: framåt (steg.hall fram) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "forekomst": ["00083", "00278", "00646"]
+      "forekomst": [
+        "00083",
+        "00278",
+        "00646"
+      ]
     },
     {
       "kod": "U+10C97F",
@@ -546,7 +684,9 @@
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för modifikator: uppåt (steg.hall upp) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "forekomst": ["01377"]
+      "forekomst": [
+        "01377"
+      ]
     },
     {
       "kod": "U+10C988",
@@ -559,7 +699,9 @@
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för modifikator: åt vänster (steg.hall vänster) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "forekomst": ["05382"]
+      "forekomst": [
+        "05382"
+      ]
     },
     {
       "kod": "U+10C98A",
@@ -572,7 +714,10 @@
       "ark": 0,
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för modifikator: inåt/bakåt (steg.hall in) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "forekomst": ["02570", "05382"]
+      "forekomst": [
+        "02570",
+        "05382"
+      ]
     },
     {
       "kod": "U+10C973",
@@ -599,7 +744,9 @@
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: divergerar (händerna förs isär) väntar på B35; stämmer rörelsen mot närbilden i regelark-02.jpg? Regeln är inte granskad mot arket än.",
       "not": "Tvåhandsregel för händer som rör sig mot och från varandra: steg.tvahand divergera på senaste steget (B35, bygger på B10:s rörliga andra hand). Token tillagd 2026-12-20.",
-      "forekomst": ["00646"]
+      "forekomst": [
+        "00646"
+      ]
     },
     {
       "kod": "U+10C985",
@@ -613,7 +760,9 @@
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: konvergerar (händerna förs ihop) väntar på B35; stämmer rörelsen mot närbilden i regelark-02.jpg? Regeln är inte granskad mot arket än.",
       "not": "Tvåhandsregel för händer som rör sig mot och från varandra: steg.tvahand konvergera på senaste steget (B35, bygger på B10:s rörliga andra hand). Token tillagd 2026-12-20.",
-      "forekomst": ["00644"]
+      "forekomst": [
+        "00644"
+      ]
     },
     {
       "kod": "U+10C989",
@@ -628,7 +777,12 @@
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för modifikator: i sidled (steg.u fram, steg.w vänster) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Riktning för cirkel enligt teamets val 2026-12-20 i docs/receptformat.md (kaffe 02042): vågrätt plan, börjar framåt och går mot vänster (inåt för aktiva högerhanden). Teamets val, kan ändras av produktägaren.",
-      "forekomst": ["00274", "00646", "02042", "02847"]
+      "forekomst": [
+        "00274",
+        "00646",
+        "02042",
+        "02847"
+      ]
     },
     {
       "kod": "U+10C9B6",
@@ -655,7 +809,12 @@
       "arkfil": "regelark-02.jpg 2026-12-20",
       "fraga": "Öppen fråga: stämmer rörelsen för upprepad artikulation (steg.typ upprepa) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Stegen före symbolen läggs i ett steg av typen upprepa (standard n = 2).",
-      "forekomst": ["00123", "00644", "01267", "11736"]
+      "forekomst": [
+        "00123",
+        "00644",
+        "01267",
+        "11736"
+      ]
     },
     {
       "kod": "U+10C934",
@@ -1044,13 +1203,15 @@
       "kod": "U+10C987",
       "grupp": "interaktion",
       "namn": "interaktionsart: växelvis",
-      "lucka": "B42",
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): interaktionsart: växelvis väntar på B42. Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "fraga": "Öppen fråga (B40, sprint 48): växelvis väntar på B42 (receptfältet vaxelvis finns i motorn men omvandlaren läser det inte än).",
       "not": "B40 (sprint 48): vanlig symbol (1247 lexikontecken). Motorn har inga växelvisa tvåhandssteg (tvahand är divergera, konvergera eller studs). Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": ["02158"]
+      "forekomst": [
+        "02158"
+      ],
+      "lucka": "B42"
     },
     {
       "kod": "U+10C98C",
@@ -1113,25 +1274,31 @@
       "kod": "U+10C93B",
       "grupp": "relation",
       "namn": "innanför/bakom",
-      "lucka": "B9",
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): innanför/bakom väntar på B9. Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (473 lexikontecken). Motorn har inget allmänt läge bakom ett annat läge (B9), som bredvid (U+10C93A). Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "fraga": "Öppen fråga (B40, sprint 49): stämmer innanför/bakom: handryggen mot andra handens flata, samma mönster som ovanför? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (473 lexikontecken). Motorn har inget allmänt läge bakom ett annat läge (B9), som bredvid (U+10C93A). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; innanför/bakom: handryggen mot andra handens flata, samma mönster som ovanför. Ogranskat utkast.",
+      "forekomst": [],
+      "token": {
+        "start.del": "rygg",
+        "start.andraDel": "flata"
+      }
     },
     {
       "kod": "U+10C95B",
       "grupp": "relation",
       "namn": "framför",
-      "lucka": "B9",
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): framför väntar på B9. Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (466 lexikontecken). Motorn har inget allmänt läge framför ett annat läge (B9), som bredvid (U+10C93A). Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "fraga": "Öppen fråga (B40, sprint 49): stämmer framför: flatan mot andra handens rygg, samma mönster som ovanför? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (466 lexikontecken). Motorn har inget allmänt läge framför ett annat läge (B9), som bredvid (U+10C93A). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; framför: flatan mot andra handens rygg, samma mönster som ovanför. Ogranskat utkast.",
+      "forekomst": [],
+      "token": {
+        "start.del": "flata",
+        "start.andraDel": "rygg"
+      }
     },
     {
       "kod": "U+10C92A",
@@ -1179,49 +1346,57 @@
       "kod": "U+10C949",
       "grupp": "handform",
       "namn": "raka måtthanden",
-      "lucka": "B6",
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): raka måtthanden väntar på B6. Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (388 lexikontecken). Motorn har bara måtthanden (matt), inte den raka varianten (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "fraga": "Öppen fråga (B40, sprint 49): stämmer raka måtthanden: motorns måtthand (matt), samma mönster som måtthanden? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (388 lexikontecken). Motorn har bara måtthanden (matt), inte den raka varianten (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; raka måtthanden: motorns måtthand (matt), samma mönster som måtthanden. Ogranskat utkast.",
+      "forekomst": [],
+      "token": {
+        "form": "matt"
+      }
     },
     {
       "kod": "U+10C944",
       "grupp": "handform",
       "namn": "tumvinkelhanden",
-      "lucka": "B6",
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): tumvinkelhanden väntar på B6. Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (379 lexikontecken). Motorn har vinkelhanden men inte tumvinkelhanden (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "fraga": "Öppen fråga (B40, sprint 49): stämmer tumvinkelhanden: motorns L-hand, närmaste befintliga form? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (379 lexikontecken). Motorn har vinkelhanden men inte tumvinkelhanden (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; tumvinkelhanden: motorns L-hand, närmaste befintliga form. Ogranskat utkast.",
+      "forekomst": [],
+      "token": {
+        "form": "L"
+      }
     },
     {
       "kod": "U+10C902",
-      "grupp": "lägeslucka",
+      "grupp": "läge",
       "namn": "ansiktet, övre delen",
-      "lucka": "B9",
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): ansiktet, övre delen väntar på B9. Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (379 lexikontecken). Motorn har inget läge för ett område i ansiktet, bara punkter (B9). Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "fraga": "Öppen fråga (B40, sprint 49): stämmer ansiktet, övre delen: motorns läge panna, samma mönster som pannan? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (379 lexikontecken). Motorn har inget läge för ett område i ansiktet, bara punkter (B9). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; ansiktet, övre delen: motorns läge panna, samma mönster som pannan. Ogranskat utkast.",
+      "forekomst": [],
+      "token": {
+        "start.lage": "panna"
+      }
     },
     {
       "kod": "U+10C9A8",
       "grupp": "rorelseart",
       "namn": "handintern rörelseart: böjs",
-      "lucka": "B42",
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): handintern rörelseart: böjs väntar på B42. Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (357 lexikontecken). Motorn har formbyte (form) men ingen böjning av fingrarna som egen rörelseart. Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "fraga": "Öppen fråga (B40, sprint 49): stämmer böjs: steg.fingrar vinka (fingrarna böjs i lederna), samma mönster som spelar, strör och vinkar (B34)? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (357 lexikontecken). Motorn har formbyte (form) men ingen böjning av fingrarna som egen rörelseart. Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka B42 så att täckningen når 80 %; böjs: steg.fingrar vinka (fingrarna böjs i lederna), samma mönster som spelar, strör och vinkar (B34). Ogranskat utkast.",
+      "forekomst": [],
+      "token": {
+        "steg.fingrar": "vinka"
+      }
     },
     {
       "kod": "U+10C991",
@@ -1239,15 +1414,17 @@
     },
     {
       "kod": "U+10C906",
-      "grupp": "lägeslucka",
+      "grupp": "läge",
       "namn": "ansiktet / huvudhöjd",
-      "lucka": "B9",
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): ansiktet / huvudhöjd väntar på B9. Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (326 lexikontecken). Motorn har inget läge för ett område i ansiktet eller huvudhöjd framför kroppen (B9). Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "fraga": "Öppen fråga (B40, sprint 49): stämmer ansiktet / huvudhöjd: motorns läge näsa (mitt i ansiktet), samma mönster som näsan? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (326 lexikontecken). Motorn har inget läge för ett område i ansiktet eller huvudhöjd framför kroppen (B9). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; ansiktet / huvudhöjd: motorns läge näsa (mitt i ansiktet), samma mönster som näsan. Ogranskat utkast.",
+      "forekomst": [],
+      "token": {
+        "start.lage": "näsa"
+      }
     },
     {
       "kod": "U+10C91E",
@@ -1282,37 +1459,44 @@
       "kod": "U+10C92E",
       "grupp": "handform",
       "namn": "tupphanden",
-      "lucka": "B6",
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): tupphanden väntar på B6. Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (276 lexikontecken). Motorn saknar tupphanden (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "fraga": "Öppen fråga (B40, sprint 49): stämmer tupphanden: motorns nyphand (nyp), närmaste befintliga form? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (276 lexikontecken). Motorn saknar tupphanden (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; tupphanden: motorns nyphand (nyp), närmaste befintliga form. Ogranskat utkast.",
+      "forekomst": [],
+      "token": {
+        "form": "nyp"
+      }
     },
     {
       "kod": "U+10C951",
       "grupp": "handform",
       "namn": "flyghanden",
-      "lucka": "B6",
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): flyghanden väntar på B6. Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (254 lexikontecken). Motorn saknar flyghanden (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "fraga": "Öppen fråga (B40, sprint 49): stämmer flyghanden: motorns lillfingerhand (lill), närmaste befintliga form? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (254 lexikontecken). Motorn saknar flyghanden (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; flyghanden: motorns lillfingerhand (lill), närmaste befintliga form. Ogranskat utkast.",
+      "forekomst": [],
+      "token": {
+        "form": "lill"
+      }
     },
     {
       "kod": "U+10C95A",
       "grupp": "relation",
       "namn": "nedanför",
-      "lucka": "B9",
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): nedanför väntar på B9. Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (252 lexikontecken). Motorn har inget allmänt läge under ett annat läge (B9), som bredvid (U+10C93A). Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "fraga": "Öppen fråga (B40, sprint 49): stämmer nedanför: peksidan mot andra handens lillsida, spegelvänt mönster mot ovanför? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (252 lexikontecken). Motorn har inget allmänt läge under ett annat läge (B9), som bredvid (U+10C93A). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; nedanför: peksidan mot andra handens lillsida, spegelvänt mönster mot ovanför. Ogranskat utkast.",
+      "forekomst": [],
+      "token": {
+        "start.del": "peksida",
+        "start.andraDel": "lillsida"
+      }
     },
     {
       "kod": "U+10C96D",
@@ -1343,15 +1527,17 @@
     },
     {
       "kod": "U+10C915",
-      "grupp": "lägeslucka",
+      "grupp": "läge",
       "namn": "bröstet, vänster sida",
-      "lucka": "B9",
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): bröstet, vänster sida väntar på B9. Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (228 lexikontecken). Motorns bröstsida är bara på den egna handens sida; läget på motsatt sida saknas (B9). Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "fraga": "Öppen fråga (B40, sprint 49): stämmer bröstet, vänster sida: motorns läge bröst, samma mönster som bröstet? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (228 lexikontecken). Motorns bröstsida är bara på den egna handens sida; läget på motsatt sida saknas (B9). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; bröstet, vänster sida: motorns läge bröst, samma mönster som bröstet. Ogranskat utkast.",
+      "forekomst": [],
+      "token": {
+        "start.lage": "bröst"
+      }
     },
     {
       "kod": "U+10C916",
@@ -1371,13 +1557,16 @@
       "kod": "U+10C96E",
       "grupp": "interaktion",
       "namn": "interaktionsart: vinkel",
-      "lucka": "B42",
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): interaktionsart: vinkel väntar på B42. Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (210 lexikontecken). Motorn har kors, hakning och flätas men ingen vinkelrelation mellan händerna. Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "fraga": "Öppen fråga (B40, sprint 49): stämmer vinkel: händerna i vinkel, lillsidan mot andra handens flata, samma mönster som ovanför (start.del och start.andraDel)? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (210 lexikontecken). Motorn har kors, hakning och flätas men ingen vinkelrelation mellan händerna. Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka B42 så att täckningen når 80 %; vinkel: händerna i vinkel, lillsidan mot andra handens flata, samma mönster som ovanför (start.del och start.andraDel). Ogranskat utkast.",
+      "forekomst": [],
+      "token": {
+        "start.del": "lillsida",
+        "start.andraDel": "flata"
+      }
     },
     {
       "kod": "U+10C912",
@@ -1396,7 +1585,7 @@
     "beskrivning": "B40 (sprint 48): fryst lista över symboler som förekommer i minst 200 lexikontecken (verktyg/frekvens.mjs symboler), räknad på den lokala lexikondumpen 2026-12-20. Bara kodpunkt och antal tecken, inga lexikonrader. test/symboler-vanliga.test.js kräver att varje symbol här har en rad med token eller en lucka-kod som finns i docs/backlogg.csv.",
     "grans": 200,
     "hamtad": "2026-12-20",
-    "tackning": "Täckning: 11676 av 19297 (60,5 %)",
+    "tackning": "Täckning: 15546 av 19297 (80,6 %)",
     "symboler": [
       {
         "kod": "U+10C97C",

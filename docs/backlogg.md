@@ -63,7 +63,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B37 | Renderingsläge från fil | 2 Prototyp | Måste | Pågår | S | shoot.py UT.png fil recept.json och window.qaFil i motor/qa.html renderar recept som inte finns i data/tecken.json. Testat i test/qa.test.js. | E2 |
 | B38 | Tester som klarar fler än 6 tecken | 2 Prototyp | Måste | Klar | S | Recept-, validera- och motortesterna räknar antalet tecken ur data/tecken.json i stället för att förutsätta 6. Jämförelsen mot originalet och B8 gäller de 6 ursprungliga id:na. | B22 |
 | B39 | Attityd och avgränsare i symboltabellen | 2 Prototyp | Måste | Klar | S | data/lexikon/symboler.json har rader för alla attitydriktningar och attitydvändningar enligt B24-tabellen i docs/receptformat.md, och för avgränsarna U+10C97C och U+10C960. npm run tecken skriver ut täckningen: andelen av lexikonets tecken där alla symboler har en rad. Täckningen går från 6 % till minst 40 %. | B24, B28 |
-| B40 | Alla vanliga symboler i symboltabellen | 2 Prototyp | Måste | Pågår | M | Varje symbol som förekommer i minst 200 lexikontecken har en rad med token eller en lucka-kod som finns i backloggen. Täckningen enligt npm run tecken är minst 80 %. Ett test larmar om en vanlig symbol saknar rad. | B39 |
+| B40 | Alla vanliga symboler i symboltabellen | 2 Prototyp | Måste | Klar | M | Varje symbol som förekommer i minst 200 lexikontecken har en rad med token eller en lucka-kod som finns i backloggen. Täckningen enligt npm run tecken är minst 80 %. Ett test larmar om en vanlig symbol saknar rad. | B39 |
 | B41 | Regelgranskning en gång per regel | 2 Prototyp | Måste | Klar | S | Varje öppen regelfråga i symboler.json är avgjord: regeln är märkt regel-ok med datum efter en titt på kontaktarket, eller rättad. En titt per regel och ark, aldrig per tecken. Antalet tittar loggas i produktionslogg.csv. | B29, B39 |
 | B42 | Omvandlaren läser hela transkriptionen | 2 Prototyp | Måste | Att göra | M | Med lexikondumpen ger npm run tecken inte längre lucka B28 för pilotens tecken: attityd och handform i lägesfältet (passiv hand, till exempel U+10C934 i hjälp, igen, inte och vad) tolkas, handformerna U+10C923, U+10C924, U+10C92C och U+10C954 (vem, hejdå, ja, bra, bil) tolkas, och rörelserna slå, vrid och upprepa (dricka, nej, var, varsågod, långsam, förstå, teckenspråk, äta) blir steg i receptet. Tecken utan handform (döv) får en egen lucka-kod. Varje fall har ett test i test/ med raden ur dumpen som fixtur. | B36, B39 |
 
@@ -172,7 +172,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
-| I1 | Lådschemat från kort.js | 2 Prototyp | Måste | Att göra | S | Schemat med lådor 0–6 används för tecken. | L1 |
+| I1 | Lådschemat från kort.js | 2 Prototyp | Måste | Klar | S | Schemat med lådor 0–6 används för tecken. | L1 |
 | I2 | Kort åt båda håll | 2 Prototyp | Måste | Att göra | M | Tecken till ord, och ord till val mellan fyra tecken. | I1 |
 | I3 | Teckna själv | 2 Prototyp | Måste | Att göra | M | Se ordet, teckna, se facit och bedöm dig själv: rätt, nästan eller fel. | I1 |
 | I4 | Kategorier som ämnen | 2 Prototyp | Måste | Att göra | S | Ämnena på startskärmen är teckenkategorierna. | A5 |
@@ -199,7 +199,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | K1 | Utbytbar tecknare | 1 Grund | Måste | Klar | L | Hudton, hår, kön, ålder, kroppsform, kläder, skor och huvudbonad, och kroppens mått följer rörelserna. | B1 |
 | K2 | Tio färdiga tecknare | 1 Grund | Bör | Klar | S | Tio tecknare med god kontrast mellan händer och tröja. | K1 |
 | K3 | Ny tecknare varje runda | 3 Innehåll | Bör | Att göra | S | På högre nivåer byts tecknaren, eftersom flera tecknare verkar hjälpa minnet. | K1 |
-| K4 | Hatt och hår krockar inte med handen | 2 Prototyp | Måste | Pågår | S | Tecken vid pannan och huvudet ser rätt ut med hatt, keps, sjal och långt hår. | B14 |
+| K4 | Hatt och hår krockar inte med handen | 2 Prototyp | Måste | Klar | S | Tecken vid pannan och huvudet ser rätt ut med hatt, keps, sjal och långt hår. | B14 |
 | K5 | Snabbt byte av tecknare | 2 Prototyp | Bör | Att göra | S | Ett byte tar under 100 ms på en mellanklassmobil. | L3 |
 | K6 | Fler kroppar | 5 Lansering | Kan | Att göra | M | Fler åldrar och kroppstyper, och en tecknare i rullstol. | K1 |
 | K7 | Spelarens egen tecknare | 5 Lansering | Kan | Att göra | M | Varje spelare kan bygga sin figur, som tecknar när det är deras tur. | K1 |

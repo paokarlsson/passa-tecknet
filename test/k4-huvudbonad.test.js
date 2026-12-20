@@ -57,9 +57,23 @@ test('render3d och kontroll använder samma undanflyttning', () => {
   assert.match(fs.readFileSync(path.join(MOTOR, 'kontroll.js'), 'utf8'), /undan = huvudUndan\(delar\)/);
 });
 
-test('motor/index.html (där huvudbonaden väljs) laddar kontroll.js och skickar huvudUndan till scenen', () => {
-  const html = fs.readFileSync(path.join(MOTOR, 'index.html'), 'utf8');
-  assert.ok(html.indexOf('<script src="kontroll.js">') > html.indexOf('<script src="signs.js">'), 'kontroll.js laddas efter signs.js');
-  assert.match(html, /huvudUndan: TeckenKontroll\.huvudUndan\(/);
-  assert.match(html, /scen\.visa\([^)]*undan/);
-});
+// K4: alla tre sidorna som ritar tecknaren (testsidan, QA-sidan och spelet) flyttar undan huvudbonaden på samma sätt.
+const SIDOR = [
+  { fil: path.join(MOTOR, 'index.html'), prefix: '' },
+  { fil: path.join(MOTOR, 'qa.html'), prefix: '' },
+  { fil: path.join(__dirname, '..', 'app', 'index.html'), prefix: '../motor/' },
+];
+for (const { fil, prefix } of SIDOR) {
+  const namn = path.relative(path.join(__dirname, '..'), fil);
+  test(`${namn} laddar kontroll.js och skickar huvudUndan till scenen`, () => {
+    const html = fs.readFileSync(fil, 'utf8');
+    const kontroll = html.indexOf(`<script src="${prefix}kontroll.js">`), signs = html.indexOf(`<script src="${prefix}signs.js">`);
+    assert.ok(signs >= 0 && kontroll > signs, 'kontroll.js laddas efter signs.js');
+    assert.match(html, /huvudUndan: TeckenKontroll\.huvudUndan\(/);
+    assert.match(html, /scen\.visa\([^)]*undan/);
+    // Varje anrop till scen.visa (inte visaVila/visaPoser) får undanflyttningen.
+    const anrop = [...html.matchAll(/scen\.visa\(([^\n]*)/g)].map((m) => m[1]);
+    assert.ok(anrop.length >= 1);
+    for (const a of anrop) assert.match(a, /undan/, `scen.visa utan undan: ${a.slice(0, 60)}`);
+  });
+}

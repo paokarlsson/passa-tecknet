@@ -162,6 +162,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script src="../motor/validera.js"></script>
 <script src="../motor/signs.js"></script>
 <script src="../motor/utseende.js"></script>
+<script src="../motor/kontroll.js"></script>
 <script src="./spel.js"></script>
 <script type="module">
 import { TeckenScen } from '../motor/render3d.js';
@@ -640,7 +641,9 @@ function starta() {
         const tl = tidslinjer[spel.fraga.tecken];
         t += dt * fart;
         if (t > tl.total + 0.35) t = 0;
-        scen.visa(tl, t, { zoom: 0.96, vy: vinkel }); // vy: vinkel i grader runt y-axeln
+        // K4: samma undanflyttning som motor/index.html (brätte in, skärm upp, hår bakåt vid huvudet).
+        const undan = window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(recept[spel.fraga.tecken]) } : {};
+        scen.visa(tl, t, Object.assign({ zoom: 0.96, vy: vinkel }, undan)); // vy: vinkel i grader runt y-axeln
       }
       requestAnimationFrame(loop);
     };

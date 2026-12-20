@@ -155,7 +155,8 @@ test('tolka ger kontaktmål och luckfält', async () => {
   assert.deepEqual(kaffe.kontaktMal, { mot: 'andra', del: 'lillsida' });
   assert.ok(!kaffe.luckfalt.includes('kontakt.del'), 'ovanför har token, så handdelen jämförs');
   const hej = await forvantat('hej');
-  assert.deepEqual(hej.kontaktMal, { mot: 'panna' });
+  // B40 (sprint 49): bredvid (U+10C93A) har token med start.del pektopp efter hej, så handdelen jämförs.
+  assert.deepEqual(hej.kontaktMal, { mot: 'panna', del: 'pektopp' });
   const tack = await forvantat('tack');
   assert.equal(tack.kontaktMal, null);
   assert.equal(tack.medial, false);

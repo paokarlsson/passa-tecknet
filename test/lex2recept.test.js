@@ -12,6 +12,12 @@ const { valideraRecept } = require('../motor/validera.js');
 
 const rot = path.join(__dirname, '..');
 const symboler = JSON.parse(fs.readFileSync(path.join(rot, 'data/lexikon/symboler.json'), 'utf8'));
+// B40 (sprint 49): 'vid sidan av' (U+10C93A) har nu token. Lucktesterna använder en kopia av
+// tabellen där raden är lucka B9 igen, så att de fortsätter pröva hur en lucksymbol hanteras.
+const medLucka = {
+  ...symboler,
+  rader: symboler.rader.map((r) => (r.kod === 'U+10C93A' ? { kod: r.kod, grupp: r.grupp, namn: r.namn, lucka: 'B9' } : r)),
+};
 const imp = (p) => import(pathToFileURL(path.join(rot, p)).href);
 
 async function fixturRad(id) {
@@ -45,7 +51,7 @@ test('objektform av raden ger samma recept som fältlistan', async () => {
 
 test('en rad med lucksymbol ger etikett och inget recept', async () => {
   const { lex2recept } = await imp('verktyg/lex2recept.mjs');
-  const hej = lex2recept(await fixturRad('00032'), symboler); // 'vid sidan av' är lucka B9
+  const hej = lex2recept(await fixturRad('00032'), medLucka); // 'vid sidan av' som lucka B9
   assert.equal(hej.lucka, 'B9');
   assert.equal(hej.etikett, 'kräver B9');
   assert.equal(hej.steg, undefined);
@@ -152,7 +158,7 @@ test('B36: samma tvåsegmentsrad ger samma recept och ett otolkbart segment ger 
   assert.equal(otolkbar.lucka, 'B28');
   assert.equal(otolkbar.steg, undefined);
   const hej = await fixturRad('00032'); // lucksymbol B9 i segment 2
-  assert.equal(lex2recept([rad[0], rad[1] + AVGR1 + hej[1], rad[2]], symboler).lucka, 'B9');
+  assert.equal(lex2recept([rad[0], rad[1] + AVGR1 + hej[1], rad[2]], medLucka).lucka, 'B9');
 });
 
 test('B36: tecken.mjs skriver andelen omvandlade utan AI', async () => {

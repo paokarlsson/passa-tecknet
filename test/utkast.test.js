@@ -126,7 +126,8 @@ test('pluggvyn: finns den använder den samma märke och lexikonlänk som spelvy
   // Rader som bara säger att pluggvyn inte finns än räknas inte.
   const plugg = appFiler()
     .map(([f, t]) => [f, t.split('\n').filter((r) => !/finns inte än/.test(r)).join('\n')])
-    .filter(([, t]) => /Pluggkort|id="plugg/i.test(t));
+    // Rena moduler utan DOM (lådschemat app/kort.js, I1) är ingen vy och räknas inte.
+    .filter(([, t]) => /Pluggkort|id="plugg/i.test(t) && /document\.|id="/.test(t));
   for (const [f, t] of plugg) {
     assert.match(t, /arUtkast\(/, f + ': pluggvyn saknar utkastmärket');
     assert.match(t, /lexikonLank\(/, f + ': pluggvyn saknar lexikonlänken');
