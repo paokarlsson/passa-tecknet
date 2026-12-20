@@ -1,6 +1,6 @@
 // B21 (sprint 33, 0,7): snapshot av nycklarna per tecken. `npm run snapshot` skriver
 // test/fixtur/tecken-snapshot.json. En motorändring listar exakt de tecken den påverkar.
-// Förväxlingsvarningen (B21:s sista 0,3) återstår.
+// Sprint 36 (B21:s sista 0,3): förväxlingsvarningen forvaxlingar(Tecken, recept).
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -101,4 +101,60 @@ test('snapshoten har kaffe med lexikonets attityd, inte receptet från före B24
   Object.assign(gammal.V, { rikt: gammalRikt, vrid: 'in' });
   gammal.V.start.flytt = [-0.105, 0.02, -0.045];
   assert.notDeepStrictEqual(snap.kaffe, S.nycklar(Tecken, gammal));
+});
+
+// B21, sprint 36: förväxlingsvarningen.
+test('dagens recept ger inga förväxlingsvarningar', async () => {
+  const S = await verktyg();
+  const Tecken = S.laddaMotor();
+  assert.deepStrictEqual(S.forvaxlingar(Tecken, S.lasRecept()), []);
+});
+
+test('kaffe kopierat under annan glosa ger exakt en varning som nämner båda', async () => {
+  const S = await verktyg();
+  const Tecken = S.laddaMotor();
+  const recept = S.lasRecept();
+  const kopia = JSON.parse(JSON.stringify(recept.kaffe));
+  kopia.ord = 'kaffe-kopia';
+  delete kopia.lex;
+  const v = S.forvaxlingar(Tecken, { ...recept, 'kaffe-kopia': kopia });
+  assert.equal(v.length, 1, JSON.stringify(v));
+  assert.deepStrictEqual([v[0].a, v[0].b], ['kaffe', 'kaffe-kopia']);
+  assert.match(v[0].varning, /\bkaffe\b/);
+  assert.match(v[0].varning, /kaffe-kopia/);
+  assert.match(v[0].varning, /förväxlingsrisk/);
+  // Samma resultat vid ny körning (deterministiskt).
+  assert.deepStrictEqual(S.forvaxlingar(Tecken, { ...recept, 'kaffe-kopia': kopia }), v);
+});
+
+test('kopia med tydligt ändrad tid eller radie ger ingen varning', async () => {
+  const S = await verktyg();
+  const Tecken = S.laddaMotor();
+  const recept = S.lasRecept();
+  for (const andra of [(s) => { s.tid *= 2; }, (s) => { s.radie *= 2; }]) {
+    const kopia = JSON.parse(JSON.stringify(recept.kaffe));
+    kopia.ord = 'kaffe-kopia';
+    delete kopia.lex;
+    andra(kopia.steg[0]);
+    assert.deepStrictEqual(S.forvaxlingar(Tecken, { ...recept, 'kaffe-kopia': kopia }), []);
+  }
+});
+
+test('samma glosa under två id ger ingen varning', async () => {
+  const S = await verktyg();
+  const Tecken = S.laddaMotor();
+  const recept = S.lasRecept();
+  const kopia = JSON.parse(JSON.stringify(recept.kaffe));
+  assert.deepStrictEqual(S.forvaxlingar(Tecken, { ...recept, kaffe2: kopia }), []);
+});
+
+test('kopia av kaffe med lex kvar och en ändring inom toleransen ger ändå varningen', async () => {
+  const S = await verktyg();
+  const Tecken = S.laddaMotor();
+  const recept = S.lasRecept();
+  const kopia = JSON.parse(JSON.stringify(recept.kaffe));
+  kopia.ord = 'kaffe-kopia';
+  kopia.steg[0].tid += 1e-5;
+  const v = S.forvaxlingar(Tecken, { ...recept, 'kaffe-kopia': kopia });
+  assert.deepStrictEqual(v.map((f) => [f.a, f.b]), [['kaffe', 'kaffe-kopia']]);
 });

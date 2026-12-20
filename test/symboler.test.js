@@ -332,3 +332,39 @@ test('B26 klar: kaffes U+10C989 ger cirkelriktningen från B24 (fram, sedan vän
   assert.ok(kaffe.steg.some((s) => s.typ === 'cirkel' && s.u === 'fram' && s.w === 'vänster'),
     'kaffes recept ska ha cirkel med u fram och w vänster');
 });
+
+// B32 (sprint 36): långfingret, måtthanden och hållhanden har form-token och regel-ok med datum
+// efter ett närbildsark. Måtthanden och hållhanden finns inte i urval.csv, så deras forekomst
+// är exempel-id ur hela lexikondumpen (testet nedan kontrollerar dem när dumpen finns lokalt).
+const B32 = { 'U+10C92C': 'lang', 'U+10C94B': 'matt', 'U+10C92B': 'hallhand' };
+
+test('B32: långfingret, måtthanden och hållhanden har form-token i HANDFORM och regel-ok med datum', () => {
+  const rader = tabell().rader.filter((r) => r.grupp === 'handform');
+  for (const [kod, form] of Object.entries(B32)) {
+    const r = rader.find((x) => x.kod === kod);
+    assert.ok(r, 'rad saknas för ' + kod);
+    assert.ok(!('lucka' in r), kod + ': ska inte ha lucka');
+    assert.deepEqual(r.token, { form }, kod);
+    assert.ok(Object.hasOwn(Tecken.HANDFORM, form), kod + ': ' + form + ' saknas i HANDFORM');
+    assert.match(r['regel-ok'], /^\d{4}-\d{2}-\d{2}$/, kod + ': regel-ok ska vara ett datum');
+    assert.match(r.not, /[Nn]ärbildsark.*sett.*Ogranskat utkast/, kod + ': noten ska säga att närbildsarket är sett');
+    assert.ok(Array.isArray(r.forekomst) && r.forekomst.length <= 10, kod + ': forekomst');
+  }
+  assert.doesNotMatch(tabell().beskrivning, /övriga B32-former väntar/);
+});
+
+test('B32: måtthandens och hållhandens forekomst finns i lexikondumpen (kräver lokal lexikondump)', (t) => {
+  if (!fs.existsSync(DUMP)) { t.skip('lexikondumpen finns inte lokalt'); return; }
+  const text = fs.readFileSync(DUMP, 'utf8');
+  for (const kod of ['U+10C94B', 'U+10C92B']) {
+    const tecken = String.fromCodePoint(parseInt(kod.slice(2), 16));
+    const ids = new Set();
+    for (const rad of text.split('\n')) {
+      const m = rad.match(/^"(\d+)","([^"]*)"/);
+      if (m && m[2].includes(tecken)) ids.add(m[1]);
+    }
+    const r = tabell().rader.find((x) => x.kod === kod);
+    assert.ok(ids.size > 0 || r.forekomst.length === 0, kod + ': finns inte i dumpen men har forekomst');
+    for (const id of r.forekomst) assert.ok(ids.has(id), kod + ': ' + id + ' saknar kodpunkten i dumpen');
+  }
+});

@@ -2,7 +2,7 @@
   "kalla": "Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se)",
   "licens": "CC BY-NC-SA 4.0",
   "status": "ogranskat utkast",
-  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35); övriga B32-former väntar. regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark.",
+  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35). B32:s tre former (långfingret, måtthanden och hållhanden) har token och regel-ok med datum (sprint 36). regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark.",
   "rader": [
     {
       "kod": "U+10C922",
@@ -53,6 +53,17 @@
       },
       "regel-ok": "",
       "forekomst": ["00083"]
+    },
+    {
+      "kod": "U+10C92B",
+      "grupp": "handform",
+      "namn": "hållhanden",
+      "token": {
+        "form": "hallhand"
+      },
+      "regel-ok": "2026-12-20",
+      "not": "Närbildsark (filläget qaFil, tack med formen utbytt, framifrån och från sidan) renderat och sett en gång 2026-12-20; formen stämmer med symbolens beskrivning. Ogranskat utkast. Kodpunkten finns i lexikondumpens transkriptioner (794 uppslag) men inte i urvalet; forekomst är de tre första lexikon-id i dumpen.",
+      "forekomst": ["00012", "00054", "00115"]
     },
     {
       "kod": "U+10C92C",
@@ -146,6 +157,17 @@
       },
       "regel-ok": "",
       "forekomst": ["03442"]
+    },
+    {
+      "kod": "U+10C94B",
+      "grupp": "handform",
+      "namn": "måtthanden",
+      "token": {
+        "form": "matt"
+      },
+      "regel-ok": "2026-12-20",
+      "not": "Närbildsark (filläget qaFil, tack med formen utbytt, framifrån och från sidan) renderat och sett en gång 2026-12-20; formen stämmer med symbolens beskrivning. Ogranskat utkast. Kodpunkten finns i lexikondumpens transkriptioner (917 uppslag) men inte i urvalet; forekomst är de tre första lexikon-id i dumpen.",
+      "forekomst": ["00054", "00194", "00397"]
     },
     {
       "kod": "U+10C9AA",
