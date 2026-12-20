@@ -85,6 +85,7 @@ export function tolka(transkription, symboler) {
   let lage = null;
   let fore = true; // före första kontakt eller rörelse
   let senast = null; // senaste rörelse (för modifikatorer)
+  let forAttityd = {}; // B42: attityd som kommer före första handformen
   for (const c of [...String(transkription ?? '')]) {
     const kod = kodpunkt(c);
     const rad = rader.get(kod);
@@ -103,7 +104,16 @@ export function tolka(transkription, symboler) {
       const d = token.del ?? token['start.del'] ?? token['steg.del'];
       if (d !== undefined) { del = d; continue; }
     }
-    if (token.form !== undefined && fore) { hander.push({ form: token.form }); continue; }
+    // B42 (sprint 50): attityd före första handformen hör till den handen (passiv hand i
+    // lägesfältet, t.ex. igen: U+10C934 U+10C938 före V-handen).
+    if (token.form !== undefined && fore) { hander.push({ form: token.form, ...forAttityd }); forAttityd = {}; continue; }
+    // B42: handformen efter 'förändras' (U+10C986) är formbytets mål (vem: till vinkelhand).
+    if (token.form !== undefined && senast?.typ === 'form' && senast.till === undefined) { senast.till = token.form; continue; }
+    if ((token.rikt !== undefined || token.vrid !== undefined) && !hander.length && fore) {
+      if (token.rikt !== undefined && forAttityd.rikt === undefined) forAttityd.rikt = token.rikt;
+      if (token.vrid !== undefined && forAttityd.vrid === undefined) forAttityd.vrid = token.vrid;
+      continue;
+    }
     if ((token.rikt !== undefined || token.vrid !== undefined) && hander.length) {
       const h = hander[hander.length - 1];
       if (token.rikt !== undefined && h.rikt === undefined) h.rikt = token.rikt;
@@ -130,7 +140,9 @@ export function tolka(transkription, symboler) {
     }
     if (stegFalt.length) {
       fore = false;
-      if (!senast) { senast = { typ: undefined, hall: [], slutford: false }; res.rorelse.push(senast); }
+      // Sprint 50 (testaren): en ensam tvåhandsmodifikator (t.ex. vad: konvergerar U+10C985) är
+      // själv rörelsen 'händerna förs ihop/isär', alltså ett för-steg med tvahand.
+      if (!senast) { senast = { typ: token['steg.tvahand'] !== undefined ? 'för' : undefined, hall: [], slutford: false }; res.rorelse.push(senast); }
       for (const k of stegFalt) {
         if (k === 'steg.hall') senast.hall.push(...lista(token[k]));
         else senast[k.slice(5)] = token[k];

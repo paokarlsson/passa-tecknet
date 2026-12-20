@@ -66,7 +66,9 @@ test('okänd symbol och tom rad ger lucka i stället för recept', async () => {
   const okand = lex2recept(['99999', 'xyz', 'test'], symboler);
   assert.equal(okand.lucka, 'B28');
   assert.match(okand.etikett, /^kräver B28/);
-  assert.equal(lex2recept({ id: '99998', transkription: '', ord: 'tom' }, symboler).lucka, 'B28');
+  // B42 (sprint 50): tom transkription har en egen lucka-kod (LUCKA_UTAN_HANDFORM).
+  const { LUCKA_UTAN_HANDFORM } = await imp('verktyg/lex2recept.mjs');
+  assert.equal(lex2recept({ id: '99998', transkription: '', ord: 'tom' }, symboler).lucka, LUCKA_UTAN_HANDFORM);
 });
 
 test('determinism: samma rad ger samma recept två gånger', async () => {
@@ -184,4 +186,138 @@ test('B36: segment: false ger beteendet före B36 och raden visar före och efte
   const kat = fs.mkdtempSync(path.join(os.tmpdir(), 'b36-'));
   const r = korKedja({ kalla: path.join(rot, 'test/fixtur/lexikon-utdrag.csv'), utKatalog: kat, datum: '2026-12-20' });
   assert.ok(Number.isInteger(r.omvandladeFore) && r.omvandladeFore <= r.omvandlade && r.omvandlade <= r.tecken, JSON.stringify([r.omvandladeFore, r.omvandlade, r.tecken]));
+});
+
+// B42 (sprint 50): slå, vrid och upprepa. Raderna ur lexikondumpen ligger i
+// test/fixturer/b42-rader.csv (bara de rader som används, aldrig hela dumpen).
+async function b42Rad(id) {
+  const { lasCsv } = await imp('verktyg/lexikon.mjs');
+  const rader = lasCsv(fs.readFileSync(path.join(rot, 'test/fixturer/b42-rader.csv'), 'utf8'));
+  const rad = rader.find((r) => r[0] === id);
+  assert.ok(rad, `raden ${id} finns i b42-rader.csv`);
+  return rad;
+}
+async function b42Recept(id) {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const r = lex2recept(await b42Rad(id), symboler);
+  assert.equal(r.lucka, undefined, `${id} ger recept, inte lucka: ${JSON.stringify(r)}`);
+  assert.deepEqual(valideraRecept(r.ord, r), [], `${id} klarar valideraRecept`);
+  return r;
+}
+const platta = (steg) => steg.flatMap((s) => (s.typ === 'upprepa' ? [s, ...platta(s.steg)] : [s]));
+
+test('B42: slå (dricka 01377, slås uppåt) blir ett slå-steg uppåt och klarar valideraRecept', async () => {
+  const r = await b42Recept('01377');
+  const sla = r.steg.filter((s) => s.typ === 'slå');
+  assert.equal(sla.length, 1);
+  assert.equal(sla[0].hall, 'upp');
+});
+
+test('B42: slå samtidigt som förs (varsågod 00278, långsam 02842) ger för-steg och slå-steg åt samma håll', async () => {
+  for (const [id, hall] of [['00278', 'fram'], ['02842', 'höger']]) {
+    const r = await b42Recept(id);
+    const typer = r.steg.map((s) => s.typ);
+    assert.deepEqual(typer, ['håll', 'för', 'slå', 'håll'], id);
+    assert.equal(r.steg[1].hall, hall);
+    assert.equal(r.steg[2].hall, hall);
+  }
+});
+
+test('B42: slå i sidled (nej 00274, var 02847) blir upprepade slag åt vänster och höger', async () => {
+  for (const id of ['00274', '02847']) {
+    const r = await b42Recept(id);
+    const upp = r.steg.find((s) => s.typ === 'upprepa');
+    assert.ok(upp, id);
+    assert.equal(upp.n, 2);
+    assert.deepEqual(upp.steg.map((s) => [s.typ, s.hall]), [['slå', 'vänster'], ['slå', 'höger']]);
+  }
+});
+
+test('B42: vrid (förstå 02570, teckenspråk 05382) blir ett vrid-steg med till och klarar valideraRecept', async () => {
+  const f = await b42Recept('02570');
+  assert.deepEqual(f.steg.filter((s) => s.typ === 'vrid').map((s) => s.till), ['in']);
+  const t = await b42Recept('05382');
+  const typer = platta(t.steg).map((s) => s.typ);
+  assert.ok(typer.indexOf('vrid') >= 0 && typer.indexOf('vrid') < typer.indexOf('slå'), 'vrids sedan inåt och slås åt vänster');
+});
+
+test('B42: upprepa (äta 01267) ger upprepade kontakter med munnen och klarar valideraRecept', async () => {
+  const r = await b42Recept('01267');
+  assert.deepEqual(r.start, { kontakt: 'mun' });
+  const upp = r.steg.find((s) => s.typ === 'upprepa');
+  assert.ok(upp);
+  assert.equal(upp.n, 2);
+  assert.ok(upp.steg.some((s) => s.typ === 'kontakt' && s.kontakt === 'mun'));
+});
+
+test('B42: upprepa efter rörelsesteg lägger stegen före symbolen i upprepa', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const rad = await b42Rad('01377');
+  // dricka följt av upprepa (U+10C97B): slaget ska upprepas, inte dubbleras utanför.
+  const r = lex2recept([rad[0], rad[1] + String.fromCodePoint(0x10c97b), rad[2]], symboler);
+  assert.deepEqual(valideraRecept(r.ord, r), []);
+  const upp = r.steg.find((s) => s.typ === 'upprepa');
+  assert.ok(upp);
+  assert.deepEqual(upp.steg.map((s) => s.typ), ['slå']);
+  assert.equal(r.steg.filter((s) => s.typ === 'slå').length, 0);
+});
+
+test('B42: tecken utan handform (döv 09448) får lucka-koden för tecken utan transkription', async () => {
+  const { lex2recept, LUCKA_UTAN_HANDFORM } = await imp('verktyg/lex2recept.mjs');
+  const r = lex2recept(await b42Rad('09448'), symboler);
+  assert.equal(r.lucka, LUCKA_UTAN_HANDFORM);
+  assert.notEqual(r.lucka, 'B28');
+  assert.equal(r.etikett, 'kräver ' + LUCKA_UTAN_HANDFORM);
+  assert.equal(r.steg, undefined);
+  const backlogg = fs.readFileSync(path.join(rot, 'docs/backlogg.csv'), 'utf8');
+  assert.match(backlogg, new RegExp('^' + LUCKA_UTAN_HANDFORM + ';', 'm'), 'lucka-koden finns som id i backloggen');
+});
+
+test('B42: samma slå-, vrid- och upprepa-rad ger samma recept två gånger', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  for (const id of ['00274', '05382', '01267']) {
+    const rad = await b42Rad(id);
+    assert.deepEqual(lex2recept(rad, symboler), lex2recept(rad, symboler), id);
+  }
+});
+
+test('B42: passiv hand med attityd i lägesfältet (igen 03176, hjälp 19924) ger V-hand och klarar valideraRecept', async () => {
+  const igen = await b42Recept('03176');
+  assert.equal(igen.V.form, igen.form, 'V-handen till höger handens form (V-händer)');
+  assert.equal(igen.V.rikt, 'fram');
+  assert.equal(igen.V.vrid, 'upp');
+  assert.equal(igen.rikt, 'fram');
+  assert.equal(igen.vrid, 'ned');
+  assert.deepEqual(igen.start, { kontakt: 'andra' });
+  const hjalp = await b42Recept('19924');
+  assert.ok(hjalp.V);
+});
+
+test('B42: högerriktad attityd (U+10C954) före handformen tolkas (förstå 07617) och slås uppåt', async () => {
+  const r = await b42Recept('07617');
+  assert.equal(r.V.rikt, 'vänster', 'lexikonets höger speglas för V-handen');
+  assert.deepEqual(r.steg.filter((s) => s.typ === 'slå').map((s) => s.hall), ['upp']);
+});
+
+test('B42: handformen U+10C923 efter förändras (vem 00123) blir formbyte till vinkel inom upprepa', async () => {
+  const r = await b42Recept('00123');
+  assert.equal(r.form, 'flat');
+  const upp = r.steg.find((s) => s.typ === 'upprepa');
+  assert.ok(upp);
+  assert.deepEqual(upp.steg.map((s) => [s.typ, s.till]), [['form', 'vinkel']]);
+});
+
+// Sprint 50 (testaren): en ensam tvåhandsmodifikator i segment 2 är själv rörelsen, så inte
+// och vad ger inte längre B28 'rörelsen utan typ' (klart-när B42: ingen pilotrad med B28).
+test('B42: ensam tvåhandsmodifikator (vad 00644, konvergerar och upprepas) blir för-steg med tvahand fram, tillbaka, fram', async () => {
+  const r = await b42Recept('00644');
+  const tva = r.steg.filter((s) => s.tvahand !== undefined).map((s) => s.tvahand);
+  assert.deepEqual(tva, ['konvergera', 'divergera', 'konvergera']);
+  assert.ok(!r.steg.some((s) => s.typ === 'upprepa'), 'tvahand ligger på toppnivå, inte inne i upprepa');
+});
+
+test('B42: divergerar följt av slå (inte 00646) ger för-steg med tvahand och ett slå-steg framåt', async () => {
+  const r = await b42Recept('00646');
+  assert.ok(r.steg.some((s) => s.typ === 'för' && s.tvahand === 'divergera'));
+  assert.ok(r.steg.some((s) => s.typ === 'slå' && s.hall === 'fram'));
 });

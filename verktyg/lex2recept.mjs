@@ -24,7 +24,23 @@ const TID_HALL = 0.1;
 const LANGD_FOR = 0.12;
 const RADIE_CIRKEL = 0.03;
 
-const ENKLA = new Set(['för', 'kontakt', 'båge', 'cirkel']);
+const ENKLA = new Set(['för', 'kontakt', 'båge', 'cirkel', 'slå', 'vrid', 'upprepa', 'form']);
+
+// B42 (sprint 50): slå, vrid och upprepa.
+// - slå (U+10C971) blir motorns steg 'slå' (handen slås kring handleden) åt modifikatorns
+//   håll. 'i sidled' (u/w, t.ex. nej) blir slag åt w och tillbaka, upprepat en gång.
+// - vrid (U+10C972) blir motorns steg 'vrid' med till = modifikatorns håll, samma fält som
+//   formbytet mellan segmenten sätter (vrid).
+// - upprepa (U+10C97B) lägger stegen före symbolen i ett steg { typ: 'upprepa', n: 2 }.
+//   Står upprepa ensamt (t.ex. äta: 'upprepade kontakter') lyfts handen kort och tar
+//   kontakt med startläget igen, två gånger.
+// B42: tecken utan transkription (t.ex. döv 09448) får en egen lucka-kod. F1 (hitta
+// granskare): tecknet måste beskrivas av en människa, omvandlaren har inget att läsa.
+export const LUCKA_UTAN_HANDFORM = 'F1';
+const TID_SLA = 0.22;
+const TID_VRID = 0.25;
+const GRADER_SLA = 40;
+const SIDLED = { vänster: 'höger', höger: 'vänster', upp: 'ned', ned: 'upp', fram: 'in', in: 'fram' };
 
 function lasRad(rad) {
   if (Array.isArray(rad)) return { id: String(rad[0] ?? ''), transkription: rad[1] ?? '', ord: rad[2] ?? '' };
@@ -55,13 +71,30 @@ function medExtra(ut, r) {
 function steg(r) {
   if (r.tvahand !== undefined && r.typ !== 'för') return null;
   if (r.typ === 'för') {
-    if (!r.hall.length) return null;
-    return medExtra({ typ: 'för', hall: hallVarde(r.hall), langd: LANGD_FOR, tid: TID_FOR }, r);
+    // Sprint 50: ett för-steg med tvahand får sakna håll (motorns expanderaTvahand väljer det).
+    if (!r.hall.length && r.tvahand === undefined) return null;
+    const ut = { typ: 'för', langd: LANGD_FOR, tid: TID_FOR };
+    if (r.hall.length) ut.hall = hallVarde(r.hall);
+    return medExtra(ut, r);
   }
   if (r.typ === 'cirkel') {
     if (r.u === undefined || r.w === undefined) return null;
     return medExtra({ typ: 'cirkel', u: r.u, w: r.w, radie: RADIE_CIRKEL, tid: TID_CIRKEL }, r);
   }
+  if (r.typ === 'slå') {
+    const hall = r.hall.length ? r.hall[r.hall.length - 1] : r.w;
+    if (hall === undefined) return null;
+    const sla = { typ: 'slå', hall, grader: GRADER_SLA, tid: TID_SLA };
+    if (r.hall.length || !SIDLED[hall]) return sla;
+    return { typ: 'upprepa', n: 2, steg: [sla, { ...sla, hall: SIDLED[hall] }] };
+  }
+  if (r.typ === 'vrid') {
+    const till = r.hall.length ? r.hall[r.hall.length - 1] : r.w;
+    if (till === undefined) return null;
+    return { typ: 'vrid', till, tid: TID_VRID };
+  }
+  if (r.typ === 'upprepa') return { upprepa: true };
+  if (r.typ === 'form') return r.till === undefined ? null : { typ: 'form', till: r.till, tid: TID_HALL * 2 };
   if (r.typ === 'båge') {
     if (!r.hall.length) return null;
     return medExtra({ typ: 'båge', hall: hallVarde(r.hall), bukt: r.bukt ?? 'upp', langd: LANGD_FOR, tid: TID_BAGE }, r);
@@ -132,12 +165,36 @@ function senareSegment(seg, nr, nu) {
   return ut;
 }
 
+// B42: ersätter markören { upprepa: true } med ett upprepa-steg runt stegen före den.
+// Utan steg före (bara en startkontakt) lyfts handen och tar kontakt igen.
+function upprepning(alla, start) {
+  const ut = [];
+  for (const s of alla) {
+    if (!s.upprepa) { ut.push(s); continue; }
+    // Sprint 50: tvahand gäller bara högerhandens steg på toppnivå (validera.js), så en
+    // upprepad tvåhandsrörelse (vad: förs mot varandra, upprepas) skrivs ut: fram, tillbaka, fram.
+    if (ut.length && ut.some((x) => x.tvahand !== undefined)) {
+      if (!ut.every((x) => x.tvahand === 'konvergera' || x.tvahand === 'divergera')) return lucka('B28', 'upprepad tvåhandsrörelse');
+      const tillbaka = ut.slice().reverse().map((x) => ({ ...x, tvahand: x.tvahand === 'konvergera' ? 'divergera' : 'konvergera' }));
+      ut.push(...tillbaka, ...ut.map((x) => ({ ...x })));
+      continue;
+    }
+    if (ut.length) { ut.splice(0, ut.length, { typ: 'upprepa', n: 2, steg: ut.slice() }); continue; }
+    if (start.kontakt === undefined) return lucka('B28', 'upprepa utan rörelse före');
+    ut.push({ typ: 'upprepa', n: 2, steg: [
+      { typ: 'för', hall: 'fram', langd: LANGD_FOR / 3, tid: 0.15 },
+      { typ: 'kontakt', kontakt: start.kontakt, tid: 0.15 },
+    ] });
+  }
+  return ut;
+}
+
 // { segment: false } ger beteendet före B36 (hela transkriptionen som ett segment), för
 // jämförelsen före/efter i npm run tecken.
 export function lex2recept(rad, symboler, { segment: dela = true } = {}) {
   const { id, transkription, ord } = lasRad(rad);
   const delar = dela ? delaSegment(transkription, symboler) : [String(transkription ?? '')].filter((x) => x.trim() !== '');
-  if (!delar.length) return lucka('B28', 'ingen handform');
+  if (!delar.length) return lucka(LUCKA_UTAN_HANDFORM, 'ingen transkription och ingen handform');
   const segment = [];
   for (const d of delar) {
     const s = tolkaSegment(d, symboler);
@@ -162,7 +219,9 @@ export function lex2recept(rad, symboler, { segment: dela = true } = {}) {
     if (s.lucka) return s;
     alla.push(...s);
   }
-  recept.steg = [{ typ: 'håll', tid: TID_HALL }, ...alla, { typ: 'håll', tid: TID_HALL }];
+  const ut = upprepning(alla, recept.start);
+  if (ut.lucka) return ut;
+  recept.steg = [{ typ: 'håll', tid: TID_HALL }, ...ut, { typ: 'håll', tid: TID_HALL }];
   return recept;
 }
 

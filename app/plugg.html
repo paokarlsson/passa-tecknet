@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pluggkort – Passa tecknet</title>
+<meta name="description" content="Pluggkort: plugga tecken i svenskt teckenspråk (STS) på egen hand. Tecknen är ogranskade utkast.">
+<meta name="theme-color" content="#0f5e66">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design.css">
+<style>
+*{box-sizing:border-box}
+body{font:1.0625rem/1.5 var(--typsnitt);margin:0;background:var(--yta);color:var(--text);overflow-wrap:anywhere}
+main{max-width:26.25rem;margin:0 auto;padding:var(--s-4) var(--s-4) var(--s-5)}
+h1{font-size:var(--t-4);line-height:1.15;margin:0 0 var(--s-2);letter-spacing:-.01em}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
+.katrad{border-top:1px solid var(--kant);padding:var(--s-2) 0}
+.katrad:first-of-type{border-top:0}
+.katrad label{display:flex;gap:var(--s-2);align-items:center;min-height:44px;cursor:pointer}
+.katrad input{width:1.4rem;height:1.4rem;flex:0 0 auto}
+.katrad details{margin:0 0 0 calc(1.4rem + var(--s-2));font-size:var(--t-1);color:var(--text-2)}
+.katrad summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.katrad ul{margin:0;padding:0;list-style:none}
+.katrad li{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-2);align-items:center;margin:var(--s-1) 0}
+#borja:disabled{opacity:.55;cursor:not-allowed}
+#laddfel{padding:var(--s-4);background:var(--fel-ljus);border-radius:var(--rund);text-align:center}
+footer{max-width:26.25rem;margin:0 auto;padding:var(--s-2) var(--s-4) var(--s-5);color:var(--text-2)}
+footer p{margin:var(--s-2) 0}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var(--s-3)}
+</style>
+</head>
+<body>
+<main id="plugg">
+  <h1>Pluggkort</h1>
+  <p class="ingress">Plugga tecken på egen hand. Välj kategorier och se hur många tecken som sitter, är på tur och är nya.</p>
+  <p id="laddfel" role="alert" hidden>Tecknen gick inte att läsa in. Ladda om sidan.</p>
+  <form class="kort" id="kategoriform" onsubmit="return false">
+    <fieldset id="kategorier">
+      <legend>Kategorier</legend>
+    </fieldset>
+    <p class="hint" id="summa" role="status"></p>
+  </form>
+  <button type="button" class="stor" id="borja" disabled aria-describedby="borja-hint">Börja plugga</button>
+  <p class="hint" id="borja-hint">Börja plugga kommer snart.</p>
+</main>
+<footer class="sidfot">
+  <p>Svenskt teckenspråk (STS), inte TAKK. Alla tecken är <span class="utkastmarke">Utkast</span> tills döva granskare har godkänt dem. Pluggkort ersätter inte en kurs eller döva lärare.</p>
+  <p>Tecknen är maskinomvandlade utkast med underlag från <a href="https://teckensprakslexikon.su.se/" target="_blank" rel="noopener">Svenskt teckenspråkslexikon, Stockholms universitet</a>. Teckendatat får användas under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (ingen kommersiell användning).</p>
+  <p>Valda kategorier och dina lådor sparas bara i den här webbläsaren. Inget skickas någonstans.</p>
+  <nav aria-label="Mer om projektet">
+    <a href="./">Till spelet Passa tecknet</a>
+  </nav>
+</footer>
+<script src="./kort.js"></script>
+<script src="./spel.js"></script>
+<script src="./plugg.js"></script>
+<script>
+(function () {
+  const P = window.PluggSkarm, S = window.PassaSpel;
+  const $ = (id) => document.getElementById(id);
+
+  function lasSparat() {
+    try { return P.tolkaSparat(localStorage.getItem(P.NYCKEL)); } catch (e) { return P.tolkaSparat(null); }
+  }
+  function spara(sparat) {
+    try { localStorage.setItem(P.NYCKEL, P.sparatTillText(sparat)); } catch (e) { /* privat läge: valet sparas inte */ }
+  }
+  async function hamta(url, reserv) {
+    try { const r = await fetch(url); if (!r.ok) throw new Error(url); return await r.json(); }
+    catch (e) { if (reserv !== undefined) return reserv; throw e; }
+  }
+
+  async function start() {
+    let recept, omfang, granskning;
+    try {
+      recept = await hamta('../data/tecken.json');
+      omfang = await hamta('../data/omfang.json', {});
+      granskning = await hamta('../data/granskning.json', null); // fel: alla visas som utkast (F3)
+    } catch (e) { $('laddfel').hidden = false; return; }
+
+    const sparat = lasSparat();
+    const tecken = P.teckenMedKategori(recept, omfang);
+    const namn = { [P.OVRIGT]: 'Övrigt' };
+    const ordning = {};
+    for (const k of (omfang.kategorier || [])) { namn[k.id] = k.namn || k.id; ordning[k.id] = k.ordning || 0; }
+    const kategorier = [...new Set(tecken.map((t) => t.kategori))]
+      .sort((a, b) => (ordning[a] ?? 999) - (ordning[b] ?? 999));
+    // Första besöket: alla kategorier är ikryssade tills man ändrar något.
+    const forsta = localStorage.getItem(P.NYCKEL) === null;
+    const valda = new Set(forsta ? kategorier : sparat.valda);
+
+    const falt = $('kategorier');
+    const rader = {};
+    for (const kat of kategorier) {
+      const rad = document.createElement('div');
+      rad.className = 'katrad';
+      const lab = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox'; box.name = 'kategori'; box.value = kat; box.checked = valda.has(kat);
+      const text = document.createElement('span');
+      lab.append(box, text);
+      // F4: varje tecken som är utkast får märket och lexikonlänken.
+      const det = document.createElement('details');
+      const sum = document.createElement('summary');
+      sum.textContent = 'Visa tecknen';
+      const lista = document.createElement('ul');
+      for (const t of tecken.filter((x) => x.kategori === kat)) {
+        const li = document.createElement('li');
+        const ord = document.createElement('span');
+        ord.textContent = (recept[t.id] && recept[t.id].ord) || t.id;
+        li.append(ord);
+        if (S.arUtkast(granskning, t.id)) {
+          const marke = document.createElement('span');
+          marke.className = 'utkastmarke'; marke.textContent = 'Utkast';
+          li.append(' ', marke);
+        }
+        const lank = S.lexikonLank(recept[t.id] && recept[t.id].lex);
+        if (lank) {
+          const a = document.createElement('a');
+          a.href = lank; a.target = '_blank'; a.rel = 'noopener';
+          a.textContent = 'Se tecknet i lexikonet';
+          li.append(' ', a);
+        }
+        lista.append(li);
+      }
+      det.append(sum, lista);
+      rad.append(lab, det);
+      falt.append(rad);
+      rader[kat] = text;
+      box.addEventListener('change', () => {
+        if (box.checked) valda.add(kat); else valda.delete(kat);
+        sparat.valda = kategorier.filter((k) => valda.has(k));
+        spara(sparat);
+        visa();
+      });
+    }
+
+    function visa() {
+      const r = P.raknaPerKategori(tecken, sparat.lador, Date.now());
+      let paTur = 0, nya = 0;
+      for (const kat of kategorier) {
+        rader[kat].textContent = P.kategoriEtikett(namn[kat] || kat, r[kat]);
+        if (valda.has(kat)) { paTur += r[kat].paTur; nya += r[kat].nya; }
+      }
+      $('summa').textContent = valda.size
+        ? `Valt: ${paTur} på tur och ${nya} nya.`
+        : 'Kryssa i minst en kategori.';
+    }
+    visa();
+  }
+  start();
+})();
+</script>
+</body>
+</html>

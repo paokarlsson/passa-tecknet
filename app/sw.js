@@ -7,6 +7,8 @@ const FILER = [
   './index.html',
   './spel.js',
   './kort.js',
+  './plugg.html',
+  './plugg.js',
   './design.css',
   './manifest.webmanifest',
   './ikoner/ikon.svg',
