@@ -190,9 +190,10 @@ const STEGTYPER = new Set([...fs.readFileSync(path.join(ROT, 'motor', 'engine.js
 const giltigtHall = (h) => { try { Tecken.hall(h); return true; } catch (e) { return false; } };
 
 test('B25: varje token är ett receptfält som motorn kan läsa (inga beskrivande platshållare)', () => {
-  const FALT = ['form', 'start.lage', 'start.kontakt', 'steg.typ', 'steg.hall', 'steg.u', 'steg.w', 'steg.fingrar', 'steg.tvahand', ...RELATIONSFALT,
+  const FALT = ['form', 'start.lage', 'start.kontakt', 'steg.typ', 'steg.hall', 'steg.u', 'steg.w', 'steg.fingrar', 'steg.tvahand', 'steg.langd', ...RELATIONSFALT,
     'rikt', 'vrid', 'avgr', // B39: attityd (rikt, vrid) och avgränsare (avgr)
-    'vaxelvis']; // B42 (sprint 52): växelvis är ett receptfält (vaxelvis: true) som motorn läser
+    'vaxelvis', // B42 (sprint 52): växelvis är ett receptfält (vaxelvis: true) som motorn läser
+    'steg.tur']; // E4 (sprint 62): fram och tillbaka, lex2recept skriver ut det som motorns upprepa-steg
   assert.ok(STEGTYPER.has('för') && STEGTYPER.has('cirkel'), 'stegtyperna ska gå att läsa ur motorn');
   for (const r of tabell().rader) {
     if (!r.token) continue;
@@ -207,6 +208,7 @@ test('B25: varje token är ett receptfält som motorn kan läsa (inga beskrivand
       if (falt === 'rikt' || falt === 'vrid') assert.ok(['fram', 'upp', 'ned', 'vänster', 'höger', 'in'].includes(v), r.kod + ': okänd attityd ' + v);
       if (falt === 'avgr') assert.equal(v, true, r.kod);
       if (falt === 'vaxelvis') assert.equal(v, true, r.kod);
+      if (falt === 'steg.tur') assert.equal(v, true, r.kod);
       if (falt === 'steg.fingrar') assert.ok(['spela', 'strö', 'vinka'].includes(v), r.kod + ': okänd fingerrörelse ' + v);
       if (falt === 'steg.tvahand') assert.ok(['divergera', 'konvergera', 'studs'].includes(v), r.kod + ': okänd tvåhandsrörelse ' + v);
       if (falt === 'steg.relation') assert.ok(['kors', 'hakning', 'flatas'].includes(v), r.kod + ': okänd relation ' + v);
@@ -279,25 +281,32 @@ test('B26: rörelsekodpunkter i hela urvalet som saknar rad (kräver lokal lexik
 // B26 klar: rörelsekodpunkterna i urvalets transkriptioner med lexikon-id där de förekommer.
 // Utdraget i test/fixtur har bara en del av urvalet, så listan står här och jämförs med
 // den lokala lexikondumpen när den finns (testet nedan).
+// E4 (sprint 62): jag (U+10C984 inåt) och Familj, Mat och fika lades till i urvalet.
 const URVAL_RORELSE = {
-  'U+10C963': ['00032', '02664', '02842', '02890', '05382', '10053', '15606', '15855'],
+  'U+10C963': ['00032', '00257', '02664', '02842', '02890', '05382', '05491', '10053', '15606', '15855'],
+  'U+10C964': ['03513'],
+  'U+10C965': ['03563'],
   'U+10C966': ['02570', '19924'],
-  'U+10C967': ['00594', '05382', '10053'],
-  'U+10C968': ['02158'],
-  'U+10C970': ['02042'],
-  'U+10C971': ['00083', '00274', '00278', '00646', '01377', '02842', '02847', '05382', '15606'],
+  'U+10C967': ['00594', '01939', '05382', '10053', '19918'],
+  'U+10C968': ['02158', '05627'],
+  'U+10C96F': ['05491'],
+  'U+10C970': ['02042', '20361'],
+  'U+10C971': ['00083', '00274', '00278', '00646', '01377', '02842', '02847', '05382', '15606', '24114'],
   'U+10C972': ['02365', '02570', '05382'],
-  'U+10C979': ['00646'],
-  'U+10C97B': ['00123', '00644', '01267', '11736'],
+  'U+10C975': ['00275', '02817'],
+  'U+10C978': ['00257'],
+  'U+10C979': ['00646', '24114'],
+  'U+10C97B': ['00123', '00257', '00644', '01267', '01938', '01939', '04538', '11736', '19918'],
   'U+10C97D': ['02842', '15606'],
   'U+10C97E': ['00083', '00278', '00646'],
   'U+10C97F': ['01377'],
   'U+10C983': ['00032', '00278', '03176', '03442'],
+  'U+10C984': ['02798'],
   'U+10C985': ['00644'],
-  'U+10C986': ['00083', '00123', '09027', '11736'],
+  'U+10C986': ['00083', '00123', '09027', '11736', '24114'],
   'U+10C988': ['05382'],
-  'U+10C989': ['00274', '00646', '02042', '02847'],
-  'U+10C98A': ['02365', '02570', '05382'],
+  'U+10C989': ['00274', '00646', '02042', '02847', '20361', '24114'],
+  'U+10C98A': ['02365', '02570', '05382', '05491'],
 };
 
 test('B26 klar: varje rörelsekodpunkt i urval.csv har en rad med rätt förekomst (0 saknas)', () => {
@@ -524,6 +533,9 @@ test('B39: täckningen mot lexikondumpen är minst 40 % (kräver lokal lexikondu
 const B39_EXTRA = ['U+10C925', 'U+10C94C', 'U+10C929', 'U+10C946', 'U+10C913', 'U+10C900',
   'U+10C984', 'U+10C962', 'U+10C978', 'U+10C975', 'U+10C964', 'U+10C980', 'U+10C98B', 'U+10C96F'];
 
+// Sprint 62 (E4): i sidled (U+10C964) och inåt (U+10C984) avgjordes för syster och jag.
+const E4_AVGJORDA = ['U+10C975', 'U+10C978', 'U+10C96F', 'U+10C964', 'U+10C984'];
+
 test('B39: de 14 extra raderna har öppen fråga, tom forekomst och nämns i beskrivningen (B40)', () => {
   const t = tabell();
   const rader = new Map(t.rader.map((r) => [r.kod, r]));
@@ -534,8 +546,14 @@ test('B39: de 14 extra raderna har öppen fråga, tom forekomst och nämns i bes
     assert.ok(r, 'rad saknas för ' + kod);
     assert.ok(['handform', 'läge', 'rorelse'].includes(r.grupp), kod);
     assert.ok(typeof r.fraga === 'string' && r.fraga.trim(), kod + ': ska ha en öppen fråga');
-    assert.equal(r['regel-ok'], '', kod);
-    assert.deepEqual(r.forekomst, [], kod);
+    // E4 (sprint 61): de korta rörelserna och bågen är avgjorda (regel-ok) och används av urvalet.
+    if (E4_AVGJORDA.includes(kod)) {
+      assert.match(r['regel-ok'], /^\d{4}-\d{2}-\d{2}$/, kod);
+      assert.deepEqual([...r.forekomst].sort(), URVAL_RORELSE[kod], kod);
+    } else {
+      assert.equal(r['regel-ok'], '', kod);
+      assert.deepEqual(r.forekomst, [], kod);
+    }
     const namn = r.grupp === 'rorelse' ? kod : r.namn.replace(/hand(en)?$/, '').replace(/et$|an$/, '');
     assert.ok(t.beskrivning.includes(namn), kod + ' (' + r.namn + ') ska nämnas i beskrivningen');
   }

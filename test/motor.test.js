@@ -37,8 +37,8 @@ test('arAndlig hittar NaN och Infinity med sökväg', () => {
   assert.doesNotThrow(() => arAndlig({ a: [1, 2, { b: 'text' }] }, 'z'));
 });
 
-test('tio förvalda tecknare finns', () => {
-  assert.strictEqual(TeckenUtseende.FORVAL.length, 10);
+test('minst tio förvalda tecknare finns', () => {
+  assert.ok(TeckenUtseende.FORVAL.length >= 10); // K6: Sam och Jonas tillkom i sprint 61
 });
 
 for (const u of TeckenUtseende.FORVAL) {

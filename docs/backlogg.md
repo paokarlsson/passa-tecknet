@@ -130,7 +130,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | F6 | Döva testar: läsbarhet och provspel | 4 Provspel | Måste | Att göra | L | Döva tecknare läser tecknen utan facit, med målet 9 av 10 rätt för varje tecken. Döva och teckenspråkiga har provspelat och sagt vad som känns fel, och de har inte hittat något som kräver hörsel. | F2 |
 | F7 | Rättning och omgranskning | 2 Prototyp | Måste | Struken | S | Inbakad i F2: Granskningsläge i appen med munnen för sig, rättning och omgranskning | F2 |
 | F8 | Feedback på tecken via tre prickar | 2 Prototyp | Måste | Klar | M | En meny med tre prickar vid tecknaren (i spelet, pluggläget och QA-arket) har valet Tecknet ser fel ut. Man kryssar i vad som är fel (handform, läge, rörelse, riktning, mun eller ansikte, fel tecken, annat) och kan skriva en kommentar. Varje feedback sparas som JSON i webbläsaren med tecken-id, receptets version eller hash, appversion, nivå, tecknare, vinkel, fart och tid. Dela feedback skickar en JSON-fil via mobilens dela-meny (navigator.share), med kopiera eller ladda ner som reserv. Ingen server och inget konto. Testat i Node och Playwright på 390 px. | O6, R2 |
-| F9 | Läs in delad feedback | 2 Prototyp | Måste | Att göra | S | verktyg/feedback.mjs läser in delade JSON-filer till data/feedback/, slår ihop dubbletter och skriver en lista över flaggade tecken med antal och vanligaste fel, per receptversion. Feedback på en äldre receptversion räknas som åtgärdad när receptet ändrats. Listan styr vilka tecken som rättas eller granskas först. Tester i Node. | F8 |
+| F9 | Läs in delad feedback | 2 Prototyp | Måste | Klar | S | verktyg/feedback.mjs läser in delade JSON-filer till data/feedback/, slår ihop dubbletter och skriver en lista över flaggade tecken med antal och vanligaste fel, per receptversion. Feedback på en äldre receptversion räknas som åtgärdad när receptet ändrats. Listan styr vilka tecken som rättas eller granskas först. Tester i Node. | F8 |
 
 
 ## Spelet: Passa tecknet
@@ -158,14 +158,14 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | H1 | Vad betyder tecknet? | 2 Prototyp | Måste | Klar | S | Grundsorten: se tecknet och välj ord. | G3 |
 | H2 | Bara munnen | 3 Innehåll | Bör | Att göra | S | Närbild på munnen, händerna syns inte. | A11 |
 | H3 | Udda fågeln | 3 Innehåll | Bör | Att göra | S | Fyra tecken där tre har samma handform eller läge. Vilket sticker ut? | B3 |
-| H4 | Sorter som ändrar visningen: Spegeln, Snabbare och snabbare och Ny tecknare | 3 Innehåll | Bör | Att göra | M | Tre sorter finns i spelet. I Spegeln visas tecknet vänsterhänt eller från sidan. I Snabbare och snabbare börjar tecknet i kvarts fart och ökar tills någon svarar. I Ny tecknare visas samma tecken med en okänd, slumpad tecknare varje gång. Alla tre har Node-tester. | G3, K3 |
+| H4 | Sorter som ändrar visningen: Spegeln och Snabbare och snabbare | 3 Innehåll | Bör | Att göra | M | Två sorter finns i spelet. I Spegeln visas tecknet vänsterhänt eller från sidan. I Snabbare och snabbare börjar tecknet i kvarts fart och ökar tills någon svarar. Ramverket för sorter som ändrar visningen byggs en gång. Båda har Node-tester. | G3, K3 |
 | H5 | Snabbare och snabbare | 3 Innehåll | Bör | Struken | S | Inbakad i H4: Sorter som ändrar visningen: Spegeln, Snabbare och snabbare och Ny tecknare | G3 |
 | H6 | Bokstavera | 3 Innehåll | Måste | Struken | S | Inbakad i B11: Handalfabetet och sorten Bokstavera | B11 |
 | H7 | Hur många? | 3 Innehåll | Måste | Struken | S | Inbakad i B12: Siffror och tid: recept för tal, tecknen för tid och dagar, och sorten Hur många? | B12 |
 | H8 | Vad säger tecknaren? | 3 Innehåll | Måste | Att göra | M | Se en mening och välj rätt översättning. | D4 |
 | H9 | Fråga eller inte? | 3 Innehåll | Bör | Att göra | S | Samma tecken med olika ansikte. Är det en fråga? | C7 |
 | H10 | Pussla meningen | 3 Innehåll | Bör | Att göra | M | Lägg tecknen i rätt ordning så att meningen stämmer. | D1 |
-| H11 | Ny tecknare | 3 Innehåll | Måste | Klar | S | Inbakad i H4: Sorter som ändrar visningen: Spegeln, Snabbare och snabbare och Ny tecknare | K3 |
+| H11 | Ny tecknare | 3 Innehåll | Måste | Klar | S | Samma tecken, en okänd tecknare varje gång (klar i sprint 60). | K3 |
 | H12 | Svara i tecken | 4 Provspel | Kan | Att göra | M | Tecknaren frågar, spelaren svarar ja eller nej med huvudet och nästa spelare dömer. | C7 |
 
 ## Pluggkort
@@ -201,7 +201,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | K3 | Tecknaren varierar alltid | 3 Innehåll | Måste | Klar | S | I spelet och i pluggläget byts tecknaren för varje tecken på alla nivåer, bland de tio färdiga och slumpade tecknare (hudton, hår, ålder, kläder, huvudbonad). Samma tecknare kommer inte två gånger i rad. Ett test visar att minst fem olika tecknare syns på tio tecken. | K1 |
 | K4 | Hatt och hår krockar inte med handen | 2 Prototyp | Måste | Klar | S | Tecken vid pannan och huvudet ser rätt ut med hatt, keps, sjal och långt hår. | B14 |
 | K5 | Snabbt byte av tecknare | 2 Prototyp | Måste | Struken | S | Inbakad i L3: Mät på riktiga mobiler: bildfrekvens och byte av tecknare | L3 |
-| K6 | Fler kroppar | 5 Lansering | Bör | Att göra | M | Fler åldrar och kroppstyper, och en tecknare i rullstol. | K1 |
+| K6 | Fler kroppar | 5 Lansering | Bör | Klar | M | Fler åldrar och kroppstyper, och en tecknare i rullstol. | K1 |
 | K7 | Spelarens egen tecknare | 5 Lansering | Kan | Att göra | M | Varje spelare kan bygga sin figur, som tecknar när det är deras tur. | K1 |
 
 ## Appen och tekniken

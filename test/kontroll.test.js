@@ -510,8 +510,8 @@ test('tillbehorKapslar: inga kapslar utan huvudbonad och med kort hår', () => {
   for (const h of ['långt', 'knut', 'hästsvans', 'afro', 'lockigt']) assert.ok(U.tillbehorKapslar({ huvudbonad: 'ingen', har: h }).length > 0, h);
 });
 
-test('tillbehorKapslar: alla 10 förvalda tecknare ger ändliga kapslar', () => {
-  assert.strictEqual(U.FORVAL.length, 10);
+test('tillbehorKapslar: alla förvalda tecknare (minst 10) ger ändliga kapslar', () => {
+  assert.ok(U.FORVAL.length >= 10, 'minst 10 förval'); // K6: Sam och Jonas tillkom i sprint 61
   for (const u of U.FORVAL) {
     for (const k of U.tillbehorKapslar(u)) {
       assert.ok([...k.a, ...k.b, k.r].every(Number.isFinite), `${u.namn}: ${k.namn}`);

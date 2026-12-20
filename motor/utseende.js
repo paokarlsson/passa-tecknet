@@ -26,7 +26,7 @@
     har: ['kort', 'snagg', 'flint', 'page', 'långt', 'knut', 'hästsvans', 'lockigt', 'afro'],
     harfarg: Object.keys(HARFARG),
     kon: ['kvinna', 'man', 'neutral'],
-    alder: ['barn', 'vuxen', 'äldre'],
+    alder: ['barn', 'tonåring', 'vuxen', 'äldre'],
     kropp: ['smal', 'medel', 'kraftig', 'rund'],
     skagg: ['inget', 'stubb', 'mustasch', 'skägg'],
     overdel: ['tröja', 't-shirt', 'huvtröja', 'skjorta'],
@@ -39,6 +39,7 @@
     hud: 1, har: 'kort', harfarg: 'mörkbrun', kon: 'neutral', alder: 'vuxen', kropp: 'medel', skagg: 'inget', glasogon: false,
     overdel: 'tröja', overdelFarg: 'auto', underdel: 'byxor', underdelFarg: 'grafit', skor: 'sneakers', skorFarg: 'vit',
     huvudbonad: 'ingen', huvudbonadFarg: 'vinröd',
+    rullstol: false,                                       // K6: tecknaren sitter i rullstol
   };
   const FORVAL = [
     { namn: 'Alma', hud: 0, har: 'långt', harfarg: 'blond', kon: 'kvinna', kropp: 'medel', overdel: 'tröja', overdelFarg: 'marin', underdel: 'byxor', underdelFarg: 'jeans', skor: 'sneakers', skorFarg: 'vit' },
@@ -51,6 +52,12 @@
     { namn: 'Amara', hud: 4, har: 'afro', harfarg: 'svart', kon: 'kvinna', kropp: 'kraftig', overdel: 'tröja', overdelFarg: 'gul', underdel: 'byxor', underdelFarg: 'vinröd', skor: 'kängor', skorFarg: 'svart' },
     { namn: 'Tage', hud: 1, har: 'lockigt', harfarg: 'röd', kon: 'neutral', alder: 'barn', kropp: 'medel', overdel: 't-shirt', overdelFarg: 'röd', underdel: 'shorts', underdelFarg: 'jeans', skor: 'sneakers', skorFarg: 'gul', huvudbonad: 'mössa', huvudbonadFarg: 'marin' },
     { namn: 'Ravi', hud: 4, har: 'kort', harfarg: 'svart', kon: 'man', kropp: 'smal', skagg: 'mustasch', glasogon: true, overdel: 'huvtröja', overdelFarg: 'vit', underdel: 'byxor', underdelFarg: 'jeans', skor: 'sandaler', skorFarg: 'brun' },
+    // K6 (sprint 61): en tonåring och en vuxen med rund kropp (förut hade bara en äldre den kroppstypen).
+    { namn: 'Sam', hud: 4, har: 'afro', harfarg: 'svart', kon: 'neutral', alder: 'tonåring', kropp: 'smal', overdel: 'huvtröja', overdelFarg: 'ljusblå', underdel: 'byxor', underdelFarg: 'svart', skor: 'sneakers', skorFarg: 'vit' },
+    { namn: 'Jonas', hud: 2, har: 'kort', harfarg: 'brun', kon: 'man', kropp: 'rund', skagg: 'skägg', overdel: 't-shirt', overdelFarg: 'grafit', underdel: 'byxor', underdelFarg: 'jeans', skor: 'sneakers', skorFarg: 'svart' },
+    // K6 (sprint 62): den första tecknaren i rullstol. Kön, ålder och kropp som Alma, så att
+    // rörelsemåtten är prövade; rullstolen ändrar inga mått för armarna.
+    { namn: 'Nora', hud: 2, har: 'hästsvans', harfarg: 'brun', kon: 'kvinna', kropp: 'medel', overdel: 'tröja', overdelFarg: 'vinröd', underdel: 'byxor', underdelFarg: 'marin', skor: 'kängor', skorFarg: 'svart', rullstol: true },
   ];
 
   // ---------------------------------------------------------------- färghjälp
@@ -77,6 +84,8 @@
   };
   const ALDER = {
     barn: { skala: 0.86, huvud: 1.12, axel: 0.86, armL: 0.93, armR: 0.84, benL: 0.86, oga: 1.16, rynkor: 0, hand: 0.9 },
+    // K6: tonåringens mått ligger mellan barn och vuxen
+    tonåring: { skala: 0.94, huvud: 1.05, axel: 0.93, armL: 0.97, armR: 0.93, benL: 0.95, oga: 1.06, rynkor: 0, hand: 0.96 },
     vuxen: { skala: 1, huvud: 1, axel: 1, armL: 1, armR: 1, benL: 1, oga: 1, rynkor: 0, hand: 1 },
     äldre: { skala: 0.98, huvud: 1, axel: 0.97, armL: 1, armR: 0.96, benL: 0.98, oga: 0.94, rynkor: 1, hand: 1 },
   };
@@ -89,6 +98,8 @@
     u = Object.assign({}, STANDARD, u);
     const hud = HUD[u.hud] || HUD[1], K = KON[u.kon] || KON.neutral, B = KROPP[u.kropp] || KROPP.medel, A = ALDER[u.alder] || ALDER.vuxen;
     const barn = u.alder === 'barn';
+    // K6: en tonåring har barnets ansikte bara delvis, och skägget blir högst stubb.
+    const skagg = barn ? 'inget' : u.alder === 'tonåring' && u.skagg !== 'inget' ? 'stubb' : u.skagg;
     const axelbredd = K.axel * A.axel * (0.62 + 0.38 * B.b);
     const balB = axelbredd + 0.012 * B.b, balD = 0.1 * B.d * (u.kon === 'kvinna' ? 0.95 : 1);
     const byst = barn ? 0 : K.byst, mage = B.mage;
@@ -109,13 +120,14 @@
       val: u,
       matt,
       skala: A.skala,
+      rullstol: !!u.rullstol,                            // K6: ritas sittande i rullstol, måtten är desamma
       kropp: {
         balB, balD, midja: Math.min(1.08, K.midja + B.midja), hoft: Math.min(1.12, K.hoft + B.midja * 0.6), byst, mage,
         armR: K.arm * B.arm * A.armR, halsR: K.hals * B.hals * (barn ? 0.86 : 1), benR: K.ben * B.ben * (barn ? 0.84 : 1), benL: A.benL,
       },
       ansikte: {
         kake: barn ? -0.04 : K.kake + B.ansikte * 0.6, bredd: K.bredd + B.ansikte, oga: A.oga, brynR: K.brynR * (barn ? 0.85 : 1),
-        fransar: K.fransar, rynkor: A.rynkor, skagg: barn ? 'inget' : u.skagg, glasogon: !!u.glasogon, kind: barn ? 0.5 : 0.38,
+        fransar: K.fransar, rynkor: A.rynkor, skagg, glasogon: !!u.glasogon, kind: barn ? 0.5 : 0.38,
       },
       plagg: { overdel: u.overdel, underdel: u.underdel, skor: u.skor, huvudbonad: u.huvudbonad, har: u.har },
       farg: {
@@ -178,13 +190,15 @@
     // från den, så att den ritade kroppen (los().kropp) och rörelsemåtten (los().matt) är
     // samma kropp. Annars kunde handen gå upp till 11 cm in i en ritad rund mage eller
     // 4,6 cm in i bröstet vid kontakt, och ett barn kunde få en vuxens armar.
-    const mallF = fro !== null ? Object.assign({}, STANDARD, v(FORVAL)) : null;
-    const alder = mallF ? mallF.alder : v(['vuxen', 'vuxen', 'vuxen', 'äldre', 'barn']), kon = mallF ? mallF.kon : v(VAL.kon);
+    // K6: rullstolsförvalen är inte kroppsmallar (deras mått finns redan bland de andra), så att
+    // de frön som fanns före Nora ger samma val som förut.
+    const mallF = fro !== null ? Object.assign({}, STANDARD, v(FORVAL.filter((f) => !f.rullstol))) : null;
+    const alder = mallF ? mallF.alder : v(['vuxen', 'vuxen', 'vuxen', 'äldre', 'barn', 'tonåring']), kon = mallF ? mallF.kon : v(VAL.kon);
     const hud = v(VAL.hud);
     const u = {
-      hud, kon, alder, kropp: mallF ? mallF.kropp : v(VAL.kropp), har: v(alder === 'barn' ? VAL.har.filter((h) => h !== 'flint') : VAL.har),
+      hud, kon, alder, kropp: mallF ? mallF.kropp : v(VAL.kropp), har: v(alder === 'barn' || alder === 'tonåring' ? VAL.har.filter((h) => h !== 'flint') : VAL.har),
       harfarg: alder === 'äldre' ? v(['grå', 'vit', 'grå', 'mörkbrun']) : hud >= 3 ? v(['svart', 'svart', 'mörkbrun']) : v(['svart', 'mörkbrun', 'brun', 'blond', 'röd']),
-      skagg: kon === 'kvinna' || alder === 'barn' ? 'inget' : v(['inget', 'inget', 'stubb', 'mustasch', 'skägg']),
+      skagg: kon === 'kvinna' || alder === 'barn' ? 'inget' : alder === 'tonåring' ? v(['inget', 'inget', 'stubb']) : v(['inget', 'inget', 'stubb', 'mustasch', 'skägg']),
       glasogon: slump() < 0.3,
       overdel: v(VAL.overdel), overdelFarg: 'auto', underdel: kon === 'man' ? v(['byxor', 'byxor', 'shorts']) : v(VAL.underdel),
       underdelFarg: v(['grafit', 'jeans', 'svart', 'beige', 'vinröd', 'marin', 'brun']),
@@ -196,6 +210,9 @@
     // välj bland de överdelsfärger som ger händerna tydlig kontrast
     const bra = VAL.tyg.filter((t) => kontrast(HUD[hud].hud, TYG[t]) >= 2.6);
     u.overdelFarg = v(bra.length ? bra : [autoFarg(hud)]);
+    // K6: ungefär var åttonde vuxen eller äldre tecknare sitter i rullstol. Dras sist, så att
+    // alla tidigare val för ett frö är oförändrade.
+    u.rullstol = (alder === 'vuxen' || alder === 'äldre') && slump() < 1 / 8;
     if (fro !== null) {
       u.namn = 'Okänd tecknare';
       u.fro = fro;
@@ -259,10 +276,10 @@
    * varken samma id eller samma nyckel (hudton, hår, ålder och kläder) som forra.
    * Returnerar ett nytt utseendeobjekt med id ('Alma' … eller 'slump-<n>'). */
   let slumpNr = 0;
-  /** Det som gör två tecknare lika för ögat: hudton, hår, ålder och kläder. */
+  /** Det som gör två tecknare lika för ögat: hudton, hår, ålder, kläder och rullstol (K6). */
   function tecknarNyckel(u) {
     u = Object.assign({}, STANDARD, u);
-    return [u.hud, u.har, u.harfarg, u.alder, u.overdel, u.overdelFarg, u.underdel, u.underdelFarg].join('|');
+    return [u.hud, u.har, u.harfarg, u.alder, u.overdel, u.overdelFarg, u.underdel, u.underdelFarg, u.rullstol ? 'rullstol' : 'står'].join('|');
   }
   function nastaTecknare(forra, slump) {
     slump = slump || Math.random;
@@ -283,5 +300,5 @@
     return Object.assign({ id: f.namn }, f);
   }
 
-  root.TeckenUtseende = { HUD, HARFARG, TYG, VAL, STANDARD, FORVAL, HATT, los, slumpa, kontrast, autoFarg, tillbehorKapslar, nastaTecknare, tecknarNyckel, mulberry32, nyttFro, intervall };
+  root.TeckenUtseende = { HUD, HARFARG, TYG, VAL, STANDARD, FORVAL, HATT, los, slumpa, kontrast, autoFarg, tillbehorKapslar, nastaTecknare, tecknarNyckel, mulberry32, nyttFro, intervall, ALDER };
 })(typeof window !== 'undefined' ? window : globalThis);

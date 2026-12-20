@@ -7,7 +7,8 @@
     "test": "node --test \"test/**/*.test.js\"",
     "bygg": "node verktyg/bygg-sajt.mjs _site",
     "snapshot": "node verktyg/snapshot.mjs",
-    "tecken": "node verktyg/tecken.mjs"
+    "tecken": "node verktyg/tecken.mjs",
+    "feedback": "node verktyg/feedback.mjs"
   },
   "devDependencies": {
     "three": "0.170.0"

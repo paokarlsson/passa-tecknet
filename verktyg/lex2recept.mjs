@@ -74,6 +74,36 @@ const SIDHUVUD = new Set(['öra', 'tinning']);
 const KLAM_PANNA = 0.08;
 const FRAM_PANNA = 0.04;
 const HUVUD_TOPP = new Set(['panna', 'hjässa', 'pannsida']);
+// E4 (sprint 61): korta rörelser. 'förs kort framåt' (U+10C975) och 'förs kort nedåt' (U+10C978)
+// har token steg.langd LANGD_KORT i symboler.json: en kort rörelse på 0,06 m och 0,3 s, samma
+// längd som halva för-rörelsen före vrid eller slå (sprint 58). du (02817), din (00275), barn (00257).
+// jag (02798) parkerades i sprint 61 och får en egen regel i sprint 62 (pekning mot kroppen, nedan).
+export const LANGD_KORT = 0.06;
+// E4 (sprint 62): pekning mot den egna kroppen (jag 02798: 'Pekfingret, inåtriktat och högervänt,
+// förs inåt till kontakt med bröstet'). Ett pekfinger som pekar rakt inåt (rikt 'in') mot bålen
+// bröt handleden (52-64°) och gick in i bålen. Regeln: när pekfingret är inåtriktat och tecknet
+// börjar vid bålen (bröst, mage m.fl., med eller utan kontakt) och förs inåt till kontakt där,
+// - pekar fingret inåt och lite mot kroppens mitt (RIKT_PEK_KROPP, vänster för högerhanden,
+//   speglas av motorn för vänsterhanden), som när man pekar på sig själv med handleden rak,
+// - börjar handen LYFT_PEK_START framför läget (startkontakt med lyft, läge 'bröst') och
+// - rörelsen 'förs inåt till kontakt' blir ett kontaktsteg till samma läge med lyftet
+//   LYFT_KROPP (handen slutar vid ytan, samma lyft som bålens startkontakter).
+// 0 fel i kontrolleraTecken för alla förvalda tecknare (sprint 62).
+// E4 (sprint 62): fram och tillbaka. Rörelserna i sidled (U+10C964), i djupled (U+10C965) och i
+// höjdled (U+10C968) har token steg.tur true i symboler.json: handen förs åt tokenens håll och
+// tillbaka, ett par gånger (upprepa n 2), halva LANGD_FOR och halva TID_FOR per sträcka, som i
+// växelvis (bil). Före sprint 62 blev de bara en sträcka åt första hållet (bror 03563 'förs fram
+// och in ett par gånger', syster 03513 'förs åt vänster och höger ett par gånger', vatten 05627
+// 'förs upp och ner ett par gånger').
+function turOchRetur(s) {
+  if (s.typ !== 'för' || !s.tur) return s;
+  const { tur, ...fram } = s;
+  if (typeof fram.hall !== 'string' || !SIDLED[fram.hall]) return fram;
+  const del = { ...fram, langd: LANGD_FOR / 2, tid: TID_FOR / 2 };
+  return { typ: 'upprepa', n: 2, steg: [del, { ...del, hall: SIDLED[fram.hall] }] };
+}
+export const RIKT_PEK_KROPP = Object.freeze(['in', 'in', 'vänster']);
+export const LYFT_PEK_START = 0.12;
 const SIDLED = { vänster: 'höger', höger: 'vänster', upp: 'ned', ned: 'upp', fram: 'in', in: 'fram' };
 
 function lasRad(rad) {
@@ -107,8 +137,9 @@ function steg(r) {
   if (r.typ === 'för') {
     // Sprint 50: ett för-steg med tvahand får sakna håll (motorns expanderaTvahand väljer det).
     if (!r.hall.length && r.tvahand === undefined) return null;
-    const ut = { typ: 'för', langd: LANGD_FOR, tid: TID_FOR };
+    const ut = { typ: 'för', langd: typeof r.langd === 'number' ? r.langd : LANGD_FOR, tid: TID_FOR };
     if (r.hall.length) ut.hall = hallVarde(r.hall);
+    if (r.tur === true) ut.tur = true;
     return medExtra(ut, r);
   }
   if (r.typ === 'cirkel') {
@@ -240,6 +271,22 @@ function upprepning(alla, start) {
   return ut;
 }
 
+// E4 (sprint 62): pekning mot den egna kroppen. Ger de nya rörelsestegen (och skriver om
+// riktningen och startläget i recept) eller null om regeln inte gäller. Gäller en hand med
+// inåtriktat pekfinger vid bålen, där rörelsen är 'förs inåt' följt av kontakt med samma läge
+// (eller bara kontakten).
+function pekningMotKroppen(recept, alla) {
+  if (recept.V || recept.hander || recept.form !== 'pek' || recept.rikt !== 'in') return null;
+  const lage = recept.start.kontakt ?? recept.start.lage;
+  if (!LYFT_LAGEN.has(lage)) return null;
+  const inat = (x) => x.typ === 'för' && [].concat(x.hall ?? []).every((h) => h === 'in');
+  const rest = alla.length && inat(alla[0]) ? alla.slice(1) : alla;
+  if (rest.length !== 1 || rest[0].typ !== 'kontakt' || rest[0].kontakt !== lage) return null;
+  recept.rikt = [...RIKT_PEK_KROPP];
+  recept.start = { kontakt: lage, lyft: LYFT_PEK_START };
+  return [{ typ: 'kontakt', kontakt: lage, lyft: LYFT_KROPP, tid: TID_FOR }];
+}
+
 // { segment: false } ger beteendet före B36 (hela transkriptionen som ett segment), för
 // jämförelsen före/efter i npm run tecken.
 export function lex2recept(rad, symboler, { segment: dela = true } = {}) {
@@ -273,7 +320,8 @@ export function lex2recept(rad, symboler, { segment: dela = true } = {}) {
     if (h.rikt !== undefined) recept.rikt = h.rikt;
     if (h.vrid !== undefined) recept.vrid = h.vrid;
     recept.start = { lage: 'neutral' };
-    const fram = rorelser.flatMap((s) => [{ ...s, langd: LANGD_FOR / 2, tid: TID_FOR / 2 }, { ...s, hall: SIDLED[s.hall], langd: LANGD_FOR / 2, tid: TID_FOR / 2 }]);
+    // Växelvis går redan fram och tillbaka, så steg.tur (sprint 62) behövs inte här.
+    const fram = rorelser.map(({ tur, ...s }) => s).flatMap((s) => [{ ...s, langd: LANGD_FOR / 2, tid: TID_FOR / 2 }, { ...s, hall: SIDLED[s.hall], langd: LANGD_FOR / 2, tid: TID_FOR / 2 }]);
     recept.steg = [{ typ: 'håll', tid: TID_HALL }, { typ: 'upprepa', n: 2, steg: fram }, { typ: 'håll', tid: TID_HALL }];
     return recept;
   }
@@ -295,6 +343,7 @@ export function lex2recept(rad, symboler, { segment: dela = true } = {}) {
     if (s.lucka) return s;
     alla.push(...s);
   }
+  alla.splice(0, alla.length, ...alla.map(turOchRetur));
   for (let i = 0; i + 1 < alla.length; i++) {
     if (alla[i].typ === 'för' && (alla[i + 1].typ === 'vrid' || alla[i + 1].typ === 'slå')) alla[i] = { ...alla[i], langd: LANGD_FOR_VRID };
   }
@@ -306,6 +355,8 @@ export function lex2recept(rad, symboler, { segment: dela = true } = {}) {
     }
   }
   if (nu.V && !recept.V) recept.V = { ...nu.V, start: { lage: 'neutralmitt' }, steg: [] };
+  const pek = pekningMotKroppen(recept, alla);
+  if (pek) alla.splice(0, alla.length, ...pek);
   const ut = upprepning(alla, recept.start);
   if (ut.lucka) return ut;
   recept.steg = [{ typ: 'håll', tid: TID_HALL }, ...ut, { typ: 'håll', tid: TID_HALL }];

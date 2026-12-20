@@ -547,5 +547,175 @@ test('E4 (sprint 60): sex pekningar och personer ligger i spelet som ogranskade 
     assert.equal(tecken[ord].mun, undefined, 'munspåret är neutralt');
     assert.ok(urval.includes(`\n${lex};${ord};`), `${ord} har sin lexikonrad i urval.csv`);
   }
-  for (const ord of ['jag', 'pojke', 'barn', 'du', 'din', 'vi']) assert.equal(tecken[ord], undefined, `${ord} faller på kontrollerna eller väntar och ligger inte i spelet`);
+  // Sprint 61 (E4): du, din, vi och barn kom in när regelfrågorna avgjordes. Sprint 62: jag kom in
+  // med regeln för pekning mot den egna kroppen (testet nedan); pojke faller fortfarande.
+  assert.equal(tecken.pojke, undefined, 'pojke faller på kontrollerna och ligger inte i spelet');
+});
+
+// E4 (sprint 61): regelfrågorna för korta rörelser är avgjorda. Lexikonraderna (SU, CC BY-NC-SA 4.0)
+// är fixturer: du (02817) och din (00275) har 'förs kort framåt' (U+10C975), barn (00257) har
+// 'förs kort nedåt' (U+10C978) och vi (05491) har bågen (U+10C96F).
+const RADER_61 = {
+  du: ['02817', '\u{10C948}\u{10C934}\u{10C936}\u{10C975}', 'du'],
+  din: ['00275', '\u{10C922}\u{10C935}\u{10C937}\u{10C975}', 'din'],
+  barn: ['00257', '\u{10C922}\u{10C934}\u{10C959}\u{10C963}\u{10C978}\u{10C97B}', 'barn'],
+  // barn (06020, variant): Flata handen, framåtriktad och nedåtvänd, förs kort nedåt.
+  barnKort: ['06020', '\u{10C922}\u{10C934}\u{10C959}\u{10C978}', 'barn'],
+  vi: ['05491', '\u{10C948}\u{10C956}\u{10C958}\u{10C963}\u{10C96F}\u{10C98A}', 'vi'],
+};
+const rad61 = (kod) => symboler.rader.find((r) => r.kod === kod);
+
+test('E4 (sprint 61) regel U+10C975: förs kort framåt blir ett för-steg framåt på 0,06 m och 0,3 s (du)', async () => {
+  const { lex2recept, LANGD_KORT } = await imp('verktyg/lex2recept.mjs');
+  assert.equal(LANGD_KORT, 0.06);
+  assert.match(rad61('U+10C975')['regel-ok'], /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(rad61('U+10C975').token['steg.langd'], 0.06);
+  for (const ord of ['du', 'din']) {
+    const r = lex2recept(RADER_61[ord], symboler);
+    assert.equal(r.lucka, undefined, ord);
+    const for_ = r.steg.filter((s) => s.typ === 'för');
+    assert.deepEqual(for_, [{ typ: 'för', langd: 0.06, tid: 0.3, hall: 'fram' }], ord);
+    assert.deepEqual(valideraRecept(ord, r), []);
+  }
+});
+
+test('E4 (sprint 61) regel U+10C978: förs kort nedåt ger en kort rörelse på 0,06 m och 0,3 s (barn 06020)', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  assert.match(rad61('U+10C978')['regel-ok'], /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(rad61('U+10C978').token['steg.langd'], 0.06);
+  const r = lex2recept(RADER_61.barnKort, symboler);
+  assert.equal(r.lucka, undefined);
+  assert.deepEqual(r.steg.filter((s) => s.typ === 'för'), [{ typ: 'för', langd: 0.06, tid: 0.3, hall: 'ned' }]);
+  assert.deepEqual(valideraRecept('barn', r), []);
+  // barn i spelet (00257): 'förs åt höger med korta upprepade nedåtrörelser' är en sammansatt
+  // rörelse (höger och ned i samma för-steg, upprepad); den första symbolen (förs åt höger) ger längden.
+  const b = lex2recept(RADER_61.barn, symboler);
+  const upp = b.steg.find((s) => s.typ === 'upprepa');
+  assert.ok(upp && [].concat(upp.steg[0].hall).includes('ned'), 'barn 00257 har upprepade rörelser nedåt');
+});
+
+test('E4 (sprint 61) regel U+10C96F: bågen ger en båge i neutralrummet (vi)', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  assert.match(rad61('U+10C96F')['regel-ok'], /^\d{4}-\d{2}-\d{2}$/);
+  const r = lex2recept(RADER_61.vi, symboler);
+  assert.equal(r.lucka, undefined);
+  const b = r.steg.find((s) => s.typ === 'båge');
+  assert.ok(b, 'vi har ett bågsteg');
+  assert.ok(b.langd >= 0.08 && b.langd <= 0.12, 'bågen är ca 0,1 m');
+});
+
+test('E4 (sprint 61): du, din, vi och barn ligger i spelet och klarar kontrollerna för alla förvalda tecknare', () => {
+  ladda();
+  const T = globalThis.Tecken, U = globalThis.TeckenUtseende, K = globalThis.TeckenKontroll;
+  const tecken = JSON.parse(fs.readFileSync(path.join(rot, 'data/tecken.json'), 'utf8'));
+  const granskning = JSON.parse(fs.readFileSync(path.join(rot, 'data/granskning.json'), 'utf8'));
+  const omfang = JSON.parse(fs.readFileSync(path.join(rot, 'data/omfang.json'), 'utf8'));
+  const urval = fs.readFileSync(path.join(rot, 'data/lexikon/urval.csv'), 'utf8');
+  const kat = (ord) => omfang.kategorier.find((k) => k.tecken.includes(ord))?.id;
+  const nya = [['du', '02817', 'pekningar-personer'], ['din', '00275', 'pekningar-personer'],
+    ['vi', '05491', 'pekningar-personer'], ['barn', '00257', 'familj']];
+  try {
+    for (const [ord, lex, k] of nya) {
+      assert.equal(tecken[ord]?.lex, lex, ord);
+      assert.deepStrictEqual(valideraRecept(ord, tecken[ord]), []);
+      for (const u of U.FORVAL) {
+        T.sattFigur(U.los(u).matt);
+        assert.deepStrictEqual(K.kontrolleraTecken(tecken[ord]).fel, [], ord + ' / ' + u.namn);
+      }
+      assert.equal(granskning.tecken[ord]?.status, 'utkast', ord);
+      assert.equal(kat(ord), k, ord);
+      assert.equal(tecken[ord].mun, undefined, 'munspåret är neutralt');
+      assert.ok(urval.includes(`\n${lex};${ord};tydlig-3d;`), ord + ' har sin lexikonrad i urval.csv');
+    }
+  } finally {
+    T.sattFigur();
+  }
+});
+
+// E4 (sprint 62): regeln för pekning mot den egna kroppen. Lexikonraden för jag (02798, SU,
+// CC BY-NC-SA 4.0) är fixtur: 'Pekfingret, inåtriktat och högervänt, förs inåt till kontakt med bröstet'.
+const JAG = ['02798', '\u{10C913}\u{10C948}\u{10C955}\u{10C957}\u{10C984}\u{10C97C}\u{10C91F}', 'jag'];
+
+test('E4 (sprint 62) pekning mot den egna kroppen: jag börjar framför bröstet och förs inåt till kontakt', async () => {
+  const { lex2recept, RIKT_PEK_KROPP, LYFT_PEK_START } = await imp('verktyg/lex2recept.mjs');
+  const r = lex2recept(JAG, symboler);
+  assert.equal(r.lucka, undefined, JSON.stringify(r));
+  assert.equal(r.form, 'pek');
+  assert.deepStrictEqual(r.rikt, [...RIKT_PEK_KROPP], 'pekfingret pekar inåt och lite mot kroppens mitt');
+  assert.ok(RIKT_PEK_KROPP.filter((h) => h === 'in').length > RIKT_PEK_KROPP.length / 2, 'riktningen är mest inåt');
+  assert.deepStrictEqual(r.start, { kontakt: 'bröst', lyft: LYFT_PEK_START }, 'start framför bröstet');
+  const rorelse = r.steg.filter((s) => s.typ !== 'håll');
+  assert.equal(rorelse.length, 1);
+  assert.equal(rorelse[0].typ, 'kontakt');
+  assert.equal(rorelse[0].kontakt, 'bröst');
+  assert.ok(rorelse[0].lyft < LYFT_PEK_START, 'handen förs inåt mot bröstet');
+  assert.deepStrictEqual(valideraRecept('jag', r), []);
+  ladda();
+  const T = globalThis.Tecken, U = globalThis.TeckenUtseende, K = globalThis.TeckenKontroll;
+  try {
+    for (const u of U.FORVAL) {
+      T.sattFigur(U.los(u).matt);
+      assert.deepStrictEqual(K.kontrolleraTecken(r).fel, [], 'jag / ' + u.namn);
+    }
+  } finally {
+    T.sattFigur();
+  }
+});
+
+test('E4 (sprint 62) pekningsregeln gäller bara inåtriktat pekfinger vid bålen', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  // du pekar framåt och påverkas inte.
+  const du = lex2recept(['02817', '\u{10C948}\u{10C934}\u{10C936}\u{10C975}', 'du'], symboler);
+  assert.equal(du.rikt, 'fram');
+  // Samma transkription som jag men med flat hand: regeln gäller inte.
+  const flat = lex2recept(['x', JAG[1].replace('\u{10C948}', '\u{10C922}'), 'x'], symboler);
+  assert.notEqual(JAG[1], JAG[1].replace('\u{10C948}', '\u{10C922}'));
+  if (!flat.lucka) assert.equal(flat.rikt, 'in');
+});
+
+test('E4 (sprint 62) steg.tur: i sidled, djupled och höjdled blir fram och tillbaka ett par gånger', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const sym = symboler;
+  const tur = (kod) => sym.rader.find((x) => x.kod === kod).token['steg.tur'];
+  for (const kod of ['U+10C964', 'U+10C965', 'U+10C968']) assert.equal(tur(kod), true, kod);
+  // vatten 05627: 'förs upp och ner ett par gånger' (andra segmentet).
+  const r = lex2recept(['05627', '\u{10C91B}\u{10C945}\u{10C935}\u{10C936}\u{10C91F}\u{10C960}\u{10C945}\u{10C935}\u{10C936}\u{10C968}', 'vatten'], sym);
+  assert.equal(r.lucka, undefined, JSON.stringify(r));
+  const u = r.steg.find((s) => s.typ === 'upprepa');
+  assert.ok(u, 'ett upprepa-steg');
+  assert.equal(u.n, 2);
+  assert.deepStrictEqual(u.steg.map((s) => s.hall), ['upp', 'ned']);
+  assert.ok(!JSON.stringify(r).includes('"tur"'), 'tur-markören följer inte med till receptet');
+});
+
+test('E4 (sprint 62): jag och Familj, Mat och fika ligger i spelet som ogranskade utkast och klarar kontrollerna', () => {
+  ladda();
+  const T = globalThis.Tecken, U = globalThis.TeckenUtseende, K = globalThis.TeckenKontroll;
+  const tecken = JSON.parse(fs.readFileSync(path.join(rot, 'data/tecken.json'), 'utf8'));
+  const granskning = JSON.parse(fs.readFileSync(path.join(rot, 'data/granskning.json'), 'utf8'));
+  const omfang = JSON.parse(fs.readFileSync(path.join(rot, 'data/omfang.json'), 'utf8'));
+  const urval = fs.readFileSync(path.join(rot, 'data/lexikon/urval.csv'), 'utf8');
+  const kat = (ord) => omfang.kategorier.find((k) => k.tecken.includes(ord))?.id;
+  const nya = [['jag', '02798', 'pekningar-personer'], ['bror', '03563', 'familj'], ['syster', '03513', 'familj'],
+    ['mormor', '01938', 'familj'], ['farfar', '01939', 'familj'], ['familj', '20361', 'familj'],
+    ['bröd', '24114', 'mat-fika'], ['vatten', '05627', 'mat-fika'], ['fika', '04538', 'mat-fika'], ['glass', '19918', 'mat-fika']];
+  try {
+    for (const [ord, lex, k] of nya) {
+      assert.equal(tecken[ord]?.lex, lex, ord);
+      assert.deepStrictEqual(valideraRecept(ord, tecken[ord]), []);
+      for (const u of U.FORVAL) {
+        T.sattFigur(U.los(u).matt);
+        assert.deepStrictEqual(K.kontrolleraTecken(tecken[ord]).fel, [], ord + ' / ' + u.namn);
+      }
+      assert.equal(granskning.tecken[ord]?.status, 'utkast', ord);
+      assert.equal(kat(ord), k, ord);
+      assert.equal(tecken[ord].mun, undefined, 'munspåret är neutralt');
+      assert.ok(urval.includes(`\n${lex};${ord};tydlig-3d;`), ord + ' har sin lexikonrad i urval.csv');
+    }
+  } finally {
+    T.sattFigur();
+  }
+  // A8: farfar och mormor får olika varianter så att de inte blir samma tecken i spelet.
+  assert.notDeepStrictEqual({ ...tecken.farfar, ord: '', lex: '' }, { ...tecken.mormor, ord: '', lex: '' });
+  assert.notDeepStrictEqual({ ...tecken.bror, ord: '', lex: '' }, { ...tecken.syster, ord: '', lex: '' });
 });

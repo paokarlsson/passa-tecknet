@@ -506,10 +506,12 @@
       "fraga-fore": "Öppen fråga: stämmer rörelsen för förs höger (steg.typ för, steg.hall höger) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
         "00032",
+        "00257",
         "02664",
         "02842",
         "02890",
         "05382",
+        "05491",
         "10053",
         "15606",
         "15855"
@@ -548,8 +550,10 @@
       "fraga-fore": "Öppen fråga: stämmer rörelsen för förs nedåt (steg.typ för, steg.hall ned) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "forekomst": [
         "00594",
+        "01939",
         "05382",
-        "10053"
+        "10053",
+        "19918"
       ]
     },
     {
@@ -578,16 +582,18 @@
       "namn": "förs i höjdled (uppåt–nedåt)",
       "token": {
         "steg.typ": "för",
-        "steg.hall": "upp"
+        "steg.hall": "upp",
+        "steg.tur": true
       },
       "regel-ok": "2026-12-20",
       "ark": 1,
       "arkfil": "regelark-02.jpg 2026-12-20",
       "beslut": "E16 (sprint 51), teamets val 2026-12-20, kan ändras av produktägaren: en titt på kontaktarket (regelark-01.jpg eller regelark-02.jpg); token stämmer med symbolens namn, ingen rättning.",
       "fraga-fore": "Öppen fråga: stämmer rörelsen för förs i höjdled (uppåt–nedåt) (steg.typ för, steg.hall upp) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
-      "not": "Fram och tillbaka: ett för-steg upp och ett ned (eller upprepa).",
+      "not": "Fram och tillbaka: ett för-steg upp och ett ned (eller upprepa). E4 (sprint 62): token steg.tur true, handen förs åt tokenens håll och tillbaka, ett par gånger (upprepa n 2, halva längden och tiden per sträcka). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast.",
       "forekomst": [
-        "02158"
+        "02158",
+        "05627"
       ]
     },
     {
@@ -604,7 +610,8 @@
       "fraga-fore": "Öppen fråga: stämmer rörelsen för cirkel (handextern rörelseart) (steg.typ cirkel) mot närbilden i regelark-02.jpg? Arket är renderat men ingen har granskat regeln mot det än.",
       "not": "Cirkelns plan ges av modifikatorn efter (till exempel U+10C989 i sidled).",
       "forekomst": [
-        "02042"
+        "02042",
+        "20361"
       ]
     },
     {
@@ -628,7 +635,8 @@
         "02842",
         "02847",
         "05382",
-        "15606"
+        "15606",
+        "24114"
       ]
     },
     {
@@ -666,7 +674,8 @@
         "00083",
         "00123",
         "09027",
-        "11736"
+        "11736",
+        "24114"
       ]
     },
     {
@@ -751,7 +760,8 @@
       "forekomst": [
         "02365",
         "02570",
-        "05382"
+        "05382",
+        "05491"
       ]
     },
     {
@@ -781,7 +791,8 @@
       "fraga-fore": "Öppen fråga: divergerar (händerna förs isär) väntar på B35; stämmer rörelsen mot närbilden i regelark-02.jpg? Regeln är inte granskad mot arket än.",
       "not": "Tvåhandsregel för händer som rör sig mot och från varandra: steg.tvahand divergera på senaste steget (B35, bygger på B10:s rörliga andra hand). Token tillagd 2026-12-20.",
       "forekomst": [
-        "00646"
+        "00646",
+        "24114"
       ]
     },
     {
@@ -819,7 +830,9 @@
         "00274",
         "00646",
         "02042",
-        "02847"
+        "02847",
+        "20361",
+        "24114"
       ]
     },
     {
@@ -850,9 +863,14 @@
       "not": "Stegen före symbolen läggs i ett steg av typen upprepa (standard n = 2).",
       "forekomst": [
         "00123",
+        "00257",
         "00644",
         "01267",
-        "11736"
+        "01938",
+        "01939",
+        "04538",
+        "11736",
+        "19918"
       ]
     },
     {
@@ -1137,11 +1155,14 @@
         "steg.typ": "för",
         "steg.hall": "in"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B39, sprint 45): stämmer förs inåt/bakåt ({\"steg.typ\":\"för\",\"steg.hall\":\"in\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "forekomst": []
+      "fraga": "Avgjord (E4, sprint 62): teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast, inte renderat på ett närbildsark än.",
+      "forekomst": [
+        "02798"
+      ],
+      "not": "E4 (sprint 62): avgjord. 'förs inåt' blir ett för-steg inåt; 'förs inåt till kontakt med bröstet' med inåtriktat pekfinger (jag 02798) blir regeln för pekning mot den egna kroppen i lex2recept (start 0,12 m framför bröstet, kontakt med lyft 0,04 m, pekfingret inåt och lite mot kroppens mitt). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast."
     },
     {
       "kod": "U+10C962",
@@ -1163,13 +1184,17 @@
       "namn": "förs kort nedåt",
       "token": {
         "steg.typ": "för",
-        "steg.hall": "ned"
+        "steg.hall": "ned",
+        "steg.langd": 0.06
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B39, sprint 45): stämmer förs kort nedåt ({\"steg.typ\":\"för\",\"steg.hall\":\"ned\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "forekomst": []
+      "fraga": "Avgjord (E4, sprint 61): teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast, inte renderat på ett närbildsark än.",
+      "forekomst": [
+        "00257"
+      ],
+      "not": "E4 (sprint 61): avgjord, en kort rörelse på 0,06 m och 0,3 s (token steg.langd 0.06), samma längd som halva för-rörelsen (sprint 58). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast."
     },
     {
       "kod": "U+10C975",
@@ -1177,13 +1202,18 @@
       "namn": "förs kort framåt",
       "token": {
         "steg.typ": "för",
-        "steg.hall": "fram"
+        "steg.hall": "fram",
+        "steg.langd": 0.06
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B39, sprint 45): stämmer förs kort framåt ({\"steg.typ\":\"för\",\"steg.hall\":\"fram\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "forekomst": []
+      "fraga": "Avgjord (E4, sprint 61): teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast, inte renderat på ett närbildsark än.",
+      "forekomst": [
+        "00275",
+        "02817"
+      ],
+      "not": "E4 (sprint 61): avgjord, en kort rörelse på 0,06 m och 0,3 s (token steg.langd 0.06), samma längd som halva för-rörelsen (sprint 58). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast."
     },
     {
       "kod": "U+10C964",
@@ -1191,13 +1221,17 @@
       "namn": "förs i sidled (vänster–höger)",
       "token": {
         "steg.typ": "för",
-        "steg.hall": "höger"
+        "steg.hall": "höger",
+        "steg.tur": true
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B39, sprint 45): stämmer förs i sidled (vänster–höger) ({\"steg.typ\":\"för\",\"steg.hall\":\"höger\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "forekomst": []
+      "fraga": "Avgjord (E4, sprint 62): teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast, inte renderat på ett närbildsark än.",
+      "forekomst": [
+        "03513"
+      ],
+      "not": "E4 (sprint 62): token steg.tur true, handen förs åt tokenens håll och tillbaka, ett par gånger (upprepa n 2, halva längden och tiden per sträcka). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast."
     },
     {
       "kod": "U+10C980",
@@ -1232,11 +1266,14 @@
       "token": {
         "steg.typ": "båge"
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B39, sprint 45): stämmer båge (handextern rörelseart) ({\"steg.typ\":\"båge\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "forekomst": []
+      "fraga": "Avgjord (E4, sprint 61): teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast, inte renderat på ett närbildsark än.",
+      "forekomst": [
+        "05491"
+      ],
+      "not": "E4 (sprint 61): avgjord, en båge på 0,12 m och 0,4 s i neutralrummet (steg båge med håll och bukt), som omvandlaren redan gav. vi (05491) klarar kontrollerna. Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast."
     },
     {
       "kod": "U+10C987",
@@ -1302,14 +1339,17 @@
       "namn": "förs i djupled / framåt–inåt",
       "token": {
         "steg.typ": "för",
-        "steg.hall": "fram"
+        "steg.hall": "fram",
+        "steg.tur": true
       },
-      "regel-ok": "",
-      "ark": 0,
+      "regel-ok": "2026-12-20",
+      "ark": 1,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): stämmer förs i djupled / framåt–inåt ({\"steg.typ\":\"för\",\"steg.hall\":\"fram\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (507 lexikontecken). Samma mönster som i sidled (U+10C964) och i höjdled (U+10C968): första riktningen. Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "fraga": "Avgjord (E4, sprint 62): teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast, inte renderat på ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (507 lexikontecken). Samma mönster som i sidled (U+10C964) och i höjdled (U+10C968): första riktningen. Namnet följer tsplex-namnet. Ogranskat utkast. E4 (sprint 62): token steg.tur true, handen förs åt tokenens håll och tillbaka, ett par gånger (upprepa n 2, halva längden och tiden per sträcka). Teamets val 2026-12-20, kan ändras av produktägaren. Ogranskat utkast.",
+      "forekomst": [
+        "03563"
+      ]
     },
     {
       "kod": "U+10C93B",

@@ -217,22 +217,81 @@ function byggKropp(L) {
   // höft och ben
   const under = toon(F.underdel), hoftB = K.balB * K.hoft * 0.98, benX = hoftB * 0.5, bR = K.benR;
   const hoft = lada([hoftB, 0.078, K.balD * 0.94], 0.062, under, KONTUR); hoft.position.set(0, -0.425, -0.035); g.add(hoft);
-  const yHoft = -0.46, yKna = yHoft - 0.36 * K.benL, yFot = yKna - 0.345 * K.benL, golv = yFot - 0.078;
-  const benTyg = P.underdel === 'byxor' ? under : hudMat;
+  // K6: i rullstol sitter tecknaren: låren går framåt från höften och underbenen rakt ned.
+  const sitter = !!L.rullstol, lar = 0.36 * K.benL, under2 = 0.345 * K.benL;
+  const yHoft = -0.46, yKna = sitter ? yHoft - 0.03 : yHoft - lar, yFot = sitter ? yKna - under2 : yKna - under2;
+  let golv = yFot - 0.078;
+  // en kjol täcker låren när tecknaren sitter (cylinderkjolen ritas bara stående)
+  const benTyg = P.underdel === 'byxor' ? under : hudMat, larTyg = sitter && P.underdel === 'kjol' ? under : benTyg;
   for (const s of [-1, 1]) {
-    const h0 = [s * benX, yHoft, -0.035], k0 = [s * (benX + 0.008), yKna, -0.028], f0 = [s * (benX + 0.014), yFot, -0.04];
-    g.add(mellan(h0, k0, 0.074 * bR, 0.056 * bR, benTyg, KONTUR), mellan(k0, f0, 0.054 * bR, 0.041 * bR, benTyg, KONTUR));
+    const h0 = [s * benX, yHoft, -0.035];
+    const k0 = sitter ? [s * (benX + 0.012), yKna, -0.035 + lar] : [s * (benX + 0.008), yKna, -0.028];
+    const f0 = sitter ? [s * (benX + 0.016), yFot, -0.035 + lar + 0.02] : [s * (benX + 0.014), yFot, -0.04];
+    g.add(mellan(h0, k0, 0.074 * bR, 0.056 * bR, larTyg, KONTUR), mellan(k0, f0, 0.054 * bR, 0.041 * bR, benTyg, KONTUR));
     if (P.underdel === 'shorts') g.add(mellan(h0, V.lerp(h0, k0, 0.42), 0.08 * bR, 0.071 * bR, under, KONTUR));
     const sko = byggSko(L); sko.position.set(f0[0], f0[1], f0[2]); sko.rotation.y = s * 0.2; g.add(sko);
   }
-  if (P.underdel === 'kjol') {
+  let rullstol = null;
+  if (sitter) {
+    rullstol = byggRullstol(L, { hoftB, yHoft, yFot, framKna: -0.035 + lar, benX });
+    g.add(rullstol.grupp);
+    golv = Math.min(golv, rullstol.golv);
+  }
+  if (P.underdel === 'kjol' && !sitter) {
     const hK = 0.39 * K.benL, r0 = hoftB * 1.0, r1 = hoftB * 1.34;
     const kjol = del(new THREE.CylinderGeometry(r0, r1, hK, 30), under, new THREE.CylinderGeometry(r0 + KONTUR, r1 + KONTUR, hK + KONTUR, 30));
     kjol.position.set(0, -0.37 - hK / 2, -0.035); kjol.scale.z = Math.min(1, (K.balD * 1.05) / hoftB); g.add(kjol);
   }
   const skugga = new THREE.Mesh(new THREE.CircleGeometry(0.34, 36), new THREE.MeshBasicMaterial({ color: 0x1c2340, transparent: true, opacity: 0.13, depthWrite: false }));
   skugga.rotation.x = -Math.PI / 2; skugga.scale.y = 0.5; skugga.position.set(0, golv + 0.002, 0.02); g.add(skugga);
-  return { grupp: g, golv };
+  return { grupp: g, golv, rullstol: rullstol && rullstol.grupp };
+}
+
+/* K6: en enkel rullstol i samma tecknade stil som kroppen. Den ligger under och bakom
+ * händernas arbetsyta: hjulen står utanför händernas viloläge i sidled (vilaX) och bakom
+ * bålen, armstöden slutar bakom händernas viloläge, och ryggstödet står bakom ryggen.
+ * Rullstolen ändrar inga mått för armarna (los().matt) och rör inte IK. */
+const RULLSTOL = { ram: '#4a4f5c', dack: '#26242b', sits: '#2f3440', hjulR: 0.25 };
+function byggRullstol(L, m) {
+  const g = new THREE.Group(), K = L.kropp, vilaX = (L.matt && L.matt.vilaX) || 0.215;
+  g.name = 'rullstol';
+  const ram = toon(RULLSTOL.ram), dack = toon(RULLSTOL.dack), sits = toon(RULLSTOL.sits);
+  const R = RULLSTOL.hjulR, hjulX = Math.max(m.hoftB + 0.06, vilaX + 0.075), bak = -0.035 - K.balD - 0.02;
+  const hjulY = m.yHoft - 0.2, hjulZ = -0.16, sitsY = m.yHoft - 0.085;
+  for (const s of [-1, 1]) {
+    // drivhjul: däck och drivring, stående i y–z-planet vid höftens sida
+    const hjul = del(new THREE.TorusGeometry(R, 0.016, 10, 40), dack, new THREE.TorusGeometry(R, 0.016 + KONTUR, 10, 40));
+    hjul.position.set(s * hjulX, hjulY, hjulZ); hjul.rotation.y = Math.PI / 2; g.add(hjul);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(R * 0.86, 0.006, 8, 36), ram);
+    ring.position.set(s * (hjulX + 0.022), hjulY, hjulZ); ring.rotation.y = Math.PI / 2; g.add(ring);
+    const nav = boll(0.022, ram, KONTUR); nav.position.set(s * hjulX, hjulY, hjulZ); g.add(nav);
+    for (let i = 0; i < 3; i++) {                           // ekrar
+      const a = (i / 3) * Math.PI;
+      g.add(mellan([s * hjulX, hjulY - Math.sin(a) * R * 0.95, hjulZ - Math.cos(a) * R * 0.95],
+        [s * hjulX, hjulY + Math.sin(a) * R * 0.95, hjulZ + Math.cos(a) * R * 0.95], 0.003, 0.003, ram));
+    }
+    // ram: sidorör från ryggstödet fram till fotstödet
+    const sx = s * (m.hoftB + 0.02);
+    g.add(mellan([sx, sitsY - 0.02, bak], [sx, sitsY - 0.02, m.framKna - 0.04], 0.011, 0.011, ram, KONTUR));
+    g.add(mellan([sx, sitsY - 0.02, m.framKna - 0.04], [s * (m.benX + 0.03), m.yFot - 0.05, m.framKna + 0.02], 0.01, 0.01, ram, KONTUR));
+    // ryggstödets rör med handtag
+    g.add(mellan([sx, sitsY - 0.02, bak], [sx, m.yHoft + 0.33, bak - 0.03], 0.011, 0.011, ram, KONTUR));
+    const handtag = mellan([sx, m.yHoft + 0.33, bak - 0.03], [sx, m.yHoft + 0.33, bak - 0.1], 0.013, 0.013, dack, KONTUR); g.add(handtag);
+    // armstöd i höfthöjd, bakom händernas viloläge
+    const armY = m.yHoft + 0.1, armX = s * (hjulX - 0.035);
+    const arm = lada([0.018, 0.012, 0.09], 0.01, sits, KONTUR); arm.position.set(armX, armY, bak + 0.08); g.add(arm);
+    g.add(mellan([armX, sitsY - 0.02, bak + 0.03], [armX, armY, bak + 0.03], 0.008, 0.008, ram));
+    // fotstöd och små framhjul
+    const fot = lada([0.05, 0.006, 0.05], 0.005, ram, KONTUR); fot.position.set(s * (m.benX + 0.03), m.yFot - 0.085, m.framKna + 0.04); g.add(fot);
+    const litet = del(new THREE.TorusGeometry(0.045, 0.012, 8, 20), dack, new THREE.TorusGeometry(0.045, 0.012 + KONTUR, 8, 20));
+    litet.position.set(sx, hjulY - R + 0.045, m.framKna - 0.02); litet.rotation.y = Math.PI / 2; g.add(litet);
+  }
+  // sits under låren och ryggstöd bakom bålen
+  const sitsDyna = lada([m.hoftB + 0.01, 0.014, (m.framKna - bak) / 2], 0.012, sits, KONTUR);
+  sitsDyna.position.set(0, sitsY, (m.framKna + bak) / 2 - 0.02); g.add(sitsDyna);
+  const rygg = lada([m.hoftB + 0.01, 0.13, 0.012], 0.012, sits, KONTUR);
+  rygg.position.set(0, m.yHoft + 0.15, bak - 0.012); rygg.rotation.x = -0.08; g.add(rygg);
+  return { grupp: g, golv: hjulY - R - 0.016 };
 }
 
 /** En sko med fotleden i origo och tårna mot +z. */

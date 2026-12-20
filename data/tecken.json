@@ -1132,5 +1132,522 @@
     "tid": 0.1
    }
   ]
+ },
+ "du": {
+  "ord": "du",
+  "lex": "02817",
+  "form": "pek",
+  "rikt": "fram",
+  "vrid": "vänster",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.06,
+    "tid": 0.3,
+    "hall": "fram"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "din": {
+  "ord": "din",
+  "lex": "00275",
+  "form": "flat",
+  "rikt": "upp",
+  "vrid": "fram",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.06,
+    "tid": 0.3,
+    "hall": "fram"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "barn": {
+  "ord": "barn",
+  "lex": "00257",
+  "form": "flat",
+  "rikt": "fram",
+  "vrid": "ned",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "langd": 0.12,
+      "tid": 0.3,
+      "hall": [
+       "höger",
+       "ned"
+      ]
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "vi": {
+  "ord": "vi",
+  "lex": "05491",
+  "form": "pek",
+  "rikt": "ned",
+  "vrid": "in",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "höger"
+   },
+   {
+    "typ": "båge",
+    "hall": "in",
+    "bukt": "upp",
+    "langd": 0.12,
+    "tid": 0.4
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "jag": {
+  "ord": "jag",
+  "lex": "02798",
+  "form": "pek",
+  "rikt": [
+   "in",
+   "in",
+   "vänster"
+  ],
+  "vrid": "höger",
+  "start": {
+   "kontakt": "bröst",
+   "lyft": 0.12
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "bröst",
+    "lyft": 0.04,
+    "tid": 0.3
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "bror": {
+  "ord": "bror",
+  "lex": "03563",
+  "form": "krokfinger",
+  "rikt": "vänster",
+  "vrid": "ned",
+  "V": {
+   "form": "krokfinger",
+   "rikt": "vänster",
+   "vrid": "in",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.15,
+      "hall": "fram"
+     },
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.15,
+      "hall": "in"
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "syster": {
+  "ord": "syster",
+  "lex": "03513",
+  "form": "krokfinger",
+  "rikt": "vänster",
+  "vrid": "ned",
+  "V": {
+   "form": "krokfinger",
+   "rikt": "vänster",
+   "vrid": "in",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.15,
+      "hall": "höger"
+     },
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.15,
+      "hall": "vänster"
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "mormor": {
+  "ord": "mormor",
+  "lex": "01938",
+  "form": "knuten",
+  "rikt": "vänster",
+  "vrid": "in",
+  "start": {
+   "kontakt": "haka",
+   "lyft": 0.04
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "hall": "fram",
+      "langd": 0.04,
+      "tid": 0.15
+     },
+     {
+      "typ": "kontakt",
+      "kontakt": "haka",
+      "tid": 0.15
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "farfar": {
+  "ord": "farfar",
+  "lex": "01939",
+  "form": "pek",
+  "rikt": "vänster",
+  "vrid": "ned",
+  "start": {
+   "lage": "näsa"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "langd": 0.12,
+      "tid": 0.3,
+      "hall": "ned"
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "familj": {
+  "ord": "familj",
+  "lex": "20361",
+  "form": "krokfinger",
+  "rikt": "vänster",
+  "vrid": "ned",
+  "V": {
+   "form": "krokfinger",
+   "rikt": "vänster",
+   "vrid": "in",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "cirkel",
+    "u": "fram",
+    "w": "vänster",
+    "radie": 0.03,
+    "tid": 0.6
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "bröd": {
+  "ord": "bröd",
+  "lex": "24114",
+  "form": "matt",
+  "rikt": "upp",
+  "vrid": "fram",
+  "V": {
+   "form": "matt",
+   "rikt": "upp",
+   "vrid": "fram",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "kontakt": "andra"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "tvahand": "divergera"
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "slå",
+      "hall": "vänster",
+      "grader": 40,
+      "tid": 0.22
+     },
+     {
+      "typ": "slå",
+      "hall": "höger",
+      "grader": 40,
+      "tid": 0.22
+     }
+    ]
+   },
+   {
+    "typ": "form",
+    "till": "nyp",
+    "tid": 0.2
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "vatten": {
+  "ord": "vatten",
+  "lex": "05627",
+  "form": "S",
+  "rikt": "upp",
+  "vrid": "vänster",
+  "start": {
+   "kontakt": "haka",
+   "lyft": 0.04
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.15,
+      "hall": "upp"
+     },
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.15,
+      "hall": "ned"
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "fika": {
+  "ord": "fika",
+  "lex": "04538",
+  "form": "storNyp",
+  "rikt": "upp",
+  "vrid": "vänster",
+  "start": {
+   "kontakt": "mun"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "hall": "fram",
+      "langd": 0.04,
+      "tid": 0.15
+     },
+     {
+      "typ": "kontakt",
+      "kontakt": "mun",
+      "tid": 0.15
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "glass": {
+  "ord": "glass",
+  "lex": "19918",
+  "form": "tum",
+  "rikt": "vänster",
+  "vrid": "in",
+  "start": {
+   "lage": "mun"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "langd": 0.12,
+      "tid": 0.3,
+      "hall": "ned"
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
  }
 }
