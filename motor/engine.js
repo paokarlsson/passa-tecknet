@@ -324,6 +324,9 @@
     const dn = ortho(VILA.d, VILA.n);
     let d = dn[0], n = dn[1], W = LAGE.vila;
     if (sida < 0) { d = spegla(d); n = spegla(n); W = spegla(W); }
+    // Håll viloläget inom armlängd, på samma sätt som armbage gör vid ritning.
+    const Sx = FIG.axel[sida > 0 ? 'H' : 'V'], v = V.sub(W, Sx), c = V.len(v), cMax = FIG.overarm + FIG.underarm - 0.004;
+    if (c > cMax) W = V.mad(Sx, V.mul(v, 1 / c), cMax);
     return { W, d, n, form: handform(VILA.form) };
   }
   function lage(namn, sida) {

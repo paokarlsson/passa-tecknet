@@ -242,6 +242,48 @@ function sprint() {
     `Kvar: ${efter.toLocaleString('sv')} tokens, ${kvarSprintar(rader).toFixed(1)} sprintar.`);
 }
 
+function ny() {
+  const [id] = pos;
+  for (const k of ['uppgift', 'epos', 'fas', 'prio', 'storlek', 'klart', 'output', 'total', 'sprintar', 'genomforbarhet', 'orsak']) {
+    if (!opt[k]) throw new Error(`--${k} krävs`);
+  }
+  const rader = lasCsv(P('prognos.csv'));
+  if (rader.some((r) => r.id === id)) throw new Error(`${id} finns redan`);
+  const sprint = tal(opt.sprint);
+  const kal = lasKal();
+  const f = faktorFor(kal, opt.epos);
+  const status = opt.status || 'Att göra';
+  const beror = opt.beror && opt.beror !== true ? opt.beror : '';
+  const csvRad = [id, opt.uppgift, opt.epos, opt.fas, opt.prio, status, opt.storlek, opt.klart, beror].map(ren).join(';');
+  const csvFil = join(ROT, 'docs/backlogg.csv');
+  writeFileSync(csvFil, readFileSync(csvFil, 'utf8').replace(/\n*$/, '\n') + csvRad + '\n');
+  const mdFil = join(ROT, 'docs/backlogg.md');
+  let md = readFileSync(mdFil, 'utf8').replace(/\n*$/, '\n');
+  const mdRad = `| ${[id, opt.uppgift, opt.fas, opt.prio, status, opt.storlek, opt.klart, beror].map(ren).join(' | ')} |`;
+  if (!md.includes(`\n## ${opt.epos}\n`)) md += `\n## ${opt.epos}\n\n| ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |\n|---|---|---|---|---|---|---|---|\n`;
+  const delar = md.split(`\n## ${opt.epos}\n`);
+  const efter = delar[1].split('\n## ');
+  efter[0] = efter[0].replace(/\n*$/, '\n') + mdRad + '\n' + (efter.length > 1 ? '\n' : '');
+  md = delar[0] + `\n## ${opt.epos}\n` + efter.join('\n## ');
+  writeFileSync(mdFil, md);
+  const klar = status === 'Klar';
+  const r = {
+    id, uppgift: opt.uppgift, epos: opt.epos, prio: opt.prio, status, ai_genomforbarhet: opt.genomforbarhet,
+    osakerhet: opt.osakerhet || 'medel', kvar_andel: klar ? 0 : 1, est_sprintar: tal(opt.sprintar),
+    ursprung_output: tal(opt.output), ursprung_total: tal(opt.total), bas_output: tal(opt.output), bas_total: tal(opt.total),
+    est_output: rund(tal(opt.output) * f.output), est_total: rund(tal(opt.total) * f.total),
+    faktisk_output: 0, faktisk_total: 0, version: 0, andrad_sprint: sprint, motivering: opt.orsak,
+  };
+  const fore = rund(kvarTotal(rader));
+  rader.push(r);
+  skrivCsv(P('prognos.csv'), FALT_P, rader);
+  logga({ sprint, id, falt: 'est_total', gammalt: '', nytt: r.est_total, faktor: f.total.toFixed(4), metod: 'ny uppgift', orsak: opt.orsak });
+  logga({ sprint, id, falt: 'est_output', gammalt: '', nytt: r.est_output, faktor: f.output.toFixed(4), metod: 'ny uppgift', orsak: opt.orsak });
+  const efterTot = rund(kvarTotal(rader));
+  if (fore !== efterTot) logga({ sprint, id: 'TOTAL', falt: 'kvar_total', gammalt: fore, nytt: efterTot, faktor: '', metod: 'ny uppgift', orsak: `Ny uppgift ${id}: ${opt.uppgift}` });
+  console.log(`${id} tillagd: ${r.est_total.toLocaleString('sv')} total, ${r.est_output.toLocaleString('sv')} output`);
+}
+
 function sammanfatta() {
   const rader = lasCsv(P('prognos.csv'));
   const kal = lasKal();
@@ -251,6 +293,6 @@ function sammanfatta() {
   console.log('Ej klara, AI-genomförbara:', nasta.length);
 }
 
-const K = { init, justera, sprint, sammanfatta }[kommando];
-if (!K) { console.error('Kommandon: init, justera, sprint, sammanfatta'); process.exit(1); }
+const K = { init, justera, sprint, ny, sammanfatta }[kommando];
+if (!K) { console.error('Kommandon: init, justera, sprint, ny, sammanfatta'); process.exit(1); }
 K();

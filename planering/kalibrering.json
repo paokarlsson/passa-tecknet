@@ -1,9 +1,35 @@
 {
  "alfa": 0.5,
  "global": {
-  "output": 1,
-  "total": 1
+  "output": 0.6593704577778472,
+  "total": 1.076240703950044
  },
- "epos": {},
- "historik": []
+ "epos": {
+  "Motorn": {
+   "output": 0.6593704577778472,
+   "total": 1.076240703950044
+  }
+ },
+ "historik": [
+  {
+   "sprint": 1,
+   "tid": "2026-12-20T09:19:13.000Z",
+   "kvot_output": 0.3187409155556945,
+   "kvot_total": 1.1524814079000876,
+   "global_fore": {
+    "output": 1,
+    "total": 1
+   },
+   "global_efter": {
+    "output": 0.6593704577778472,
+    "total": 1.076240703950044
+   },
+   "epos": {
+    "Motorn": {
+     "output": 0.6593704577778472,
+     "total": 1.076240703950044
+    }
+   }
+  }
+ ]
 }

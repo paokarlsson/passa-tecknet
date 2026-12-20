@@ -15,11 +15,11 @@ Projektet är i idéstadiet. Motorn och en testsida finns, spelet är inte byggt
 | Fil | Vad |
 | --- | --- |
 | `motor/engine.js` | Recept till rörelse: handformer, lägen, armar (IK), mun och tidslinje. Global `Tecken`. |
-| `motor/signs.js` | Sex testrecept: hej, tack, bil, äta, dricka, kaffe. Global `TeckenRecept`. |
+| `motor/signs.js` | Laddar teckenrecepten ur `data/tecken.json` (fetch i webbläsaren, require i Node). Globala `TeckenRecept` och löftet `TeckenLaddning`. |
 | `motor/utseende.js` | Tecknarens utseende, tio färdiga tecknare och slumpning. Global `TeckenUtseende`. |
 | `motor/render3d.js` | Ritar figuren med three.js (ES-modul). |
 | `motor/index.html` | Testsidan: välj tecken och tecknare, fart, vy och närbild. |
-| `data/tecken.json` | Samma recept som ren JSON. |
+| `data/tecken.json` | Teckenrecepten (hej, tack, bil, äta, dricka, kaffe) som ren JSON. Enda källan, används på sajten och i Node. |
 
 Ett recept är ren data, till exempel:
 

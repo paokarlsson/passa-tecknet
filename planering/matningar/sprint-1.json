@@ -1,0 +1,92 @@
+{
+ "matt": "2026-12-20T09:19:13.979Z",
+ "agenter": [
+  {
+   "etikett": "arkitekt:s1",
+   "fas": "Planera",
+   "roll": "arkitekt",
+   "input": 14,
+   "cache_skapad": 99979,
+   "cache_last": 493272,
+   "output": 5276,
+   "total": 598541,
+   "svar": 7,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "utvecklare:s1",
+   "fas": "Bygg",
+   "roll": "utvecklare",
+   "input": 23,
+   "cache_skapad": 91512,
+   "cache_last": 921336,
+   "output": 7482,
+   "total": 1020353,
+   "svar": 12,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "testare:s1",
+   "fas": "Testa",
+   "roll": "testare",
+   "input": 16,
+   "cache_skapad": 87300,
+   "cache_last": 571350,
+   "output": 4330,
+   "total": 662996,
+   "svar": 8,
+   "modell": "claude-opus-5-5"
+  }
+ ],
+ "perRoll": {
+  "arkitekt": {
+   "input": 14,
+   "cache_skapad": 99979,
+   "cache_last": 493272,
+   "output": 5276,
+   "total": 598541,
+   "svar": 7
+  },
+  "utvecklare": {
+   "input": 23,
+   "cache_skapad": 91512,
+   "cache_last": 921336,
+   "output": 7482,
+   "total": 1020353,
+   "svar": 12
+  },
+  "testare": {
+   "input": 16,
+   "cache_skapad": 87300,
+   "cache_last": 571350,
+   "output": 4330,
+   "total": 662996,
+   "svar": 8
+  }
+ },
+ "workflows": {
+  "input": 53,
+  "cache_skapad": 278791,
+  "cache_last": 1985958,
+  "output": 17088,
+  "total": 2281890,
+  "svar": 27
+ },
+ "huvud": {
+  "input": 10,
+  "cache_skapad": 12052,
+  "cache_last": 871243,
+  "output": 3306,
+  "total": 886611,
+  "svar": 5,
+  "modell": "claude-opus-5-5"
+ },
+ "totalt": {
+  "input": 63,
+  "cache_skapad": 290843,
+  "cache_last": 2857201,
+  "output": 20394,
+  "total": 3168501,
+  "svar": 32
+ }
+}
