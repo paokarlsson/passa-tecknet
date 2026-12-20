@@ -249,3 +249,11 @@ test('R3: slutskärmen använder designsystemet (kort, rubrik, ol, knappklasser 
   // Vinnarraden markeras med tjockare ram, inte bara färg.
   assert.match(R['.topplista li.forst'].border, /^3px solid/);
 });
+
+test('G7 (sprint 47): ålderfältet har egen label och ryms på 390 px (raden bryts)', () => {
+  assert.match(html, /alderLab\.htmlFor = alderId/);
+  assert.match(html, /alder\.setAttribute\('aria-describedby', 'spelare-hint'\)/);
+  assert.match(R['#namnlista li']['flex-wrap'], /wrap/);
+  assert.ok(R['#namnlista .spelaralder'], 'regel för .spelaralder saknas');
+  assert.match(R['#namnlista .spelaralder input'].width, /rem$/);
+});

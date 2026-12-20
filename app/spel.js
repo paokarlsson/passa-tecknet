@@ -17,7 +17,7 @@
  * G1 (klar): frikort och sparad match. Varje spelare har frikort (1 som standard, 0 stänger av).
  * anvandFrikort hoppar över ett svårt tecken utan poäng och skickar mobilen vidare medan stubinen
  * tickar. sparaSpel ger ett rent JSON-objekt med bomben pausad, och laddaSpel bygger upp spelet igen
- * (G8 sparar det i mobilen). Synlig puls och vibration hör till G2.
+ * (G8 sparar det i mobilen). G2: pulsIntervall styr den synliga pulsen i kanten och vibrationen.
  * Felsvaren är bara spellogik; teckenrecepten är fortfarande ogranskade utkast.
  * Ren logik utan DOM, så att den går att testa i Node.
  * Sätter root.PassaSpel i webbläsaren och module.exports i Node.
@@ -221,8 +221,10 @@
   }
 
   /** Nytt spel. `rundor` är antal frågor per spelare. */
-  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null, niva = null, liv = 3, bomb = true, frikort = 1, nivaPerSpelare = null }) {
+  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null, niva = null, liv = 3, bomb = true, frikort = 1, nivaPerSpelare = null, alderPerSpelare = null }) {
     const lista = skapaSpelare(spelare);
+    // G7: frivillig ålder per spelare (null när den saknas).
+    if (Array.isArray(alderPerSpelare)) lista.forEach((sp, i) => { const a = tolkaAlder(alderPerSpelare[i]); if (a !== null) sp.alder = a; });
     // G7: nivågrupp per spelare (Lätt/Medel/Svår). Utan listan gäller den gemensamma nivån.
     const perSpelare = Array.isArray(nivaPerSpelare) && nivaPerSpelare.length > 0;
     if (perSpelare) lista.forEach((sp, i) => { sp.grupp = giltigGrupp(nivaPerSpelare[i]); });
@@ -299,6 +301,7 @@
         namn: s.namn, poang: s.poang, svit: s.svit, ratt: s.ratt,
         liv: s.liv === undefined ? null : s.liv, ute: !!s.ute, frikort: s.frikort | 0,
         ...(spel.nivaPerSpelare && s.grupp ? { grupp: s.grupp } : {}),
+        ...(tolkaAlder(s.alder) !== null ? { alder: tolkaAlder(s.alder) } : {}),
       })),
       tur: spel.tur, haller: spel.haller, runda: spel.runda, rundor: spel.rundor, niva: spel.niva,
       liv: spel.liv, frikort: spel.frikort === undefined ? 1 : spel.frikort, klart: !!spel.klart,
@@ -353,6 +356,7 @@
         const sp = { namn: s.namn, poang: s.poang, svit: s.svit, ratt: s.ratt, frikort: Math.floor(s.frikort) };
         if (harBomb) { sp.liv = Math.floor(s.liv); sp.ute = !!s.ute || sp.liv === 0; }
         if (spel.nivaPerSpelare) sp.grupp = giltigGrupp(s.grupp);
+        if (tolkaAlder(s.alder) !== null) sp.alder = tolkaAlder(s.alder);
         return sp;
       });
       spel.tur = data.tur;
@@ -678,6 +682,58 @@
   const sparaGrupp = sparaSpelarniva;
   const laddaGrupp = lasSpelarniva;
 
+  /**
+   * G7 (sprint 47): frivillig ålder per spelare. Heltal 5–99; tomt eller ogiltigt ger null, och
+   * tal utanför intervallet kläms till 5 eller 99. Åldern påverkar inget annat i spelet än att den
+   * sparas och visas.
+   */
+  const ALDER_MIN = 5, ALDER_MAX = 99;
+  const ALDERNYCKEL = 'passa-tecknet-alder:';
+  function tolkaAlder(v) {
+    if (v === null || v === undefined) return null;
+    const t = typeof v === 'number' ? v : String(v).trim();
+    if (t === '') return null;
+    const n = Number(t);
+    if (!Number.isFinite(n)) return null;
+    return Math.min(ALDER_MAX, Math.max(ALDER_MIN, Math.round(n)));
+  }
+  /** Sparar spelarens ålder i lagring (null tar bort den). Fel ignoreras. */
+  function sparaAlder(lagring, alias, alder) {
+    try {
+      if (!lagring || !alias) return false;
+      const a = tolkaAlder(alder);
+      if (a === null) lagring.removeItem(ALDERNYCKEL + alias);
+      else lagring.setItem(ALDERNYCKEL + alias, String(a));
+      return true;
+    } catch (e) { return false; }
+  }
+  /** Läser spelarens ålder. Saknas den eller blir det fel ges null. */
+  function laddaAlder(lagring, alias) {
+    try {
+      if (!lagring || !alias) return null;
+      return tolkaAlder(lagring.getItem(ALDERNYCKEL + alias));
+    } catch (e) { return null; }
+  }
+
+  /**
+   * G2: bombens puls. Intervallet mellan två slag (ms) går linjärt från 1000 ms när hela tiden är
+   * kvar till 250 ms när tiden är slut, och blir aldrig kortare än 250 ms. Ogiltiga värden ger 1000.
+   */
+  const PULS_LANGSAM = 1000, PULS_SNABB = 250;
+  function pulsIntervall(kvarMs, totalMs) {
+    const kvar = Number(kvarMs), total = Number(totalMs);
+    if (!Number.isFinite(kvar) || !Number.isFinite(total) || total <= 0) return PULS_LANGSAM;
+    const andel = Math.min(1, Math.max(0, kvar / total));
+    return Math.max(PULS_SNABB, Math.round(PULS_SNABB + (PULS_LANGSAM - PULS_SNABB) * andel));
+  }
+  /** G2: vibrerar kort om navigator.vibrate finns. Saknas den eller blir det fel hoppas den över. */
+  function vibrera(nav, ms = 40) {
+    try {
+      if (nav && typeof nav.vibrate === 'function') { nav.vibrate(ms); return true; }
+    } catch (e) { /* ingen vibration */ }
+    return false;
+  }
+
   const PassaSpel = {
     NIVAGRUPPER, nivaForGrupp, sparaSpelarniva, lasSpelarniva, sparaGrupp, laddaGrupp, NIVANYCKEL, sattNivaForTur,
     arUtkast, lexikonLank, filtreraUtkast, LEXIKON_BAS,
@@ -686,6 +742,7 @@
     aktuellSpelare, nastaSpelare, topplista, topplisteRader,
     anvandFrikort, sparaSpel, laddaSpel, SPARVERSION,
     nastaTur, arSlut, lottaStubin, startaBomb, pausaBomb, bombKvar, passa, tickaBomb, smallText, livText,
+    tolkaAlder, sparaAlder, laddaAlder, ALDERNYCKEL, ALDER_MIN, ALDER_MAX, pulsIntervall, vibrera, PULS_LANGSAM, PULS_SNABB,
   };
   root.PassaSpel = PassaSpel;
   if (typeof module !== 'undefined' && module.exports) module.exports = PassaSpel;

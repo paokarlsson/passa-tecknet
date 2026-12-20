@@ -6,6 +6,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const { pathToFileURL } = require('node:url');
 const { valideraRecept } = require('../motor/validera.js');
 
@@ -102,4 +103,79 @@ test('B7/B35 (sprint 44): token steg.fingrar och steg.tvahand följer med till r
   const tva = lex2recept([k[0], utan + String.fromCodePoint(0x10c983, 0x10c979), k[2]], symboler);
   assert.equal(tva.lucka, undefined, JSON.stringify(tva));
   assert.ok(tva.steg.some((s) => s.typ === 'för' && s.tvahand === 'divergera'), JSON.stringify(tva.steg));
+});
+
+// B36 (sprint 47): flera segment. Syntetiska transkriptioner byggs av tack (03442) och
+// avgränsaren U+10C97C eller U+10C960.
+const AVGR1 = String.fromCodePoint(0x10c97c);
+const AVGR2 = String.fromCodePoint(0x10c960);
+
+test('B36: två segment ger rörelserna från båda segmenten i ordning och klarar valideraRecept', async () => {
+  const { lex2recept, delaSegment } = await imp('verktyg/lex2recept.mjs');
+  const rad = await fixturRad('03442');
+  const ett = lex2recept(rad, symboler);
+  const rorelser = ett.steg.filter((s) => s.typ !== 'håll');
+  for (const avgr of [AVGR1, AVGR2]) {
+    assert.equal(delaSegment(rad[1] + avgr + rad[1], symboler).length, 2);
+    const tva = lex2recept([rad[0], rad[1] + avgr + rad[1], rad[2]], symboler);
+    assert.equal(tva.lucka, undefined, JSON.stringify(tva));
+    // Segment 2 har samma hand, så bara kontakten och rörelsen tillkommer, efter segment 1.
+    const r2 = tva.steg.filter((s) => s.typ !== 'håll');
+    assert.deepStrictEqual(r2.slice(0, rorelser.length), rorelser, 'segment 1 först');
+    assert.deepStrictEqual(r2.slice(-rorelser.length), rorelser, 'segment 2 sist');
+    assert.ok(r2.length > rorelser.length);
+    assert.deepStrictEqual(valideraRecept('tack-tva', tva), []);
+  }
+});
+
+test('B36: ny handform i segment 2 blir ett formbyte mellan segmenten', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const rad = await fixturRad('03442');
+  const form = symboler.rader.find((r) => r.token?.form && r.token.form !== 'T');
+  const andra = String.fromCodePoint(parseInt(form.kod.slice(2), 16));
+  const r = lex2recept([rad[0], rad[1] + AVGR1 + andra, rad[2]], symboler);
+  assert.equal(r.lucka, undefined, JSON.stringify(r));
+  assert.equal(r.form, 'T');
+  const byt = r.steg.findIndex((s) => s.typ === 'form');
+  assert.equal(r.steg[byt].till, form.token.form);
+  assert.ok(byt > r.steg.findIndex((s) => s.typ === 'för'), 'formbytet kommer efter segment 1:s rörelse');
+  assert.deepStrictEqual(valideraRecept('tack-form', r), []);
+});
+
+test('B36: samma tvåsegmentsrad ger samma recept och ett otolkbart segment ger lucka', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const rad = await fixturRad('03442');
+  const t = rad[1] + AVGR2 + rad[1];
+  const a = lex2recept([rad[0], t, rad[2]], symboler);
+  assert.equal(JSON.stringify(a), JSON.stringify(lex2recept([rad[0], t, rad[2]], symboler)));
+  const otolkbar = lex2recept([rad[0], rad[1] + AVGR1 + 'xyz', rad[2]], symboler);
+  assert.equal(otolkbar.lucka, 'B28');
+  assert.equal(otolkbar.steg, undefined);
+  const hej = await fixturRad('00032'); // lucksymbol B9 i segment 2
+  assert.equal(lex2recept([rad[0], rad[1] + AVGR1 + hej[1], rad[2]], symboler).lucka, 'B9');
+});
+
+test('B36: tecken.mjs skriver andelen omvandlade utan AI', async () => {
+  const { omvandladeRad } = await imp('verktyg/tecken.mjs');
+  assert.equal(omvandladeRad(4, 24), 'omvandlade utan AI: 4 av 24 (16,7 %)');
+  assert.equal(omvandladeRad(0, 0), 'omvandlade utan AI: 0 av 0 (0,0 %)');
+});
+
+// Testaren (sprint 47): jämförelsen före/efter i npm run tecken. { segment: false } ger
+// beteendet före B36 (hela transkriptionen som ett segment).
+test('B36: segment: false ger beteendet före B36 och raden visar före och efter', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const { omvandladeRad, korKedja } = await imp('verktyg/tecken.mjs');
+  const rad = await fixturRad('03442');
+  // Ett segment: samma recept med och utan segmentdelning.
+  assert.equal(JSON.stringify(lex2recept(rad, symboler, { segment: false })), JSON.stringify(lex2recept(rad, symboler)));
+  // Två segment med formbyte ger recept efter B36 och ett annat utfall före.
+  const form = symboler.rader.find((r) => r.token?.form && r.token.form !== 'T');
+  const tva = [rad[0], rad[1] + AVGR1 + String.fromCodePoint(parseInt(form.kod.slice(2), 16)), rad[2]];
+  assert.equal(lex2recept(tva, symboler).lucka, undefined);
+  assert.notEqual(JSON.stringify(lex2recept(tva, symboler, { segment: false })), JSON.stringify(lex2recept(tva, symboler)));
+  assert.equal(omvandladeRad(4, 24, 3), 'omvandlade utan AI: 4 av 24 (16,7 %), före B36 (ett segment): 3 av 24 (12,5 %)');
+  const kat = fs.mkdtempSync(path.join(os.tmpdir(), 'b36-'));
+  const r = korKedja({ kalla: path.join(rot, 'test/fixtur/lexikon-utdrag.csv'), utKatalog: kat, datum: '2026-12-20' });
+  assert.ok(Number.isInteger(r.omvandladeFore) && r.omvandladeFore <= r.omvandlade && r.omvandlade <= r.tecken, JSON.stringify([r.omvandladeFore, r.omvandlade, r.tecken]));
 });

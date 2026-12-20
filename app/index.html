@@ -80,7 +80,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <h2 id="spelare-rubrik">Spelare</h2>
       <p>Skriv in 1–8 spelare. Ni turas om runt bordet.</p>
       <ol id="namnlista"></ol>
-      <p class="hint" id="spelare-hint">Varje spelare väljer nivå. Lätt börjar med vanliga tecken i lugn fart, Svår går fortare.</p>
+      <p class="hint" id="spelare-hint">Varje spelare väljer nivå. Lätt börjar med vanliga tecken i lugn fart, Svår går fortare. Åldern är frivillig och sparas bara i den här mobilen.</p>
       <div class="rad">
         <button id="laggTill" class="sekundar" type="button">+ Spelare</button>
       </div>
@@ -213,7 +213,7 @@ function starta() {
 
   const tidslinjer = {};
   for (const id of Object.keys(recept)) tidslinjer[id] = Tecken.kompilera(recept[id]);
-  let spel = null, t = 0, fart = 1, forraTid = 0, namn = [], grupper = [], vinkel = 0;
+  let spel = null, t = 0, fart = 1, forraTid = 0, namn = [], grupper = [], aldrar = [], vinkel = 0;
 
   // G7: nivån väljs per spelare (Lätt/Medel/Svår) i stället för en gemensam rullista.
   let lagring = null;
@@ -275,7 +275,34 @@ function starta() {
     sel.addEventListener('change', () => { andrad = true; S.sparaGrupp(lagring, vemHeter(), sel.value); });
     inp.addEventListener('input', () => { uppdateraEtikett(); if (!andrad) hamtaSparad(); });
     falt.append(lab, sel);
-    li.append(inp, falt);
+    // G7 (sprint 47): frivillig ålder per spelare, heltal 5–99, sparas med namnet till nästa match.
+    const alderId = `spelaralder-${radNr}`;
+    const alderFalt = document.createElement('span');
+    alderFalt.className = 'spelaralder';
+    const alderLab = document.createElement('label');
+    alderLab.htmlFor = alderId;
+    alderLab.textContent = 'Ålder (frivilligt)';
+    const alder = document.createElement('input');
+    alder.type = 'number';
+    alder.id = alderId;
+    alder.className = 'falt';
+    alder.inputMode = 'numeric';
+    alder.min = String(S.ALDER_MIN);
+    alder.max = String(S.ALDER_MAX);
+    alder.step = '1';
+    alder.setAttribute('aria-describedby', 'spelare-hint');
+    const hamtaAlder = () => { const a = S.laddaAlder(lagring, vemHeter()); alder.value = a === null ? '' : String(a); };
+    hamtaAlder();
+    let alderAndrad = false;
+    alder.addEventListener('input', () => { alderAndrad = true; });
+    alder.addEventListener('change', () => {
+      const a = S.tolkaAlder(alder.value);
+      alder.value = a === null ? '' : String(a);
+      S.sparaAlder(lagring, vemHeter(), a);
+    });
+    inp.addEventListener('input', () => { if (!alderAndrad) hamtaAlder(); });
+    alderFalt.append(alderLab, alder);
+    li.append(inp, falt, alderFalt);
     lista.append(li);
     $('laggTill').disabled = lista.children.length >= 8;
     return inp;
@@ -308,11 +335,13 @@ function starta() {
     const rader = [...$('namnlista').children].map((li) => {
       const i = li.querySelector('input');
       const sel = li.querySelector('select');
-      return { namn: i.value.trim() || i.placeholder, grupp: sel ? sel.value : 'Medel' };
+      const a = li.querySelector('input[type="number"]');
+      return { namn: i.value.trim() || i.placeholder, grupp: sel ? sel.value : 'Medel', alder: a ? S.tolkaAlder(a.value) : null };
     });
-    for (const r of rader) S.sparaGrupp(lagring, r.namn, r.grupp);
+    for (const r of rader) { S.sparaGrupp(lagring, r.namn, r.grupp); S.sparaAlder(lagring, r.namn, r.alder); }
     namn = rader.map((r) => r.namn);
     grupper = rader.map((r) => r.grupp);
+    aldrar = rader.map((r) => r.alder);
     startaSpel();
   });
 
@@ -386,6 +415,7 @@ function starta() {
 
   // G1: bomben tickar under spelvyn och passa-skärmen. En dold flik pausar den.
   function bombSmall(res) {
+    stoppaPuls();
     for (const b of $('svar').children) b.disabled = true;
     $('seIgen').disabled = true;
     $('frikort').disabled = true;
@@ -397,6 +427,43 @@ function starta() {
     const res = S.tickaBomb(spel, performance.now());
     if (res) bombSmall(res);
   }, 250);
+
+  // G2: under en tur pulserar en ram i skärmens kant i takt med bomben (tätare mot slutet), och
+  // mobilen vibrerar kort vid varje slag om den kan. Med minskad rörelse visas en lugn färgväxling.
+  const lugnRorelse = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let pulsTimer = null, slagTimer = null;
+  function bombGar() {
+    if (!spel || !spel.bomb || spel.klart || document.hidden) return false;
+    if ($('spelvy').hidden && $('passa').hidden) return false;
+    return spel.bomb.startad !== null && S.bombKvar(spel, performance.now()) > 0;
+  }
+  function stoppaPuls() {
+    clearTimeout(pulsTimer); clearTimeout(slagTimer);
+    pulsTimer = slagTimer = null;
+    document.body.classList.remove('puls', 'bomb-aktiv', 'puls-lugn');
+    document.body.style.removeProperty('--bomb-andel');
+  }
+  function pulsSlag() {
+    pulsTimer = null;
+    if (!bombGar()) { stoppaPuls(); return; }
+    const kvar = S.bombKvar(spel, performance.now());
+    const total = spel.bomb.stubin || kvar;
+    const lugn = !!(lugnRorelse && lugnRorelse.matches);
+    document.body.classList.add('bomb-aktiv');
+    document.body.classList.toggle('puls-lugn', lugn);
+    document.body.style.setProperty('--bomb-andel', String(Math.min(1, Math.max(0, 1 - kvar / total)).toFixed(3)));
+    if (!lugn) {
+      document.body.classList.add('puls');
+      clearTimeout(slagTimer);
+      slagTimer = setTimeout(() => document.body.classList.remove('puls'), 150);
+    }
+    S.vibrera(navigator, 40);
+    pulsTimer = setTimeout(pulsSlag, S.pulsIntervall(kvar, total));
+  }
+  setInterval(() => {
+    if (bombGar()) { if (pulsTimer === null) pulsSlag(); }
+    else if (pulsTimer !== null || document.body.classList.contains('bomb-aktiv')) stoppaPuls();
+  }, 100);
   document.addEventListener('visibilitychange', () => {
     if (!spel || !spel.bomb) return;
     if (document.hidden) { S.pausaBomb(spel, performance.now()); spara(); }
@@ -524,7 +591,8 @@ function starta() {
     $('utkast-notis').textContent = urval.notis || '';
     $('utkast-notis').hidden = !urval.notis;
     spel = S.nyttSpel({ recept: urval.recept, slump: Math.random, rundor: 10, spelare: namn, kategorier, omfang,
-      nivaPerSpelare: grupper.length === namn.length ? grupper : namn.map(() => 'Medel') });
+      nivaPerSpelare: grupper.length === namn.length ? grupper : namn.map(() => 'Medel'),
+      alderPerSpelare: aldrar.length === namn.length ? aldrar : null });
     namn = spel.spelare.map((s) => s.namn);
     window.__spel = spel;
     // J2: 'fast' tecknare = första förvalet på låga nivåer, 'blandad' slumpas (även per fråga).

@@ -8,8 +8,10 @@
 // och renderas med B37:s filläge (window.qaFil i motor/qa.html) via Node-Playwright
 // (Python-playwright för verktyg/shoot.py saknas i molnmiljön).
 //
-//   node verktyg/regelark.mjs [--rendera] [--skriv]
+//   node verktyg/regelark.mjs [--rendera] [--narbild] [--skriv]
 //   REGELARK_UT=mapp  utmapp för recept och bilder (standard: <tmpdir>/regelark). Checkas inte in.
+//   --narbild  B41: större rutor (160 px) så att handformen går att avgöra
+//   Regler utan tecken i data/tecken.json ritas med ett syntetiskt testtecken (syntetisktRecept).
 //   --rendera  renderar bilderna (högst REGELARK_TID sekunder, standard 60)
 //   --skriv    skriver fältet arkfil ('<arknamn> <datum>' eller 'ej renderat') på varje
 //              använd regel i data/lexikon/symboler.json. Övriga fält ändras inte.
@@ -86,7 +88,37 @@ export function skrivArkfil(text, arkfilPerKod) {
   return ut.join('\n');
 }
 
-async function rendera(plan, tecken, utmapp, tidMs) {
+// B41: öppna frågor ('Öppen fråga' i början av fraga) som ska stängas av regelgranskningen.
+export const oppnaFragor = (rader) => rader.filter((r) => typeof r.fraga === 'string' && /^\s*Öppen fråga/.test(r.fraga));
+
+// B41: rutstorlek. Standard 40 px; --narbild ger 160 px-rutor för handen och ansiktet.
+export const NARBILD = 160;
+export const rutstorlek = (narbild) => (narbild ? NARBILD : 40);
+
+// B41: syntetiskt minimalt recept direkt av regelns token (neutral position, regelns hand och
+// läge) för regler utan tecken i data/tecken.json. Punktnycklar ('start.lage') sätts nästlat.
+// Inget läggs till i data/tecken.json. Ren funktion.
+export function syntetisktRecept(regel) {
+  const rec = {
+    id: 'syntet-' + regel.kod, ord: 'syntetiskt testtecken ' + regel.namn,
+    form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'bröst' },
+    steg: [{ typ: 'håll', tid: 0.5 }],
+  };
+  for (const [nyckel, varde] of Object.entries(regel.token || {})) {
+    const delar = nyckel.split('.');
+    let mal = rec;
+    if (delar[0] === 'steg') { mal = rec.steg[rec.steg.length - 1]; delar.shift(); }
+    for (const d of delar.slice(0, -1)) mal = mal[d] = (mal[d] && typeof mal[d] === 'object') ? mal[d] : {};
+    mal[delar[delar.length - 1]] = structuredClone(varde);
+  }
+  return rec;
+}
+
+// Recepten som ritas för en regel: valda tecken, annars ett syntetiskt testtecken.
+export const receptFor = (r, tecken, regel) =>
+  r.tecken.length ? r.tecken.map((id) => ({ id, ...tecken[id] })) : (regel ? [syntetisktRecept(regel)] : []);
+
+async function rendera(plan, tecken, utmapp, tidMs, { cell = 40, regelPerKod = new Map() } = {}) {
   // require hittar playwright via NODE_PATH (globalt installerad), vilket import() inte gör.
   const { chromium } = createRequire(import.meta.url)('playwright');
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
@@ -112,9 +144,9 @@ async function rendera(plan, tecken, utmapp, tidMs) {
     await pg.waitForFunction('window.klar === true', null, { timeout: 20000 });
     for (const ark of plan) {
       if (Date.now() > slut) break;
-      const rader = ark.regler.map((r) => ({ ...r, recept: r.tecken.map((id) => ({ id, ...tecken[id] })) }));
-      const data = await pg.evaluate(([rader, namn]) => {
-        const cell = 40, w = 6 * cell, h = 3 * cell, etikett = 220;
+      const rader = ark.regler.map((r) => ({ ...r, recept: receptFor(r, tecken, regelPerKod.get(r.kod)) }));
+      const data = await pg.evaluate(([rader, namn, cell]) => {
+        const w = 6 * cell, h = 3 * cell, etikett = 220;
         const ut = document.createElement('canvas');
         ut.width = etikett + 2 * w; ut.height = 30 + rader.length * h;
         const c = ut.getContext('2d');
@@ -126,7 +158,7 @@ async function rendera(plan, tecken, utmapp, tidMs) {
           c.fillStyle = '#2a2136'; c.font = 'bold 13px sans-serif';
           c.fillText(r.kod, 8, y + 18);
           c.font = '12px sans-serif'; c.fillText(r.namn, 8, y + 36);
-          c.fillText(r.tecken.join(', ') || '(inget tecken i tecken.json)', 8, y + 54);
+          c.fillText(r.tecken.join(', ') || '(syntetiskt testtecken)', 8, y + 54);
           r.recept.forEach((rec, j) => {
             window.qaFil(rec, cell);
             c.drawImage(document.getElementById('c'), etikett + j * w, y, w, h);
@@ -134,7 +166,7 @@ async function rendera(plan, tecken, utmapp, tidMs) {
           c.strokeStyle = '#cbbfa8'; c.strokeRect(0.5, y + 0.5, ut.width - 1, h - 1);
         });
         return ut.toDataURL('image/jpeg', 0.85);
-      }, [rader, ark.namn]);
+      }, [rader, ark.namn, cell]);
       fs.writeFileSync(path.join(utmapp, ark.namn), Buffer.from(data.split(',')[1], 'base64'));
       klara.add(ark.namn);
     }
@@ -161,7 +193,9 @@ async function main() {
   let klara = new Set();
   if (arg.has('--rendera')) {
     const t0 = Date.now();
-    const res = await rendera(plan, tecken, utmapp, tidMs);
+    const res = await rendera(plan, tecken, utmapp, tidMs, {
+      cell: rutstorlek(arg.has('--narbild')), regelPerKod: new Map(regler.map((r) => [r.kod, r])),
+    });
     klara = res.klara;
     console.log('renderade ' + klara.size + '/' + plan.length + ' ark på ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
     for (const f of res.fel.slice(0, 10)) console.log(f);

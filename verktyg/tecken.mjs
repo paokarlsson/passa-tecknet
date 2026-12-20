@@ -54,6 +54,15 @@ export const SKYDDADE = ['## Pilotrapport'];
 export const VANTARUBRIK = 'Väntar (skickas inte till agenten)';
 export const MAXTID_MS = 60000;
 
+// B36: raden för andelen omvandlade tecken i urvalet, t.ex. 'omvandlade utan AI: 4 av 24 (16,7 %)'.
+function procent(x, n) {
+  return n ? (Math.round((1000 * x) / n) / 10).toFixed(1).replace('.', ',') : '0,0';
+}
+export function omvandladeRad(x, n, fore = null) {
+  const rad = `omvandlade utan AI: ${x} av ${n} (${procent(x, n)} %)`;
+  return fore === null ? rad : `${rad}, före B36 (ett segment): ${fore} av ${n} (${procent(fore, n)} %)`;
+}
+
 export function valjKalla(miljo = process.env) {
   for (const namn of KALLVARIABLER) {
     const fil = miljo[namn];
@@ -213,9 +222,11 @@ export function korKedja({ kalla, symbolerSokvag, utKatalog, datum, tokens = 0, 
   const { traffar, saknas } = utdrag(rader, PILOTLISTA);
   const fragor = oppnaFragor(symboler);
   const grona = [], inteGrona = [], vantar = [], felLista = [];
+  let omvandladeFore = 0; // B36: samma urval före segmentdelningen
   let fel = 0;
   for (const t of sortera(traffar)) {
     const r = lex2recept([t.id, t.transkription, t.ord], symboler);
+    if (!lex2recept([t.id, t.transkription, t.ord], symboler, { segment: false }).lucka) omvandladeFore++;
     if (r.lucka) { vantar.push({ ord: t.ord, lex: t.id, lucka: r.lucka, orsak: r.orsak ?? '', matt: mattvarde({ lucka: r.lucka }) }); continue; }
     const fraga = fragor.get(t.id);
     if (fraga) { vantar.push({ ord: t.ord, lex: t.id, lucka: '', orsak: `${fraga.kod}: ${fraga.fraga}`, matt: 'ej mätt' }); continue; }
@@ -241,12 +252,15 @@ export function korKedja({ kalla, symbolerSokvag, utKatalog, datum, tokens = 0, 
   writeFileSync(kofil, md);
   const logg = join(ut, 'produktionslogg.csv');
   writeFileSync(logg, uppdateraLogg(existsSync(logg) ? readFileSync(logg, 'utf8') : '', loggrad));
-  return { rapport, fixvarv: fixvarvAntal, parkerade: parkera(vantar), tecken, grona: grona.length, vantar: vantar.length, fel, regelTittar: tittar, md, loggrad, inteGrona, felLista, vantarLista: vantar, tidMs, kalla: kallfil };
+  // B36: omvandlade = tecken som lex2recept gav ett recept (ingen lucka), utan AI.
+  const omvandlade = tecken - vantar.filter((v) => v.lucka).length;
+  return { omvandlade, omvandladeFore, rapport, fixvarv: fixvarvAntal, parkerade: parkera(vantar), tecken, grona: grona.length, vantar: vantar.length, fel, regelTittar: tittar, md, loggrad, inteGrona, felLista, vantarLista: vantar, tidMs, kalla: kallfil };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const r = korKedja({ fixvarv: process.argv.includes('--fixvarv') });
   console.log(`Teckenkö: ${r.tecken} tecken, ${r.grona} gröna, ${r.vantar} väntar, ${r.fel} med fel, regel_tittar ${r.regelTittar}.`);
+  console.log(omvandladeRad(r.omvandlade, r.tecken, r.omvandladeFore));
   console.log(`Körtid: ${Math.round(r.tidMs)} ms (gräns ${MAXTID_MS / 1000} s). Till agenten: ${agentko(r).length} tecken.`);
   if (r.rapport !== undefined) console.log(`\nFixvarv (agentrapport):\n${r.rapport}\n`);
   for (const p of r.parkerade) console.log(`Parkerad ${p.kod}: ${p.antal} (${p.tecken.join(', ')})`);

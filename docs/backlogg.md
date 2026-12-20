@@ -59,12 +59,12 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B33 | Hakning, kors och flätas | 3 Innehåll | Bör | Klar | M | Symbolerna för hakning, kors och flätas har en token och regel-ok. Tecknen klarar B20 utan genomträngning. Rapporten visar 0 tecken i urvalet med väntar:B10. | B10 |
 | B34 | Fingrar som spelar, strör och vinkar under en förflyttning (handintern rörelseart) | 3 Innehåll | Bör | Klar | M | U+10C973 och närliggande symboler har en token och regel-ok. Rapporten visar 0 tecken med väntar:B7 i urvalet. | B7 |
 | B35 | Divergerar, konvergerar och studs (U+10C979, U+10C985, U+10C9B6) som tvåhandsregler i motorn och i symboltabellen | 3 Innehåll | Bör | Klar | M | Tecken med dessa symboler ger giltiga recept som klarar B19 och B20 på 10 tecknare. Rapporten visar 0 tecken med väntar:B35. | B26, B20 |
-| B36 | Omvandlare för flersegment och passiv hand (villkorad efter E3) | 2 Prototyp | Måste | Att göra | M | Andelen tecken i urvalet som omvandlas utan AI ökar med minst 30 procentenheter. Determinismtestet är grönt och B27 godkänner. | E3, B28 |
+| B36 | Omvandlare för flersegment och passiv hand (villkorad efter E3) | 2 Prototyp | Måste | Klar | M | Andelen tecken i urvalet som omvandlas utan AI ökar med minst 30 procentenheter. Determinismtestet är grönt och B27 godkänner. | E3, B28 |
 | B37 | Renderingsläge från fil | 2 Prototyp | Måste | Pågår | S | shoot.py UT.png fil recept.json och window.qaFil i motor/qa.html renderar recept som inte finns i data/tecken.json. Testat i test/qa.test.js. | E2 |
 | B38 | Tester som klarar fler än 6 tecken | 2 Prototyp | Måste | Klar | S | Recept-, validera- och motortesterna räknar antalet tecken ur data/tecken.json i stället för att förutsätta 6. Jämförelsen mot originalet och B8 gäller de 6 ursprungliga id:na. | B22 |
 | B39 | Attityd och avgränsare i symboltabellen | 2 Prototyp | Måste | Klar | S | data/lexikon/symboler.json har rader för alla attitydriktningar och attitydvändningar enligt B24-tabellen i docs/receptformat.md, och för avgränsarna U+10C97C och U+10C960. npm run tecken skriver ut täckningen: andelen av lexikonets tecken där alla symboler har en rad. Täckningen går från 6 % till minst 40 %. | B24, B28 |
 | B40 | Alla vanliga symboler i symboltabellen | 2 Prototyp | Måste | Att göra | M | Varje symbol som förekommer i minst 200 lexikontecken har en rad med token eller en lucka-kod som finns i backloggen. Täckningen enligt npm run tecken är minst 80 %. Ett test larmar om en vanlig symbol saknar rad. | B39 |
-| B41 | Regelgranskning en gång per regel | 2 Prototyp | Måste | Pågår | S | Varje öppen regelfråga i symboler.json är avgjord: regeln är märkt regel-ok med datum efter en titt på kontaktarket, eller rättad. En titt per regel och ark, aldrig per tecken. Antalet tittar loggas i produktionslogg.csv. | B29, B39 |
+| B41 | Regelgranskning en gång per regel | 2 Prototyp | Måste | Klar | S | Varje öppen regelfråga i symboler.json är avgjord: regeln är märkt regel-ok med datum efter en titt på kontaktarket, eller rättad. En titt per regel och ark, aldrig per tecken. Antalet tittar loggas i produktionslogg.csv. | B29, B39 |
 
 
 ## Ansikte och kropp
@@ -137,12 +137,12 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
 | G1 | Spelmotorn från Kluriga kartan | 2 Prototyp | Måste | Klar | M | Bomben, liv, turordning, frikort och sparad match fungerar med tecken i stället för kluringar. | L1 |
-| G2 | Bomb som syns | 2 Prototyp | Måste | Att göra | M | Pulsen syns i skärmens kant och känns som vibration, så att spelet går att spela helt tyst. | G1 |
+| G2 | Bomb som syns | 2 Prototyp | Måste | AI klar | M | Pulsen syns i skärmens kant och känns som vibration, så att spelet går att spela helt tyst. | G1 |
 | G3 | Läget Förstå | 2 Prototyp | Måste | Klar | M | Mobilen tecknar, spelaren väljer betydelse och skickar vidare. | G1, B3 |
 | G4 | Läget Stafett | 2 Prototyp | Måste | Att göra | L | Spelaren ser tecknet, lägger ner mobilen och tecknar för nästa, som tar mobilen och svarar. | G3 |
 | G5 | Felsvar som liknar | 2 Prototyp | Måste | Klar | M | Felsvaren räknas ur recepten: samma handform, läge eller kategori, och mer lika högre upp. | B3 |
 | G6 | Se igen | 2 Prototyp | Bör | Klar | S | Spelaren kan se tecknet en gång till i halv fart, och det kostar sekunder. | G3 |
-| G7 | Startskärmen | 2 Prototyp | Måste | Pågår | M | Spelare med alias och ålder, nivå och kategorier, som i Kluriga kartan. | G1 |
+| G7 | Startskärmen | 2 Prototyp | Måste | Klar | M | Spelare med alias och ålder, nivå och kategorier, som i Kluriga kartan. | G1 |
 | G8 | Sparad match | 2 Prototyp | Måste | Pågår | S | Stängs appen mitt i en runda fortsätter den pausad. | G1 |
 | G9 | Dagens tecken på vinnarskärmen | 4 Provspel | Kan | Att göra | S | Vinnarskärmen visar ett tecken som alla gör tillsammans. | G1 |
 | G10 | Hemligt uppdrag | 4 Provspel | Kan | Att göra | M | En spelare får i uppdrag att få någon att göra något, utan röst. | G1 |

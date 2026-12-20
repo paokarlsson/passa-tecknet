@@ -998,3 +998,98 @@ test('G7: sparaGrupp/laddaGrupp mot en låtsaslagring', () => {
   assert.strictEqual(S.sparaGrupp(trasig, 'Ada', 'Lätt'), false);
   assert.strictEqual(S.laddaGrupp(trasig, 'Ada'), 'Medel');
 });
+
+test('G7 (sprint 47): tolkaAlder ger heltal 5–99, kläms utanför och null för tomt', () => {
+  assert.strictEqual(S.tolkaAlder(''), null);
+  assert.strictEqual(S.tolkaAlder(null), null);
+  assert.strictEqual(S.tolkaAlder('abc'), null);
+  assert.strictEqual(S.tolkaAlder('12'), 12);
+  assert.strictEqual(S.tolkaAlder(' 40 '), 40);
+  assert.strictEqual(S.tolkaAlder(2), 5);
+  assert.strictEqual(S.tolkaAlder(150), 99);
+  assert.strictEqual(S.tolkaAlder('7.6'), 8);
+});
+
+test('G7 (sprint 47): ålder sparas och läses tillbaka per alias, och följer med en sparad match', async () => {
+  const minne = {};
+  const lagring = {
+    setItem: (k, v) => { minne[k] = String(v); }, getItem: (k) => (k in minne ? minne[k] : null),
+    removeItem: (k) => { delete minne[k]; },
+  };
+  assert.strictEqual(S.laddaAlder(lagring, 'Ada'), null);
+  assert.ok(S.sparaAlder(lagring, 'Ada', '9'));
+  assert.strictEqual(minne[S.ALDERNYCKEL + 'Ada'], '9');
+  assert.strictEqual(S.laddaAlder(lagring, 'Ada'), 9);
+  S.sparaAlder(lagring, 'Ada', '');
+  assert.strictEqual(S.laddaAlder(lagring, 'Ada'), null);
+  const trasig = { setItem: () => { throw new Error('full'); }, getItem: () => { throw new Error('nej'); }, removeItem: () => {} };
+  assert.strictEqual(S.sparaAlder(trasig, 'Ada', 30), false);
+  assert.strictEqual(S.laddaAlder(trasig, 'Ada'), null);
+  // Åldern ligger i spelarobjektet och följer med sparaSpel/laddaSpel.
+  const r = await recept();
+  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(3), spelare: ['Ada', 'Bo'], alderPerSpelare: [9, null] });
+  assert.strictEqual(spel.spelare[0].alder, 9);
+  assert.strictEqual(spel.spelare[1].alder, undefined);
+  const data = JSON.parse(JSON.stringify(S.sparaSpel(spel, 0)));
+  assert.strictEqual(data.spelare[0].alder, 9);
+  const igen = S.laddaSpel(data, { recept: r });
+  assert.strictEqual(igen.spelare[0].alder, 9);
+  assert.strictEqual(igen.spelare[1].alder, undefined);
+});
+
+test('G7 (sprint 47): varje spelarrad har ett ålderfält med egen label, inputmode numeric och 5–99', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
+  assert.match(html, /alder\.type = 'number'/);
+  assert.match(html, /alder\.inputMode = 'numeric'/);
+  assert.match(html, /alder\.min = String\(S\.ALDER_MIN\)/);
+  assert.match(html, /alder\.max = String\(S\.ALDER_MAX\)/);
+  assert.match(html, /alderLab\.htmlFor = alderId/);
+  assert.match(html, /alderLab\.textContent = 'Ålder \(frivilligt\)'/);
+  assert.match(html, /S\.sparaAlder\(lagring/);
+  assert.match(html, /S\.laddaAlder\(lagring/);
+  assert.match(html, /nyttSpel\(\{[^}]*\balderPerSpelare\b/);
+  assert.strictEqual(S.ALDER_MIN, 5);
+  assert.strictEqual(S.ALDER_MAX, 99);
+});
+
+test('G2: pulsIntervall går från 1000 ms till 250 ms, avtar monotont och aldrig under 250', () => {
+  assert.strictEqual(S.pulsIntervall(10000, 10000), 1000);
+  assert.strictEqual(S.pulsIntervall(0, 10000), 250);
+  assert.strictEqual(S.pulsIntervall(5000, 10000), 625);
+  assert.strictEqual(S.pulsIntervall(-500, 10000), 250);
+  assert.strictEqual(S.pulsIntervall(20000, 10000), 1000);
+  assert.strictEqual(S.pulsIntervall(5, 0), 1000);
+  assert.strictEqual(S.pulsIntervall(NaN, 1000), 1000);
+  let forra = Infinity;
+  for (let kvar = 12000; kvar >= 0; kvar -= 250) {
+    const v = S.pulsIntervall(kvar, 12000);
+    assert.ok(v <= forra, `monotont avtagande vid ${kvar}`);
+    assert.ok(v >= 250 && v <= 1000);
+    forra = v;
+  }
+});
+
+test('G2: vibrera anropar navigator.vibrate om den finns och hoppar över utan fel annars', () => {
+  const anrop = [];
+  assert.strictEqual(S.vibrera({ vibrate: (ms) => anrop.push(ms) }, 40), true);
+  assert.deepStrictEqual(anrop, [40]);
+  assert.strictEqual(S.vibrera({}, 40), false);
+  assert.strictEqual(S.vibrera(undefined), false);
+  assert.strictEqual(S.vibrera({ vibrate: () => { throw new Error('nej'); } }), false);
+});
+
+test('G2: appen pulserar i kanten med klassen puls, vibrerar och har lugnt läge för minskad rörelse', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'app', 'design.css'), 'utf8');
+  assert.match(html, /S\.pulsIntervall\(kvar, total\)/);
+  assert.match(html, /S\.vibrera\(navigator/);
+  assert.match(html, /classList\.add\('puls'\)/);
+  assert.match(html, /function stoppaPuls\(\)/);
+  assert.match(html, /prefers-reduced-motion: reduce/);
+  assert.match(css, /body\.bomb-aktiv\.puls::after\{[^}]*animation:bombpuls/);
+  assert.match(css, /@keyframes bombpuls/);
+  assert.match(css, /inset 0 0 0/);
+  const lugn = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.match(lugn, /bomb-aktiv::after[^{]*\{[^}]*animation:none/);
+  assert.ok(!/scale\(/.test(lugn), 'ingen skalning i lugnt läge');
+});
