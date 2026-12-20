@@ -17,9 +17,11 @@ test('recepten laddas ur data/tecken.json', async () => {
 // inte i originalet lämnas det utanför jämförelsen. Finns det i originalet jämförs det igen
 // (testarens fynd från sprint 21). Allt annat ska vara identiskt.
 const ANSIKTSFALT = ['bryn', 'huvud', 'blick'];
+// Sprint 27 (B22): lex, receptets id i Svenskt teckenspråkslexikon, är också ett nytt fält.
+const NYA_FALT = [...ANSIKTSFALT, 'lex'];
 const jamforbar = (r, orig) => {
   const k = Object.assign({}, r);
-  for (const f of ANSIKTSFALT) if (!orig || !(f in orig)) delete k[f];
+  for (const f of NYA_FALT) if (!orig || !(f in orig)) delete k[f];
   return k;
 };
 
@@ -38,6 +40,20 @@ test('ansiktsfält som finns i originalet jämförs mellan JSON och original', (
   }
 });
 
+test('B22: alla recept har lex med fem siffror, direkt efter ord', () => {
+  for (const [id, r] of Object.entries(json)) {
+    assert.strictEqual(typeof r.lex, 'string', `${id} saknar lex`);
+    assert.match(r.lex, /^\d{5}$/, `${id}.lex`);
+    assert.deepStrictEqual(Object.keys(r).slice(0, 2), ['ord', 'lex'], `${id}: lex står inte efter ord`);
+  }
+  assert.deepStrictEqual(
+    Object.fromEntries(Object.entries(json).map(([id, r]) => [id, r.lex])),
+    { hej: '00032', tack: '03442', bil: '02158', äta: '01267', dricka: '01377', kaffe: '02042' });
+  // lex jämförs inte mot originalet, som saknar fältet.
+  assert.deepStrictEqual(jamforbar({ ord: 'a', lex: '00001' }, { ord: 'a' }), { ord: 'a' });
+  assert.deepStrictEqual(jamforbar({ ord: 'a', lex: '00001' }, { ord: 'a', lex: '00001' }), { ord: 'a', lex: '00001' });
+});
+
 test('sex tecken finns', () => {
   assert.strictEqual(Object.keys(json).length, 6);
   assert.deepStrictEqual(Object.keys(json).sort(), Object.keys(original).sort());
@@ -47,7 +63,7 @@ for (const id of Object.keys(original)) {
   test(`${id}: samma tidslinje från JSON som från originalet`, () => {
     globalThis.Tecken.sattFigur();
     // Utan de nya ansiktsfälten (som kan flytta händer i ansiktet) ska tidslinjen vara identisk.
-    const tl = (r) => { const t = globalThis.Tecken.kompilera(r); const ut = Object.assign({}, t); for (const f of ANSIKTSFALT) if (!(f in original[id])) delete ut[f]; return ut; };
+    const tl = (r) => { const t = globalThis.Tecken.kompilera(r); const ut = Object.assign({}, t); for (const f of NYA_FALT) if (!(f in original[id])) delete ut[f]; return ut; };
     assert.deepStrictEqual(tl(jamforbar(json[id], original[id])), tl(original[id]));
   });
 }

@@ -1,0 +1,73 @@
+{
+  "ord": "hej",
+  "mun": {
+    "segment": [
+      "halvöppen"
+    ],
+    "start": -0.2,
+    "langd": 0.3
+  },
+  "bryn": [
+    "lyft"
+  ],
+  "form": "flat",
+  "rikt": [
+    "upp",
+    "upp",
+    "upp",
+    "vänster"
+  ],
+  "vrid": [
+    "fram",
+    "fram",
+    "vänster"
+  ],
+  "start": {
+    "kontakt": "pannsida",
+    "del": "pektopp",
+    "flytt": [
+      -0.012,
+      0.012,
+      0.012
+    ]
+  },
+  "steg": [
+    {
+      "typ": "håll",
+      "tid": 0.1
+    },
+    {
+      "typ": "för",
+      "hall": [
+        "höger",
+        "höger",
+        "höger",
+        "fram",
+        "fram",
+        "upp"
+      ],
+      "langd": 0.15,
+      "rikt": "upp",
+      "vrid": "fram",
+      "tid": 0.3,
+      "mjuk": "ut"
+    },
+    {
+      "typ": "håll",
+      "tid": 0.12
+    },
+    {
+      "typ": "för",
+      "hall": [
+        "ned",
+        "fram"
+      ],
+      "langd": 0.4,
+      "tid": 0.03
+    },
+    {
+      "typ": "håll",
+      "tid": 0.1
+    }
+  ]
+}

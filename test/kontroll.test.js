@@ -1,7 +1,8 @@
-// Geometrispärren (B19): räckvidd med mellanprov i motor/kontroll.js.
+// Geometrispärren (B19): räckvidd, handledsböjning och fart med mellanprov i motor/kontroll.js.
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
+const fs = require('fs');
 
 const MOTOR = path.join(__dirname, '..', 'motor');
 require(path.join(MOTOR, 'engine.js'));
@@ -10,19 +11,20 @@ require(path.join(MOTOR, 'utseende.js'));
 require(path.join(MOTOR, 'kontroll.js'));
 const { Tecken: T, TeckenRecept: R, TeckenUtseende: U, TeckenKontroll: K } = globalThis;
 
-// Fixturen «för långt»: hej, men med ett extra steg som för handen 0,6 m framåt.
-function forLangt() {
-  const r = structuredClone(R.hej);
-  r.steg.push({ typ: 'för', hall: 'fram', langd: 0.6, tid: 0.3 });
-  return r;
-}
+// Fixturer: fristående JSON-recept, kopior av hej med ett extra steg.
+const FIXTUR = path.join(__dirname, 'fixtur');
+const fixtur = (namn) => JSON.parse(fs.readFileSync(path.join(FIXTUR, `kontroll-${namn}.json`), 'utf8'));
+// «för långt»: handen förs 0,6 m framåt (långsamt, så att bara räckvidden larmar).
+const forLangt = () => fixtur('for-langt');
 
-test('kontroll.js exporterar rackvidd och GRANS', () => {
-  assert.strictEqual(typeof K.rackvidd, 'function');
+test('kontroll.js exporterar rackvidd, handled, fart och GRANS', () => {
+  for (const f of ['rackvidd', 'handled', 'fart']) assert.strictEqual(typeof K[f], 'function', f);
   assert.ok(K.GRANS && K.GRANS.dt > 0 && K.GRANS.dt <= 1 / 60);
+  assert.ok(K.GRANS.handled > 0 && K.GRANS.handled <= 100, 'handled i grader, högst 100');
+  assert.ok(K.GRANS.fart > 0 && K.GRANS.fart < 10, 'fart i m/s');
 });
 
-test('alla recept × alla förvalda tecknare: 0 räckviddsfel, under 1 s', () => {
+test('alla recept × alla förvalda tecknare: 0 fel på räckvidd, handled och fart, under 1 s', () => {
   const start = Date.now();
   const recept = Object.entries(R);
   assert.ok(recept.length >= 6, 'minst 6 recept');
@@ -33,10 +35,12 @@ test('alla recept × alla förvalda tecknare: 0 räckviddsfel, under 1 s', () =>
     for (const u of U.FORVAL) {
       T.sattFigur(U.los(u).matt);
       for (const [id, r] of recept) {
-        const res = K.rackvidd(r);
+        for (const k of ['rackvidd', 'handled', 'fart']) {
+          const res = K[k](r);
+          assert.ok(Number.isFinite(res.varst), `${u.namn}/${id}/${k}: varst är ett tal`);
+          for (const f of res.fel) fel.push(`${u.namn}/${id}: ${f.typ} ${f.hand} ${f.varde.toFixed(3)} vid ${f.t.toFixed(3)} s`);
+        }
         antal++;
-        assert.ok(Number.isFinite(res.marginal), `${u.namn}/${id}: marginal är ett tal`);
-        for (const f of res.fel) fel.push(`${u.namn}/${id}: ${f.hand} ${f.varde.toFixed(3)} m vid ${f.t.toFixed(3)} s`);
       }
     }
   } finally {
@@ -107,4 +111,58 @@ test('vänsterhanden mäts när recept.hander är båda', () => {
   const hander = res.fel.map((f) => f.hand).sort();
   assert.deepStrictEqual(hander, ['H', 'V'], 'båda händerna ska larma');
   for (const f of res.fel) assert.ok(f.varde < 0 && f.typ === 'för långt');
+});
+
+// Varje fixtur ska ge just sitt eget fel och inget annat.
+const FALL = [
+  { namn: 'for-langt', kontroll: 'rackvidd', typ: 'för långt', over: (v) => v < -K.GRANS.marg && v > -1 },
+  { namn: 'bruten-handled', kontroll: 'handled', typ: 'bruten handled', over: (v) => v > K.GRANS.handled && v > 120 && v <= 180 },
+  { namn: 'for-snabbt', kontroll: 'fart', typ: 'för snabbt', over: (v) => v > K.GRANS.fart },
+];
+for (const { namn, kontroll, typ, over } of FALL) {
+  test(`fixturen ${namn} ger «${typ}» med mätvärde och inga andra fel`, () => {
+    const r = fixtur(namn);
+    assert.strictEqual(r.lex, undefined, 'fixturen har inget lex');
+    const tl = T.kompilera(r);
+    const res = K[kontroll](r);
+    assert.strictEqual(res.fel.length, 1, JSON.stringify(res.fel));
+    const f = res.fel[0];
+    assert.strictEqual(f.typ, typ);
+    assert.strictEqual(f.hand, 'H');
+    assert.ok(Number.isFinite(f.varde) && over(f.varde), `varde ${f.varde}`);
+    assert.ok(f.t >= tl.slagStart && f.t <= tl.slagSlut, `t=${f.t} inom [${tl.slagStart}, ${tl.slagSlut}]`);
+    assert.strictEqual(res.varst, f.varde);
+    for (const k of ['rackvidd', 'handled', 'fart']) {
+      if (k !== kontroll) assert.deepStrictEqual(K[k](r).fel, [], `${namn}: ${k} ska inte larma`);
+    }
+  });
+}
+
+test('kontrollerna ändrar varken recepten eller fixturerna', () => {
+  // Testarens skärpning i sprint 27: jämför hela recepten, inte bara antalet steg.
+  const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tecken.json'), 'utf8'));
+  const fall = [...Object.entries(R), ...FALL.map(({ namn }) => [namn, fixtur(namn)])];
+  for (const [id, r] of fall) {
+    const fore = structuredClone(r);
+    for (const k of ['rackvidd', 'handled', 'fart']) K[k](r);
+    assert.deepStrictEqual(r, fore, `${id} ändrades av kontrollerna`);
+  }
+  for (const id of Object.keys(data)) assert.deepStrictEqual(structuredClone(R[id]), data[id], `${id}: TeckenRecept skiljer sig från data/tecken.json`);
+  // Fixturerna är kopior av hej utan lex: samma ord, form och start som hej.
+  for (const { namn } of FALL) {
+    const f = fixtur(namn);
+    assert.strictEqual(f.ord, 'hej', namn);
+    assert.deepStrictEqual(f.start, data.hej.start, `${namn}: start`);
+    assert.strictEqual(f.form, data.hej.form, `${namn}: form`);
+  }
+});
+
+test('handled och fart: gränsen kan ändras via val och dt påverkar inte enheten', () => {
+  const bh = fixtur('bruten-handled');
+  assert.deepStrictEqual(K.handled(bh, { handled: 179 }).fel, []);
+  const fs2 = fixtur('for-snabbt');
+  assert.deepStrictEqual(K.fart(fs2, { fart: 1000 }).fel, []);
+  // Farten är i m/s: ett jämnt prov på hej ger samma storleksordning med grövre dt.
+  const fin = K.fart(R.hej).varst, grov = K.fart(R.hej, { dt: 1 / 30 }).varst;
+  assert.ok(grov > 0 && grov <= fin * 1.5 + 0.1, `fin ${fin}, grov ${grov}`);
 });

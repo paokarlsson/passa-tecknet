@@ -164,3 +164,41 @@ test("B22: README säger inte längre att allt är nyskapat", () => {
   assert.ok(!s.includes('är nyskapat material'));
   assert.ok(s.includes('data/LICENS.md') && s.includes('CC BY-NC-SA 4.0'));
 });
+
+// Sprint 27 (B22): lexikonlänkarna byggs från recept.lex, och inga filmer eller foton finns i repot.
+const LEXADRESS = 'https://teckensprakslexikon.su.se/ord/';
+const recepten = JSON.parse(las('data/tecken.json'));
+
+test('B22: varje lex ger en lexikonlänk som är vitlistad, och lex är unikt', () => {
+  const sedda = new Map();
+  for (const [id, r] of Object.entries(recepten)) {
+    assert.ok('lex' in r, `${id} saknar lex`);
+    const url = LEXADRESS + r.lex;
+    assert.match(url, /^https:\/\/teckensprakslexikon\.su\.se\/ord\/\d{5}$/, `${id}: ${url}`);
+    assert.ok(url.startsWith(NAVIGERING[0]), `${id}: ${url} är inte vitlistad`);
+    assert.ok(!sedda.has(r.lex), `${id} och ${sedda.get(r.lex)} har samma lex ${r.lex}`);
+    sedda.set(r.lex, id);
+  }
+  assert.strictEqual(sedda.size, Object.keys(recepten).length);
+});
+
+test('B22: motor/index.html har ingen LEXIKON-karta och bygger facit-länken från recept.lex', () => {
+  const html = las('motor/index.html');
+  assert.ok(!/LEXIKON\s*=/.test(html), 'LEXIKON-kartan finns kvar');
+  assert.ok(html.includes('.lex'), 'recept.lex används inte');
+  assert.match(html, /\$\('facit'\)\.href = 'https:\/\/teckensprakslexikon\.su\.se\/ord\/' \+ lex/);
+  assert.match(html, /\$\('facit'\)\.hidden = !lex/, 'länken döljs inte när lex saknas');
+  assert.ok(!html.includes('Inget material från lexikonet finns på sidan'), 'gamla raden finns kvar');
+  assert.match(html, /länkar till sin förlaga i Svenskt teckenspråkslexikon \(Stockholms universitet, CC BY-NC-SA 4\.0\)/);
+});
+
+const FILM_ELLER_FOTO = /\.(mp4|webm|mov|m4v|jpe?g|gif)$/i;
+
+test('B22: ingen fil i repot är en film eller ett foto (mp4/webm/mov/m4v/jpg/jpeg/gif)', () => {
+  const filer = allaFiler();
+  assert.ok(filer.includes('data/tecken.json'), 'genomgången hittar inte data/tecken.json');
+  const traffar = filer.filter((f) => FILM_ELLER_FOTO.test(f));
+  assert.deepStrictEqual(traffar, [], 'filmer eller foton i repot: ' + traffar.join(', '));
+  assert.ok(FILM_ELLER_FOTO.test('a/b.JPEG') && FILM_ELLER_FOTO.test('x.jpg') && FILM_ELLER_FOTO.test('y.gif'), 'självtest');
+  assert.ok(!FILM_ELLER_FOTO.test('ikon.png') && !FILM_ELLER_FOTO.test('figur.svg'), 'självtest');
+});

@@ -193,7 +193,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <li><b>Saknas:</b> den rytm en van tecknare har. Ögonbrynen, huvudet och blicken kan styras ovan, och ögonen kan följa den egna handen. Frågeansiktena är ogranskade utkast tills döva granskare jämfört dem med källa och tecknare.</li>
     <li><b>Inte gjort:</b> ingen tecknare har granskat tecknen. Sidan är ett test, inget läromedel.</li>
   </ul>
-  <p style="margin:12px 0 0">Figuren, motorn och recepten är nyskrivna. Inget material från lexikonet finns på sidan.</p>
+  <p style="margin:12px 0 0">Figuren, motorn och recepten är nyskrivna. Varje tecken länkar till sin förlaga i Svenskt teckenspråkslexikon (Stockholms universitet, CC BY-NC-SA 4.0). Inga filmer eller bilder från lexikonet finns på sidan.</p>
 </section>
 
 </main>
@@ -206,7 +206,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 import { TeckenScen } from './render3d.js';
 await TeckenLaddning;
 
-const LEXIKON = { hej: '00032', tack: '03442', bil: '02158', äta: '01267', dricka: '01377', kaffe: '02042' };
 const U = TeckenUtseende;
 const $ = (id) => document.getElementById(id);
 const duk = $('duk');
@@ -301,7 +300,10 @@ function start(sparat) {
     $('spela').setAttribute('aria-label', lage.spelar ? 'Pausa' : 'Spela');
     $('ord').textContent = $('receptOrd').textContent = lage.tecken;
     $('recept').textContent = receptText(TeckenRecept[lage.tecken]);
-    $('facit').href = 'https://teckensprakslexikon.su.se/ord/' + LEXIKON[lage.tecken];
+    const lex = (TeckenRecept[lage.tecken] || {}).lex;
+    $('facit').hidden = !lex;
+    if (lex) $('facit').href = 'https://teckensprakslexikon.su.se/ord/' + lex;
+    else $('facit').removeAttribute('href');
     $('vy').value = lage.vy;
     $('brynval').value = lage.bryn;
     $('huvudval').value = lage.huvud;

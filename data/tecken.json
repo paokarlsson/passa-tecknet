@@ -1,6 +1,7 @@
 {
  "hej": {
   "ord": "hej",
+  "lex": "00032",
   "mun": {
    "segment": [
     "halvöppen"
@@ -61,6 +62,7 @@
  },
  "tack": {
   "ord": "tack",
+  "lex": "03442",
   "mun": {
    "segment": [
     {
@@ -106,6 +108,7 @@
  },
  "bil": {
   "ord": "bil",
+  "lex": "02158",
   "mun": {
    "segment": [
     "bilabial",
@@ -174,6 +177,7 @@
  },
  "äta": {
   "ord": "äta",
+  "lex": "01267",
   "mun": {
    "segment": [
     {
@@ -255,6 +259,7 @@
  },
  "dricka": {
   "ord": "dricka",
+  "lex": "01377",
   "mun": {
    "segment": [
     {
@@ -316,6 +321,7 @@
  },
  "kaffe": {
   "ord": "kaffe",
+  "lex": "02042",
   "mun": {
    "segment": [
     "öppen",
