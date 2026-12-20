@@ -1,42 +1,71 @@
 #!/usr/bin/env node
 // Bygger det som deployas till GitHub Pages: node verktyg/bygg-sajt.mjs [utkatalog]
-// Kopierar motorn, datat och planeringen och lägger en startsida överst.
-import { cpSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+// Spelet ligger i sajtens rot. Motorn, datat, planeringen och dokumenten kopieras bredvid.
+// Den gamla adressen app/ skickar vidare till roten och avvecklar sin service worker.
+import { cpSync, mkdirSync, rmSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const UT = process.argv[2] || join(ROT, '_site');
-const MAPPAR = ['motor', 'data', 'planering', 'docs'];
+export const MAPPAR = ['motor', 'data', 'planering', 'docs'];
 
-const sha = process.env.GITHUB_SHA ? process.env.GITHUB_SHA.slice(0, 7) : 'lokal';
-rmSync(UT, { recursive: true, force: true });
-mkdirSync(UT, { recursive: true });
-for (const m of MAPPAR) if (existsSync(join(ROT, m))) cpSync(join(ROT, m), join(UT, m), { recursive: true });
-if (existsSync(join(ROT, 'app'))) cpSync(join(ROT, 'app'), join(UT, 'app'), { recursive: true });
-// Stämpla service workerns versionsnyckel så att varje deploy får en ny cache.
-const swUt = join(UT, 'app/sw.js');
-if (existsSync(swUt)) {
-  writeFileSync(swUt, readFileSync(swUt, 'utf8').replace(/const VERSION = '[^']*';/, `const VERSION = '${sha}';`));
+/** Skriver om appens sökvägar ../motor/ osv. till ./motor/ så att filerna fungerar i sajtens rot. */
+export function tillRot(text) {
+  return String(text).replace(/\.\.\/(motor|data|planering|docs)\//g, './$1/');
 }
 
-const sprintar = existsSync(join(ROT, 'planering/sprintar.csv'))
-  ? readFileSync(join(ROT, 'planering/sprintar.csv'), 'utf8').trim().split('\n').length - 1 : 0;
-const app = existsSync(join(ROT, 'app/index.html')) ? '<li><a href="app/">Spelet</a></li>' : '';
-const prognos = existsSync(join(ROT, 'planering/index.html')) ? '<li><a href="planering/">Sprintar och tokenprognoser</a></li>' : '';
-
-writeFileSync(join(UT, 'index.html'), `<!DOCTYPE html>
+/** Sidan som ersätter app/index.html: skickar besökaren vidare till roten. */
+export const OMDIRIGERING = `<!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Passa tecknet</title>
-<style>body{font:17px/1.5 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;color:#1d1d1f}
-a{color:#0b57d0}small{color:#555}</style></head>
-<body><h1>Passa tecknet</h1>
-<p>Ett sällskapsspel för att lära sig grunderna i svenskt teckenspråk. Under utveckling, inget här är ett läromedel.</p>
-<ul>${app}<li><a href="motor/">Teckenmotorns testsida</a></li>${prognos}
-<li><a href="planering/prognos.csv">Tokenprognos per uppgift (CSV)</a></li>
-<li><a href="planering/prognoslogg.csv">Logg över alla prognosjusteringar (CSV)</a></li></ul>
-<p><small>Version ${sha} · ${sprintar} sprintar levererade</small></p>
+<title>Passa tecknet har flyttat</title>
+<meta http-equiv="refresh" content="0; url=../">
+<link rel="canonical" href="../">
+<script>location.replace('../');</script>
+</head>
+<body style="font:1.0625rem/1.5 system-ui,sans-serif;margin:2rem auto;max-width:30rem;padding:0 1rem;color:#1c1b1f">
+<p>Spelet har flyttat. <a href="../">Gå till Passa tecknet</a>.</p>
 </body></html>
-`);
-writeFileSync(join(UT, '.nojekyll'), '');
-console.log(`Sajten byggd i ${UT} (${sha})`);
+`;
+
+/** Avvecklande service worker för den gamla adressen app/. */
+export const AVVECKLA_SW = `/* Avvecklar den gamla service workern under app/. Spelet ligger nu i sajtens rot.
+   Rotens cache (passa-tecknet-rot-*) lämnas orörd så att spelet fortsätter fungera offline. */
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((nycklar) => Promise.all(nycklar.filter((k) => k.startsWith('passa-tecknet-') && !k.startsWith('passa-tecknet-rot-')).map((k) => caches.delete(k))))
+      .then(() => self.registration.unregister())
+      .then(() => self.clients.matchAll({ type: 'window' }))
+      .then((klienter) => Promise.all(klienter.map((k) => k.navigate(new URL('../', self.location.href).href).catch(() => {}))))
+  );
+});
+`;
+
+export function bygg(UT, sha) {
+  rmSync(UT, { recursive: true, force: true });
+  mkdirSync(UT, { recursive: true });
+  for (const m of MAPPAR) if (existsSync(join(ROT, m))) cpSync(join(ROT, m), join(UT, m), { recursive: true });
+
+  const APP = join(ROT, 'app');
+  for (const f of readdirSync(APP)) {
+    if (!/\.(html|js|css|webmanifest)$/.test(f)) continue;
+    let text = tillRot(readFileSync(join(APP, f), 'utf8'));
+    if (f === 'sw.js') text = text.replace(/const VERSION = '[^']*';/, `const VERSION = '${sha}';`);
+    if (f === 'index.html') text = text.replace('<span id="version">utv</span>', `<span id="version">${sha}</span>`);
+    writeFileSync(join(UT, f), text);
+  }
+  if (existsSync(join(APP, 'ikoner'))) cpSync(join(APP, 'ikoner'), join(UT, 'ikoner'), { recursive: true });
+
+  mkdirSync(join(UT, 'app'), { recursive: true });
+  writeFileSync(join(UT, 'app/index.html'), OMDIRIGERING);
+  writeFileSync(join(UT, 'app/sw.js'), AVVECKLA_SW);
+  writeFileSync(join(UT, '.nojekyll'), '');
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const UT = process.argv[2] || join(ROT, '_site');
+  const sha = process.env.GITHUB_SHA ? process.env.GITHUB_SHA.slice(0, 7) : 'lokal';
+  bygg(UT, sha);
+  console.log(`Sajten byggd i ${UT} (${sha})`);
+}

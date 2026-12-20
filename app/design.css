@@ -1,0 +1,50 @@
+/* Designsystem för Passa tecknet (sprint 17). Variabler och komponenter som spelet bygger på.
+   Allt är skrivet nytt för projektet. */
+:root{
+  --yta:#f7f3ec;
+  --yta-2:#efe8dc;
+  --kort:#ffffff;
+  --text:#1c1b1f;
+  --text-2:#47434d;
+  --kant:#d8cfc0;
+  --kant-stark:#6b6458;
+  --accent:#0f5e66;
+  --accent-text:#ffffff;
+  --accent-ljus:#e3f1f1;
+  --fel:#a3261d;
+  --fel-ljus:#fbe3e0;
+  --ratt:#1c6630;
+  --ratt-ljus:#dff3e3;
+  --varning-ljus:#fff3cd;
+  --varning-text:#5c4400;
+  --fokus:#c2410c;
+  --typsnitt:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --t-1:clamp(.9rem,.86rem + .2vw,.95rem);
+  --t-2:clamp(1.0625rem,1rem + .3vw,1.125rem);
+  --t-3:clamp(1.25rem,1.15rem + .5vw,1.4rem);
+  --t-4:clamp(1.7rem,1.5rem + 1vw,2.1rem);
+  --s-1:.25rem;
+  --s-2:.5rem;
+  --s-3:.75rem;
+  --s-4:1rem;
+  --s-5:1.5rem;
+  --s-6:2.25rem;
+  --rund:14px;
+  --rund-liten:10px;
+  --skugga:0 1px 2px rgba(28,27,31,.06),0 6px 18px rgba(28,27,31,.08);
+}
+body{font:1.0625rem/1.5 var(--typsnitt);background:var(--yta);color:var(--text)}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--fokus);outline-offset:2px}
+.knapp,.stor,.sekundar{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:48px;padding:var(--s-2) var(--s-4);font:inherit;font-weight:600;border-radius:var(--rund);cursor:pointer;transition:background-color .15s ease,transform .1s ease,box-shadow .15s ease}
+.stor{width:100%;min-height:56px;font-size:var(--t-3);background:var(--accent);color:var(--accent-text);border:2px solid var(--accent);box-shadow:var(--skugga)}
+.stor:active{transform:translateY(1px)}
+.sekundar{background:var(--kort);color:var(--accent);border:2px solid var(--accent)}
+.sekundar:disabled{opacity:.45;cursor:default}
+.kort{background:var(--kort);border:1px solid var(--kant);border-radius:var(--rund);padding:var(--s-4);box-shadow:var(--skugga);margin:0 0 var(--s-4)}
+.info{background:var(--accent-ljus);color:var(--text);border-radius:var(--rund-liten);padding:var(--s-3) var(--s-4);font-size:var(--t-1);text-align:left;margin:0 0 var(--s-4)}
+.info p{margin:0}
+.ingress{color:var(--text-2);font-size:var(--t-2);margin:0 0 var(--s-4)}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}

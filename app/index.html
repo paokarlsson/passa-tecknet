@@ -5,80 +5,85 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vad betyder tecknet? – Passa tecknet</title>
 <meta name="description" content="Sällskapsspel i svenskt teckenspråk (STS), inte TAKK. Tecknen är inte granskade än. Ersätter inte kurs eller döva lärare.">
-<meta name="theme-color" content="#0b57d0">
+<meta name="theme-color" content="#0f5e66">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design.css">
 <style>
 *{box-sizing:border-box}
-body{font:1.0625rem/1.45 system-ui,sans-serif;margin:0;background:#f6f4f0;color:#1d1d1f;overflow-wrap:anywhere}
+body{font:1.0625rem/1.5 var(--typsnitt);margin:0;background:var(--yta);color:var(--text);overflow-wrap:anywhere}
 button,input,select{max-width:100%}
-#niva-val{margin:.6rem 0;text-align:left}
-#niva-val label{display:block;font-weight:600;margin-bottom:.25rem}
-#niva{width:100%;min-height:48px;font-size:1.1rem;padding:.4rem .6rem;border-radius:10px;border:2px solid #6b6458;background:#fff;color:#1d1d1f}
-main{max-width:26.25rem;margin:0 auto;padding:.75rem 1rem 1.5rem}
-h1{font-size:1.4rem;margin:.25rem 0 .35rem;text-align:center}
-.tillbaka{font-size:.95rem;color:#0b57d0}
-#poang{text-align:center;font-weight:600;margin:.2rem 0 .5rem}
-#duk{display:block;width:100%;aspect-ratio:1/1;background:#e9e4dc;border-radius:14px}
-#svar{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.75rem}
-#svar button,.stor{min-height:56px;font-size:1.25rem;border-radius:12px;border:2px solid #c9c2b6;background:#fff;color:#1d1d1f;cursor:pointer}
-#svar button.ratt{background:#d6f5dc;border-color:#186c2d}
-#svar button.fel{background:#fbdcdc;border-color:#b3261e}
+main{max-width:26.25rem;margin:0 auto;padding:var(--s-4) var(--s-4) var(--s-5)}
+h1{font-size:var(--t-4);line-height:1.15;margin:var(--s-2) 0 var(--s-2);text-align:center;letter-spacing:-.01em}
+.ingress{text-align:center}
+.kort h2{font-size:var(--t-2);margin:0 0 var(--s-2)}
+#niva-val{text-align:left}
+#niva-val label{display:block;font-weight:600;margin-bottom:var(--s-1)}
+#niva{width:100%;min-height:48px;font-size:1.1rem;padding:var(--s-2) var(--s-3);border-radius:var(--rund-liten);border:2px solid var(--kant-stark);background:var(--kort);color:var(--text)}
+#poang{text-align:center;font-weight:600;margin:var(--s-1) 0 var(--s-2)}
+#duk{display:block;width:100%;aspect-ratio:1/1;background:var(--yta-2);border-radius:var(--rund)}
+#svar{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin-top:var(--s-3)}
+#svar button{min-height:56px;font-size:1.25rem;border-radius:var(--rund);border:2px solid var(--kant);background:var(--kort);color:var(--text);cursor:pointer;font-family:inherit}
+#svar button.ratt{background:var(--ratt-ljus);border-color:var(--ratt)}
+#svar button.fel{background:var(--fel-ljus);border-color:var(--fel)}
 #svar button:disabled{cursor:default;opacity:1}
-#aterkoppling{min-height:1.6em;text-align:center;font-weight:600;margin:.6rem 0 .3rem}
-#niva-rad{text-align:center;font-size:.95rem;color:#3c3c40;margin:0 0 .4rem}
-#aterkoppling.ratt{color:#186c2d}#aterkoppling.fel{color:#b3261e}
-.stor{display:block;width:100%;background:#0b57d0;color:#fff;border-color:#0b57d0}
+#aterkoppling{min-height:1.6em;text-align:center;font-weight:600;margin:var(--s-2) 0 var(--s-1)}
+#niva-rad{text-align:center;font-size:.95rem;color:var(--text-2);margin:0 0 var(--s-2)}
+#aterkoppling.ratt{color:var(--ratt)}#aterkoppling.fel{color:var(--fel)}
 #slut{text-align:center}
 #slut p{font-size:1.5rem;font-weight:700}
-#webgl{padding:1rem;background:#fff3cd;border-radius:12px;text-align:center}
-#start,#passa{text-align:center}
-#namnlista{display:flex;flex-direction:column;gap:.5rem;margin:.6rem 0}
-#namnlista input{font-size:1.15rem;padding:.6rem .7rem;border-radius:10px;border:2px solid #c9c2b6}
-.rad{display:flex;gap:.6rem;margin:.6rem 0}
+#webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
+#passa{text-align:center}
+#namnlista{display:flex;flex-direction:column;gap:var(--s-2);margin:0 0 var(--s-3)}
+#namnlista input{font-size:1.15rem;min-height:48px;padding:var(--s-2) var(--s-3);border-radius:var(--rund-liten);border:2px solid var(--kant-stark);background:var(--kort);color:var(--text);width:100%}
+.rad{display:flex;gap:var(--s-2);margin:var(--s-2) 0}
 .rad button{flex:1}
-.sekundar{min-height:48px;font-size:1.05rem;border-radius:12px;border:2px solid #0b57d0;background:#fff;color:#0b57d0;cursor:pointer}
-.sekundar:disabled{opacity:.45;cursor:default}
-#passaText{font-size:1.6rem;font-weight:700;margin:2rem 0 1.2rem}
-#seIgen{display:block;width:100%;margin-top:.6rem}
-#topplista{text-align:left;font-size:1.2rem;margin:.6rem auto 1rem;max-width:20rem}
-#topplista li{margin:.25rem 0}
-#laddfel{padding:1rem;background:#fbdcdc;border-radius:12px;text-align:center}
-.info{background:#e8f0fe;color:#1d1d1f;border-radius:12px;padding:.6rem .8rem;font-size:.95rem;text-align:left;margin:.4rem 0 .8rem}
-.etikett{display:inline-block;margin:0 0 .4rem;padding:.15rem .6rem;border-radius:999px;background:#fff3cd;color:#5c4400;border:1px solid #8a6d00;font-size:.9rem;font-weight:600}
-#om-data{background:#fff;color:#1d1d1f;border:1px solid #c9c2b6;border-radius:12px;padding:.6rem .8rem;margin:.4rem 0 .8rem;text-align:left;font-size:.95rem}
-#om-data summary{cursor:pointer;font-weight:600;color:#0b57d0;min-height:44px;display:flex;align-items:center}
-#om-data p{margin:.3rem 0}
-footer{max-width:26.25rem;margin:0 auto;padding:0 1rem 1.5rem;font-size:.9rem;color:#3c3c40;text-align:center}
+#passaText{font-size:1.6rem;font-weight:700;margin:var(--s-6) 0 var(--s-4)}
+#seIgen{display:flex;width:100%;margin-top:var(--s-2)}
+#topplista{text-align:left;font-size:1.2rem;margin:var(--s-2) auto var(--s-4);max-width:20rem}
+#topplista li{margin:var(--s-1) 0}
+#laddfel{padding:var(--s-4);background:var(--fel-ljus);border-radius:var(--rund);text-align:center}
+.etikett{display:inline-block;margin:0 0 var(--s-2);padding:.15rem .6rem;border-radius:999px;background:var(--varning-ljus);color:var(--varning-text);border:1px solid #8a6d00;font-size:.9rem;font-weight:600}
+#spelvy{text-align:center}
+#om-data{background:var(--kort);color:var(--text);border:1px solid var(--kant);border-radius:var(--rund-liten);padding:var(--s-2) var(--s-4);margin:0 0 var(--s-4);text-align:left;font-size:.95rem}
+#om-data summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:44px;display:flex;align-items:center}
+#om-data p{margin:var(--s-1) 0}
+footer{max-width:26.25rem;margin:0 auto;padding:var(--s-2) var(--s-4) var(--s-5);font-size:.9rem;color:var(--text-2);text-align:center;border-top:1px solid var(--kant)}
+footer p{margin:var(--s-2) 0}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var(--s-3)}
+footer a{color:var(--text-2)}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-  <a class="tillbaka" href="../">← Startsidan</a>
   <h1>Vad betyder tecknet?</h1>
   <div id="laddfel" role="alert" hidden>
     <p>Kunde inte ladda tecknen. Kontrollera anslutningen och ladda om sidan.</p>
     <button id="laddaOm" class="stor" type="button">Ladda om</button>
   </div>
   <div id="start" hidden>
+    <p class="ingress">Ett sällskapsspel med en mobil. En tecknare visar ett tecken, och ni gissar i tur och ordning vad det betyder.</p>
     <aside id="om-sts" class="info" aria-label="Om tecknen">
       <p>Det här är <strong>svenskt teckenspråk (STS)</strong>, inte TAKK. Tecknen är inte granskade av döva teckenspråkslärare än. Appen ersätter inte en kurs eller döva lärare.</p>
     </aside>
-    <p>Skriv in 1–8 spelare. Ni turas om runt bordet.</p>
+    <section class="kort" aria-labelledby="spelare-rubrik">
+      <h2 id="spelare-rubrik">Spelare</h2>
+      <p>Skriv in 1–8 spelare. Ni turas om runt bordet.</p>
+      <div id="namnlista"></div>
+      <div class="rad">
+        <button id="laggTill" class="sekundar" type="button">+ Spelare</button>
+      </div>
+    </section>
+    <section class="kort" id="niva-val">
+      <label for="niva">Nivå</label>
+      <select id="niva"><option value="1">Nivå 1</option></select>
+    </section>
     <details id="om-data">
       <summary>Om din data</summary>
       <p>Inga konton och ingen server. Appen skickar ingenting från mobilen.</p>
       <p>Namnen och topplistan sparas bara i den här mobilen medan ni spelar. De raderas när du väljer Nya spelare eller stänger sidan.</p>
     </details>
-    <div id="namnlista"></div>
-    <div id="niva-val">
-      <label for="niva">Nivå</label>
-      <select id="niva"><option value="1">Nivå 1</option></select>
-    </div>
-    <div class="rad">
-      <button id="laggTill" class="sekundar" type="button">+ Spelare</button>
-    </div>
     <button id="starta" class="stor" type="button">Starta</button>
   </div>
   <div id="passa" hidden>
@@ -105,6 +110,12 @@ footer{max-width:26.25rem;margin:0 auto;padding:0 1rem 1.5rem;font-size:.9rem;co
 </main>
 <footer>
   <p>Svenskt teckenspråk (STS), inte TAKK. Tecknen är inte granskade av döva teckenspråkslärare än. Appen ersätter inte en kurs eller döva lärare.</p>
+  <nav aria-label="Mer om projektet">
+    <a href="../motor/">Teckenmotorns testsida</a>
+    <a href="../planering/">Sprintar och prognoser</a>
+    <span>Utkast – ogranskade tecken</span>
+    <span>Version <span id="version">utv</span></span>
+  </nav>
 </footer>
 <script>
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

@@ -1,0 +1,124 @@
+{
+ "matt": "2026-12-20T11:21:33.468Z",
+ "agenter": [
+  {
+   "etikett": "arkitekt:s17",
+   "fas": "Sprintar",
+   "roll": "arkitekt",
+   "input": 14,
+   "cache_skapad": 93621,
+   "cache_last": 487594,
+   "output": 2189,
+   "total": 583418,
+   "svar": 7,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "testare:s17",
+   "fas": "Sprintar",
+   "roll": "testare",
+   "input": 25,
+   "cache_skapad": 96611,
+   "cache_last": 1063902,
+   "output": 7787,
+   "total": 1168325,
+   "svar": 13,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "utvecklare:s17",
+   "fas": "Sprintar",
+   "roll": "utvecklare",
+   "input": 27,
+   "cache_skapad": 106165,
+   "cache_last": 1207758,
+   "output": 16822,
+   "total": 1330772,
+   "svar": 14,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "arkitekt:s17",
+   "fas": "Sprintar",
+   "roll": "arkitekt",
+   "input": 8,
+   "cache_skapad": 32921,
+   "cache_last": 275486,
+   "output": 4980,
+   "total": 313395,
+   "svar": 4,
+   "modell": "claude-opus-5-5"
+  },
+  {
+   "etikett": "release:s17",
+   "fas": "Sprintar",
+   "roll": "release",
+   "input": 2,
+   "cache_skapad": 69049,
+   "cache_last": 0,
+   "output": 276,
+   "total": 69327,
+   "svar": 1,
+   "modell": "claude-opus-5-5"
+  }
+ ],
+ "perRoll": {
+  "arkitekt": {
+   "input": 22,
+   "cache_skapad": 126542,
+   "cache_last": 763080,
+   "output": 7169,
+   "total": 896813,
+   "svar": 11
+  },
+  "testare": {
+   "input": 25,
+   "cache_skapad": 96611,
+   "cache_last": 1063902,
+   "output": 7787,
+   "total": 1168325,
+   "svar": 13
+  },
+  "utvecklare": {
+   "input": 27,
+   "cache_skapad": 106165,
+   "cache_last": 1207758,
+   "output": 16822,
+   "total": 1330772,
+   "svar": 14
+  },
+  "release": {
+   "input": 2,
+   "cache_skapad": 69049,
+   "cache_last": 0,
+   "output": 276,
+   "total": 69327,
+   "svar": 1
+  }
+ },
+ "workflows": {
+  "input": 76,
+  "cache_skapad": 398367,
+  "cache_last": 3034740,
+  "output": 32054,
+  "total": 3465237,
+  "svar": 39
+ },
+ "huvud": {
+  "input": 26,
+  "cache_skapad": 12114,
+  "cache_last": 4008257,
+  "output": 7701,
+  "total": 4028098,
+  "svar": 12,
+  "modell": "claude-opus-5-5"
+ },
+ "totalt": {
+  "input": 102,
+  "cache_skapad": 410481,
+  "cache_last": 7042997,
+  "output": 39755,
+  "total": 7493335,
+  "svar": 51
+ }
+}

@@ -65,9 +65,10 @@ test('bygget stämplar GITHUB_SHA som VERSION i sw.js', () => {
     execFileSync('node', [path.join(ROT, 'verktyg/bygg-sajt.mjs'), ut], {
       cwd: ROT, env: { ...process.env, GITHUB_SHA: 'abcdef1234' }, stdio: 'pipe',
     });
-    const sw = fs.readFileSync(path.join(ut, 'app/sw.js'), 'utf8');
+    const sw = fs.readFileSync(path.join(ut, 'sw.js'), 'utf8');
     assert.ok(sw.includes("const VERSION = 'abcdef1';"));
-    assert.ok(fs.existsSync(path.join(ut, 'app/manifest.webmanifest')));
+    assert.ok(fs.existsSync(path.join(ut, 'manifest.webmanifest')));
+    assert.ok(fs.readFileSync(path.join(ut, 'index.html'), 'utf8').includes('<span id="version">abcdef1</span>'));
     // Källfilen ska vara orörd.
     assert.ok(fs.readFileSync(path.join(APP, 'sw.js'), 'utf8').includes("const VERSION = 'utv';"));
   } finally {
@@ -107,7 +108,7 @@ test('bygget utan GITHUB_SHA ger en annan versionsnyckel än källfilens', () =>
   try {
     const env = { ...process.env }; delete env.GITHUB_SHA;
     execFileSync('node', [path.join(ROT, 'verktyg/bygg-sajt.mjs'), ut], { cwd: ROT, env, stdio: 'pipe' });
-    const sw = fs.readFileSync(path.join(ut, 'app/sw.js'), 'utf8');
+    const sw = fs.readFileSync(path.join(ut, 'sw.js'), 'utf8');
     const v = sw.match(/const VERSION = '([^']*)';/);
     assert.ok(v && v[1] && v[1] !== 'utv', 'versionen stämplades inte');
   } finally {

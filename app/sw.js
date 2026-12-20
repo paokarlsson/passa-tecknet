@@ -1,11 +1,12 @@
 /* Service worker för Passa tecknet: precachar appen, motorn och teckendatat
    så att spelet fungerar offline. VERSION byts av verktyg/bygg-sajt.mjs vid varje deploy. */
 const VERSION = 'utv'; // byts av verktyg/bygg-sajt.mjs
-const CACHE = 'passa-tecknet-' + VERSION;
+const CACHE = 'passa-tecknet-rot-' + VERSION; // 'rot-' skiljer cachen från den gamla app/-cachen som avvecklas
 const FILER = [
   './',
   './index.html',
   './spel.js',
+  './design.css',
   './manifest.webmanifest',
   './ikoner/ikon.svg',
   './ikoner/ikon-maskable.svg',
