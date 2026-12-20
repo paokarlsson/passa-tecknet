@@ -1,0 +1,61 @@
+# Passa tecknet
+
+Ett sällskapsspel för att lära sig grunderna i svenskt teckenspråk, för en mobil
+och ett helt sällskap. Tecknen ritas av en egen 3D-motor ur korta recept. Inget
+material är filmat eller kopierat.
+
+Projektet är i idéstadiet. Motorn och en testsida finns, spelet är inte byggt än.
+
+- [Konceptet](docs/koncept.md): tesen, spelet, nybörjartrappan och källor.
+- [Backloggen](docs/backlogg.md): 137 uppgifter i 16 epos, även som [CSV](docs/backlogg.csv).
+
+## Motorn
+
+| Fil | Vad |
+| --- | --- |
+| `motor/engine.js` | Recept till rörelse: handformer, lägen, armar (IK), mun och tidslinje. Global `Tecken`. |
+| `motor/signs.js` | Sex testrecept: hej, tack, bil, äta, dricka, kaffe. Global `TeckenRecept`. |
+| `motor/utseende.js` | Tecknarens utseende, tio färdiga tecknare och slumpning. Global `TeckenUtseende`. |
+| `motor/render3d.js` | Ritar figuren med three.js (ES-modul). |
+| `motor/index.html` | Testsidan: välj tecken och tecknare, fart, vy och närbild. |
+| `data/tecken.json` | Samma recept som ren JSON. |
+
+Ett recept är ren data, till exempel:
+
+```json
+{
+  "ord": "tack",
+  "mun": { "segment": [{ "form": "öppen", "vikt": 1.2 }, { "form": "glipa", "vikt": 1 }], "start": 0, "langd": 0.6 },
+  "form": "T", "rikt": "fram", "vrid": "vänster",
+  "start": { "lage": "neutralhög", "flytt": [-0.03, -0.075, -0.07] },
+  "steg": [
+    { "typ": "håll", "tid": 0.08 },
+    { "typ": "för", "hall": "fram", "langd": 0.13, "tid": 0.34, "mjuk": "ut" },
+    { "typ": "håll", "tid": 0.1 }
+  ]
+}
+```
+
+## Köra lokalt
+
+```sh
+npm start            # öppna http://localhost:8000/motor/
+```
+
+Testsidan hämtar three.js från jsDelivr. Att lägga det som lokal fil är uppgift L2 i backloggen.
+
+### QA-verktyg
+
+Kräver Python, Playwright och Chrome.
+
+```sh
+npm i                                             # three.js lokalt för verktygen
+python3 verktyg/look.py out/sida.png kaffe 1.0 0  # testsidan i mobilbredd
+python3 verktyg/shoot.py out/ark.jpg samma hej,kaffe 250   # tecken på alla tecknare
+```
+
+## Viktigt
+
+- Det här är svenskt teckenspråk (STS), inte TAKK eller tecken som stöd.
+- Ingen tecknare har granskat tecknen än. Inget här är ett läromedel.
+- Svenskt teckenspråkslexikon har bara använts som facit vid jämförelser.

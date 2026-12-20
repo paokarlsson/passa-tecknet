@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teckenmotorn testskott</title>
+<meta name="claude:search" content="En testsida för en teckenmotor som ritar sex tecken ur svenskt teckenspråk med en tecknad 3D-figur som rör både händer och mun: hej, tack, bil, äta, dricka och kaffe. Välj tecken och tecknare, eller bygg en egen tecknare med hudton, hår, kön, ålder, kroppsform, kläder, skor och huvudbonad. Spela upp i hel, halv eller kvarts fart, vrid vyn, ta en närbild på munnen eller se hela figuren. Under figuren står tecknets recept och en länk till samma tecken i Svenskt teckenspråkslexikon.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* En spalt för mobilen: scenen först, reglagen under tummen, receptet sist. En enda ljus värld, så att figurens färger alltid stämmer. */
+:root{--papper:#f1f5fb;--scen:#cde6ea;--scen2:#e6f3f1;--black:#1c2340;--bla:#34467d;--gul:#ffcb3d;--linje:#c5d0e4;--dov:#5a6486;
+  --rubrik:'Lilita One','Arial Rounded MT Bold',system-ui,sans-serif;--text:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papper);color:var(--black);font:500 16px/1.5 var(--text)}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--rubrik);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--black);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.huvud p{margin:6px 0 0;color:var(--dov);max-width:34em}
+.huvud .marke{font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--bla)}
+.huvud h1{font-size:34px;line-height:1.05;margin-top:2px}
+</style>
+<header class="huvud">
+  <div class="marke">Testskott · sex tecken · tio tecknare</div>
+  <h1>Teckenmotorn</h1>
+  <p>En tecknad figur som tecknar ur korta recept. Ingenting här är filmat.</p>
+</header>
+
+<style>
+.scen{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(120% 90% at 50% 18%,var(--scen2),var(--scen));border:2px solid var(--black);aspect-ratio:1/1.08}
+.scen canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.scen .ord{position:absolute;left:14px;bottom:10px;font-family:var(--rubrik);font-size:40px;line-height:1;color:var(--black)}
+.scen .fel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;font-weight:700}
+.tid{display:flex;align-items:center;gap:10px}
+.tid input{flex:1;min-width:0;accent-color:var(--bla);height:28px}
+.tid output{font-weight:800;font-variant-numeric:tabular-nums;min-width:4.2em;text-align:right;color:var(--dov)}
+</style>
+<section aria-label="Figuren">
+  <div class="scen">
+    <canvas id="duk" aria-label="Tecknad figur som visar tecknet"></canvas>
+    <div class="ord" id="ord">hej</div>
+    <div class="fel" id="fel">3D-ritningen startade inte på den här enheten. Prova en annan webbläsare.</div>
+  </div>
+  <div class="tid" style="margin-top:10px">
+    <button id="spela" class="knapp gul" type="button" aria-label="Pausa">Pausa</button>
+    <input id="tidslinje" type="range" min="0" max="1000" value="0" aria-label="Tidslinje">
+    <output id="klocka" for="tidslinje">0,0 s</output>
+  </div>
+</section>
+
+<style>
+.rad{display:flex;flex-wrap:wrap;gap:8px}
+.knapp{border:2px solid var(--black);background:#fff;border-radius:999px;padding:9px 16px;font-weight:800;line-height:1.1;min-height:44px}
+.knapp[aria-pressed="true"],.knapp.gul{background:var(--gul)}
+.tecken .knapp{font-family:var(--rubrik);font-weight:400;font-size:20px;padding:8px 18px}
+.reglage{display:flex;flex-direction:column;gap:12px}
+.etikett{font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--dov);margin-bottom:6px}
+.vy{display:flex;align-items:center;gap:10px}
+.vy input{flex:1;min-width:0;accent-color:var(--bla);height:28px}
+</style>
+<section class="reglage" aria-label="Reglage">
+  <div>
+    <div class="etikett">Tecken</div>
+    <div class="rad tecken" id="tecken"></div>
+  </div>
+  <div>
+    <div class="etikett">Fart och bild</div>
+    <div class="rad" id="fart">
+      <button class="knapp" type="button" data-fart="1">Hel</button>
+      <button class="knapp" type="button" data-fart="0.5">Halv</button>
+      <button class="knapp" type="button" data-fart="0.25">Kvarts</button>
+      <button class="knapp" type="button" id="spegel" aria-pressed="false">Vänsterhänt</button>
+      <button class="knapp" type="button" id="narbild" aria-pressed="false">Närbild på munnen</button>
+      <button class="knapp" type="button" id="helfigur" aria-pressed="false">Hela figuren</button>
+    </div>
+  </div>
+  <div>
+    <div class="etikett">Vrid vyn</div>
+    <div class="vy">
+      <input id="vy" type="range" min="-70" max="70" value="0" aria-label="Vrid vyn">
+      <button class="knapp" type="button" id="rakt">Rakt framifrån</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.kort{background:#fff;border:2px solid var(--black);border-radius:18px;padding:16px}
+.kort h2{font-size:22px;margin-bottom:6px}
+.kort p{margin:0 0 10px;color:var(--dov)}
+.kort pre{margin:0;padding:12px;border-radius:12px;background:var(--papper);border:1px solid var(--linje);overflow-x:auto;font:500 13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--black)}
+.kort a{color:var(--bla);font-weight:800}
+.kort ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.kort li b{font-weight:800}
+.galleri{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.person{border:2px solid var(--black);background:var(--scen2);border-radius:14px;padding:4px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:800;font-size:12px;line-height:1.2;min-width:0}
+.person img{width:100%;aspect-ratio:1;display:block;border-radius:10px}
+.person[aria-pressed="true"]{background:var(--gul)}
+.anpassa{margin-top:14px;border-top:1px solid var(--linje);padding-top:12px}
+.anpassa summary{font-weight:800;cursor:pointer;min-height:32px}
+.falt{margin-top:12px}
+.falt .knapp{padding:7px 13px;min-height:40px;font-size:15px}
+.farg{width:40px;height:40px;border-radius:50%;border:2px solid var(--black);padding:0;font-weight:800;font-size:13px;background:#fff}
+.farg[aria-pressed="true"]{outline:3px solid var(--black);outline-offset:2px}
+.tips{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#fff3cf;border:1px solid #e6c766;color:var(--black);display:none}
+.tips button{margin-top:8px}
+</style>
+<section class="kort">
+  <h2>Tecknaren</h2>
+  <p>Välj en färdig tecknare eller bygg en egen. Kroppens mått följer med i rörelserna, så tecknen hamnar rätt på alla.</p>
+  <div class="galleri" id="galleri"></div>
+  <div class="rad" style="margin-top:10px"><button class="knapp" type="button" id="slumpa">Slumpa en tecknare</button></div>
+  <div class="tips" id="tips">Händerna syns sämre när överdelen har nästan samma ton som huden. En färg som bryter av gör tecknen lättare att läsa.<br><button class="knapp" type="button" id="valjfarg">Välj en färg åt mig</button></div>
+  <details class="anpassa" id="anpassa">
+    <summary>Anpassa tecknaren</summary>
+    <div id="falten"></div>
+  </details>
+</section>
+
+<section class="kort">
+  <h2>Receptet för <span id="receptOrd">hej</span></h2>
+  <p>Det här är allt motorn får veta: munrörelse, handform, riktning, vridning, läge och rörelse. Fingrar, armar och tidslinje räknar den ut själv.</p>
+  <pre id="recept"></pre>
+  <p style="margin:12px 0 0"><a id="facit" href="https://teckensprakslexikon.su.se/ord/00032">Jämför med filmen i Svenskt teckenspråkslexikon</a></p>
+</section>
+
+<section class="kort">
+  <h2>Vad testet visar</h2>
+  <ul>
+    <li><b>Stämmer i stort:</b> handform, läge, riktning, rörelse och munrörelse, jämfört ruta för ruta mot lexikonets filmer.</li>
+    <li><b>Munnen:</b> byggd av de tio munsegment som Bergman och Wallin (2001) beskriver för svenskt teckenspråk. Varje tecken har ett till tre av dem, avlästa ur filmen.</li>
+    <li><b>Tecknaren:</b> hudton, hår, kön, ålder, kroppsform, kläder, skor och huvudbonad är fria val. Samma recept ger samma tecken på alla.</li>
+    <li><b>Saknas:</b> ögonbryn, blick och den rytm en van tecknare har.</li>
+    <li><b>Inte gjort:</b> ingen tecknare har granskat tecknen. Sidan är ett test, inget läromedel.</li>
+  </ul>
+  <p style="margin:12px 0 0">Figuren, motorn och recepten är nyskrivna. Inget material från lexikonet finns på sidan.</p>
+</section>
+
+</main>
+
+<script src="engine.js"></script>
+<script src="signs.js"></script>
+<script src="utseende.js"></script>
+<script type="module">
+import { TeckenScen } from './render3d.js';
+
+const LEXIKON = { hej: '00032', tack: '03442', bil: '02158', äta: '01267', dricka: '01377', kaffe: '02042' };
+const U = TeckenUtseende;
+const $ = (id) => document.getElementById(id);
+const duk = $('duk');
+let tidslinjer = {};
+const kompileraAlla = () => { for (const id of Object.keys(TeckenRecept)) tidslinjer[id] = Tecken.kompilera(TeckenRecept[id]); };
+
+// Receptet som läsbar text: små delar på en rad, större på flera.
+function receptText(v, djup = 0) {
+  const luft = '  '.repeat(djup);
+  if (Array.isArray(v)) {
+    if (v.every((x) => typeof x !== 'object')) return '[' + v.map((x) => JSON.stringify(x)).join(', ') + ']';
+    return '[\n' + v.map((x) => luft + '  ' + receptText(x, djup + 1)).join(',\n') + '\n' + luft + ']';
+  }
+  if (v && typeof v === 'object') {
+    const delar = Object.entries(v).map(([k, x]) => [k, receptText(x, djup + 1)]);
+    const rad = '{ ' + delar.map(([k, x]) => k + ': ' + x).join(', ') + ' }';
+    if (!rad.includes('\n') && rad.length + luft.length <= 40) return rad;
+    return '{\n' + delar.map(([k, x]) => luft + '  ' + k + ': ' + x).join(',\n') + '\n' + luft + '}';
+  }
+  return JSON.stringify(v);
+}
+
+// Fälten under «Anpassa tecknaren»: [rubrik, nyckel, val, färgkälla]
+const FALT = [
+  ['Hudton', 'hud', U.VAL.hud, 'hud'], ['Kön', 'kon', U.VAL.kon], ['Ålder', 'alder', U.VAL.alder], ['Kroppsform', 'kropp', U.VAL.kropp],
+  ['Hår', 'har', U.VAL.har], ['Hårfärg', 'harfarg', U.VAL.harfarg, 'har'], ['Skägg', 'skagg', U.VAL.skagg], ['Glasögon', 'glasogon', [false, true]],
+  ['Överdel', 'overdel', U.VAL.overdel], ['Överdelens färg', 'overdelFarg', ['auto'].concat(U.VAL.tyg), 'tyg'],
+  ['Underdel', 'underdel', U.VAL.underdel], ['Underdelens färg', 'underdelFarg', U.VAL.tyg, 'tyg'],
+  ['Skor', 'skor', U.VAL.skor], ['Skornas färg', 'skorFarg', U.VAL.tyg, 'tyg'],
+  ['Huvudbonad', 'huvudbonad', U.VAL.huvudbonad], ['Huvudbonadens färg', 'huvudbonadFarg', U.VAL.tyg, 'tyg'],
+];
+const fargAv = (kalla, v) => (kalla === 'hud' ? U.HUD[v].hud : kalla === 'har' ? U.HARFARG[v] : U.TYG[v]);
+const textAv = (v) => (v === true ? 'ja' : v === false ? 'nej' : String(v));
+
+function start(sparat) {
+  const lage = Object.assign({ tecken: 'hej', fart: 1, vy: 0, spegel: false, narbild: false, helfigur: false, utseende: null,
+    spelar: !matchMedia('(prefers-reduced-motion: reduce)').matches }, sparat || {});
+  if (!TeckenRecept[lage.tecken]) lage.tecken = 'hej';
+  if (!lage.utseende) { try { lage.utseende = JSON.parse(localStorage.getItem('teckenmotorn-tecknare')); } catch (e) { /* ingen sparad tecknare */ } }
+  if (!lage.utseende) lage.utseende = U.FORVAL[0];
+  window.claude?.hot?.snapshot(() => lage);
+
+  let scen;
+  try { scen = new TeckenScen(duk, { utseende: lage.utseende }); } catch (e) { $('fel').style.display = 'flex'; return; }
+  kompileraAlla();
+  let t = lage.spelar ? 0 : tidslinjer[lage.tecken].slagStart + 0.1, senast = 0, drar = false;
+
+  const passa = () => { const r = duk.getBoundingClientRect(); if (r.width > 0) scen.storlek(r.width, r.height); rita(); };
+  const bild = () => (lage.helfigur ? { helfigur: true } : lage.narbild ? { zoom: 2.1, sikte: [0, 0.335, 0.05] } : { zoom: 0.96 });
+  const rita = () => {
+    const tl = tidslinjer[lage.tecken];
+    scen.visa(tl, t, Object.assign({ vy: lage.vy, spegel: lage.spegel }, bild()));
+    if (!drar) $('tidslinje').value = Math.round(1000 * t / tl.total);
+    $('klocka').textContent = t.toFixed(1).replace('.', ',') + ' s';
+  };
+  const visaVal = () => {
+    document.querySelectorAll('#tecken .knapp').forEach((k) => k.setAttribute('aria-pressed', k.dataset.id === lage.tecken));
+    document.querySelectorAll('#fart [data-fart]').forEach((k) => k.setAttribute('aria-pressed', +k.dataset.fart === lage.fart));
+    $('spegel').setAttribute('aria-pressed', lage.spegel);
+    $('narbild').setAttribute('aria-pressed', lage.narbild);
+    $('helfigur').setAttribute('aria-pressed', lage.helfigur);
+    $('spela').textContent = lage.spelar ? 'Pausa' : 'Spela';
+    $('spela').setAttribute('aria-label', lage.spelar ? 'Pausa' : 'Spela');
+    $('ord').textContent = $('receptOrd').textContent = lage.tecken;
+    $('recept').textContent = receptText(TeckenRecept[lage.tecken]);
+    $('facit').href = 'https://teckensprakslexikon.su.se/ord/' + LEXIKON[lage.tecken];
+    $('vy').value = lage.vy;
+    const u = Object.assign({}, U.STANDARD, lage.utseende);
+    document.querySelectorAll('#galleri .person').forEach((k) => k.setAttribute('aria-pressed', k.dataset.namn === (lage.utseende.namn || '')));
+    document.querySelectorAll('#falten [data-nyckel]').forEach((k) => k.setAttribute('aria-pressed', textAv(u[k.dataset.nyckel]) === k.dataset.varde));
+    $('tips').style.display = scen.L.handkontrast < 2 ? 'block' : 'none';
+  };
+  const bytTecknare = (u) => {
+    lage.utseende = u;
+    scen.utseende(u); kompileraAlla();
+    try { localStorage.setItem('teckenmotorn-tecknare', JSON.stringify(u)); } catch (e) { /* går bra utan */ }
+    visaVal(); rita();
+  };
+  const andra = (nyckel, varde) => {                      // ett eget val: tecknaren är inte längre en av de färdiga
+    const u = Object.assign({}, U.STANDARD, lage.utseende, { [nyckel]: varde });
+    delete u.namn;
+    bytTecknare(u);
+  };
+
+  for (const id of Object.keys(TeckenRecept)) {
+    const k = document.createElement('button');
+    k.className = 'knapp'; k.type = 'button'; k.dataset.id = id; k.textContent = id;
+    k.addEventListener('click', () => { lage.tecken = id; t = 0; lage.spelar = true; visaVal(); rita(); });
+    $('tecken').appendChild(k);
+  }
+  const bilder = U.FORVAL.map((f) => {
+    const k = document.createElement('button'), img = document.createElement('img');
+    k.className = 'person'; k.type = 'button'; k.dataset.namn = f.namn; img.alt = '';
+    k.append(img, document.createTextNode(f.namn));
+    k.addEventListener('click', () => bytTecknare(f));
+    $('galleri').appendChild(k);
+    return img;
+  });
+  for (const [rubrik, nyckel, val, kalla] of FALT) {
+    const falt = document.createElement('div'), et = document.createElement('div'), rad = document.createElement('div');
+    falt.className = 'falt'; et.className = 'etikett'; et.textContent = rubrik; rad.className = 'rad';
+    for (const v of val) {
+      const k = document.createElement('button');
+      k.type = 'button'; k.dataset.nyckel = nyckel; k.dataset.varde = textAv(v);
+      if (kalla && v !== 'auto') { k.className = 'farg'; k.style.background = fargAv(kalla, v); k.setAttribute('aria-label', kalla === 'hud' ? 'hudton ' + (v + 1) : v); k.title = kalla === 'hud' ? 'hudton ' + (v + 1) : v; }
+      else if (kalla) { k.className = 'farg'; k.textContent = 'A'; k.setAttribute('aria-label', 'välj åt mig'); k.title = 'välj åt mig'; }
+      else { k.className = 'knapp'; k.textContent = textAv(v); }
+      k.addEventListener('click', () => andra(nyckel, v));
+      rad.appendChild(k);
+    }
+    falt.append(et, rad); $('falten').appendChild(falt);
+  }
+  $('slumpa').addEventListener('click', () => bytTecknare(U.slumpa()));
+  $('valjfarg').addEventListener('click', () => andra('overdelFarg', 'auto'));
+  document.querySelectorAll('#fart [data-fart]').forEach((k) => k.addEventListener('click', () => { lage.fart = +k.dataset.fart; visaVal(); }));
+  $('spegel').addEventListener('click', () => { lage.spegel = !lage.spegel; visaVal(); rita(); });
+  $('narbild').addEventListener('click', () => { lage.narbild = !lage.narbild; if (lage.narbild) lage.helfigur = false; visaVal(); rita(); });
+  $('helfigur').addEventListener('click', () => { lage.helfigur = !lage.helfigur; if (lage.helfigur) lage.narbild = false; visaVal(); rita(); });
+  $('spela').addEventListener('click', () => { lage.spelar = !lage.spelar; visaVal(); });
+  $('vy').addEventListener('input', (e) => { lage.vy = +e.target.value; rita(); });
+  $('rakt').addEventListener('click', () => { lage.vy = 0; visaVal(); rita(); });
+  $('tidslinje').addEventListener('input', (e) => { drar = true; lage.spelar = false; t = (+e.target.value / 1000) * tidslinjer[lage.tecken].total; visaVal(); rita(); });
+  $('tidslinje').addEventListener('change', () => { drar = false; });
+
+  // dra i figuren för att vrida vyn
+  let grepp = null;
+  duk.addEventListener('pointerdown', (e) => { grepp = { x: e.clientX, vy: lage.vy }; duk.setPointerCapture(e.pointerId); });
+  duk.addEventListener('pointermove', (e) => { if (!grepp) return; lage.vy = Math.max(-70, Math.min(70, grepp.vy + (e.clientX - grepp.x) * 0.45)); $('vy').value = lage.vy; rita(); });
+  const slapp = () => { grepp = null; };
+  duk.addEventListener('pointerup', slapp); duk.addEventListener('pointercancel', slapp);
+
+  // porträtt av de färdiga tecknarna, ritade med samma motor
+  const portratt = () => {
+    const c = document.createElement('canvas'); c.width = c.height = 144;
+    let liten;
+    try { liten = new TeckenScen(c, { bredd: 144, hojd: 144, dpr: 1, utseende: U.FORVAL[0] }); } catch (e) { return; }
+    U.FORVAL.forEach((f, i) => { liten.utseende(f); liten.visaVila({ zoom: 2.5, sikte: [0, 0.335, 0] }); bilder[i].src = c.toDataURL('image/png'); });
+    liten.stang();
+    Tecken.sattFigur(scen.L.matt);                         // måtten är gemensamma: ställ tillbaka dem för den valda tecknaren
+  };
+
+  const varv = (nu) => {
+    const dt = Math.min(0.05, (nu - senast) / 1000 || 0); senast = nu;
+    if (lage.spelar) {
+      t += dt * lage.fart;
+      if (t > tidslinjer[lage.tecken].total + 0.35) t = 0;
+      rita();
+    }
+    requestAnimationFrame(varv);
+  };
+  new ResizeObserver(passa).observe(duk);
+  visaVal(); passa();
+  requestAnimationFrame((nu) => { senast = nu; varv(nu); });
+  setTimeout(portratt, 60);
+  window.__sida = { lage, rita, bytTecknare, satt: (x) => { t = x; rita(); } };
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>

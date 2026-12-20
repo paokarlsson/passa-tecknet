@@ -1,0 +1,97 @@
+<!doctype html><meta charset="utf-8"><title>qa</title>
+<style>body{margin:0;background:#fff}canvas{display:block}</style>
+<canvas id="gl" width="300" height="300" style="position:absolute;left:-9999px"></canvas>
+<canvas id="c"></canvas>
+<script src="engine.js"></script><script src="signs.js"></script><script src="utseende.js"></script>
+<script type="module">
+import { TeckenScen } from './render3d.js';
+const gl = document.getElementById('gl');
+let scen = null, storlek = 0;
+function rutor(n, rader, cell) {
+  const c = document.getElementById('c'); c.width = cell * n; c.height = cell * rader;
+  if (!scen) scen = new TeckenScen(gl, { bredd: cell, hojd: cell, dpr: 1 });
+  if (storlek !== cell) { scen.storlek(cell, cell, 1); storlek = cell; }
+  return c.getContext('2d');
+}
+function klistra(ctx, i, r, cell, text) {
+  ctx.fillStyle = '#f6efe2'; ctx.fillRect(i * cell, r * cell, cell, cell);
+  ctx.drawImage(gl, i * cell, r * cell, cell, cell);
+  ctx.fillStyle = '#2a2136'; ctx.font = 'bold ' + Math.round(cell * 0.055) + 'px sans-serif';
+  ctx.fillText(text, i * cell + 8, r * cell + cell * 0.075);
+  ctx.strokeStyle = '#cbbfa8'; ctx.strokeRect(i * cell + .5, r * cell + .5, cell - 1, cell - 1);
+}
+// Kontaktkarta: ett tecken per rad, n rutor över slaget (eller tider[id]).
+window.qa = function (ids, n, cell, val) {
+  val = val || {};
+  const ctx = rutor(n, ids.length, cell), info = [];
+  ids.forEach((id, r) => {
+    const tl = Tecken.kompilera(TeckenRecept[id]);
+    const a = tl.slagStart - 0.1, b = tl.slagSlut + 0.12;
+    for (let i = 0; i < n; i++) {
+      const t = val.tider && val.tider[id] ? val.tider[id][i] : a + (b - a) * i / (n - 1);
+      scen.visa(tl, t, val);
+      klistra(ctx, i, r, cell, id + '  ' + t.toFixed(2) + ' s');
+    }
+    info.push({ id, total: +tl.total.toFixed(2), slag: [+tl.slagStart.toFixed(2), +tl.slagSlut.toFixed(2)] });
+  });
+  return info;
+};
+// Handformer i närbild: handflata, handrygg och från sidan.
+window.qaFormer = function (namn, cell) {
+  const vyer = [['flata', [0, 1, 0], [0, 0, 1]], ['rygg', [0, 1, 0], [0, 0, -1]], ['tumsida', [0, 1, 0], [-1, 0, 0]], ['snett', [0.2, 1, 0.35], [0.6, -0.2, 0.75]]];
+  const ctx = rutor(vyer.length, namn.length, cell);
+  const vila = Tecken.kompilera({ ord: 'x', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [] });
+  const Vp = Tecken.poseVid(vila.V, 0);
+  namn.forEach((nm, r) => vyer.forEach(([txt, d, nn], i) => {
+    const dn = Tecken.ortho(d, nn);
+    const H = { W: [-0.02, 0.0, 0.3], d: dn[0], n: dn[1], form: Tecken.handform(nm), phi: 0.3 };
+    scen.visaPoser({ H, V: Vp }, { sikte: [-0.02, 0.095, 0.3], zoom: 4.3 });
+    klistra(ctx, i, r, cell, nm + ' · ' + txt);
+  }));
+  return namn.length;
+};
+// Alla munformer i närbild.
+window.qaMun = function (namn, cell) {
+  const kol = 6, ctx = rutor(kol, Math.ceil(namn.length / kol), cell);
+  const vila = Tecken.kompilera({ ord: 'x', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [] });
+  const H = Tecken.poseVid(vila.H, 0), Vp = Tecken.poseVid(vila.V, 0);
+  namn.forEach((nm, i) => {
+    scen.visaPoser({ H, V: Vp }, { sikte: [0, 0.37, 0.05], zoom: 3.4, mun: Tecken.munform(nm), vy: 0 });
+    klistra(ctx, i % kol, Math.floor(i / kol), cell, nm);
+  });
+  return namn.length;
+};
+// Ansiktet i närbild vid givna tider.
+window.qaAnsikte = function (id, tider, cell) {
+  const ctx = rutor(tider.length, 1, cell);
+  const tl = Tecken.kompilera(TeckenRecept[id]);
+  tider.forEach((t, i) => { scen.visa(tl, t, { sikte: [0, 0.35, 0.05], zoom: 2.9 }); klistra(ctx, i, 0, cell, id + '  ' + t.toFixed(2) + ' s'); });
+  return [tl.slagStart, tl.slagSlut];
+};
+// De färdiga tecknarna (eller slumpade), i vila. hel = hela figuren.
+window.qaFigurer = function (lista, cell, hel, kol) {
+  kol = kol || 5;
+  const ctx = rutor(kol, Math.ceil(lista.length / kol), cell);
+  lista.forEach((u, i) => {
+    scen.utseende(u);
+    scen.visaVila(hel ? { helfigur: true } : { zoom: 1.25, sikte: [0, 0.2, 0] });
+    klistra(ctx, i % kol, Math.floor(i / kol), cell, u.namn || ('nr ' + (i + 1)));
+  });
+  return lista.length;
+};
+// Samma tecken på flera tecknare, vid en tid mitt i slaget.
+window.qaSammaTecken = function (ids, lista, cell, tider) {
+  const ctx = rutor(lista.length, ids.length, cell);
+  lista.forEach((u, i) => {
+    scen.utseende(u);
+    ids.forEach((id, r) => {
+      const tl = Tecken.kompilera(TeckenRecept[id]);
+      const t = tider && tider[id] != null ? tider[id] : (tl.slagStart + tl.slagSlut) / 2;
+      scen.visa(tl, t, {});
+      klistra(ctx, i, r, cell, id + ' · ' + (u.namn || i));
+    });
+  });
+  return ids.length;
+};
+window.klar = true;
+</script>

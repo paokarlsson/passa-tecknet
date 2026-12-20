@@ -1,0 +1,590 @@
+/* Teckenmotorn – räknar ut hur ett tecken ur svenskt teckenspråk rör sig, från ett kort recept.
+ *
+ * Ett recept säger det som en formbeskrivning säger: handform, riktning,
+ * vridning, läge och rörelse. Motorn gör resten: fingrarnas leder, armarna
+ * (omvänd kinematik), en bekväm handled och tidslinjen. Teckningen görs av
+ * render3d.js.
+ *
+ * Koordinater: x åt betraktarens höger, y uppåt, z mot betraktaren.
+ * Figuren tittar mot betraktaren, så tecknarens högra hand syns till vänster.
+ * Riktningar i recepten anges ur TECKNARENS synvinkel: «vänster» är
+ * tecknarens vänster.
+ */
+(function (root) {
+  'use strict';
+
+  // ------------------------------------------------------------------ vektorer
+  const V = {
+    add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+    sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+    mul: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+    mad: (a, b, s) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s],
+    dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+    len: (a) => Math.hypot(a[0], a[1], a[2]),
+    norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+    lerp: (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t],
+  };
+  const rad = (d) => d * Math.PI / 180;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const lerpN = (a, b, t) => a + (b - a) * t;
+
+  /** Vrid vektorn v vinkeln ang (radianer) runt enhetsaxeln k. */
+  function rot(v, k, ang) {
+    const c = Math.cos(ang), s = Math.sin(ang);
+    return V.add(V.add(V.mul(v, c), V.mul(V.cross(k, v), s)), V.mul(k, V.dot(k, v) * (1 - c)));
+  }
+  /** Sfärisk interpolation mellan två enhetsvektorer. */
+  function slerp(a, b, t) {
+    const ang = Math.acos(clamp(V.dot(a, b), -1, 1));
+    if (ang < 1e-4) return a.slice();
+    if (ang > Math.PI - 1e-3) {
+      let k = V.cross(a, [0, 1, 0]);
+      if (V.len(k) < 1e-3) k = V.cross(a, [1, 0, 0]);
+      return V.norm(rot(a, V.norm(k), ang * t));
+    }
+    const s = Math.sin(ang);
+    return V.norm(V.add(V.mul(a, Math.sin((1 - t) * ang) / s), V.mul(b, Math.sin(t * ang) / s)));
+  }
+  /** Gör n vinkelrät mot d. Returnerar [d, n] som enhetsvektorer. */
+  function ortho(d, n) {
+    d = V.norm(d);
+    let m = V.sub(n, V.mul(d, V.dot(n, d)));
+    if (V.len(m) < 1e-4) m = Math.abs(d[1]) < 0.9 ? V.cross(d, [0, 1, 0]) : V.cross(d, [1, 0, 0]);
+    return [d, V.norm(m)];
+  }
+
+  // ------------------------------------------------------------------ riktningar (tecknarens)
+  const HALL = {
+    upp: [0, 1, 0], ned: [0, -1, 0],
+    fram: [0, 0, 1], in: [0, 0, -1],
+    vänster: [1, 0, 0], höger: [-1, 0, 0],
+  };
+  /** 'upp' | ['fram','höger'] (summan) | [x,y,z] */
+  function hall(h) {
+    if (Array.isArray(h) && typeof h[0] === 'number') return V.norm(h);
+    if (Array.isArray(h)) return V.norm(h.reduce((s, x) => V.add(s, hall(x)), [0, 0, 0]));
+    const v = HALL[h];
+    if (!v) throw new Error('Okänt håll: ' + h);
+    return v;
+  }
+  const spegla = (v) => [-v[0], v[1], v[2]];
+
+  // ------------------------------------------------------------------ figuren
+  const FIG = {
+    axel: { H: [-0.185, 0.165, 0.0], V: [0.185, 0.165, 0.0] },
+    overarm: 0.275, underarm: 0.25,
+    huvud: [0, 0.385, 0.02], huvudR: [0.094, 0.112, 0.1], huvudSkala: 1,
+    handskala: 1.18, balBredd: 0.2,
+  };
+  // Lägen. Sidobundna lägen gäller höger hand och speglas för vänster.
+  const LAGE = {
+    hjässa: [0, 0.497, 0.03],
+    panna: [0, 0.445, 0.108],
+    pannsida: [-0.066, 0.446, 0.088],
+    tinning: [-0.09, 0.415, 0.055],
+    öga: [-0.036, 0.4, 0.118],
+    näsa: [0, 0.368, 0.135],
+    kind: [-0.068, 0.35, 0.098],
+    öra: [-0.1, 0.375, 0.01],
+    mun: [0, 0.333, 0.122],
+    haka: [0, 0.287, 0.108],
+    hals: [0, 0.22, 0.07],
+    axel: [-0.16, 0.19, 0.06],
+    bröst: [0, 0.06, 0.105],
+    bröstsida: [-0.09, 0.07, 0.1],
+    mage: [0, -0.16, 0.11],
+    neutral: [-0.1, -0.02, 0.27],
+    neutralmitt: [0, -0.02, 0.27],
+    neutralhög: [-0.1, 0.12, 0.27],
+    vila: [-0.215, -0.37, 0.07],
+  };
+  const LAGE0 = JSON.parse(JSON.stringify(LAGE));
+  const ANSIKTSLAGEN = ['hjässa', 'panna', 'pannsida', 'tinning', 'öga', 'näsa', 'kind', 'öra', 'mun', 'haka'];
+  /**
+   * Byt figurens mått. Olika kroppar har olika axelbredd, huvudstorlek,
+   * handstorlek och bröstdjup, och lägena måste följa med för att händerna
+   * ska hamna rätt. Tidslinjer måste kompileras om efter ett byte.
+   */
+  function sattFigur(m) {
+    m = Object.assign({ axelbredd: 0.185, huvudSkala: 1, handSkala: 1.18, armSkala: 1, balBredd: 0.2, brostZ: 0.069, mageZ: 0.064, vilaX: 0.215 }, m || {});
+    FIG.axel.H = [-m.axelbredd, 0.165, 0]; FIG.axel.V = [m.axelbredd, 0.165, 0];
+    FIG.overarm = 0.275 * m.armSkala; FIG.underarm = 0.25 * m.armSkala;
+    FIG.huvudSkala = m.huvudSkala; FIG.handskala = m.handSkala; FIG.balBredd = m.balBredd;
+    for (const k of ANSIKTSLAGEN) LAGE[k] = V.add(FIG.huvud, V.mul(V.sub(LAGE0[k], FIG.huvud), m.huvudSkala));
+    LAGE.bröst = [0, 0.06, m.brostZ]; LAGE.bröstsida = [-0.09, 0.07, m.brostZ - 0.004]; LAGE.mage = [0, -0.16, m.mageZ];
+    LAGE.axel = [-(m.axelbredd - 0.025), 0.19, 0.06];
+    LAGE.vila = [-m.vilaX, -0.37 * (0.4 + 0.6 * m.armSkala), 0.07];
+  }
+
+  // ------------------------------------------------------------------ handen
+  // Mått i meter före handskalan. Ordning: pek-, lång-, ring- och lillfinger.
+  const HAND = {
+    knogeL: [0.09, 0.094, 0.089, 0.08],            // handled -> knoge längs handen
+    knogeO: [0.031, 0.0105, -0.0105, -0.03],       // i sidled, + mot tumsidan
+    fingerL: [[0.043, 0.026, 0.022], [0.048, 0.03, 0.023], [0.044, 0.028, 0.022], [0.034, 0.02, 0.02]],
+    fingerR: [0.0101, 0.0104, 0.0098, 0.0089],     // radie vid knogen
+    avsmalning: [1, 0.92, 0.85, 0.78],             // radie vid varje led utåt
+    tumL: [0.046, 0.034, 0.028],
+    tumR: [0.0132, 0.0118, 0.0104, 0.0092],
+    tumRot: [0.012, 0.016, 0.007],                 // längs handen, mot tumsidan, mot handflatan
+  };
+
+  // Handformer. Fingrar: [knoge, mellanled, ytterled, spretning] i grader.
+  // Tumme: [ut, mot, led1, led2]. «ut» = bort från pekfingret i handens plan,
+  // «mot» = in framför handflatan, led1/led2 = böjning.
+  const F = {
+    rak: [0, 0, 0, 0], knuten: [86, 98, 64, 0], krok: [8, 88, 55, 0],
+    vinkel: [84, 4, 2, 0], los: [22, 28, 16, 0],
+  };
+  const sp = (f, s) => [f[0], f[1], f[2], s];
+  const HANDFORM = {
+    flat: { f: [sp(F.rak, 1), F.rak, sp(F.rak, -1), sp(F.rak, -3)], t: [14, 14, 6, 6] },
+    flattum: { f: [sp(F.rak, 1), F.rak, sp(F.rak, -1), sp(F.rak, -3)], t: [68, 6, 0, 0] },
+    spret: { f: [sp(F.rak, 13), sp(F.rak, 3), sp(F.rak, -9), sp(F.rak, -21)], t: [70, 6, 0, 0] },
+    knuten: { f: [F.knuten, F.knuten, F.knuten, F.knuten], t: [47, 55, 47, 54] },
+    vinkel: { f: [F.vinkel, F.vinkel, F.vinkel, F.vinkel], t: [16, 20, 8, 6] },
+    klo: { f: [sp([18, 62, 44, 0], 12), sp([18, 62, 44, 0], 3), sp([18, 62, 44, 0], -9), sp([18, 62, 44, 0], -20)], t: [60, 34, 26, 30] },
+    // A-handen: böjd i enbart den inre knogen, fingrarna samlade, tummen motställd och i kontakt med fingertopparna
+    A: { f: [[80, 4, 2, 0], [82, 4, 2, 0], [82, 4, 2, 0], [80, 6, 2, 0]], t: [42, 87, 8, 8] },
+    // S-handen: rak i de inre knogarna men böjd i de yttre, fingrarna samlade, tummen motställd utan kontakt
+    S: { f: [[6, 52, 38, 0], [6, 54, 38, 0], [8, 54, 38, 0], [10, 54, 38, 0]], t: [50, 55, 4, 4] },
+    O: { f: [[48, 58, 34, 0], [50, 60, 34, 0], [52, 60, 34, 0], [54, 58, 34, 0]], t: [30, 84, 20, 30] },
+    pek: { f: [F.rak, F.knuten, F.knuten, F.knuten], t: [47, 55, 47, 54] },
+    krokfinger: { f: [F.krok, F.knuten, F.knuten, F.knuten], t: [47, 55, 47, 54] },
+    L: { f: [F.rak, F.knuten, F.knuten, F.knuten], t: [72, 4, 0, 0] },
+    tum: { f: [F.knuten, F.knuten, F.knuten, F.knuten], t: [62, 6, 0, 0] },
+    V: { f: [sp(F.rak, 11), sp(F.rak, -9), F.knuten, F.knuten], t: [47, 55, 47, 54] },
+    N: { f: [sp(F.rak, 1), sp(F.rak, -1), F.knuten, F.knuten], t: [47, 55, 47, 54] },
+    lill: { f: [F.knuten, F.knuten, F.knuten, sp(F.rak, -6)], t: [47, 55, 47, 54] },
+    // T-handen (handalfabetets T): pekfingret böjt i inre knogen, tummen rak intill
+    T: { f: [[84, 4, 2, 0], F.knuten, F.knuten, F.knuten], t: [70, 4, 0, 0] },
+    nyp: { f: [[52, 58, 28, 0], F.knuten, F.knuten, F.knuten], t: [34, 70, 12, 22] },
+    avslappnad: { f: [F.los, [26, 32, 18, 0], [30, 36, 20, 0], [34, 38, 22, 0]], t: [30, 40, 12, 14] },
+  };
+  function handform(namn) {
+    if (typeof namn === 'object') return namn;
+    const h = HANDFORM[namn];
+    if (!h) throw new Error('Okänd handform: ' + namn);
+    return h;
+  }
+  function blandaForm(a, b, t) {
+    if (a === b || t <= 0) return a;
+    if (t >= 1) return b;
+    return {
+      f: a.f.map((fa, i) => fa.map((x, j) => lerpN(x, b.f[i][j], t))),
+      t: a.t.map((x, j) => lerpN(x, b.t[j], t)),
+    };
+  }
+
+  /**
+   * Handens leder i världen.
+   * W handled, d handens riktning (handled -> knogar), n dit handflatan är
+   * vänd, sida +1 höger hand och -1 vänster.
+   */
+  function handGeom(W, d, n, sida, form) {
+    const S = FIG.handskala;
+    const t = V.mul(V.cross(d, n), sida);              // mot tumsidan
+    const fingrar = [], knogar = [];
+    for (let i = 0; i < 4; i++) {
+      const k = V.mad(V.mad(W, d, HAND.knogeL[i] * S), t, HAND.knogeO[i] * S);
+      const [a1, a2, a3, s] = form.f[i].map(rad);
+      const b = V.norm(V.mad(V.mul(d, Math.cos(s)), t, Math.sin(s)));
+      const pts = [k], rikt = [], nrm = [];
+      let cur = k, th = 0;
+      [a1, a2, a3].forEach((a, j) => {
+        th += a;
+        const dir = V.mad(V.mul(b, Math.cos(th)), n, Math.sin(th));
+        rikt.push(dir);
+        nrm.push(V.mad(V.mul(n, Math.cos(th)), b, -Math.sin(th)));   // ledens insida
+        cur = V.mad(cur, dir, HAND.fingerL[i][j] * S);
+        pts.push(cur);
+      });
+      knogar.push(k);
+      fingrar.push({ pts, rikt, nrm });
+    }
+    // tummen
+    const [ut, mot, l1, l2] = form.t.map(rad);
+    const B = V.mad(V.mad(V.mad(W, d, HAND.tumRot[0] * S), t, HAND.tumRot[1] * S), n, HAND.tumRot[2] * S);
+    const sidan = V.norm(V.mad(V.mul(t, Math.cos(mot)), n, Math.sin(mot)));
+    const m = V.norm(V.mad(V.mul(d, Math.cos(ut)), sidan, Math.sin(ut)));
+    const mal = V.norm(V.add(V.add(V.mul(t, -0.86), V.mul(n, 0.42)), V.mul(d, 0.28)));
+    const inat = (dir) => {                             // åt vilket håll tummen böjer sig
+      let p = V.sub(mal, V.mul(dir, V.dot(mal, dir)));
+      if (V.len(p) < 1e-4) p = n;
+      return V.norm(p);
+    };
+    const boj = (dir, ang) => V.norm(V.mad(V.mul(dir, Math.cos(ang)), inat(dir), Math.sin(ang)));
+    const s2 = boj(m, l1), s3 = boj(s2, l2);
+    const T1 = V.mad(B, m, HAND.tumL[0] * S), T2 = V.mad(T1, s2, HAND.tumL[1] * S), T3 = V.mad(T2, s3, HAND.tumL[2] * S);
+    const tumme = { pts: [B, T1, T2, T3], rikt: [m, s2, s3], nrm: [inat(m), inat(s2), inat(s3)] };
+    const veck = V.mad(V.mad(V.mad(W, d, 0.056 * S), t, 0.02 * S), n, 0.003 * S);
+
+    const mitt = V.mad(W, d, 0.05 * S);
+    const delar = {
+      handled: W,
+      flata: V.mad(mitt, n, 0.014 * S),
+      rygg: V.mad(mitt, n, -0.014 * S),
+      toppar: fingrar[1].pts[3],
+      pektopp: fingrar[0].pts[3],
+      tumtopp: T3,
+      grepp: V.lerp(T3, fingrar[0].pts[3], 0.5),      // mitt i greppet mellan tumme och pekfinger
+      knogar: knogar[1],
+      peksida: V.mad(V.mad(W, d, 0.08 * S), t, 0.044 * S),
+      lillsida: V.mad(V.mad(W, d, 0.055 * S), t, -0.042 * S),
+      knytfram: V.lerp(fingrar[1].pts[1], fingrar[1].pts[2], 0.5),
+    };
+    return { W, d, n, t, fingrar, tumme, veck, knogar, delar, mitt };
+  }
+
+  /** Handledens läge så att handdelen «del» hamnar i punkten mal. */
+  function handledFor(mal, del, d, n, sida, form) {
+    const p = handGeom([0, 0, 0], d, n, sida, form).delar[del];
+    if (!p) throw new Error('Okänd handdel: ' + del);
+    return V.sub(mal, p);
+  }
+
+  // ------------------------------------------------------------------ armen
+  /** Armbågens läge för svängvinkeln phi runt linjen axel -> handled. */
+  function armbage(Sx, W, sida, phi) {
+    const a = FIG.overarm, b = FIG.underarm;
+    let v = V.sub(W, Sx), c = V.len(v);
+    const cMax = a + b - 0.004, cMin = Math.abs(a - b) + 0.02;
+    if (c > cMax) { W = V.mad(Sx, V.norm(v), cMax); v = V.sub(W, Sx); c = cMax; }
+    if (c < cMin) { W = V.mad(Sx, V.norm(v), cMin); v = V.sub(W, Sx); c = cMin; }
+    const al = V.mul(v, 1 / c);
+    const x = (a * a - b * b + c * c) / (2 * c);
+    const h = Math.sqrt(Math.max(0, a * a - x * x));
+    const pol = [-0.6 * sida, -0.76, -0.22];
+    let p = V.sub(pol, V.mul(al, V.dot(pol, al)));
+    if (V.len(p) < 1e-4) p = [-sida, 0, 0];
+    p = rot(V.norm(p), al, phi * sida);
+    return { E: V.mad(V.mad(Sx, al, x), p, h), W };
+  }
+  /** Den svängvinkel som ger minst bruten handled och en rimlig armbåge. */
+  function valjPhi(Sx, W, d, sida) {
+    let best = 0, bestK = 1e9;
+    for (let g = -40; g <= 85; g += 5) {
+      const phi = rad(g);
+      const { E, W: W2 } = armbage(Sx, W, sida, phi);
+      const boj = Math.acos(clamp(V.dot(V.norm(V.sub(W2, E)), d), -1, 1));
+      let k = Math.pow(Math.max(0, boj - rad(15)), 2) * 0.5 + phi * phi * 0.5;
+      if (E[1] > Sx[1] + 0.02) k += (E[1] - Sx[1] - 0.02) * 7;                 // armbågen högt
+      if (E[2] < -0.1) k += (-0.1 - E[2]) * 8;                                  // bakom ryggen
+      const inne = FIG.balBredd - Math.abs(E[0]);
+      if (inne > 0 && E[2] < 0.1) k += inne * 10;                               // inne i bålen
+      if (E[0] * sida > 0.02) k += E[0] * sida * 5;                             // över mittlinjen
+      if (k < bestK) { bestK = k; best = phi; }
+    }
+    return best;
+  }
+  /**
+   * Bekväm handled. Formbeskrivningens riktning är ett av sex håll, men en
+   * riktig hand följer underarmen en bit på vägen. Vrid handen mot underarmen
+   * i förhållande till hur bruten handleden annars blir.
+   */
+  function bekvam(p, sida, styrka) {
+    const Sx = FIG.axel[sida > 0 ? 'H' : 'V'];
+    let d = p.d, n = p.n, W = p.W, phi = 0;
+    for (let varv = 0; varv < 4; varv++) {
+      phi = valjPhi(Sx, W, d, sida);
+      if (!styrka) break;
+      const r = armbage(Sx, W, sida, phi);
+      const u = V.norm(V.sub(r.W, r.E));
+      const boj = Math.acos(clamp(V.dot(u, p.d), -1, 1));
+      const a = clamp((boj - rad(10)) * styrka, 0, rad(50));
+      let ax = V.cross(p.d, u);
+      if (a < 1e-3 || V.len(ax) < 1e-4) { d = p.d; n = p.n; }
+      else { ax = V.norm(ax); d = V.norm(rot(p.d, ax, a)); n = V.norm(rot(p.n, ax, a)); }
+      W = p.los ? p.los(d, n, p.form) : p.W;
+    }
+    phi = valjPhi(Sx, W, d, sida);
+    return { W, d, n, phi };
+  }
+
+  // ------------------------------------------------------------------ recept -> tidslinje
+  /*
+   * Ett recept:
+   * {
+   *   ord: 'bil',
+   *   hander: 'höger' (förvalt) | 'båda' (vänsterhanden speglas),
+   *   vaxelvis: true,                      // händerna går i motfas
+   *   form: 'knuten', rikt: 'vänster', vrid: 'in',
+   *   start: { lage: 'neutral', flytt: [x,y,z] }
+   *        | { kontakt: 'mun', del: 'toppar', lyft: 0.04, lyftHall: 'fram' },
+   *   steg: [ { typ: 'för', hall: 'fram', langd: 0.12, tid: 0.3 }, ... ],
+   *   V: { form, rikt, vrid, start }      // stilla vänsterhand i tvåhandstecken
+   *   bekvam: 0.6                          // hur mycket handen får följa underarmen
+   * }
+   * Allt anges för höger hand. Vänsterhandens värden speglas.
+   */
+  const VILA = { form: 'avslappnad', d: [0.08, -1, 0.16], n: [1, 0, 0.25] };
+
+  function vilaPose(sida) {
+    const dn = ortho(VILA.d, VILA.n);
+    let d = dn[0], n = dn[1], W = LAGE.vila;
+    if (sida < 0) { d = spegla(d); n = spegla(n); W = spegla(W); }
+    return { W, d, n, form: handform(VILA.form) };
+  }
+  function lage(namn, sida) {
+    const p = LAGE[namn];
+    if (!p) throw new Error('Okänt läge: ' + namn);
+    return sida < 0 ? spegla(p) : p;
+  }
+  const vek = (h, sida) => { const v = hall(h); return sida < 0 ? spegla(v) : v; };
+  const sidoFlytt = (f, sida) => (sida < 0 ? spegla(f) : f);
+  const kopia = (p) => ({ W: p.W.slice(), d: p.d.slice(), n: p.n.slice(), form: p.form, los: p.los || null });
+
+  /** Nyckelposer för en hand: [{t, W, d, n, form, los, mjuk}]. */
+  function byggHand(r, sida, andra) {
+    const malpunkt = (s) => {
+      let m = (s.kontakt || s.mot) === 'andra' ? andra(s.andraDel || 'rygg') : lage(s.kontakt || s.mot, sida);
+      if (s.flytt) m = V.add(m, sidoFlytt(s.flytt, sida));
+      if (s.lyft) m = V.mad(m, vek(s.lyftHall || 'fram', sida), s.lyft);
+      return m;
+    };
+    const medKontakt = (pose, s) => {
+      const m = malpunkt(s), del = s.del || 'toppar';
+      pose.los = (d, n, form) => handledFor(m, del, d, n, sida, form);
+      pose.W = pose.los(pose.d, pose.n, pose.form);
+      return pose;
+    };
+    const nyRikt = (nu, s) => {     // pose med eventuell ny riktning, vridning eller form
+      const ny = kopia(nu);
+      if (s.rikt || s.vrid) {
+        const dn = ortho(s.rikt ? vek(s.rikt, sida) : nu.d, s.vrid ? vek(s.vrid, sida) : nu.n);
+        ny.d = dn[0]; ny.n = dn[1];
+      }
+      if (s.form) ny.form = handform(s.form);
+      return ny;
+    };
+
+    // startpose
+    const dn0 = ortho(vek(r.rikt, sida), vek(r.vrid, sida));
+    let nu = { W: [0, 0, 0], d: dn0[0], n: dn0[1], form: handform(r.form), los: null };
+    const s0 = r.start || { lage: 'neutral' };
+    if (s0.kontakt) medKontakt(nu, s0);
+    else { nu.W = lage(s0.lage || 'neutral', sida); if (s0.flytt) nu.W = V.add(nu.W, sidoFlytt(s0.flytt, sida)); }
+
+    const nycklar = [];
+    let t = 0;
+    const lagg = (pose, tid, mjuk) => { t += tid; nycklar.push(Object.assign(kopia(pose), { t, mjuk: mjuk || 'io' })); };
+    nycklar.push(Object.assign(kopia(nu), { t: 0, mjuk: 'io' }));
+
+    const kor = (steg) => {
+      for (const s of steg) {
+        switch (s.typ) {
+          case 'håll': lagg(nu, s.tid || 0.2); break;
+          case 'för': {            // handen förs åt ett håll
+            const v = V.mul(vek(s.hall, sida), s.langd == null ? 0.1 : s.langd);
+            const ny = nyRikt(nu, s);
+            const bas = nu.los;
+            ny.W = V.add(nu.W, v); ny.los = bas ? (d, n, f) => V.add(bas(d, n, f), v) : null;
+            if (s.bage) {
+              const mp = kopia(nu);
+              const halv = V.add(V.mul(v, 0.5), V.mul(vek(s.bage, sida), s.bagHojd || 0.04));
+              mp.W = V.add(nu.W, halv); mp.los = bas ? (d, n, f) => V.add(bas(d, n, f), halv) : null;
+              mp.d = slerp(nu.d, ny.d, 0.5); mp.n = ortho(mp.d, slerp(nu.n, ny.n, 0.5))[1]; mp.form = blandaForm(nu.form, ny.form, 0.5);
+              lagg(mp, (s.tid || 0.3) / 2, 'in');
+              nu = ny; lagg(nu, (s.tid || 0.3) / 2, 'ut');
+            } else { nu = ny; lagg(nu, s.tid || 0.3, s.mjuk); }
+            break;
+          }
+          case 'kontakt': {        // en handdel förs till ett läge
+            nu = medKontakt(nyRikt(nu, s), s); lagg(nu, s.tid || 0.25, s.mjuk); break;
+          }
+          case 'slå': {            // handen slås åt ett håll: vrids kring handleden
+            const v = vek(s.hall, sida);
+            let ax = V.cross(nu.d, v);
+            if (V.len(ax) < 1e-3) break;
+            ax = V.norm(ax);
+            const ang = rad(s.grader == null ? 50 : s.grader);
+            const ny = kopia(nu);
+            ny.d = V.norm(rot(nu.d, ax, ang)); ny.n = V.norm(rot(nu.n, ax, ang)); ny.los = null;
+            if (s.form) ny.form = handform(s.form);
+            if (s.flytt) ny.W = V.add(ny.W, sidoFlytt(s.flytt, sida));
+            nu = ny; lagg(nu, s.tid || 0.22, s.mjuk);
+            break;
+          }
+          case 'vrid': {           // underarmen vrids: handflatan vänds åt ett nytt håll
+            const ny = kopia(nu);
+            ny.n = ortho(nu.d, vek(s.till, sida))[1];
+            if (s.form) ny.form = handform(s.form);
+            nu = ny; lagg(nu, s.tid || 0.25, s.mjuk);
+            break;
+          }
+          case 'form': { const ny = kopia(nu); ny.form = handform(s.till); nu = ny; lagg(nu, s.tid || 0.2, s.mjuk); break; }
+          case 'cirkel': {         // cirklar: börjar åt u och går mot w
+            const u = vek(s.u, sida), w = vek(s.w, sida);
+            const rr = s.radie == null ? 0.03 : s.radie, varv = s.varv || 1, n8 = 10;
+            const bas = nu.los, W0 = nu.W;
+            for (let i = 1; i <= n8 * varv; i++) {
+              const a = (i / n8) * 2 * Math.PI;
+              const p = kopia(nu);
+              const f = V.add(V.mul(u, (Math.cos(a) - 1) * rr), V.mul(w, Math.sin(a) * rr));
+              p.W = V.add(W0, f); p.los = bas ? (d, n, fm) => V.add(bas(d, n, fm), f) : null;
+              lagg(p, (s.tid || 0.5) / n8, 'lin');
+              if (i === n8 * varv) nu = p;
+            }
+            break;
+          }
+          case 'upprepa': { for (let i = 0; i < (s.n || 2); i++) kor(s.steg); break; }
+          default: throw new Error('Okänt steg: ' + s.typ);
+        }
+      }
+    };
+    kor(r.steg || []);
+    return nycklar;
+  }
+
+  // ------------------------------------------------------------------ munnen
+  /*
+   * Munformerna följer de tio synliga munsegment som Bergman och Wallin (2001)
+   * beskriver för svenskt teckenspråk: tre slutna och sju öppna. En munrörelse
+   * är oftast två segment, högst tre.
+   * b bredd, o öppning, k fyllighet i mungiporna, le leende, ta tänder,
+   * tu tunga, fv underläpp mot övertänderna, lt läpptjocklek, ki kinder,
+   * up hur stor del av öppningen som ligger ovanför mungiporna.
+   */
+  const MUNFORM = {
+    vila: { b: 0.82, o: 0, k: 0.6, le: 1, ta: 0, tu: 0, fv: 0, lt: 1, ki: 0, up: 0.2 },
+    bilabial: { b: 0.7, o: 0, k: 0.6, le: 0, ta: 0, tu: 0, fv: 0, lt: 1.5, ki: 0, up: 0.2 },      // läpparna spänt ihop
+    kinder: { b: 0.62, o: 0, k: 0.6, le: 0, ta: 0, tu: 0, fv: 0, lt: 1.5, ki: 1, up: 0.2 },        // uppblåsta kinder
+    labiodental: { b: 0.78, o: 0.06, k: 0.6, le: 0, ta: 0, tu: 0, fv: 1, lt: 1, ki: 0, up: 0.2 },  // underläpp mot övertänderna
+    utdragen: { b: 1.16, o: 0.3, k: 0.62, le: 0.3, ta: 0.85, tu: 0, fv: 0, lt: 1, ki: 0, up: 0.25 },
+    framskjuten: { b: 0.44, o: 0.3, k: 1, le: 0, ta: 0, tu: 0, fv: 0, lt: 1.9, ki: 0, up: 0.5 },
+    rund: { b: 0.56, o: 0.6, k: 1, le: 0, ta: 0, tu: 0.2, fv: 0, lt: 1.5, ki: 0, up: 0.48 },
+    snörpt: { b: 0.32, o: 0.1, k: 1, le: 0, ta: 0, tu: 0, fv: 0, lt: 2.1, ki: 0, up: 0.5 },
+    öppen: { b: 0.84, o: 0.86, k: 0.95, le: 0, ta: 0.3, tu: 0.45, fv: 0, lt: 1, ki: 0, up: 0.36 },
+    halvöppen: { b: 1.1, o: 0.52, k: 0.72, le: 0.2, ta: 0.62, tu: 0.25, fv: 0, lt: 1, ki: 0, up: 0.24 },  // utdragna läppar, halvöppen käke
+    luftström: { b: 0.7, o: 0.2, k: 0.75, le: 0, ta: 0, tu: 0, fv: 0, lt: 1.2, ki: 0, up: 0.4 },
+    tunga: { b: 0.8, o: 0.42, k: 0.8, le: 0, ta: 0.2, tu: 1.6, fv: 0, lt: 1, ki: 0, up: 0.3 },
+    glipa: { b: 0.84, o: 0.16, k: 0.65, le: 0.2, ta: 0.3, tu: 0, fv: 0, lt: 1, ki: 0, up: 0.3 },   // lätt öppen mun mellan segment
+  };
+  /** 'öppen' eller { form: 'utdragen', styrka: 0.7 }: styrka under 1 ger en svagare form. */
+  function munform(x) {
+    const namn = typeof x === 'object' ? x.form : x, m = MUNFORM[namn];
+    if (!m) throw new Error('Okänd munform: ' + namn);
+    const st = typeof x === 'object' && x.styrka != null ? x.styrka : 1;
+    if (st === 1) return m;
+    const ut = {};
+    for (const n in m) ut[n] = lerpN(MUNFORM.vila[n], m[n], st);
+    return ut;
+  }
+  /**
+   * Munspår ur receptets fält mun: ['bilabial', 'utdragen'] eller
+   * { segment: [...], start: -0.2, langd: 0.7 }. Munnen börjar strax före slaget.
+   */
+  function byggMun(r, t0, slag) {
+    const vila = MUNFORM.vila, spar = [{ t: 0, p: vila }];
+    if (!r.mun) return spar;
+    const m = Array.isArray(r.mun) ? { segment: r.mun } : r.mun;
+    const start = t0 + (m.start == null ? -0.2 : m.start);
+    const langd = m.langd == null ? Math.min(0.95, slag + 0.15) : m.langd;
+    const vikt = m.segment.map((x) => (typeof x === 'object' && x.vikt) || 1), summa = vikt.reduce((a, b) => a + b, 0);
+    const byte = 0.085;                                 // tiden mellan två munformer
+    let t = start;
+    spar.push({ t: Math.max(0.01, t - byte), p: vila });
+    m.segment.forEach((x, i) => {
+      const p = munform(x), d = langd * vikt[i] / summa;
+      spar.push({ t, p }); spar.push({ t: t + Math.max(0.02, d - byte), p });
+      t += d;
+    });
+    spar.push({ t: t + 0.03, p: vila });
+    return spar;
+  }
+  function munVid(spar, t) {
+    if (t <= spar[0].t) return spar[0].p;
+    for (let i = 1; i < spar.length; i++) {
+      const b = spar[i];
+      if (t <= b.t) {
+        const a = spar[i - 1], span = b.t - a.t;
+        if (span < 1e-6 || a.p === b.p) return b.p;
+        const k = MJUK.io((t - a.t) / span), ut = {};
+        for (const n in a.p) ut[n] = lerpN(a.p[n], b.p[n], k);
+        return ut;
+      }
+    }
+    return spar[spar.length - 1].p;
+  }
+
+  const TID = { paus: 0.22, fore: 0.44, hall: 0.34, efter: 0.5 };
+
+  /** Kompilera ett recept till en tidslinje för båda händerna. */
+  function kompilera(r) {
+    const styrka = r.bekvam == null ? 0.62 : r.bekvam;
+    let vanR = null;
+    if (r.hander === 'båda') vanR = Object.assign({}, r, { steg: r.stegV || r.steg, start: r.startV || r.start });
+    else if (r.V) vanR = r.V;
+
+    // Den stilla handen byggs först, så att den rörliga kan ta kontakt med den.
+    let vanNycklar = null, andra = null;
+    if (vanR) {
+      vanNycklar = byggHand(vanR, -1, null);
+      const v0 = Object.assign({}, vanNycklar[0], bekvam(vanNycklar[0], -1, vanR.bekvam == null ? styrka : vanR.bekvam));
+      andra = (del) => handGeom(v0.W, v0.d, v0.n, -1, v0.form).delar[del];
+    }
+    let hogNycklar = byggHand(r, 1, andra);
+
+    if (r.hander === 'båda' && r.vaxelvis) {          // vänsterhanden i motfas
+      const h0 = hogNycklar[0], v0 = vanNycklar[0];
+      vanNycklar = hogNycklar.map((k) => {
+        const f = V.sub(k.W, h0.W);
+        return Object.assign(kopia(v0), { t: k.t, mjuk: k.mjuk, W: V.add(v0.W, [f[0], -f[1], -f[2]]) });
+      });
+    }
+    const sistaT = (n) => (n && n.length ? n[n.length - 1].t : 0);
+    const slag = Math.max(sistaT(hogNycklar), sistaT(vanNycklar));
+    const t0 = TID.paus + TID.fore;
+    const total = t0 + slag + TID.hall + TID.efter + TID.paus;
+
+    const spar = (nycklar, sida, st) => {
+      const ut = [];
+      const med = (p, t, mjuk, k) => {
+        const b = bekvam(p, sida, k);
+        ut.push({ t, W: b.W, d: b.d, n: b.n, form: p.form, phi: b.phi, mjuk: mjuk || 'io' });
+      };
+      const vila = vilaPose(sida);
+      med(vila, 0, 'io', 0); med(vila, TID.paus, 'io', 0);
+      if (nycklar) {
+        nycklar.forEach((k, i) => med(k, t0 + k.t, i === 0 ? 'io' : k.mjuk, st));
+        med(nycklar[nycklar.length - 1], t0 + slag + TID.hall, 'io', st);
+        med(vila, t0 + slag + TID.hall + TID.efter, 'io', 0);
+      }
+      med(vila, total, 'io', 0);
+      return ut;
+    };
+    return {
+      ord: r.ord, total, slagStart: t0, slagSlut: t0 + slag,
+      H: spar(hogNycklar, 1, styrka),
+      V: spar(vanNycklar, -1, vanR && vanR.bekvam != null ? vanR.bekvam : styrka),
+      mun: byggMun(r, t0, slag),
+    };
+  }
+
+  const MJUK = {
+    lin: (x) => x,
+    io: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+    in: (x) => x * x,
+    ut: (x) => 1 - (1 - x) * (1 - x),
+  };
+  /** Handens pose vid tiden t. */
+  function poseVid(spar, t) {
+    if (t <= spar[0].t) return spar[0];
+    for (let i = 1; i < spar.length; i++) {
+      const b = spar[i];
+      if (t <= b.t) {
+        const a = spar[i - 1], span = b.t - a.t;
+        if (span < 1e-6) return b;
+        const k = (MJUK[b.mjuk] || MJUK.io)((t - a.t) / span);
+        const d = slerp(a.d, b.d, k);
+        return { W: V.lerp(a.W, b.W, k), d, n: ortho(d, slerp(a.n, b.n, k))[1], form: blandaForm(a.form, b.form, k), phi: lerpN(a.phi, b.phi, k) };
+      }
+    }
+    return spar[spar.length - 1];
+  }
+  /** Spegelvänd pose (för vänsterhänt visning). */
+  function speglaPose(p) { return { W: spegla(p.W), d: spegla(p.d), n: spegla(p.n), form: p.form, phi: p.phi }; }
+
+  root.Tecken = { kompilera, sattFigur, poseVid, speglaPose, munVid, munform, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
+})(typeof window !== 'undefined' ? window : globalThis);

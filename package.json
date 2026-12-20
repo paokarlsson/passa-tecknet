@@ -1,0 +1,11 @@
+{
+  "name": "passa-tecknet",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "three": "0.170.0"
+  }
+}
