@@ -59,9 +59,12 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B33 | Hakning, kors och flätas | 3 Innehåll | Bör | Klar | M | Symbolerna för hakning, kors och flätas har en token och regel-ok. Tecknen klarar B20 utan genomträngning. Rapporten visar 0 tecken i urvalet med väntar:B10. | B10 |
 | B34 | Fingrar som spelar, strör och vinkar under en förflyttning (handintern rörelseart) | 3 Innehåll | Bör | Klar | M | U+10C973 och närliggande symboler har en token och regel-ok. Rapporten visar 0 tecken med väntar:B7 i urvalet. | B7 |
 | B35 | Divergerar, konvergerar och studs (U+10C979, U+10C985, U+10C9B6) som tvåhandsregler i motorn och i symboltabellen | 3 Innehåll | Bör | Klar | M | Tecken med dessa symboler ger giltiga recept som klarar B19 och B20 på 10 tecknare. Rapporten visar 0 tecken med väntar:B35. | B26, B20 |
-| B36 | Omvandlare för flersegment och passiv hand (villkorad efter E3) | 3 Innehåll | Kan | Att göra | M | Andelen tecken i urvalet som omvandlas utan AI ökar med minst 30 procentenheter. Determinismtestet är grönt och B27 godkänner. | E3, B28 |
+| B36 | Omvandlare för flersegment och passiv hand (villkorad efter E3) | 2 Prototyp | Måste | Att göra | M | Andelen tecken i urvalet som omvandlas utan AI ökar med minst 30 procentenheter. Determinismtestet är grönt och B27 godkänner. | E3, B28 |
 | B37 | Renderingsläge från fil | 2 Prototyp | Måste | Pågår | S | shoot.py UT.png fil recept.json och window.qaFil i motor/qa.html renderar recept som inte finns i data/tecken.json. Testat i test/qa.test.js. | E2 |
 | B38 | Tester som klarar fler än 6 tecken | 2 Prototyp | Måste | Klar | S | Recept-, validera- och motortesterna räknar antalet tecken ur data/tecken.json i stället för att förutsätta 6. Jämförelsen mot originalet och B8 gäller de 6 ursprungliga id:na. | B22 |
+| B39 | Attityd och avgränsare i symboltabellen | 2 Prototyp | Måste | Att göra | S | data/lexikon/symboler.json har rader för alla attitydriktningar och attitydvändningar enligt B24-tabellen i docs/receptformat.md, och för avgränsarna U+10C97C och U+10C960. npm run tecken skriver ut täckningen: andelen av lexikonets tecken där alla symboler har en rad. Täckningen går från 6 % till minst 40 %. | B24, B28 |
+| B40 | Alla vanliga symboler i symboltabellen | 2 Prototyp | Måste | Att göra | M | Varje symbol som förekommer i minst 200 lexikontecken har en rad med token eller en lucka-kod som finns i backloggen. Täckningen enligt npm run tecken är minst 80 %. Ett test larmar om en vanlig symbol saknar rad. | B39 |
+| B41 | Regelgranskning en gång per regel | 2 Prototyp | Måste | Att göra | S | Varje öppen regelfråga i symboler.json är avgjord: regeln är märkt regel-ok med datum efter en titt på kontaktarket, eller rättad. En titt per regel och ark, aldrig per tecken. Antalet tittar loggas i produktionslogg.csv. | B29, B39 |
 
 
 ## Ansikte och kropp
@@ -111,6 +114,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | E14 | Logg över produktionen | 2 Prototyp | Bör | Struken | S | Tid och antal rättningsvarv per tecken loggas, så att det syns vad som är dyrt. | E1 |
 | E15 | Under 15 minuter per tecken | 3 Innehåll | Bör | Att göra | S | Efter batch 3 tar ett tecken i snitt under en kvart från recept till klart för granskning. | E14 |
 | B30 | Teckenkö och produktionslogg | 2 Prototyp | Måste | Klar | M | Kedjan för räddningspaketet körs utan nätverk på under 60 s. teckenko.md har en rad per tecken som inte är grönt. Tecken med en väntar-etikett står i en egen lista som aldrig skickas till agenten. E14 räknas som gjord. | B28, B20 |
+| E16 | Pilot 2: räddning och samtal igen, och täckning för de 300 vanligaste | 2 Prototyp | Måste | Att göra | S | Piloten körs om med npm run tecken. Minst 15 av 24 pilottecken är gröna utkast med lexikonlänk i data/tecken.json, eller så listar teckenko.md exakt vilka luckor som återstår, med antal tecken per lucka bland de 300 vanligaste. Tokens per färdigt tecken är mätt. | B39, B40, B41, B36 |
 
 
 ## Granskning
