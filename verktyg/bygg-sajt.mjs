@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const MAPPAR = ['motor', 'data', 'planering', 'docs'];
+export const ROTFILER = ['LICENSE', 'README.md'];
 
 /** Skriver om appens sökvägar ../motor/ osv. till ./motor/ så att filerna fungerar i sajtens rot. */
 export function tillRot(text) {
@@ -61,6 +62,8 @@ export function bygg(UT, sha) {
   writeFileSync(join(UT, 'app/index.html'), OMDIRIGERING);
   writeFileSync(join(UT, 'app/sw.js'), AVVECKLA_SW);
   writeFileSync(join(UT, '.nojekyll'), '');
+  // Licensen och README följer med till sajtens rot (B22).
+  for (const f of ROTFILER) cpSync(join(ROT, f), join(UT, f));
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

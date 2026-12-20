@@ -32,6 +32,8 @@ test('docs/arbetsflode.md beskriver alla sju stegen', () => {
   for (const ord of ['data/tecken.json', 'npm test', 'motor/validera.js', 'qa.html?ark', 'shoot.py', 'ogranskat utkast', 'F1', 'omgranskning'])
     assert.ok(s.includes(ord), 'arbetsflödet nämner inte ' + ord);
   assert.match(s, /kopier/, 'regeln om att inte kopiera saknas');
+  for (const ord of ['CC BY-NC-SA 4.0', 'Stockholms universitet', 'MIT', 'kurser'])
+    assert.ok(s.includes(ord), 'licensstycket nämner inte ' + ord);
 });
 
 test('README och arbetssatt.md länkar till arbetsflödet', () => {
@@ -43,8 +45,9 @@ test('README har avsnittet Licens och ursprung', () => {
   const s = las('README.md');
   const m = s.match(/^## Licens och ursprung\n([\s\S]*?)(?=^## |$(?![\s\S]))/m);
   assert.ok(m, 'avsnittet saknas');
-  for (const ord of ['nyskapat', 'ogranskade', 'docs/arbetsflode.md', 'lexikon', 'kurser', 'filmer', 'döva granskare'])
+  for (const ord of ['CC BY-NC-SA 4.0', 'Stockholms universitet', 'MIT', 'ogranskade', 'docs/arbetsflode.md', 'lexikon', 'kurser', 'filmer', 'döva granskare'])
     assert.ok(m[1].includes(ord), 'avsnittet nämner inte ' + ord);
+  assert.ok(!m[1].includes('nyskapat'), "avsnittet säger fortfarande 'nyskapat'");
 });
 
 test('qaArk avvisar id som inte är egna recept (t.ex. toString)', () => {

@@ -117,3 +117,13 @@ test('ingen publicerad sida länkar kvar till den gamla app/-adressen', () => {
     assert.ok(!/href="(\.\.\/)?app\//.test(html), `${f} länkar till app/`);
   }
 });
+
+test('B22: LICENSE och README.md ligger i sajtens rot', () => {
+  for (const f of ['LICENSE', 'README.md']) {
+    const fil = path.join(UT, f);
+    assert.ok(fs.existsSync(fil), `saknas i roten: ${f}`);
+    assert.strictEqual(fs.readFileSync(fil, 'utf8'), fs.readFileSync(path.join(ROT, f), 'utf8'), `${f} skiljer sig från källan`);
+  }
+  assert.ok(fs.readFileSync(path.join(UT, 'LICENSE'), 'utf8').includes('MIT License'));
+  assert.ok(fs.existsSync(path.join(UT, 'data/LICENS.md')), 'data/LICENS.md följer inte med');
+});

@@ -3,10 +3,18 @@
 Fas 1 av teckenproduktionen. Varje tecken går igenom samma sju steg. Alla tecken är
 **ogranskade utkast** tills döva granskare har godkänt dem.
 
+**Licens och källa.** Svenskt teckenspråkslexikon (Stockholms universitet) har licensen
+CC BY-NC-SA 4.0. Lexikonets data får användas som underlag och läsas in maskinellt för recepten,
+med erkännande av Stockholms universitet och utan kommersiell användning. Teckendatat släpps
+under samma licens (se [data/LICENS.md](../data/LICENS.md)) och koden har MIT-licens
+([LICENSE](../LICENSE)). Lexikonets filmer får bara tittas på som referens och checkas aldrig in.
+Inget annat får kopieras från kurser, filmer eller andra lexikon.
+
 ## 1. Skriv receptet nytt
 
-Fil: `data/tecken.json`. Skriv receptet själv från egen kunskap och egen referens.
-Inget får kopieras från lexikon, kurser eller filmer, varken text, bild eller rörelsebeskrivning.
+Fil: `data/tecken.json`. Skriv receptet utifrån lexikonets transkription (som underlag, med
+erkännande) och egen kunskap. Inget får kopieras från kurser, filmer eller andra lexikon,
+varken text, bild eller rörelsebeskrivning.
 Har tecknet flera varianter väljs en enligt [reglerna för varianter](varianter.md), och valet
 skrivs i receptets valfria fält `variant` med `granskad: false`.
 

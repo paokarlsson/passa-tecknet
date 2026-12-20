@@ -68,10 +68,16 @@ Allt hämtas med relativa sökvägar från samma sajt. Det kontrolleras av
 
 ## Licens och ursprung
 
-Alla recept, figurer och texter i projektet är nyskapat material. Inget är kopierat från
-lexikon, kurser eller filmer. Varje recept skrivs nytt i `data/tecken.json`, renderas som
-QA-ark och jämförs mot en egen referens; avvikelser skrivs ner och rättas. Hela flödet
-beskrivs i [docs/arbetsflode.md](docs/arbetsflode.md).
+Recepten i `data/tecken.json` bygger på Svenskt teckenspråkslexikon (Stockholms universitet),
+vars data har licensen CC BY-NC-SA 4.0. Lexikonets data får användas som underlag och läsas in
+maskinellt, med erkännande av Stockholms universitet. Teckendatat i `data/` släpps under samma
+licens, CC BY-NC-SA 4.0, se [data/LICENS.md](data/LICENS.md). Koden har MIT-licens, se
+[LICENSE](LICENSE). Appen är icke-kommersiell.
+
+Inget annat kopieras: ingen text, bild eller rörelsebeskrivning från kurser, filmer eller andra
+lexikon, och inga filmer eller foton från lexikonet checkas in. Varje recept renderas som QA-ark
+och jämförs mot lexikonet; avvikelser skrivs ner och rättas. Hela flödet beskrivs i
+[docs/arbetsflode.md](docs/arbetsflode.md).
 
 Alla tecken är ogranskade utkast tills döva granskare har godkänt dem.
 
@@ -79,4 +85,4 @@ Alla tecken är ogranskade utkast tills döva granskare har godkänt dem.
 
 - Det här är svenskt teckenspråk (STS), inte TAKK eller tecken som stöd.
 - Ingen tecknare har granskat tecknen än. Inget här är ett läromedel.
-- Svenskt teckenspråkslexikon har bara använts som facit vid jämförelser.
+- Svenskt teckenspråkslexikon används som underlag och facit, med erkännande av Stockholms universitet.

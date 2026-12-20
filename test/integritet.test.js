@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 
 const ROT = path.join(__dirname, '..');
 const filer = ['app', 'motor'].flatMap((mapp) => fs.readdirSync(path.join(ROT, mapp))
@@ -110,4 +111,56 @@ test('kontrollerna slår larm på typiska läckor (självtest)', () => {
   assert.deepStrictEqual(adresser, ['https://fonts.googleapis.com/css2?family=X']);
   assert.ok(/\bsendBeacon\b/.test(exempel));
   assert.ok(/document\.cookie/.test(utanKommentarer('document.cookie = "a=1";')));
+});
+
+// B22: licens och källa. Lexikonets data (CC BY-NC-SA 4.0) används med erkännande; inga filmer i repot.
+const FILMER = /\.(mp4|webm|mov|m4v)$/i;
+
+function allaFiler(mapp = ROT, rel = '') {
+  const ut = [];
+  for (const e of fs.readdirSync(mapp, { withFileTypes: true })) {
+    if (e.name === 'node_modules' || e.name === '.git') continue;
+    const r = rel ? rel + '/' + e.name : e.name;
+    if (e.isDirectory()) ut.push(...allaFiler(path.join(mapp, e.name), r));
+    else ut.push(r);
+  }
+  return ut;
+}
+
+test('B22: data/LICENS.md har CC BY-NC-SA 4.0 och SU:s erkännande ordagrant', () => {
+  const s = las('data/LICENS.md');
+  assert.ok(s.includes('CC BY-NC-SA 4.0'), 'licensen nämns inte');
+  assert.ok(s.includes('Avdelningen för teckenspråk, Institutionen för lingvistik, Stockholms universitet'), 'erkännandet saknas');
+  assert.ok(s.includes('Svenskt teckenspråkslexikon'));
+  assert.ok(s.includes('https://creativecommons.org/licenses/by-nc-sa/4.0/'));
+  assert.match(s, /maskinellt omvandlade/);
+  assert.match(s, /ogranskade utkast/);
+  assert.match(s, /[Ii]ngen kommersiell/);
+});
+
+test('B22: LICENSE är MIT-licensen', () => {
+  assert.ok(fs.existsSync(path.join(ROT, 'LICENSE')), 'LICENSE saknas');
+  const s = las('LICENSE');
+  assert.ok(s.includes('MIT License'));
+  assert.match(s, /Copyright \(c\) 2026 Passa tecknet-teamet/);
+});
+
+test('B22: ingen fil i repot är en film (.mp4/.webm/.mov/.m4v)', () => {
+  let spårade = [];
+  try {
+    spårade = execFileSync('git', ['ls-files', '-z'], { cwd: ROT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+      .split('\0').filter(Boolean);
+  } catch { /* inget git, då räcker den rekursiva genomgången */ }
+  const filer = [...new Set([...spårade, ...allaFiler()])];
+  assert.ok(filer.includes('README.md'), 'genomgången hittar inte README.md');
+  const filmer = filer.filter((f) => FILMER.test(f));
+  assert.deepStrictEqual(filmer, [], 'filmer i repot: ' + filmer.join(', '));
+  assert.ok(FILMER.test('x/tecken.MP4') && FILMER.test('a.m4v') && !FILMER.test('a.mp3'), 'självtest');
+});
+
+test("B22: README säger inte längre att allt är nyskapat", () => {
+  const s = las('README.md');
+  assert.ok(!s.includes('allt är nyskapat'));
+  assert.ok(!s.includes('är nyskapat material'));
+  assert.ok(s.includes('data/LICENS.md') && s.includes('CC BY-NC-SA 4.0'));
 });

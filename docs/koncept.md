@@ -22,11 +22,13 @@ Lär dig rätt liten del av tecknen och klara vardagsmötet.
 - Den som formar tecknet med egna händer minns det bättre, och nybörjare har
   lättast för ikoniska tecken.
 
-## Allt material är nyskapat
+## Material och källor
 
-Ingen film eller bild från lexikon eller kurser används i appen. Tecknen ritas
-av en egen motor ur korta recept, och recepten jämförs mot riktigt teckenspråk
-som facit. Döva tecknare ska granska varje tecken innan det kommer med i spelet.
+Recepten bygger på Svenskt teckenspråkslexikon (Stockholms universitet, CC BY-NC-SA 4.0),
+med erkännande, och teckendatat släpps under samma licens (se data/LICENS.md). Ingen film
+eller bild från lexikon eller kurser används i appen. Tecknen ritas av en egen motor ur
+korta recept, och recepten jämförs mot lexikonet som facit. Döva tecknare ska granska
+varje tecken innan det kommer med i spelet.
 
 ## Motorn
 
