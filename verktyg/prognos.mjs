@@ -31,6 +31,10 @@ const ALFA = 0.5;
 const FALT_P = ['id', 'uppgift', 'epos', 'prio', 'status', 'ai_genomforbarhet', 'osakerhet', 'kvar_andel',
   'est_sprintar', 'ursprung_output', 'ursprung_total', 'bas_output', 'bas_total', 'est_output', 'est_total',
   'faktisk_output', 'faktisk_total', 'version', 'andrad_sprint', 'motivering', 'est_minuter'];
+// Fält i prognos.csv som alltid ska vara tal (justera vägrar annat).
+const NUMERISKA_FALT = ['est_sprintar', 'kvar_andel', 'est_output', 'est_total', 'bas_output', 'bas_total',
+  'ursprung_output', 'ursprung_total', 'faktisk_output', 'faktisk_total', 'est_minuter'];
+const arTal = (v) => typeof v === 'string' && /^-?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(v.trim()) && Number.isFinite(Number(v));
 const FALT_L = ['nr', 'tid', 'sprint', 'id', 'falt', 'gammalt', 'nytt', 'faktor', 'metod', 'orsak'];
 const FALT_S = ['sprint', 'start', 'slut', 'minuter', 'mal', 'plan', 'klart', 'prognos_plan_total', 'prognos_klart_output',
   'prognos_klart_total', 'faktisk_output', 'faktisk_total', 'kvot_output', 'kvot_total', 'faktor_output', 'faktor_total',
@@ -138,6 +142,10 @@ function justera() {
   const [id, falt, varde] = pos;
   const tillatna = ['bas_output', 'bas_total', 'est_sprintar', 'ai_genomforbarhet', 'osakerhet', 'kvar_andel', 'status'];
   if (!tillatna.includes(falt)) throw new Error(`Fältet ${falt} går inte att justera. Tillåtna: ${tillatna.join(', ')}`);
+  // R9-skydd: numeriska fält får bara tal. Sprint 72 skrev in 'oförändrad' i E4.est_sprintar och gjorde testerna röda.
+  if (NUMERISKA_FALT.includes(falt) && !arTal(varde)) {
+    throw new Error(`Fältet ${falt} är numeriskt men värdet ${JSON.stringify(varde ?? '')} är inget tal. Ange ett tal, t.ex. 20 eller 0.5.`);
+  }
   if (!opt.orsak) throw new Error('--orsak krävs: varje justering ska kunna analyseras i efterhand');
   const sprint = tal(opt.sprint);
   const rader = lasCsv(P('prognos.csv'));

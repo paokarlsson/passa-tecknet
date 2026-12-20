@@ -984,6 +984,108 @@
    "av": null,
    "datum": null,
    "kommentar": ""
+  },
+  "arg": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "rädd": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "trött": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "stolt": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "nervös": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "kär": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "lön": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "rektor": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "hiss": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "måne": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "stjärna": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "land": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "tunnelbana": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "utomlands": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "bro": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "åka": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
+  },
+  "kust": {
+   "status": "utkast",
+   "av": null,
+   "datum": null,
+   "kommentar": ""
   }
  }
 }

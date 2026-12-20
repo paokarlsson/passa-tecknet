@@ -96,10 +96,14 @@ export function regelTittar(symboler) {
 }
 
 // Öppna regelfrågor per lex-id: symbolrader med fraga men utan regel-ok.
+// E4 (sprint 72): avgränsare (token { avgr: true }, t.ex. U+10C97C) parkerar aldrig ett tecken.
+// B36 delar redan transkriptionen i segment vid avgränsaren, så frågan väntar inte på någon
+// regel. Förut fylldes forekomst på avgränsarraden och 9 av pilotens gröna tecken parkerades.
 export function oppnaFragor(symboler) {
   const ut = new Map();
   for (const r of symboler?.rader ?? []) {
     if (!String(r?.fraga ?? '').trim() || String(r?.['regel-ok'] ?? '').trim()) continue;
+    if (r?.token?.avgr) continue;
     for (const lex of r.forekomst ?? []) if (!ut.has(lex)) ut.set(lex, r);
   }
   return ut;

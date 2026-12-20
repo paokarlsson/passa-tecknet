@@ -719,3 +719,26 @@ test('E4 (sprint 62): jag och Familj, Mat och fika ligger i spelet som ogranskad
   assert.notDeepStrictEqual({ ...tecken.farfar, ord: '', lex: '' }, { ...tecken.mormor, ord: '', lex: '' });
   assert.notDeepStrictEqual({ ...tecken.bror, ord: '', lex: '' }, { ...tecken.syster, ord: '', lex: '' });
 });
+
+// E4 (sprint 72): avgränsaren U+10C97C delar alltid i segment, även när symboler.json har en
+// egen avgr-rad, och en öppen fråga på en avgränsarrad parkerar inga tecken.
+test('E4: U+10C97C delar i segment även med egen avgr-rad i symboler', async () => {
+  const { delaSegment } = await imp('verktyg/lex2recept.mjs');
+  const a = String.fromCodePoint(0x10c97c);
+  const egen = { rader: [{ kod: 'U+10C960', token: { avgr: true } }] };
+  assert.equal(delaSegment('ab' + a + 'cd', egen).length, 2);
+  assert.equal(delaSegment('ab' + a + 'cd', symboler).length, 2);
+  assert.equal(delaSegment('ab' + a + 'cd', { rader: [] }).length, 2);
+});
+
+test('E4: öppen fråga på en avgränsarrad parkerar inga tecken (oppnaFragor)', async () => {
+  const { oppnaFragor } = await imp('verktyg/tecken.mjs');
+  const fragor = oppnaFragor({
+    rader: [
+      { kod: 'U+10C97C', token: { avgr: true }, fraga: 'Öppen fråga', forekomst: ['00032'] },
+      { kod: 'U+10C987', fraga: 'Öppen fråga', forekomst: ['02158'] },
+    ],
+  });
+  assert.equal(fragor.has('00032'), false);
+  assert.equal(fragor.get('02158')?.kod, 'U+10C987');
+});

@@ -169,3 +169,20 @@ id;ord;regel;varianter;formbeskrivning
 08575;gravid;tydlig-3d;08575,13074;Sprethanden, nedåtriktad och inåtvänd, kontakt med magen, förs sedan framåt
 02386;änka;tydlig-3d;02386,02864,07754,17115,18944;Tumhanden, vänsterriktad och inåtvänd, förs i vänstergående cirklar
 05948;skild;tydlig-3d;05948,06086;Tumhänder, framåtriktade och vända mot varandra, kontakt med varandra, förs sedan från varandra samtidigt som de vrids uppåt
+01670;arg;tydlig-3d;01670,04321,04851,04916,07317,08385,20503;Klohänder, riktade mot varandra och inåtvända, kontakt med magen, förs framåt och från varandra samtidigt som de förändras till knutna händer
+03447;rädd;tydlig-3d;03447,03515;L-handen, vänsterriktad och inåtvänd, upprepade kontakter med hakan
+00966;trött;tydlig-3d;00966;Sprethänder, riktade mot varandra och inåtvända, förs nedåt samtidigt som de slås nedåt
+02644;stolt;tydlig-3d;02644;Pekfingret, vänsterriktat och nedåtvänt, förs kort uppåt med medial kontakt med näsan
+01072;nervös;tydlig-3d;01072,01654,03514,03735,04233;Sprethänder, nedåtriktade och inåtvända, slås från och mot varandra ett par gånger
+00863;kär;tydlig-3d;00863,03679,05391,05856,06051;Flata händer, uppåtriktade och inåtvända, förs kort uppåt med bibehållen korskontakt med bröstet
+04560;lön;tydlig-3d;04560,08398;Stora nyphanden, vänsterriktad och nedåtvänd, förs nedåt med bibehållen kontakt med högra sidan av bröstet
+01977;rektor;tydlig-3d;01977,07422,25124;Knutna handen, vänsterriktad och inåtvänd, kontakt med vänstra sidan av bröstet, förs åt höger, kontakt med högra sidan av bröstet
+04856;hiss;tydlig-3d;04856,08445;N-händer, framåtriktade och nedåtvända, förs upp och ned med korskontakt ovanpå varandra
+05667;måne;tydlig-3d;00028,05667,09849;Flata handen, uppåtriktad och vänstervänd, förs nedåt i en vänstergående båge framför ansiktet samtidigt som den slås åt vänster
+03195;stjärna;tydlig-3d;03195;Pekfingrar, uppåtriktade och vända mot varandra, korskontakt, förs från varandra samtidigt som de förändras till sprethänder
+00416;land;tydlig-3d;00416,07546;Flata handen, framåtriktad och uppåtvänd, förs åt vänster med medial kontakt ovanpå flata handen, högerriktad och uppåtvänd
+03456;tunnelbana;tydlig-3d;03456,08004;L-handen, vänsterrktad och inåtvänd, förs framåt under flata handen, högerriktad och nedåtvänd
+12118;utomlands;tydlig-3d;01983,05465,07427,12118;Krokfingret, framåtriktat och nedåtvänt, förs åt höger med upprepade korta nedåtrörelser
+03756;bro;tydlig-3d;03649,03756,08047,08081;Måtthänder, uppåtriktade och vända mot varandra, förs framåt i en uppåtgående båge
+04036;åka;tydlig-3d;04036;N-händer, framåtriktade och nedåtvända, korskontakt ovanpå varandra, förs framåt
+00272;kust;tydlig-3d;00272;Flata handen, vänsterriktad och inåtvänd, förs åt höger med bibehållen kontakt ovanpå flata handen, högerriktad och inåtvänd

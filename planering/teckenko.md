@@ -4,7 +4,7 @@ Källa: Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexiko
 Maskinomvandlade recept. Alla tecken är ogranskade utkast tills döva granskare godkänt dem.
 
 Genererad av `npm run tecken` (verktyg/tecken.mjs) från lexicon-data.csv. Gröna tecken: 22.
-Körtid: 311 ms (gräns 60 s).
+Körtid: 434 ms (gräns 60 s).
 
 ## Inte gröna
 
@@ -22,6 +22,10 @@ Inga.
 | F1 | ingen transkription och ingen handform | 1 | döv |
 | regelfråga | öppen regelfråga | 1 | bil |
 | Summa |  | 2 |  |
+
+## Fixvarv
+
+Inga tecken till agenten (fixvarv 1 tomt)
 
 ## Pilotrapport (sprint 65, E4 Hemma, skola och jobb och Vardagsverb)
 
@@ -169,3 +173,42 @@ Bortvalda: farmor och morfar (samma recept som mormor), man (nästan samma som f
 (förväxlingsvarning mot god och dålig). Stoppade av kontrollerna: son, dotter, gift, föräldrar, svärmor, styvmor,
 pojke, flicka, tjej, brorson, systerdotter, pensionär, fosterbarn. Lucka: kusin och släkt (B42), sambo, pojkvän och
 flickvän (B36).
+
+## Pilotrapport (sprint 72, E4 Känslor)
+
+Avgränsarfelet (E4, sprint 72): avgränsarraden U+10C97C i data/lexikon/symboler.json har en öppen fråga och
+fick forekomst ifylld, så `npm run tecken` parkerade 9 gröna pilottecken som regelfråga (13 gröna i stället för 22).
+Rättat i verktyg/tecken.mjs: oppnaFragor hoppar över avgränsarrader (token avgr), eftersom B36 redan delar
+transkriptionen i segment där. I verktyg/lex2recept.mjs gäller standardavgränsarna U+10C97C och U+10C960 nu alltid
+(union med symboler.json:s avgr-rader). Test i test/lex2recept.test.js. Körningen ger åter 22 gröna.
+
+Körda med lex2recept och motorns kontroller mot den lokala lexikondumpen 2026-12-20. Variant enligt A8 (tydlig-3d):
+första varianten i lexikonets ordning som klarar kontrollerna. Munspår neutrala (teamets val 2026-12-20, kan ändras
+av produktägaren). 6 nya i Känslor (ogranskade utkast med lexikonlänk), data/tecken.json har nu 170 tecken:
+arg (01670), rädd (03447), trött (00966), stolt (02644), nervös (01072), kär (00863).
+Stoppad av hela kontrollen: besviken (00740), för snabbt (handfart ca 2,2 vid 1,4 s för alla tecknare).
+Känslor var tom (0 tecken) och var den E4-kategori där mest återstod; glad och sur finns redan i spelet.
+Parkerade: ledsen (00185) och lycklig (03214) lucka B28 (ofullständig rörelse cirkel), lugn (00081) lucka B28
+(okänd symbol U+10C96E), avundsjuk (00216) lucka B28 (okänd symbol U+10C918), orolig (01655) lucka B42 (växelvis med kontakt).
+Gröna reserver: förvånad (00854), älska (04971), blyg (01079), uttråkad (04193).
+
+## Sprint 73 (E4 Hemma, skola och jobb + Resa och väder), 2026-12-20
+
+Körda med lex2recept, valideraRecept och kontrolleraTecken/bild för alla förvalda tecknare mot den lokala
+lexikondumpen. Variant enligt A8 (tydlig-3d): första varianten i lexikonets ordning som klarar kontrollerna.
+Munspår neutrala. B24 (attityd) följer lexikonets attityd (teamets val 2026-12-20, kan ändras av produktägaren).
+15 nya ogranskade utkast med lexikonlänk, data/tecken.json har nu 185 tecken.
+- hemma-skola-jobb (nu 18): lön (04560), rektor (01977), hiss (04856).
+- resa-vader (nu 28, recept förberedda av spår 2 och kontrollerade igen här): vind (02317), pass (02047),
+  måne (05667), stjärna (03195), land (00416), ö (08947), tunnelbana (03456), taxi (00001), utomlands (12118),
+  bro (03756), åka (04036), kust (00272).
+Bortvalda trots gröna: tavla (03152, samma rörelse som papper) och golv (12253, samma rörelse som bord), båda
+förväxlingsvarning i snapshoten; jobb (04919, nästan samma recept som arbeta 08062).
+Stoppade av hela kontrollen: skola (bruten handled), lärare (för långt, bruten handled), lampa (bruten handled,
+genom huvudet), elev (för långt), stol (genom bålen), kök (genom huvudet, bruten handled), kontor (bruten handled),
+dörr 11721 och kudde 00052 (genom bålen), telefon 04490/20323 och toalett 04074 (genom huvudet), soffa 15815
+(bruten handled), klass 05660 (kontaktfel), matte, läsa, tak. Lucka B28 eller F1: dator, hus, rum, trappa,
+tvättmaskin, spis. Spår 2 stoppade flyg, storm, kall och varm.
+Gröna reserver i Hemma, skola och jobb: svenska (02924), sudd (03859), fåtölj (03738), disk (13256), täcke (01321).
+
+**Testarens rättelse (sprint 73):** vind (02317, vinden i huset), ö (08947, bokstaven Ö) och pass (02047, okänt ämne) togs bort eftersom betydelsen var fel eller oklar (spår 2:s ta_bort-lista). taxi (00001) togs också bort eftersom handen gick in i hatten i K4-testet. Resa och väder fick därmed 8 nya tecken: måne, stjärna, land, tunnelbana, utomlands, bro, åka och kust.

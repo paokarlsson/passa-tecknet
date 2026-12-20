@@ -401,3 +401,78 @@ test('I3 klart: plugg.html spelar null på teckna-kortet och tecknet först i fa
   assert.match(facit, /\$\('plugg-webgl'\)\.hidden = !syn\.reserv/);
   assert.match(facit, /\$\('bedom-ratt'\)\.focus\(\)/);
 });
+
+// I9: fyra ordalternativ i riktningen tecken-ord. Svaret blir en bedömning i lådschemat.
+test('I9: ordSvar gör rätt val till kunde och fel val till kunde inte', () => {
+  assert.deepEqual(P.ordSvar('hej', 'hej'), { ratt: true, bedomning: 'kunde' });
+  assert.deepEqual(P.ordSvar('tack', 'hej'), { ratt: false, bedomning: 'kundeinte' });
+  assert.deepEqual(P.ordSvar(undefined, undefined), { ratt: false, bedomning: 'kundeinte' });
+  assert.deepEqual(P.ordSvar('', ''), { ratt: false, bedomning: 'kundeinte' });
+});
+
+test('I9: bedömningen flyttar kortet i lådschemat (kunde en låda upp, kunde inte till låda 0)', () => {
+  const nu = Date.UTC(2026, 11, 20);
+  const kort = Object.assign(K.nyttKort('hej', nu), { lada: 1 });
+  const upp = K.svara(kort, P.ordSvar('hej', 'hej').bedomning === 'kunde', nu);
+  const ner = K.svara(kort, P.ordSvar('tack', 'hej').bedomning === 'kunde', nu);
+  assert.equal(upp.lada, 2);
+  assert.equal(ner.lada, 0);
+});
+
+test('I9: fyraAlternativ ger fyra unika ord-id med rätt id, och plugg.html bygger ordknappar för tecken-ord', () => {
+  const R = require('../app/pluggriktning.js');
+  // Egen liten receptkarta, så att testet inte beror på vilka tecken som just finns i data/tecken.json.
+  const recept = {};
+  for (const [i, id] of ['hej', 'tack', 'bil', 'hus', 'mat', 'katt', 'hund'].entries()) {
+    recept[id] = { ord: id, kategori: i % 2 ? 'djur' : 'vardag' };
+  }
+  const alla = Object.keys(recept);
+  for (const ratt of alla) {
+    const alt = R.fyraAlternativ(ratt, alla, Math.random, recept);
+    assert.equal(alt.length, 4);
+    assert.equal(new Set(alt).size, 4);
+    assert.ok(alt.includes(ratt));
+  }
+  const html = las('app/plugg.html');
+  assert.match(html, /id="kortinstruktion" aria-live="polite"/);
+  assert.match(html, /<button type="button"[^>]*id="nastakort"[^>]*>Nästa<\/button>/);
+  assert.match(html, /Vad betyder tecknet\? Välj rätt ord\./);
+  assert.match(html, /P\.ordSvar\(valtId, aktuellt\.id\)/);
+  assert.match(html, /bokfor\(svar\.bedomning === 'kunde'\)/);
+  assert.match(html, /\(rätt svar\)/);
+  assert.doesNotMatch(html, /Tänk ut ordet/);
+});
+
+// R8 (första halvan): ämneslistan i klistermärkesstil.
+test('R8 kategoriChips: sitter, på tur och nya med läsbar text', () => {
+  const c = P.kategoriChips({ sitter: 1, paTur: 2, nya: 3 });
+  assert.deepStrictEqual(c.map((x) => x.klass), ['sitter', 'patur', 'nya']);
+  assert.deepStrictEqual(c.map((x) => x.text), ['1 sitter', '2 på tur', '3 nya']);
+  assert.deepStrictEqual(P.kategoriChips(undefined).map((x) => x.antal), [0, 0, 0]);
+});
+
+test('R8 kortRaknare: Kort 1 av N inom omgången, högst OMGANG', () => {
+  assert.strictEqual(P.kortRaknare(0, 5), 'Kort 1 av 5');
+  assert.strictEqual(P.kortRaknare(2, 3), 'Kort 3 av 5');
+  assert.strictEqual(P.kortRaknare(0, 50), `Kort 1 av ${P.OMGANG}`);
+  assert.strictEqual(P.kortRaknare(P.OMGANG, 4), 'Kort 1 av 4'); // efter pausen börjar räkningen om
+});
+
+test('R8 plugg.html: emblem och rubrik som spelet, ämneskort med chips, accent-color, klistrad start', () => {
+  const html = las('app/plugg.html');
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.match(html, /<header class="titelblock">\s*<svg class="emblem"[\s\S]*?<h1>Pluggkort<\/h1>\s*<\/header>/);
+  assert.ok(html.includes("rad.className = 'kort katrad amneskort'"));
+  assert.match(html, /P\.kategoriChips\(/);
+  for (const k of ['sitter', 'patur', 'nya']) assert.match(css, new RegExp(`\\.chip\\.${k}\\{background:var\\(--(mint|sol|lila)\\)`));
+  assert.match(css, /accent-color:var\(--lila\)/);
+  assert.match(css, /#startvy\{position:sticky;bottom:0/);
+  // Startvyn ligger direkt i main (inte i #ovning), annars kan den inte klistras längst ner.
+  const startvy = html.indexOf('<div id="startvy">');
+  assert.ok(startvy > 0 && startvy < html.indexOf('<section id="ovning"'));
+  // Dubblerad CSS som design.css redan har är borttagen.
+  for (const r of [/(^|\n)\*\{/, /(^|\n)body\{/, /(^|\n)main\{/, /(^|\n)h1\{/, /#laddfel\{/]) assert.doesNotMatch(css, r);
+  assert.doesNotMatch(html, /· låda \$\{/);
+  assert.match(html, /P\.kortRaknare\(svarade, ko\.length\)/);
+  assert.match(html, /<button type="button" class="sekundar pill" id="avbryt">Sluta plugga<\/button>/);
+});

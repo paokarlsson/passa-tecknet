@@ -63,3 +63,64 @@ test('R6: index.html har inga egna body-, h1-, main- eller footerregler; design.
   }
   assert.ok(!stil.includes('body {') && !stil.includes('h1 {'));
 });
+
+// R6 del 2 (sprint 72): titeln, antal tecken på pluggkortet och sidfoten bara på startskärmen.
+test('R6: titeln är exakt Passa tecknet, utan rest av Vad betyder tecknet?', () => {
+  assert.strictEqual((/<title>([^<]*)<\/title>/.exec(html) || [])[1], 'Passa tecknet');
+  assert.doesNotMatch(html, /Vad betyder tecknet\? – Passa tecknet/);
+});
+
+test('R6: pluggkortet har ett antal-element som fylls från tecken.json', () => {
+  const plugg = start.slice(start.indexOf('lageskort plugg'), start.indexOf('</a>', start.indexOf('lageskort plugg')));
+  assert.match(plugg, /<span class="lageantal" id="plugg-antal">… tecken att lära<\/span>/);
+  // Sprint 73: räknas med samma urval som plugg.html (S.antalAttLara), och döljs om det blir 0.
+  assert.match(html, /S\.antalAttLara\(recept, omfang, sparatPlugg\)[\s\S]{0,80}\$\('plugg-antal'\)/);
+  assert.match(html, /localStorage\.getItem\(S\.PLUGGNYCKEL\)/);
+  assert.match(html, /el\.textContent = antal \+ ' tecken att lära'/);
+  assert.match(html, /else el\.hidden = true/);
+  assert.match(stil, /\.lageantal\{grid-area:antal/);
+});
+
+test('R6: sidfoten döljs i spelets vyer och syns bara på startskärmen', () => {
+  for (const vy of ['passa', 'spelvy', 'slut']) assert.match(stil, new RegExp(`body\\[data-skarm="${vy}"\\] \\.sidfot`));
+  assert.doesNotMatch(stil, /body\[data-skarm="start"\] \.sidfot/);
+  assert.match(html, /document\.body\.dataset\.skarm = vy/);
+});
+
+// R6 del 3 (sprint 73): passa-skärmen, rätt kommentar i spel.js och antalet med plugg.html:s urval.
+test('R6: passa-skärmen har body[data-skarm], färgad bakgrund, stor bricka och Ge mobilen till', () => {
+  assert.match(stil, /body\[data-skarm="passa"\]\{background:var\(--[a-z]+\)\}/);
+  assert.match(stil, /body\[data-skarm="passa"\] #passa \.avatar\{width:9rem;height:9rem/);
+  assert.match(html, /`Ge mobilen till \$\{nasta\}`/);
+  assert.doesNotMatch(html, /Passa mobilen till/);
+});
+
+test('R6: spel.js säger inte längre Vad betyder tecknet?', () => {
+  const spelkod = fs.readFileSync(path.join(APP, 'spel.js'), 'utf8');
+  assert.doesNotMatch(spelkod, /Vad betyder tecknet\?/);
+});
+
+test('R6: antalAttLara räknar som plugg.html', () => {
+  const S = require('../app/spel.js');
+  const P = require('../app/plugg.js');
+  const recept = { a: {}, b: {}, c: { kategori: 'egen' }, d: {} };
+  const omfang = { kategorier: [{ id: 'mat', tecken: ['a', 'b'] }, { id: 'djur', tecken: ['b', 'x'] }] };
+  assert.strictEqual(S.PLUGGNYCKEL, P.NYCKEL);
+  // Första besöket: alla ämnen, alltså alla tecken.
+  assert.strictEqual(S.antalAttLara(recept, omfang, null), 4);
+  assert.strictEqual(S.antalAttLara(recept, omfang, null), P.teckenMedNiva(recept, omfang).length);
+  // Sparat val: bara ikryssade ämnen. b hör till mat (första kategorin vinner), c till sitt eget fält, d till ovrigt.
+  const valda = (v) => JSON.stringify({ valda: v, lador: [] });
+  assert.strictEqual(S.antalAttLara(recept, omfang, valda(['mat'])), 2);
+  assert.strictEqual(S.antalAttLara(recept, omfang, valda(['djur'])), 0);
+  assert.strictEqual(S.antalAttLara(recept, omfang, valda(['egen', 'ovrigt'])), 2);
+  // Samma tal som plugg.js ger för samma val.
+  for (const v of [['mat'], ['egen'], ['ovrigt', 'mat']]) {
+    const set = new Set(P.tolkaSparat(valda(v)).valda);
+    assert.strictEqual(S.antalAttLara(recept, omfang, valda(v)), P.teckenMedNiva(recept, omfang).filter((t) => set.has(t.kategori)).length);
+  }
+  // Trasigt sparat val ger tomt val som i plugg.html; saknade recept ger 0.
+  assert.strictEqual(S.antalAttLara(recept, omfang, '{trasig'), 0);
+  assert.strictEqual(S.antalAttLara(null, omfang, null), 0);
+  assert.strictEqual(S.antalAttLara(recept, null, null), 4);
+});

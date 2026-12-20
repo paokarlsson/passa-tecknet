@@ -10,14 +10,20 @@
 <link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="design.css">
 <style>
-*{box-sizing:border-box}
-body{font:1.0625rem/1.5 var(--typsnitt);margin:0;background:var(--yta);color:var(--text);overflow-wrap:anywhere}
-main{max-width:26.25rem;margin:0 auto;padding:var(--s-4) var(--s-4) var(--s-5)}
-h1{font-size:var(--t-4);line-height:1.15;margin:0 0 var(--s-2);letter-spacing:-.01em}
 fieldset{border:0;margin:0;padding:0}
 legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
-.katrad{border-top:1px solid var(--kant);padding:var(--s-2) 0}
-.katrad:first-of-type{border-top:0}
+.amneskort{padding:var(--s-3) var(--s-4)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s-1);margin:var(--s-1) 0 0 calc(1.4rem + var(--s-2));padding:0}
+.chip{padding:.1rem .6rem;border-radius:999px;border:2px solid var(--black);color:var(--black);font-size:var(--t-1);font-weight:700}
+.chip.sitter{background:var(--mint)}
+.chip.patur{background:var(--sol)}
+.chip.nya{background:var(--lila)}
+input[type=checkbox]{accent-color:var(--lila)}
+#startvy{position:sticky;bottom:0;z-index:2;padding:var(--s-2) 0 var(--s-3);background:var(--yta)}
+#startvy[hidden]{display:none}
+#startvy .hint{margin-top:var(--s-1)}
+#startvy #borja{width:100%}
+.pill{border-radius:999px;display:block;margin:var(--s-3) auto 0;padding:0 var(--s-4)}
 .katrad label{display:flex;gap:var(--s-2);align-items:center;min-height:44px;cursor:pointer}
 .katrad input{width:1.4rem;height:1.4rem;flex:0 0 auto}
 .katrad details{margin:0 0 0 calc(1.4rem + var(--s-2));font-size:var(--t-1);color:var(--text-2)}
@@ -39,9 +45,12 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
 #alternativ button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);border:2px solid var(--accent)}
 #visaord,#valj{width:100%;margin:var(--s-3) 0 0}
 #alternativ{grid-template-columns:1fr 1fr}
-#alternativ[hidden],#svarsknappar[hidden]{display:none}
+#alternativ[hidden],#svarsknappar[hidden],#nastakort[hidden]{display:none}
+#nastakort{width:100%;margin:var(--s-3) 0 0}
+/* I9: ordalternativen i tecken-ord. Rätt val grönt, fel val rött, rätt ord markeras. */
+#alternativ button.ratt,#alternativ button.ratt:disabled{background:var(--mint);color:var(--black);border:2px solid var(--ratt);opacity:1}
+#alternativ button.fel,#alternativ button.fel:disabled{background:var(--korall);color:var(--black);border:2px solid var(--fel);opacity:1}
 #pausruta h2{margin:0 0 var(--s-2);font-size:var(--t-3)}
-#laddfel{padding:var(--s-4);background:var(--fel-ljus);border-radius:var(--rund);text-align:center}
 #tecknarram{position:relative}
 #prickar{position:absolute;top:var(--s-1);right:var(--s-1);min-width:44px;min-height:44px;font-size:1.5rem;line-height:1;border-radius:var(--rund-liten);border:1px solid var(--kant);background:var(--yta);color:var(--text);cursor:pointer}
 #prickar[hidden]{display:none}
@@ -53,30 +62,35 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
 #feedbackDialog textarea{width:100%;min-height:5rem;font:inherit;margin-top:var(--s-1)}
 #feedbackDialog .knapprad{grid-template-columns:1fr 1fr}
 #feedback-stang{grid-column:1/-1}
-footer{max-width:26.25rem;margin:0 auto;padding:var(--s-2) var(--s-4) var(--s-5);color:var(--text-2)}
-footer p{margin:var(--s-2) 0}
-footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var(--s-3)}
 </style>
 </head>
 <body>
 <main id="plugg">
-  <h1>Pluggkort</h1>
+  <header class="titelblock">
+    <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <rect x="6" y="14" width="34" height="34" rx="12" fill="var(--accent-ljus)" stroke="var(--accent)" stroke-width="2"/>
+      <rect x="22" y="8" width="36" height="36" rx="14" fill="var(--accent)" opacity=".9" transform="rotate(12 40 26)"/>
+      <circle cx="40" cy="26" r="5" fill="var(--accent-ljus)"/>
+    </svg>
+    <h1>Pluggkort</h1>
+  </header>
   <p id="plugg-niva" aria-live="polite"></p>
   <p class="ingress">Plugga tecken på egen hand. Välj ämnen, se hur många tecken som sitter, är på tur och är nya, och öva 20 kort i taget.</p>
   <p id="laddfel" role="alert" hidden>Tecknen gick inte att läsa in. Ladda om sidan.</p>
-  <form class="kort" id="kategoriform" onsubmit="return false">
+  <form id="kategoriform" onsubmit="return false">
     <fieldset id="kategorier" aria-describedby="amnen-hint">
       <legend>Ämnen</legend>
       <p class="hint" id="amnen-hint">Välj vilka ämnen du vill plugga.</p>
     </fieldset>
     <p class="hint" id="summa" role="status"></p>
   </form>
+  <!-- R8: Starta omgång är klistrad längst ner så att den syns på 390x844. -->
+  <div id="startvy">
+    <button type="button" class="stor" id="borja" disabled aria-describedby="borja-hint">Starta omgång</button>
+    <p class="hint" id="borja-hint" role="status">Tecknen läses in …</p>
+  </div>
   <section id="ovning" aria-labelledby="ovning-rubrik">
     <h2 id="ovning-rubrik" class="sr">Övning</h2>
-    <div id="startvy">
-      <button type="button" class="stor" id="borja" disabled aria-describedby="borja-hint">Starta omgång</button>
-      <p class="hint" id="borja-hint" role="status">Tecknen läses in …</p>
-    </div>
     <div class="kort" id="kortvy" hidden>
       <p class="hint" id="kortnr" role="status"></p>
       <p id="kortfraga" tabindex="-1"></p>
@@ -87,10 +101,11 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
       <p id="plugg-webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så tecknet kan inte visas här. Använd länken till lexikonet.</p>
       <p class="tecknamn" id="kortord" tabindex="-1"></p>
       <p id="kortinfo"></p>
-      <p class="hint" id="kortinstruktion">Teckna tecknet. Kunde du det?</p>
+      <p class="hint" id="kortinstruktion" aria-live="polite">Teckna tecknet. Kunde du det?</p>
       <button type="button" class="knapp ja" id="visaord" hidden>Visa ordet</button>
       <div class="knapprad" id="alternativ" role="group" aria-labelledby="kortfraga" hidden></div>
       <button type="button" class="knapp ja" id="valj" hidden disabled>Välj</button>
+      <button type="button" class="knapp ja" id="nastakort" hidden>Nästa</button>
       <div class="knapprad" id="svarsknappar">
         <button type="button" class="knapp ja" id="kunde">Kunde</button>
         <button type="button" class="sekundar" id="kundeinte">Kunde inte</button>
@@ -101,7 +116,7 @@ footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var
         <button type="button" class="sekundar" id="bedom-nastan" data-bedomning="nastan">Nästan</button>
         <button type="button" class="sekundar" id="bedom-fel" data-bedomning="fel">Fel</button>
       </div>
-      <button type="button" class="lanklik" id="avbryt">Sluta öva</button>
+      <button type="button" class="sekundar pill" id="avbryt">Sluta plugga</button>
     </div>
     <div class="kort" id="pausruta" role="group" aria-labelledby="paus-rubrik" hidden>
       <h2 id="paus-rubrik" tabindex="-1">Paus</h2>
@@ -254,8 +269,9 @@ import { TeckenScen } from '../motor/render3d.js';
     const falt = $('kategorier');
     const rader = {};
     for (const kat of kategorier) {
+      // R8: varje ämne är ett vitt kort med kontur och tre chips (sitter, på tur, nya).
       const rad = document.createElement('div');
-      rad.className = 'katrad';
+      rad.className = 'kort katrad amneskort';
       const lab = document.createElement('label');
       const box = document.createElement('input');
       box.type = 'checkbox'; box.name = 'kategori'; box.value = kat; box.checked = valda.has(kat);
@@ -286,9 +302,14 @@ import { TeckenScen } from '../motor/render3d.js';
         lista.append(li);
       }
       det.append(sum, lista);
-      rad.append(lab, det);
+      const chips = document.createElement('p');
+      chips.className = 'chips';
+      chips.id = 'chips-' + kat;
+      box.setAttribute('aria-describedby', chips.id);
+      rad.append(lab, chips, det);
       falt.append(rad);
-      rader[kat] = text;
+      text.textContent = namn[kat] || kat;
+      rader[kat] = chips;
       box.addEventListener('change', () => {
         if (box.checked) valda.add(kat); else valda.delete(kat);
         sparat.valda = kategorier.filter((k) => valda.has(k));
@@ -304,7 +325,14 @@ import { TeckenScen } from '../motor/render3d.js';
       let paTur = 0, nya = 0;
       for (const kat of kategorier) {
         r[kat] = r[kat] || { sitter: 0, paTur: 0, nya: 0 };
-        rader[kat].textContent = P.kategoriEtikett(namn[kat] || kat, r[kat]);
+        const chips = rader[kat];
+        chips.textContent = '';
+        for (const c of P.kategoriChips(r[kat])) {
+          const el = document.createElement('span');
+          el.className = 'chip ' + c.klass;
+          el.textContent = c.text;
+          chips.append(el, ' ');
+        }
         if (valda.has(kat)) { paTur += r[kat].paTur; nya += r[kat].nya; }
       }
       $('summa').textContent = valda.size
@@ -319,6 +347,7 @@ import { TeckenScen } from '../motor/render3d.js';
     let ovaAnda = false; // Öva ändå: kön fylls på med de svagaste tills pausen.
     let aktuellt = null;
     let vald = null; // ord-tecken: tecknet man har tryckt på
+    let bokfort = false; // I9: svaret på aktuellt kort är redan inlagt i lådschemat
     let riktning = R.TECKEN_ORD; // I2: varannat kort åt vardera hållet
     const valdaTecken = () => P.ovningsTecken(sparat.lador, tecken).filter((t) => valda.has(t.kategori));
     const allaKort = (nu) => P.kortForTecken(valdaTecken(), sparat.lador, nu);
@@ -361,31 +390,33 @@ import { TeckenScen } from '../motor/render3d.js';
       // I3: var tredje kort är Teckna själv. I7: utan WebGL blir ord-tecken tecken-ord.
       riktning = P.riktningIOmgang(svarade, !!scen);
       const r = recept[aktuellt.id] || {};
-      $('kortnr').textContent = `Kort ${svarade + 1} · låda ${riktningsKort().lada}`;
+      $('kortnr').textContent = P.kortRaknare(svarade, ko.length); // R8: 'Kort 1 av N'
       const teckna = riktning === P.TECKNA;
       $('kortfraga').textContent = teckna ? 'Teckna själv' : R.fraga(riktning);
       const ordTecken = riktning === R.ORD_TECKEN;
+      const teckenOrd = !teckna && !ordTecken; // I9: fyra ordknappar
       const ordEl = $('kortord');
       ordEl.textContent = r.ord || aktuellt.id;
-      // Tecken-ord: figuren visar tecknet och ordet är dolt tills man har svarat (Visa ordet).
+      // Tecken-ord (I9): figuren visar tecknet, man väljer bland fyra ord och ordet visas efter svaret.
       // Ord-tecken: ordet visas och man väljer bland fyra figurer märkta Tecken A–D.
       // Teckna själv: ordet visas stort, man tecknar och trycker Visa facit.
       // I3: på fråge-steget syns ordet och Visa facit, men inte tecknet eller bedömningen.
       const syn = teckna ? P.synligtForTeckna('fraga', !!scen) : null;
       ordEl.hidden = teckna ? !syn.ord : !ordTecken;
-      $('visaord').hidden = ordTecken || teckna;
+      $('visaord').hidden = true;
+      $('nastakort').hidden = true;
       $('visafacit').hidden = teckna ? !syn.visafacit : true;
       $('bedomning').hidden = teckna ? !syn.bedomning : true;
       $('svarsknappar').hidden = true;
-      $('alternativ').hidden = !ordTecken;
+      $('alternativ').hidden = teckna;
       $('valj').hidden = !ordTecken;
       $('valj').disabled = true;
-      vald = null;
+      vald = null; bokfort = false;
       $('kortinstruktion').textContent = teckna
         ? 'Teckna ordet själv. Tryck sedan på Visa facit.'
         : ordTecken
         ? 'Tryck på ett tecken för att se det i figuren. Tryck sedan på Välj.'
-        : 'Vad betyder tecknet? Tänk ut ordet och tryck på Visa ordet.';
+        : 'Vad betyder tecknet? Välj rätt ord.';
       spela(ordTecken || teckna ? null : aktuellt.id);
       // Utan WebGL: reservtexten visas bara när figuren skulle ha visats.
       if (!scen) $('plugg-webgl').hidden = teckna ? !syn.reserv : ordTecken;
@@ -408,6 +439,17 @@ import { TeckenScen } from '../motor/render3d.js';
           });
           alt.append(b);
         });
+      } else if (teckenOrd) {
+        // I9: fyra ordknappar, felsvaren väljs med recepten som i ord-tecken (I7).
+        const alternativ = R.fyraAlternativ(aktuellt.id, Object.keys(recept), Math.random, receptKat);
+        for (const id of alternativ) {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'sekundar';
+          b.dataset.tecken = id;
+          b.textContent = ordFor(id); // I9: knapptexten är ordet (glosan), inte Tecken A–D
+          b.addEventListener('click', () => valjOrd(id));
+          alt.append(b);
+        }
       }
       const info = $('kortinfo');
       info.textContent = '';
@@ -425,6 +467,34 @@ import { TeckenScen } from '../motor/render3d.js';
       }
       visaVy('kortvy');
       (ordTecken || teckna ? ordEl : $('kortfraga')).focus();
+    }
+
+    /** Ordet (glosan) för ett tecken-id, samma källa som kortordet. */
+    function ordFor(id) {
+      return (recept[id] && recept[id].ord) || id;
+    }
+
+    /** I9: ett ordalternativ i tecken-ord är valt. Visar rätt/fel, bokför svaret i lådschemat
+     *  direkt (rätt = kunde, fel = kunde inte) och väntar på Nästa. */
+    function valjOrd(valtId) {
+      if (!aktuellt || bokfort) return;
+      const svar = P.ordSvar(valtId, aktuellt.id);
+      const ord = ordFor(aktuellt.id);
+      for (const k of $('alternativ').querySelectorAll('button')) {
+        k.disabled = true;
+        if (k.dataset.tecken === aktuellt.id) {
+          k.classList.add('ratt');
+          k.setAttribute('aria-label', k.textContent + ' (rätt svar)');
+        } else if (k.dataset.tecken === valtId) {
+          k.classList.add('fel');
+          k.setAttribute('aria-label', k.textContent + ' (ditt val, fel)');
+        }
+      }
+      $('kortord').hidden = false;
+      $('kortinstruktion').textContent = svar.ratt ? 'Rätt!' : `Fel, rätt svar är ${ord}.`;
+      bokfor(svar.bedomning === 'kunde');
+      $('nastakort').hidden = false;
+      $('nastakort').focus();
     }
 
     function sluta() {
@@ -445,11 +515,22 @@ import { TeckenScen } from '../motor/render3d.js';
     /** ratt: true/false, eller självbedömningen 'ratt', 'nastan', 'fel' (Teckna själv, I3). */
     function svara(ratt) {
       if (!aktuellt) return;
+      if (!bokfort) bokfor(ratt);
+      gaVidare();
+    }
+
+    /** Flyttar aktuellt kort i lådschemat och sparar (en gång per kort). */
+    function bokfor(ratt) {
+      bokfort = true;
       const nytt = typeof ratt === 'string'
         ? P.bedomSjalv(riktningsKort(), ratt, Date.now())
         : K.svara(riktningsKort(), ratt, Date.now());
       sparat.lador = P.uppdateraLador(sparat.lador, nytt);
       spara(sparat);
+    }
+
+    function gaVidare() {
+      if (!aktuellt) return;
       ko.shift();
       svarade++;
       visa();
@@ -491,6 +572,7 @@ import { TeckenScen } from '../motor/render3d.js';
       b.addEventListener('click', () => svara(b.dataset.bedomning));
     }
     $('valj').addEventListener('click', () => { if (vald) svara(vald === aktuellt.id); });
+    $('nastakort').addEventListener('click', gaVidare);
     $('kunde').addEventListener('click', () => svara(true));
     $('kundeinte').addEventListener('click', () => svara(false));
     $('avbryt').addEventListener('click', sluta);
@@ -511,7 +593,7 @@ import { TeckenScen } from '../motor/render3d.js';
       // och rubriken avslöjar inte ordet innan spelaren har sett det.
       const mal = P.feedbackMal({
         visat: visatTecken, aktuellt: kort.id, ord: (recept[kort.id] || {}).ord,
-        ordSynligt: !$('kortord').hidden, valjer: !$('alternativ').hidden,
+        ordSynligt: !$('kortord').hidden, valjer: !$('valj').hidden,
       });
       if (!mal) return;
       feedbackKort = { id: mal.id };

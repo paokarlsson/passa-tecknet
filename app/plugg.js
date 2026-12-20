@@ -11,6 +11,8 @@
  *     paTur = tecken vars kort är på tur enligt Pluggkort.paTur (nasta <= nu),
  *     sitter = tecken som har ett kort i lådorna men inte är på tur.
  * kategoriEtikett(namn, r) -> 'Namn – X sitter, Y på tur, Z nya'
+ * kategoriChips(r) -> [{ klass, antal, text }] sitter, på tur, nya (R8)
+ * kortRaknare(svarade, kvar) -> 'Kort 1 av N' (R8)
  * tolkaSparat(text) / sparatTillText(sparat) -> läser och skriver det som sparas under NYCKEL.
  *
  * Övningen (I6, andra halvan):
@@ -185,6 +187,24 @@
       .slice(0, Math.max(0, n));
   }
 
+  /** R8: chipsen på ämneskortet: sitter (mint), på tur (sol) och nya (lila). Texten läses av skärmläsare. */
+  function kategoriChips(r) {
+    const v = r || {};
+    return [
+      { klass: 'sitter', antal: v.sitter || 0, text: `${v.sitter || 0} sitter` },
+      { klass: 'patur', antal: v.paTur || 0, text: `${v.paTur || 0} på tur` },
+      { klass: 'nya', antal: v.nya || 0, text: `${v.nya || 0} nya` },
+    ];
+  }
+
+  /** R8: 'Kort 1 av N' inom omgången (högst OMGANG kort mellan pauserna).
+   *  svarade: kort som redan är besvarade, kvar: kort kvar i kön inklusive det aktuella. */
+  function kortRaknare(svarade, kvar) {
+    const iOmgang = Math.max(0, svarade | 0) % OMGANG;
+    const av = Math.max(1, Math.min(OMGANG, iOmgang + Math.max(1, kvar | 0)));
+    return `Kort ${iOmgang + 1} av ${av}`;
+  }
+
   function behoverPaus(antalSvarade) {
     return Number.isInteger(antalSvarade) && antalSvarade > 0 && antalSvarade % OMGANG === 0;
   }
@@ -300,6 +320,13 @@
     throw new RangeError('okänd bedömning: ' + bedomning);
   }
 
+  /** I9: svaret på ett ordalternativ i riktningen tecken-ord. Rätt val blir bedömningen
+   *  'kunde' (en låda upp), fel val 'kundeinte' (låda 0). Ger { ratt, bedomning }. */
+  function ordSvar(valtId, rattId) {
+    const ratt = typeof valtId === 'string' && valtId !== '' && valtId === rattId;
+    return { ratt, bedomning: ratt ? 'kunde' : 'kundeinte' };
+  }
+
   /** I3: vilka delar som syns på Teckna själv-kortet. Steg 'fraga': ordet och Visa facit,
    *  inget tecken och ingen bedömning. Steg 'facit': ordet, bedömningen (Rätt, Nästan, Fel)
    *  och figuren med tecknet, eller reservtexten (med lexikonlänken) utan WebGL. */
@@ -372,9 +399,9 @@
   const PluggSkarm = {
     feedbackIndata, feedbackMal, sparaTeckenFeedback,
     spridNya, receptMedKategori, riktningUtanWebGL,
-    TECKNA, BEDOMNINGAR, synligtForTeckna, kortNyckel, tolkaKortnyckel, riktningIOmgang, bedomSjalv,
+    TECKNA, BEDOMNINGAR, synligtForTeckna, kortNyckel, tolkaKortnyckel, riktningIOmgang, bedomSjalv, ordSvar,
     NIVANAMN, nivaGrupp, teckenMedNiva, valjNya, ovningsTecken, nivaRad,
-    NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, kategoriEtikett, tolkaSparat, sparatTillText,
+    NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, kategoriEtikett, kategoriChips, kortRaknare, tolkaSparat, sparatTillText,
     kortForTecken, omgang, svagaste, behoverPaus, uppdateraLador,
   };
   root.PluggSkarm = PluggSkarm;

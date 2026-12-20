@@ -1,5 +1,5 @@
 /**
- * Spellogik för "Vad betyder tecknet?" (H1, läget Förstå).
+ * Spellogik för Passa tecknet (H1, läget Förstå), sällskapsspelet runt en mobil.
  * Läget Förstå är klart för de tecken som finns: tecknen dras ur en blandad kortlek (G3),
  * och felsvaren väljs efter likhet i handform, läge, riktning och kategori (G5).
  * J1: varje tecken får en nivå ur data/omfang.json (nivaer + kategorier), och kortleken i Förstå
@@ -734,7 +734,37 @@
     return false;
   }
 
+  /**
+   * R6 (sprint 73): antal tecken att lära på startskärmens pluggkort, med samma urval som plugg.html.
+   * plugg.html tar alla recept i tecken.json, ger dem kategori ur omfang.json (receptets eget fält
+   * kategori som reserv, annars ovrigt) och visar bara de ämnen som är ikryssade. Saknas det sparade
+   * valet (sparatText null, första besöket) är alla ämnen ikryssade. Ren funktion, inga sidoeffekter.
+   */
+  const PLUGGNYCKEL = 'pluggkort-v1';
+  function antalAttLara(recept, omfang, sparatText) {
+    if (!recept || typeof recept !== 'object') return 0;
+    const karta = Object.create(null);
+    const kat = omfang && Array.isArray(omfang.kategorier) ? omfang.kategorier : [];
+    for (const k of kat) {
+      if (!k || typeof k.id !== 'string' || !Array.isArray(k.tecken)) continue;
+      for (const t of k.tecken) if (typeof t === 'string' && !(t in karta)) karta[t] = k.id;
+    }
+    let valda = null; // null: alla ämnen
+    if (sparatText !== null && sparatText !== undefined) {
+      let d = null;
+      try { d = JSON.parse(sparatText); } catch (e) { d = null; }
+      valda = new Set(d && Array.isArray(d.valda) ? d.valda.filter((v) => typeof v === 'string') : []);
+    }
+    let antal = 0;
+    for (const id of Object.keys(recept)) {
+      const egen = recept[id] && typeof recept[id].kategori === 'string' && recept[id].kategori;
+      if (!valda || valda.has(karta[id] || egen || 'ovrigt')) antal++;
+    }
+    return antal;
+  }
+
   const PassaSpel = {
+    antalAttLara, PLUGGNYCKEL,
     NIVAGRUPPER, nivaForGrupp, sparaSpelarniva, lasSpelarniva, sparaGrupp, laddaGrupp, NIVANYCKEL, sattNivaForTur,
     arUtkast, lexikonLank, filtreraUtkast, LEXIKON_BAS,
     SVARIGHET, svarighetTabell, svarighetForNiva, lekForNiva, nivaHint,

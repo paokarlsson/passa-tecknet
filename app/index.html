@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vad betyder tecknet? – Passa tecknet</title>
+<title>Passa tecknet</title>
 <meta name="description" content="Sällskapsspel i svenskt teckenspråk (STS), inte TAKK. Tecknen är inte granskade än. Ersätter inte kurs eller döva lärare.">
 <meta name="theme-color" content="#0f5e66">
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,6 +13,17 @@
 #start > .ingress{text-align:center;margin-top:calc(-1 * var(--s-2))}
 .kort h2{font-size:var(--t-2);margin:0 0 var(--s-2)}
 #niva-val{text-align:left}
+/* R6 (sprint 72): antal tecken att lära på pluggkortet, under lägestexten. */
+.lageskort.plugg{grid-template-areas:"ikon namn" "ikon text" "ikon antal"}
+.lageantal{grid-area:antal;justify-self:start;margin-top:var(--s-1);padding:0 var(--s-2);font-weight:700;font-size:var(--t-1);background:var(--kort);color:var(--text);border:2px solid var(--black);border-radius:var(--rund-liten)}
+.lageantal[hidden]{display:none}
+/* R6: sidfoten syns bara på startskärmen (och vid laddfel), inte under spelets vyer. */
+body[data-skarm="passa"] .sidfot,body[data-skarm="spelvy"] .sidfot,body[data-skarm="slut"] .sidfot{display:none}
+/* R6 (sprint 73): passa-skärmen fyller skärmen, färgad bakgrund och stor spelarbricka. */
+body[data-skarm="passa"]{background:var(--sol)}
+body[data-skarm="passa"] main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body[data-skarm="passa"] #passa{flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:var(--s-4)}
+body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(var(--t-4) * 1.8)}
 #niva-val label{display:block;font-weight:600;margin-bottom:var(--s-1)}
 #namnlista{display:flex;flex-direction:column;gap:var(--s-2);margin:0 0 var(--s-3);padding:0;list-style:none;counter-reset:spelare}
 #namnlista li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);counter-increment:spelare}
@@ -78,6 +89,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <span class="lageikon" aria-hidden="true">📚</span>
         <span class="lagenamn">Pluggkort</span>
         <span class="lagetext">Lär dig tecknen i egen takt</span>
+        <span class="lageantal" id="plugg-antal">… tecken att lära</span>
       </a>
     </nav>
     <section class="kort" aria-labelledby="spelare-rubrik">
@@ -101,7 +113,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
    <div class="kort">
     <p id="smallText" class="smalltext" role="status" aria-live="assertive"></p>
     <div id="avatar" class="avatar" aria-hidden="true">?</div>
-    <p id="passaText">Passa mobilen till …</p>
+    <p id="passaText">Ge mobilen till …</p>
     <button id="redo" class="stor" type="button">Jag är … – visa tecknet</button>
    </div>
   </div>
@@ -189,7 +201,7 @@ import { TeckenScen } from '../motor/render3d.js';
 const $ = (id) => document.getElementById(id);
 const S = window.PassaSpel;
 const VYER = ['start', 'passa', 'spelvy', 'slut'];
-const visaVy = (vy) => { for (const v of VYER) $(v).hidden = v !== vy; document.body.dataset.vy = vy || ''; };
+const visaVy = (vy) => { for (const v of VYER) $(v).hidden = v !== vy; document.body.dataset.vy = vy || ''; document.body.dataset.skarm = vy || ''; };
 
 // G8: matchen sparas bara i den här mobilen (localStorage), aldrig över nätet.
 const MATCHNYCKEL = 'passa-tecknet-match';
@@ -202,6 +214,16 @@ try {
   const svar = await fetch('../data/omfang.json');
   if (svar.ok) { omfang = await svar.json(); kategorier = S.kategoriKarta(omfang); }
 } catch (e) { kategorier = null; omfang = null; }
+// R6 (sprint 73): pluggkortet visar hur många tecken som finns att lära, med samma urval som
+// plugg.html (kategori ur omfang.json och de ämnen som är ikryssade i pluggläget).
+{
+  let sparatPlugg = null;
+  try { sparatPlugg = localStorage.getItem(S.PLUGGNYCKEL); } catch (e) { sparatPlugg = null; }
+  const antal = S.antalAttLara(recept, omfang, sparatPlugg);
+  const el = $('plugg-antal');
+  if (antal > 0) el.textContent = antal + ' tecken att lära';
+  else el.hidden = true;
+}
 // F3: granskningsstatus per tecken. Går hämtningen fel visas alla som utkast.
 let granskning = null;
 try {
@@ -462,7 +484,7 @@ function starta() {
     spara();
     if (spel.spelare.length >= 2 || text) {
       $('avatar').textContent = (String(nasta).trim()[0] || '?').toUpperCase();
-      $('passaText').textContent = spel.spelare.length >= 2 ? `Passa mobilen till ${nasta}` : 'Redo för nästa tecken?';
+      $('passaText').textContent = spel.spelare.length >= 2 ? `Ge mobilen till ${nasta}` : 'Redo för nästa tecken?';
       $('redo').textContent = `Jag är ${nasta} – visa tecknet`;
       redoAtgard = nyRunda;
       visaVy('passa');
@@ -672,7 +694,7 @@ function starta() {
     const vem = spel.spelare[oppen ? f.spelare : spel.haller] || spel.spelare[0];
     $('smallText').textContent = 'Matchen är pausad';
     $('avatar').textContent = (String(vem.namn).trim()[0] || '?').toUpperCase();
-    $('passaText').textContent = spel.spelare.length >= 2 ? `Passa mobilen till ${vem.namn}` : 'Redo att fortsätta?';
+    $('passaText').textContent = spel.spelare.length >= 2 ? `Ge mobilen till ${vem.namn}` : 'Redo att fortsätta?';
     $('redo').textContent = `Jag är ${vem.namn} – fortsätt`;
     redoAtgard = oppen ? () => visaFraga(f) : nyRunda;
     visaVy('passa');

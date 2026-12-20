@@ -175,11 +175,12 @@ function hand(h) {
 }
 
 // B36 (sprint 47): avgränsarna (token { avgr: true } i symboler.json, annars U+10C97C och
-// U+10C960) delar transkriptionen i segment. Tomma segment hoppas över.
+// U+10C960) delar transkriptionen i segment. Tomma segment hoppas över. E4 (sprint 72):
+// standardavgränsarna gäller alltid, även när symboler.json har egna avgr-rader (union).
 const AVGR_STANDARD = ['U+10C97C', 'U+10C960'];
 function avgransare(symboler) {
   const koder = (symboler?.rader ?? []).filter((r) => r?.token?.avgr).map((r) => String(r.kod).toUpperCase());
-  return new Set(koder.length ? koder : AVGR_STANDARD);
+  return new Set([...AVGR_STANDARD, ...koder]);
 }
 
 export function delaSegment(transkription, symboler) {
