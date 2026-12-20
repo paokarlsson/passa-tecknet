@@ -606,9 +606,9 @@ const b34fall = [
   ['okänd fingerrörelse', { typ: 'för', hall: 'höger', fingrar: 'trumma' }, "x: steg[0].fingrar: okänd fingerrörelse: 'trumma' (spela, strö eller vinka)"],
   ['fingrar på slå', { typ: 'slå', hall: 'fram', fingrar: 'spela' }, "x: steg[0].fingrar: fingrar får bara användas på för, båge eller cirkel (steget är 'slå')"],
   ['fingrar på håll', { typ: 'håll', fingrar: 'vinka' }, "x: steg[0].fingrar: fingrar får bara användas på för, båge eller cirkel (steget är 'håll')"],
-  ['takt 0', { typ: 'cirkel', u: 'upp', w: 'höger', fingrar: 'spela', takt: 0 }, 'x: steg[0].takt: takt måste vara 1–6, fick 0'],
-  ['takt 7', { typ: 'båge', hall: 'höger', bukt: 'upp', fingrar: 'strö', takt: 7 }, 'x: steg[0].takt: takt måste vara 1–6, fick 7'],
-  ['takt som text', { typ: 'för', hall: 'höger', fingrar: 'vinka', takt: '3' }, "x: steg[0].takt: takt måste vara 1–6, fick '3'"],
+  ['takt 0', { typ: 'cirkel', u: 'upp', w: 'höger', fingrar: 'spela', takt: 0 }, 'x: steg[0].takt: takt måste vara ett tal mellan 1 och 8, fick 0'],
+  ['takt 9', { typ: 'båge', hall: 'höger', bukt: 'upp', fingrar: 'strö', takt: 9 }, 'x: steg[0].takt: takt måste vara ett tal mellan 1 och 8, fick 9'],
+  ['takt som text', { typ: 'för', hall: 'höger', fingrar: 'vinka', takt: '3' }, "x: steg[0].takt: takt måste vara ett tal mellan 1 och 8, fick '3'"],
   ['takt utan fingrar', { typ: 'för', hall: 'höger', takt: 3 }, 'x: steg[0].takt: takt kräver fingrar'],
 ];
 for (const [namn, steg, vantat] of b34fall) {
@@ -624,4 +624,30 @@ test('testaren B34: fingrar-felen gäller också i stegV och i upprepa', () => {
   const fel = valideraRecept('x', r);
   assert.ok(fel.includes("x: steg[0].steg[0].fingrar: okänd fingerrörelse: 'trumma' (spela, strö eller vinka)"), fel.join('\n'));
   assert.ok(fel.includes("x: stegV[0].fingrar: fingrar får bara användas på för, båge eller cirkel (steget är 'vrid')"), fel.join('\n'));
+});
+
+// B34 (sprint 42): fingrar och takt i stegV har samma regler som i steg, och takt är ett tal 1–8.
+const fstagV = (stegV) => ({ hander: 'båda', form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' },
+  steg: [{ typ: 'för', hall: 'höger', langd: 0.1 }], stegV: [stegV] });
+test('B34: okänd fingrar i stegV ger svenskt fel med sökvägen stegV[0].fingrar', () => {
+  assert.deepStrictEqual(valideraRecept('x', fstagV({ typ: 'cirkel', u: 'upp', w: 'vänster', fingrar: 'trumma' })),
+    ["x: stegV[0].fingrar: okänd fingerrörelse: 'trumma' (spela, strö eller vinka)"]);
+  assert.deepStrictEqual(valideraRecept('x', fstagV({ typ: 'slå', hall: 'fram', fingrar: 'spela' })),
+    ["x: stegV[0].fingrar: fingrar får bara användas på för, båge eller cirkel (steget är 'slå')"]);
+});
+test("B34: takt 0 och takt 'snabb' ger felet 'takt måste vara ett tal mellan 1 och 8' i steg och stegV", () => {
+  for (const takt of [0, 'snabb', 8.5, NaN]) {
+    const steg = { typ: 'för', hall: 'höger', fingrar: 'spela', takt };
+    const fel = valideraRecept('x', fstag(steg));
+    assert.strictEqual(fel.length, 1, fel.join('\n'));
+    assert.match(fel[0], /^x: steg\[0\]\.takt: takt måste vara ett tal mellan 1 och 8/);
+    const felV = valideraRecept('x', fstagV(Object.assign({}, steg, { hall: 'vänster' })));
+    assert.strictEqual(felV.length, 1, felV.join('\n'));
+    assert.match(felV[0], /^x: stegV\[0\]\.takt: takt måste vara ett tal mellan 1 och 8/);
+  }
+  // Gränserna 1 och 8 är tillåtna, också i stegV.
+  for (const takt of [1, 8, 2.5]) {
+    assert.deepStrictEqual(valideraRecept('x', fstag({ typ: 'cirkel', u: 'upp', w: 'höger', fingrar: 'vinka', takt })), []);
+    assert.deepStrictEqual(valideraRecept('x', fstagV({ typ: 'båge', hall: 'vänster', bukt: 'upp', fingrar: 'strö', takt })), []);
+  }
 });

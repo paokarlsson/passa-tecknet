@@ -87,3 +87,15 @@ test("B37: shoot.py har läget 'fil' som läser JSON-filen och anropar qaFil", (
   assert.match(s, /\[sys\.argv\[3\]\] if lage == 'fil'/, 'sökvägen får inte delas på komma');
   assert.match(s, /shoot\.py UT\.png fil recept\.json/, 'kommentaren högst upp nämner inte läget fil');
 });
+
+test('E3: arbetsflode.md beskriver teckenkön och pilotens resultat, loggen har de nya kolumnerna', () => {
+  const doc = las('docs/arbetsflode.md');
+  assert.match(doc, /^## Maskinomvandling med teckenkön$/m);
+  assert.match(doc, /^## Pilotens resultat/m);
+  for (const ord of ['npm run tecken', 'LEXIKON_DUMP', '--fixvarv', 'produktionslogg.csv', 'väntar', 'aldrig till agenten', 'utkast', 'lexikonet', 'Pilotens resultat', 'B36'])
+    assert.ok(doc.includes(ord), 'arbetsflode.md saknar ' + ord);
+  assert.match(doc, /0 av 24/);
+  const huvud = las('planering/produktionslogg.csv').split('\n')[0].trim().split(';');
+  for (const kol of ['tokens_per_tecken', 'andel_grona_utan_ai'])
+    assert.ok(huvud.includes(kol), 'produktionslogg.csv saknar kolumnen ' + kol);
+});

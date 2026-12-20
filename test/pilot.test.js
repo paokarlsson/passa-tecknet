@@ -115,11 +115,12 @@ test('fixvarv: tom agentkö ger texten Inga tecken till agenten, och loggraden h
     const logg = fs.readFileSync(path.join(kat, 'produktionslogg.csv'), 'utf8').trim().split('\n');
     const huvud = logg[0].split(';');
     assert.strictEqual(logg[0], LOGGRUBRIK);
-    assert.strictEqual(huvud[huvud.length - 1], 'fixvarv');
+    assert.deepStrictEqual(huvud.slice(-3), ['fixvarv', 'tokens_per_tecken', 'andel_grona_utan_ai']);
     assert.strictEqual(logg[logg.length - 1].split(';')[huvud.indexOf('fixvarv')], '1');
     // Utan --fixvarv: fixvarv 0 och inget Fixvarv-avsnitt.
     const r0 = korKedja({ kalla, utKatalog: kat, datum: '2026-12-20' });
-    assert.ok(r0.loggrad.endsWith(';0'));
+    assert.strictEqual(r0.loggrad.split(';')[huvud.indexOf('fixvarv')], '0');
+    assert.ok(r0.loggrad.endsWith(';-;0.00'), 'inga gröna ger tokens_per_tecken - och andel 0.00');
     assert.doesNotMatch(r0.md, /## Fixvarv/);
   } finally {
     fs.rmSync(kat, { recursive: true, force: true });
@@ -161,4 +162,36 @@ test('pilot: produktionsloggen har fixvarv högst 1 per rad', () => {
     assert.ok(v === '' || ['0', '1'].includes(v), r);
   }
   assert.strictEqual(rader[rader.length - 1].split(';')[i], '1', 'sista körningen var ett fixvarv');
+});
+
+test('E3: tokens_per_tecken och andel_grona_utan_ai räknas rätt', async () => {
+  const { tokensPerTecken, andelGronaUtanAi } = await lasTecken();
+  assert.strictEqual(tokensPerTecken(0, 0), '-');
+  assert.strictEqual(tokensPerTecken(1200, 0), '-');
+  assert.strictEqual(tokensPerTecken(1200, 3), '400');
+  assert.strictEqual(andelGronaUtanAi(0, 24), '0.00');
+  assert.strictEqual(andelGronaUtanAi(18, 24), '0.75');
+  assert.strictEqual(andelGronaUtanAi(0, 0), '-');
+});
+
+test('E3: en gammal logg utan de nya kolumnerna får ny rubrik och tomma fält', async () => {
+  const { uppdateraLogg, LOGGRUBRIK } = await lasTecken();
+  const gammal = 'datum;tecken;grona;vantar;fel;regel-tittar;tokens;fixvarv\n2026-12-20;24;0;24;0;6;0;1\n';
+  const ny = uppdateraLogg(gammal, '2026-12-21;24;0;24;0;6;0;1;-;0.00').trim().split('\n');
+  assert.strictEqual(ny[0], LOGGRUBRIK);
+  assert.strictEqual(ny[1], '2026-12-20;24;0;24;0;6;0;1;;');
+  assert.strictEqual(ny[2], '2026-12-21;24;0;24;0;6;0;1;-;0.00');
+});
+
+test('E3: pilotens slutrad: 24 tecken, 0 gröna, 24 väntar, fixvarv 1, andel 0', () => {
+  const rader = fs.readFileSync(path.join(rot, 'planering/produktionslogg.csv'), 'utf8').trim().split('\n');
+  const huvud = rader[0].split(';');
+  for (const r of rader.slice(1)) assert.strictEqual(r.split(';').length, huvud.length, r);
+  const sista = Object.fromEntries(rader[rader.length - 1].split(';').map((v, i) => [huvud[i], v]));
+  assert.strictEqual(sista.tecken, '24');
+  assert.strictEqual(sista.grona, '0');
+  assert.strictEqual(sista.vantar, '24');
+  assert.strictEqual(sista.fixvarv, '1');
+  assert.strictEqual(sista.tokens_per_tecken, '-');
+  assert.strictEqual(Number(sista.andel_grona_utan_ai), 0);
 });

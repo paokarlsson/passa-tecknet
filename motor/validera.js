@@ -191,7 +191,7 @@
         // B34: fingerrörelse under förflyttningen (engine.js fingerSving).
         if (s.fingrar !== undefined && STEGFALT[s.typ].has('fingrar') && FINGERARTER.indexOf(s.fingrar) < 0) f(p + '.fingrar', 'okänd fingerrörelse: ' + visa(s.fingrar) + ' (spela, strö eller vinka)');
         if (s.takt !== undefined && STEGFALT[s.typ].has('takt')) {
-          if (!(typeof s.takt === 'number' && Number.isFinite(s.takt) && s.takt >= 1 && s.takt <= 6)) f(p + '.takt', 'takt måste vara 1–6, fick ' + visa(s.takt));
+          if (!(typeof s.takt === 'number' && Number.isFinite(s.takt) && s.takt >= 1 && s.takt <= 8)) f(p + '.takt', 'takt måste vara ett tal mellan 1 och 8, fick ' + visa(s.takt));
           else if (s.fingrar === undefined) f(p + '.takt', 'takt kräver fingrar');
         }
         for (const k of ['tid', 'langd', 'radie', 'slutradie', 'varv', 'n', 'bredd', 'hojd']) if (s[k] !== undefined) positivt(p + '.' + k, s[k]);

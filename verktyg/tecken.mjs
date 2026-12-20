@@ -33,7 +33,17 @@ const { valideraRecept } = require(join(rot, 'motor/validera.js'));
 export const DUMP = process.env.LEXIKON_DUMP ?? '';
 export const KALLVARIABLER = ['LEXIKON_CSV', 'LEXIKON_DUMP'];
 export const FIXTUR = join(rot, 'test/fixtur/lexikon-utdrag.csv');
-export const LOGGRUBRIK = 'datum;tecken;grona;vantar;fel;regel-tittar;tokens;fixvarv';
+export const LOGGRUBRIK = 'datum;tecken;grona;vantar;fel;regel-tittar;tokens;fixvarv;tokens_per_tecken;andel_grona_utan_ai';
+
+// Tokens per färdigt (grönt) tecken, '-' när inga tecken är färdiga.
+export function tokensPerTecken(tokens, grona) {
+  return grona > 0 ? String(Math.round(Number(tokens) / grona)) : '-';
+}
+
+// Andel gröna utan agentanrop av alla tecken, med två decimaler ('-' utan tecken).
+export function andelGronaUtanAi(gronaUtanAi, tecken) {
+  return tecken > 0 ? (gronaUtanAi / tecken).toFixed(2) : '-';
+}
 export const PARKERADRUBRIK = 'Parkerade (lucka-kod)';
 export const TOM_KO = 'Inga tecken till agenten (fixvarv 1 tomt)';
 export const SKYDDADE = ['## Pilotrapport'];
@@ -88,8 +98,9 @@ export function agentko(resultat) {
   return (resultat?.felLista ?? []).filter((r) => !r.lucka && !vantar.has(r.ord + '|' + r.lex));
 }
 
-// Lägger till en loggrad i en loggtext. Gamla huvuden utan tokens uppgraderas (tomt tokens-fält
-// på gamla rader) och en rad som är identisk med den senaste loggas inte igen.
+// Lägger till en loggrad i en loggtext. Gamla huvuden (utan tokens eller utan de två sista
+// kolumnerna) skrivs om till LOGGRUBRIK och gamla rader fylls med tomma fält. En rad som är
+// identisk med den senaste loggas inte igen.
 export function uppdateraLogg(text, rad) {
   const rader = String(text ?? '').split('\n').map((l) => l.trimEnd()).filter(Boolean);
   const kropp = rader.length && rader[0].startsWith('datum;') ? rader.slice(1) : rader;
@@ -213,7 +224,9 @@ export function korKedja({ kalla, symbolerSokvag, utKatalog, datum, tokens = 0, 
   const tecken = traffar.length;
   const tittar = regelTittar(symboler);
   const fixvarvAntal = fixvarv ? 1 : 0; // högst ett fixvarv per körning
-  const loggrad = [dag, tecken, grona.length, vantar.length, fel, tittar, tokens, fixvarvAntal].join(';');
+  // Ingen agent körs härifrån, så alla gröna tecken är gröna utan AI.
+  const loggrad = [dag, tecken, grona.length, vantar.length, fel, tittar, tokens, fixvarvAntal,
+    tokensPerTecken(tokens, grona.length), andelGronaUtanAi(grona.length, tecken)].join(';');
   const ko = agentko({ felLista, vantarLista: vantar });
   const rapport = fixvarv ? agentrapport(ko) : undefined;
   const tidMs = performance.now() - start;

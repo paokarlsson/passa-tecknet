@@ -1,4 +1,5 @@
-datum;tecken;grona;vantar;fel;regel-tittar;tokens;fixvarv
-2026-12-20;24;2;22;0;6;;
-2026-12-20;24;0;24;0;6;0;
-2026-12-20;24;0;24;0;6;0;1
+datum;tecken;grona;vantar;fel;regel-tittar;tokens;fixvarv;tokens_per_tecken;andel_grona_utan_ai
+2026-12-20;24;2;22;0;6;;;;
+2026-12-20;24;0;24;0;6;0;;;
+2026-12-20;24;0;24;0;6;0;1;;
+2026-12-20;24;0;24;0;6;0;1;-;0.00

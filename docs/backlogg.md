@@ -57,7 +57,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B31 | Tre handformer ur B6 | 3 Innehåll | Måste | Klar | S | Formerna finns i HANDFORM och klarar B18 och B20. Ett närbildsark är sett en gång, och reglerna är märkta regel-ok. Rapporten från `npm run tecken` visar hur många tecken i urvalet som låses upp. | B25 |
 | B32 | Tre handformer ur B6 | 3 Innehåll | Måste | Klar | S | Som B31. Bland de 300 vanligaste parkeras därefter högst 10 tecken med etiketten B6. | B31 |
 | B33 | Hakning, kors och flätas | 3 Innehåll | Bör | Pågår | M | Symbolerna för hakning, kors och flätas har en token och regel-ok. Tecknen klarar B20 utan genomträngning. Rapporten visar 0 tecken i urvalet med väntar:B10. | B10 |
-| B34 | Fingrar som spelar, strör och vinkar under en förflyttning (handintern rörelseart) | 3 Innehåll | Bör | Pågår | M | U+10C973 och närliggande symboler har en token och regel-ok. Rapporten visar 0 tecken med väntar:B7 i urvalet. | B7 |
+| B34 | Fingrar som spelar, strör och vinkar under en förflyttning (handintern rörelseart) | 3 Innehåll | Bör | Klar | M | U+10C973 och närliggande symboler har en token och regel-ok. Rapporten visar 0 tecken med väntar:B7 i urvalet. | B7 |
 | B35 | Divergerar, konvergerar och studs (U+10C979, U+10C985, U+10C9B6) som tvåhandsregler i motorn och i symboltabellen | 3 Innehåll | Bör | Att göra | M | Tecken med dessa symboler ger giltiga recept som klarar B19 och B20 på 10 tecknare. Rapporten visar 0 tecken med väntar:B35. | B26, B20 |
 | B36 | Omvandlare för flersegment och passiv hand (villkorad efter E3) | 3 Innehåll | Kan | Att göra | M | Andelen tecken i urvalet som omvandlas utan AI ökar med minst 30 procentenheter. Determinismtestet är grönt och B27 godkänner. | E3, B28 |
 | B37 | Renderingsläge från fil | 2 Prototyp | Måste | Pågår | S | shoot.py UT.png fil recept.json och window.qaFil i motor/qa.html renderar recept som inte finns i data/tecken.json. Testat i test/qa.test.js. | E2 |
@@ -97,7 +97,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 |---|---|---|---|---|---|---|---|
 | E1 | Arbetsflöde för nya tecken | 1 Grund | Måste | Klar | M | Recept, rendering, jämförelse mot referens, rättning och granskning beskrivna steg för steg. | B5 |
 | E2 | QA-ark per tecken | 1 Grund | Måste | Klar | S | Ett kommando ger framifrån, från sidan, munnen och tolv rutor för ett tecken. | E1 |
-| E3 | Batch 1 som pilot: räddning och samtal | 2 Prototyp | Måste | Pågår | M | Minst 15 av 20 tecken är gröna med status utkast och lex-länk. Resten är parkerade med lucka-kod. Högst ett fixvarv har körts. produktionslogg.csv visar uppmätta totala tokens per färdigt tecken, med målet under 40 000, och andelen gröna utan AI. | B29, B30, F4 |
+| E3 | Batch 1 som pilot: räddning och samtal | 2 Prototyp | Måste | AI klar | M | Minst 15 av 20 tecken är gröna med status utkast och lex-länk. Resten är parkerade med lucka-kod. Högst ett fixvarv har körts. produktionslogg.csv visar uppmätta totala tokens per färdigt tecken, med målet under 40 000, och andelen gröna utan AI. | B29, B30, F4 |
 | E4 | Batch 2: pekningar och personer | 2 Prototyp | Måste | Att göra | M | Cirka 20 tecken klara för granskning. | A7, E1 |
 | E5 | Batch 3: frågor, ja och nej, känslor | 2 Prototyp | Måste | Att göra | M | Cirka 25 tecken klara för granskning. | C1, C2 |
 | E6 | Batch 4: familj | 3 Innehåll | Måste | Att göra | M | Cirka 20 tecken klara för granskning. | E1 |

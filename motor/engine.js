@@ -211,8 +211,10 @@
       return {
         f: h.f.map((fi, i) => {
           const fas = art === 'spela' ? i * 0.6 : 0;
-          const b = SVING_AMP * kuv * Math.sin(2 * Math.PI * tk * u - fas);
-          return [fi[0] + b, fi[1], fi[2], fi[3]];
+          // Testaren (sprint 41): svängen går bara mot böjning, b ligger i [0, SVING_AMP], så att
+          // grundleden aldrig blir lägre än formens egen vinkel (aldrig bakåtböjd förbi raka).
+          const b = SVING_AMP * kuv * (1 - Math.cos(2 * Math.PI * tk * u - fas)) / 2;
+          return [Math.max(fi[0], Math.min(fi[0] + b, 95)), fi[1], fi[2], fi[3]];
         }),
         t: h.t.slice(),
       };

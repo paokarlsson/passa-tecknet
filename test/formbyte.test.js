@@ -240,3 +240,71 @@ test('testaren B34: fingrar i upprepa och i stegV ger poser utan NaN', () => {
     assert.ok(new Set(forms).size > 5, 'handformen ska ändras under rörelsen');
   }
 });
+
+// Testaren (sprint 41): spela och vinka böjde grundleden bakåt till −20°. Svängen går nu bara mot böjning.
+test('testaren B34: spela och vinka böjer aldrig grundleden under formens egen vinkel', () => {
+  const { fingerSving } = Tecken;
+  for (const namn of Object.keys(HANDFORM)) {
+    const egen = HANDFORM[namn].f.map((fi) => fi[0]);
+    for (const art of ['spela', 'vinka']) {
+      for (const takt of [1, 2, 3, 6, 8]) {
+        for (let k = 0; k <= 20; k++) {
+          const u = k / 20, s = fingerSving(namn, art, u, takt);
+          s.f.forEach((fi, i) => {
+            assert.ok(Number.isFinite(fi[0]), `${namn}/${art}: NaN vid u=${u}`);
+            assert.ok(fi[0] >= egen[i] - 0, `${namn}/${art}/takt ${takt}: grundled ${i} = ${fi[0]} under formens ${egen[i]} vid u=${u}`);
+            assert.ok(fi[0] >= Math.min(0, egen[i]) - 1, `${namn}/${art}: grundled ${i} = ${fi[0]} mer än 1° förbi raka vid u=${u}`);
+            assert.ok(fi[0] - egen[i] <= 20 + 1e-9, `${namn}/${art}: svängen större än amplituden vid u=${u}`);
+          });
+        }
+      }
+    }
+  }
+  // Svängen rör sig verkligen (mot böjning) mitt i steget.
+  assert.ok(fingerSving('flat', 'vinka', 0.5 / 3 , 3).f[0][0] > HANDFORM.flat.f[0][0] + 5);
+});
+
+// B34 (sprint 42): fingrar på den passiva handen (stegV) går samma kodväg som för högerhanden.
+test('B34: stegV med cirkel och fingrar strö ger inga NaN, rörliga fingrar och samma bana', () => {
+  const recept = (fingrar) => ({ hander: 'båda', form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' },
+    steg: [{ typ: 'håll', tid: TID }],
+    stegV: [Object.assign({ typ: 'cirkel', u: 'upp', w: 'vänster', radie: 0.04, tid: TID }, fingrar ? { fingrar, takt: 2 } : {})] });
+  assert.deepStrictEqual(require('../motor/validera.js').valideraRecept('prov', recept('strö')), []);
+  const med = Tecken.kompilera(recept('strö')), utan = Tecken.kompilera(recept(null));
+  assert.ok(Math.abs(med.total - utan.total) < 1e-9, 'tidslinjen ska vara lika lång');
+  const former = new Set();
+  for (let i = 0; i <= 40; i++) {
+    const t = med.slagStart + (i / 40) * TID;
+    const pm = Tecken.poseVid(med.V, t), pu = Tecken.poseVid(utan.V, utan.slagStart + (i / 40) * TID);
+    for (const x of varden(pm.form).concat(pm.W, pm.d, pm.n)) assert.ok(Number.isFinite(x), `NaN vid ${i / 40}`);
+    // Med fingrar tätas provpunkterna på samma cirkel; vid de gemensamma nyckeltiderna (var tionde varv) är banan densamma.
+    if (i % 4 === 0) pm.W.forEach((x, j) => assert.ok(Math.abs(x - pu.W[j]) < 1e-9, `vänsterhandens bana ändras vid ${i / 40}`));
+    else pm.W.forEach((x, j) => assert.ok(Math.abs(x - pu.W[j]) < 0.01, `vänsterhandens bana avviker vid ${i / 40}`));
+    former.add(varden(pm.form).map((x) => x.toFixed(2)).join(','));
+  }
+  assert.ok(former.size > 5, 'vänsterhandens fingrar ska röra sig');
+  // Utan fingrar står vänsterhandens form still.
+  for (let i = 0; i <= 10; i++) assert.deepStrictEqual(varden(Tecken.poseVid(utan.V, utan.slagStart + (i / 10) * TID).form), varden(HANDFORM.flat));
+});
+
+// Testaren (sprint 42): stegV testades bara med cirkel. För och båge ska också ge rörliga fingrar
+// på vänsterhanden, utan NaN, och spela/vinka får aldrig böja vänsterhandens grundled bakåt.
+test('testaren B34: fingrar i stegV fungerar också för för och båge', () => {
+  const steg = [{ typ: 'för', hall: 'vänster', langd: 0.08 }, { typ: 'båge', hall: 'vänster', bukt: 'upp', langd: 0.08 }];
+  for (const s of steg) {
+    for (const fingrar of ['spela', 'strö', 'vinka']) {
+      const r = { hander: 'båda', form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' },
+        steg: [{ typ: 'håll', tid: TID }], stegV: [Object.assign({ tid: TID, fingrar, takt: 2 }, s)] };
+      assert.deepStrictEqual(require('../motor/validera.js').valideraRecept('prov', r), [], `${s.typ}/${fingrar}`);
+      const k = Tecken.kompilera(r);
+      const former = new Set();
+      for (let i = 0; i <= 40; i++) {
+        const p = Tecken.poseVid(k.V, k.slagStart + (i / 40) * TID);
+        for (const x of varden(p.form).concat(p.W)) assert.ok(Number.isFinite(x), `${s.typ}/${fingrar}: NaN vid ${i / 40}`);
+        if (fingrar !== 'strö') p.form.f.forEach((fi, j) => assert.ok(fi[0] >= HANDFORM.flat.f[j][0] - 1e-9, `${s.typ}/${fingrar}: grundled ${j} bakåt vid ${i / 40}`));
+        former.add(varden(p.form).map((x) => x.toFixed(2)).join(','));
+      }
+      assert.ok(former.size > 3, `${s.typ}/${fingrar}: vänsterhandens fingrar ska röra sig`);
+    }
+  }
+});

@@ -60,3 +60,39 @@ Tecknet har status **ogranskat utkast** tills döva granskare godkänt det (uppg
 Döva granskare går igenom QA-arket (`motor/qa.html?ark=ID`) och godkänner eller skickar
 tillbaka tecknet med kommentarer. Ändras ett godkänt recept går det tillbaka till steg 2 och
 måste granskas igen (omgranskning).
+
+## Maskinomvandling med teckenkön
+
+Lexikonets transkriptioner kan omvandlas till receptutkast maskinellt med `npm run tecken`.
+Kommandot läser den lokala lexikondumpen som `LEXIKON_DUMP` (eller `LEXIKON_CSV`) pekar på.
+Saknas variabeln eller filen används testfixturen `test/fixtur/lexikon-utdrag.csv` i stället.
+Dumpen checkas aldrig in, bara de rader som används hamnar i `data/lexikon/`.
+
+Kedjan skriver `planering/teckenko.md` med tre listor:
+
+* **Gröna** tecken klarar valideringen utan agent. De läggs in som utkast i `data/tecken.json`
+  och visas med märket ogranskat utkast och en länk till tecknet i lexikonet.
+* **Inte gröna** tecken har avvikelser och är de enda som får skickas till receptagenten.
+* **Väntar**-listan (skickas inte till agenten) har tecken som stoppas av en lucka i motorn
+  eller symboltabellen (lucka-kod, t.ex. B28 eller B33) eller av en öppen regelfråga. De
+  parkeras per lucka-kod och går aldrig till agenten.
+
+`npm run tecken -- --fixvarv` kör ett fixvarv: agentkön skrivs som en agentrapport i
+teckenko.md. Det körs högst ett fixvarv. Är kön tom står det
+"Inga tecken till agenten (fixvarv 1 tomt)".
+
+Varje körning lägger en rad i `planering/produktionslogg.csv` med antal tecken, gröna, väntar,
+fel, tokens och fixvarv. Kolumnen `tokens_per_tecken` är tokens per färdigt (grönt) tecken,
+och `-` när inga tecken är färdiga. `andel_grona_utan_ai` är andelen tecken som blev gröna utan
+agentanrop, med två decimaler.
+
+## Pilotens resultat (E3, sprint 42)
+
+Piloten omfattade 24 tecken. **0 av 24 blev gröna.** Alla 24 är parkerade i väntar-listan:
+22 med lucka-kod (B28 17 st, B33 2, B10, B35 och B9 1 var) och 2 med öppen regelfråga
+(namn, tack). Se tabellen Parkerade i `planering/teckenko.md`.
+Fixvarvet kördes en gång och var tomt, så 0 tokens gick åt. Slutraden i produktionslogg.csv
+är `24;0;24;0;6;0;1;-;0.00`.
+
+Pilotens mål (minst 15 av 20 gröna) nåddes inte. Villkoret för B36 (under 50 % gröna) är
+uppfyllt, och beslutet om B36 tas efter sprinten.
