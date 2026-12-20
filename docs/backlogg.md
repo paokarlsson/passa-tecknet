@@ -31,14 +31,14 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B4 | Receptschema och validering | 1 Grund | Måste | Klar | S | Ett fel i ett recept ger ett begripligt felmeddelande med tecken och fält, inte en trasig figur. | B3 |
 | B5 | Tester i Node | 1 Grund | Måste | Klar | S | Alla recept kompilerar, inga NaN, händerna inom räckhåll, på alla tio tecknare. | B3 |
 | B6 | Fler handformer | 3 Innehåll | Måste | Att göra | L | De 30 vanligaste handformerna i lexikonet finns (i dag 19) och är kontrollerade i närbild. | B1 |
-| B7 | Formbyte och böjda fingrar under rörelse | 2 Prototyp | Måste | Pågår | M | Steget form kan gå samtidigt med för, båge och cirkel. B19 och B20 är gröna. Formbytessymbolen har en token, och rapporten visar hur många tecken som låses upp (cirka 1 074 med det som enda lucka). | B26 |
+| B7 | Formbyte och böjda fingrar under rörelse | 2 Prototyp | Måste | Klar | M | Steget form kan gå samtidigt med för, båge och cirkel. B19 och B20 är gröna. Formbytessymbolen har en token, och rapporten visar hur många tecken som låses upp (cirka 1 074 med det som enda lucka). | B26 |
 | B8 | Fler rörelser | 2 Prototyp | Måste | Klar | M | Båge, sicksack, spiral, slag och upprepning som krymper finns som rörelsesteg. | B1 |
 | B9 | Fler lägen på kroppen | 3 Innehåll | Bör | Att göra | M | Överarm, underarm, handled, armbåge, handrygg, axel och höft går att sikta på. | B1 |
 | B10 | Händer mot varandra: rörlig vänsterhand och ovanpå | 2 Prototyp | Måste | Klar | M | Kontakt mot 'andra' fungerar när vänsterhanden har steg (stegV). B20 är grön med kontaktfel högst 10 mm. Symbolerna för ovanpå och grepp i symboler.json byts från lucka B10 till token. | B20, B26 |
 | B11 | Handalfabetet | 2 Prototyp | Måste | Att göra | M | Alla bokstäver i svenska handalfabetet som recept, och ett ord bokstaveras i jämn takt. | B6 |
 | B12 | Siffror | 2 Prototyp | Måste | Att göra | M | 0–20, tiotal, hundra och tusen, och ett tal byggs ihop av delarna. | B6 |
 | B13 | Övergångar mellan tecken | 3 Innehåll | Måste | Att göra | L | Tecken i följd glider ihop utan att händerna går tillbaka till vila emellan. | B1 |
-| B14 | Kollision med hår, hatt och kropp | 3 Innehåll | Bör | Pågår | M | En hand genom hatten på en tecknare med huvudbonad ger fel i test/kontroll.test.js. Avsiktlig kontakt mot pannan ger inte fel. K4 kan sedan stängas med ett närbildsark. | B20 |
+| B14 | Kollision med hår, hatt och kropp | 3 Innehåll | Bör | Klar | M | En hand genom hatten på en tecknare med huvudbonad ger fel i test/kontroll.test.js. Avsiktlig kontakt mot pannan ger inte fel. K4 kan sedan stängas med ett närbildsark. | B20 |
 | B15 | Tempo och betoning | 3 Innehåll | Bör | Att göra | S | Ett recept kan säga lugn, snabb eller betonad, och upprepningar kan krympa. | B1 |
 | B16 | Tecken som bygger på varandra | 3 Innehåll | Kan | Att göra | M | Ett recept kan ärva ett annat och ändra en del, för grupper som siffror eller färger. | B3 |
 | B17 | Utkastverktyg för recept | 3 Innehåll | Kan | Struken | L | Ett verktyg föreslår receptutkast som sedan rättas mot film. Kräver licensbeslut först. | O2 |
@@ -58,7 +58,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B32 | Tre handformer ur B6 | 3 Innehåll | Måste | Klar | S | Som B31. Bland de 300 vanligaste parkeras därefter högst 10 tecken med etiketten B6. | B31 |
 | B33 | Hakning, kors och flätas | 3 Innehåll | Bör | Klar | M | Symbolerna för hakning, kors och flätas har en token och regel-ok. Tecknen klarar B20 utan genomträngning. Rapporten visar 0 tecken i urvalet med väntar:B10. | B10 |
 | B34 | Fingrar som spelar, strör och vinkar under en förflyttning (handintern rörelseart) | 3 Innehåll | Bör | Klar | M | U+10C973 och närliggande symboler har en token och regel-ok. Rapporten visar 0 tecken med väntar:B7 i urvalet. | B7 |
-| B35 | Divergerar, konvergerar och studs (U+10C979, U+10C985, U+10C9B6) som tvåhandsregler i motorn och i symboltabellen | 3 Innehåll | Bör | Pågår | M | Tecken med dessa symboler ger giltiga recept som klarar B19 och B20 på 10 tecknare. Rapporten visar 0 tecken med väntar:B35. | B26, B20 |
+| B35 | Divergerar, konvergerar och studs (U+10C979, U+10C985, U+10C9B6) som tvåhandsregler i motorn och i symboltabellen | 3 Innehåll | Bör | Klar | M | Tecken med dessa symboler ger giltiga recept som klarar B19 och B20 på 10 tecknare. Rapporten visar 0 tecken med väntar:B35. | B26, B20 |
 | B36 | Omvandlare för flersegment och passiv hand (villkorad efter E3) | 3 Innehåll | Kan | Att göra | M | Andelen tecken i urvalet som omvandlas utan AI ökar med minst 30 procentenheter. Determinismtestet är grönt och B27 godkänner. | E3, B28 |
 | B37 | Renderingsläge från fil | 2 Prototyp | Måste | Pågår | S | shoot.py UT.png fil recept.json och window.qaFil i motor/qa.html renderar recept som inte finns i data/tecken.json. Testat i test/qa.test.js. | E2 |
 | B38 | Tester som klarar fler än 6 tecken | 2 Prototyp | Måste | Klar | S | Recept-, validera- och motortesterna räknar antalet tecken ur data/tecken.json i stället för att förutsätta 6. Jämförelsen mot originalet och B8 gäller de 6 ursprungliga id:na. | B22 |

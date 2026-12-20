@@ -29,6 +29,10 @@
  *   kontakt/mot i ett läge ur Tecken.kontaktNycklar) får handen ligga upp till
  *   GRANS.kontaktMm in i just den kroppsdelen. Förenkling i denna andel:
  *   undantaget gäller hela tecknet, inte bara kontaktsteget.
+ *   B14: har val.utseende (eller recept.utseende) en huvudbonad som inte är 'ingen'
+ *   mäts även tillbehörskapslarna (TeckenUtseende.tillbehorKapslar): fel «genom
+ *   hatten» (huvudbonaden) och «genom håret» (hårkapslar). Vid kontakt med huvudet
+ *   får de samma tolerans som huvudet och brättets kapslar räknas inte.
  *
  * bild(recept, val) (B20): att handen syns i bild under slaget. Bilden är en
  *   ruta i figurens koordinater i meter, GRANS.bild = { x: 0.5, upp: 0.45,
@@ -207,7 +211,25 @@
     return Math.min(fram - P[2], P[2] - BAL.bak, halv - Math.abs(P[0]), BAL.topp - P[1], P[1] - BAL.botten);
   }
 
-  /** Handen genom huvudet eller bålen: fel med varde i mm in i kroppsdelen. */
+  /** B14: djupfunktioner [[del, P => djup]] för tecknarens tillbehör, en per del
+   *  ('hatten' för huvudbonaden, 'håret' för hårkapslarna), max över delens kapslar.
+   *  Tom lista utan TeckenUtseende eller utan huvudbonad. Vid avsiktlig kontakt med
+   *  huvudet tas brättets kapslar bort, så att pannkontakt med hatt inte larmar. */
+  function tillbehorDjup(u, delar) {
+    const TU = root.TeckenUtseende;
+    if (!u || !TU || !TU.tillbehorKapslar || !u.huvudbonad || u.huvudbonad === 'ingen') return [];
+    const alla = TU.tillbehorKapslar(u);
+    const antalBonad = TU.tillbehorKapslar(Object.assign({}, u, { har: 'kort' })).length;
+    const grupper = { hatten: [], håret: [] };
+    alla.forEach((k, i) => {
+      if (delar.has('huvudet') && String(k.namn || '').startsWith('brätte')) return;
+      grupper[i < antalBonad ? 'hatten' : 'håret'].push(k);
+    });
+    return Object.entries(grupper).filter(([, ks]) => ks.length)
+      .map(([del, ks]) => [del, (P) => Math.max(...ks.map((k) => djupKapsel(P, k)))]);
+  }
+
+  /** Handen genom huvudet, bålen eller (B14) tecknarens hatt/hår: fel med varde i mm. */
   function kollision(recept, val) {
     const { FIG, V } = root.Tecken;
     const tol = (val && val.kontaktMm != null ? val.kontaktMm : GRANS.kontaktMm);
@@ -216,8 +238,12 @@
     const v = Object.assign({}, val, { tl: (val && val.tl) || root.Tecken.kompilera(recept) });
     const fel = [];
     let varst = -Infinity, tVarst = v.tl.slagStart;
-    for (const [del, djup] of [['huvudet', djupHuvud], ['bålen', djupBal]]) {
-      const grans = delar.has(del) ? tol : 0;
+    const kroppar = [['huvudet', djupHuvud], ['bålen', djupBal]];
+    // B14: tillbehörskapslar (huvudbonad och hår under den) när tecknaren har huvudbonad.
+    // Utan utseende eller utan huvudbonad är resultatet exakt som förut.
+    for (const [del, djup] of tillbehorDjup(val && val.utseende || recept.utseende, delar)) kroppar.push([del, djup, 'huvudet']);
+    for (const [del, djup, som] of kroppar) {
+      const grans = delar.has(som || del) ? tol : 0;
       const { tl, ut } = prov(recept, v, (pose) => {
         const d = V.norm(pose.d);
         let m = -Infinity;

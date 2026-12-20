@@ -215,8 +215,13 @@ test('fel rörelseriktning larmar på riktning med förväntat värde', async ()
 
 test('rörelsesymbol med lucka hoppas över i stället för att larma', async () => {
   const { tolka, jamfor } = await modul();
-  // T-handen framåtriktad, vänstervänd, divergerar (lucka B35).
-  const f = tolka(String.fromCodePoint(0x10c94a, 0x10c934, 0x10c936, 0x10c979), symboler);
+  // T-handen framåtriktad, vänstervänd, divergerar. Sedan sprint 44 har divergerar token
+  // (B35), så en konstruerad tabell ger symbolen en lucka igen för att pröva överhoppet.
+  const egna = klon(symboler);
+  const rad = egna.rader.find((x) => x.kod === 'U+10C979');
+  delete rad.token;
+  rad.lucka = 'B35';
+  const f = tolka(String.fromCodePoint(0x10c94a, 0x10c934, 0x10c936, 0x10c979), egna);
   assert.ok(f.luckfalt.includes('rorelse'));
   const r = klon(recept('tack'));
   r.steg[1].hall = 'upp';

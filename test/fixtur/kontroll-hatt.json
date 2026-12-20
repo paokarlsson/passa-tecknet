@@ -1,0 +1,159 @@
+{
+  "_om": "B14: kopior av hej utan lex. genom: pektoppen förs 10 cm upp och bakåt från pannan, in i hattkullen (ovanför huvudet). panna: avsiktlig kontakt mot pannan.",
+  "genom": {
+    "ord": "hej",
+    "mun": {
+      "segment": [
+        "halvöppen"
+      ],
+      "start": -0.2,
+      "langd": 0.3
+    },
+    "bryn": [
+      "lyft"
+    ],
+    "form": "flat",
+    "rikt": [
+      "upp",
+      "upp",
+      "upp",
+      "vänster"
+    ],
+    "vrid": [
+      "fram",
+      "fram",
+      "vänster"
+    ],
+    "start": {
+      "kontakt": "pannsida",
+      "del": "pektopp",
+      "flytt": [
+        -0.012,
+        0.012,
+        0.012
+      ]
+    },
+    "steg": [
+      {
+        "typ": "håll",
+        "tid": 0.1
+      },
+      {
+        "typ": "för",
+        "hall": [
+          "höger",
+          "höger",
+          "höger",
+          "fram",
+          "fram",
+          "upp"
+        ],
+        "langd": 0.15,
+        "rikt": "upp",
+        "vrid": "fram",
+        "tid": 0.3,
+        "mjuk": "ut"
+      },
+      {
+        "typ": "håll",
+        "tid": 0.12
+      },
+      {
+        "typ": "kontakt",
+        "kontakt": "panna",
+        "del": "pektopp",
+        "lyft": 0.1,
+        "lyftHall": [
+          "upp",
+          "upp",
+          "in"
+        ],
+        "tid": 1,
+        "rikt": [
+          "upp",
+          "vänster"
+        ],
+        "vrid": "in"
+      },
+      {
+        "typ": "håll",
+        "tid": 0.1
+      }
+    ]
+  },
+  "panna": {
+    "ord": "hej",
+    "mun": {
+      "segment": [
+        "halvöppen"
+      ],
+      "start": -0.2,
+      "langd": 0.3
+    },
+    "bryn": [
+      "lyft"
+    ],
+    "form": "flat",
+    "rikt": [
+      "upp",
+      "upp",
+      "upp",
+      "vänster"
+    ],
+    "vrid": [
+      "fram",
+      "fram",
+      "vänster"
+    ],
+    "start": {
+      "kontakt": "pannsida",
+      "del": "pektopp",
+      "flytt": [
+        -0.012,
+        0.012,
+        0.012
+      ]
+    },
+    "steg": [
+      {
+        "typ": "håll",
+        "tid": 0.1
+      },
+      {
+        "typ": "för",
+        "hall": [
+          "höger",
+          "höger",
+          "höger",
+          "fram",
+          "fram",
+          "upp"
+        ],
+        "langd": 0.15,
+        "rikt": "upp",
+        "vrid": "fram",
+        "tid": 0.3,
+        "mjuk": "ut"
+      },
+      {
+        "typ": "håll",
+        "tid": 0.12
+      },
+      {
+        "typ": "kontakt",
+        "kontakt": "panna",
+        "del": "flata",
+        "tid": 1,
+        "rikt": [
+          "upp",
+          "vänster"
+        ],
+        "vrid": "in"
+      },
+      {
+        "typ": "håll",
+        "tid": 0.1
+      }
+    ]
+  }
+}

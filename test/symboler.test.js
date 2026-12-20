@@ -190,7 +190,7 @@ const STEGTYPER = new Set([...fs.readFileSync(path.join(ROT, 'motor', 'engine.js
 const giltigtHall = (h) => { try { Tecken.hall(h); return true; } catch (e) { return false; } };
 
 test('B25: varje token är ett receptfält som motorn kan läsa (inga beskrivande platshållare)', () => {
-  const FALT = ['form', 'start.lage', 'start.kontakt', 'steg.typ', 'steg.hall', 'steg.u', 'steg.w', ...RELATIONSFALT];
+  const FALT = ['form', 'start.lage', 'start.kontakt', 'steg.typ', 'steg.hall', 'steg.u', 'steg.w', 'steg.fingrar', 'steg.tvahand', ...RELATIONSFALT];
   assert.ok(STEGTYPER.has('för') && STEGTYPER.has('cirkel'), 'stegtyperna ska gå att läsa ur motorn');
   for (const r of tabell().rader) {
     if (!r.token) continue;
@@ -202,6 +202,8 @@ test('B25: varje token är ett receptfält som motorn kan läsa (inga beskrivand
         assert.ok(v === 'start.lage' || Tecken.kontaktNycklar.includes(v), r.kod + ': ' + v);
       }
       if (falt === 'steg.typ') assert.ok(STEGTYPER.has(v), r.kod + ': okänd stegtyp ' + v);
+      if (falt === 'steg.fingrar') assert.ok(['spela', 'strö', 'vinka'].includes(v), r.kod + ': okänd fingerrörelse ' + v);
+      if (falt === 'steg.tvahand') assert.ok(['divergera', 'konvergera', 'studs'].includes(v), r.kod + ': okänd tvåhandsrörelse ' + v);
       if (falt === 'steg.relation') assert.ok(['kors', 'hakning', 'flatas'].includes(v), r.kod + ': okänd relation ' + v);
       if (/del$/i.test(falt)) assert.ok(Tecken.kontaktNycklar.includes(v) || HANDDELAR.has(v), r.kod + ': okänd handdel ' + v);
       if (['steg.hall', 'steg.u', 'steg.w'].includes(falt)) assert.ok(giltigtHall(v), r.kod + ': okänt håll ' + v);
@@ -226,7 +228,7 @@ test('B31: dubbelkroken, stora nyphanden, 4-handen och långfingret har token oc
   }
 });
 
-test('B26: gruppen rorelse har raka rörelser och riktningar med steg, och spelar har lucka B7', () => {
+test('B26: gruppen rorelse har raka rörelser och riktningar med steg, och spelar har token (B7)', () => {
   const rader = tabell().rader.filter((r) => r.grupp === 'rorelse');
   assert.ok(rader.length >= 10, 'gruppen rorelse ska ha rader');
   for (const r of rader) assert.ok(RORELSEKODER.has(parseInt(r.kod.slice(2), 16)), r.kod + ' är ingen rörelse');
@@ -234,7 +236,8 @@ test('B26: gruppen rorelse har raka rörelser och riktningar med steg, och spela
   for (const [k, h] of [['U+10C963', 'höger'], ['U+10C966', 'upp'], ['U+10C967', 'ned'], ['U+10C983', 'fram']]) {
     assert.deepEqual(rad(k).token, { 'steg.typ': 'för', 'steg.hall': h }, k);
   }
-  assert.equal(rad('U+10C973').lucka, 'B7');
+  assert.deepEqual(rad('U+10C973').token, { 'steg.fingrar': 'spela' });
+  assert.ok(!('lucka' in rad('U+10C973')), 'spelar ska sakna lucka');
 });
 
 test('B26: kaffes cirkel i sidled (U+10C989) har riktningen i kaffes recept och i docs/receptformat.md', () => {
@@ -321,15 +324,26 @@ test('B26 klar: listan över urvalets rörelsekodpunkter stämmer med lexikondum
   assert.deepEqual(sorterat, URVAL_RORELSE);
 });
 
-test('B26 klar: divergerar, konvergerar och studs har lucka B35, spelar har lucka B7', () => {
+test('B35/B7 (sprint 44): divergerar, konvergerar och studs har steg.tvahand, spelar har steg.fingrar spela', () => {
   const rader = tabell().rader;
   const rad = (k) => rader.find((r) => r.kod === k);
-  for (const k of ['U+10C979', 'U+10C985', 'U+10C9B6']) {
+  const vantat = { 'U+10C979': 'divergera', 'U+10C985': 'konvergera', 'U+10C9B6': 'studs' };
+  for (const [k, v] of Object.entries(vantat)) {
     assert.ok(rad(k), k + ' ska ha en rad');
     assert.equal(rad(k).grupp, 'rorelse', k);
-    assert.equal(rad(k).lucka, 'B35', k);
+    assert.ok(['divergera', 'konvergera', 'studs'].includes(rad(k).token?.['steg.tvahand']), k + ': token steg.tvahand');
+    assert.deepEqual(rad(k).token, { 'steg.tvahand': v }, k);
+    assert.ok(!('lucka' in rad(k)), k + ' ska sakna lucka');
+    assert.ok(rad(k)['regel-ok'] || /Öppen fråga/.test(rad(k).fraga || ''), k + ': regel-ok eller öppen fråga');
+    assert.match(rad(k).not, /\d{4}-\d{2}-\d{2}/, k + ': noten ska ha datum');
   }
-  assert.equal(rad('U+10C973').lucka, 'B7');
+  const spelar = rad('U+10C973');
+  assert.equal(spelar.token['steg.fingrar'], 'spela');
+  assert.ok(!('lucka' in spelar), 'spelar ska sakna lucka B7');
+  assert.ok(spelar['regel-ok'] || /Öppen fråga/.test(spelar.fraga || ''), 'spelar: regel-ok eller öppen fråga');
+  assert.match(spelar.not, /2026-12-20/, 'spelar: noten ska ha datum');
+  for (const r of rader) assert.notEqual(r.lucka, 'B7', r.kod + ' har lucka B7');
+  for (const r of rader) assert.notEqual(r.lucka, 'B35', r.kod + ' har lucka B35');
   assert.deepEqual(rad('U+10C97B').token, { 'steg.typ': 'upprepa' });
 });
 

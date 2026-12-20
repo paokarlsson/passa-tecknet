@@ -462,7 +462,7 @@ test('kontaktfel: en hand som inte når målet ger fel «kontaktfel» med mm och
   assert.deepStrictEqual(r, R.hej, 'receptet ändras inte');
 });
 
-// B14: kapslar för hår och huvudbonad (geometri; kopplingen till kollision kommer senare).
+// B14: kapslar för hår och huvudbonad (geometri; kopplingen till kollision testas längst ned).
 test('tillbehorKapslar: hatt ger kulle och brätte, hattkullen ger positivt djup och pannan inte', () => {
   const kapslar = U.tillbehorKapslar({ huvudbonad: 'hatt', har: 'kort' });
   const namn = kapslar.map((k) => k.namn);
@@ -500,4 +500,56 @@ test('tillbehorKapslar: alla 10 förvalda tecknare ger ändliga kapslar', () => 
       assert.ok(k.r > 0 && k.r < 0.2, `${u.namn}: ${k.namn} r=${k.r}`);
     }
   }
+});
+
+// B14: kollisionen tar med tillbehörskapslarna när tecknaren har huvudbonad.
+const hattFixtur = () => fixtur('hatt');
+const HATT = { utseende: { huvudbonad: 'hatt' } };
+
+test('kollision med hatt: handen genom hattkullen ger «genom hatten» med varde i mm', () => {
+  const r = hattFixtur().genom;
+  const tl = T.kompilera(r);
+  const res = K.kollision(r, HATT);
+  const fel = res.fel.filter((f) => f.typ === 'genom hatten');
+  assert.ok(fel.length >= 1, JSON.stringify(res.fel));
+  for (const f of fel) {
+    assert.ok(Number.isFinite(f.varde) && f.varde > 0, `varde ${f.varde}`);
+    assert.strictEqual(f.hand, 'H');
+    assert.ok(f.t >= tl.slagStart && f.t <= tl.slagSlut, `t=${f.t}`);
+    assert.match(f.text, /handen går \d+ mm in i hatten/);
+  }
+  assert.deepStrictEqual(res.fel.filter((f) => f.typ !== 'genom hatten'), [], 'inga andra kollisionsfel');
+  assert.ok(res.varst >= Math.max(...fel.map((f) => f.varde)));
+  // samma via kontrolleraTecken
+  assert.ok(K.kontrolleraTecken(r, HATT).fel.some((f) => f.typ === 'genom hatten'));
+});
+
+test('kollision utan hatt: samma recept ger inget «genom hatten» och samma svar som förut', () => {
+  const r = hattFixtur().genom;
+  const utan = K.kollision(r);
+  assert.deepStrictEqual(utan.fel, []);
+  assert.deepStrictEqual(K.kontrolleraTecken(r).fel, []);
+  // utan huvudbonad eller utan utseende: exakt samma resultat
+  assert.deepStrictEqual(K.kollision(r, { utseende: { huvudbonad: 'ingen', har: 'långt' } }), utan);
+  assert.deepStrictEqual(K.kollision(r, {}), utan);
+  // befintliga kollisionsfixturer ger samma svar med standardtecknaren utan hatt
+  for (const { namn } of KOLLISION) {
+    const f = fixtur(namn);
+    assert.deepStrictEqual(K.kollision(f, { utseende: { huvudbonad: 'ingen' } }), K.kollision(f), namn);
+  }
+});
+
+test('kollision med hatt: kontakt mot pannan ger inga kollisionsfel', () => {
+  const { panna, genom } = hattFixtur();
+  const res = K.kollision(panna, HATT);
+  assert.deepStrictEqual(res.fel, []);
+  assert.ok(res.kontakt.includes('huvudet'));
+  assert.deepStrictEqual(K.kontrolleraTecken(panna, HATT).fel, []);
+  // receptet läses också ur recept.utseende
+  const medUtseende = Object.assign(structuredClone(genom), HATT);
+  assert.ok(K.kollision(medUtseende).fel.some((f) => f.typ === 'genom hatten'));
+  // kontrollerna ändrar inte fixturen
+  const fore = structuredClone(panna);
+  K.kollision(panna, HATT);
+  assert.deepStrictEqual(panna, fore);
 });

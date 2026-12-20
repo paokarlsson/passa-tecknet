@@ -44,18 +44,27 @@ const motorLage = (lage) => (LAGEFAMILJ[lage] ?? [lage])[0];
 // En lista med ett håll blir en sträng, annars en kopia av listan.
 const hallVarde = (h) => (h.length === 1 ? h[0] : [...h]);
 
+// B7/B35 (sprint 44): token steg.fingrar och steg.tvahand följer med till steget,
+// så att en upplåst symbol inte tappas tyst ur receptet.
+function medExtra(ut, r) {
+  if (r.fingrar !== undefined) ut.fingrar = r.fingrar;
+  if (r.tvahand !== undefined && ut.typ === 'för') ut.tvahand = r.tvahand;
+  return ut;
+}
+
 function steg(r) {
+  if (r.tvahand !== undefined && r.typ !== 'för') return null;
   if (r.typ === 'för') {
     if (!r.hall.length) return null;
-    return { typ: 'för', hall: hallVarde(r.hall), langd: LANGD_FOR, tid: TID_FOR };
+    return medExtra({ typ: 'för', hall: hallVarde(r.hall), langd: LANGD_FOR, tid: TID_FOR }, r);
   }
   if (r.typ === 'cirkel') {
     if (r.u === undefined || r.w === undefined) return null;
-    return { typ: 'cirkel', u: r.u, w: r.w, radie: RADIE_CIRKEL, tid: TID_CIRKEL };
+    return medExtra({ typ: 'cirkel', u: r.u, w: r.w, radie: RADIE_CIRKEL, tid: TID_CIRKEL }, r);
   }
   if (r.typ === 'båge') {
     if (!r.hall.length) return null;
-    return { typ: 'båge', hall: hallVarde(r.hall), bukt: r.bukt ?? 'upp', langd: LANGD_FOR, tid: TID_BAGE };
+    return medExtra({ typ: 'båge', hall: hallVarde(r.hall), bukt: r.bukt ?? 'upp', langd: LANGD_FOR, tid: TID_BAGE }, r);
   }
   return null;
 }
@@ -81,6 +90,7 @@ export function lex2recept(rad, symboler) {
     if (!s) return lucka('B28', 'ofullständig rörelse ' + r.typ);
     rorelser.push(s);
   }
+  if (!t.V && rorelser.some((s) => s.tvahand !== undefined)) return lucka('B28', 'tvåhandsrörelse utan passiv hand');
 
   const h = hand(t.H);
   const recept = { ord, lex: id, form: h.form };

@@ -84,3 +84,22 @@ test('kaffe utan ovanpå-symbolen ger tvåhandsrecept med cirkel som klarar vali
   assert.ok(r.steg.some((s) => s.typ === 'cirkel' && s.u === 'fram' && s.w === 'vänster'));
   assert.deepStrictEqual(valideraRecept('kaffe-utkast', r), []);
 });
+
+test('B7/B35 (sprint 44): token steg.fingrar och steg.tvahand följer med till receptets steg', async () => {
+  const { lex2recept } = await imp('verktyg/lex2recept.mjs');
+  const rad = await fixturRad('03442');
+  // tack med spelar (U+10C973) efter rörelsen: steget får fingrar spela.
+  const spela = lex2recept([rad[0], rad[1] + String.fromCodePoint(0x10c973), rad[2]], symboler);
+  assert.equal(spela.lucka, undefined, JSON.stringify(spela));
+  assert.ok(spela.steg.some((s) => s.typ === 'för' && s.fingrar === 'spela'), JSON.stringify(spela.steg));
+  assert.deepStrictEqual(valideraRecept('tack-spela', spela), []);
+  // En tvåhandsrörelse utan passiv hand tappas inte tyst utan ger lucka.
+  const enhand = lex2recept([rad[0], rad[1] + String.fromCodePoint(0x10c979), rad[2]], symboler);
+  assert.equal(enhand.lucka, 'B28', JSON.stringify(enhand));
+  // kaffe (två händer) med divergerar efter en rak rörelse: steget får tvahand.
+  const k = await fixturRad('02042');
+  const utan = [...k[1]].filter((c) => ![0x10c939].includes(c.codePointAt(0))).join('');
+  const tva = lex2recept([k[0], utan + String.fromCodePoint(0x10c983, 0x10c979), k[2]], symboler);
+  assert.equal(tva.lucka, undefined, JSON.stringify(tva));
+  assert.ok(tva.steg.some((s) => s.typ === 'för' && s.tvahand === 'divergera'), JSON.stringify(tva.steg));
+});
