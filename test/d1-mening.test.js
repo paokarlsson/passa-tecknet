@@ -133,6 +133,7 @@ test('D1: data/meningar.json har minst 3 meningar som klarar valideringen', () =
   assert.deepEqual(Mening.valideraAlla(data), []);
   for (const m of data.meningar) {
     for (const t of m.tecken) {
+      if (t && typeof t === 'object' && 'bokstavera' in t) continue;   // K8: bokstaverat namn, inget tecken
       const id = t && typeof t === 'object' ? t.id : t;   // D2: { id, stall, plats } eller { id, referent }
       assert.ok(Object.prototype.hasOwnProperty.call(recept, id), id);
     }

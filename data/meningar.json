@@ -482,6 +482,42 @@
    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 1 }],
    "huvud": [{ "lage": "fram", "fran": 1, "till": 1 }],
    "blick": [{ "lage": "betraktare", "fran": 0, "till": 1 }]
+  },
+  {
+   "id": "jag-namn-alma",
+   "svenska": "Jag heter Alma.",
+   "niva": 1,
+   "tecken": ["jag", "namn", { "bokstavera": "ALMA" }]
+  },
+  {
+   "id": "jag-bror-namn-samir",
+   "svenska": "Min bror heter Samir.",
+   "niva": 4,
+   "tecken": ["jag", "bror", "namn", { "bokstavera": "SAMIR" }]
+  },
+  {
+   "id": "ingrid-mormor",
+   "svenska": "Ingrid är mormor.",
+   "niva": 4,
+   "tecken": [{ "bokstavera": "INGRID" }, "mormor"]
+  },
+  {
+   "id": "kofi-trott",
+   "svenska": "Kofi är trött.",
+   "niva": 3,
+   "tecken": [{ "bokstavera": "KOFI" }, "trött"]
+  },
+  {
+   "id": "tack-tage",
+   "svenska": "Tack, Tage.",
+   "niva": 1,
+   "tecken": ["tack", { "bokstavera": "TAGE" }]
+  },
+  {
+   "id": "nora-teckensprak-forsta",
+   "svenska": "Nora förstår teckenspråk.",
+   "niva": 1,
+   "tecken": [{ "bokstavera": "NORA" }, "teckenspråk", "förstå"]
   }
  ]
 }

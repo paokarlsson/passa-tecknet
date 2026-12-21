@@ -590,6 +590,7 @@ function starta() {
   }
   /** Ordet för ett tecken i meningen (receptets ord, annars id). */
   function pusselOrd(x) {
+    if (x && typeof x === 'object' && typeof x.bokstavera === 'string') return x.bokstavera; // K8: bokstaverat namn
     const id = Sort.teckenId(x);
     return (recept[id] && recept[id].ord) || id;
   }
@@ -686,7 +687,7 @@ function starta() {
   }
   /** Meningens tidslinje (motor/mening.js), en gång per mening. Hela recepten, även utkast. */
   function meningsTidslinje(m) {
-    if (!meningsTidslinjer[m.id]) meningsTidslinjer[m.id] = window.Mening.tidslinje(m, { recept });
+    if (!meningsTidslinjer[m.id]) meningsTidslinjer[m.id] = window.Mening.tidslinje(m, { recept, alfabet: handalfabet }); // K8: alfabetet till bokstaverade namn
     return meningsTidslinjer[m.id];
   }
   function meningMedId(id) {

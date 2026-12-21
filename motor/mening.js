@@ -13,6 +13,10 @@
  * tecknet. Utan angivelse gäller PAUS före sista tecknet (minst tre tecken) och SLUT.
  * D7: rollbyte?: [{ plats, fran, till }] vrider överkroppen (kropp) och blicken mot platsens sida
  * under spannet och tillbaka efteråt. Tidslinjen får rollbyte = [{ plats, fran, till, a, b, kropp, blick }].
+ * K8: ett element i tecken kan vara { bokstavera: "ALMA" }: ordet bokstaveras med motor/bokstavera.js
+ * och data/handalfabet.json (val.alfabet eller root.Handalfabet i webbläsaren). Delen räknas som ett
+ * element (ett index) i spann och pauser; delar[i] får bokstaver och bokstavDelar, och tidslinjen
+ * får bokstaverade = [{ index, ord, bokstaver }].
  * Kräver motor/engine.js (root.Tecken). Sätter root.Mening = { valideraMening, valideraAlla,
  * tidslinje, rytm, SPAR, RAMP, PLATSER, PAUS, SLUT, MAXPAUS, MAXSLUT } och module.exports i Node.
  */
@@ -70,7 +74,9 @@
     }
     for (const f of ['mun', 'bryn', 'huvud', 'blick']) tl[f] = spar(tl[f]);
     if (kropp) tl.kropp = kropp;
-    tl.delar = tl.delar.map((del) => Object.assign({}, del, { start: flytta(del.start), slagStart: flytta(del.slagStart), slagSlut: flytta(del.slagSlut) }));
+    const flyttaDel = (del) => Object.assign({}, del, { start: flytta(del.start), slagStart: flytta(del.slagStart), slagSlut: flytta(del.slagSlut) },
+      del.bokstavDelar ? { bokstavDelar: del.bokstavDelar.map(flyttaDel) } : {});
+    tl.delar = tl.delar.map(flyttaDel);
     tl.slagStart = flytta(tl.slagStart);
     tl.slagSlut = flytta(tl.slagSlut);
     tl.total += d;
@@ -88,6 +94,20 @@
   };
   // Ett tecken i listan är ett id eller { id, stall?, plats?, referent? }.
   const teckenId = (t) => (t && typeof t === 'object' && !Array.isArray(t) ? t.id : t);
+  // K8: en bokstaverad del är { bokstavera: "ALMA" } och byggs med motor/bokstavera.js.
+  const arBokstaverad = (t) => !!t && typeof t === 'object' && !Array.isArray(t) && egen(t, 'bokstavera');
+  function bokstaveraModul() {
+    // I app/index.html flyttas motorns modul till BokstaveraMotor (app/bokstavera.js tar Bokstavera).
+    for (const B of [root.BokstaveraMotor, root.Bokstavera]) if (B && typeof B.bokstavsRecept === 'function') return B;
+    if (typeof require === 'function') return require('./bokstavera.js');
+    return null;
+  }
+  function standardAlfabet(val) {
+    if (val && val.alfabet) return val.alfabet;
+    if (root.Handalfabet) return root.Handalfabet;
+    if (typeof require === 'function') return require('../data/handalfabet.json');
+    return null;
+  }
 
   /** Returnerar en lista med fel (tom när meningen är giltig). */
   function valideraMening(m, val) {
@@ -102,6 +122,18 @@
     } else {
       const placerade = new Set();
       m.tecken.forEach((t, i) => {
+        if (arBokstaverad(t)) {
+          const v = `tecken[${i}]`;
+          for (const k of Object.keys(t)) if (k !== 'bokstavera') f(`${v}.${k}: okänt fält (en bokstaverad del har bara bokstavera)`);
+          const B = bokstaveraModul(), alfabet = standardAlfabet(val);
+          if (typeof t.bokstavera !== 'string' || !t.bokstavera.trim()) f(`${v}.bokstavera: måste vara en icke-tom text`);
+          else if (!B || !alfabet) f(`${v}.bokstavera: motor/bokstavera.js och data/handalfabet.json måste vara laddade`);
+          else {
+            const saknas = B.bokstaverSomSaknas(t.bokstavera, alfabet);
+            if (saknas.length) f(`${v}.bokstavera: handform saknas för ${saknas.join(', ')} i handalfabetet`);
+          }
+          return;
+        }
         const id = teckenId(t);
         if (typeof id !== 'string' || !egen(recept, id)) f(`tecken[${i}]: okänt tecken-id "${id}" (finns inte i tecken.json)`);
         if (!t || typeof t !== 'object' || Array.isArray(t)) return;
@@ -264,16 +296,38 @@
     const fel = valideraMening(m, val);
     if (fel.length) throw new Error('Ogiltig mening:\n' + fel.join('\n'));
     const recept = standardRecept(val);
-    const lista = m.tecken.map((t) => recept[teckenId(t)]);
+    // K8: en bokstaverad del blir ett recept per bokstav. omrade[i] = [första, sista] receptindex
+    // för meningens element i; efter kedjan slås bokstävernas delar ihop till en del per element.
+    const kedjeLista = [], omrade = [], bokstaverade = [];
+    m.tecken.forEach((t, i) => {
+      const forsta = kedjeLista.length;
+      if (arBokstaverad(t)) {
+        const r = bokstaveraModul().bokstavsRecept(t.bokstavera, standardAlfabet(val), val);
+        kedjeLista.push(...r);
+        bokstaverade.push({ index: i, ord: t.bokstavera, bokstaver: r.map((x) => x.ord) });
+      } else kedjeLista.push(recept[teckenId(t)]);
+      omrade.push([forsta, kedjeLista.length - 1]);
+    });
+    // Listan med ett recept per element (första bokstaven för en bokstaverad del), för C8 nedan.
+    const lista = omrade.map(([a]) => kedjeLista[a]);
     // D2: pekningar på en plats får handens mål ersatt av platsens punkt (Tecken.platsPunkt).
     const karta0 = {}, riktningar = {};
     m.tecken.forEach((t, i) => {
-      if (!t || typeof t !== 'object') return;
+      if (!t || typeof t !== 'object' || arBokstaverad(t)) return;
       if (t.stall !== undefined) karta0[t.stall] = t.plats;
       const plats = t.stall !== undefined ? t.plats : t.referent !== undefined ? karta0[t.referent] : null;
-      if (plats) riktningar[i] = PLATSER[plats];
+      if (plats) riktningar[omrade[i][0]] = PLATSER[plats];
     });
-    const tl = T.kedja(lista, Object.assign({}, val, { platser: riktningar }));
+    const tl = T.kedja(kedjeLista, Object.assign({}, val, { platser: riktningar }));
+    if (kedjeLista.length !== m.tecken.length) {
+      const alla = tl.delar;
+      tl.delar = omrade.map(([a, b], i) => {
+        if (a === b && !arBokstaverad(m.tecken[i])) return alla[a];
+        const bitar = alla.slice(a, b + 1);
+        return { ord: m.tecken[i].bokstavera, start: bitar[0].start, slagStart: bitar[0].slagStart,
+          slagSlut: bitar[bitar.length - 1].slagSlut, bokstaver: bitar.map((d) => d.ord), bokstavDelar: bitar };
+      });
+    }
     // D6: pauser läggs i slutet av föregående tecknets håll, innan övergången börjar.
     // Det förlängda slutet läggs direkt efter sista tecknets slag, så att hållet varar längre.
     const ry = rytm(m);
@@ -349,6 +403,7 @@
     tl.spann = spann;
     tl.platser = platser;
     tl.riktade = riktade;
+    tl.bokstaverade = bokstaverade;
     return tl;
   }
 

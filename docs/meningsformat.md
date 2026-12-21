@@ -10,7 +10,7 @@ kontrollerar fälten och ger svenska fel med sökväg, till exempel
 | `id` | ja | unikt namn på meningen |
 | `svenska` | ja | meningen på svenska |
 | `niva` | nej | heltal 1–10 (A9): den högsta nivån bland meningens tecken; ett tecken har kategorins nivå enligt `nivaer` i `data/omfang.json`. `test/a9-niva.test.js` kontrollerar den |
-| `tecken` | ja | lista med tecken-id i ordning; varje id måste finnas i `data/tecken.json` |
+| `tecken` | ja | lista med tecken-id i ordning; varje id måste finnas i `data/tecken.json`. Ett namn kan bokstaveras med `{ "bokstavera": "ALMA" }`, se Bokstaverade namn (K8) |
 | `ansikte` | nej | lista med spann; lägen ur `BRYNLAGE` (`neutral`, `lyft`, `sank`, `ihop`, `lyft+ihop`, `sank+ihop`) |
 | `huvud` | nej | lista med spann; lägen ur `HUVUDLAGE` (`neutral`, `nick`, `skaka`, `luta-vanster`, `luta-hoger`, `fram`, `fram-nick`, `bak`) |
 | `blick` | nej | lista med spann; lägen ur `BLICKLAGE` (`betraktare`, `upp`, `ner`, `vanster`, `hoger`, `fram-vanster`, `fram-hoger`, `hand-hoger`, `hand-vanster`, `hander`) |
@@ -110,6 +110,40 @@ uppgifter ligger i `delar[index].riktning`.
   "id": "mamma-komma-hit",
   "svenska": "Mamma kommer hit.",
   "tecken": ["mamma", { "id": "komma", "fran": "fram-vanster", "till": "fram" }]
+}
+```
+
+## Bokstaverade namn (K8)
+
+Ett namn som saknar tecken, till exempel personernas namn i `motor/personer.js` (Alma, Samir,
+Ingrid, Kofi, Tage och Nora), bokstaveras. Elementet i `tecken` är då `{ "bokstavera": "ALMA" }`:
+
+| form | betydelse |
+|---|---|
+| `{ "bokstavera": "ALMA" }` | ordet bokstaveras med handalfabetet, en bokstav i taget |
+
+- `bokstavera` måste vara en icke-tom text, och varje bokstav måste finnas i `data/handalfabet.json`
+  (versaler, gemener och ÅÄÖ; blanksteg hoppas över). Annars blir det fel, till exempel
+  `x: tecken[1].bokstavera: handform saknas för 1 i handalfabetet`.
+- Elementet har inga andra fält: inte `id`, `stall`, `plats`, `referent`, `fran` eller `till`.
+- Delen är inget tecken och har ingen nivå. A9-kontrollen (`test/a9-niva.test.js`) hoppar över den,
+  så meningens nivå är den högsta bland de övriga tecknen.
+- Delen räknas som ett element: index i spann, `paus` och `rollbyte` räknar hela ordet som ett tecken.
+
+I tidslinjen byggs ordet med `Bokstavera.bokstavsRecept` (`motor/bokstavera.js`, B11): ett recept per
+bokstav i jämn takt, kedjat med resten av meningen. Elementets del `delar[i]` täcker hela ordet
+(från första bokstavens slagstart till sista bokstavens slagslut) och har `bokstaver` (versalerna i
+ordning) och `bokstavDelar` (en del per bokstav). Tidslinjen får listan `bokstaverade` med
+`{ index, ord, bokstaver }`. I Node läses alfabetet från `data/handalfabet.json`; i webbläsaren
+skickas det in som `val.alfabet` eller ligger i `window.Handalfabet`, och `motor/bokstavera.js`
+måste vara laddad.
+
+```json
+{
+  "id": "jag-namn-alma",
+  "svenska": "Jag heter Alma.",
+  "niva": 1,
+  "tecken": ["jag", "namn", { "bokstavera": "ALMA" }]
 }
 ```
 

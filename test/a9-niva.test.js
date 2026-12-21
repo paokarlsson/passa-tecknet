@@ -33,6 +33,9 @@ const kategoriNivaer = {};
 for (const n of omfang.nivaer) for (const k of n.kategorier) kategoriNivaer[k] = n.niva;
 const NIVA = teckenNivaer(kategoriNivaer);
 
+/** K8: en bokstaverad del ({ bokstavera: "ALMA" }) är inget tecken och räknas inte i nivån. */
+const arBokstaverad = (t) => !!t && typeof t === 'object' && 'bokstavera' in t;
+
 /** Returnerar fel för meningarna: tecken utan nivå, tecken över meningens nivå, saknad nivå. */
 function kontrolleraNivaer(meningar, tecknens, undantag = {}) {
   const fel = [];
@@ -42,6 +45,7 @@ function kontrolleraNivaer(meningar, tecknens, undantag = {}) {
       continue;
     }
     for (const t of m.tecken) {
+      if (arBokstaverad(t)) continue; // K8: bokstaverade namn har ingen nivå och är alltid tillåtna
       const id = t && typeof t === 'object' ? t.id : t;
       if ((undantag[m.id] || []).includes(id)) continue;
       const n = tecknens[id];
@@ -65,7 +69,7 @@ test('A9: nivåerna i data är konsekventa med tecknens kategorier', () => {
 });
 
 test('A9: nivån är den högsta bland tecknen, så ingen mening är satt för högt', () => {
-  const hogsta = (m) => Math.max(...m.tecken.map((t) => NIVA[t && typeof t === 'object' ? t.id : t]));
+  const hogsta = (m) => Math.max(...m.tecken.filter((t) => !arBokstaverad(t)).map((t) => NIVA[t && typeof t === 'object' ? t.id : t]));
   for (const m of data.meningar) {
     if (Object.keys(UNDANTAG).includes(m.id)) continue;
     assert.equal(m.niva, hogsta(m), `${m.id}: niva ${m.niva}, tecknens högsta nivå ${hogsta(m)}`);
@@ -108,6 +112,14 @@ test('A9: larmar för en mening utan nivå', () => {
   const fel = kontrolleraNivaer([{ id: 'utan', svenska: 'x', tecken: ['jag'] }], NIVA);
   assert.equal(fel.length, 1);
   assert.match(fel[0], /utan.*niva/);
+});
+
+test('K8: ett bokstaverat namn räknas som tillåtet, inte som ett tecken som saknas', () => {
+  const m = { id: 'namn', svenska: 'Jag heter Alma.', niva: 2, tecken: ['jag', 'namn', { bokstavera: 'ALMA' }] };
+  assert.deepEqual(kontrolleraNivaer([m], NIVA), []);
+  const namnmeningar = data.meningar.filter((x) => x.tecken.some(arBokstaverad));
+  assert.ok(namnmeningar.length >= 4, `fick ${namnmeningar.length} meningar med namn`);
+  assert.deepEqual(kontrolleraNivaer(namnmeningar, NIVA), []);
 });
 
 test('A9: data/meningar.json har minst 32 meningar', () => {

@@ -18,10 +18,13 @@ const Mening = require('../motor/mening.js');
 const omfang = require('../data/omfang.json');
 const data = require('../data/meningar.json');
 
-const ANTAL = 60;
+// K8: sex meningar med bokstaverade namn (Alma, Samir, Ingrid, Kofi, Tage, Nora) ligger utöver
+// omfångets 60, på nivå 1–4. En bokstaverad del räknas inte i nivån (se a9-niva.test.js).
+const ANTAL = 66;
+const OMFANG = 60;
 
 // Faktisk fördelning per nivå.
-const FORVANTAT = { 1: 3, 2: 3, 3: 5, 4: 7, 5: 0, 6: 8, 7: 8, 8: 8, 9: 9, 10: 9 };
+const FORVANTAT = { 1: 6, 2: 3, 3: 6, 4: 9, 5: 0, 6: 8, 7: 8, 8: 8, 9: 9, 10: 9 };
 
 function perNiva(meningar) {
   const r = {};
@@ -35,7 +38,7 @@ function kategoriTecken(id) {
   return Object.keys(JSON.parse(fs.readFileSync(fil, 'utf8')));
 }
 
-test('A9: data/meningar.json har 60 meningar', () => {
+test('A9: data/meningar.json har 66 meningar (60 + 6 med namn)', () => {
   assert.equal(data.meningar.length, ANTAL);
 });
 
@@ -54,7 +57,14 @@ test('A9: alla meningar klarar valideringen', () => {
 
 test('A9: omfang.json vill ha 60 meningar totalt', () => {
   const summa = omfang.nivaer.reduce((s, n) => s + n.meningar, 0);
-  assert.equal(summa, ANTAL);
+  assert.equal(summa, OMFANG);
+});
+
+test('K8: namnmeningarna godtas och ligger på nivå 1–4', () => {
+  const namn = data.meningar.filter((m) => m.tecken.some((t) => t && typeof t === 'object' && 'bokstavera' in t));
+  assert.equal(namn.length, 6);
+  assert.deepEqual(Mening.valideraAlla(namn), []);
+  for (const m of namn) assert.ok(m.niva >= 1 && m.niva <= 4, `${m.id}: niva ${m.niva}`);
 });
 
 test('A9: fördelningen per nivå är den förväntade, jämförd med omfang.json', (t) => {
