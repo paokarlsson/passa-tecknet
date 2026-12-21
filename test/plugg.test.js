@@ -90,7 +90,9 @@ test('plugg.html: rubrik, kategorifält, Starta omgång, localStorage och skript
   for (const s of ['./kort.js', './spel.js', './plugg.js']) assert.ok(html.includes(`src="${s}"`), s);
   assert.match(html, /href="design\.css"/);
   assert.match(html, /fetch\(url\)/);
-  assert.ok(html.includes("'../data/tecken.json'"));
+  // L6: sidan hämtar inte tecken.json själv, P.starta hämtar omfang.json och receptfilerna per ämne.
+  assert.ok(!html.includes('tecken.json'));
+  assert.match(html, /P\.starta\(/);
 });
 
 test('index.html länkar till Pluggkort i sidfoten och sw.js precachar sidan', () => {
@@ -107,7 +109,8 @@ test('bygget tar med plugg.html och plugg.js med sökvägar till sajtens rot', a
     bygg(ut, 'abc1234');
     assert.ok(fs.existsSync(path.join(ut, 'plugg.js')));
     const html = fs.readFileSync(path.join(ut, 'plugg.html'), 'utf8');
-    assert.ok(html.includes("'./data/tecken.json'"));
+    // L6: datamappen hämtas via P.starta i plugg.js, vars bassökväg skrivs om till sajtens rot.
+    assert.ok(fs.readFileSync(path.join(ut, 'plugg.js'), 'utf8').includes("bas = './data/'"));
     assert.ok(!/\.\.\/(motor|data|planering|docs)\//.test(html));
   } finally {
     fs.rmSync(ut, { recursive: true, force: true });

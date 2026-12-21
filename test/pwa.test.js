@@ -141,10 +141,12 @@ test('I2: plugg.html visar 3D-figuren, och alla skript och modulimporter ligger 
   assert.match(plugg, /new TeckenScen\(/);
   assert.match(plugg, /scen\.visa\(/);
   // Motorns klassiska skript laddas före modulen (Tecken.kompilera behövs för tidslinjerna).
-  for (const f of ['engine.js', 'validera.js', 'signs.js', 'utseende.js', 'kontroll.js']) {
+  // L6: signs.js laddas inte här, eftersom den hämtar hela data/tecken.json vid laddning (P.starta hämtar per ämne).
+  for (const f of ['engine.js', 'validera.js', 'utseende.js', 'kontroll.js']) {
     const i = plugg.indexOf(`src="../motor/${f}"`);
     assert.ok(i > 0 && i < plugg.indexOf('<script type="module">'), f);
   }
+  assert.ok(!plugg.includes('motor/signs.js'));
   const skript = [...plugg.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => path.resolve(APP, m[1]));
   const importer = (text, bas) => [...text.matchAll(/import\s[^'"]*?from\s*['"]([^'"]+)['"]/g)]
     .map((m) => path.resolve(bas, m[1]));

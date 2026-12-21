@@ -241,7 +241,6 @@ main.ovar .pill{margin-top:var(--s-2)}
 </footer>
 <script src="../motor/engine.js"></script>
 <script src="../motor/validera.js"></script>
-<script src="../motor/signs.js"></script>
 <script src="../motor/utseende.js"></script>
 <script src="../motor/personer.js"></script>
 <script src="../motor/kontroll.js"></script>
@@ -263,24 +262,26 @@ import { TeckenRutnat } from '../motor/render3d.js';
   const P = window.PluggSkarm, S = window.PassaSpel, K = window.Pluggkort, R = window.PluggRiktning;
   const $ = (id) => document.getElementById(id);
 
-  function lasSparat() {
-    try { return P.tolkaSparat(localStorage.getItem(P.NYCKEL)); } catch (e) { return P.tolkaSparat(null); }
-  }
   function spara(sparat) {
     try { localStorage.setItem(P.NYCKEL, P.sparatTillText(sparat)); } catch (e) { /* privat läge: valet sparas inte */ }
   }
-  async function hamta(url, reserv) {
-    try { const r = await fetch(url); if (!r.ok) throw new Error(url); return await r.json(); }
-    catch (e) { if (reserv !== undefined) return reserv; throw e; }
+  async function hamta(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(url);
+    return r.json();
   }
 
   async function start() {
-    let recept, omfang, granskning;
+    // L6: vid start hämtas omfang.json, granskning.json (fel: alla visas som utkast, F3) och
+    // receptfilerna för de valda och öppna ämnena (data/kategorier/<id>.json, med hela receptfilen som reserv).
+    // Logiken ligger i P.starta (app/plugg.js).
+    let pl;
     try {
-      recept = await hamta('../data/tecken.json');
-      omfang = await hamta('../data/omfang.json', {});
-      granskning = await hamta('../data/granskning.json', null); // fel: alla visas som utkast (F3)
+      let text = null;
+      try { text = localStorage.getItem(P.NYCKEL); } catch (e) { text = null; }
+      pl = await P.starta({ hamta, text });
     } catch (e) { $('laddfel').hidden = false; return; }
+    const { recept, omfang, granskning } = pl;
 
     // --- 3D-figuren (I2). Utan WebGL visas en text i stället för figuren. ---
     const duk = $('plugg-duk');
@@ -562,21 +563,28 @@ import { TeckenRutnat } from '../motor/render3d.js';
     }
 
     // I7: recepten får kategorin ur omfang.json, så att felsvaren kan tas ur samma ämne.
-    const receptKat = typeof P.receptMedKategori === 'function' ? P.receptMedKategori(recept, omfang) : recept;
-    const sparat = lasSparat();
+    // Räknas om när fler ämnen har hämtats (recept fylls på).
+    let receptKat = P.receptMedKategori(recept, omfang);
+    const sparat = pl.sparat;
     // I8: varje tecken får nivågrupp (Lätt, Medel, Svår) som i spelet (G12). Ingen nivåväljare.
-    const tecken = P.teckenMedNiva(recept, omfang);
+    // L6: ämneslistan och tecknen byggs ur omfang.json, så recepten behövs inte för att räkna.
+    const tecken = P.teckenMedNiva(pl.teckenKarta, omfang);
     /** K8: kortets kategori (id i omfang.json), för personens situation. */
     const kategoriFor = (id) => { const t = tecken.find((x) => x.id === id); return t ? t.kategori : undefined; };
     // I4: ämnena är teckenkategorierna i A5:s ordning, bara de som har tecken.
     const amnen = P.amnen(tecken, omfang);
     const namn = {};
     for (const a of amnen) namn[a.id] = a.namn;
-    const kategorier = amnen.map((a) => a.id);
-    // Första besöket: alla ämnen är ikryssade tills man ändrar något.
-    const forsta = localStorage.getItem(P.NYCKEL) === null;
-    const valda = new Set(forsta ? kategorier : sparat.valda);
-    sparat.valda = kategorier.filter((k) => valda.has(k)); // så att valet följer med när korten sparas
+    const kategorier = pl.kategorier;
+    // Första besöket: alla ämnen är ikryssade tills man ändrar något (P.starta).
+    const valda = pl.valda; // sparat.valda följer med när korten sparas
+    /** L6: hämtar recepten för valda och öppna ämnen som ännu inte är laddade, och ritar om. */
+    function laddaMer() {
+      if (!aktiva().some((k) => !pl.laddad(k))) return Promise.resolve();
+      return pl.laddaAktiva().then(() => { receptKat = P.receptMedKategori(recept, omfang); visa(); }, () => {
+        $('summa').textContent = 'Ämnet gick inte att hämta. Försök igen.';
+      });
+    }
 
     const falt = $('kategorier');
     const rader = {};
@@ -629,25 +637,34 @@ import { TeckenRutnat } from '../motor/render3d.js';
       const sum = document.createElement('summary');
       sum.textContent = 'Visa tecknen';
       const lista = document.createElement('ul');
-      for (const t of tecken.filter((x) => x.kategori === kat)) {
-        const li = document.createElement('li');
-        const ord = document.createElement('span');
-        ord.textContent = (recept[t.id] && recept[t.id].ord) || t.id;
-        li.append(ord);
-        if (S.arUtkast(granskning, t.id)) {
-          const marke = document.createElement('span');
-          marke.className = 'utkastmarke'; marke.textContent = 'Utkast';
-          li.append(' ', marke);
+      // L6: listan fylls när receptfilen finns: direkt för laddade ämnen, annars när detaljerna öppnas.
+      const fyllLista = () => {
+        lista.textContent = '';
+        for (const t of tecken.filter((x) => x.kategori === kat)) {
+          const li = document.createElement('li');
+          const ord = document.createElement('span');
+          ord.textContent = (recept[t.id] && recept[t.id].ord) || t.id;
+          li.append(ord);
+          if (S.arUtkast(granskning, t.id)) {
+            const marke = document.createElement('span');
+            marke.className = 'utkastmarke'; marke.textContent = 'Utkast';
+            li.append(' ', marke);
+          }
+          const lank = S.lexikonLank(recept[t.id] && recept[t.id].lex);
+          if (lank) {
+            const a = document.createElement('a');
+            a.href = lank; a.target = '_blank'; a.rel = 'noopener';
+            a.textContent = 'Se tecknet i lexikonet';
+            li.append(' ', a);
+          }
+          lista.append(li);
         }
-        const lank = S.lexikonLank(recept[t.id] && recept[t.id].lex);
-        if (lank) {
-          const a = document.createElement('a');
-          a.href = lank; a.target = '_blank'; a.rel = 'noopener';
-          a.textContent = 'Se tecknet i lexikonet';
-          li.append(' ', a);
-        }
-        lista.append(li);
-      }
+      };
+      if (pl.laddad(kat)) fyllLista();
+      else det.addEventListener('toggle', () => {
+        if (!det.open || pl.laddad(kat)) return;
+        pl.laddare.laddaKategori(kat).then(() => { receptKat = P.receptMedKategori(recept, omfang); fyllLista(); }, () => {});
+      });
       det.append(sum, lista);
       const chips = document.createElement('p');
       chips.className = 'chips';
@@ -663,6 +680,7 @@ import { TeckenRutnat } from '../motor/render3d.js';
         sparat.valda = kategorier.filter((k) => valda.has(k));
         spara(sparat);
         visa();
+        if (box.checked) laddaMer(); // L6: ett nyvalt ämne hämtas när det väljs
       });
     }
 
@@ -689,6 +707,7 @@ import { TeckenRutnat } from '../motor/render3d.js';
         ? `Valt: ${paTur} på tur och ${nya} nya.`
         : 'Kryssa i minst ett ämne.';
       visaStart();
+      laddaMer(); // L6: ett ämne som just öppnats och är valt hämtas
     }
 
     // --- Övningen (I6): omgång om högst 20 kort, paus efter 20, Öva ändå när inget är på tur. ---
@@ -699,7 +718,8 @@ import { TeckenRutnat } from '../motor/render3d.js';
     let vald = null; // ord-tecken: tecknet man har tryckt på
     let bokfort = false; // I9: svaret på aktuellt kort är redan inlagt i lådschemat
     let riktning = R.TECKEN_ORD; // I2: varannat kort åt vardera hållet
-    const valdaTecken = () => P.ovningsTecken(sparat.lador, tecken).filter((t) => valda.has(t.kategori) && oppna.has(t.kategori));
+    // L6: bara tecken i ämnen vars recept är hämtade kan övas.
+    const valdaTecken = () => P.ovningsTecken(sparat.lador, tecken).filter((t) => valda.has(t.kategori) && oppna.has(t.kategori) && pl.laddad(t.kategori));
     const allaKort = (nu) => P.kortForTecken(valdaTecken(), sparat.lador, nu);
     const paTurNu = (nu) => P.omgang(allaKort(nu), nu, aktiva());
 
@@ -903,7 +923,8 @@ import { TeckenRutnat } from '../motor/render3d.js';
       else { sluta(); $('borja-hint').textContent = `Bra jobbat! Inget mer på tur just nu.`; }
     }
 
-    $('borja').addEventListener('click', () => {
+    $('borja').addEventListener('click', async () => {
+      await laddaMer(); // L6: recepten för valda ämnen finns innan omgången byggs
       svarade = 0; ovaAnda = false;
       fyllKo(true);
       if (ko.length) visaKort();

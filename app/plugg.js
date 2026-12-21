@@ -584,7 +584,113 @@
     }));
   }
 
+  // --- L6: recepten hämtas per ämne. Sidan hämtar inte data/tecken.json vid start. ---
+  const RECEPT_ALLA = 'tecken.json';
+  const RECEPT_KATEGORI = 'kategorier/';
+  const ettObjekt = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+
+  /** Filen (relativt datamappen) som hör till ämnet, eller null för ett ogiltigt id. */
+  function kategoriFil(id) {
+    return typeof id === 'string' && /^[a-z0-9-]+$/.test(id) ? RECEPT_KATEGORI + id + '.json' : null;
+  }
+
+  /**
+   * skapaLaddare({ hamta, bas }) -> { recept, laddaKategori(id), laddaAlla(), laddad(id), hamtade }
+   * hamta(url) ger en tolkad JSON eller kastar. recept är ett och samma objekt som fylls på.
+   * Går ämnets fil inte att hämta (offline, saknas, trasigt svar) hämtas data/tecken.json i
+   * stället och då räknas alla ämnen som laddade. Kastar bara när även reservvägen misslyckas.
+   */
+  function skapaLaddare({ hamta, bas = '../data/' } = {}) {
+    const recept = {};
+    const hamtade = [];
+    const lofte = new Map();
+    const klara = new Set();
+    let allt = false;
+    const hamtaJson = async (fil) => {
+      hamtade.push(bas + fil);
+      const j = await hamta(bas + fil);
+      if (!ettObjekt(j)) throw new Error('Oväntat innehåll i ' + fil);
+      return j;
+    };
+    async function hamtaAlla() {
+      Object.assign(recept, await hamtaJson(RECEPT_ALLA));
+      allt = true;
+    }
+    async function las(id) {
+      const fil = kategoriFil(id);
+      if (fil) {
+        try { Object.assign(recept, await hamtaJson(fil)); klara.add(id); return; } catch (e) { /* reservväg */ }
+      }
+      await hamtaAlla();
+    }
+    function laddaKategori(id) {
+      if (allt) return Promise.resolve(recept);
+      if (!lofte.has(id)) {
+        lofte.set(id, las(id).then(() => recept, (e) => { lofte.delete(id); throw e; }));
+      }
+      return lofte.get(id);
+    }
+    function laddaAlla() {
+      if (allt) return Promise.resolve(recept);
+      if (!lofte.has(null)) lofte.set(null, hamtaAlla().then(() => recept, (e) => { lofte.delete(null); throw e; }));
+      return lofte.get(null);
+    }
+    const laddad = (id) => allt || klara.has(id);
+    return { recept, laddaKategori, laddaAlla, laddad, hamtade };
+  }
+
+  /**
+   * starta({ hamta, bas, text }) -> Promise<{ omfang, granskning, recept, tecken, amnen, kategorier,
+   *     sparat, forsta, valda, oppna, laddare, laddad(id), valj(id), laddaAktiva() }>
+   * Hämtar bara omfang.json och granskning.json, bygger ämneslistan ur omfang.json
+   * (kategorier[].tecken) och hämtar sedan receptfilerna för de valda och öppna ämnena.
+   * text är det sparade värdet under NYCKEL (null = första besöket: alla ämnen valda).
+   * Lådorna rörs inte: sparat.lador är exakt det som lästes, även för tecken i ämnen som
+   * inte är laddade (L9). Utan kategorier i omfang.json hämtas data/tecken.json i stället.
+   * valj(id) lägger ämnet bland de valda och hämtar dess recept; laddaAktiva() hämtar de som
+   * är valda och öppna men ännu inte laddade (när ett nytt ämne har öppnats).
+   */
+  async function starta({ hamta, bas = '../data/', text = null } = {}) {
+    const lasa = async (fil, reserv) => { try { return await hamta(bas + fil); } catch (e) { return reserv; } };
+    const [omfangRå, granskning] = await Promise.all([lasa('omfang.json', {}), lasa('granskning.json', null)]);
+    const omfang = ettObjekt(omfangRå) ? omfangRå : {};
+    const laddare = skapaLaddare({ hamta, bas });
+    const recept = laddare.recept;
+    const sparat = tolkaSparat(text);
+    const forsta = text === null || text === undefined;
+
+    const ur = {};
+    for (const k of Array.isArray(omfang.kategorier) ? omfang.kategorier : []) {
+      if (k && Array.isArray(k.tecken)) for (const t of k.tecken) if (typeof t === 'string') ur[t] = {};
+    }
+    let teckenKarta = ur; // id -> {}: tecknen ur omfang.json, utan recept
+    if (!Object.keys(ur).length) { await laddare.laddaAlla(); teckenKarta = recept; }
+    const tecken = teckenMedNiva(teckenKarta, omfang);
+
+    const lista = amnen(tecken, omfang);
+    const kategorier = lista.map((a) => a.id);
+    const valda = new Set(forsta ? kategorier : sparat.valda);
+    sparat.valda = kategorier.filter((k) => valda.has(k));
+    let oppna = new Set(oppnaKategorier(tecken, sparat.lador, kategorier));
+
+    const att = () => kategorier.filter((k) => valda.has(k) && oppna.has(k) && !laddare.laddad(k));
+    const laddaAktiva = () => {
+      oppna = new Set(oppnaKategorier(tecken, sparat.lador, kategorier));
+      return Promise.all(att().map((k) => laddare.laddaKategori(k))).then(() => recept);
+    };
+    const pl = {
+      omfang, granskning, recept, tecken, teckenKarta, amnen: lista, kategorier, sparat, forsta, valda, laddare,
+      get oppna() { return oppna; },
+      laddad: (id) => laddare.laddad(id),
+      valj: (id) => { valda.add(id); return laddare.laddaKategori(id); },
+      laddaAktiva,
+    };
+    await laddaAktiva();
+    return pl;
+  }
+
   const PluggSkarm = {
+    kategoriFil, skapaLaddare, starta,
     MINSKAD_RORELSE, minskadRorelse, rutnatsListaStilla, enGangKlar, svarsMarkering,
     LANGSAM_FART, forstoringsEtikett, forstoringsKnappar, rutaVidPunkt, prickarSyns,
     RUTNAT_BOKSTAVER, RUTNAT_PAUS, rutnatsAlternativ, loopTid, rutnatsLista,
