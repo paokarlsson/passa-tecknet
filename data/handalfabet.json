@@ -1,5 +1,5 @@
 {
-  "anmarkning": "Ogranskat utkast (B11). Varje bokstav pekar på en handform som redan finns i HANDFORM i motor/engine.js. Riktningen (rikt = handens längdaxel, vrid = handflatans håll) är ett utkast som döva granskare ska godkänna. Bokstäver utan egen handform står i saknas och är inte gissade. J och Z har ett valfritt fält rorelse (en lista receptsteg där tid är vikt, skalad så att bokstaven tar lika lång tid som de andra): Z ritar ett Z med pekfingret och J drar en krok nedåt med I-handen. Banorna för J och Z är ogranskade utkast.",
+  "anmarkning": "Ogranskat utkast (B11). Varje bokstav pekar på en handform som redan finns i HANDFORM i motor/engine.js. Riktningen (rikt = handens längdaxel, vrid = handflatans håll) är ett utkast som döva granskare ska godkänna. Bokstäver utan egen handform står i saknas och är inte gissade (just nu är listan tom). Q är G-handen riktad nedåt; Å, Ä och Ö är A- respektive O-handen med en liten rörelse (Å en liten cirkel, Ä och Ö en sidorörelse) och är ogranskade utkast. J, Z, Å, Ä och Ö har ett valfritt fält rorelse (en lista receptsteg där tid är vikt, skalad så att bokstaven tar lika lång tid som de andra): Z ritar ett Z med pekfingret och J drar en krok nedåt med I-handen. Banorna för J och Z är ogranskade utkast.",
   "bokstaver": {
     "A": { "form": "A",   "rikt": "upp", "vrid": "fram" },
     "B": { "form": "B",   "rikt": "upp", "vrid": "fram" },
@@ -21,6 +21,7 @@
     "N": { "form": "N",   "rikt": "ned", "vrid": "fram" },
     "O": { "form": "O",   "rikt": "upp", "vrid": "fram" },
     "P": { "form": "P",   "rikt": "ned", "vrid": "fram" },
+    "Q": { "form": "G",   "rikt": "ned", "vrid": "fram" },
     "R": { "form": "R",   "rikt": "upp", "vrid": "fram" },
     "S": { "form": "S",   "rikt": "upp", "vrid": "fram" },
     "T": { "form": "T",   "rikt": "upp", "vrid": "fram" },
@@ -33,7 +34,23 @@
       { "typ": "för", "hall": "höger", "langd": 0.05, "tid": 1 },
       { "typ": "för", "hall": ["ned", "vänster"], "langd": 0.05, "tid": 1.4 },
       { "typ": "för", "hall": "höger", "langd": 0.05, "tid": 1 }
+    ] },
+    "Å": { "form": "A",   "rikt": "upp", "vrid": "fram", "rorelse": [
+      { "typ": "för", "hall": ["upp", "höger"], "langd": 0.01, "tid": 1 },
+      { "typ": "för", "hall": ["ned", "höger"], "langd": 0.01, "tid": 1 },
+      { "typ": "för", "hall": ["ned", "vänster"], "langd": 0.01, "tid": 1 },
+      { "typ": "för", "hall": ["upp", "vänster"], "langd": 0.01, "tid": 1 }
+    ] },
+    "Ä": { "form": "A",   "rikt": "upp", "vrid": "fram", "rorelse": [
+      { "typ": "för", "hall": "höger", "langd": 0.02, "tid": 1 },
+      { "typ": "för", "hall": "vänster", "langd": 0.04, "tid": 2 },
+      { "typ": "för", "hall": "höger", "langd": 0.02, "tid": 1 }
+    ] },
+    "Ö": { "form": "O",   "rikt": "upp", "vrid": "fram", "rorelse": [
+      { "typ": "för", "hall": "höger", "langd": 0.02, "tid": 1 },
+      { "typ": "för", "hall": "vänster", "langd": 0.04, "tid": 2 },
+      { "typ": "för", "hall": "höger", "langd": 0.02, "tid": 1 }
     ] }
   },
-  "saknas": ["Q", "Å", "Ä", "Ö"]
+  "saknas": []
 }

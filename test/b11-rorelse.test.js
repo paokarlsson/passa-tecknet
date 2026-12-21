@@ -18,7 +18,7 @@ test('J och Z finns i bokstaver, inte i saknas, och är markerade som ogranskade
     assert.ok(!alfabet.saknas.includes(b), `${b} står kvar i saknas`);
     assert.ok(Array.isArray(alfabet.bokstaver[b].rorelse) && alfabet.bokstaver[b].rorelse.length > 0);
   }
-  assert.deepEqual(alfabet.saknas, ['Q', 'Å', 'Ä', 'Ö']);
+  assert.deepEqual(alfabet.saknas, []);
   assert.match(alfabet.anmarkning, /J och Z/);
   assert.match(alfabet.anmarkning, /ogranskade/);
 });

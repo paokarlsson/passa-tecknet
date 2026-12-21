@@ -19,7 +19,8 @@ test('handalfabetet täcker A–Ö: handform som finns eller listan saknas, aldr
       assert.ok(h.rikt && h.vrid, `${b}: riktning saknas`);
     }
   }
-  assert.deepEqual(Object.keys(alfabet.bokstaver).sort(), Array.from('ABCDEFGHIJKLMNOPRSTUVWXYZ'));
+  assert.deepEqual(alfabet.saknas, []);
+  assert.deepEqual(Object.keys(alfabet.bokstaver).sort(), Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ').sort());
   assert.equal(alfabet.bokstaver.W.form, 'tre');
 });
 
@@ -58,14 +59,25 @@ test('dubbelbokstav syns som en studs men har samma längd', () => {
   assert.ok(Math.max(...h1) - Math.min(...h1) < 1e-6);
 });
 
+test('Åsa, Qvist och Örjan bokstaveras utan fel', () => {
+  for (const ord of ['Åsa', 'Qvist', 'Örjan']) {
+    const recept = bokstavsRecept(ord, alfabet);
+    assert.deepEqual(recept.map((r) => r.ord), bokstaverIOrd(ord));
+    for (const r of recept) assert.ok(HANDFORM[r.form], `${r.ord}: handformen ${r.form} finns i motorn`);
+    const tl = bokstavera(ord, alfabet);
+    for (const d of tl.delar) assert.ok(Math.abs(d.slagSlut - d.slagStart - TAKT) < 1e-9);
+  }
+  assert.deepEqual(bokstaverSomSaknas('Åsa Qvist Örjan Ä', alfabet), []);
+});
+
 test('en okänd bokstav ger ett tydligt fel med fältet saknas', () => {
-  assert.throws(() => bokstavera('QAÖ', alfabet), (e) => {
-    assert.match(e.message, /saknas för Q, Ö/);
-    assert.deepEqual(e.saknas, ['Q', 'Ö']);
+  assert.throws(() => bokstavera('A7Ö3', alfabet), (e) => {
+    assert.match(e.message, /saknas för 7, 3/);
+    assert.deepEqual(e.saknas, ['7', '3']);
     return true;
   });
-  assert.throws(() => bokstavsRecept('Åke', alfabet), (e) => e.saknas.includes('Å'));
-  assert.deepEqual(bokstaverSomSaknas('Qojjo', alfabet), ['Q']);
+  assert.throws(() => bokstavsRecept('Åke#', alfabet), (e) => e.saknas.includes('#') && !e.saknas.includes('Å'));
+  assert.deepEqual(bokstaverSomSaknas('Qojj1o', alfabet), ['1']);
   assert.deepEqual(bokstaverSomSaknas('Malte', alfabet), []);
   assert.throws(() => bokstavsRecept('  ', alfabet), /tomt/);
 });
