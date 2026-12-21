@@ -8,7 +8,10 @@
     "bygg": "node verktyg/bygg-sajt.mjs _site",
     "snapshot": "node verktyg/snapshot.mjs",
     "tecken": "node verktyg/tecken.mjs",
-    "feedback": "node verktyg/feedback.mjs"
+    "feedback": "node verktyg/feedback.mjs",
+    "tag": "node verktyg/tag.mjs",
+    "ko": "node verktyg/ko.mjs",
+    "testa": "node verktyg/testa.mjs"
   },
   "devDependencies": {
     "axe-core": "4.14.1",

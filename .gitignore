@@ -4,5 +4,8 @@ __pycache__/
 _site/
 lexicon-data.csv
 
+# Tågets arbetskopior och agenternas råa svar (verktyg/tag.mjs)
+.tag/
+
 # Lokala Claude Code-inställningar (personliga, ska inte checkas in)
 .claude/settings.local.json

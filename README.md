@@ -8,7 +8,7 @@ Projektet är i idéstadiet. Motorn och en testsida finns, spelet är inte byggt
 
 - [Konceptet](docs/koncept.md): tesen, spelet, nybörjartrappan och källor.
 - [Backloggen](docs/backlogg.md): 137 uppgifter i 16 epos, även som [CSV](docs/backlogg.csv).
-- [Arbetssätt](docs/arbetssatt.md): AI-teamet, sprintar på 10 minuter, deploy till main och tokenprognoser i [planering/](planering/).
+- [Arbetssätt](docs/arbetssatt.md): tåget som levererar var tionde minut (`npm run tag`), AI-teamet, deploy till main och tokenprognoser i [planering/](planering/).
 
 ## Motorn
 
