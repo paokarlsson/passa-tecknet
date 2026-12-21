@@ -428,7 +428,8 @@ test('E5 kroppen: startkontakt mot hakan lyfts framåt, och ett upprepat formbyt
 // CC BY-NC-SA 4.0) står här som använda rader; dumpen checkas aldrig in.
 const HORANDE = ['02664', '\u{10C907}\u{10C948}\u{10C953}\u{10C959}\u{10C91F}\u{10C97C}\u{10C963}', 'hörande'];
 const FORSTA = ['02570', '\u{10C903}\u{10C948}\u{10C935}\u{10C936}\u{10C966}\u{10C961}\u{10C972}\u{10C98A}', 'förstå'];
-const ladda = () => { for (const f of ['engine', 'signs', 'utseende', 'kontroll']) require(path.join(rot, 'motor', f + '.js')); return globalThis; };
+const U = require('../motor/utseende.js');
+const K = require('../motor/kontroll.js');
 
 test('E5 sidhuvudet: startkontakt mot örat lyfts minst 0,05 m utåt och framåt, och handen slutar vid ytan', async () => {
   const { lex2recept } = await imp('verktyg/lex2recept.mjs');
@@ -438,17 +439,13 @@ test('E5 sidhuvudet: startkontakt mot örat lyfts minst 0,05 m utåt och framåt
   assert.ok(r.start.lyft >= 0.05, 'lyftet är minst 0,05 m');
   assert.deepStrictEqual(r.start.lyftHall, ['höger', 'fram']);
   assert.deepStrictEqual(valideraRecept('hörande-utkast', r), []);
-  const { Tecken: T, TeckenUtseende: U, TeckenKontroll: K } = ladda();
   // Utan lyftet går pekfingret in i huvudkapseln; med lyftet är kollisionen 0 för alla tecknare.
   const utan = structuredClone(r);
   delete utan.start.lyft; delete utan.start.lyftHall;
   assert.ok(K.kollision(utan).fel.length > 0, 'utan lyft går handen in i huvudet');
-  try {
-    for (const u of U.FORVAL) {
-      T.sattFigur(U.los(u).matt);
-      assert.deepStrictEqual(K.kontrolleraTecken(r, { utseende: u }).fel, [], u.namn);
-    }
-  } finally { T.sattFigur(); }
+  for (const u of U.FORVAL) {
+    assert.deepStrictEqual(K.kontrolleraTecken(r, { utseende: u, figur: U.los(u).figur }).fel, [], u.namn);
+  }
   // Hakan och bålen behåller sitt lyft på 0,04 m (vem).
   assert.deepStrictEqual(lex2recept(VEM, symboler).start, { kontakt: 'haka', lyft: 0.04 });
 });
@@ -463,16 +460,12 @@ test('E5 pannan: startläget vid pannan sänks med rörelsens amplitud så att h
   assert.ok(-r.start.flytt[1] >= upp, 'startläget sänks minst med uppåtrörelsens amplitud');
   assert.ok(r.start.flytt[2] > 0, 'och flyttas fram från pannan');
   assert.deepStrictEqual(valideraRecept('förstå-utkast', r), []);
-  const { Tecken: T, TeckenUtseende: U, TeckenKontroll: K } = ladda();
   const utan = structuredClone(r);
   delete utan.start.flytt;
   assert.ok(K.bild(utan).fel.length > 0, 'utan sänkningen hamnar handen utanför bild');
-  try {
-    for (const u of U.FORVAL) {
-      T.sattFigur(U.los(u).matt);
-      assert.deepStrictEqual(K.kontrolleraTecken(r, { utseende: u }).fel, [], u.namn);
-    }
-  } finally { T.sattFigur(); }
+  for (const u of U.FORVAL) {
+    assert.deepStrictEqual(K.kontrolleraTecken(r, { utseende: u, figur: U.los(u).figur }).fel, [], u.namn);
+  }
 });
 
 // E4 (sprint 61): regelfrågorna för korta rörelser är avgjorda. Lexikonraderna (SU, CC BY-NC-SA 4.0)
@@ -545,15 +538,8 @@ test('E4 (sprint 62) pekning mot den egna kroppen: jag börjar framför bröstet
   assert.equal(rorelse[0].kontakt, 'bröst');
   assert.ok(rorelse[0].lyft < LYFT_PEK_START, 'handen förs inåt mot bröstet');
   assert.deepStrictEqual(valideraRecept('jag', r), []);
-  ladda();
-  const T = globalThis.Tecken, U = globalThis.TeckenUtseende, K = globalThis.TeckenKontroll;
-  try {
-    for (const u of U.FORVAL) {
-      T.sattFigur(U.los(u).matt);
-      assert.deepStrictEqual(K.kontrolleraTecken(r).fel, [], 'jag / ' + u.namn);
-    }
-  } finally {
-    T.sattFigur();
+  for (const u of U.FORVAL) {
+    assert.deepStrictEqual(K.kontrolleraTecken(r, { figur: U.los(u).figur }).fel, [], 'jag / ' + u.namn);
   }
 });
 

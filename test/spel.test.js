@@ -4,12 +4,11 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-require('../motor/engine.js');
-require('../motor/validera.js');
-require('../motor/signs.js');
+const Tecken = require('../motor/engine.js');
+const TeckenRecept = require('./hjalp/data.js').recept;
 const S = require('../app/spel.js');
 
-const recept = async () => { await globalThis.TeckenLaddning; return globalThis.TeckenRecept; };
+const recept = async () => { await globalThis.TeckenLaddning; return TeckenRecept; };
 
 test('valjAlternativ ger fyra unika id:n ur recepten, med rätt svar', async () => {
   const r = await recept();

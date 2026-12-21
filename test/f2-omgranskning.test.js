@@ -30,7 +30,11 @@ class Element {
 async function startaSida() {
   const delar = HTML.match(/<script type="module">([\s\S]*?)<\/script>/);
   assert.ok(delar, 'modulskriptet finns');
-  const kod = delar[1].replace(/^import \{ TeckenScen \}.*$/m, "const TeckenScen = class { constructor() { throw new Error('ingen canvas'); } };");
+  // Sidans två importer (ritaren och motorn) byts mot låtsasversioner som sandlådan ger.
+  const kod = delar[1]
+    .replace(/^import \{ TeckenScen \}.*$/m, "const TeckenScen = class { constructor() { throw new Error('ingen canvas'); } };")
+    .replace(/^import \{ Tecken, Kontroll, laddaRecept \}.*$/m, 'const { Tecken, Kontroll, laddaRecept } = motor;');
+  assert.doesNotMatch(kod, /^import\s/m, 'alla importer i sidans skript är ersatta');
   const element = {};
   const lagring = new Map();
   const dok = {
@@ -49,7 +53,11 @@ async function startaSida() {
   const sandlada = {
     document: dok,
     localStorage: { getItem: (k) => (lagring.has(k) ? lagring.get(k) : null), setItem: (k, v) => lagring.set(k, String(v)) },
-    Tecken: { kompilera: () => ({ total: 1 }) },
+    motor: {
+      Tecken: { kompilera: () => ({ total: 1 }) },
+      Kontroll: { huvudUndan: () => ({}) },
+      laddaRecept: () => Promise.resolve({ recept }),
+    },
     performance: { now: () => 0 },
     requestAnimationFrame() {},
     fetch: () => Promise.reject(new Error('ingen fil')),
@@ -57,7 +65,6 @@ async function startaSida() {
   };
   sandlada.window = sandlada;
   sandlada.Granska = Granska;
-  sandlada.TeckenLaddning = Promise.resolve(recept);
   vm.runInNewContext(kod, sandlada);
   for (let i = 0; i < 200 && dok.body.dataset.klar !== 'ja'; i++) await new Promise((r) => setImmediate(r));
   assert.strictEqual(dok.body.dataset.klar, 'ja', 'sidan startade');

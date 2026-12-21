@@ -23,7 +23,10 @@ def serve(route):
     url = route.request.url
     if 'cdn.jsdelivr.net/npm/three' in url:
         return route.fulfill(path=str(THREE), content_type='text/javascript')
-    p = HERE.parent / 'motor' / url.split('tecken.test/')[1].split('?')[0]
+    del_ = url.split('tecken.test/')[1].split('?')[0]
+    p = HERE.parent / 'motor' / del_
+    if not p.exists(): p = HERE.parent / del_   # ../data/ och ../app/ ligger bredvid motor/
+    if not p.exists(): return route.fulfill(status=404, body='')
     route.fulfill(path=str(p), content_type=mimetypes.guess_type(str(p))[0] or 'text/plain')
 with sync_playwright() as pw:
     b = pw.chromium.launch(channel='chrome', args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',

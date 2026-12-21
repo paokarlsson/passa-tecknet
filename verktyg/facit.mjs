@@ -9,15 +9,13 @@
 // blinkning och kropp). test/facit-*.test.js spelar upp allt igen och jämför med en tolerans
 // på 0,1 mm, så att flyttalsbrus från omflyttad kod inte ger utslag men en ändrad rörelse gör det.
 //
-// Byter motorn gränssnitt under en omskrivning ändras bara adaptern här (laddaMotor, bildruta,
-// spela*), inte fixturerna. Ändras en rörelse med flit: kör npm run facit och granska diffen.
-import { createRequire } from 'node:module';
+// Byter motorn gränssnitt under en omskrivning ändras bara adaptern här (laddaMotor, tecknare,
+// bildruta, spela*), inte fixturerna. Ändras en rörelse med flit: kör npm run facit och granska diffen.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import * as Motor from '../motor/index.js';
 
-const require = createRequire(import.meta.url);
 export const ROT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const MAPP = path.join(ROT, 'test', 'fixtur', 'facit');
 export const FILER = ['tecken', 'prov', 'meningar', 'motor', 'kontroll', 'validering', 'scen', 'data'];
@@ -32,18 +30,13 @@ const hel = (x) => Math.round(x / ENHET) || 0;
 const las = (...delar) => JSON.parse(fs.readFileSync(path.join(ROT, ...delar), 'utf8'));
 
 let MOTOR = null;
-/** Laddar motorn som webbläsaren gör (modulerna sätter globaler) och läser datat. */
+/** Motorns moduler (motor/index.js) tillsammans med datat som facit spelar upp. */
 export function laddaMotor() {
   if (MOTOR) return MOTOR;
-  for (const m of ['engine', 'signs', 'validera', 'utseende', 'kontroll', 'munbild', 'tal', 'bokstavera', 'mening']) {
-    require(path.join(ROT, 'motor', m + '.js'));
-  }
-  const g = globalThis;
   const prov = las('test', 'fixtur', 'provrecept.json');
   delete prov._;
   MOTOR = {
-    Tecken: g.Tecken, Utseende: g.TeckenUtseende, Kontroll: g.TeckenKontroll, Validering: g.ReceptValidering,
-    Mening: g.Mening, Bokstavera: g.Bokstavera, Munbild: g.Munbild, Tal: g.Tal, Arv: g.TeckenArv,
+    ...Motor,
     recept: las('data', 'tecken.json'),
     meningar: las('data', 'meningar.json').meningar,
     alfabet: las('data', 'handalfabet.json'),
@@ -59,12 +52,8 @@ export function tecknarVal(M, namn) {
   if (!u) throw new Error('facit: okänd tecknare ' + namn);
   return u;
 }
-/** Ställer motorns figurmått efter tecknaren. Tidslinjer måste kompileras efter bytet. */
-export function sattTecknare(M, namn) {
-  const L = M.Utseende.los(tecknarVal(M, namn));
-  M.Tecken.sattFigur(L.matt);
-  return L;
-}
+/** Tecknaren uträknad: mått, former, färger och figuren (L.figur) som tidslinjer kompileras för. */
+export const tecknare = (M, namn) => M.Utseende.los(tecknarVal(M, namn));
 
 // ------------------------------------------------------------------ en bildruta
 const MUNFALT = ['b', 'o', 'k', 'le', 'ta', 'tu', 'fv', 'lt', 'ki', 'up'];
@@ -93,41 +82,31 @@ function formTal(form) {
 }
 
 /**
- * Allt ritaren behöver vid tiden t, som render3d.visa räknar fram det: poserna ur poseVid,
- * armbågen ur armbage, handens leder ur handGeom och ansiktets spår. val.spegel ger
- * vänsterhänt visning. Returnerar { kanal: [tal …] } i meter och radianer.
+ * Allt ritaren behöver vid tiden t, som render3d.visa räknar fram det: bildrutan ur motorn
+ * (spegelvänd för vänsterhänt visning med val.spegel), armbågen ur armbage och handens leder
+ * ur handGeom. Returnerar { kanal: [tal …] } i meter och radianer.
  */
 export function bildruta(M, tl, t, val = {}) {
-  const T = M.Tecken;
-  let H = T.poseVid(tl.H, t), V = T.poseVid(tl.V, t);
-  let huvud = tl.huvud ? T.huvudVid(tl.huvud, t) : { nick: 0, vrid: 0, luta: 0, fram: 0 };
-  const blickPose = { H, V };
-  if (tl.huvud) blickPose.huvud = huvud;
-  const blick = tl.blick ? T.blickVid(tl.blick, t, blickPose) : { x: 0, y: 0 };
-  let kropp = tl.kropp ? T.kroppVid(tl, t) : null;
-  if (val.spegel) {
-    const h2 = T.speglaPose(V); V = T.speglaPose(H); H = h2;
-    huvud = Object.assign({}, huvud, { vrid: -huvud.vrid, luta: -huvud.luta });
-    if (kropp) kropp = Object.assign({}, kropp, { vrid: -kropp.vrid, luta: -kropp.luta });
-  }
-  // Axelpunkterna som poseVid ger dem (S finns bara när tidslinjen har ett kroppsspår).
-  const axlar = [...(H.S || T.FIG.axel.H), ...(V.S || T.FIG.axel.V)];
+  const T = M.Tecken, figur = tl.figur;
+  const rak = T.bildruta(tl, t), b = val.spegel ? T.speglaBildruta(rak) : rak;
+  // Axlarna följer kroppsspåret. Spegelvänt byter de sida, som händerna.
+  const axelH = T.axelVid(tl, 'H', t), axelV = T.axelVid(tl, 'V', t);
+  const vand = ([x, y, z]) => [-x, y, z];
+  const axlar = val.spegel ? [...vand(axelV), ...vand(axelH)] : [...axelH, ...axelV];
   const hand = (pose, sida) => {
-    const S = kropp ? T.kroppAxel(sida, kropp) : T.FIG.axel[sida > 0 ? 'H' : 'V'];
-    const { E, W } = T.armbage(S, pose.W, sida, pose.phi);
-    const g = T.handGeom(W, pose.d, pose.n, sida, pose.form);
+    const S = b.kropp ? T.kroppAxel(sida, b.kropp, figur) : figur.axel[sida > 0 ? 'H' : 'V'];
+    const { E, W } = T.armbage(S, pose.W, sida, pose.phi, figur);
+    const g = T.handGeom(W, pose.d, pose.n, sida, pose.form, figur);
     return [...E, ...W, ...g.fingrar.flatMap((f) => f.pts[3]), ...g.tumme.pts[3], formTal(pose.form)];
   };
-  const mun = tl.mun ? T.munVid(tl.mun, t) : T.MUNFORM.vila;
-  const bryn = tl.bryn ? T.brynVid(tl.bryn, t) : { lyft: 0, ihop: 0 };
-  const kl = kropp || { luta: 0, vrid: 0, axlar: 0 };
+  const kl = b.kropp || { luta: 0, vrid: 0, axlar: 0 };
   return {
-    H: hand(H, 1), V: hand(V, -1), axlar,
-    mun: MUNFALT.map((k) => mun[k]),
-    bryn: [bryn.lyft, bryn.ihop],
-    huvud: [huvud.nick, huvud.vrid, huvud.luta, huvud.fram],
-    blick: [blick.x * (val.spegel ? -1 : 1), blick.y],
-    blink: [T.blinkVid(tl, t)],
+    H: hand(b.H, 1), V: hand(b.V, -1), axlar,
+    mun: MUNFALT.map((k) => b.mun[k]),
+    bryn: [b.bryn.lyft, b.bryn.ihop],
+    huvud: [b.huvud.nick, b.huvud.vrid, b.huvud.luta, b.huvud.fram],
+    blick: [b.blick.x, b.blick.y],
+    blink: [b.blink],
     kropp: [kl.luta, kl.vrid, kl.axlar],
   };
 }
@@ -159,13 +138,16 @@ const RUTOR = { tecken: 12, andra: 6, prov: 14, provAndra: 6 };
 const PROVTECKNARE = ['Tage', 'Jonas'];                       // ett barn och en vuxen med rund kropp
 const SPEGLADE = ['tva-stilla', 'tva-stegv', 'huvud-forlopp', 'kropp', 'blick-hand'];
 
-/** Alla tecken i data/tecken.json: grundfiguren och en förvald tecknare per tecken. */
+/**
+ * Alla tecken i data/tecken.json: grundfiguren och en förvald tecknare per tecken.
+ * Ett fall är { nyckel, tecknare, n, val?, bygg(figur) } där bygg ger tidslinjen för figuren.
+ */
 export function fallTecken(M) {
   const F = M.Utseende.FORVAL, ut = [];
   for (const id of Object.keys(M.recept).sort()) {
-    ut.push({ nyckel: `${id}@standard`, tecknare: 'standard', n: RUTOR.tecken, bygg: () => M.Tecken.kompilera(M.recept[id]) });
-    const namn = F[hash(id) % F.length].namn;
-    ut.push({ nyckel: `${id}@${namn}`, tecknare: namn, n: RUTOR.andra, bygg: () => M.Tecken.kompilera(M.recept[id]) });
+    const bygg = (figur) => M.Tecken.kompilera(M.recept[id], { figur });
+    ut.push({ nyckel: `${id}@standard`, tecknare: 'standard', n: RUTOR.tecken, bygg });
+    ut.push({ nyckel: `${id}@${F[hash(id) % F.length].namn}`, tecknare: F[hash(id) % F.length].namn, n: RUTOR.andra, bygg });
   }
   return ut;
 }
@@ -188,23 +170,23 @@ const BOKSTAVERADE = {
 export function fallProv(M) {
   const T = M.Tecken, ut = [];
   for (const id of Object.keys(M.prov)) {
-    const bygg = () => T.kompilera(M.prov[id]);
+    const bygg = (figur) => T.kompilera(M.prov[id], { figur });
     ut.push({ nyckel: `${id}@standard`, tecknare: 'standard', n: RUTOR.prov, bygg });
     for (const namn of PROVTECKNARE) ut.push({ nyckel: `${id}@${namn}`, tecknare: namn, n: RUTOR.provAndra, bygg });
     if (SPEGLADE.includes(id)) ut.push({ nyckel: `${id}@standard#spegel`, tecknare: 'standard', n: RUTOR.provAndra, val: { spegel: true }, bygg });
   }
   for (const [nyckel, k] of Object.entries(KEDJOR)) {
-    ut.push({ nyckel: `${nyckel}@standard`, tecknare: 'standard', n: 6 + 5 * k.recept.length, bygg: () => T.kedja(k.recept.map((id) => M.prov[id]), k.val) });
+    ut.push({ nyckel: `${nyckel}@standard`, tecknare: 'standard', n: 6 + 5 * k.recept.length, bygg: (figur) => T.kedja(k.recept.map((id) => M.prov[id]), { ...k.val, figur }) });
   }
   for (const [nyckel, val] of Object.entries(BOKSTAVERADE)) {
     const ord = nyckel.split(':')[1];
-    ut.push({ nyckel: `${nyckel}@standard`, tecknare: 'standard', n: 4 + 3 * ord.length, bygg: () => M.Bokstavera.bokstavera(ord, M.alfabet, val) });
+    ut.push({ nyckel: `${nyckel}@standard`, tecknare: 'standard', n: 4 + 3 * ord.length, bygg: (figur) => M.Bokstavera.bokstavera(ord, M.alfabet, { ...val, figur }) });
   }
-  // C8: huvudspår över en fras. Bara huvudkanalen är intressant, resten är första tecknets.
-  ut.push({ nyckel: 'fras:skaka@standard', tecknare: 'standard', n: 24, bygg: () => {
+  // Huvudspår över en fras. Bara huvudkanalen är intressant, resten är första tecknets.
+  ut.push({ nyckel: 'fras:skaka@standard', tecknare: 'standard', n: 24, bygg: (figur) => {
     const lista = ['for-rak', 'huvud-forlopp', 'huvud-nick'].map((id) => M.prov[id]);
-    const huvud = T.frasHuvud(lista, 'skaka');
-    return Object.assign({}, T.kompilera(lista[0]), { huvud, total: huvud.total });
+    const huvud = T.frasHuvud(lista, 'skaka', { figur });
+    return Object.assign({}, T.kompilera(lista[0], { figur }), { huvud, total: huvud.total });
   } });
   return ut;
 }
@@ -213,7 +195,7 @@ export function fallProv(M) {
 export function fallMeningar(M) {
   return M.meningar.map((m) => ({
     nyckel: `${m.id}@standard`, tecknare: 'standard', n: Math.min(30, 6 + 4 * m.tecken.length),
-    bygg: () => M.Mening.tidslinje(m, { recept: M.recept, alfabet: M.alfabet }),
+    bygg: (figur) => M.Mening.tidslinje(m, { recept: M.recept, alfabet: M.alfabet, figur }),
   }));
 }
 
@@ -221,8 +203,7 @@ export const FALL = { tecken: fallTecken, prov: fallProv, meningar: fallMeningar
 
 /** Spelar ett fall med rätt tecknare. Ger { tecknare, n, tid, kanaler } i flyttal. */
 export function spelaFall(M, fall) {
-  sattTecknare(M, fall.tecknare);
-  const s = spela(M, fall.bygg(), fall.n, fall.val);
+  const s = spela(M, fall.bygg(tecknare(M, fall.tecknare).figur), fall.n, fall.val);
   return { tecknare: fall.tecknare, n: fall.n, tid: s.tid, kanaler: s.kanaler };
 }
 
@@ -323,8 +304,8 @@ const runda = (v) => {
 const PROV_D = [0.36, 0.8, 0.48], PROV_N = [0.64, -0.6, 0.48];
 
 /** Hela handens geometri för en handform: alla leder, riktningar, normaler, vecket och handdelarna. */
-function handBild(T, form, sida) {
-  const g = T.handGeom([0.01, 0.02, 0.03], PROV_D, T.ortho(PROV_D, PROV_N)[1], sida, form);
+function handBild(T, form, sida, figur) {
+  const g = T.handGeom([0.01, 0.02, 0.03], PROV_D, T.ortho(PROV_D, PROV_N)[1], sida, form, figur);
   const summa = (lista) => lista.reduce((s, v) => [s[0] + v[0], s[1] + v[1], s[2] + v[2]], [0, 0, 0]);
   return {
     leder: [...g.fingrar.flatMap((f) => f.pts), ...g.tumme.pts].flat().map(hel),
@@ -338,7 +319,7 @@ function handBild(T, form, sida) {
 /** Motorns tabeller, handformernas geometri och tecknarnas mått. Heltal där tolerans behövs. */
 export function byggMotor(M) {
   const { Tecken: T, Utseende: U } = M;
-  sattTecknare(M, 'standard');
+  const standard = tecknare(M, 'standard').figur;
   const ut = {};
   // Tabellerna är motorns egna data: handformer, munformer och ansiktets lägen.
   ut.tabeller = kopia({
@@ -354,7 +335,7 @@ export function byggMotor(M) {
   });
   // Handens geometri för varje handform och båda händerna.
   ut['~handformer'] = {};
-  for (const namn of Object.keys(T.HANDFORM)) ut['~handformer'][namn] = { H: handBild(T, T.HANDFORM[namn], 1), V: handBild(T, T.HANDFORM[namn], -1) };
+  for (const namn of Object.keys(T.HANDFORM)) ut['~handformer'][namn] = { H: handBild(T, T.HANDFORM[namn], 1, standard), V: handBild(T, T.HANDFORM[namn], -1, standard) };
   // Fingrar i rörelse: formens vinklar vid fem lägen i steget.
   ut['~fingrar'] = {};
   for (const art of T.FINGERARTER) {
@@ -376,16 +357,16 @@ export function byggMotor(M) {
   // Tecknarna: valen omräknade till mått, former och färger, och motorns lägen för de måtten.
   ut.tecknare = {};
   for (const namn of ['standard', ...U.FORVAL.map((f) => f.namn)]) {
-    const L = sattTecknare(M, namn);
+    const L = tecknare(M, namn), figur = L.figur;
     const lagen = {};
-    for (const k of Object.keys(T.LAGE)) lagen[k] = T.LAGE[k].map(hel);
-    const vila = [1, -1].flatMap((sida) => bildrutaVila(M, sida));
+    for (const k of Object.keys(figur.lage)) lagen[k] = figur.lage[k].map(hel);
+    const vila = [1, -1].flatMap((sida) => bildrutaVila(M, sida, figur));
     ut.tecknare[namn] = {
       '~matt': Object.fromEntries(Object.entries(L.matt).map(([k, v]) => [k, hel(v)])),
       skala: L.skala, rullstol: L.rullstol, overdelNamn: L.overdelNamn, '~handkontrast': hel(L.handkontrast),
       '~kropp': Object.fromEntries(Object.entries(L.kropp).map(([k, v]) => [k, hel(v)])),
       ansikte: runda(L.ansikte), plagg: L.plagg, farg: L.farg,
-      '~figur': { axel: [...T.FIG.axel.H, ...T.FIG.axel.V].map(hel), overarm: hel(T.FIG.overarm), underarm: hel(T.FIG.underarm), huvudSkala: hel(T.FIG.huvudSkala), handskala: hel(T.FIG.handskala), balBredd: hel(T.FIG.balBredd) },
+      '~figur': { axel: [...figur.axel.H, ...figur.axel.V].map(hel), overarm: hel(figur.overarm), underarm: hel(figur.underarm), huvudSkala: hel(figur.huvudSkala), handskala: hel(figur.handskala), balBredd: hel(figur.balBredd) },
       '~lagen': lagen, '~vila': vila,
       kapslar: runda(U.tillbehorKapslar(tecknarVal(M, namn))),
     };
@@ -421,26 +402,25 @@ export function byggMotor(M) {
     c: { arver: 'b', steg: [{ typ: 'för', hall: 'fram' }], mun: null },
     d: { arver: 'saknas', ord: 'd' },
   });
-  sattTecknare(M, 'standard');
   return ut;
 }
 // Viloposen för en hand (armbåge, handled, långfingertopp), som ritaren visar den.
-function bildrutaVila(M, sida) {
+function bildrutaVila(M, sida, figur) {
   const T = M.Tecken;
-  const tl = T.kompilera({ ord: '', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [] });
+  const tl = T.kompilera({ ord: '', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [] }, { figur });
   const p = T.poseVid(sida > 0 ? tl.H : tl.V, 0);
-  const { E, W } = T.armbage(T.FIG.axel[sida > 0 ? 'H' : 'V'], p.W, sida, p.phi);
-  const g = T.handGeom(W, p.d, p.n, sida, p.form);
+  const { E, W } = T.armbage(figur.axel[sida > 0 ? 'H' : 'V'], p.W, sida, p.phi, figur);
+  const g = T.handGeom(W, p.d, p.n, sida, p.form, figur);
   return [...E, ...W, ...g.fingrar[1].pts[3]].map(hel);
 }
 
 export const KONTROLLER = ['rackvidd', 'handled', 'fart', 'kollision', 'bild', 'kontaktfel'];
 /** Kontrollens mått per tecken för grundfiguren: värsta värdet per kontroll och vilka fel den ger. */
 export function byggKontroll(M) {
-  sattTecknare(M, 'standard');
+  const { figur } = tecknare(M, 'standard');
   const ut = {};
   const rad = (r) => {
-    const k = M.Kontroll.kontrolleraTecken(r, { dt: 1 / 30 });
+    const k = M.Kontroll.kontrolleraTecken(r, { dt: 1 / 30, figur });
     return { '~varst': KONTROLLER.map((n) => (Number.isFinite(k[n].varst) ? hel(k[n].varst) : null)), fel: k.fel.map((f) => f.typ).sort() };
   };
   for (const id of Object.keys(M.recept).sort()) ut[id] = rad(M.recept[id]);
@@ -503,7 +483,7 @@ function trasigaVarianter(recept) {
  * som motorn inte kan kompilera.
  */
 export function byggValidering(M) {
-  sattTecknare(M, 'standard');
+  const { figur } = tecknare(M, 'standard');
   const antal = {}, luckor = [];
   let varianter = 0, godkanda = 0;
   const rakna = (text) => {
@@ -518,7 +498,7 @@ export function byggValidering(M) {
       varningar.forEach((w) => rakna('varning: ' + w));
       if (fel.length) continue;
       godkanda++;
-      try { M.Tecken.kompilera(v.recept); } catch (e) { luckor.push(`${id}${v.vad}: ${e.message}`); }
+      try { M.Tecken.kompilera(v.recept, { figur }); } catch (e) { luckor.push(`${id}${v.vad}: ${e.message}`); }
     }
   }
   const meddelanden = Object.fromEntries(Object.keys(antal).sort().map((k) => [k, antal[k]]));
@@ -545,14 +525,10 @@ export function byggValidering(M) {
 
 // ------------------------------------------------------------------ ritaren (render3d utan WebGL)
 let SCEN = null;
-/** Laddar motor/render3d.js med three ur node_modules, en inspelande 2d-duk och en tom renderare. */
+/** Laddar ritaren (motor/render3d.js) med en inspelande 2d-duk och en tom renderare i stället för WebGL. */
 export async function laddaScen() {
   if (SCEN) return SCEN;
-  laddaMotor();
-  const threeUrl = pathToFileURL(path.join(ROT, 'node_modules', 'three', 'build', 'three.module.js')).href;
-  const kalla = fs.readFileSync(path.join(ROT, 'motor', 'render3d.js'), 'utf8').replace('./vendor/three.module.min.js', threeUrl);
-  const fil = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'facit-')), 'render3d.mjs');
-  fs.writeFileSync(fil, kalla);
+  const [THREE, { TeckenScen }] = await Promise.all([import('../motor/rita/three.js'), import('../motor/render3d.js')]);
   // Duken spelar in alla 2d-anrop, så att det som ritas på munnen och ansiktet går att jämföra.
   const logg = [];
   const nyDuk = () => {
@@ -562,14 +538,10 @@ export async function laddaScen() {
     });
     return { width: 0, height: 0, getContext: () => ctx, addEventListener() {} };
   };
-  globalThis.window = globalThis;
-  globalThis.document = { createElement: nyDuk };
-  const THREE = await import(threeUrl);
-  const modul = await import(pathToFileURL(fil).href);
-  fs.rmSync(path.dirname(fil), { recursive: true, force: true });
+  globalThis.document = { createElement: nyDuk };   // ritaren skapar sina dukar för mun och ansikte här
   const renderer = { render() {}, setPixelRatio() {}, setSize() {}, dispose() {} };
-  const nyScen = (utseende) => new modul.TeckenScen(nyDuk(), { renderer, utseende, bredd: 360, hojd: 360 });
-  SCEN = { THREE, modul, nyScen, logg };
+  const nyScen = (utseende) => new TeckenScen(nyDuk(), { renderer, utseende, bredd: 360, hojd: 360 });
+  SCEN = { THREE, nyScen, logg };
   return SCEN;
 }
 
@@ -679,19 +651,19 @@ export async function byggScen(M) {
     s.stang();
   }
   for (const f of SCENFALL) {
-    const s = nyScen(f.utseende ? EXTRAFIGURER[f.utseende] : tecknarVal(M, f.tecknare || 'standard'));   // sätter också motorns figurmått
-    const tl = T.kompilera(M.prov[f.prov]);
+    const s = nyScen(f.utseende ? EXTRAFIGURER[f.utseende] : tecknarVal(M, f.tecknare || 'standard'));
+    const tl = T.kompilera(M.prov[f.prov], { figur: s.L.figur });
     ut.rutor[f.nyckel] = f.tider.map((andel) => { s.visa(tl, tl.total * andel, f.val || {}); return scenRuta(THREE, s); });
     s.stang();
   }
   const s = nyScen({});
+  const hall = T.kompilera(M.prov.hall, { figur: s.L.figur });
   for (const namn of Object.keys(T.MUNFORM)) {
     logg.length = 0;
-    s.visaPoser({ H: T.poseVid(T.kompilera(M.prov.hall).H, 0), V: T.poseVid(T.kompilera(M.prov.hall).V, 0) }, { mun: T.MUNFORM[namn] });
+    s.visaPoser({ H: T.poseVid(hall.H, 0), V: T.poseVid(hall.V, 0) }, { mun: T.MUNFORM[namn] });
     ut.munnar[namn] = ritBild(logg);
   }
   s.stang();
-  sattTecknare(M, 'standard');
   return ut;
 }
 

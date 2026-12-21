@@ -11,8 +11,8 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lasCsv, utdrag, PILOTLISTA } from './lexikon.mjs';
 import { lex2recept } from './lex2recept.mjs';
-import { createRequire } from 'node:module';
 import { valjKalla, oppnaFragor, FIXTUR } from './tecken.mjs';
+import { valideraRecept } from '../motor/validera.js';
 
 const rot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -27,8 +27,6 @@ export function laggTillGrona(tecken, grona) {
   }
   return { tecken: ut, tillagda };
 }
-
-const { valideraRecept } = createRequire(import.meta.url)(join(rot, 'motor/validera.js'));
 
 // Pilotens gröna recept, med samma regler som korKedja i tecken.mjs: ingen lucka, ingen
 // öppen regelfråga och inga valideringsfel.

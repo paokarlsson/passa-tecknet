@@ -328,17 +328,6 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 <script>
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 </script>
-<script src="../motor/engine.js"></script>
-<script src="../motor/validera.js"></script>
-<script src="../motor/signs.js"></script>
-<script src="../motor/utseende.js"></script>
-<script src="../motor/personer.js"></script>
-<script src="../motor/kontroll.js"></script>
-<script src="../motor/mening.js"></script>
-<!-- B11: motor/bokstavera.js (tidslinjen) och app/bokstavera.js (frågorna) sätter båda Bokstavera.
-     Motorns version flyttas till BokstaveraMotor innan appens laddas. -->
-<script src="../motor/bokstavera.js"></script>
-<script>window.BokstaveraMotor = window.Bokstavera; delete window.Bokstavera;</script>
 <script src="./ikoner.js"></script>
 <script src="./ljud.js"></script>
 <script>
@@ -356,24 +345,29 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
   visa();
 })();
 </script>
-<script src="./installningar.js"></script>
-<script src="./feedback.js"></script>
-<script src="./statistik.js"></script>
-<script src="./spel.js"></script>
-<script src="./egentecknare.js"></script>
-<script src="./fragaellerinte.js"></script>
-<script src="./svaraitecken.js"></script>
-<script src="./bokstavera.js"></script>
-<script src="../motor/tal.js"></script>
-<script src="./hurmanga.js"></script>
-<script src="./baramunnen.js"></script>
-<script src="./pussla.js"></script>
-<script src="./vadsager.js"></script>
-<script src="./sorter.js"></script>
-<script src="./ritpaus.js"></script>
-<script src="./dagens.js"></script>
+<!-- Motorn är ES-moduler och importeras i modulskriptet längst ned. Två av de klassiska skripten
+     (egentecknare.js och hurmanga.js) läser motorns tabeller när de laddas: bryggan lägger
+     dem på window, och skripten efter den har defer så att de körs efter bryggan, i samma ordning. -->
+<script type="module">import { installera } from '../motor/global.js'; installera(window);</script>
+<script defer src="./installningar.js"></script>
+<script defer src="./feedback.js"></script>
+<script defer src="./statistik.js"></script>
+<script defer src="./spel.js"></script>
+<script defer src="./egentecknare.js"></script>
+<script defer src="./fragaellerinte.js"></script>
+<script defer src="./svaraitecken.js"></script>
+<script defer src="./bokstavera.js"></script>
+<script defer src="./hurmanga.js"></script>
+<script defer src="./baramunnen.js"></script>
+<script defer src="./pussla.js"></script>
+<script defer src="./vadsager.js"></script>
+<script defer src="./sorter.js"></script>
+<script defer src="./ritpaus.js"></script>
+<script defer src="./dagens.js"></script>
 <script type="module">
 import { TeckenScen } from '../motor/render3d.js';
+import { Tecken, Mening, Bokstavera as BokstaveraMotor, Kontroll as TeckenKontroll, Validering as ReceptValidering,
+  Personer as TeckenPersoner, laddaRecept } from '../motor/index.js';
 
 const $ = (id) => document.getElementById(id);
 // R10: ikon från ikoner.js i en aria-hidden span. Texten bredvid bär betydelsen för skärmläsare.
@@ -391,7 +385,7 @@ const visaVy = (vy) => { for (const v of VYER) $(v).hidden = v !== vy; document.
 // G8: matchen sparas bara i den här mobilen (localStorage), aldrig över nätet.
 const MATCHNYCKEL = 'passa-tecknet-match';
 let recept = null;
-try { recept = await TeckenLaddning; } catch (e) { recept = null; }
+try { recept = (await laddaRecept()).recept; } catch (e) { recept = null; }
 // G5: kategorierna gör felsvaren mer lika rätt svar. Går hämtningen fel spelar man utan kategori.
 // J1: omfang ger också nivåerna, så att leken börjar med de lägsta nivåerna.
 let kategorier = null, omfang = null;
@@ -450,8 +444,11 @@ function starta() {
   let scen = null;
   try { scen = new TeckenScen(duk, {}); } catch (e) { duk.hidden = true; $('webgl').hidden = false; }
 
+  // Tidslinjerna gäller för tecknaren som visas: de kompileras för scenens figur och görs om när den byts.
+  const figuren = () => (scen ? scen.L.figur : undefined);
   const tidslinjer = {};
-  for (const id of Object.keys(recept)) tidslinjer[id] = Tecken.kompilera(recept[id]);
+  const kompileraAlla = () => { for (const id of Object.keys(recept)) tidslinjer[id] = Tecken.kompilera(recept[id], { figur: figuren() }); };
+  kompileraAlla();
   let spel = null, t = 0, fart = 1, forraTid = 0, namn = [], grupper = [], aldrar = [], vinkel = 0;
   // H4: vald sort (app/sorter.js). sortT är sekunder sedan tecknet började visas, rundSlump lottas
   // en gång per runda så att Spegelns vy står still under rundan.
@@ -501,7 +498,7 @@ function starta() {
   /** Gör om frågan till en meningsrunda. Returnerar false (vanlig runda) när det inte går. */
   function gorVadSager(f) {
     const valj = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.vadsager ? Sort.RUNDSORTER.vadsager.valj : null;
-    const v = valj && window.Mening ? valj(meningar, Math.random) : null;
+    const v = valj ? valj(meningar, Math.random) : null;
     if (!v || !Array.isArray(v.alternativ) || v.alternativ.length !== 4) { delete f.vadsager; return false; }
     try { meningsTidslinje(v.mening); } catch (e) { delete f.vadsager; return false; }
     f.alternativ = v.alternativ.map((_, i) => VS_ID(i));
@@ -517,7 +514,7 @@ function starta() {
   /** Gör om frågan till en pusselrunda. Returnerar false (vanlig runda) när det inte går. */
   function gorPussla(f) {
     const valj = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.pussla ? Sort.RUNDSORTER.pussla.valj : null;
-    const p = valj && window.Mening && window.Pussla ? valj(meningar, Math.random) : null;
+    const p = valj && window.Pussla ? valj(meningar, Math.random) : null;
     if (!p || !Array.isArray(p.blandad) || p.blandad.length < 2) { delete f.pussla; return false; }
     try { meningsTidslinje(p.mening); } catch (e) { delete f.pussla; return false; }
     f.alternativ = [PUSSLA_RATT];
@@ -533,7 +530,7 @@ function starta() {
   /** Gör om frågan till en Fråga eller inte?-runda. Returnerar false (vanlig runda) när det inte går. */
   function gorFragaEllerInte(f) {
     const s = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.fragaellerinte ? Sort.RUNDSORTER.fragaellerinte : null;
-    const r = s && window.Mening && window.FragaEllerInte ? s.valj(meningar, Math.random) : null;
+    const r = s && window.FragaEllerInte ? s.valj(meningar, Math.random) : null;
     if (!r || !r.mening) { delete f.fragaellerinte; return false; }
     try { meningsTidslinje(r.mening); } catch (e) { delete f.fragaellerinte; return false; }
     f.alternativ = [FRAGA_JA, FRAGA_NEJ];
@@ -550,7 +547,7 @@ function starta() {
   /** Gör om frågan till en Svara i tecken-runda. Returnerar false (vanlig runda) när det inte går. */
   function gorSvaraITecken(f) {
     const s = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.svaraitecken ? Sort.RUNDSORTER.svaraitecken : null;
-    const r = s && window.Mening && window.SvaraITecken ? s.valj(meningar, Math.random, svaraSenaste) : null;
+    const r = s && window.SvaraITecken ? s.valj(meningar, Math.random, svaraSenaste) : null;
     if (!r || !r.mening) { delete f.svaraitecken; return false; }
     try { meningsTidslinje(r.mening); } catch (e) { delete f.svaraitecken; return false; }
     const n = spel.spelare.length;
@@ -567,18 +564,16 @@ function starta() {
   // bokstaveraTl är ordets tidslinje; den byggs i visaFraga efter bytTecknare (måtten följer figuren).
   let bokstaveraTl = null;
   function bokstaveraTidslinje(ord) {
-    const M = window.BokstaveraMotor;
-    if (!M || !handalfabet) throw new Error('Bokstavera saknas');
-    return M.bokstavera(ord, handalfabet);
+    if (!handalfabet) throw new Error('Bokstavera saknas');
+    return BokstaveraMotor.bokstavera(ord, handalfabet, { figur: figuren() });
   }
   /** Gör om frågan till en Bokstavera-runda. Returnerar false (vanlig runda) när det inte går. */
   function gorBokstavera(f) {
     const s = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.bokstavera ? Sort.RUNDSORTER.bokstavera : null;
     // K8: i kategorin Pekningar och personer stavas personernas namn (versaler), annars ordlistan.
-    const Pn = typeof TeckenPersoner !== 'undefined' ? TeckenPersoner : null;
-    const namn = Pn && Array.isArray(Pn.NAMN) && fragansKategori(f) === 'pekningar-personer'
-      ? Pn.NAMN.map((n) => n.toLocaleUpperCase('sv')) : undefined;
-    const r = s && window.BokstaveraMotor && handalfabet ? s.valj(handalfabet, Math.random, namn) : null;
+    const namn = fragansKategori(f) === 'pekningar-personer'
+      ? TeckenPersoner.NAMN.map((n) => n.toLocaleUpperCase('sv')) : undefined;
+    const r = s && handalfabet ? s.valj(handalfabet, Math.random, namn) : null;
     if (!r || !Array.isArray(r.alternativ) || r.alternativ.length !== 4 || !r.ord) { delete f.bokstavera; return false; }
     try { bokstaveraTidslinje(r.ord); } catch (e) { delete f.bokstavera; return false; }
     f.alternativ = r.alternativ.slice();
@@ -596,7 +591,7 @@ function starta() {
   function gorHurManga(f) {
     delete f.hurmanga;
     const s = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.hurmanga ? Sort.RUNDSORTER.hurmanga : null;
-    const r = s && window.Mening && window.Tal ? s.valj(recept, Math.random) : null;
+    const r = s ? s.valj(recept, Math.random) : null;
     if (!r || !Array.isArray(r.alternativ) || r.alternativ.length !== 4 || !Array.isArray(r.delar) || !r.delar.length) return false;
     try { meningsTidslinje(hurMangaMening(r.tal, r.delar)); } catch (e) { return false; }
     f.alternativ = r.alternativ.map(String);
@@ -716,7 +711,7 @@ function starta() {
   }
   /** Meningens tidslinje (motor/mening.js), en gång per mening. Hela recepten, även utkast. */
   function meningsTidslinje(m) {
-    if (!meningsTidslinjer[m.id]) meningsTidslinjer[m.id] = window.Mening.tidslinje(m, { recept, alfabet: handalfabet }); // K8: alfabetet till bokstaverade namn
+    if (!meningsTidslinjer[m.id]) meningsTidslinjer[m.id] = Mening.tidslinje(m, { recept, alfabet: handalfabet, figur: figuren() }); // K8: alfabetet till bokstaverade namn
     return meningsTidslinjer[m.id];
   }
   function meningMedId(id) {
@@ -751,9 +746,8 @@ function starta() {
   let lagring = null;
   try { lagring = window.localStorage; } catch (e) { /* ingen lagring */ }
   // K3: tecknaren byts vid varje ny fråga på alla nivåer, aldrig samma två gånger i rad.
-  // K8: tecknaren är en av de sex personerna (TeckenPersoner), klädd efter frågans kategori.
-  const U = typeof TeckenUtseende !== 'undefined' ? TeckenUtseende : null;
-  const Pers = typeof TeckenPersoner !== 'undefined' ? TeckenPersoner : null;
+  // K8: tecknaren är en av de sex personerna (motor/personer.js), klädd efter frågans kategori.
+  const Pers = TeckenPersoner;
   let forraTecknare = null;
   let fragaKategori; // K8: kategorin för frågan som visas (sätts före bytTecknare, som plugg.html)
   let fragaTeckenId; // K8: frågans tecken-id, så att tecken om att resa ger situationen resa
@@ -776,7 +770,7 @@ function starta() {
   }
   function bytTecknare() {
     if (!scen) return;
-    const egen = Pers && Pers.personISituation && typeof egenForTur === 'function' ? egenForTur() : null;
+    const egen = egenForTur();
     if (egen) {
       const sit = Pers.personISituation(Pers.NAMN[0], fragaKategori, fragaTeckenId);
       forraTecknare = Object.assign({}, egen, { situation: sit.situation, bakgrund: sit.bakgrund, rekvisita: sit.rekvisita });
@@ -785,9 +779,9 @@ function starta() {
       etikett.textContent = egen.spelare;
       etikett.hidden = false;
       const rekv = $('rekvisita');
-      const svg = Pers.rekvisitaSvg ? Pers.rekvisitaSvg(forraTecknare.rekvisita && forraTecknare.rekvisita.namn) : '';
+      const svg = Pers.rekvisitaSvg(forraTecknare.rekvisita && forraTecknare.rekvisita.namn);
       if (rekv) { rekv.innerHTML = svg; rekv.hidden = !svg; }
-    } else if (Pers && Pers.nastaInomSex && Pers.personISituation) {
+    } else {
       const namn = Pers.nastaInomSex(forraTecknare ? forraTecknare.id : null, Math.random);
       forraTecknare = Pers.personISituation(namn, fragaKategori, fragaTeckenId);
       duk.style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
@@ -796,17 +790,15 @@ function starta() {
       etikett.hidden = false; // bara när figuren ritas (utan WebGL returnerar vi ovan)
       // K8: situationens rekvisita i hörnet (döljs när situationen saknar rekvisita, t.ex. standard).
       const rekv = $('rekvisita');
-      const svg = Pers.rekvisitaSvg ? Pers.rekvisitaSvg(forraTecknare.rekvisita && forraTecknare.rekvisita.namn) : '';
+      const svg = Pers.rekvisitaSvg(forraTecknare.rekvisita && forraTecknare.rekvisita.namn);
       if (rekv) { rekv.innerHTML = svg; rekv.hidden = !svg; }
-    } else {
-      if (!U || !U.nastaTecknare) return;
-      forraTecknare = U.nastaTecknare(forraTecknare);
     }
     scen.utseende(forraTecknare);
     if (typeof window !== 'undefined') window.__tecknare = { id: forraTecknare.id, egen: !!forraTecknare.egen, spelare: forraTecknare.spelare || null,
       hud: forraTecknare.hud, har: forraTecknare.har, overdelFarg: forraTecknare.overdelFarg, kropp: forraTecknare.kropp };
-    // Måtten följer tecknaren (sattFigur), så tidslinjerna kompileras om efter bytet (som motor/index.html).
-    for (const id of Object.keys(recept)) tidslinjer[id] = Tecken.kompilera(recept[id]);
+    // Måtten följer tecknaren, så tidslinjerna kompileras om för den nya figuren (som motor/index.html).
+    kompileraAlla();
+    for (const id of Object.keys(meningsTidslinjer)) delete meningsTidslinjer[id];
   }
 
   // F4: inställningen 'Dölj utkast' sparas i localStorage.
@@ -1657,7 +1649,7 @@ function starta() {
     if (w > 0) dagensScen.storlek(w, w);
     const val = { zoom: 0.96, vy: 0 };
     if (installningar.vansterhant) val.spegel = true; // L8: samma spegling som i spelet
-    if (window.TeckenKontroll && TeckenKontroll.huvudUndan) val.huvudUndan = TeckenKontroll.huvudUndan(recept[dagensVal.id]);
+    val.huvudUndan = TeckenKontroll.huvudUndan(recept[dagensVal.id]);
     dagensScen.visa(tl, Math.min(t, tl.total + 0.35), val);
   }
   function dagensSpela() {
@@ -1776,7 +1768,7 @@ function starta() {
         t = Math.min(slut, t + dt * totFart);
         if (t >= slut && Sort && Sort.spelaOm(sortId, varvFart)) { t = 0; sortVarv += 1; }
         // K4: samma undanflyttning som motor/index.html (brätte in, skärm upp, hår bakåt vid huvudet).
-        const undan = !spel.fraga.bokstavera && recept[ritId] && window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(recept[ritId]) } : {};
+        const undan = !spel.fraga.bokstavera && recept[ritId] ? { huvudUndan: TeckenKontroll.huvudUndan(recept[ritId]) } : {};
         const val = { zoom: 0.96, vy: vinkel + sv.vinkel }; // vy: vinkel i grader runt y-axeln
         if (spel.fraga.baraMunnen) val.baraMunnen = true; // H2: närbild på munnen, händer och armar dolda
         // L8: vänsterhänt speglar med samma val.spegel (Tecken.speglaPose) som Spegeln-sorten.

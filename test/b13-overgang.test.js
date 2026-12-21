@@ -1,10 +1,9 @@
 // B13: tecken i följd glider ihop utan vila emellan (Tecken.kedja).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-require('../motor/engine.js');
-require('../motor/signs.js');
+const Tecken = require('../motor/engine.js');
+const TeckenRecept = require('./hjalp/data.js').recept;
 
-const { Tecken, TeckenRecept } = globalThis;
 const { V } = Tecken;
 
 function andlig(x, vag) {

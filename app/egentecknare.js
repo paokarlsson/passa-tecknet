@@ -17,15 +17,16 @@
  *
  * lagring är något med getItem/setItem/removeItem (standard globalThis.localStorage).
  * Allt sparas under nyckeln EgenTecknare.NYCKEL som ett objekt { spelarnamn: utseende }.
- * Filen kräver motor/utseende.js och motor/personer.js (i Node laddas de med require).
+ * Filen kräver motor/utseende.js och motor/personer.js: i Node laddas de med require, i
+ * webbläsaren lägger motor/global.js dem på window innan den här filen körs.
  */
 (function (root) {
   'use strict';
 
-  if (!root.TeckenUtseende && typeof require === 'function') require('../motor/utseende.js');
-  if (!root.TeckenPersoner && typeof require === 'function') require('../motor/personer.js');
-  const U = root.TeckenUtseende, P = root.TeckenPersoner;
-  if (!U || !P) throw new Error('egentecknare.js: ladda motor/utseende.js och motor/personer.js först');
+  const iNode = typeof module !== 'undefined' && module.exports;
+  const U = iNode ? require('../motor/utseende.js') : root.TeckenUtseende;
+  const P = iNode ? require('../motor/personer.js') : root.TeckenPersoner;
+  if (!U || !P) throw new Error('egentecknare.js: motorns tabeller saknas (motor/global.js lägger dem på window)');
 
   const NYCKEL = 'passa-tecknet-egentecknare';
   const FALT = ['hud', 'har', 'harfarg', 'overdelFarg', 'kropp'];

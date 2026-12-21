@@ -1,8 +1,7 @@
 // D4: minst tio frågemeningar med rätt frågeansikte (data/meningar.json).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-require('../motor/engine.js');
-const Mening = require('../motor/mening.js');
+const Mening = require('./hjalp/mening.js');
 const recept = require('../data/tecken.json');
 const data = require('../data/meningar.json');
 

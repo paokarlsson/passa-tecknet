@@ -2,10 +2,9 @@
 // de gränser som motorns övriga handformer använder. Formerna och riktningarna är ogranskade utkast.
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
+const Tecken = require('../motor/engine.js');
 const alfabet = require('../data/handalfabet.json');
 
-const { Tecken } = globalThis;
 const { V } = Tecken;
 const NYA = ['B', 'C', 'F', 'G', 'H', 'I', 'P', 'R', 'U', 'X', 'Y'];
 const BORDE_SAKNAS = [];   // J, Z, Å, Ä och Ö har rörelse; Q, Å, Ä och Ö lades till sist

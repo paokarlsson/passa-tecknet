@@ -1,40 +1,19 @@
-// C6: insugna kinder syns i närbilden. render3d.js har kindMarkering(ki, cx, y0, hw), en ren funktion
-// som ritaMun använder för kinderna. Modulen laddas headless med three från node_modules som i i11.
+// C6: insugna kinder syns i närbilden. Ritaren (motor/rita/mun.js) har kindMarkering(ki, cx, y0, hw),
+// en ren funktion som ritaMun använder för kinderna.
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const { pathToFileURL } = require('url');
 
-const MOTOR = path.join(__dirname, '..', 'motor');
-require(path.join(MOTOR, 'engine.js'));
-const T = globalThis.Tecken;
-const KALLA = fs.readFileSync(path.join(MOTOR, 'render3d.js'), 'utf8');
-
-let modul;
-async function ladda() {
-  if (modul) return modul;
-  const threeUrl = pathToFileURL(path.join(__dirname, '..', 'node_modules', 'three', 'build', 'three.module.js')).href;
-  const fil = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'c6k-')), 'render3d.mjs');
-  fs.writeFileSync(fil, KALLA.replace('./vendor/three.module.min.js', threeUrl));
-  const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => ({ addColorStop() {} })), set: (o, k, v) => { o[k] = v; return true; } });
-  globalThis.window = globalThis;
-  globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, addEventListener() {} }) };
-  modul = await import(pathToFileURL(fil).href);
-  return modul;
-}
+const T = require('../motor/engine.js');
+const { kindMarkering } = require('./hjalp/scen.js');
 
 const ARG = [50, 30, 27 * 0.6];
 
-test('neutral mun (ki 0) ger ingen kindmarkering', async () => {
-  const { kindMarkering } = await ladda();
+test('neutral mun (ki 0) ger ingen kindmarkering', () => {
   assert.deepStrictEqual(kindMarkering(0, ...ARG), []);
   assert.deepStrictEqual(kindMarkering(T.MUNFORM.vila.ki, ...ARG), []);
 });
 
-test('insugna kinder (ki < 0) ger synliga kindlinjer på båda sidor', async () => {
-  const { kindMarkering } = await ladda();
+test('insugna kinder (ki < 0) ger synliga kindlinjer på båda sidor', () => {
   const d = kindMarkering(T.MUNFORM.insugna.ki, ...ARG);
   assert.ok(T.MUNFORM.insugna.ki < 0);
   assert.strictEqual(d.length, 2);
@@ -48,8 +27,7 @@ test('insugna kinder (ki < 0) ger synliga kindlinjer på båda sidor', async () 
   }
 });
 
-test('insugna kinder skalar med styrkan', async () => {
-  const { kindMarkering } = await ladda();
+test('insugna kinder skalar med styrkan', () => {
   const svag = kindMarkering(-0.5, ...ARG), stark = kindMarkering(-1, ...ARG);
   assert.strictEqual(svag.length, 2);
   const djup = (x) => Math.abs(x.x0 - x.kx);
@@ -60,8 +38,7 @@ test('insugna kinder skalar med styrkan', async () => {
   assert.strictEqual(kindMarkering(viaStyrka, ...ARG).length, 2);
 });
 
-test('insugna och uppblåsta kinder ritas olika', async () => {
-  const { kindMarkering } = await ladda();
+test('insugna och uppblåsta kinder ritas olika', () => {
   const in_ = kindMarkering(-1, ...ARG), upp = kindMarkering(1, ...ARG);
   assert.strictEqual(upp.length, 2);
   assert.ok(upp.every((x) => x.typ === 'bage'));

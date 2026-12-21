@@ -1,19 +1,27 @@
 // B3: recepten i data/tecken.json ger samma tidslinjer som originalrecepten.
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
-require('../motor/signs.js');
+const Tecken = require('../motor/engine.js');
+const { Receptbok, laddaRecept } = require('../motor/ladda.js');
+const TeckenRecept = require('./hjalp/data.js').recept;
 require('./fixtur/recept-original.js');
 
-const json = globalThis.TeckenRecept;
+const json = TeckenRecept;
 const original = globalThis.TeckenReceptOriginal;
 // B38: de 6 ursprungliga tecknen. Jämförelsen mot originalrecepten gäller bara dem;
 // antalet tecken i övrigt läses ur data/tecken.json.
 const URSPRUNGLIGA = ['hej', 'tack', 'bil', 'äta', 'dricka', 'kaffe'];
 const ANTAL = Object.keys(require('../data/tecken.json')).length;
+const STANDARD = Tecken.skapaFigur();   // standardtecknarens figur
 
 test('recepten laddas ur data/tecken.json', async () => {
-  assert.strictEqual(await globalThis.TeckenLaddning, json);
+  const lasta = [];
+  const bok = new Receptbok(async (namn) => { lasta.push(namn); return require('../data/' + namn + '.json'); });
+  const recept = await bok.laddaAlla();
+  assert.deepStrictEqual(lasta, ['tecken']);
+  assert.strictEqual(recept, bok.recept);
+  assert.deepStrictEqual(recept, require('../data/tecken.json'));
+  assert.deepStrictEqual(bok.fel, []);
   assert.deepStrictEqual(json, require('../data/tecken.json'));
 });
 
@@ -68,49 +76,46 @@ test('antalet tecken läses ur data/tecken.json och de ursprungliga finns kvar',
 
 for (const id of URSPRUNGLIGA) {
   test(`${id}: samma tidslinje från JSON som från originalet`, () => {
-    globalThis.Tecken.sattFigur();
     // Utan de nya ansiktsfälten (som kan flytta händer i ansiktet) ska tidslinjen vara identisk.
-    const tl = (r) => { const t = globalThis.Tecken.kompilera(r); const ut = Object.assign({}, t); for (const f of NYA_FALT) if (!(f in original[id])) delete ut[f]; return ut; };
+    const tl = (r) => { const t = Tecken.kompilera(r, { figur: STANDARD }); const ut = Object.assign({}, t); for (const f of NYA_FALT) if (!(f in original[id])) delete ut[f]; return ut; };
     assert.deepStrictEqual(tl(jamforbar(json[id], original[id])), tl(original[id]));
   });
 }
 
-// Testarens tillägg: webbläsarvägen i signs.js.
-const fs = require('node:fs');
+// Testarens tillägg: hämtningen med fetch (motor/ladda.js), som i webbläsaren.
 const path = require('node:path');
-const vm = require('node:vm');
+const { pathToFileURL } = require('node:url');
 
-test('signs.js i webbläsaren hämtar ../data/tecken.json relativt till skriptet', async () => {
-  const kod = fs.readFileSync(path.join(__dirname, '..', 'motor', 'signs.js'), 'utf8');
-  const hamtade = [];
-  const fonster = {
-    document: { currentScript: { src: 'https://exempel.se/passa/motor/signs.js' } },
-    location: { href: 'https://exempel.se/passa/motor/index.html' },
-    URL,
-    fetch: async (u) => { hamtade.push(String(u)); return { ok: true, json: async () => JSON.parse(JSON.stringify(json)) }; },
-  };
-  fonster.window = fonster;
-  vm.runInNewContext(kod, fonster);
-  const r = await fonster.TeckenLaddning;
-  assert.deepStrictEqual(hamtade, ['https://exempel.se/passa/data/tecken.json']);
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(r)), json);
-  assert.strictEqual(fonster.TeckenRecept, r);
+/** Kör fn med globalThis.fetch utbytt mot en låtsas som svarar med svar(adress). */
+async function medFetch(svar, fn) {
+  const riktig = globalThis.fetch, hamtade = [];
+  globalThis.fetch = async (u) => { hamtade.push(String(u)); return svar(String(u)); };
+  try { return await fn(hamtade); } finally { globalThis.fetch = riktig; }
+}
+
+test('laddaRecept hämtar ../data/tecken.json relativt till motorn', async () => {
+  const svar = () => ({ ok: true, json: async () => JSON.parse(JSON.stringify(json)) });
+  await medFetch(svar, async (hamtade) => {
+    const bok = await laddaRecept();
+    const ladda = pathToFileURL(path.join(__dirname, '..', 'motor', 'ladda.js'));
+    assert.deepStrictEqual(hamtade, [new URL('../data/tecken.json', ladda).href]);
+    assert.ok(hamtade[0].endsWith('/data/tecken.json'));
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(bok.recept)), json);
+  });
+  // En annan bas (adressen till data/) ger filen under den.
+  await medFetch(svar, async (hamtade) => {
+    await laddaRecept(new URL('https://exempel.se/passa/data/'));
+    assert.deepStrictEqual(hamtade, ['https://exempel.se/passa/data/tecken.json']);
+  });
 });
 
-test('signs.js i webbläsaren löser löftet med tomma recept och sätter TeckenFel när filen saknas', async () => {
-  const kod = fs.readFileSync(path.join(__dirname, '..', 'motor', 'signs.js'), 'utf8');
-  const fonster = {
-    document: { currentScript: null },
-    location: { href: 'https://exempel.se/motor/qa.html' },
-    URL,
-    fetch: async () => ({ ok: false, status: 404 }),
-  };
-  fonster.window = fonster;
-  vm.runInNewContext(kod, fonster);
-  const r = await fonster.TeckenLaddning;
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(r)), {});
-  assert.strictEqual(fonster.TeckenFel.length, 1);
-  assert.match(fonster.TeckenFel[0], /404/);
+test('laddaRecept ger tomma recept och ett fel när filen saknas', async () => {
+  await medFetch(() => ({ ok: false, status: 404 }), async () => {
+    const bok = await laddaRecept();
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(bok.recept)), {});
+    assert.strictEqual(bok.fel.length, 1);
+    assert.match(bok.fel[0], /404/);
+  });
 });
 
 // B24 (sprint 33): kaffe har lexikonets attityd (02042), teamets val 2026-12-20, kan ändras av
@@ -123,7 +128,7 @@ test('B24: kaffe har lexikonets attityd och händerna centrerade', () => {
   assert.strictEqual(k.V.rikt, 'fram');
   assert.strictEqual(k.V.vrid, 'vänster');
   assert.deepStrictEqual(k.steg.map((s) => [s.typ, s.u, s.w]), [['cirkel', 'fram', 'vänster']]);
-  const tl = globalThis.Tecken.kompilera(k);
+  const tl = Tecken.kompilera(k, { figur: STANDARD });
   // Nyckel 2 är första nyckeln efter vilan. Mittpunkten mellan händerna ligger nära mittlinjen.
   const mitt = (tl.H[2].W[0] + tl.V[2].W[0]) / 2;
   assert.ok(Math.abs(mitt) < 0.02, `händernas mitt x=${mitt.toFixed(3)} m`);

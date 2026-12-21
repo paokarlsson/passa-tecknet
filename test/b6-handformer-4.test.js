@@ -6,11 +6,10 @@
 // Källa för formnamnen: Svenskt teckenspråkslexikon, Stockholms universitet, CC BY-NC-SA 4.0.
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
+const Tecken = require('../motor/engine.js');
 const { valideraRecept } = require('../motor/validera.js');
-require('../motor/kontroll.js');
+const TeckenKontroll = require('../motor/kontroll.js');
 
-const { Tecken } = globalThis;
 const { V } = Tecken;
 // Ny form -> närmaste befintliga form som symboler.json använder i dag.
 const PAR = { tupp: 'nyp', flyg: 'lill', mattRak: 'matt', tumvinkel: 'L' };
@@ -134,7 +133,7 @@ test('B6-4: ett minimalt recept per form godtas av validera.js och ger inga fel 
   for (const namn of NAMN) {
     const r = receptMed(namn);
     assert.deepStrictEqual(valideraRecept(r.ord, r), [], namn);
-    const res = globalThis.TeckenKontroll.kontrolleraTecken(r);
+    const res = TeckenKontroll.kontrolleraTecken(r);
     assert.deepStrictEqual(res.fel.map((f) => f.text || f.typ), [], namn);
     // Formbyte från en befintlig form till den nya godtas också.
     const b = receptMed('flat');

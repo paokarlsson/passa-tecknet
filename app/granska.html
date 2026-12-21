@@ -122,16 +122,13 @@
     <a href="./plugg.html">Till Pluggkort</a>
   </nav>
 </footer>
-<script src="../motor/engine.js"></script>
-<script src="../motor/validera.js"></script>
-<script src="../motor/signs.js"></script>
-<script src="../motor/kontroll.js"></script>
 <script src="spel.js"></script>
 <script src="granska.js"></script>
 <script type="module">
 // F2: granskningsläget som sida. Logiken (beslut, historik, export) ligger i granska.js,
 // här finns bara sidan: laddning, ritning med motorn, formuläret och localStorage.
 import { TeckenScen } from '../motor/render3d.js';
+import { Tecken, Kontroll, laddaRecept } from '../motor/index.js';
 
 const G = window.Granska;
 const NYCKEL = 'passa-tecknet-granskning';
@@ -163,8 +160,7 @@ function namn() { return $('namn').value.trim(); }
 // --- Ritning: två scener, helfigur och munnen i närbild (samma sikte som motor/qa.html). ---
 let hel = null, mun = null, tl = null, start = 0;
 function undan(r, val) {
-  const auto = window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(r) } : {};
-  return Object.assign(auto, val);
+  return Object.assign({ huvudUndan: Kontroll.huvudUndan(r) }, val);
 }
 function skapaScener() {
   try {
@@ -197,7 +193,7 @@ function visaTecken(i) {
   const ord = recept[id].ord || id;
   $('helfigur').setAttribute('aria-label', 'Tecknet ' + ord + ' i helfigur');
   $('munbild').setAttribute('aria-label', 'Munnen i närbild för tecknet ' + ord);
-  try { tl = Tecken.kompilera(recept[id]); } catch (e) { tl = null; }
+  try { tl = Tecken.kompilera(recept[id], { figur: hel ? hel.L.figur : undefined }); } catch (e) { tl = null; }
   start = performance.now();
   const p = g.tecken[id];
   $('kommentar').value = '';
@@ -362,7 +358,7 @@ async function dela() {
 }
 
 async function starta() {
-  try { recept = await window.TeckenLaddning; } catch (e) { recept = {}; }
+  try { recept = (await laddaRecept()).recept; } catch (e) { recept = {}; }
   ids = Object.keys(recept || {});
   if (!ids.length) { $('laddfel').hidden = false; return; }
   const lokal = lasLokalt();

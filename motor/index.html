@@ -212,20 +212,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 </main>
 
-<script src="engine.js"></script>
-<script src="validera.js"></script>
-<script src="signs.js"></script>
-<script src="utseende.js"></script>
-<script src="kontroll.js"></script>
 <script type="module">
 import { TeckenScen } from './render3d.js';
-await TeckenLaddning;
+import { Tecken, Utseende as U, Kontroll, laddaRecept } from './index.js';
 
-const U = TeckenUtseende;
+const TeckenRecept = (await laddaRecept()).recept;
 const $ = (id) => document.getElementById(id);
 const duk = $('duk');
 let tidslinjer = {};
-const kompileraAlla = () => { for (const id of Object.keys(TeckenRecept)) tidslinjer[id] = Tecken.kompilera(TeckenRecept[id]); };
+const kompileraAlla = (figur) => { for (const id of Object.keys(TeckenRecept)) tidslinjer[id] = Tecken.kompilera(TeckenRecept[id], { figur }); };
 
 // Receptet som läsbar text: små delar på en rad, större på flera.
 function receptText(v, djup = 0) {
@@ -258,7 +253,7 @@ const textAv = (v) => (v === true ? 'ja' : v === false ? 'nej' : String(v));
 function start(sparat) {
   const lage = Object.assign({ tecken: 'hej', fart: 1, vy: 0, bryn: 'recept', huvud: 'recept', kropp: 'recept', blick: 'recept', ansikte: 'recept', spegel: false, narbild: false, helfigur: false, utseende: null,
     spelar: !matchMedia('(prefers-reduced-motion: reduce)').matches }, sparat || {});
-  if (!Object.keys(TeckenRecept).length) return;           // inga giltiga recept: bara felrutan (från signs.js) visas
+  if (!Object.keys(TeckenRecept).length) return;           // inga giltiga recept: bara felrutan (från ladda.js) visas
   if (!TeckenRecept[lage.tecken]) lage.tecken = Object.keys(TeckenRecept)[0];
   if (!lage.utseende) { try { lage.utseende = JSON.parse(localStorage.getItem('teckenmotorn-tecknare')); } catch (e) { /* ingen sparad tecknare */ } }
   if (!lage.utseende) lage.utseende = U.FORVAL[0];
@@ -266,7 +261,7 @@ function start(sparat) {
 
   let scen;
   try { scen = new TeckenScen(duk, { utseende: lage.utseende }); } catch (e) { $('fel').style.display = 'flex'; return; }
-  kompileraAlla();
+  kompileraAlla(scen.L.figur);
   let t = lage.spelar ? 0 : tidslinjer[lage.tecken].slagStart + 0.1, senast = 0, drar = false;
 
   const passa = () => { const r = duk.getBoundingClientRect(); if (r.width > 0) scen.storlek(r.width, r.height); rita(); };
@@ -285,7 +280,7 @@ function start(sparat) {
       if (egetHuvud) { if (lage.huvud === 'neutral') delete r.huvud; else r.huvud = [lage.huvud]; }
       // C3: vald blick blir receptets blickspår, så att handlägena följer handen.
       if (egenBlick) { if (lage.blick === 'betraktare') delete r.blick; else r.blick = [lage.blick]; }
-      huvudCache[nyckel] = Tecken.kompilera(r);
+      huvudCache[nyckel] = Tecken.kompilera(r, { figur: scen.L.figur });
     }
     return huvudCache[nyckel];
   };
@@ -309,7 +304,7 @@ function start(sparat) {
       kropp = { kroppLage: kl };
     }
     // K4: samma undanflyttning som kontrollens kollision (brätte in, skärm upp, hår bakåt).
-    const undan = window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(TeckenRecept[lage.tecken]) } : {};
+    const undan = { huvudUndan: Kontroll.huvudUndan(TeckenRecept[lage.tecken]) };
     scen.visa(tl, t, Object.assign({ vy: lage.vy, spegel: lage.spegel }, bryn, huvud, kropp, undan, bild()));
     if (!drar) $('tidslinje').value = Math.round(1000 * t / tl.total);
     $('klocka').textContent = t.toFixed(1).replace('.', ',') + ' s';
@@ -341,7 +336,7 @@ function start(sparat) {
   };
   const bytTecknare = (u) => {
     lage.utseende = u;
-    scen.utseende(u); kompileraAlla(); for (const k of Object.keys(huvudCache)) delete huvudCache[k];
+    scen.utseende(u); kompileraAlla(scen.L.figur); for (const k of Object.keys(huvudCache)) delete huvudCache[k];
     try { localStorage.setItem('teckenmotorn-tecknare', JSON.stringify(u)); } catch (e) { /* går bra utan */ }
     visaVal(); rita();
   };
@@ -410,7 +405,6 @@ function start(sparat) {
     try { liten = new TeckenScen(c, { bredd: 144, hojd: 144, dpr: 1, utseende: U.FORVAL[0] }); } catch (e) { return; }
     U.FORVAL.forEach((f, i) => { liten.utseende(f); liten.visaVila({ zoom: 2.5, sikte: [0, 0.335, 0] }); bilder[i].src = c.toDataURL('image/png'); });
     liten.stang();
-    Tecken.sattFigur(scen.L.matt);                         // måtten är gemensamma: ställ tillbaka dem för den valda tecknaren
   };
 
   const varv = (nu) => {

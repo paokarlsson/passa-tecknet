@@ -1,13 +1,15 @@
 // Motortester: recepten kompilerar på alla förvalda tecknare utan NaN och inom räckhåll.
-const { test, after } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
-require('../motor/signs.js');
-require('../motor/utseende.js');
-require('../motor/kontroll.js');
+const Motor = require('../motor/engine.js');
+const TeckenRecept = require('./hjalp/data.js').recept;
+const TeckenUtseende = require('../motor/utseende.js');
+const TeckenKontroll = require('../motor/kontroll.js');
 
-const { Tecken, TeckenRecept, TeckenUtseende } = globalThis;
-const { V, FIG } = Tecken;
+// Utan angiven figur kompilerar testerna här för standardtecknarens figur (FIG).
+const FIG = Motor.skapaFigur();
+const Tecken = Object.assign({}, Motor, { kompilera: (recept, val) => Motor.kompilera(recept, Object.assign({ figur: FIG }, val)) });
+const { V } = Tecken;
 const MARGINAL = 0.005;
 // B38: antalet tecken läses ur data/tecken.json; B8-jämförelsen gäller de 6 ursprungliga.
 const URSPRUNGLIGA = ['hej', 'tack', 'bil', 'äta', 'dricka', 'kaffe'];
@@ -23,8 +25,6 @@ function arAndlig(x, vag) {
     for (const k of Object.keys(x)) arAndlig(x[k], `${vag}.${k}`);
   }
 }
-
-after(() => Tecken.sattFigur());
 
 test('motorn och recepten laddar', () => {
   assert.ok(Tecken && typeof Tecken.kompilera === 'function');
@@ -43,32 +43,28 @@ test('minst tio förvalda tecknare finns', () => {
 
 for (const u of TeckenUtseende.FORVAL) {
   test(`tecknare ${u.namn}`, () => {
-    try {
-      Tecken.sattFigur(TeckenUtseende.los(u).matt);
-      const arm = FIG.overarm + FIG.underarm + MARGINAL;
-      for (const [id, r] of Object.entries(TeckenRecept)) {
-        const namn = `${u.namn}/${id}`;
-        const tl = Tecken.kompilera(r);
-        arAndlig(tl, namn);
-        assert.ok(tl.total > 0, `${namn}: total ska vara > 0 (${tl.total})`);
-        assert.ok(tl.slagSlut > tl.slagStart, `${namn}: slagSlut (${tl.slagSlut}) ska vara > slagStart (${tl.slagStart})`);
-        assert.ok(Array.isArray(tl.H) && tl.H.length > 0, `${namn}: H är tom`);
-        assert.ok(Array.isArray(tl.V) && tl.V.length > 0, `${namn}: V är tom`);
-        for (const sida of ['H', 'V']) {
-          tl[sida].forEach((k, i) => {
-            const d = V.len(V.sub(k.W, FIG.axel[sida]));
-            assert.ok(d <= arm, `${namn}: handled utanför räckvidd (${d.toFixed(3)} > ${arm.toFixed(3)}) i ${sida}[${i}]`);
-          });
-        }
-        for (let i = 0; i < 20; i++) {
-          const t = (tl.total * i) / 19;
-          arAndlig(Tecken.poseVid(tl.H, t), `${namn}/poseVid(H, ${t.toFixed(3)})`);
-          arAndlig(Tecken.poseVid(tl.V, t), `${namn}/poseVid(V, ${t.toFixed(3)})`);
-          arAndlig(Tecken.munVid(tl.mun, t), `${namn}/munVid(${t.toFixed(3)})`);
-        }
+    const figur = TeckenUtseende.los(u).figur;
+    const arm = figur.overarm + figur.underarm + MARGINAL;
+    for (const [id, r] of Object.entries(TeckenRecept)) {
+      const namn = `${u.namn}/${id}`;
+      const tl = Tecken.kompilera(r, { figur });
+      arAndlig(tl, namn);
+      assert.ok(tl.total > 0, `${namn}: total ska vara > 0 (${tl.total})`);
+      assert.ok(tl.slagSlut > tl.slagStart, `${namn}: slagSlut (${tl.slagSlut}) ska vara > slagStart (${tl.slagStart})`);
+      assert.ok(Array.isArray(tl.H) && tl.H.length > 0, `${namn}: H är tom`);
+      assert.ok(Array.isArray(tl.V) && tl.V.length > 0, `${namn}: V är tom`);
+      for (const sida of ['H', 'V']) {
+        tl[sida].forEach((k, i) => {
+          const d = V.len(V.sub(k.W, figur.axel[sida]));
+          assert.ok(d <= arm, `${namn}: handled utanför räckvidd (${d.toFixed(3)} > ${arm.toFixed(3)}) i ${sida}[${i}]`);
+        });
       }
-    } finally {
-      Tecken.sattFigur();
+      for (let i = 0; i < 20; i++) {
+        const t = (tl.total * i) / 19;
+        arAndlig(Tecken.poseVid(tl.H, t), `${namn}/poseVid(H, ${t.toFixed(3)})`);
+        arAndlig(Tecken.poseVid(tl.V, t), `${namn}/poseVid(V, ${t.toFixed(3)})`);
+        arAndlig(Tecken.munVid(tl.mun, t), `${namn}/munVid(${t.toFixed(3)})`);
+      }
     }
   });
 }
@@ -76,22 +72,18 @@ for (const u of TeckenUtseende.FORVAL) {
 // B19 (sprint 28): räckviddstestet ovan kontrollerar bara nycklarna. Här kontrolleras
 // också marginalen med mellanprov (dt 1/120) över hela slaget via kontroll.js.
 test('räckvidd med mellanprov: alla recept × alla tecknare har marginal ≥ 0 (kontroll.js)', () => {
-  const K = globalThis.TeckenKontroll;
+  const K = TeckenKontroll;
   const fel = [];
   let antal = 0, minst = Infinity, varst = '';
-  try {
-    for (const u of TeckenUtseende.FORVAL) {
-      Tecken.sattFigur(TeckenUtseende.los(u).matt);
-      for (const [id, r] of Object.entries(TeckenRecept)) {
-        const res = K.rackvidd(r);
-        assert.ok(Number.isFinite(res.marginal), `${u.namn}/${id}: marginal är inte ett tal`);
-        if (res.marginal < minst) { minst = res.marginal; varst = `${u.namn}/${id}`; }
-        for (const f of res.fel) fel.push(`${u.namn}/${id}: ${f.typ} ${f.hand} ${f.varde.toFixed(3)} m vid ${f.t.toFixed(3)} s`);
-        antal++;
-      }
+  for (const u of TeckenUtseende.FORVAL) {
+    const figur = TeckenUtseende.los(u).figur;
+    for (const [id, r] of Object.entries(TeckenRecept)) {
+      const res = K.rackvidd(r, { figur });
+      assert.ok(Number.isFinite(res.marginal), `${u.namn}/${id}: marginal är inte ett tal`);
+      if (res.marginal < minst) { minst = res.marginal; varst = `${u.namn}/${id}`; }
+      for (const f of res.fel) fel.push(`${u.namn}/${id}: ${f.typ} ${f.hand} ${f.varde.toFixed(3)} m vid ${f.t.toFixed(3)} s`);
+      antal++;
     }
-  } finally {
-    Tecken.sattFigur();
   }
   assert.strictEqual(antal, ANTAL * TeckenUtseende.FORVAL.length, `${ANTAL} recept × ${TeckenUtseende.FORVAL.length} tecknare`);
   assert.ok(ANTAL >= URSPRUNGLIGA.length && TeckenUtseende.FORVAL.length >= 10, `minst ${URSPRUNGLIGA.length} recept × 10 tecknare (${antal})`);
@@ -115,7 +107,7 @@ test('B8: befintliga recept ger identiska nycklar som före de nya stegen', () =
   for (const id of URSPRUNGLIGA) {
     const r = TeckenRecept[id];
     assert.ok(r, `${id} saknas`);
-    const h = crypto.createHash('sha1').update(JSON.stringify(Object.assign(Tecken.kompilera(r), { bryn: undefined, huvud: undefined, blick: undefined }))).digest('hex');
+    const h = crypto.createHash('sha1').update(JSON.stringify(Object.assign(Tecken.kompilera(r), { bryn: undefined, huvud: undefined, blick: undefined, figur: undefined }))).digest('hex');
     assert.strictEqual(h, fore[id], `${id} har ändrade nycklar`);
   }
   assert.deepStrictEqual(Object.keys(fore).sort(), [...URSPRUNGLIGA].sort());

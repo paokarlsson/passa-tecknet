@@ -44,17 +44,31 @@ bekräfta. Tanken bakom trappan beskrivs i [Konceptet](docs/koncept.md).
 
 ## Motorn
 
-Motorn i `motor/` gör recept till rörelse och ritar en tecknare med three.js.
+Motorn i `motor/` gör recept till rörelse och ritar en tecknare med three.js. Den är
+ES-moduler utan byggsteg, globaler eller tillstånd, och körs likadant i webbläsaren och i
+Node (22.12 eller senare). Uppbyggnaden beskrivs i [docs/motor.md](docs/motor.md).
 
 | Fil | Vad |
 | --- | --- |
-| [motor/engine.js](motor/engine.js) | Recept till rörelse: handformer, lägen, armar (IK), mun och tidslinje. Global `Tecken`. |
-| [motor/signs.js](motor/signs.js) | Laddar recepten ur `data/tecken.json`. Globala `TeckenRecept` och löftet `TeckenLaddning`. |
-| [motor/utseende.js](motor/utseende.js) | Tecknarnas utseende och slumpning. Global `TeckenUtseende`. |
-| [motor/render3d.js](motor/render3d.js) | Ritar figuren med three.js (ES-modul). |
+| [motor/engine.js](motor/engine.js) | Kärnan (`motor/karna/`): recept till tidslinje (`kompilera`) och tidslinje till bildruta (`bildruta`). |
+| [motor/render3d.js](motor/render3d.js) | Ritaren (`motor/rita/`): `TeckenScen` ritar figuren med three.js. |
+| [motor/utseende.js](motor/utseende.js) | Tecknarnas utseende, mått och slumpning. |
+| [motor/ladda.js](motor/ladda.js) | Läser och validerar recepten ur `data/tecken.json`. |
 | [motor/validera.js](motor/validera.js) | Kontrollerar att recepten följer formatet. |
+| [motor/kontroll.js](motor/kontroll.js) | Mäter ett tecken: räckvidd, handled, fart, kollision, bild och kontakt. |
+| [motor/index.js](motor/index.js) | Alla moduler utom ritaren, samlade för import. |
 | [motor/index.html](motor/index.html) | Testsidan: välj tecken och tecknare, fart, vy och närbild. |
 | [motor/qa.html](motor/qa.html) | QA-arket för ett tecken: `motor/qa.html?ark=ID`. |
+
+```js
+import { TeckenScen } from './motor/render3d.js';
+import { Tecken, laddaRecept } from './motor/index.js';
+
+const { recept } = await laddaRecept();
+const scen = new TeckenScen(duk, {});
+const tl = Tecken.kompilera(recept.hej, { figur: scen.L.figur });
+scen.visa(tl, 0.4);
+```
 
 ## Recepten
 

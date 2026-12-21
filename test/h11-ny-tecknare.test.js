@@ -8,11 +8,11 @@ const assert = require('node:assert');
 const path = require('path');
 
 const MOTOR = path.join(__dirname, '..', 'motor');
-require(path.join(MOTOR, 'engine.js'));
-require(path.join(MOTOR, 'signs.js'));
-require(path.join(MOTOR, 'utseende.js'));
-require(path.join(MOTOR, 'kontroll.js'));
-const { Tecken: T, TeckenRecept: R, TeckenUtseende: U, TeckenKontroll: K } = globalThis;
+const Tecken = require('../motor/engine.js');
+const TeckenRecept = require('./hjalp/data.js').recept;
+const TeckenUtseende = require('../motor/utseende.js');
+const TeckenKontroll = require('../motor/kontroll.js');
+const T = Tecken, R = TeckenRecept, U = TeckenUtseende, K = TeckenKontroll;
 
 test('H11: samma frö ger samma tecknare och samma mått', () => {
   for (const fro of [0, 1, 60, 123456, 4294967295]) {
@@ -84,20 +84,16 @@ test('H11: 50 slumpade tecknare × alla recept ger 0 fel på räckvidd, handled 
   const recept = Object.entries(R);
   const fel = [];
   let antal = 0;
-  try {
-    for (let i = 0; i < 50; i++) {
-      const u = U.slumpa(0x6011 + i * 104729);
-      T.sattFigur(U.los(u).matt);
-      for (const [id, r] of recept) {
-        for (const k of ['rackvidd', 'handled', 'fart']) {
-          const res = K[k](r);
-          for (const f of res.fel) fel.push(`frö ${u.fro}/${id}: ${f.typ} ${f.hand} ${f.varde.toFixed(3)} vid ${f.t.toFixed(3)} s`);
-        }
-        antal++;
+  for (let i = 0; i < 50; i++) {
+    const u = U.slumpa(0x6011 + i * 104729);
+    const figur = U.los(u).figur;
+    for (const [id, r] of recept) {
+      for (const k of ['rackvidd', 'handled', 'fart']) {
+        const res = K[k](r, { figur });
+        for (const f of res.fel) fel.push(`frö ${u.fro}/${id}: ${f.typ} ${f.hand} ${f.varde.toFixed(3)} vid ${f.t.toFixed(3)} s`);
       }
+      antal++;
     }
-  } finally {
-    T.sattFigur();
   }
   assert.strictEqual(antal, recept.length * 50);
   assert.deepStrictEqual(fel, []);
@@ -107,7 +103,7 @@ test('H11: 50 slumpade tecknare × alla recept ger 0 fel på räckvidd, handled 
 });
 
 // Testaren sprint 60: den ritade kroppen (los().kropp, render3d) och rörelsemåtten (los().matt,
-// sattFigur och kontrollerna) ska vara samma kropp. Annars går handen in i en ritad rundare
+// figuren och kontrollerna) ska vara samma kropp. Annars går handen in i en ritad rundare
 // mage eller bröst vid kontakt, fast kontrollen (som mäter på mallens mått) är grön.
 test('H11: slumpad tecknares ritade kropp har samma mått som rörelserna (kroppsmallen)', () => {
   for (let i = 0; i < 300; i++) {
@@ -125,16 +121,12 @@ test('H11: slumpad tecknares ritade kropp har samma mått som rörelserna (kropp
 // Kofi 1–2 mm in i hatten i förstå (k4 provar bara figurernas egna huvudbonader).
 test('H11: 30 slumpade tecknare × alla recept ger 0 fel i kontrolleraTecken (kroppen)', () => {
   const fel = [];
-  try {
-    for (let i = 0; i < 30; i++) {
-      const u = U.slumpa(0x5160 + i * 7907);
-      T.sattFigur(U.los(u).matt);
-      for (const [id, r] of Object.entries(R)) {
-        for (const f of K.kontrolleraTecken(r).fel) fel.push(`frö ${u.fro} (${u.huvudbonad})/${id}: ${f.typ} ${f.text || f.varde}`);
-      }
+  for (let i = 0; i < 30; i++) {
+    const u = U.slumpa(0x5160 + i * 7907);
+    const figur = U.los(u).figur;
+    for (const [id, r] of Object.entries(R)) {
+      for (const f of K.kontrolleraTecken(r, { figur }).fel) fel.push(`frö ${u.fro} (${u.huvudbonad})/${id}: ${f.typ} ${f.text || f.varde}`);
     }
-  } finally {
-    T.sattFigur();
   }
   assert.deepStrictEqual(fel, []);
 });

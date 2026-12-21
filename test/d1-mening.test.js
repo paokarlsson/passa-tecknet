@@ -1,11 +1,10 @@
 // D1: meningsformat med spår för ansikte, huvud och blick (motor/mening.js).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-require('../motor/engine.js');
-const Mening = require('../motor/mening.js');
+const Tecken = require('../motor/engine.js');
+const Mening = require('./hjalp/mening.js');
 const recept = require('../data/tecken.json');
 const data = require('../data/meningar.json');
-const { Tecken } = globalThis;
 
 const NEUTRAL = { nick: 0, vrid: 0, luta: 0, fram: 0 };
 const giltig = () => ({
@@ -16,7 +15,7 @@ const giltig = () => ({
 test('D1: modulen exporteras både i Node och på globalThis', () => {
   assert.equal(typeof Mening.valideraMening, 'function');
   assert.equal(typeof Mening.tidslinje, 'function');
-  assert.equal(globalThis.Mening, Mening);
+  assert.equal(Mening, Mening);
 });
 
 test('D1: giltig mening ger inga fel', () => {

@@ -65,15 +65,12 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
     <a href="./om.html">Om Passa tecknet</a>
   </nav>
 </footer>
-<script src="../motor/engine.js"></script>
-<script src="../motor/validera.js"></script>
-<script src="../motor/utseende.js"></script>
-<script src="../motor/kontroll.js"></script>
 <script src="./klassrum.js"></script>
 <script type="module">
 // P5: tecknen visas med samma 3D-motor (TeckenScen) som övriga vyer. Bara granskade tecken visas,
 // så sidan har inget utkastmärke (se Klassrum.farVisas).
 import { TeckenScen } from '../motor/render3d.js';
+import { Tecken, Kontroll } from '../motor/index.js';
 
 (function () {
   const K = window.Klassrum;
@@ -109,7 +106,7 @@ import { TeckenScen } from '../motor/render3d.js';
     const tidslinjer = {};
     function tidslinje(id) {
       if (!(id in tidslinjer)) {
-        try { tidslinjer[id] = recept[id] ? Tecken.kompilera(recept[id]) : null; } catch (e) { tidslinjer[id] = null; }
+        try { tidslinjer[id] = recept[id] ? Tecken.kompilera(recept[id], { figur: scen ? scen.L.figur : undefined }) : null; } catch (e) { tidslinjer[id] = null; }
       }
       return tidslinjer[id];
     }
@@ -121,9 +118,7 @@ import { TeckenScen } from '../motor/render3d.js';
       if (!tl || document.hidden) { ritar = false; return; }
       const slut = tl.total + 0.35;
       tid = Math.min(slut, tid + dt);
-      const kontroll = window.TeckenKontroll;
-      const val = { zoom: 0.96 };
-      if (kontroll && kontroll.huvudUndan) val.huvudUndan = kontroll.huvudUndan(recept[visat]);
+      const val = { zoom: 0.96, huvudUndan: Kontroll.huvudUndan(recept[visat]) };
       scen.visa(tl, tid, val);
       if (tid < slut) requestAnimationFrame(slinga); else ritar = false;
     };

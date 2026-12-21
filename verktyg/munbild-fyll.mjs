@@ -4,14 +4,13 @@
 // därmed ändras inget vid en andra körning. Delar sedan om data/kategorier/ (dela-tecken.mjs).
 // Körs med: node verktyg/munbild-fyll.mjs
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { dela } from './dela-tecken.mjs';
+import * as Munbild from '../motor/munbild.js';
 
 const rot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const data = path.join(rot, 'data');
-const Munbild = createRequire(import.meta.url)('../motor/munbild.js');
 
 export function harMun(r) {
   return r.mun !== undefined && r.mun !== null;

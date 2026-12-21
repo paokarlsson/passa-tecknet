@@ -1,9 +1,9 @@
 // D6: rytm och pauser i meningsformatet (motor/mening.js).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-require('../motor/engine.js');
-const T = globalThis.Tecken;
-const Mening = require('../motor/mening.js');
+const Tecken = require('../motor/engine.js');
+const T = Tecken;
+const Mening = require('./hjalp/mening.js');
 const data = require('../data/meningar.json');
 
 const avst = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);

@@ -1,10 +1,9 @@
 // B15: tempo (lugn, snabb, betonad) och krympande upprepning i recept.
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
-require('../motor/validera.js');
+const Tecken = require('../motor/engine.js');
+const ReceptValidering = require('../motor/validera.js');
 
-const { Tecken, ReceptValidering } = globalThis;
 const FORM = Object.keys(Tecken.HANDFORM)[0];
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 

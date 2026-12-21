@@ -3,10 +3,10 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-require('../motor/utseende.js');
-require('../motor/personer.js');
+const TeckenUtseende = require('../motor/utseende.js');
+const TeckenPersoner = require('../motor/personer.js');
 const E = require('../app/egentecknare.js');
-const U = globalThis.TeckenUtseende, P = globalThis.TeckenPersoner;
+const U = TeckenUtseende, P = TeckenPersoner;
 
 function minneslagring() {
   const d = new Map();

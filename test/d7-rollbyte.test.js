@@ -1,9 +1,9 @@
 // D7: rollbyte i meningsformatet (motor/mening.js).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-require('../motor/engine.js');
-const T = globalThis.Tecken;
-const Mening = require('../motor/mening.js');
+const Tecken = require('../motor/engine.js');
+const T = Tecken;
+const Mening = require('./hjalp/mening.js');
 const data = require('../data/meningar.json');
 
 const mening = (plats, extra) => Object.assign({
@@ -36,7 +36,7 @@ for (const [plats, tecken] of [['vanster', 1], ['fram-vanster', 1], ['hoger', -1
     assert.ok(nara(T.blickVid(tl.blick, efter).x, 0));
     assert.ok(nara(T.kroppVid(tl, tl.total).vrid, 0));
     // Axeln följer kroppen: högeraxeln står annorlunda under spannet än före.
-    const S = (t) => T.poseVid(tl.H, t).S;
+    const S = (t) => T.axelVid(tl, 'H', t);
     assert.ok(S(mitt(tl, 2)) && Math.abs(S(mitt(tl, 2))[2] - S(mitt(tl, 0))[2]) > 1e-3);
   });
 }

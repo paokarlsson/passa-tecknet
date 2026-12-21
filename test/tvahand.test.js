@@ -3,11 +3,10 @@
 // steg, inte dess startposition. Mäts med kontrollen från B20 (TeckenKontroll.kontaktfel).
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
-require('../motor/kontroll.js');
+const Tecken = require('../motor/engine.js');
+const TeckenKontroll = require('../motor/kontroll.js');
 const { valideraRecept } = require('../motor/validera.js');
 
-const { Tecken, TeckenKontroll } = globalThis;
 const GRANS_MM = 10;
 
 // Testrecept (finns bara här, inte i data/tecken.json). Högerhandens flata vilar på
@@ -240,7 +239,7 @@ const utanNaN = (tl) => {
   for (const sp of [tl.H, tl.V]) for (const k of sp) for (const v of [...k.W, ...k.d, ...k.n]) assert.ok(Number.isFinite(v), 'NaN eller oändligt i spåret');
 };
 const inomRackhall = (tl) => {
-  const F = Tecken.FIG, max = F.overarm + F.underarm + 0.01;
+  const F = Tecken.GRUNDFIGUR, max = F.overarm + F.underarm + 0.01;
   for (const [sp, ax] of [[tl.H, F.axel.H], [tl.V, F.axel.V]]) {
     for (const k of sp) assert.ok(Tecken.V.len(Tecken.V.sub(k.W, ax)) <= max, 'handleden ligger inom räckhåll');
   }

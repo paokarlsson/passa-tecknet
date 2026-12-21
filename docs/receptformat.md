@@ -121,7 +121,7 @@ Lägena används i `start.lage`, `start.kontakt`, `mot`/`kontakt` i kontaktsteg 
 
 - **Fasta kroppslägen**: `axel` (axelns framsida) och `höft` (höftens framsida). Båda ligger på
   samma sida som handen och speglas för vänsterhanden, som `kind` och `bröstsida`. De följer
-  figurens mått (`sattFigur`: axelbredd, bålbredd och magdjup).
+  figurens mått (`skapaFigur`: axelbredd, bålbredd och magdjup).
 - **Lägen på den andra (passiva) armen**: `överarm`, `armbåge`, `underarm`, `handled` och
   `handrygg`. De är inga fasta punkter utan räknas ur den andra armens pose
   (`Tecken.armLage(namn, pose, sida)`, listan i `Tecken.ARMLAGEN`):
@@ -209,7 +209,7 @@ och bara ange det som skiljer, till exempel handform, läge eller rörelse:
   slås ihop fält för fält, listor (`steg`, `stegV` ...) och andra värden ersätts helt, och
   `null` tar bort ett fält ur grunden.
 - Arv i flera led går bra (c ärver b som ärver a).
-- Arvet löses upp när recepten laddas (`TeckenArv.losUppArv` i `motor/signs.js`). Resten av
+- Arvet löses upp när recepten laddas (`losUppArv` i `motor/arv.js`). Resten av
   motorn ser bara färdiga recept utan `arver`.
 - Valideringen (`valideraAlla` och `delaUpp`) löser upp arvet och validerar det färdiga
   receptet. Okänt grundrecept (`x: arver: okänt grundrecept 'y'`) och cirkulärt arv

@@ -4,19 +4,11 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
 
 const rot = path.join(__dirname, '..');
 
-/** Kör utseende.js och personer.js i en egen vm-kontext, som i webbläsaren. */
-function personer() {
-  const ctx = vm.createContext({ console, Math });
-  ctx.globalThis = ctx;
-  for (const f of ['utseende.js', 'personer.js']) {
-    vm.runInContext(fs.readFileSync(path.join(rot, 'motor', f), 'utf8'), ctx, { filename: f });
-  }
-  return ctx.TeckenPersoner;
-}
+/** Personerna ur motor/personer.js. */
+const personer = () => require('../motor/personer.js');
 
 test('K8: kortkategorierna ger olika rekvisita, kategori utan situation ger tom sträng', () => {
   const P = personer();

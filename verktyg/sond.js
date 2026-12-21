@@ -2,19 +2,18 @@
 // Skriver ut geometrimått för alla recept och tecknare. Läser bara repot.
 const path = require('path');
 const REPO = path.join(__dirname, '..');
-require(REPO + '/motor/engine.js');
-require(REPO + '/motor/signs.js');
-require(REPO + '/motor/utseende.js');
-const { Tecken: T, TeckenRecept: R, TeckenUtseende: U } = globalThis;
-const { V, FIG, LAGE } = T;
+const T = require(REPO + '/motor/engine.js');
+const U = require(REPO + '/motor/utseende.js');
+const R = require(REPO + '/data/tecken.json');
+const { V } = T;
 const deg = (r) => r * 180 / Math.PI;
 const ang = (a, b) => deg(Math.acos(Math.max(-1, Math.min(1, V.dot(V.norm(a), V.norm(b))))));
 
 // Alla punkter på handen (leder) i världen, via render-vägen (armbage klämmer handleden).
-function hand(pose, sida) {
+function hand(pose, sida, FIG) {
   const Sx = FIG.axel[sida > 0 ? 'H' : 'V'];
-  const { E, W } = T.armbage(Sx, pose.W, sida, pose.phi);
-  const g = T.handGeom(W, pose.d, pose.n, sida, pose.form);
+  const { E, W } = T.armbage(Sx, pose.W, sida, pose.phi, FIG);
+  const g = T.handGeom(W, pose.d, pose.n, sida, pose.form, FIG);
   const pts = [W, g.mitt, ...g.fingrar.flatMap((f) => f.pts), ...g.tumme.pts];
   return { Sx, E, W, g, pts, klamd: V.len(V.sub(W, pose.W)) };
 }
@@ -43,24 +42,24 @@ function kontaktNycklar(r) {
 }
 function mal(s, tl) {
   const namn = s.kontakt || s.mot;
-  if (namn === 'andra') { const p = T.poseVid(tl.V, tl.slagStart); const h = hand(p, -1); const m0 = h.g.delar[s.andraDel || 'rygg']; return s.flytt ? V.add(m0, s.flytt) : m0; }
-  let m = LAGE[namn]; if (s.flytt) m = V.add(m, s.flytt);
+  if (namn === 'andra') { const p = T.poseVid(tl.V, tl.slagStart); const h = hand(p, -1, tl.figur); const m0 = h.g.delar[s.andraDel || 'rygg']; return s.flytt ? V.add(m0, s.flytt) : m0; }
+  let m = tl.figur.lage[namn]; if (s.flytt) m = V.add(m, s.flytt);
   if (s.lyft) m = V.mad(m, T.hall(s.lyftHall || 'fram'), s.lyft);
   return m;
 }
 
 const rad = [];
 for (const u of U.FORVAL) {
-  const L = U.los(u); T.sattFigur(L.matt);
+  const L = U.los(u), FIG = L.figur, LAGE = FIG.lage;
   const huvudR = FIG.huvudR.map((x) => x * FIG.huvudSkala);
   for (const [id, r] of Object.entries(R)) {
-    const tl = T.kompilera(r);
+    const tl = T.kompilera(r, { figur: FIG });
     const res = { tecknare: u.namn, id, rackMarg: 1e9, klamd: 0, handledMax: 0, armbageMin: 180, vMax: 0, vHopp: 0, huvudIn: 0, balIn: 0, handHand: 1e9, utanforBild: 0, bakomKropp: 0, kontaktFel: [] };
     const arm = FIG.overarm + FIG.underarm;
     const dt = 1 / 240; let prev = null, prevV = null;
     for (let t = 0; t <= tl.total; t += dt) {
       const H = T.poseVid(tl.H, t), Vp = T.poseVid(tl.V, t);
-      const hh = hand(H, 1), hv = hand(Vp, -1);
+      const hh = hand(H, 1, FIG), hv = hand(Vp, -1, FIG);
       const iSlag = t >= tl.slagStart - 0.05 && t <= tl.slagSlut + 0.05;
       const aktiva = (r.hander === 'båda' || r.V) ? [[hh, H], [hv, Vp]] : [[hh, H]];
       for (const [h, pose] of aktiva) {
@@ -89,14 +88,14 @@ for (const u of U.FORVAL) {
     // Kontakt verkligen uppnådd: handdelen ska ligga på målet vid kontaktnyckeln.
     for (const k of kontaktNycklar(r)) {
       const key = tl.H[2 + k.i];
-      const h = hand(key, 1), del = k.s.del || 'toppar';
+      const h = hand(key, 1, FIG), del = k.s.del || 'toppar';
       const avst = V.len(V.sub(h.g.delar[del], mal(k.s, tl)));
       res.kontaktFel.push(+(avst * 1000).toFixed(1));
     }
     rad.push(res);
   }
 }
-T.sattFigur();
+const STANDARD = T.skapaFigur();   // figuren med standardmåtten, för jämförelsen tecken emellan
 const sam = {};
 for (const r of rad) {
   const s = sam[r.id] || (sam[r.id] = { id: r.id, rackMargMin: 1e9, klamdMax: 0, handledMax: 0, armbageMin: 180, vMax: 0, vHopp: 0, huvudIn: 0, balIn: 0, handHand: 1e9, utanforBild: 0, kontaktMaxMm: 0 });
@@ -113,7 +112,7 @@ console.log('Kontaktavstånd per tecknare (mm) för äta:', rad.filter((r) => r.
 // Förväxlingsrisk: avstånd mellan tecken (handform + bana + orientering), standardfiguren.
 const drag = {};
 for (const [id, r] of Object.entries(R)) {
-  const tl = T.kompilera(r), N = 24, bana = [], orient = [];
+  const tl = T.kompilera(r, { figur: STANDARD }), N = 24, bana = [], orient = [];
   for (let i = 0; i < N; i++) { const t = tl.slagStart + (tl.slagSlut - tl.slagStart) * i / (N - 1); const p = T.poseVid(tl.H, t); bana.push(p.W); orient.push([p.d, p.n]); }
   const f = T.poseVid(tl.H, (tl.slagStart + tl.slagSlut) / 2).form;
   drag[id] = { bana, orient, form: [...f.f.flat(), ...f.t], tvaHand: !!(r.hander === 'båda' || r.V) };

@@ -239,11 +239,6 @@ main.ovar .pill{margin-top:var(--s-2)}
     <a href="./personer.html">Möt tecknarna</a>
   </nav>
 </footer>
-<script src="../motor/engine.js"></script>
-<script src="../motor/validera.js"></script>
-<script src="../motor/utseende.js"></script>
-<script src="../motor/personer.js"></script>
-<script src="../motor/kontroll.js"></script>
 <script src="./ikoner.js"></script>
 <script src="./installningar.js"></script>
 <script src="./kort.js"></script>
@@ -255,8 +250,8 @@ main.ovar .pill{margin-top:var(--s-2)}
 <script src="./ritpaus.js"></script>
 <script type="module">
 // I2: tecknen visas som 3D-figur i kortet (samma motor som spelet i index.html).
-import { TeckenScen } from '../motor/render3d.js';
-import { TeckenRutnat } from '../motor/render3d.js';
+import { TeckenScen, TeckenRutnat } from '../motor/render3d.js';
+import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
 
 (function () {
   const P = window.PluggSkarm, S = window.PassaSpel, K = window.Pluggkort, R = window.PluggRiktning;
@@ -289,34 +284,27 @@ import { TeckenRutnat } from '../motor/render3d.js';
     let rutnat = null; // I11: TeckenRutnat för ord-tecken, skapas första gången det behövs
     try { scen = new TeckenScen(duk, {}); } catch (e) { scen = null; duk.hidden = true; $('plugg-webgl').hidden = false; }
     // K3: tecknaren byts vid varje nytt kort, aldrig samma två gånger i rad.
-    // K8: tecknaren är en av de sex personerna (TeckenPersoner), klädd efter kortets kategori.
-    const U = typeof TeckenUtseende !== 'undefined' ? TeckenUtseende : null;
-    const Pers = typeof TeckenPersoner !== 'undefined' ? TeckenPersoner : null;
+    // K8: tecknaren är en av de sex personerna (motor/personer.js), klädd efter kortets kategori.
     let forraTecknare = null;
     let kortKategori; // K8: kategorin för kortet som visas (sätts i visaKort)
     let kortTeckenId; // K8: tecken-id för kortet som visas (resa eller väder inom resa-vader)
     function bytTecknare() {
-      if (Pers && Pers.nastaInomSex && Pers.personISituation) {
-        const namn = Pers.nastaInomSex(forraTecknare ? forraTecknare.id : null, Math.random);
-        forraTecknare = Pers.personISituation(namn, kortKategori, kortTeckenId);
-        duk.style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
-        const etikett = $('personnamn');
-        etikett.textContent = namn;
-        etikett.hidden = !scen;
-        // K8: situationens rekvisita i hörnet (döljs när situationen saknar rekvisita, t.ex. standard,
-        // och när figuren inte ritas). SVG:n kommer bara från motorns fasta tabell.
-        const rekv = $('rekvisita');
-        const svg = Pers.rekvisitaSvg ? Pers.rekvisitaSvg(forraTecknare.rekvisita && forraTecknare.rekvisita.namn) : '';
-        if (rekv) { rekv.innerHTML = svg; rekv.hidden = !svg || !scen; }
-      } else {
-        if (!U || !U.nastaTecknare) return;
-        forraTecknare = U.nastaTecknare(forraTecknare);
-      }
-      if (forraTecknare && forraTecknare.bakgrund) $('rutnat-duk').style.background = forraTecknare.bakgrund.farg;
+      const namn = Pers.nastaInomSex(forraTecknare ? forraTecknare.id : null, Math.random);
+      forraTecknare = Pers.personISituation(namn, kortKategori, kortTeckenId);
+      duk.style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
+      const etikett = $('personnamn');
+      etikett.textContent = namn;
+      etikett.hidden = !scen;
+      // K8: situationens rekvisita i hörnet (döljs när situationen saknar rekvisita, t.ex. standard,
+      // och när figuren inte ritas). SVG:n kommer bara från motorns fasta tabell.
+      const rekv = $('rekvisita');
+      const svg = Pers.rekvisitaSvg(forraTecknare.rekvisita && forraTecknare.rekvisita.namn);
+      if (rekv) { rekv.innerHTML = svg; rekv.hidden = !svg || !scen; }
+      $('rutnat-duk').style.background = forraTecknare.bakgrund.farg;
       // I11: alla fyra rutorna får kortets tecknare (samma mått, så tidslinjerna delas med figuren).
       if (rutnat) for (let i = 0; i < 4; i++) rutnat.utseende(i, forraTecknare);
       if (scen) scen.utseende(forraTecknare);
-      // Måtten följer tecknaren (sattFigur), så tidslinjerna kompileras om efter bytet.
+      // Måtten följer tecknaren, så tidslinjerna kompileras om för den nya figuren efter bytet.
       for (const k of Object.keys(tidslinjer)) delete tidslinjer[k];
     }
     const tidslinjer = {};
@@ -324,7 +312,7 @@ import { TeckenRutnat } from '../motor/render3d.js';
     /** Tidslinjen för ett tecken, kompilerad första gången den behövs (null om receptet inte går att kompilera). */
     function tidslinje(id) {
       if (!(id in tidslinjer)) {
-        try { tidslinjer[id] = recept[id] ? Tecken.kompilera(recept[id]) : null; } catch (e) { tidslinjer[id] = null; }
+        try { tidslinjer[id] = recept[id] ? Tecken.kompilera(recept[id], { figur: scen ? scen.L.figur : undefined }) : null; } catch (e) { tidslinjer[id] = null; }
       }
       return tidslinjer[id];
     }
@@ -385,9 +373,7 @@ import { TeckenRutnat } from '../motor/render3d.js';
           slut = tl.total + 0.35;
           // L8: inställningens fart multiplicerar uppspelningstiden.
           tid = Math.min(slut, tid + dt * installningar.fart);
-          const kontroll = window.TeckenKontroll;
-          const undan = kontroll && kontroll.huvudUndan ? { huvudUndan: kontroll.huvudUndan(recept[visatTecken]) } : {};
-          const val = Object.assign({ zoom: 0.96 }, undan);
+          const val = { zoom: 0.96, huvudUndan: Kontroll.huvudUndan(recept[visatTecken]) };
           // L8: vänsterhänt speglar med samma val.spegel (Tecken.speglaPose) som Spegeln-sorten.
           if (installningar.vansterhant) val.spegel = true;
           scen.visa(tl, tid, val);
@@ -427,9 +413,7 @@ import { TeckenRutnat } from '../motor/render3d.js';
     }
     /** Värdena till TeckenScen.visa för ett tecken i rutnätet (samma som den stora figuren). */
     function rutnatVal(id) {
-      const kontroll = window.TeckenKontroll;
-      const val = { zoom: 0.96 };
-      if (kontroll && kontroll.huvudUndan) val.huvudUndan = kontroll.huvudUndan(recept[id]);
+      const val = { zoom: 0.96, huvudUndan: Kontroll.huvudUndan(recept[id]) };
       if (installningar.vansterhant) val.spegel = true;
       return val;
     }

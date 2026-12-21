@@ -1,8 +1,8 @@
 // D2: pekhanden siktar på platsen i rummet (motor/engine.js och motor/mening.js).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const T = require('../motor/engine.js') && globalThis.Tecken;
-const Mening = require('../motor/mening.js');
+const T = require('../motor/engine.js');
+const Mening = require('./hjalp/mening.js');
 const data = require('../data/meningar.json');
 
 const nara = (a, b, eps = 1e-9) => a.every((x, i) => Math.abs(x - b[i]) < eps);
@@ -40,9 +40,9 @@ test('pekningar på olika platser hamnar till vänster och höger om kroppen', (
 
 test('platsPunkt ligger framför kroppen och utgår från LAGE', () => {
   const fram = T.platsPunkt(Mening.PLATSER.fram);
-  assert.ok(fram[2] > T.LAGE.bröst[2] + 0.2);
-  assert.equal(fram[1], T.LAGE.neutralmitt[1]);
-  for (const r of Object.values(Mening.PLATSER)) assert.ok(T.platsPunkt(r)[2] >= T.LAGE.bröst[2] - 1e-9);
+  assert.ok(fram[2] > T.GRUNDFIGUR.lage.bröst[2] + 0.2);
+  assert.equal(fram[1], T.GRUNDFIGUR.lage.neutralmitt[1]);
+  for (const r of Object.values(Mening.PLATSER)) assert.ok(T.platsPunkt(r)[2] >= T.GRUNDFIGUR.lage.bröst[2] - 1e-9);
 });
 
 test('kedja utan platser är oförändrad', () => {

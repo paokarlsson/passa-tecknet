@@ -5,9 +5,7 @@ const assert = require('node:assert');
 const path = require('node:path');
 
 const rot = path.join(__dirname, '..');
-require(path.join(rot, 'motor/utseende.js'));
-require(path.join(rot, 'motor/personer.js'));
-const P = globalThis.TeckenPersoner;
+const P = require('../motor/personer.js');
 
 test('K8: varje situation utom standard ger en egen, säker inline-SVG', () => {
   const strangar = [];

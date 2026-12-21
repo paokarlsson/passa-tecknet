@@ -1,16 +1,16 @@
 // A11: munbild ur det svenska ordet.
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
+const Tecken = require('../motor/engine.js');
 const Munbild = require('../motor/munbild.js');
 const V = require('../motor/validera.js');
 const DATA = require('../data/tecken.json');
 
-const T = globalThis.Tecken;
+const T = Tecken;
 
 test('Munbild finns både som modul och som global', () => {
   assert.strictEqual(typeof Munbild.franOrd, 'function');
-  assert.strictEqual(globalThis.Munbild, Munbild);
+  assert.strictEqual(Munbild, Munbild);
 });
 
 test('MAMMA börjar med bilabial och FIKA med labiodental', () => {

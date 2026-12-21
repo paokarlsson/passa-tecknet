@@ -104,15 +104,16 @@ test('för litet eller felaktigt intervall ger RangeError', () => {
 });
 
 // Testaren (sprint 68): i webbläsaren finns ingen require, så modulen ska hämta Tal från window.
-test('i webbläsaren använder modulen window.Tal och sätter window.HurManga', () => {
+// Dit kommer Tal med bryggan motor/global.js, som sidan kör före de klassiska skripten.
+test('i webbläsaren använder modulen window.Tal (från motor/global.js) och sätter window.HurManga', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const vm = require('node:vm');
   const window = {};
+  require('../motor/global.js').installera(window);
+  assert.equal(window.Tal, require('../motor/tal.js'));
   const ctx = vm.createContext({ window });
-  for (const fil of ['motor/tal.js', 'app/hurmanga.js']) {
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', fil), 'utf8'), ctx, { filename: fil });
-  }
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'app/hurmanga.js'), 'utf8'), ctx, { filename: 'app/hurmanga.js' });
   assert.equal(typeof window.HurManga.fragaHurManga, 'function');
   const f = window.HurManga.fragaHurManga(mulberry32(7), { min: 0, max: 20 });
   kollaFraga(f, 0, 20);

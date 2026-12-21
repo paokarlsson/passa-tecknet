@@ -4,7 +4,6 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-require('../motor/engine.js');
 const { valideraRecept } = require('../motor/validera.js');
 const S = require('../app/spel.js');
 const R = require('../app/pluggriktning.js');

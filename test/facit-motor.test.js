@@ -67,7 +67,7 @@ test('motorfacit: ritaren ställer armens och handens delar i just de punkter mo
   const T = M.Tecken;
   for (const [prov, tecknare, spegel] of [['tva-stegv', 'standard', false], ['kropp', 'Jonas', false], ['kontakt-ansikte', 'Tage', true]]) {
     const s = nyScen(F.tecknarVal(M, tecknare));
-    const tl = T.kompilera(M.prov[prov]);
+    const tl = T.kompilera(M.prov[prov], { figur: s.L.figur });
     for (const andel of [0.3, 0.5, 0.7]) {
       const t = tl.total * andel;
       s.visa(tl, t, { spegel });
@@ -81,5 +81,4 @@ test('motorfacit: ritaren ställer armens och handens delar i just de punkter mo
     }
     s.stang();
   }
-  F.sattTecknare(M, 'standard');
 });

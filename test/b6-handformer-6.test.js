@@ -4,9 +4,8 @@
 // Källa för formnamnen: Svenskt teckenspråkslexikon, Stockholms universitet, CC BY-NC-SA 4.0.
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
+const Tecken = require('../motor/engine.js');
 
-const { Tecken } = globalThis;
 const { V } = Tecken;
 const NAMN = ['N', 'E', 'K'];
 

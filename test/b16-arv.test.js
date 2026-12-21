@@ -2,9 +2,10 @@
 // B16: ett recept kan ärva ett annat (arver: 'id').
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
+const Tecken = require('../motor/engine.js');
 const RV = require('../motor/validera.js');
-const { losUppArv, slaIhop } = require('../motor/signs.js');
+const { losUppArv, slaIhop } = require('../motor/arv.js');
+const TeckenRecept = require('./hjalp/data.js').recept;
 const alla = require('../data/tecken.json');
 
 const kopia = (x) => JSON.parse(JSON.stringify(x));
@@ -72,5 +73,5 @@ test('valideringen avvisar okänt grundrecept och cirkulärt arv', () => {
 });
 
 test('laddaren ger färdiga recept utan arver', () => {
-  for (const id of Object.keys(globalThis.TeckenRecept)) assert.strictEqual(globalThis.TeckenRecept[id].arver, undefined, id);
+  for (const id of Object.keys(TeckenRecept)) assert.strictEqual(TeckenRecept[id].arver, undefined, id);
 });

@@ -1,7 +1,7 @@
 // B4: receptvalidering ger begripliga fel med tecken-id och fältets sökväg.
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
+const Tecken = require('../motor/engine.js');
 const { valideraRecept, valideraAlla } = require('../motor/validera.js');
 const recept = require('../data/tecken.json');
 // B38: antalet tecken läses ur data/tecken.json; de 6 ursprungliga ska alltid finnas.
@@ -15,8 +15,8 @@ test('alla recept i data/tecken.json är giltiga', () => {
   for (const id of Object.keys(recept)) assert.deepStrictEqual(valideraRecept(id, recept[id]), [], id);
 });
 
-test('ReceptValidering sätts globalt', () => {
-  assert.strictEqual(typeof globalThis.ReceptValidering.valideraRecept, 'function');
+test('motor/validera.js exporterar valideringen', () => {
+  assert.strictEqual(typeof require('../motor/validera.js').valideraRecept, 'function');
 });
 
 // Varje mutation ska ge exakt ett fel som innehåller id, sökväg och beskrivning.
@@ -403,7 +403,7 @@ test('B18: del är inte tillåtet på ett håll-steg', () => {
 
 // Sprint 30 (B18): handdelar, orimliga tider och fält per stegtyp, före kompilera.
 const RV = require('../motor/validera.js');
-const T = globalThis.Tecken;
+const T = Tecken;
 
 test('B18: DELAR stämmer med engine.js handGeom().delar', () => {
   const g = T.handGeom([0, 0, 0], [0, 1, 0], [0, 0, 1], 1, T.handform('flat'));

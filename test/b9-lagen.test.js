@@ -5,9 +5,10 @@ const assert = require('node:assert');
 const path = require('path');
 
 const MOTOR = path.join(__dirname, '..', 'motor');
-require(path.join(MOTOR, 'engine.js'));
-require(path.join(MOTOR, 'validera.js'));
-const { Tecken: T, ReceptValidering: RV } = globalThis;
+const Tecken = require('../motor/engine.js');
+const ReceptValidering = require('../motor/validera.js');
+const T = Tecken, RV = ReceptValidering;
+const LAGE = T.GRUNDFIGUR.lage;
 
 const FASTA = ['axel', 'höft'];
 const ARM = ['överarm', 'underarm', 'handled', 'armbåge', 'handrygg'];
@@ -23,7 +24,7 @@ const medV = (namn) => ({
 });
 
 test('alla sju lägen finns: axel och höft i LAGE, armlägena i ARMLAGEN', () => {
-  for (const k of FASTA) assert.ok(Object.prototype.hasOwnProperty.call(T.LAGE, k), k);
+  for (const k of FASTA) assert.ok(Object.prototype.hasOwnProperty.call(LAGE, k), k);
   assert.deepStrictEqual([...T.ARMLAGEN].sort(), [...ARM].sort());
 });
 
@@ -56,25 +57,23 @@ test('axel och höft hamnar på handens sida och speglas för vänsterhanden', (
     const r = T.kompilera(Object.assign(medV(k), { V: undefined, hander: 'båda', start: { kontakt: k, del: 'toppar' }, steg: [{ typ: 'håll', tid: 0.2 }] }));
     const h = topp(T.poseVid(r.H, r.slagStart));
     const v = T.handGeom(...(() => { const p = T.poseVid(r.V, r.slagStart); return [p.W, p.d, p.n, -1, p.form]; })()).delar.toppar;
-    assert.ok(avst(h, T.LAGE[k]) < 1e-6, k + ' höger');
-    assert.ok(avst(v, [-T.LAGE[k][0], T.LAGE[k][1], T.LAGE[k][2]]) < 1e-6, k + ' vänster');
+    assert.ok(avst(h, LAGE[k]) < 1e-6, k + ' höger');
+    assert.ok(avst(v, [-LAGE[k][0], LAGE[k][1], LAGE[k][2]]) < 1e-6, k + ' vänster');
   }
-  assert.ok(T.LAGE.höft[1] < T.LAGE.mage[1] && T.LAGE.höft[0] < 0);
-  assert.ok(T.LAGE.axel[1] > T.LAGE.bröst[1] && T.LAGE.axel[0] < 0);
+  assert.ok(LAGE.höft[1] < LAGE.mage[1] && LAGE.höft[0] < 0);
+  assert.ok(LAGE.axel[1] > LAGE.bröst[1] && LAGE.axel[0] < 0);
 });
 
 test('höft följer figurens bålbredd', () => {
-  try {
-    T.sattFigur({ balBredd: 0.25 });
-    assert.ok(Math.abs(T.LAGE.höft[0] + 0.22) < 1e-9);
-  } finally { T.sattFigur(); }
-  assert.ok(Math.abs(T.LAGE.höft[0] + 0.17) < 1e-9);
+  assert.ok(Math.abs(T.skapaFigur({ balBredd: 0.25 }).lage.höft[0] + 0.22) < 1e-9);
+  assert.ok(Math.abs(T.skapaFigur().lage.höft[0] + 0.17) < 1e-9);
+  assert.ok(Math.abs(LAGE.höft[0] + 0.17) < 1e-9, 'grundfiguren har standardbredden');
 });
 
 test('armlägena ligger i rätt ordning längs den passiva armen', () => {
   const r = T.kompilera(medV('underarm'));
   const p = T.poseVid(r.V, r.slagStart);
-  const S = T.FIG.axel.V, { E } = T.armbage(S, p.W, -1, p.phi);
+  const S = T.GRUNDFIGUR.axel.V, { E } = T.armbage(S, p.W, -1, p.phi);
   const pkt = Object.fromEntries(ARM.map((k) => [k, T.armLage(k, p, -1)]));
   assert.ok(avst(pkt.överarm, S) < avst(pkt.överarm, p.W), 'överarm närmare axeln');
   assert.ok(avst(pkt.underarm, p.W) < avst(pkt.underarm, S), 'underarm närmare handleden');

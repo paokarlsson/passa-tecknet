@@ -1,8 +1,7 @@
 // C8: nekande huvudskakning över en hel fras (motordelen).
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
-const { Tecken } = globalThis;
+const Tecken = require('../motor/engine.js');
 
 const bas = (extra) => Object.assign({ form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' }, steg: [{ typ: 'för', hall: 'höger', tid: 0.8 }] }, extra);
 const NEUTRAL = { nick: 0, vrid: 0, luta: 0, fram: 0 };

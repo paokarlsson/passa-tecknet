@@ -1,8 +1,7 @@
 // D2: platser i rummet och referenter i meningsformatet (motor/mening.js).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-require('../motor/engine.js');
-const Mening = require('../motor/mening.js');
+const Mening = require('./hjalp/mening.js');
 
 const mening = () => ({
   id: 'kaffet-dar', svenska: 'Kaffet där, det dricker jag inte.',

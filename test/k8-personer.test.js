@@ -4,10 +4,10 @@ const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
 
-require('../motor/utseende.js');
-require('../motor/personer.js');
-const U = globalThis.TeckenUtseende;
-const P = globalThis.TeckenPersoner;
+const TeckenUtseende = require('../motor/utseende.js');
+const TeckenPersoner = require('../motor/personer.js');
+const U = TeckenUtseende;
+const P = TeckenPersoner;
 const omfang = require(path.join(__dirname, '..', 'data', 'omfang.json'));
 
 const DUKAR = ['#eef1f4', '#e3e8ec']; // samma som test/r7-kontrast.test.js

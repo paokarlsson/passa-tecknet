@@ -1,10 +1,10 @@
 // C6: munformer som inte kommer från svenskan.
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
+const Tecken = require('../motor/engine.js');
 const V = require('../motor/validera.js');
 
-const T = globalThis.Tecken;
+const T = Tecken;
 const NYA = ['spända', 'spetsade', 'sammanpressade', 'tungspets', 'luftpust', 'insugna'];
 const PARAM = Object.keys(T.MUNFORM.vila);
 const skiljer = (a, b) => PARAM.filter((n) => Math.abs(a[n] - b[n]) > 1e-9);

@@ -25,13 +25,11 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname, join, basename } from 'node:path';
-import { createRequire } from 'node:module';
 import { lasCsv, utdrag, PILOTLISTA, tackning, tackningsrad } from './lexikon.mjs';
 import { lex2recept } from './lex2recept.mjs';
+import { valideraRecept } from '../motor/validera.js';
 
 const rot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const require = createRequire(import.meta.url);
-const { valideraRecept } = require(join(rot, 'motor/validera.js'));
 
 // Dumpsökvägen från miljön vid inläsning (tom sträng om den saknas); valjKalla läser miljön på nytt.
 export const DUMP = process.env.LEXIKON_DUMP ?? '';

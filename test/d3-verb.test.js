@@ -1,9 +1,9 @@
 // D3: riktade verb som rör sig mellan två platser i meningsformatet (motor/mening.js).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-require('../motor/engine.js');
-const T = globalThis.Tecken;
-const Mening = require('../motor/mening.js');
+const Tecken = require('../motor/engine.js');
+const T = Tecken;
+const Mening = require('./hjalp/mening.js');
 const meningar = require('../data/meningar.json');
 
 const mening = (fran = 'vanster', till = 'hoger') => ({

@@ -2,7 +2,6 @@
 // Banorna är ogranskade utkast.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-require('../motor/engine.js');
 const alfabet = require('../data/handalfabet.json');
 const { bokstavera, bokstavsRecept, TAKT } = require('../motor/bokstavera.js');
 

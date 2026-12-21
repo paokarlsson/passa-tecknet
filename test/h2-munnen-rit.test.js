@@ -1,41 +1,23 @@
-// H2: val.baraMunnen i render3d.js. Händer och armar döljs och kameran siktar på munnen med en
-// närbildszoom. Utan valet är ritningen som förut. Testet bygger TeckenScen headless (som c4-blink-rit).
+// H2: val.baraMunnen i ritaren. Händer och armar döljs och kameran siktar på munnen med en
+// närbildszoom. Utan valet är ritningen som förut. Testet bygger TeckenScen utan WebGL (test/hjalp/scen.js).
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const { pathToFileURL } = require('url');
 
-const MOTOR = path.join(__dirname, '..', 'motor');
-require(path.join(MOTOR, 'engine.js'));
-require(path.join(MOTOR, 'signs.js'));
-require(path.join(MOTOR, 'utseende.js'));
-const KALLA = fs.readFileSync(path.join(MOTOR, 'render3d.js'), 'utf8');
+const Tecken = require('../motor/engine.js');
+const TeckenUtseende = require('../motor/utseende.js');
+const { THREE, nyScen } = require('./hjalp/scen.js');
 
-async function laddaScen() {
-  const threeUrl = pathToFileURL(path.join(__dirname, '..', 'node_modules', 'three', 'build', 'three.module.js')).href;
-  const fil = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'h2r-')), 'render3d.mjs');
-  fs.writeFileSync(fil, KALLA.replace('./vendor/three.module.min.js', threeUrl));
-  const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => ({ addColorStop() {} })), set: (o, k, v) => { o[k] = v; return true; } });
-  globalThis.window = globalThis;
-  globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, addEventListener() {} }) };
-  const THREE = await import(threeUrl);
-  const { TeckenScen } = await import(pathToFileURL(fil).href);
-  const scen = Object.create(TeckenScen.prototype);
-  scen.scen = new THREE.Scene();
-  scen.utseende(globalThis.TeckenUtseende.FORVAL[0]);
-  scen.kamera = new THREE.PerspectiveCamera(21, 1, 0.5, 14);
-  scen.renderer = { render() {} };
-  scen._hand = () => {};
-  return { scen, THREE };
+/** En riktig scen för första förvalet och figurens händer i vila. */
+function laddaScen() {
+  const scen = nyScen(TeckenUtseende.FORVAL[0]);
+  const vila = Tecken.kompilera({ ord: 'x', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [] }, { figur: scen.L.figur });
+  return { scen, THREE, poser: { H: Tecken.poseVid(vila.H, 0), V: Tecken.poseVid(vila.V, 0) } };
 }
 
 const kameraLage = (k) => ({ x: k.position.x, y: k.position.y, z: k.position.z, zoom: k.zoom });
-const poser = { H: null, V: null };
 
-test('H2: med baraMunnen är händerna osynliga och utan valet synliga', async () => {
-  const { scen } = await laddaScen();
+test('H2: med baraMunnen är händerna osynliga och utan valet synliga', () => {
+  const { scen, poser } = laddaScen();
   scen.visaPoser(poser, {});
   assert.strictEqual(scen.H.grupp.visible, true);
   assert.strictEqual(scen.Vh.grupp.visible, true);
@@ -47,8 +29,8 @@ test('H2: med baraMunnen är händerna osynliga och utan valet synliga', async (
   assert.strictEqual(scen.Vh.grupp.visible, true);
 });
 
-test('H2: kameran siktar på munnen med närbildszoom', async () => {
-  const { scen, THREE } = await laddaScen();
+test('H2: kameran siktar på munnen med närbildszoom', () => {
+  const { scen, poser } = laddaScen();
   scen.visaPoser(poser, {});
   const vanlig = kameraLage(scen.kamera);
   scen.visaPoser(poser, { baraMunnen: true });
@@ -64,8 +46,8 @@ test('H2: kameran siktar på munnen med närbildszoom', async () => {
   assert.ok(vanlig.y < munY, 'den vanliga kameran siktar lägre än munnen');
 });
 
-test('H2: utan baraMunnen är kameran oförändrad, och ett eget sikte går före', async () => {
-  const { scen } = await laddaScen();
+test('H2: utan baraMunnen är kameran oförändrad, och ett eget sikte går före', () => {
+  const { scen, poser } = laddaScen();
   scen.visaPoser(poser, {});
   const fore = kameraLage(scen.kamera);
   scen.visaPoser(poser, { baraMunnen: true });
@@ -78,8 +60,8 @@ test('H2: utan baraMunnen är kameran oförändrad, och ett eget sikte går för
   assert.ok(Math.abs(scen.kamera.position.y - 0.2 * s) < 1e-9, 'val.sikte vinner');
 });
 
-test('H2: ansiktet ritas som vanligt med baraMunnen (mun och bryn spelas)', async () => {
-  const { scen } = await laddaScen();
+test('H2: ansiktet ritas som vanligt med baraMunnen (mun och bryn spelas)', () => {
+  const { scen, poser } = laddaScen();
   scen.visaPoser(poser, { baraMunnen: true, blinkLage: 1, bryn: 1 });
   assert.ok(scen.huvud.ansikte.ogon.every(([oga]) => oga.scale.y < 0.1));
   assert.ok(scen.huvud.ansikte.mun.nyckel !== '', 'munnen ritades');

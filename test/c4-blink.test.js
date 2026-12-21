@@ -1,8 +1,7 @@
 // C4: blinkspår i motorn.
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
-const { Tecken } = globalThis;
+const Tecken = require('../motor/engine.js');
 
 const bas = { form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' }, steg: [{ typ: 'för', hall: 'höger', tid: 0.8 }] };
 const prov = (total, steg = 0.01) => { const ut = []; for (let t = 0; t <= total + 1e-9; t += steg) ut.push(t); return ut; };

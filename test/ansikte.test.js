@@ -1,9 +1,8 @@
 // C7 (sprint 23, AI-delen): frågeansikten byggda av bryn- och huvudspåren. Ogranskade utkast.
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
+const Tecken = require('../motor/engine.js');
 const { valideraRecept } = require('../motor/validera.js');
-const { Tecken } = globalThis;
 
 const bas = (extra) => Object.assign({ form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' }, steg: [{ typ: 'för', hall: 'höger', tid: 0.8 }] }, extra);
 const mitt = (tl) => (tl.slagStart + tl.slagSlut) / 2;

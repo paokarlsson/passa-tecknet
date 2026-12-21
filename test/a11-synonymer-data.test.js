@@ -5,7 +5,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-require('../motor/engine.js');
 const { valideraRecept } = require('../motor/validera.js');
 
 const rot = path.join(__dirname, '..');

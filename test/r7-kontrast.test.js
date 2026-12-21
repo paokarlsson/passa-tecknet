@@ -1,6 +1,6 @@
 // R7 (sprint 76, skärpt i sprint 77): kontrasten mellan tecknarduken (#duk) och tecknarna, i ljust
 // och mörkt läge. Dukens färg läses ur app/design.css (--duk-yta), tecknarnas färger ur motorn
-// (motor/utseende.js och konturfärgen i motor/render3d.js).
+// (motor/utseende.js och konturfärgen i motor/rita/grund.js).
 //
 // WCAG 1.4.11 (icke-textkontrast) kräver 3:1 mot den färg som ligger intill. Sedan sprint 77
 // (teamets val 2026-12-20, kan ändras av produktägaren) ska konturen och varje tecknares tröja och
@@ -11,11 +11,10 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-require('../motor/utseende.js');
-const U = globalThis.TeckenUtseende;
+const TeckenUtseende = require('../motor/utseende.js');
+const U = TeckenUtseende;
 const rot = path.join(__dirname, '..');
 const css = fs.readFileSync(path.join(rot, 'app', 'design.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const render = fs.readFileSync(path.join(rot, 'motor', 'render3d.js'), 'utf8');
 
 /** Hex (#rrggbb) -> relativ luminans enligt WCAG 2.x. */
 function luminans(hex) {
@@ -34,7 +33,7 @@ const dukYta = (del) => {
   return m && m[1].toLowerCase();
 };
 const LAGEN = { ljust: dukYta(css.slice(0, morkStart)), mörkt: dukYta(css.slice(morkStart)) || dukYta(css.slice(0, morkStart)) };
-const KONTUR = (/const KONTURFARG = '(#[0-9a-f]{6})'/i.exec(render) || [])[1];
+const KONTUR = require('../motor/rita/grund.js').KONTURFARG;
 
 test('--duk-yta finns i båda lägena och är ljus, lugn och omättad', () => {
   for (const [lage, hex] of Object.entries(LAGEN)) {
@@ -47,7 +46,7 @@ test('--duk-yta finns i båda lägena och är ljus, lugn och omättad', () => {
 });
 
 test('motorns kontur når minst 3:1 mot duken i båda lägena', () => {
-  assert.ok(KONTUR, 'KONTURFARG saknas i motor/render3d.js');
+  assert.match(KONTUR, /^#[0-9a-f]{6}$/i, 'KONTURFARG saknas i motor/rita/grund.js');
   for (const [lage, duk] of Object.entries(LAGEN)) {
     const k = kontrast(duk, KONTUR);
     assert.ok(k >= 3, `kontur mot duk i ${lage} läge: ${k.toFixed(2)}`);

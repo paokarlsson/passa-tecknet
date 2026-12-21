@@ -3,11 +3,10 @@
 // bojdTupp (böjda tupphanden U+10C92F). Mappningen i symboler.json och närbildskontrollen återstår.
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
+const Tecken = require('../motor/engine.js');
 const { valideraRecept } = require('../motor/validera.js');
-require('../motor/kontroll.js');
+const TeckenKontroll = require('../motor/kontroll.js');
 
-const { Tecken } = globalThis;
 const { V } = Tecken;
 const NYA = ['tre', 'D', 'bojdTupp'];
 const MAX_AVSTAND = 0.25;   // meter från handleden till en fingertopp
@@ -104,7 +103,7 @@ test('B6: ett minimalt recept med varje ny form godtas av valideraRecept och ger
   for (const namn of NYA) {
     const r = receptMed(namn);
     assert.deepStrictEqual(valideraRecept(r.ord, r), [], namn);
-    const res = globalThis.TeckenKontroll.kontrolleraTecken(r);
+    const res = TeckenKontroll.kontrolleraTecken(r);
     assert.deepStrictEqual(res.fel.map((f) => f.text || f.typ), [], namn);
   }
   // Formbyte till en ny form godtas också.

@@ -3,7 +3,6 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 
 const rot = path.join(__dirname, '..');
 const tecken = require('../data/tecken.json');
@@ -46,57 +45,57 @@ test('verktyget delar tecken utan kategori till ovrigt', async () => {
   assert.deepStrictEqual(ut, { k: { b: { x: 2 } }, ovrigt: { a: { x: 1 }, c: { x: 3 } } });
 });
 
-const signsSokvag = require.resolve('../motor/signs.js');
-function nyttSigns() {
-  delete require.cache[signsSokvag];
-  require('../motor/signs.js');
-  return globalThis.Signs;
+// Receptboken (motor/ladda.js) läser en kategori i taget med laddaKategori.
+const { Receptbok, hamtaFran } = require('../motor/ladda.js');
+/** En receptbok som läser data/<namn>.json från disk. lasta får namnen som hämtas. */
+function nyBok(lasta = []) {
+  return new Receptbok(async (namn) => { lasta.push(namn); return JSON.parse(fs.readFileSync(path.join(rot, 'data', namn + '.json'), 'utf8')); });
 }
 
-test('laddaKategori i Node lägger in kategorins recept och läser bara den filen', async () => {
-  const Signs = nyttSigns();
+test('laddaKategori lägger in kategorins recept och läser bara den filen', async () => {
+  const lasta = [];
+  const bok = nyBok(lasta);
   const id = omfang.kategorier[0].id;
   const fil = lasFil(id);
-  const ladda = Object.keys(require.cache).filter((p) => p.includes(path.join('data', 'kategorier')));
-  ladda.forEach((p) => delete require.cache[p]);
-  delete globalThis.TeckenRecept[Object.keys(fil)[0]];
-  const ut = await Signs.laddaKategori(id);
+  const ut = await bok.laddaKategori(id);
   assert.deepStrictEqual(Object.keys(ut).sort(), Object.keys(fil).sort());
-  for (const [k, r] of Object.entries(fil)) assert.deepStrictEqual(globalThis.TeckenRecept[k], r);
-  const lasta = Object.keys(require.cache).filter((p) => p.includes(path.join('data', 'kategorier')));
-  assert.deepStrictEqual(lasta.map((p) => path.basename(p)), [id + '.json']);
+  for (const [k, r] of Object.entries(fil)) assert.deepStrictEqual(bok.recept[k], r);
+  assert.deepStrictEqual(Object.keys(bok.recept).sort(), Object.keys(fil).sort(), 'inga andra recept laddades');
+  assert.deepStrictEqual(lasta, ['kategorier/' + id]);
+  // En kategori som redan är laddad hämtas inte igen.
+  assert.strictEqual(await bok.laddaKategori(id), ut);
+  assert.deepStrictEqual(lasta, ['kategorier/' + id]);
 });
 
 test('laddaKategori avvisar okänd kategori och ogiltigt namn', async () => {
-  const Signs = nyttSigns();
-  await assert.rejects(Signs.laddaKategori('finns-inte'));
-  await assert.rejects(Signs.laddaKategori('../tecken'));
-  await assert.rejects(Signs.laddaKategori(undefined));
+  const lasta = [];
+  const bok = nyBok(lasta);
+  await assert.rejects(bok.laddaKategori('finns-inte'));
+  lasta.length = 0;
+  await assert.rejects(bok.laddaKategori('../tecken'), /Ogiltigt kategorinamn/);
+  await assert.rejects(bok.laddaKategori(undefined), /Ogiltigt kategorinamn/);
+  assert.deepStrictEqual(lasta, [], 'ogiltiga namn hämtas aldrig');
 });
 
 test('laddaKategori i webbläsaren hämtar bara den kategorins fil med fetch', async () => {
   const id = omfang.kategorier[1].id;
   const hamtade = [];
-  const fonster = {
-    document: { currentScript: { src: 'https://exempel.se/motor/signs.js' } },
-    location: { href: 'https://exempel.se/app/index.html' },
-    URL, Promise, console,
-    fetch: async (u) => {
-      const sida = String(u);
-      hamtade.push(sida);
-      const m = /\/data\/(.+)$/.exec(sida);
-      const f = path.join(rot, 'data', m[1]);
-      return { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(f, 'utf8')) };
-    },
+  const riktig = globalThis.fetch;
+  globalThis.fetch = async (u) => {
+    const sida = String(u);
+    hamtade.push(sida);
+    const f = path.join(rot, 'data', /\/data\/(.+)$/.exec(sida)[1]);
+    if (!fs.existsSync(f)) return { ok: false, status: 404 };
+    return { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(f, 'utf8')) };
   };
-  fonster.window = fonster;
-  vm.createContext(fonster);
-  vm.runInContext(fs.readFileSync(path.join(rot, 'motor', 'signs.js'), 'utf8'), fonster);
-  await fonster.TeckenLaddning;
-  hamtade.length = 0;
-  fonster.TeckenRecept = {};
-  const ut = await fonster.Signs.laddaKategori(id);
-  assert.deepStrictEqual(hamtade, ['https://exempel.se/data/kategorier/' + id + '.json']);
-  assert.deepStrictEqual(Object.keys(fonster.TeckenRecept).sort(), Object.keys(lasFil(id)).sort());
-  assert.deepStrictEqual(Object.keys(ut).sort(), Object.keys(lasFil(id)).sort());
+  try {
+    const bok = new Receptbok(hamtaFran(new URL('https://exempel.se/data/')));
+    const ut = await bok.laddaKategori(id);
+    assert.deepStrictEqual(hamtade, ['https://exempel.se/data/kategorier/' + id + '.json']);
+    assert.deepStrictEqual(Object.keys(bok.recept).sort(), Object.keys(lasFil(id)).sort());
+    assert.deepStrictEqual(Object.keys(ut).sort(), Object.keys(lasFil(id)).sort());
+    await assert.rejects(bok.laddaKategori('finns-inte'), /Kunde inte läsa kategorin finns-inte: 404/);
+  } finally {
+    globalThis.fetch = riktig;
+  }
 });

@@ -2,10 +2,14 @@
 <style>body{margin:0;background:#fff}canvas{display:block}</style>
 <canvas id="gl" width="300" height="300" style="position:absolute;left:-9999px"></canvas>
 <canvas id="c"></canvas>
-<script src="engine.js"></script><script src="validera.js"></script><script src="signs.js"></script><script src="utseende.js"></script><script src="kontroll.js"></script><script src="../app/feedback.js"></script>
+<script src="../app/feedback.js"></script>
 <script type="module">
 import { TeckenScen } from './render3d.js';
-await TeckenLaddning;
+import { Tecken, Utseende, Kontroll, Validering, laddaRecept } from './index.js';
+
+const TeckenRecept = (await laddaRecept()).recept;
+// Sidan styrs utifrån (verktyg/shoot.py, verktyg/regelark.mjs och webbtesterna), så det som de läser läggs på window.
+Object.assign(window, { TeckenRecept, TeckenUtseende: Utseende });
 // F3: granskningsstatus, laddas relativt som tecken.json. Saknas filen räknas allt som utkast.
 const STATUSTEXT = { utkast: 'utkast, maskinomvandlat, ogranskat', granskat: 'granskat – inte godkänt än', godkant: 'godkänt' };
 let granskning = { version: 1, tecken: {} };
@@ -37,15 +41,16 @@ function klistra(ctx, i, r, cell, text) {
 // K4: samma undanflyttning som motor/index.html och spelet (brätte in, skärm upp, hår bakåt vid huvudet).
 // Ett uttryckligt val.huvudUndan går före.
 function undan(recept, val) {
-  const auto = window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(recept) } : {};
-  return Object.assign(auto, val);
+  return Object.assign({ huvudUndan: Kontroll.huvudUndan(recept) }, val);
 }
+// Tidslinjen gäller för tecknaren som scenen visar just nu (scenen skapas i rutor() före första kompileringen).
+const kompilera = (recept) => Tecken.kompilera(recept, { figur: scen.L.figur });
 // Kontaktkarta: ett tecken per rad, n rutor över slaget (eller tider[id]).
 window.qa = function (ids, n, cell, val) {
   val = val || {};
   const ctx = rutor(n, ids.length, cell), info = [];
   ids.forEach((id, r) => {
-    const tl = Tecken.kompilera(TeckenRecept[id]);
+    const tl = kompilera(TeckenRecept[id]);
     const a = tl.slagStart - 0.1, b = tl.slagSlut + 0.12;
     for (let i = 0; i < n; i++) {
       const t = val.tider && val.tider[id] ? val.tider[id][i] : a + (b - a) * i / (n - 1);
@@ -60,7 +65,7 @@ window.qa = function (ids, n, cell, val) {
 window.qaFormer = function (namn, cell) {
   const vyer = [['flata', [0, 1, 0], [0, 0, 1]], ['rygg', [0, 1, 0], [0, 0, -1]], ['tumsida', [0, 1, 0], [-1, 0, 0]], ['snett', [0.2, 1, 0.35], [0.6, -0.2, 0.75]]];
   const ctx = rutor(vyer.length, namn.length, cell);
-  const vila = Tecken.kompilera({ ord: 'x', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [] });
+  const vila = kompilera({ ord: 'x', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [] });
   const Vp = Tecken.poseVid(vila.V, 0);
   namn.forEach((nm, r) => vyer.forEach(([txt, d, nn], i) => {
     const dn = Tecken.ortho(d, nn);
@@ -74,7 +79,7 @@ window.qaFormer = function (namn, cell) {
 window.qaMun = function (namn, cell) {
   if (!namn || !namn.length) namn = Object.keys(Tecken.MUNFORM);
   const kol = 6, ctx = rutor(kol, Math.ceil(namn.length / kol), cell);
-  const vila = Tecken.kompilera({ ord: 'x', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [] });
+  const vila = kompilera({ ord: 'x', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [] });
   const H = Tecken.poseVid(vila.H, 0), Vp = Tecken.poseVid(vila.V, 0);
   namn.forEach((nm, i) => {
     scen.visaPoser({ H, V: Vp }, { sikte: [0, 0.37, 0.05], zoom: 3.4, mun: Tecken.munform(nm), vy: 0 });
@@ -90,7 +95,7 @@ window.qaKanslor = function (namn, cell) {
   const kol = 6, ctx = rutor(Math.min(kol, namn.length), Math.ceil(namn.length / kol), cell);
   namn.forEach((nm, i) => {
     const recept = { ord: 'x', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [], kansla: nm };
-    const tl = Tecken.kompilera(recept);
+    const tl = kompilera(recept);
     scen.visa(tl, 0, undan(recept, { sikte: [0, 0.35, 0.05], zoom: 2.9 }));
     klistra(ctx, i % kol, Math.floor(i / kol), cell, nm);
   });
@@ -99,7 +104,7 @@ window.qaKanslor = function (namn, cell) {
 // Ansiktet i närbild vid givna tider.
 window.qaAnsikte = function (id, tider, cell) {
   const ctx = rutor(tider.length, 1, cell);
-  const tl = Tecken.kompilera(TeckenRecept[id]);
+  const tl = kompilera(TeckenRecept[id]);
   tider.forEach((t, i) => { scen.visa(tl, t, undan(TeckenRecept[id], { sikte: [0, 0.35, 0.05], zoom: 2.9 })); klistra(ctx, i, 0, cell, id + '  ' + t.toFixed(2) + ' s'); });
   return [tl.slagStart, tl.slagSlut];
 };
@@ -120,7 +125,7 @@ window.qaSammaTecken = function (ids, lista, cell, tider) {
   lista.forEach((u, i) => {
     scen.utseende(u);
     ids.forEach((id, r) => {
-      const tl = Tecken.kompilera(TeckenRecept[id]);
+      const tl = kompilera(TeckenRecept[id]);
       const t = tider && tider[id] != null ? tider[id] : (tl.slagStart + tl.slagSlut) / 2;
       scen.visa(tl, t, undan(TeckenRecept[id], {}));
       klistra(ctx, i, r, cell, id + ' · ' + (u.namn || i));
@@ -153,9 +158,7 @@ window.qaFil = function (recept, cell) {
   const r = recept && typeof recept === 'object' ? Object.assign({}, recept) : {};
   delete r.id;
   let fel = [];
-  if (window.ReceptValidering) {
-    try { fel = ReceptValidering.valideraRecept(id, r).slice(); } catch (e) { fel = [id + ': validering kraschade: ' + e.message]; }
-  }
+  try { fel = Validering.valideraRecept(id, r).slice(); } catch (e) { fel = [id + ': validering kraschade: ' + e.message]; }
   const st = { status: 'utkast', text: 'Status: ' + STATUSTEXT.utkast + ' (receptfil, finns inte i tecken.json)' };
   try {
     return Object.assign(ritaArk(id, r, cell, st, fel), { fil: true });
@@ -170,7 +173,7 @@ window.qaFil = function (recept, cell) {
 // Gemensam rityta för qaArk och qaFil: tar ett receptobjekt, status och ev. valideringsfel.
 function ritaArk(id, recept, cell, st, fel) {
   const kol = 6, ctx = rutor(kol, 3, cell);
-  const tl = Tecken.kompilera(recept);
+  const tl = kompilera(recept);
   const tMitt = (tl.slagStart + tl.slagSlut) / 2;
   scen.visa(tl, tMitt, undan(recept, {})); klistra(ctx, 0, 0, cell, 'framifrån  ' + tMitt.toFixed(2) + ' s');
   scen.visa(tl, tMitt, undan(recept, { vy: 90 })); klistra(ctx, 1, 0, cell, 'från sidan  ' + tMitt.toFixed(2) + ' s');

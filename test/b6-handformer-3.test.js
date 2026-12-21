@@ -8,11 +8,10 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-require('../motor/engine.js');
+const Tecken = require('../motor/engine.js');
 const { valideraRecept } = require('../motor/validera.js');
-require('../motor/kontroll.js');
+const TeckenKontroll = require('../motor/kontroll.js');
 
-const { Tecken } = globalThis;
 const { V } = Tecken;
 const ROT = path.join(__dirname, '..');
 const NYA = { E: 'U+10C947', K: 'U+10C94E', M: 'U+10C93F' };
@@ -138,7 +137,7 @@ test('B6-3: lex2recept ger den nya formen för en minimal transkription med symb
     assert.strictEqual(r.lucka, undefined, `${kod}: ingen lucka (${JSON.stringify(r)})`);
     assert.strictEqual(r.form, namn, kod);
     assert.deepStrictEqual(valideraRecept(r.ord, r), [], `${kod}: receptet godtas av valideraRecept`);
-    const res = globalThis.TeckenKontroll.kontrolleraTecken(r);
+    const res = TeckenKontroll.kontrolleraTecken(r);
     assert.deepStrictEqual(res.fel.map((f) => f.text || f.typ), [], `${kod}: inga fel i kontroll.js`);
   }
 });

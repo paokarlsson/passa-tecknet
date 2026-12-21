@@ -2,15 +2,14 @@
 // med motor/bokstavera.js och data/handalfabet.json (docs/meningsformat.md).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-require('../motor/engine.js');
-require('../motor/utseende.js');
-require('../motor/personer.js');
-const Mening = require('../motor/mening.js');
+const Tecken = require('../motor/engine.js');
+const TeckenPersoner = require('../motor/personer.js');
+const Mening = require('./hjalp/mening.js');
 const Bokstavera = require('../motor/bokstavera.js');
 const alfabet = require('../data/handalfabet.json');
 const data = require('../data/meningar.json');
 
-const NAMN = globalThis.TeckenPersoner.NAMN;
+const NAMN = TeckenPersoner.NAMN;
 const arBokstaverad = (t) => !!t && typeof t === 'object' && 'bokstavera' in t;
 
 test('K8: de sex namnen är Alma, Samir, Ingrid, Kofi, Tage och Nora, och alla kan bokstaveras', () => {

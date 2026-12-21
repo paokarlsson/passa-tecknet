@@ -4,20 +4,12 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
 
 const rot = path.join(__dirname, '..');
 const las = (f) => fs.readFileSync(path.join(rot, f), 'utf8');
 
-/** Kör utseende.js och personer.js i en egen vm-kontext, som i webbläsaren. */
-function personer() {
-  const ctx = vm.createContext({ console, Math });
-  ctx.globalThis = ctx;
-  for (const f of ['utseende.js', 'personer.js']) {
-    vm.runInContext(las('motor/' + f), ctx, { filename: f });
-  }
-  return ctx.TeckenPersoner;
-}
+/** Personerna ur motor/personer.js. */
+const personer = () => require('../motor/personer.js');
 
 test('K8-sida: personer.js exporterar alla sex med namn, ålder, gillar och presentation', () => {
   const P = personer();

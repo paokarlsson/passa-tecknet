@@ -1,10 +1,10 @@
 // C1 och C2 (sprint 21): ögonbrynen i data och huvudets eget spår.
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
+const Tecken = require('../motor/engine.js');
+const STANDARD = Tecken.skapaFigur();   // figuren med standardmåtten (de sista testerna tecknar med den)
 const { valideraRecept, valideraAlla } = require('../motor/validera.js');
 const recept = require('../data/tecken.json');
-const { Tecken } = globalThis;
 
 const bas = (extra) => Object.assign({ form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' }, steg: [{ typ: 'för', hall: 'höger', tid: 0.8 }] }, extra);
 const NEUTRAL = { nick: 0, vrid: 0, luta: 0, fram: 0 };
@@ -119,8 +119,8 @@ test('C2: fram flyttar handen framåt och luta-hoger åt samma håll som huvudet
   const utan = mittPos(Tecken.kompilera(munRecept({})));
   assert.ok(mittPos(Tecken.kompilera(munRecept({ huvud: ['fram'] })))[2] > utan[2]);
   // Punkten under/framför nacken: foljHuvud ska ge samma förskjutning som en vridning kring nacken.
-  const N = [Tecken.FIG.huvud[0], Tecken.FIG.huvud[1] - Tecken.FIG.huvudR[1] * (Tecken.FIG.huvudSkala || 1), Tecken.FIG.huvud[2]];
-  const p = Tecken.LAGE.mun;
+  const F = Tecken.GRUNDFIGUR, N = [F.huvud[0], F.huvud[1] - F.huvudR[1] * (F.huvudSkala || 1), F.huvud[2]];
+  const p = F.lage.mun;
   assert.ok(avst(Tecken.foljHuvud(p, { nick: 0.3, vrid: 0.2, luta: -0.2, fram: 0 }), N) - avst(p, N) < 1e-12);
   assert.deepStrictEqual(Tecken.foljHuvud(p, { nick: 0, vrid: 0, luta: 0, fram: 0 }).map((x) => +x.toFixed(12)), p.map((x) => +x.toFixed(12)));
   // nick + (nedåt) sänker munnen.
@@ -149,14 +149,13 @@ test('C2: alla befintliga recept ger poser utan NaN och samma poser som utan huv
 // (three.js Euler XYZ kring nacken plus fram i z), annars glider handen i förhållande till ansiktet.
 test('C2: foljHuvud stämmer med three.js Euler XYZ kring nacken', async () => {
   const THREE = await import('three');
-  Tecken.sattFigur();
-  const F = Tecken.FIG, N = [F.huvud[0], F.huvud[1] - F.huvudR[1] * (F.huvudSkala || 1), F.huvud[2]];
+  const F = STANDARD, N = [F.huvud[0], F.huvud[1] - F.huvudR[1] * (F.huvudSkala || 1), F.huvud[2]];
   const hl = { nick: 0.25, vrid: -0.3, luta: 0.2, fram: 0.03 };
   for (const namn of ['mun', 'haka', 'panna', 'kind', 'öra']) {
-    const p = Tecken.LAGE[namn];
+    const p = F.lage[namn];
     const v = new THREE.Vector3(p[0] - N[0], p[1] - N[1], p[2] - N[2]).applyEuler(new THREE.Euler(hl.nick, hl.vrid, hl.luta, 'XYZ'));
     const forvantad = [v.x + N[0], v.y + N[1], v.z + N[2] + hl.fram];
-    const fh = Tecken.foljHuvud(p, hl);
+    const fh = Tecken.foljHuvud(p, hl, F);
     fh.forEach((x, i) => assert.ok(Math.abs(x - forvantad[i]) < 1e-9, namn + ' axel ' + i));
   }
 });
@@ -164,9 +163,9 @@ test('C2: foljHuvud stämmer med three.js Euler XYZ kring nacken', async () => {
 test('C2: spegling av foljHuvud motsvarar vrid och luta med omvänt tecken (som render3d gör)', () => {
   const hl = { nick: 0.2, vrid: 0.3, luta: -0.25, fram: 0.02 };
   const sp = (w) => Tecken.speglaPose({ W: w, d: [0, 0, 1], n: [0, 1, 0] }).W;
-  const p = Tecken.LAGE.kind;
-  const a = sp(Tecken.foljHuvud(p, hl));
-  const b = Tecken.foljHuvud(sp(p), { nick: hl.nick, vrid: -hl.vrid, luta: -hl.luta, fram: hl.fram });
+  const p = STANDARD.lage.kind;
+  const a = sp(Tecken.foljHuvud(p, hl, STANDARD));
+  const b = Tecken.foljHuvud(sp(p), { nick: hl.nick, vrid: -hl.vrid, luta: -hl.luta, fram: hl.fram }, STANDARD);
   a.forEach((x, i) => assert.ok(Math.abs(x - b[i]) < 1e-9, 'axel ' + i));
 });
 
@@ -175,7 +174,7 @@ test('C2: riktiga recept med kontakt i ansiktet (hej, äta, dricka) följer huvu
   for (const id of ['hej', 'äta', 'dricka']) {
     const r = recept[id];
     const utan = Object.assign({}, r); delete utan.huvud;
-    const a = Tecken.kompilera(utan), b = Tecken.kompilera(Object.assign({}, utan, { huvud: ['luta-hoger'] }));
+    const a = Tecken.kompilera(utan, { figur: STANDARD }), b = Tecken.kompilera(Object.assign({}, utan, { huvud: ['luta-hoger'] }), { figur: STANDARD });
     const t = (a.slagStart + a.slagSlut) / 2;
     const d = avst(Tecken.poseVid(a.H, t).W, Tecken.poseVid(b.H, t).W);
     assert.ok(Number.isFinite(d) && d > 0.001 && d <= 0.08, id + ': ' + d);
@@ -184,5 +183,5 @@ test('C2: riktiga recept med kontakt i ansiktet (hej, äta, dricka) följer huvu
   }
   // tack startar inte i ansiktet: oförändrad.
   const tack = Object.assign({}, recept.tack); delete tack.huvud;
-  assert.deepStrictEqual(Tecken.kompilera(Object.assign({}, tack, { huvud: ['nick'] })).H, Tecken.kompilera(tack).H);
+  assert.deepStrictEqual(Tecken.kompilera(Object.assign({}, tack, { huvud: ['nick'] }), { figur: STANDARD }).H, Tecken.kompilera(tack, { figur: STANDARD }).H);
 });

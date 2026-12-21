@@ -1,9 +1,8 @@
 // Handformstester (B31, B32): de nya handformerna ger ändliga leder och fingertoppar inom räckhåll från handleden.
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
+const Tecken = require('../motor/engine.js');
 
-const { Tecken } = globalThis;
 const { V } = Tecken;
 // B31: dubbelkrok, storNyp, fyra. B32: lang (långfingret U+10C92C), matt (måtthanden), hallhand (hållhanden).
 const NYA = ['dubbelkrok', 'storNyp', 'fyra', 'lang', 'matt', 'hallhand'];
@@ -70,7 +69,7 @@ test('storNyp har större glipa mellan tumtopp och pektopp än nyp, och de nya f
 // B31: ett minimalt recept per ny handform (tack med bara formen utbytt) ska godkännas
 // av validera.js (B18) och inte ge några fel från kontroll.js (B20).
 const { valideraRecept } = require('../motor/validera.js');
-require('../motor/kontroll.js');
+const TeckenKontroll = require('../motor/kontroll.js');
 const TACK = { ord: 'tack', form: 'T', rikt: 'fram', vrid: 'vänster',
   start: { lage: 'neutralhög', flytt: [-0.03, -0.075, -0.07] },
   steg: [{ typ: 'håll', tid: 0.08 }, { typ: 'för', hall: 'fram', langd: 0.13, tid: 0.34, mjuk: 'ut' }, { typ: 'håll', tid: 0.1 }] };
@@ -80,7 +79,7 @@ test('B31/B32: recept med de nya handformerna godkänns av validera.js och ger i
   for (const namn of NYA) {
     const r = receptMed(namn);
     assert.deepStrictEqual(valideraRecept(r.ord, r), [], namn);
-    const res = globalThis.TeckenKontroll.kontrolleraTecken(r);
+    const res = TeckenKontroll.kontrolleraTecken(r);
     assert.deepStrictEqual(res.fel.map((f) => f.text || f.typ), [], namn);
   }
 });
@@ -96,7 +95,7 @@ test('B32: långfingret har bara långfingret rakt, och nya former ändrar inga 
 // B32: testreceptet per ny form kompileras och renderas genom hela tidslinjen (poseVid + handGeom)
 // utan NaN, och fingertopparna ligger inom armens räckhåll från axeln, på samma sätt för B31:s och B32:s former.
 test('B31/B32: testrecept per ny form renderas utan NaN och inom räckhåll', () => {
-  const { FIG } = Tecken;
+  const FIG = Tecken.GRUNDFIGUR;
   const rackhall = FIG.overarm + FIG.underarm + MAX_AVSTAND;
   for (const namn of NYA) {
     const tl = Tecken.kompilera(receptMed(namn));

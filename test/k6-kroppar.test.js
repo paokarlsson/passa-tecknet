@@ -8,11 +8,10 @@ const fs = require('fs');
 const path = require('path');
 
 const MOTOR = path.join(__dirname, '..', 'motor');
-require(path.join(MOTOR, 'engine.js'));
-require(path.join(MOTOR, 'signs.js'));
-require(path.join(MOTOR, 'utseende.js'));
-require(path.join(MOTOR, 'kontroll.js'));
-const { Tecken: T, TeckenUtseende: U, TeckenKontroll: K } = globalThis;
+const Tecken = require('../motor/engine.js');
+const TeckenUtseende = require('../motor/utseende.js');
+const TeckenKontroll = require('../motor/kontroll.js');
+const T = Tecken, U = TeckenUtseende, K = TeckenKontroll;
 
 const MATT = ['skala', 'huvud', 'axel', 'armL', 'armR', 'benL', 'oga', 'hand'];
 
@@ -59,15 +58,11 @@ test('K6: Sam och Jonas ger 0 fel i kontrolleraTecken för alla recept i data/te
   const nya = U.FORVAL.filter((f) => f.namn === 'Sam' || f.namn === 'Jonas');
   assert.strictEqual(nya.length, 2);
   const fel = [];
-  try {
-    for (const u of nya) {
-      T.sattFigur(U.los(u).matt);
-      for (const [id, r] of Object.entries(data)) {
-        for (const f of K.kontrolleraTecken(r).fel) fel.push(`${u.namn}/${id}: ${f.typ} ${f.text || f.varde}`);
-      }
+  for (const u of nya) {
+    const figur = U.los(u).figur;
+    for (const [id, r] of Object.entries(data)) {
+      for (const f of K.kontrolleraTecken(r, { figur }).fel) fel.push(`${u.namn}/${id}: ${f.typ} ${f.text || f.varde}`);
     }
-  } finally {
-    T.sattFigur();
   }
   assert.deepStrictEqual(fel, []);
 });
@@ -157,31 +152,16 @@ test('K6: Nora ger 0 fel i kontrolleraTecken för alla recept i data/tecken.json
   const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tecken.json'), 'utf8'));
   const nora = U.FORVAL.find((f) => f.namn === 'Nora');
   const fel = [];
-  try {
-    T.sattFigur(U.los(nora).matt);
-    for (const [id, r] of Object.entries(data)) for (const f of K.kontrolleraTecken(r).fel) fel.push(`${id}: ${f.typ} ${f.text || f.varde}`);
-  } finally {
-    T.sattFigur();
-  }
+  const figur = U.los(nora).figur;
+  for (const [id, r] of Object.entries(data)) for (const f of K.kontrolleraTecken(r, { figur }).fel) fel.push(`${id}: ${f.typ} ${f.text || f.varde}`);
   assert.deepStrictEqual(fel, []);
 });
 
-test('K6: render3d ritar rullstolen under och bakom händernas arbetsyta, och bytet behåller den', async () => {
-  const os = require('os');
-  const { pathToFileURL } = require('url');
-  const threeUrl = pathToFileURL(path.join(__dirname, '..', 'node_modules', 'three', 'build', 'three.module.js')).href;
-  const kalla = fs.readFileSync(path.join(MOTOR, 'render3d.js'), 'utf8').replace('./vendor/three.module.min.js', threeUrl);
-  const fil = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'k6-')), 'render3d.mjs');
-  fs.writeFileSync(fil, kalla);
-  const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => ({ addColorStop() {} })), set: (o, k, v) => { o[k] = v; return true; } });
-  globalThis.window = globalThis;
-  globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, addEventListener() {} }) };
-  const THREE = await import(threeUrl);
-  const { TeckenScen } = await import(pathToFileURL(fil).href);
-  const scen = Object.create(TeckenScen.prototype);
-  scen.scen = new THREE.Scene();
+test('K6: render3d ritar rullstolen under och bakom händernas arbetsyta, och bytet behåller den', () => {
+  const { THREE, nyScen } = require('./hjalp/scen.js');
   const nora = Object.assign({ id: 'Nora' }, U.FORVAL.find((f) => f.namn === 'Nora'));
   const alma = Object.assign({ id: 'Alma' }, U.FORVAL[0]);
+  const scen = nyScen(alma);
 
   scen.utseende(alma);
   assert.strictEqual(scen.kropp.rullstol, null, 'Alma står');

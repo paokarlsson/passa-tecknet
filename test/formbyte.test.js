@@ -1,15 +1,13 @@
 // B7: handformen kan bytas under en cirkel- eller bågrörelse (fältet form på stegen cirkel och för).
 // Fingervinklarna går från starthandformen till målformen under stegets tid, utan NaN,
 // och positionsbanan är densamma som utan form.
-const { test, after } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert');
 const crypto = require('node:crypto');
-require('../motor/engine.js');
-require('../motor/signs.js');
+const Tecken = require('../motor/engine.js');
+const TeckenRecept = require('./hjalp/data.js').recept;
 
-const { Tecken, TeckenRecept } = globalThis;
 const { HANDFORM } = Tecken;
-after(() => Tecken.sattFigur());
 
 const TID = 0.5;
 const bas = (steg) => ({ form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' }, steg: [steg] });
@@ -81,7 +79,7 @@ test('B7: befintliga recept ger samma nycklar som före formbytet', () => {
   // Fixturen från B8 täcker de ursprungliga recepten. Steg utan form går samma kodväg som förut.
   const fore = require('./fixtur/nycklar-fore-b8.json');
   for (const id of Object.keys(fore)) {
-    const h = crypto.createHash('sha1').update(JSON.stringify(Object.assign(Tecken.kompilera(TeckenRecept[id]), { bryn: undefined, huvud: undefined, blick: undefined }))).digest('hex');
+    const h = crypto.createHash('sha1').update(JSON.stringify(Object.assign({}, Tecken.kompilera(TeckenRecept[id]), { figur: undefined, bryn: undefined, huvud: undefined, blick: undefined }))).digest('hex');
     assert.strictEqual(h, fore[id], id);
   }
 });

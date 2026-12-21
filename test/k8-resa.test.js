@@ -3,10 +3,10 @@ const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
 
-require('../motor/utseende.js');
-require('../motor/personer.js');
-const U = globalThis.TeckenUtseende;
-const P = globalThis.TeckenPersoner;
+const TeckenUtseende = require('../motor/utseende.js');
+const TeckenPersoner = require('../motor/personer.js');
+const U = TeckenUtseende;
+const P = TeckenPersoner;
 const omfang = require(path.join(__dirname, '..', 'data', 'omfang.json'));
 
 const RESA = ['bil', 'resa', 'buss', 'tåg', 'cykel', 'väg', 'semester', 'biljett', 'hamn', 'tunnelbana', 'utomlands', 'bro', 'åka'];

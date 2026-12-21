@@ -173,7 +173,6 @@ test('variantregler har unika id och en regeltext var', () => {
 });
 
 test('varje variant i tecken.json pekar på en befintlig regel och är giltig', () => {
-  require('../motor/engine.js');
   const { valideraRecept } = require('../motor/validera.js');
   const regler = new Set(omfang.variantregler.map((x) => x.id));
   for (const id of Object.keys(tecken)) {

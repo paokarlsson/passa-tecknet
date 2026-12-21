@@ -2,6 +2,9 @@
   "name": "passa-tecknet",
   "private": true,
   "type": "commonjs",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "start": "python3 -m http.server 8000",
     "test": "node --test \"test/**/*.test.js\"",

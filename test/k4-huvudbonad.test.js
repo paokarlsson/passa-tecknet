@@ -5,11 +5,9 @@ const path = require('path');
 const fs = require('fs');
 
 const MOTOR = path.join(__dirname, '..', 'motor');
-require(path.join(MOTOR, 'engine.js'));
-require(path.join(MOTOR, 'signs.js'));
-require(path.join(MOTOR, 'utseende.js'));
-require(path.join(MOTOR, 'kontroll.js'));
-const { TeckenUtseende: U, TeckenKontroll: K } = globalThis;
+const TeckenUtseende = require('../motor/utseende.js');
+const TeckenKontroll = require('../motor/kontroll.js');
+const U = TeckenUtseende, K = TeckenKontroll;
 
 const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tecken.json'), 'utf8'));
 const FIGURER = {

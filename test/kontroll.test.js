@@ -5,11 +5,21 @@ const path = require('path');
 const fs = require('fs');
 
 const MOTOR = path.join(__dirname, '..', 'motor');
-require(path.join(MOTOR, 'engine.js'));
-require(path.join(MOTOR, 'signs.js'));
-require(path.join(MOTOR, 'utseende.js'));
-require(path.join(MOTOR, 'kontroll.js'));
-const { Tecken: T, TeckenRecept: R, TeckenUtseende: U, TeckenKontroll: K } = globalThis;
+const Tecken = require('../motor/engine.js');
+const TeckenRecept = require('./hjalp/data.js').recept;
+const TeckenUtseende = require('../motor/utseende.js');
+const TeckenKontroll = require('../motor/kontroll.js');
+const R = TeckenRecept, U = TeckenUtseende;
+
+// Utan angiven figur mäter testerna här på standardtecknarens figur. De sex kontrollerna och
+// kompileringen får den som förval; tester som gäller en annan tecknare skickar val.figur.
+const STANDARD = Tecken.skapaFigur();
+const medStandard = (f) => (recept, val) => f(recept, Object.assign({ figur: STANDARD }, val));
+const T = Object.assign({}, Tecken, { kompilera: medStandard(Tecken.kompilera) });
+const K = Object.assign({}, TeckenKontroll);
+for (const k of ['rackvidd', 'handled', 'fart', 'kollision', 'bild', 'kontaktfel', 'kontrolleraTecken']) K[k] = medStandard(TeckenKontroll[k]);
+/** Figuren för en förvald tecknare. */
+const figurFor = (u) => U.los(u).figur;
 
 // Fixturer: fristående JSON-recept, kopior av hej med ett extra steg.
 const FIXTUR = path.join(__dirname, 'fixtur');
@@ -31,20 +41,16 @@ test('alla recept × alla förvalda tecknare: 0 fel på räckvidd, handled och f
   assert.ok(U.FORVAL.length >= 10, 'minst 10 tecknare');
   const fel = [];
   let antal = 0;
-  try {
-    for (const u of U.FORVAL) {
-      T.sattFigur(U.los(u).matt);
-      for (const [id, r] of recept) {
-        for (const k of ['rackvidd', 'handled', 'fart']) {
-          const res = K[k](r);
-          assert.ok(Number.isFinite(res.varst), `${u.namn}/${id}/${k}: varst är ett tal`);
-          for (const f of res.fel) fel.push(`${u.namn}/${id}: ${f.typ} ${f.hand} ${f.varde.toFixed(3)} vid ${f.t.toFixed(3)} s`);
-        }
-        antal++;
+  for (const u of U.FORVAL) {
+    const figur = figurFor(u);
+    for (const [id, r] of recept) {
+      for (const k of ['rackvidd', 'handled', 'fart']) {
+        const res = K[k](r, { figur });
+        assert.ok(Number.isFinite(res.varst), `${u.namn}/${id}/${k}: varst är ett tal`);
+        for (const f of res.fel) fel.push(`${u.namn}/${id}: ${f.typ} ${f.hand} ${f.varde.toFixed(3)} vid ${f.t.toFixed(3)} s`);
       }
+      antal++;
     }
-  } finally {
-    T.sattFigur();
   }
   const ms = Date.now() - start;
   assert.strictEqual(antal, recept.length * U.FORVAL.length);
@@ -177,39 +183,35 @@ test('handled och fart: gränsen kan ändras via val och dt påverkar inte enhet
 
 // Sprint 28 (B19 klar): vilan utanför slaget larmar inte, men samma avvikelse inne i slaget gör det.
 test('glidningen till och från vila: vila långt ut och snabb glidning larmar inte utanför slaget', () => {
-  const { FIG, V } = T;
+  const { V } = T;
   // vilaX i meter: vilan dras så långt ut som armen når (motorn klämmer den till
   // räckvidden), så glidningen till och från vila blir mycket snabb.
   const LANGT_UT = 1.0;
   const r = structuredClone(R.hej);
-  try {
-    for (const u of U.FORVAL) {
-      T.sattFigur(Object.assign({}, U.los(u).matt, { vilaX: LANGT_UT }));
-      const tl = T.kompilera(r);
-      const arm = FIG.overarm + FIG.underarm;
-      // Kontroll av att avvikelsen finns: utanför [slagStart, slagSlut] går handleden
-      // ut till räckviddens kant och fingertoppen är snabbare än gränsen.
-      let langst = -Infinity, snabbast = 0, forra = null;
-      const dt = K.GRANS.dt, L = FIG.handlangd || 0.18;
-      for (let t = 0; t <= tl.total + 1e-9; t += dt) {
-        const p = T.poseVid(tl.H, t);
-        const P = V.add(p.W, V.mul(p.d, L));
-        const ute = t < tl.slagStart - 1e-9 || t > tl.slagSlut + 1e-9;
-        if (ute) langst = Math.max(langst, V.len(V.sub(p.W, FIG.axel.H)) - arm);
-        if (ute && forra) snabbast = Math.max(snabbast, V.len(V.sub(P, forra)) / dt);
-        forra = P;
-      }
-      assert.ok(langst > -0.02, `${u.namn}: vilan ska ligga vid räckviddens kant (${langst.toFixed(3)} m)`);
-      assert.ok(snabbast > 1.5 * K.GRANS.fart, `${u.namn}: glidningen ska vara snabbare än gränsen (${snabbast.toFixed(2)} m/s)`);
-      // ... men kontrollerna tittar bara på själva slaget.
-      const res = K.kontrolleraTecken(r);
-      assert.deepStrictEqual(res.fel, [], `${u.namn}: ${JSON.stringify(res.fel)}`);
-      for (const k of ['rackvidd', 'handled', 'fart']) {
-        assert.ok(res[k].t >= tl.slagStart && res[k].t <= tl.slagSlut, `${u.namn}/${k}: t=${res[k].t}`);
-      }
+  for (const u of U.FORVAL) {
+    const FIG = T.skapaFigur(Object.assign({}, U.los(u).matt, { vilaX: LANGT_UT }));
+    const tl = T.kompilera(r, { figur: FIG });
+    const arm = FIG.overarm + FIG.underarm;
+    // Kontroll av att avvikelsen finns: utanför [slagStart, slagSlut] går handleden
+    // ut till räckviddens kant och fingertoppen är snabbare än gränsen.
+    let langst = -Infinity, snabbast = 0, forra = null;
+    const dt = K.GRANS.dt, L = FIG.handlangd || 0.18;
+    for (let t = 0; t <= tl.total + 1e-9; t += dt) {
+      const p = T.poseVid(tl.H, t);
+      const P = V.add(p.W, V.mul(p.d, L));
+      const ute = t < tl.slagStart - 1e-9 || t > tl.slagSlut + 1e-9;
+      if (ute) langst = Math.max(langst, V.len(V.sub(p.W, FIG.axel.H)) - arm);
+      if (ute && forra) snabbast = Math.max(snabbast, V.len(V.sub(P, forra)) / dt);
+      forra = P;
     }
-  } finally {
-    T.sattFigur();
+    assert.ok(langst > -0.02, `${u.namn}: vilan ska ligga vid räckviddens kant (${langst.toFixed(3)} m)`);
+    assert.ok(snabbast > 1.5 * K.GRANS.fart, `${u.namn}: glidningen ska vara snabbare än gränsen (${snabbast.toFixed(2)} m/s)`);
+    // ... men kontrollerna tittar bara på själva slaget.
+    const res = K.kontrolleraTecken(r, { figur: FIG });
+    assert.deepStrictEqual(res.fel, [], `${u.namn}: ${JSON.stringify(res.fel)}`);
+    for (const k of ['rackvidd', 'handled', 'fart']) {
+      assert.ok(res[k].t >= tl.slagStart && res[k].t <= tl.slagSlut, `${u.namn}/${k}: t=${res[k].t}`);
+    }
   }
   assert.deepStrictEqual(r, R.hej, 'receptet ändrades inte');
 });
@@ -250,23 +252,18 @@ test('tidstest: alla recept × 10 tecknare kontrolleras inom tidsgränsen (10 ms
   const GRANS_MS = Math.max(3000, 10 * recept.length * tecknare.length);
   const VARV = 3;
   const tider = [];
-  try {
-    // Uppvärmning: en tecknare × alla recept, räknas inte in i tiden.
-    T.sattFigur(U.los(tecknare[0]).matt);
-    for (const r of recept) K.kontrolleraTecken(r);
-    for (let v = 0; v < VARV; v++) {
-      let antal = 0, fel = 0;
-      const t0 = performance.now();
-      for (const u of tecknare) {
-        T.sattFigur(U.los(u).matt);
-        for (const r of recept) { fel += K.kontrolleraTecken(r).fel.length; antal++; }
-      }
-      tider.push(performance.now() - t0);
-      assert.strictEqual(antal, recept.length * tecknare.length);
-      assert.strictEqual(fel, 0);
+  // Uppvärmning: en tecknare × alla recept, räknas inte in i tiden.
+  for (const r of recept) K.kontrolleraTecken(r, { figur: figurFor(tecknare[0]) });
+  for (let v = 0; v < VARV; v++) {
+    let antal = 0, fel = 0;
+    const t0 = performance.now();
+    for (const u of tecknare) {
+      const figur = figurFor(u);
+      for (const r of recept) { fel += K.kontrolleraTecken(r, { figur }).fel.length; antal++; }
     }
-  } finally {
-    T.sattFigur();
+    tider.push(performance.now() - t0);
+    assert.strictEqual(antal, recept.length * tecknare.length);
+    assert.strictEqual(fel, 0);
   }
   const ms = Math.min(...tider);
   assert.ok(ms < GRANS_MS, `bästa av ${VARV} tog ${ms.toFixed(0)} ms (alla: ${tider.map((t) => t.toFixed(0)).join(', ')})`);
@@ -276,9 +273,9 @@ test('tidstest: alla recept × 10 tecknare kontrolleras inom tidsgränsen (10 ms
 test('Tecken.kontaktNycklar innehåller alla nycklar i LAGE plus andra och är fryst', () => {
   assert.ok(Array.isArray(T.kontaktNycklar));
   assert.ok(Object.isFrozen(T.kontaktNycklar));
-  for (const k of Object.keys(T.LAGE)) assert.ok(T.kontaktNycklar.includes(k), k);
+  for (const k of Object.keys(STANDARD.lage)) assert.ok(T.kontaktNycklar.includes(k), k);
   assert.ok(T.kontaktNycklar.includes('andra'));
-  assert.strictEqual(T.kontaktNycklar.length, Object.keys(T.LAGE).length + 1);
+  assert.strictEqual(T.kontaktNycklar.length, Object.keys(STANDARD.lage).length + 1);
 });
 
 for (const { namn, typ } of KOLLISION) {
@@ -310,18 +307,14 @@ test('kollision: 6 recept × 10 tecknare ger 0 fel', () => {
   assert.ok(recept.length >= 6 && U.FORVAL.length >= 10);
   const fel = [];
   let antal = 0;
-  try {
-    for (const u of U.FORVAL) {
-      T.sattFigur(U.los(u).matt);
-      for (const [id, r] of recept) {
-        const res = K.kollision(r);
-        assert.ok(Number.isFinite(res.varst), `${u.namn}/${id}: varst`);
-        for (const f of res.fel) fel.push(`${u.namn}/${id}: ${f.text}`);
-        antal++;
-      }
+  for (const u of U.FORVAL) {
+    const figur = figurFor(u);
+    for (const [id, r] of recept) {
+      const res = K.kollision(r, { figur });
+      assert.ok(Number.isFinite(res.varst), `${u.namn}/${id}: varst`);
+      for (const f of res.fel) fel.push(`${u.namn}/${id}: ${f.text}`);
+      antal++;
     }
-  } finally {
-    T.sattFigur();
   }
   assert.strictEqual(antal, recept.length * U.FORVAL.length);
   assert.deepStrictEqual(fel, []);
@@ -383,19 +376,15 @@ test('bild: 6 recept × 10 tecknare ger 0 fel i bild och i kontrolleraTecken', (
   assert.ok(recept.length >= 6 && U.FORVAL.length >= 10);
   const fel = [];
   let antal = 0;
-  try {
-    for (const u of U.FORVAL) {
-      T.sattFigur(U.los(u).matt);
-      for (const [id, r] of recept) {
-        const res = K.bild(r);
-        assert.ok(Number.isFinite(res.varst) && res.varst < 0, `${u.namn}/${id}: varst ${res.varst}`);
-        for (const f of res.fel) fel.push(`${u.namn}/${id}: ${f.text}`);
-        for (const f of K.kontrolleraTecken(r).fel) fel.push(`${u.namn}/${id} (alla): ${f.typ} ${f.text || f.varde}`);
-        antal++;
-      }
+  for (const u of U.FORVAL) {
+    const figur = figurFor(u);
+    for (const [id, r] of recept) {
+      const res = K.bild(r, { figur });
+      assert.ok(Number.isFinite(res.varst) && res.varst < 0, `${u.namn}/${id}: varst ${res.varst}`);
+      for (const f of res.fel) fel.push(`${u.namn}/${id}: ${f.text}`);
+      for (const f of K.kontrolleraTecken(r, { figur }).fel) fel.push(`${u.namn}/${id} (alla): ${f.typ} ${f.text || f.varde}`);
+      antal++;
     }
-  } finally {
-    T.sattFigur();
   }
   assert.strictEqual(antal, recept.length * U.FORVAL.length);
   assert.deepStrictEqual(fel, []);
@@ -429,7 +418,6 @@ test('kaffe: kontakt mot andra handen ger 0 fel i kontrolleraTecken för standar
   const kaffe = Array.isArray(tecken) ? tecken.find((t) => t.ord === 'kaffe') : (tecken.kaffe || Object.values(tecken).find((t) => t.ord === 'kaffe'));
   assert.ok(kaffe, 'kaffe finns i data/tecken.json');
   assert.strictEqual(kaffe.start.kontakt, 'andra');
-  T.sattFigur();
   const res = K.kontrolleraTecken(kaffe);
   assert.deepStrictEqual(res.fel.map((f) => f.text || f.typ), []);
   assert.ok(res.kontaktfel.matt.length >= 1, 'kontakten mot andra handen mäts');
@@ -442,18 +430,14 @@ test('kontaktfel: exporteras och de 6 recepten × 10 tecknare missar högst GRAN
   assert.ok(recept.length >= 6 && U.FORVAL.length >= 10);
   const over = [];
   let mattAntal = 0;
-  try {
-    for (const u of U.FORVAL) {
-      T.sattFigur(U.los(u).matt);
-      for (const [id, r] of recept) {
-        const res = K.kontaktfel(r);
-        assert.ok(Number.isFinite(res.varst), `${u.namn}/${id}: varst`);
-        mattAntal += res.matt.length;
-        if (res.varst > K.GRANS.kontaktMm) over.push(`${u.namn}/${id}: ${res.varst.toFixed(1)} mm (${res.fel.map((f) => f.text).join('; ')})`);
-      }
+  for (const u of U.FORVAL) {
+    const figur = figurFor(u);
+    for (const [id, r] of recept) {
+      const res = K.kontaktfel(r, { figur });
+      assert.ok(Number.isFinite(res.varst), `${u.namn}/${id}: varst`);
+      mattAntal += res.matt.length;
+      if (res.varst > K.GRANS.kontaktMm) over.push(`${u.namn}/${id}: ${res.varst.toFixed(1)} mm (${res.fel.map((f) => f.text).join('; ')})`);
     }
-  } finally {
-    T.sattFigur();
   }
   assert.ok(mattAntal >= 4 * U.FORVAL.length, 'kontakterna i hej, äta, dricka och kaffe mäts');
   assert.deepStrictEqual(over, [], 'recept med kontaktfel över 10 mm');
@@ -484,7 +468,7 @@ test('tillbehorKapslar: hatt ger kulle och brätte, hattkullen ger positivt djup
   const namn = kapslar.map((k) => k.namn);
   assert.ok(namn.includes('hattkulle') && namn.some((n) => n.startsWith('brätte')), namn.join(', '));
   const kulle = kapslar.find((k) => k.namn === 'hattkulle');
-  const c = T.FIG.huvud, R = T.FIG.huvudR;
+  const c = STANDARD.huvud, R = STANDARD.huvudR;
   const iKullen = [c[0], c[1] + R[1] * 1.05, c[2] - 0.005];
   assert.ok(Math.max(...kapslar.map((k) => K.djupKapsel(iKullen, k))) > 0, 'punkt i hattkullen');
   assert.ok(K.djupKapsel(iKullen, kulle) > 0);
@@ -494,7 +478,7 @@ test('tillbehorKapslar: hatt ger kulle och brätte, hattkullen ger positivt djup
 
 test('djupKapsel följer huvudets position', () => {
   const [kulle] = U.tillbehorKapslar({ huvudbonad: 'hatt', har: 'kort' });
-  const c = T.FIG.huvud, R = T.FIG.huvudR, flytt = [0.05, -0.03, 0.04];
+  const c = STANDARD.huvud, R = STANDARD.huvudR, flytt = [0.05, -0.03, 0.04];
   const P = [c[0], c[1] + R[1] * 1.05, c[2]];
   const P2 = [P[0] + flytt[0], P[1] + flytt[1], P[2] + flytt[2]];
   const nytt = [c[0] + flytt[0], c[1] + flytt[1], c[2] + flytt[2]];

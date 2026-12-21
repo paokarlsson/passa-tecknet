@@ -39,7 +39,8 @@ Omflyttad kod som ger flyttalsbrus slår inte ut, men en ändrad rörelse gör d
 - Ändra koden och kör `npm run test:motor`. Felrapporten säger vilka tecken som rör sig
   annorlunda, i vilken kanal, vid vilken tid och hur mycket.
 - Byter motorn gränssnitt ändras bara adaptern i `verktyg/facit.mjs` (`laddaMotor`, `bildruta`
-  och `spela`). Fixturerna ska då vara oförändrade.
+  och `spela`). Fixturerna ska då vara oförändrade. Så gjordes när motorn blev ES-moduler
+  med uttrycklig figur (`docs/motor.md`): adaptern skrevs om och ingen fixtur ändrades.
 - Är en ändrad rörelse avsedd: kör `npm run facit` och granska diffen innan den checkas in.
 
 ## Känt och låst som det är
@@ -49,5 +50,6 @@ Omflyttad kod som ger flyttalsbrus slår inte ut, men en ändrad rörelse gör d
   låsta för att synas, inte för att de är rätt.
 - Den äldre fixturen `test/fixtur/tecken-snapshot.json` (`npm run snapshot`) låser nycklarna i
   tidslinjen och är därför bunden till hur motorn är skriven inuti. Den är dessutom tagen med
-  de mått motorn har innan en tecknare är vald, vilket spelet aldrig använder. Byter tidslinjen
-  form under omskrivningen kan den tas bort. Facit täcker samma sak utifrån.
+  måtten utan tecknare (`GRUNDFIGUR`), vilket spelet aldrig använder. Den överlevde
+  omskrivningen till moduler: nycklarna är desamma, och tidslinjens nya fält `figur` räknas
+  inte in. Byter tidslinjen form kan den tas bort. Facit täcker samma sak utifrån.

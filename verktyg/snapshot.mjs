@@ -2,19 +2,17 @@
 // `npm run snapshot` skriver test/fixtur/tecken-snapshot.json. test/snapshot.test.js jämför
 // nuvarande nycklar med snapshoten och listar vilka tecken en motorändring påverkar.
 // Sprint 36: forvaxlingar() varnar för tecken med olika glosa men samma nycklar (förväxlingsrisk).
-import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import * as Tecken from '../motor/engine.js';
 
-const require = createRequire(import.meta.url);
 const ROT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SNAPSHOT = path.join(ROT, 'test', 'fixtur', 'tecken-snapshot.json');
 
-// Motorn laddas som i de befintliga testerna: engine.js sätter globalThis.Tecken.
+/** Motorn (motor/engine.js). Skickas in i nycklar och allaNycklar, så att tester kan byta ut delar av den. */
 export function laddaMotor() {
-  require(path.join(ROT, 'motor', 'engine.js'));
-  return globalThis.Tecken;
+  return Tecken;
 }
 
 export function lasRecept() {
@@ -33,9 +31,11 @@ const avrunda = (v) => {
   return v;
 };
 
-// Nycklarna för ett tecken: hela tidslinjen från Tecken.kompilera, avrundad och med sorterade fält.
+// Nycklarna för ett tecken: tidslinjens spår från Tecken.kompilera (utan figuren den kompilerades för),
+// avrundade och med sorterade fält.
 export function nycklar(Tecken, recept) {
-  return avrunda(JSON.parse(JSON.stringify(Tecken.kompilera(recept))));
+  const { figur, ...spar } = Tecken.kompilera(recept);
+  return avrunda(JSON.parse(JSON.stringify(spar)));
 }
 
 // Nycklar för alla tecken, sorterade på id.

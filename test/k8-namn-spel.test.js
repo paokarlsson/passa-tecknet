@@ -4,9 +4,8 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-require('../motor/utseende.js');
-require('../motor/personer.js');
-const P = globalThis.TeckenPersoner;
+const TeckenPersoner = require('../motor/personer.js');
+const P = TeckenPersoner;
 const Sorter = require('../app/sorter.js');
 const B = require('../app/bokstavera.js');
 const { skapaSlump } = require('../app/spel.js');

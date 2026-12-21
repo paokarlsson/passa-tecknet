@@ -13,8 +13,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-require('../motor/engine.js');
-const Mening = require('../motor/mening.js');
+const Mening = require('./hjalp/mening.js');
 const omfang = require('../data/omfang.json');
 const data = require('../data/meningar.json');
 

@@ -107,8 +107,7 @@ test('rörelsefacit: toleransen släpper igenom 0,04 mm men inte 0,3 mm, och en 
 test('rörelsefacit: spegelvänd visning byter hand och vänder huvud, blick och kropp', async () => {
   const F = await verktyg();
   const M = F.laddaMotor();
-  F.sattTecknare(M, 'standard');
-  const tl = M.Tecken.kompilera(M.prov['blick-hand']);
+  const tl = M.Tecken.kompilera(M.prov['blick-hand'], { figur: F.tecknare(M, 'standard').figur });
   const t = tl.total * 0.45;
   const a = F.bildruta(M, tl, t), b = F.bildruta(M, tl, t, { spegel: true });
   const nara = (x, y) => assert.ok(Math.abs(x - y) < 1e-9, `${x} och ${y}`);

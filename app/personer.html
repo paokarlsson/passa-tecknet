@@ -40,15 +40,12 @@
     <a href="./plugg.html">Till Pluggkort</a>
   </nav>
 </footer>
-<script src="../motor/engine.js"></script>
-<script src="../motor/utseende.js"></script>
-<script src="../motor/personer.js"></script>
 <script type="module">
-// K8: personlistan kommer från motor/personer.js (TeckenPersoner), inget namn står i sidan.
+// K8: personlistan kommer från motor/personer.js, inget namn står i sidan.
 // Figuren ritas med samma TeckenScen som Pluggkort, i personens standardsituation.
 import { TeckenScen } from '../motor/render3d.js';
+import { Personer as Pers } from '../motor/index.js';
 
-const Pers = window.TeckenPersoner;
 const lista = document.getElementById('personlista');
 
 function personkort(info) {

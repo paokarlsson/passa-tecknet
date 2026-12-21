@@ -258,7 +258,7 @@ Regler
 - Committa och pusha inte. Det gör tåget när testerna är gröna.
 - Ändra inte planering/ko.json, planering/taglogg.csv, planering/manniska.md eller docs/backlogg.csv och docs/backlogg.md. Sådana ändringar tas bort.
 - Arbeta i få och stora steg: läs det du behöver, gör ändringarna och kör testerna. Läs inte filer som punkten inte rör.
-- data/tecken.json och motor/engine.js är stora. Sök i dem med Grep och läs bara de rader du behöver.
+- data/tecken.json och filerna i motor/karna/ är stora. Sök i dem med Grep och läs bara de rader du behöver. docs/motor.md beskriver hur motorn är uppdelad.
 - Blir punkten tydligt större än den angivna storleken: bygg en del som är hel och grön, och skriv under kvar vad som återstår.
 
 Repot

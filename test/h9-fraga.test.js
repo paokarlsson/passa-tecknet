@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const F = require('../app/fragaellerinte.js');
-const Mening = require('../motor/mening.js');
+const Mening = require('./hjalp/mening.js');
 const recept = require('../data/tecken.json');
 
 // Slump som ger talen i tur och ordning.

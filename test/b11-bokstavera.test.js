@@ -1,10 +1,10 @@
 // B11: ett ord bokstaveras i jämn takt med handalfabetet. Handalfabetets riktningar är ogranskade utkast.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-require('../motor/engine.js');
+const Tecken = require('../motor/engine.js');
 const alfabet = require('../data/handalfabet.json');
 const { bokstavera, bokstavsRecept, bokstaverSomSaknas, bokstaverIOrd, TAKT } = require('../motor/bokstavera.js');
-const { HANDFORM, kedja } = globalThis.Tecken;
+const { HANDFORM, kedja } = Tecken;
 
 const ALLA = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ');
 
@@ -82,7 +82,8 @@ test('en okänd bokstav ger ett tydligt fel med fältet saknas', () => {
   assert.throws(() => bokstavsRecept('  ', alfabet), /tomt/);
 });
 
-test('standardalfabetet läses från data/handalfabet.json och kedja kan skickas in', () => {
-  const tl = bokstavera('ASK', undefined, { kedja });
-  assert.deepEqual(tl.bokstaver, ['A', 'S', 'K']);
+test('handalfabetet skickas alltid in: utan det kastas ett tydligt fel', () => {
+  assert.deepEqual(bokstavera('ASK', alfabet).bokstaver, ['A', 'S', 'K']);
+  assert.throws(() => bokstavera('ASK'), /handalfabetet saknas/);
+  assert.throws(() => bokstavsRecept('ASK', undefined), /handalfabetet saknas/);
 });

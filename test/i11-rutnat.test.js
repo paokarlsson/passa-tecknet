@@ -1,32 +1,13 @@
-// I11: fyra små tecknare i en WebGL-duk. render3d.js har rutnatsRutor(b, h) och TeckenRutnat, som
+// I11: fyra små tecknare i en WebGL-duk. Ritaren har rutnatsRutor(b, h) och TeckenRutnat, som
 // delar en renderare mellan fyra TeckenScen och ritar var och en i sin ruta med viewport och scissor.
-// Testet kör headless som k5-byte: render3d.js laddas med three från node_modules och renderaren
-// ersätts av en låtsas som loggar anropen och skapar en WebGL-kontext på duken.
+// Testet kör utan WebGL: renderaren ersätts av en låtsas som loggar anropen och skapar en
+// WebGL-kontext på duken.
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const { pathToFileURL } = require('url');
 
-const MOTOR = path.join(__dirname, '..', 'motor');
-require(path.join(MOTOR, 'engine.js'));
-require(path.join(MOTOR, 'signs.js'));
-require(path.join(MOTOR, 'utseende.js'));
-
-let modul;
-async function ladda() {
-  if (modul) return modul;
-  const threeUrl = pathToFileURL(path.join(__dirname, '..', 'node_modules', 'three', 'build', 'three.module.js')).href;
-  const kalla = fs.readFileSync(path.join(MOTOR, 'render3d.js'), 'utf8').replace('./vendor/three.module.min.js', threeUrl);
-  const fil = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'i11-')), 'render3d.mjs');
-  fs.writeFileSync(fil, kalla);
-  const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => ({ addColorStop() {} })), set: (o, k, v) => { o[k] = v; return true; } });
-  globalThis.window = globalThis;
-  globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, addEventListener() {} }) };
-  modul = await import(pathToFileURL(fil).href);
-  return modul;
-}
+const Tecken = require('../motor/engine.js');
+const TeckenUtseende = require('../motor/utseende.js');
+const { TeckenRutnat, rutnatsRutor } = require('./hjalp/scen.js');
 
 function lattsasDuk() {
   const duk = { clientWidth: 0, clientHeight: 0, kontexter: [] };
@@ -42,8 +23,7 @@ function lattsasRenderer(duk, logg, rakna) {
   return R;
 }
 
-test('I11: rutnatsRutor delar duken i 2x2 utan glapp och överlapp, y nedifrån som gl.viewport', async () => {
-  const { rutnatsRutor } = await ladda();
+test('I11: rutnatsRutor delar duken i 2x2 utan glapp och överlapp, y nedifrån som gl.viewport', () => {
   const r = rutnatsRutor(400, 300);
   assert.strictEqual(r.length, 4);
   assert.deepStrictEqual(r.map(({ x, y, b, h }) => [x, y, b, h]), [
@@ -61,9 +41,8 @@ test('I11: rutnatsRutor delar duken i 2x2 utan glapp och överlapp, y nedifrån 
   }
 });
 
-test('I11: TeckenRutnat skapar en enda renderare och WebGL-kontext och ritar fyra figurer i var sin ruta', async () => {
-  const { TeckenRutnat } = await ladda();
-  const T = globalThis.Tecken, F = globalThis.TeckenUtseende.FORVAL;
+test('I11: TeckenRutnat skapar en enda renderare och WebGL-kontext och ritar fyra figurer i var sin ruta', () => {
+  const T = Tecken, F = TeckenUtseende.FORVAL;
   const duk = lattsasDuk(), logg = [], rakna = { n: 0 };
   let R;
   const rutnat = new TeckenRutnat(duk, {
@@ -77,10 +56,9 @@ test('I11: TeckenRutnat skapar en enda renderare och WebGL-kontext och ritar fyr
   const kameror = new Set(rutnat.rutor.map((s) => s.kamera)), scener = new Set(rutnat.rutor.map((s) => s.scen));
   assert.strictEqual(kameror.size, 4, 'egen kamera per ruta'); assert.strictEqual(scener.size, 4);
 
-  const lista = rutnat.rutor.map((s, i) => {
-    T.sattFigur(s.L.matt);
-    return { tl: T.kompilera({ ord: '', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [] }), t: 0.1 * i, val: { vy: 10 * i } };
-  });
+  const lista = rutnat.rutor.map((s, i) => (
+    { tl: T.kompilera({ ord: '', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [] }, { figur: s.L.figur }), t: 0.1 * i, val: { vy: 10 * i } }
+  ));
   logg.length = 0;
   rutnat.visa(lista);
   assert.strictEqual(R.renderingar.length, 4);

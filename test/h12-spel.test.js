@@ -14,7 +14,7 @@ const { createRequire } = require('node:module');
 const ROT = path.join(__dirname, '..');
 const Sorter = require('../app/sorter.js');
 const SvaraITecken = require('../app/svaraitecken.js');
-const Mening = require('../motor/mening.js');
+const Mening = require('./hjalp/mening.js');
 const MENINGAR = JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'meningar.json'), 'utf8'));
 
 function hamtaPlaywright() {

@@ -4,8 +4,8 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-require('../motor/utseende.js');
-const U = globalThis.TeckenUtseende;
+const TeckenUtseende = require('../motor/utseende.js');
+const U = TeckenUtseende;
 const S = require('../app/spel.js');
 
 /** Seedad slump (mulberry32), så att testet är reproducerbart. */

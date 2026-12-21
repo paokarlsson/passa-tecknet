@@ -14,24 +14,43 @@ const { VERSION, FILER } = require('../app/sw.js');
 const losAp = (f) => (f === './' ? path.join(APP, 'index.html') : path.resolve(APP, f));
 const precache = new Set(FILER.map(losAp));
 
+const lokal = (src) => !/^(https?:|data:)?\/\//.test(src) && !src.startsWith('data:');
+/** Lokala skript som en sida laddar med <script src>. */
+const skriptI = (text) => [...text.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]).filter(lokal)
+  .map((s) => path.resolve(APP, s.split(/[?#]/)[0]));
+/** Lokala moduler som text importerar (import … from, export … from, import '…' och import('…')). */
+const importer = (text, bas) => [
+  ...text.matchAll(/(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]/g),
+  ...text.matchAll(/import\s*['"]([^'"]+)['"]/g),
+  ...text.matchAll(/import\(\s*['"]([^'"]+)['"]\s*\)/g),
+].map((m) => m[1]).filter(lokal).map((s) => path.resolve(bas, s));
+/** Källtexten utan kommentarer, så att exempel i kommentarer inte räknas som importer. */
+const utanKommentarer = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+/** Allt en sida laddar: skripten, modulerna den importerar och deras importer i sin tur. */
+function laddasAv(sida) {
+  const text = fs.readFileSync(path.join(APP, sida), 'utf8');
+  const besokta = new Set();
+  const folj = (fil) => {
+    if (besokta.has(fil)) return;
+    besokta.add(fil);
+    if (fil.endsWith('.js') && fs.existsSync(fil)) for (const p of importer(utanKommentarer(fs.readFileSync(fil, 'utf8')), path.dirname(fil))) folj(p);
+  };
+  for (const p of [...skriptI(text), ...importer(text, APP)]) folj(p);
+  return [...besokta];
+}
+
 test('alla precache-poster pekar på filer som finns', () => {
   assert.strictEqual(VERSION, 'utv');
   for (const f of FILER) assert.ok(fs.existsSync(losAp(f)), `saknas: ${f}`);
 });
 
 test('alla skript och importer i appen ligger i precachen', () => {
-  const skript = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => path.resolve(APP, m[1]));
-  assert.ok(skript.length >= 5);
-  const importer = (text, bas) => [...text.matchAll(/import\s[^'"]*?from\s*['"]([^'"]+)['"]/g)]
-    .map((m) => path.resolve(bas, m[1]));
-  const r3d = path.join(ROT, 'motor', 'render3d.js');
-  const alla = [
-    ...skript,
-    ...importer(html, APP),
-    ...importer(fs.readFileSync(r3d, 'utf8'), path.dirname(r3d)),
-    path.resolve(APP, '../data/tecken.json'),
-  ];
-  assert.ok(alla.some((p) => p.endsWith('three.module.min.js')));
+  assert.ok(skriptI(html).length >= 5);
+  const alla = [...laddasAv('index.html'), path.resolve(APP, '../data/tecken.json')];
+  // Motorns moduler nås genom importer i flera led: kärnan, ritaren och three.
+  for (const f of ['motor/index.js', 'motor/karna/kompilera.js', 'motor/rita/scen.js', 'motor/vendor/three.module.min.js']) {
+    assert.ok(alla.includes(path.join(ROT, f)), `index.html laddar ${f}`);
+  }
   for (const p of alla) assert.ok(precache.has(p), `inte precachad: ${path.relative(ROT, p)}`);
 });
 
@@ -84,17 +103,17 @@ test('bygget stämplar GITHUB_SHA som VERSION i sw.js', () => {
   }
 });
 
-test('manifestets ikoner, faviconen och teckendatat som signs.js hämtar ligger i precachen', () => {
+test('manifestets ikoner, faviconen och teckendatat som ladda.js hämtar ligger i precachen', () => {
   const m = JSON.parse(fs.readFileSync(path.join(APP, 'manifest.webmanifest'), 'utf8'));
   for (const i of m.icons) assert.ok(precache.has(path.resolve(APP, i.src)), `ikon inte precachad: ${i.src}`);
   const ikon = html.match(/<link rel="icon" href="([^"]+)"/);
   assert.ok(ikon && precache.has(path.resolve(APP, ikon[1])), 'faviconen är inte precachad');
   assert.ok(precache.has(path.join(APP, 'manifest.webmanifest')));
-  // signs.js hämtar teckendatat relativt motor/, och sökvägen ska finnas i precachen.
-  const signs = fs.readFileSync(path.join(ROT, 'motor', 'signs.js'), 'utf8');
-  const url = signs.match(/new URL\('([^']+tecken\.json)'/);
-  assert.ok(url, 'hittar inte hämtningen av tecken.json i signs.js');
-  assert.ok(precache.has(path.resolve(ROT, 'motor', url[1])));
+  // ladda.js hämtar teckendatat relativt motor/, och sökvägen ska finnas i precachen.
+  const ladda = fs.readFileSync(path.join(ROT, 'motor', 'ladda.js'), 'utf8');
+  const bas = ladda.match(/new URL\('([^']+)', import\.meta\.url\)/);
+  assert.ok(bas, 'hittar inte adressen till data/ i ladda.js');
+  assert.ok(precache.has(path.resolve(ROT, 'motor', bas[1], 'tecken.json')));
   // start_url och scope ska ligga inom appmappen där service workern bor.
   for (const u of [m.start_url, m.scope]) assert.ok(path.resolve(APP, u).startsWith(APP), `utanför app/: ${u}`);
 });
@@ -113,20 +132,15 @@ test('bygget utan GITHUB_SHA ger en annan versionsnyckel än källfilens', () =>
 });
 
 test('I8: alla skript som plugg.html laddar (även pluggniva.js) ligger i precachen', () => {
-  const plugg = fs.readFileSync(path.join(APP, 'plugg.html'), 'utf8');
-  const skript = [...plugg.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => path.resolve(APP, m[1]));
+  const skript = skriptI(fs.readFileSync(path.join(APP, 'plugg.html'), 'utf8'));
   assert.ok(skript.some((p) => p.endsWith('pluggniva.js')));
   for (const p of skript) assert.ok(precache.has(p), `inte precachad: ${path.relative(ROT, p)}`);
 });
 
 test('I2: plugg.html: alla skript och modulimporter ligger i precachen', () => {
-  const plugg = fs.readFileSync(path.join(APP, 'plugg.html'), 'utf8');
-  const skript = [...plugg.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => path.resolve(APP, m[1]));
-  const importer = (text, bas) => [...text.matchAll(/import\s[^'"]*?from\s*['"]([^'"]+)['"]/g)]
-    .map((m) => path.resolve(bas, m[1]));
-  const r3d = path.join(ROT, 'motor', 'render3d.js');
-  const alla = [...skript, ...importer(plugg, APP), ...importer(fs.readFileSync(r3d, 'utf8'), path.dirname(r3d))];
-  assert.ok(alla.includes(r3d));
+  const alla = laddasAv('plugg.html');
+  assert.ok(alla.includes(path.join(ROT, 'motor', 'render3d.js')));
+  assert.ok(alla.includes(path.join(ROT, 'motor', 'rita', 'rutnat.js')), 'rutnätet nås genom render3d.js');
   assert.ok(alla.some((p) => p.endsWith('three.module.min.js')));
   for (const p of alla) assert.ok(precache.has(p), `inte precachad: ${path.relative(ROT, p)}`);
 });
@@ -141,29 +155,17 @@ test('alla lokala skript som index.html laddar finns i FILER, även påminnelsen
 test('L5: varje .html i app/ och alla skript och modulimporter den laddar ligger i precachen', () => {
   const sidor = fs.readdirSync(APP).filter((f) => f.endsWith('.html'));
   assert.ok(sidor.includes('index.html') && sidor.includes('om.html'));
-  const lokal = (src) => !/^(https?:|data:)?\/\//.test(src) && !src.startsWith('data:');
-  const importer = (text, bas) => [
-    ...text.matchAll(/import\s[^'"]*?from\s*['"]([^'"]+)['"]/g),
-    ...text.matchAll(/import\s*['"]([^'"]+)['"]/g),
-    ...text.matchAll(/import\(\s*['"]([^'"]+)['"]\s*\)/g),
-  ].map((m) => m[1]).filter(lokal).map((s) => path.resolve(bas, s));
-  const besokta = new Set();
-  const folj = (fil) => { // modulimporter följs rekursivt
-    if (besokta.has(fil) || !fil.endsWith('.js') || !fs.existsSync(fil)) return;
-    besokta.add(fil);
-    for (const p of importer(fs.readFileSync(fil, 'utf8'), path.dirname(fil))) folj(p);
-  };
+  const alla = new Set();
   for (const sida of sidor) {
-    const fil = path.join(APP, sida);
-    assert.ok(precache.has(fil), `sidan är inte precachad: app/${sida}`);
-    const text = fs.readFileSync(fil, 'utf8');
-    const skript = [...text.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]).filter(lokal)
-      .map((s) => path.resolve(APP, s.split(/[?#]/)[0]));
-    const alla = [...skript, ...importer(text, APP)];
-    for (const p of alla) folj(p);
-    for (const p of [...alla, ...besokta]) {
+    assert.ok(precache.has(path.join(APP, sida)), `sidan är inte precachad: app/${sida}`);
+    for (const p of laddasAv(sida)) {
+      alla.add(p);
       assert.ok(precache.has(p), `${sida}: inte precachad: ${path.relative(ROT, p)}`);
     }
   }
-  assert.ok(besokta.has(path.join(APP, 'ritpaus.js')));
+  assert.ok(alla.has(path.join(APP, 'ritpaus.js')));
+  // Omvänt: varje motormodul i precachen används av någon sida (inga döda poster efter en omflyttning).
+  for (const p of precache) {
+    if (p.startsWith(path.join(ROT, 'motor') + path.sep)) assert.ok(alla.has(p), `precachad men oanvänd: ${path.relative(ROT, p)}`);
+  }
 });

@@ -1,10 +1,9 @@
 // C3 (sprint 22, del 1): ögonens blickspår. Blick mot händerna kommer i nästa del.
 const { test } = require('node:test');
 const assert = require('node:assert');
-require('../motor/engine.js');
+const Tecken = require('../motor/engine.js');
 const { valideraRecept } = require('../motor/validera.js');
 const recept = require('../data/tecken.json');
-const { Tecken } = globalThis;
 
 const bas = (extra) => Object.assign({ form: 'flat', rikt: 'upp', vrid: 'fram', start: { lage: 'neutral' }, steg: [{ typ: 'för', hall: 'höger', tid: 0.8 }] }, extra);
 
