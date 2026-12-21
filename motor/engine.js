@@ -954,6 +954,71 @@
     return v;
   }
 
+  // ------------------------------------------------------------------ överkroppen
+  /*
+   * C5: överkroppens lägen. luta (z, + åt vänster som huvudets luta) och vrid (y) i radianer
+   * kring höften, axlar 0..1 är axelryck (1 = fullt uppdragna axlar). Egna utkast, ogranskade.
+   */
+  const KROPPLAGE = {
+    neutral: { luta: 0, vrid: 0, axlar: 0 },
+    'luta-vanster': { luta: 0.1, vrid: 0, axlar: 0 },
+    'luta-hoger': { luta: -0.1, vrid: 0, axlar: 0 },
+    'vrid-vanster': { luta: 0, vrid: 0.25, axlar: 0 },
+    'vrid-hoger': { luta: 0, vrid: -0.25, axlar: 0 },
+    ryck: { luta: 0, vrid: 0, axlar: 1 },
+  };
+  const KROPP_HOFT = 0.45;   // höftens avstånd under axellinjen (vridpunkt)
+  const KROPP_RYCK = 0.035;  // hur högt axlarna dras upp vid axlar = 1
+  /** Kroppsspår ur receptets fält kropp, byggt som huvudspåret (utan svängning). */
+  function byggKropp(r, t0, slag) {
+    const neutral = KROPPLAGE.neutral, spar = [{ t: 0, p: neutral }];
+    if (!r.kropp) return spar;
+    const forlopp = Array.isArray(r.kropp) ? r.kropp : r.kropp.forlopp;
+    if (!Array.isArray(forlopp) || !forlopp.length) return spar;
+    const rampa = 0.12, d = Math.max(0.05, slag) / forlopp.length, byte = Math.min(0.2, 0.6 * d);
+    let t = t0;
+    spar.push({ t: Math.max(0.01, t - rampa), p: neutral });
+    forlopp.forEach((namn, i) => {
+      const p = KROPPLAGE[namn];
+      if (!p) throw new Error('Okänt kroppsläge: ' + namn);
+      spar.push({ t: i === 0 ? t : t + byte, p });
+      spar.push({ t: Math.max(t + (i === 0 ? 0.02 : byte + 0.02), t + d), p });
+      t += d;
+    });
+    spar.push({ t: t + rampa, p: neutral });
+    return spar;
+  }
+  /** Kroppens läge vid tiden t: { luta, vrid, axlar }. tl är en tidslinje (tl.kropp) eller ett spår. */
+  function kroppVid(tl, t) {
+    const spar = Array.isArray(tl) ? tl : tl && tl.kropp;
+    const ut = (p) => ({ luta: p.luta, vrid: p.vrid, axlar: p.axlar });
+    if (!spar || !spar.length) return ut(KROPPLAGE.neutral);
+    if (t <= spar[0].t) return ut(spar[0].p);
+    for (let i = 1; i < spar.length; i++) {
+      const b = spar[i];
+      if (t <= b.t) {
+        const a = spar[i - 1], span = b.t - a.t;
+        if (span < 1e-6 || a.p === b.p) return ut(b.p);
+        const k = MJUK.io((t - a.t) / span);
+        return { luta: lerpN(a.p.luta, b.p.luta, k), vrid: lerpN(a.p.vrid, b.p.vrid, k), axlar: lerpN(a.p.axlar, b.p.axlar, k) };
+      }
+    }
+    return ut(spar[spar.length - 1].p);
+  }
+  /** Axelpunkten (sida 1 = höger, -1 = vänster) flyttad efter kroppsläget kl. */
+  function kroppAxel(sida, kl) {
+    const S = FIG.axel[sida > 0 ? 'H' : 'V'];
+    if (!kl) return S.slice();
+    const P = [0, S[1] - KROPP_HOFT, 0];
+    let [x, y, z] = V.sub(S, P);
+    y += KROPP_RYCK * (kl.axlar || 0);
+    const cz = Math.cos(kl.luta || 0), sz = Math.sin(kl.luta || 0);
+    [x, y] = [x * cz - y * sz, x * sz + y * cz];
+    const cy = Math.cos(kl.vrid || 0), sy = Math.sin(kl.vrid || 0);
+    [x, z] = [x * cy + z * sy, -x * sy + z * cy];
+    return V.add(P, [x, y, z]);
+  }
+
   /**
    * C8: huvudspår över en hel fras. recepter spelas i följd, vart och ett under sin
    * kompilerade total (tecken i startar vid summan av de föregåendes total).
@@ -1306,14 +1371,18 @@
       med(vila, total, 'io', 0);
       return ut;
     };
+    // C5: med kroppsspår får handspåren det och sin sida, så att poseVid kan flytta axeln.
+    const kroppSpar = byggKropp(r, t0, slag);
+    const H = spar(hogNycklar, 1, styrka), Vs = spar(vanNycklar, -1, vanR && vanR.bekvam != null ? vanR.bekvam : styrka);
+    if (r.kropp) { H.kropp = kroppSpar; H.sida = 1; Vs.kropp = kroppSpar; Vs.sida = -1; }
     return {
       ord: r.ord, total, slagStart: t0, slagSlut: t0 + slag,
-      H: spar(hogNycklar, 1, styrka),
-      V: spar(vanNycklar, -1, vanR && vanR.bekvam != null ? vanR.bekvam : styrka),
+      H, V: Vs,
       mun: byggMun(r, t0, slag),
       bryn: byggBryn(r, t0, slag),
       huvud: huvudSpar || byggHuvud(r, t0, slag),
       blick: byggBlick(r, t0, slag),
+      kropp: kroppSpar,
     };
   }
 
@@ -1323,8 +1392,16 @@
     in: (x) => x * x,
     ut: (x) => 1 - (1 - x) * (1 - x),
   };
-  /** Handens pose vid tiden t. */
+  /**
+   * Handens pose vid tiden t. C5: har spåret ett kroppsspår (spar.kropp) får posen
+   * även S, axelpunkten flyttad efter kroppens luta, vrid och axelryck.
+   */
   function poseVid(spar, t) {
+    const p = poseUtanKropp(spar, t);
+    if (!spar.kropp) return p;
+    return Object.assign({}, p, { S: kroppAxel(spar.sida || 1, kroppVid(spar.kropp, t)) });
+  }
+  function poseUtanKropp(spar, t) {
     if (t <= spar[0].t) return spar[0];
     for (let i = 1; i < spar.length; i++) {
       const b = spar[i];
@@ -1350,7 +1427,7 @@
     const ov = Math.min(0.25, Math.max(0.15, val && typeof val.overgang === 'number' ? val.overgang : 0.2));
     const delarK = lista.map(kompilera);
     if (delarK.length === 1) return Object.assign({}, delarK[0], { delar: [{ ord: delarK[0].ord, start: 0, slagStart: delarK[0].slagStart, slagSlut: delarK[0].slagSlut }] });
-    const ut = { H: [], V: [], mun: [], bryn: [], huvud: [], blick: [] }, delar = [];
+    const ut = { H: [], V: [], mun: [], bryn: [], huvud: [], blick: [], kropp: [] }, delar = [];
     const sist = delarK.length - 1;
     let slut = 0;
     delarK.forEach((k, i) => {
@@ -1359,12 +1436,12 @@
       const forskj = i === 0 ? 0 : slut + ov - a;
       for (const hand of ['H', 'V']) {
         const spar = k[hand];
-        const kant = (t, mjuk) => Object.assign({}, poseVid(spar, t), { t: t + forskj, mjuk });
+        const kant = (t, mjuk) => Object.assign({}, poseUtanKropp(spar, t), { t: t + forskj, mjuk });
         ut[hand].push(kant(a, 'io'));
         for (const n of spar) if (n.t > a + 1e-6 && n.t < b - 1e-6) ut[hand].push(Object.assign({}, n, { t: n.t + forskj }));
         ut[hand].push(kant(b, 'io'));
       }
-      for (const falt of ['mun', 'bryn', 'huvud', 'blick']) {
+      for (const falt of ['mun', 'bryn', 'huvud', 'blick', 'kropp']) {
         const spar = k[falt];
         if (!spar || !spar.length) continue;
         let fore = spar[0];
@@ -1375,16 +1452,22 @@
       delar.push({ ord: k.ord, start: a + forskj, slagStart: k.slagStart + forskj, slagSlut: k.slagSlut + forskj });
       slut = b + forskj;
     });
+    if (lista.some((r) => r.kropp)) { ut.H.kropp = ut.kropp; ut.H.sida = 1; ut.V.kropp = ut.kropp; ut.V.sida = -1; }
     return {
+      kropp: ut.kropp,
       ord: delarK.map((k) => k.ord).join(' '), total: slut,
       slagStart: delar[0].slagStart, slagSlut: delar[sist].slagSlut, overgang: ov, delar,
       H: ut.H, V: ut.V, mun: ut.mun, bryn: ut.bryn, huvud: ut.huvud, blick: ut.blick,
     };
   }
   /** Spegelvänd pose (för vänsterhänt visning). */
-  function speglaPose(p) { return { W: spegla(p.W), d: spegla(p.d), n: spegla(p.n), form: p.form, phi: p.phi }; }
+  function speglaPose(p) {
+    const ut = { W: spegla(p.W), d: spegla(p.d), n: spegla(p.n), form: p.form, phi: p.phi };
+    if (p.S) ut.S = spegla(p.S);
+    return ut;
+  }
 
   // B20: lägen som ett steg kan ta kontakt mot (alla LAGE-nycklar plus den andra handen).
   const kontaktNycklar = Object.freeze(Object.keys(LAGE).concat('andra'));
-  root.Tecken = { fingerSving, FINGERARTER, kontaktNycklar, kompilera, TEMPO: Object.keys(TEMPO), kedja, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, blinkVid, BLINK, huvudVid, frasHuvud, HUVUDLAGE, foljHuvud, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
+  root.Tecken = { fingerSving, FINGERARTER, kontaktNycklar, kompilera, TEMPO: Object.keys(TEMPO), kedja, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, blinkVid, BLINK, huvudVid, frasHuvud, HUVUDLAGE, foljHuvud, kroppVid, KROPPLAGE, kroppAxel, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
 })(typeof window !== 'undefined' ? window : globalThis);

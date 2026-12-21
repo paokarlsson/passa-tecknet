@@ -57,6 +57,16 @@ som en lista som summeras (`["fram", "höger"]`) eller som `[x, y, z]`. Längder
   vänsterhänt visning speglas vrid och luta. Okända lägen ger fel i valideringen. Lägena är
   egna utkast och inte granskade. Fraslång skakning (C8) kommer senare.
   Läget `fram-nick` (C7) är huvudet fram med en lätt nick framåt.
+- **`kropp`** (receptfält, C5, byggt likt `huvud`) ger överkroppen ett eget spår:
+  `"kropp": ["ryck"]` eller `"kropp": { "forlopp": ["luta-hoger", "vrid-vanster"] }`. Lägen i
+  `Tecken.KROPPLAGE`: `neutral`, `luta-vanster`, `luta-hoger`, `vrid-vanster`, `vrid-hoger` och
+  `ryck` (axelryck). `Tecken.kroppVid(tl, t)` (tidslinjen eller spåret `tl.kropp`) ger
+  `{ luta, vrid, axlar }`: luta och vrid i radianer kring höften, axlar 0..1. Spåret är neutralt
+  före och efter slaget. Med `kropp` i receptet ger `Tecken.poseVid` även `S`, axelpunkten
+  (`FIG.axel`) flyttad efter kroppen: högre vid axelryck och åt motsatta håll i djupled vid
+  vridning, så att armen kan följa med. Recept utan `kropp` ger samma poser som förut.
+  Ritningen i render3d kommer i en senare punkt. Okända lägen ger fel i valideringen. Lägena är
+  egna utkast och inte granskade.
 - **`blick`** (receptfält, byggt likt `bryn`) ger ögonen ett eget spår: `"blick": ["hoger"]` eller
   `"blick": { "forlopp": ["upp", "hand-hoger"] }`. Fasta lägen: `betraktare`, `upp`, `ner`,
   `vanster`, `hoger`, `fram-vanster` och `fram-hoger`. Handlägen (C3): `hand-hoger` och

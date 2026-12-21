@@ -75,7 +75,7 @@
   // B18: längsta rimliga tid för ett steg i sekunder (recepten har högst 1 s).
   const MAXTID = 5;
   // B18: tillåtna fält på receptnivå (de fält engine.js läser plus metadata).
-  const RECEPTFALT = new Set(['ord', 'mun', 'bryn', 'huvud', 'blick', 'ansikte', 'hander', 'bekvam', 'V', 'variant', 'stegV', 'startV', 'lex', 'avvikelse',
+  const RECEPTFALT = new Set(['ord', 'mun', 'bryn', 'huvud', 'kropp', 'blick', 'ansikte', 'hander', 'bekvam', 'V', 'variant', 'stegV', 'startV', 'lex', 'avvikelse',
     'form', 'rikt', 'vrid', 'start', 'steg', 'vaxelvis', 'tempo']);
   // B15: tillåtna tempon (samma lista som Tecken.TEMPO).
   const TEMPON = T.TEMPO || ['lugn', 'snabb', 'betonad'];
@@ -269,6 +269,22 @@
       });
     };
 
+    // C5: kropp är en lista med kroppslägen eller { forlopp: [...] }, som huvud.
+    const kropp = (sokvag, h) => {
+      if (h === undefined) return;
+      let lista = h, bas = sokvag;
+      if (!ARRAYFORM(h)) {
+        if (!h || typeof h !== 'object') return f(sokvag, "måste vara en lista med kroppslägen eller { forlopp: [...] }, fick " + visa(h));
+        lista = h.forlopp; bas = sokvag + '.forlopp';
+        if (!ARRAYFORM(lista)) return f(bas, 'måste vara en lista med kroppslägen');
+      }
+      if (!lista.length) return f(bas, 'måste ha minst ett kroppsläge');
+      const tillatna = Object.keys(T.KROPPLAGE || {});
+      lista.forEach((x, i) => {
+        if (typeof x !== 'string' || !Object.prototype.hasOwnProperty.call(T.KROPPLAGE || {}, x)) f(bas + '[' + i + ']', 'okänt kroppsläge ' + visa(x) + ' (tillåtna: ' + tillatna.join(', ') + ')');
+      });
+    };
+
     // C3: blick är en lista med blicklägen eller { forlopp: [...] }, som bryn.
     const blick = (sokvag, h) => {
       if (h === undefined) return;
@@ -321,6 +337,7 @@
     mun('mun', r.mun);
     bryn('bryn', r.bryn);
     huvud('huvud', r.huvud);
+    kropp('kropp', r.kropp);
     blick('blick', r.blick);
     ansikte('ansikte', r.ansikte);
     if (r.hander !== undefined && r.hander !== 'höger' && r.hander !== 'båda') f('hander', "måste vara 'höger' eller 'båda', fick " + visa(r.hander));
