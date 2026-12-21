@@ -5208,7 +5208,7 @@
    "id": "K-0129",
    "titel": "Rätta röda tester efter tåg 2",
    "backlogg": [],
-   "beskrivning": "Hela sviten är röd på grenen, så ingenting kan levereras förrän det är rättat. Var och en av de senaste punkterna var grön för sig, så felet ligger troligen i hur de samverkar. Se git log för de senaste ändringarna. Utskrift från tåget:\n\nRÖTT: 1 av 1714 föll (147 s) - M6: egen tecknare klarar axe (byggaren öppen och spelvyn med egen figur) (test/m6-axe-lagen.test.js:136:1): Nya axe-fel på egentecknare, byggaren öppen: target-size (serious): All touch targets must be 24px large, or leave sufficient space mål: input[value=\"4\"][name=\"egenfigur-2-hud\"][type=\"radio\"] | input[value=\"5\"][name=\"egenfigur-2-hud\"][type=\"radio\"] + actual - expected + [ + 'target-size' + ] - []",
+   "beskrivning": "Hela sviten är röd på grenen, så ingenting kan levereras förrän det är rättat. Var och en av de senaste punkterna var grön för sig, så felet ligger troligen i hur de samverkar. Se git log för de senaste ändringarna. Utskrift från tåget:\n\nRÖTT: 1 av 1722 föll (124 s) - M6: egen tecknare klarar axe (byggaren öppen och spelvyn med egen figur) (test/m6-axe-lagen.test.js:136:1): Nya axe-fel på egentecknare, byggaren öppen: target-size (serious): All touch targets must be 24px large, or leave sufficient space mål: input[value=\"4\"][name=\"egenfigur-2-hud\"][type=\"radio\"] | input[value=\"5\"][name=\"egenfigur-2-hud\"][type=\"radio\"] + actual - expected + [ + 'target-size' + ] - []",
    "klart_nar": [
     "De tester som föll är gröna",
     "Inget test är borttaget eller avstängt för att bli grönt"

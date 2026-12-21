@@ -1,0 +1,616 @@
+{
+ "korning": "20261221-1418",
+ "start": "2026-12-21T14:18:29.148Z",
+ "slut": "2026-12-21T14:47:00.021Z",
+ "minuter": 28.5,
+ "avslutad": "sista tåget har gått",
+ "gren": "claude/nifty-lovelace-eoou8u",
+ "start_commit": "f1d0346",
+ "slut_commit": "f897304",
+ "installningar": {
+  "tag": 2,
+  "minuter": 10,
+  "spar": 2,
+  "tidsgrans": 20,
+  "push": true,
+  "modell": {
+   "projektledare": "opus",
+   "utvecklare": "sonnet",
+   "svar": "opus",
+   "granskare": "opus"
+  },
+  "effort": {
+   "projektledare": "high",
+   "utvecklare": "high",
+   "svar": "medium",
+   "granskare": "high"
+  }
+ },
+ "punkter": {
+  "klara": [
+   {
+    "id": "K-0114",
+    "titel": "Ta bort Hemligt uppdrag och lägesvalet, så att bara Passa tecknet finns kvar",
+    "backlogg": [
+     "M6"
+    ],
+    "plan_min": 8,
+    "minuter": 3.9,
+    "varv": 139,
+    "usd": 1.2865,
+    "commit": "bf6483f"
+   },
+   {
+    "id": "K-0115",
+    "titel": "Startskärm del 2: spelarformuläret syns först efter tryck på Passa tecknet",
+    "backlogg": [
+     "M6"
+    ],
+    "plan_min": 7,
+    "minuter": 4.2,
+    "varv": 21,
+    "usd": 0.4846,
+    "commit": "e875ad7"
+   },
+   {
+    "id": "K-0119",
+    "titel": "G8: en sparad match med Bokstavera eller en annan rundsort raderas vid omladdning",
+    "backlogg": [
+     "G8",
+     "B11"
+    ],
+    "plan_min": 10,
+    "minuter": 0.9,
+    "varv": 17,
+    "usd": 0.1333,
+    "commit": "37a2adb"
+   },
+   {
+    "id": "K-0118",
+    "titel": "F8: feedback i spelet sparar fel tecken-id och spelarens namn",
+    "backlogg": [
+     "F8"
+    ],
+    "plan_min": 12,
+    "minuter": 4.8,
+    "varv": 21,
+    "usd": 0.2055,
+    "commit": "33b1fd6"
+   },
+   {
+    "id": "K-0117",
+    "titel": "H2: Bara munnen ger felsvar med exakt samma munbild som det rätta svaret",
+    "backlogg": [
+     "H2",
+     "A11"
+    ],
+    "plan_min": 10,
+    "minuter": 1.1,
+    "varv": 19,
+    "usd": 0.2136,
+    "commit": "8064d81"
+   },
+   {
+    "id": "K-0106",
+    "titel": "H2: Bara munnen går att välja och spela i spelet",
+    "backlogg": [
+     "H2"
+    ],
+    "plan_min": 8,
+    "minuter": 5.2,
+    "varv": 102,
+    "usd": 1.4744,
+    "commit": "61d8c3c"
+   },
+   {
+    "id": "K-0120",
+    "titel": "C9: de sex känsloansiktena i QA-arket",
+    "backlogg": [
+     "C9"
+    ],
+    "plan_min": 6,
+    "minuter": 0.6,
+    "varv": 22,
+    "usd": 0.1638,
+    "commit": "f8f668c"
+   },
+   {
+    "id": "K-0121",
+    "titel": "M6/R10: axe-testerna körs i CI och Playwright-testerna fångar console.error",
+    "backlogg": [
+     "M6",
+     "R10"
+    ],
+    "plan_min": 6,
+    "minuter": 0.6,
+    "varv": 9,
+    "usd": 0.0601,
+    "commit": "532176a"
+   },
+   {
+    "id": "K-0122",
+    "titel": "M6: Pluggkort går att använda bara med tangentbord",
+    "backlogg": [
+     "M6"
+    ],
+    "plan_min": 7,
+    "minuter": 2.1,
+    "varv": 20,
+    "usd": 0.3931,
+    "commit": "047de5c"
+   },
+   {
+    "id": "K-0124",
+    "titel": "M6: åldersväljaren i spelarlistan når 24x24 px, så att startskärmen klarar axe utan kända fel",
+    "backlogg": [
+     "M6"
+    ],
+    "plan_min": 5,
+    "minuter": 5.5,
+    "varv": 21,
+    "usd": 0.1368,
+    "commit": "ca273bb"
+   },
+   {
+    "id": "K-0125",
+    "titel": "L6: Klassrum hämtar bara den valda kategorins receptfil",
+    "backlogg": [
+     "L6"
+    ],
+    "plan_min": 7,
+    "minuter": 3.1,
+    "varv": 24,
+    "usd": 0.2611,
+    "commit": "159eb70"
+   },
+   {
+    "id": "K-0127",
+    "titel": "M6: en hel runda i spelet går att spela bara med tangentbord",
+    "backlogg": [
+     "M6"
+    ],
+    "plan_min": 7,
+    "minuter": 1.2,
+    "varv": 22,
+    "usd": 0.2684,
+    "commit": "57f85ed"
+   },
+   {
+    "id": "K-0128",
+    "titel": "M6: axe-kontroll för Klassrum och Mätning",
+    "backlogg": [
+     "M6"
+    ],
+    "plan_min": 6,
+    "minuter": 0.4,
+    "varv": 8,
+    "usd": 0.122,
+    "commit": "5caba48"
+   }
+  ],
+  "for_stora": [],
+  "misslyckade": [],
+  "kvar_i_kon": 3
+ },
+ "tag": [
+  {
+   "korning": "20261221-1418",
+   "tag": 1,
+   "tid": "2026-12-21T14:30:39Z",
+   "nya_punkter": "K-0117 K-0114 K-0119 K-0120 K-0121 K-0115 K-0122",
+   "commit": "5c55707",
+   "tester": "grönt 1698",
+   "push": "ja",
+   "ci_forra": "ok",
+   "tokens": 3651664,
+   "usd": "3.05"
+  },
+  {
+   "korning": "20261221-1418",
+   "tag": 2,
+   "tid": "2026-12-21T14:40:39Z",
+   "nya_punkter": "K-0118 K-0124 K-0125 K-0127",
+   "commit": "15ab9cc",
+   "tester": "rött 1",
+   "push": "nej",
+   "ci_forra": "ok",
+   "tokens": 2329097,
+   "usd": "2.21"
+  },
+  {
+   "korning": "20261221-1418",
+   "tag": "slut",
+   "tid": "2026-12-21T14:44:56Z",
+   "nya_punkter": "K-0128 K-0106",
+   "commit": "f897304",
+   "tester": "rött 1",
+   "push": "nej",
+   "ci_forra": "",
+   "tokens": 1377600,
+   "usd": "0.57"
+  }
+ ],
+ "granskning": null,
+ "tokens": {
+  "per_roll": {
+   "utvecklare": {
+    "agenter": 15,
+    "varv": 350,
+    "in": 350,
+    "skapad": 513465,
+    "last": 5717618,
+    "ut": 127461,
+    "total": 6358894,
+    "usd": 4.34,
+    "sekunder": 1314
+   },
+   "projektledare": {
+    "agenter": 4,
+    "varv": 84,
+    "in": 80,
+    "skapad": 95932,
+    "last": 876437,
+    "ut": 27018,
+    "total": 999467,
+    "usd": 1.48,
+    "sekunder": 243
+   }
+  },
+  "summa": {
+   "agenter": 19,
+   "varv": 434,
+   "in": 430,
+   "skapad": 609397,
+   "last": 6594055,
+   "ut": 154479,
+   "total": 7358361,
+   "usd": 5.82,
+   "sekunder": 1557
+  },
+  "agenter_utan_matning": 0
+ },
+ "agenter": [
+  {
+   "etikett": "K-0117-forsok1",
+   "roll": "utvecklare",
+   "modell": "sonnet",
+   "effort": "high",
+   "punkt": "K-0117",
+   "start": "2026-12-21T14:20:39.331Z",
+   "sekunder": 64,
+   "utfall": "ok",
+   "in": 24,
+   "skapad": 21739,
+   "last": 209232,
+   "ut": 10569,
+   "varv": 19,
+   "usd": 0.21361720000000006,
+   "total": 241564,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0114-forsok1",
+   "roll": "utvecklare",
+   "modell": "sonnet",
+   "effort": "high",
+   "punkt": "K-0114",
+   "start": "2026-12-21T14:20:39.264Z",
+   "sekunder": 91,
+   "utfall": "ok",
+   "in": 40,
+   "skapad": 51727,
+   "last": 776549,
+   "ut": 13800,
+   "varv": 44,
+   "usd": 0.4226429,
+   "total": 842116,
+   "nekade": 1
+  },
+  {
+   "etikett": "K-0119-forsok1",
+   "roll": "utvecklare",
+   "modell": "sonnet",
+   "effort": "high",
+   "punkt": "K-0119",
+   "start": "2026-12-21T14:24:34.041Z",
+   "sekunder": 33,
+   "utfall": "ok",
+   "in": 18,
+   "skapad": 17889,
+   "last": 122646,
+   "ut": 4941,
+   "varv": 17,
+   "usd": 0.1332666,
+   "total": 145494,
+   "nekade": 0
+  },
+  {
+   "etikett": "projektledare-1",
+   "roll": "projektledare",
+   "modell": "opus",
+   "effort": "high",
+   "punkt": "",
+   "start": "2026-12-21T14:24:39.324Z",
+   "sekunder": 94,
+   "utfall": "ok",
+   "in": 28,
+   "skapad": 34007,
+   "last": 358390,
+   "ut": 10498,
+   "varv": 26,
+   "usd": 0.5538059999999999,
+   "total": 402923,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0115-forsok1",
+   "roll": "utvecklare",
+   "modell": "sonnet",
+   "effort": "high",
+   "punkt": "K-0115",
+   "start": "2026-12-21T14:24:34.018Z",
+   "sekunder": 99,
+   "utfall": "ok",
+   "in": 16,
+   "skapad": 82571,
+   "last": 476018,
+   "ut": 10668,
+   "varv": 21,
+   "usd": 0.4845978000000001,
+   "total": 569273,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0120-forsok1",
+   "roll": "utvecklare",
+   "modell": "sonnet",
+   "effort": "high",
+   "punkt": "K-0120",
+   "start": "2026-12-21T14:26:13.193Z",
+   "sekunder": 35,
+   "utfall": "ok",
+   "in": 20,
+   "skapad": 22920,
+   "last": 192328,
+   "ut": 5280,
+   "varv": 22,
+   "usd": 0.1637528,
+   "total": 220548,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0121-forsok1",
+   "roll": "utvecklare",
+   "modell": "sonnet",
+   "effort": "high",
+   "punkt": "K-0121",
+   "start": "2026-12-21T14:26:51.784Z",
+   "sekunder": 27,
+   "utfall": "ok",
+   "in": 8,
+   "skapad": 8531,
+   "last": 40592,
+   "ut": 2194,
+   "varv": 9,
+   "usd": 0.0601392,
+   "total": 51325,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0122-forsok1",
+   "roll": "utvecklare",
+   "modell": "sonnet",
+   "effort": "high",
+   "punkt": "K-0122",
+   "start": "2026-12-21T14:27:28.617Z",
+   "sekunder": 111,
+   "utfall": "ok",
+   "in": 26,
+   "skapad": 50095,
+   "last": 566119,
+   "ut": 13610,
+   "varv": 20,
+   "usd": 0.39314389999999994,
+   "total": 629850,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0118-forsok1",
+   "roll": "utvecklare",
+   "modell": "sonnet",
+   "effort": "high",
+   "punkt": "K-0118",
+   "start": "2026-12-21T14:28:44.458Z",
+   "sekunder": 59,
+   "utfall": "ok",
+   "in": 20,
+   "skapad": 27287,
+   "last": 217781,
+   "ut": 7449,
+   "varv": 21,
+   "usd": 0.20545610000000003,
+   "total": 252537,
+   "nekade": 0
+  },
+  {
+   "etikett": "projektledare-2",
+   "roll": "projektledare",
+   "modell": "opus",
+   "effort": "high",
+   "punkt": "",
+   "start": "2026-12-21T14:29:24.436Z",
+   "sekunder": 69,
+   "utfall": "ok",
+   "in": 24,
+   "skapad": 26287,
+   "last": 262014,
+   "ut": 7709,
+   "varv": 27,
+   "usd": 0.4169748,
+   "total": 296034,
+   "nekade": 0
+  },
+  {
+   "etikett": "projektledare-3",
+   "roll": "projektledare",
+   "modell": "opus",
+   "effort": "high",
+   "punkt": "",
+   "start": "2026-12-21T14:33:39.516Z",
+   "sekunder": 64,
+   "utfall": "ok",
+   "in": 22,
+   "skapad": 23938,
+   "last": 219254,
+   "ut": 7114,
+   "varv": 25,
+   "usd": 0.3777228,
+   "total": 250328,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0124-forsok1",
+   "roll": "utvecklare",
+   "modell": "sonnet",
+   "effort": "high",
+   "punkt": "K-0124",
+   "start": "2026-12-21T14:30:33.197Z",
+   "sekunder": 251,
+   "utfall": "ok",
+   "in": 32,
+   "skapad": 16809,
+   "last": 266143,
+   "ut": 4286,
+   "varv": 21,
+   "usd": 0.1367743,
+   "total": 287270,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0106-forsok1",
+   "roll": "utvecklare",
+   "modell": "sonnet",
+   "effort": "high",
+   "punkt": "K-0106",
+   "start": "2026-12-21T14:33:32.465Z",
+   "sekunder": 137,
+   "utfall": "ok",
+   "in": 30,
+   "skapad": 57069,
+   "last": 610896,
+   "ut": 14881,
+   "varv": 44,
+   "usd": 0.43823559999999995,
+   "total": 682876,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0106-forsok1-rattning",
+   "roll": "utvecklare",
+   "modell": "sonnet",
+   "effort": "high",
+   "punkt": "K-0106",
+   "start": "2026-12-21T14:37:01.366Z",
+   "sekunder": 11,
+   "utfall": "ok",
+   "in": 8,
+   "skapad": 1509,
+   "last": 190911,
+   "ut": 694,
+   "varv": 4,
+   "usd": 0.4703186999999999,
+   "total": 193122,
+   "nekade": 0
+  },
+  {
+   "etikett": "projektledare-4",
+   "roll": "projektledare",
+   "modell": "opus",
+   "effort": "high",
+   "punkt": "",
+   "start": "2026-12-21T14:37:54.616Z",
+   "sekunder": 16,
+   "utfall": "ok",
+   "in": 6,
+   "skapad": 11700,
+   "last": 36779,
+   "ut": 1697,
+   "varv": 6,
+   "usd": 0.1349198,
+   "total": 50182,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0125-forsok1",
+   "roll": "utvecklare",
+   "modell": "sonnet",
+   "effort": "high",
+   "punkt": "K-0125",
+   "start": "2026-12-21T14:36:00.289Z",
+   "sekunder": 144,
+   "utfall": "ok",
+   "in": 22,
+   "skapad": 32384,
+   "last": 303146,
+   "ut": 10120,
+   "varv": 24,
+   "usd": 0.2610946,
+   "total": 345672,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0127-forsok1",
+   "roll": "utvecklare",
+   "modell": "sonnet",
+   "effort": "high",
+   "punkt": "K-0127",
+   "start": "2026-12-21T14:39:05.022Z",
+   "sekunder": 67,
+   "utfall": "ok",
+   "in": 26,
+   "skapad": 35013,
+   "last": 387615,
+   "ut": 8952,
+   "varv": 22,
+   "usd": 0.26838549999999994,
+   "total": 431606,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0128-forsok1",
+   "roll": "utvecklare",
+   "modell": "sonnet",
+   "effort": "high",
+   "punkt": "K-0128",
+   "start": "2026-12-21T14:40:14.496Z",
+   "sekunder": 23,
+   "utfall": "ok",
+   "in": 8,
+   "skapad": 20939,
+   "last": 63913,
+   "ut": 3181,
+   "varv": 8,
+   "usd": 0.12197329999999999,
+   "total": 88041,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0106-forsok2",
+   "roll": "utvecklare",
+   "modell": "sonnet",
+   "effort": "high",
+   "punkt": "K-0106",
+   "start": "2026-12-21T14:39:43.566Z",
+   "sekunder": 162,
+   "utfall": "ok",
+   "in": 52,
+   "skapad": 66983,
+   "last": 1293729,
+   "ut": 16836,
+   "varv": 54,
+   "usd": 0.5657688999999999,
+   "total": 1377600,
+   "nekade": 1
+  }
+ ]
+}
