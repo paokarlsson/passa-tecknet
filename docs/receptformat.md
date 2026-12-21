@@ -89,6 +89,18 @@ Exempel (påhittade rörelser, inget riktigt tecken):
 Inga tecken i `data/` använder de nya stegen än. Tecken som gör det är ogranskade utkast
 tills döva granskare har godkänt dem.
 
+## Tecken i följd (B13)
+
+`Tecken.kedja(recept[], val)` kompilerar flera recept till en tidslinje. Händerna går direkt
+från slutposen i ett tecken till startposen i nästa, utan vila emellan. Vila finns bara i
+början och slutet. Receptet får inga nya fält. Valet tas emot i anropet:
+
+- `val.overgang`: övergångens längd i sekunder. Standard är 0,2 och värdet begränsas till 0,15–0,25.
+
+Tidslinjen har samma fält som från `kompilera` (`H`, `V`, `mun`, `bryn`, `huvud`, `blick`,
+`total`) plus `overgang` och `delar`: en lista med `ord`, `start`, `slagStart` och `slagSlut`
+för varje tecken. Ett enda recept ger samma tidslinje som `kompilera(r)`.
+
 ## Attityd från lexikonet
 
 ### Teamets val 2026-12-20 (teamets val, kan ändras av produktägaren)

@@ -1285,10 +1285,53 @@
     }
     return spar[spar.length - 1];
   }
+  /**
+   * B13: kompilera flera recept till en tidslinje där tecknen glider ihop. Händerna går direkt
+   * från ett tecknens sista pose till nästa tecknens första under val.overgang sekunder
+   * (standard 0,2, begränsat till 0,15–0,25). Vila finns bara i början och slutet.
+   * Ett enda recept ger samma tidslinje som kompilera(r).
+   */
+  function kedja(recept, val) {
+    const lista = (Array.isArray(recept) ? recept : [recept]).filter(Boolean);
+    if (!lista.length) throw new Error('kedja: inga recept');
+    const ov = Math.min(0.25, Math.max(0.15, val && typeof val.overgang === 'number' ? val.overgang : 0.2));
+    const delarK = lista.map(kompilera);
+    if (delarK.length === 1) return Object.assign({}, delarK[0], { delar: [{ ord: delarK[0].ord, start: 0, slagStart: delarK[0].slagStart, slagSlut: delarK[0].slagSlut }] });
+    const ut = { H: [], V: [], mun: [], bryn: [], huvud: [], blick: [] }, delar = [];
+    const sist = delarK.length - 1;
+    let slut = 0;
+    delarK.forEach((k, i) => {
+      const a = i === 0 ? 0 : k.slagStart;
+      const b = i === sist ? k.total : k.slagSlut + TID.hall;
+      const forskj = i === 0 ? 0 : slut + ov - a;
+      for (const hand of ['H', 'V']) {
+        const spar = k[hand];
+        const kant = (t, mjuk) => Object.assign({}, poseVid(spar, t), { t: t + forskj, mjuk });
+        ut[hand].push(kant(a, 'io'));
+        for (const n of spar) if (n.t > a + 1e-6 && n.t < b - 1e-6) ut[hand].push(Object.assign({}, n, { t: n.t + forskj }));
+        ut[hand].push(kant(b, 'io'));
+      }
+      for (const falt of ['mun', 'bryn', 'huvud', 'blick']) {
+        const spar = k[falt];
+        if (!spar || !spar.length) continue;
+        let fore = spar[0];
+        for (const n of spar) if (n.t <= a) fore = n;
+        ut[falt].push({ t: a + forskj, p: fore.p });
+        for (const n of spar) if (n.t > a + 1e-6 && n.t <= b) ut[falt].push(Object.assign({}, n, { t: n.t + forskj }));
+      }
+      delar.push({ ord: k.ord, start: a + forskj, slagStart: k.slagStart + forskj, slagSlut: k.slagSlut + forskj });
+      slut = b + forskj;
+    });
+    return {
+      ord: delarK.map((k) => k.ord).join(' '), total: slut,
+      slagStart: delar[0].slagStart, slagSlut: delar[sist].slagSlut, overgang: ov, delar,
+      H: ut.H, V: ut.V, mun: ut.mun, bryn: ut.bryn, huvud: ut.huvud, blick: ut.blick,
+    };
+  }
   /** Spegelvänd pose (för vänsterhänt visning). */
   function speglaPose(p) { return { W: spegla(p.W), d: spegla(p.d), n: spegla(p.n), form: p.form, phi: p.phi }; }
 
   // B20: lägen som ett steg kan ta kontakt mot (alla LAGE-nycklar plus den andra handen).
   const kontaktNycklar = Object.freeze(Object.keys(LAGE).concat('andra'));
-  root.Tecken = { fingerSving, FINGERARTER, kontaktNycklar, kompilera, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, huvudVid, frasHuvud, HUVUDLAGE, foljHuvud, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
+  root.Tecken = { fingerSving, FINGERARTER, kontaktNycklar, kompilera, kedja, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, huvudVid, frasHuvud, HUVUDLAGE, foljHuvud, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
 })(typeof window !== 'undefined' ? window : globalThis);
