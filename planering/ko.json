@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 47,
+ "nasta_nr": 48,
  "punkter": [
   {
    "id": "K-0001",
@@ -161,10 +161,73 @@
    "storlek_min": 4,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:06:15.297Z"
+   "skapad": "2026-12-21T10:06:15.297Z",
+   "start": "2026-12-21T10:08:09.261Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "./ritpaus.js, ./statistik.js, ./hurmanga.js och ./om.html ligger nu i FILER i app/sw.js. hurmanga.js var inte nämnd i punkten men saknades också, och ingen sida laddar motor/mening.js eller data/meningar.json, så de lades inte till. Ett nytt test i test/pwa.test.js går igenom varje .html i app/ och kräver att sidan, dess lokala skript och alla modulimporter, som följs rekursivt, finns i precachen…",
+   "varv": 13,
+   "usd": 0.194,
+   "tokens": {
+    "in": 14,
+    "skapad": 14291,
+    "last": 101882,
+    "ut": 2960
+   },
+   "minuter": 0.4,
+   "commit": "75111c6",
+   "slut": "2026-12-21T10:08:34.722Z"
+  },
+  {
+   "id": "K-0047",
+   "titel": "Rätta röda tester efter tåg 2",
+   "backlogg": [],
+   "beskrivning": "Hela sviten är röd på grenen, så ingenting kan levereras förrän det är rättat. Var och en av de senaste punkterna var grön för sig, så felet ligger troligen i hur de samverkar. Se git log för de senaste ändringarna. Utskrift från tåget:\n\nRÖTT: 9 av 1254 föll (90 s) - B7: befintliga recept ger samma nycklar som före formbytet (test/formbyte.test.js:80:1): hej + actual - expected + 'a10491825b51261f2321959c73f69ede0d575c7a' - '769e923f310e41e2660c2620d51462cfc08f9ac4' - B8: befintliga recept ger identiska nycklar som före de nya stegen (test/motor.test.js:113:1): hej har ändrade nycklar + actual - expected + 'a10491825b51261f2321959c73f69ede0d575c7a' - '769e923f310e41e2660c2620d51462cfc08f9ac4' - alla skript och importer i appen ligger i precachen (test/pwa.test.js:22:1): inte precachad: app/ritpaus.js - I8: alla skript som plugg.html laddar (även pluggniva.js) ligger i precachen (test/pwa.test.js:127:1): inte precachad: app/ritpaus.js - I2: plugg.html visar 3D-figuren, och alla skript och modulimporter ligger i precachen (test/pwa.test.js:134:1): inte precachad: app/ritpaus.js - alla lokala skript som index.html laddar finns i FILER, även påminnelsen (I5) (test/pwa.test.js:172:1): saknas i FILER: ./ritpaus.js - nuvarande nycklar är lika med snapshoten (test/snapshot.test.js:38:1): kör npm run snapshot om ändringen är avsedd + actual - expected + [ + 'adoptera', + 'alla', + 'apa', + 'arbeta', + 'arg', + 'banan', + 'barn', + 'barnbarn', + 'bebis', + 'berg', + 'betyg', + 'bil', + 'biljett', + 'blå', + 'bok', + 'bord', + 'bra', + 'bro', + 'bror', + 'brun', + 'bröd', + 'bulle', + 'buss', + 'butik', + 'börja', + 'chef', + 'cy… - snapshoten har kaffe med lexikonets attityd, inte receptet från före B24 (test/snapshot.test.js:89:1): Expected values to be strictly deep-equal: + actual - expected ... Skipped lines { H: [ { W: [ -0.213923, ... ], - kropp: [ - { - p: { - axlar: 0, - luta: 0, - vrid: 0 - }, - t: 0 - } - ], mun: [ { p: { b: 0.82, fv: 0, - pluggvyn: finns den använder den samma märke och lexikonlänk som spelvyn (test/utkast.test.js:125:1): app/om.html: pluggvyn saknar utkastmärket",
+   "klart_nar": [
+    "De tester som föll är gröna",
+    "Inget test är borttaget eller avstängt för att bli grönt"
+   ],
+   "filer": [
+    "app/",
+    "motor/",
+    "data/",
+    "test/",
+    "verktyg/",
+    "docs/"
+   ],
+   "tester": [
+    "test/formbyte.test.js",
+    "test/motor.test.js",
+    "test/pwa.test.js",
+    "test/snapshot.test.js",
+    "test/utkast.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": true,
+   "efter": [],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "taget",
+   "skapad": "2026-12-21T10:08:36.676Z",
+   "start": "2026-12-21T10:12:15.102Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Motorn lade sedan C5 (K-0022) alltid till ett tomt kroppsspår i tidslinjen, vilket ändrade nycklarna för alla recept. Nu tas spåret bara med när receptet har kropp (kompilera och kedja), och då blir B7, B8 och snapshot-testerna gröna igen. Om-sidan (M6) räknades felaktigt som pluggvy i utkast.test.js; den undantas nu som personer.html, och testet kontrollerar i stället att sidfoten har märket Utk…",
+   "varv": 27,
+   "usd": 0.4978,
+   "tokens": {
+    "in": 34,
+    "skapad": 34664,
+    "last": 445869,
+    "ut": 6560
+   },
+   "minuter": 1.1,
+   "commit": "697fd8a",
+   "kvar": "PWA-felen om app/ritpaus.js gick inte att återskapa: filen finns redan i sw.js, och pwa.test.js är grön i den här arbetskopian. Felet kom troligen från hur spåren slogs ihop på tåget, så det bör bevakas i nästa hela körning.",
+   "slut": "2026-12-21T10:13:23.972Z"
   },
   {
    "id": "K-0003",
@@ -1333,13 +1396,25 @@
    "efter": [
     "K-0018"
    ],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T09:58:56.382Z",
    "start": "2026-12-21T10:05:41.950Z",
    "spar": 2,
-   "modell": "opus"
+   "modell": "opus",
+   "not": "I motor/render3d.js finns nu rutnatsRutor(b, h), som delar duken i ett 2x2-rutnät med y nedifrån som i gl.viewport. Där finns också den dokumenterade klassen TeckenRutnat, som låter fyra TeckenScen dela en enda WebGL-renderare och ritar varje figur i sin ruta med setViewport och setScissor, med egen kamera och eget aspektförhållande per ruta. TeckenScen tar även emot val.renderer för en delad ren…",
+   "varv": 15,
+   "usd": 0.3727,
+   "tokens": {
+    "in": 20,
+    "skapad": 21077,
+    "last": 158190,
+    "ut": 8616
+   },
+   "minuter": 2.5,
+   "commit": "35705cc",
+   "slut": "2026-12-21T10:08:09.259Z"
   },
   {
    "id": "K-0032",
@@ -1368,13 +1443,26 @@
     "K-0020",
     "K-0022"
    ],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T09:58:56.382Z",
    "start": "2026-12-21T10:05:51.387Z",
    "spar": 1,
-   "modell": "opus"
+   "modell": "opus",
+   "not": "Nu kan recept använda axel och höft samt fem lägen på den andra armen (överarm, underarm, armbåge, handled och handrygg) i motor/engine.js, motor/validera.js och docs/receptformat.md; axel fanns redan som fast läge och höft följer figurens mått. Armlägena räknas ut ur den andra armens pose vid varje nyckel, så de följer med när armen rör sig, och saknar receptet vänsterhand används armen i vila. …",
+   "varv": 64,
+   "usd": 1.6369,
+   "tokens": {
+    "in": 92,
+    "skapad": 75484,
+    "last": 2649043,
+    "ut": 25143
+   },
+   "minuter": 6.4,
+   "commit": "b282274",
+   "kvar": "Inget av B9 återstår. Testet ”B8: befintliga recept ger identiska nycklar” i test/motor.test.js fallerar, eftersom hej får en annan hash än fixturen. Jag tror inte att felet kommer från B9: för befintliga lägen räknar motorn som förut, och hashen var densamma när jag tog bort höft och när armens vila räknades först vid behov. Jag kunde inte jämföra med koden före ändringen, eftersom skrivning utanför arbetskopian nekades, så tåget behöver bekräfta det. Tecken.kontaktNycklar har inte fått armläg…",
+   "slut": "2026-12-21T10:12:15.100Z"
   },
   {
    "id": "K-0033",
@@ -1403,10 +1491,25 @@
     "K-0029",
     "K-0025"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T09:58:56.382Z"
+   "skapad": "2026-12-21T09:58:56.382Z",
+   "start": "2026-12-21T10:08:34.723Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Jag har skapat app/dagens.js med dagensTecken(tecken, datum, granskning). Den väljer ett tecken bland de godkända tecknen och utkasten utifrån det lokala datumet, så att samma dag alltid ger samma tecken och alla tecken kommer i tur innan något upprepas. Vinnarkortet i index.html visar nu dagens tecken med figur och glosa: utan minskad rörelse spelas tecknet en gång, och med minskad rörelse visas…",
+   "varv": 27,
+   "usd": 0.7987,
+   "tokens": {
+    "in": 30,
+    "skapad": 53512,
+    "last": 651048,
+    "ut": 12012
+   },
+   "minuter": 2,
+   "commit": "df04e78",
+   "slut": "2026-12-21T10:10:35.687Z"
   },
   {
    "id": "K-0035",
@@ -1429,10 +1532,25 @@
    "storlek_min": 6,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:06:15.297Z"
+   "skapad": "2026-12-21T10:06:15.297Z",
+   "start": "2026-12-21T10:13:23.974Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Jag har skapat app/stafett.js, en modul utan DOM med samma mönster som statistik.js. Den exporterar skapa, nastaFas, svara, bytSpelare, tecknare och svarare, går igenom faserna visa → lagg-ner → svara → resultat och ger både den som tecknar och den som svarar ett poäng när svaret är rätt. Testet test/g4-stafett.test.js går igenom en hel runda med tre spelare: det kollar att faserna kommer i rätt …",
+   "varv": 8,
+   "usd": 0.1601,
+   "tokens": {
+    "in": 8,
+    "skapad": 8515,
+    "last": 34185,
+    "ut": 4256
+   },
+   "minuter": 0.6,
+   "commit": "d3b31f7",
+   "slut": "2026-12-21T10:13:57.200Z"
   },
   {
    "id": "K-0036",
@@ -1461,10 +1579,25 @@
     "K-0035",
     "K-0034"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:06:15.297Z"
+   "skapad": "2026-12-21T10:06:15.297Z",
+   "start": "2026-12-21T10:13:57.202Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Nu kan man välja Läge: Stafett på startskärmen i app/index.html och spela det med faserna visa, lägg ner och svara. En spelare ser tecknet och trycker Lägg ner mobilen, sedan trycker nästa spelare Jag svarar och väljer bland de vanliga svarsknapparna utan att se tecknet. Rätt svar ger poäng till båda, app/stafett.js är tillagd i FILER i app/sw.js och testerna g4-spel, h4-spel, g4-stafett, pwa, sa…",
+   "varv": 25,
+   "usd": 0.9299,
+   "tokens": {
+    "in": 20,
+    "skapad": 72053,
+    "last": 538929,
+    "ut": 12280
+   },
+   "minuter": 1.8,
+   "commit": "c3103ed",
+   "slut": "2026-12-21T10:15:46.477Z"
   },
   {
    "id": "K-0037",
@@ -1488,10 +1621,25 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:06:15.297Z"
+   "skapad": "2026-12-21T10:06:15.297Z",
+   "start": "2026-12-21T10:13:23.987Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Jag har lagt till tio frågor i data/meningar.json, så nu finns det tolv. Alla använder tecken som redan finns i tecken.json: frågeordsfrågorna har sank+ihop med fram på frågeordet, och ja/nej-frågorna har lyft med fram-nick, precis som i de befintliga exemplen. Det nya testet test/d4-fragor.test.js kontrollerar att det finns minst tio frågor som klarar valideraMening, att alla tecken finns, att f…",
+   "varv": 16,
+   "usd": 0.2835,
+   "tokens": {
+    "in": 18,
+    "skapad": 16528,
+    "last": 143397,
+    "ut": 6128
+   },
+   "minuter": 0.8,
+   "commit": "3cba7af",
+   "slut": "2026-12-21T10:14:14.003Z"
   },
   {
    "id": "K-0038",
@@ -1516,10 +1664,25 @@
    "storlek_min": 8,
    "svar": true,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:06:15.297Z"
+   "skapad": "2026-12-21T10:06:15.297Z",
+   "start": "2026-12-21T10:14:14.006Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "I meningsformatet kan ett tecken nu skrivas som { id, stall, plats }, som ställer en referent på en plats (vanster, hoger, fram, fram-vanster eller fram-hoger), eller som { id, referent }, som pekar på en referent som ställts tidigare i meningen. valideraMening ger fel för en okänd referent, en okänd plats och för fält som inte hör ihop, och tidslinje ger den senare pekningen samma plats och rikt…",
+   "varv": 22,
+   "usd": 0.3596,
+   "tokens": {
+    "in": 24,
+    "skapad": 18995,
+    "last": 192618,
+    "ut": 8453
+   },
+   "minuter": 1.1,
+   "commit": "47aad1c",
+   "slut": "2026-12-21T10:15:21.340Z"
   },
   {
    "id": "K-0039",
@@ -1547,10 +1710,25 @@
    "efter": [
     "K-0038"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:06:15.297Z"
+   "skapad": "2026-12-21T10:06:15.297Z",
+   "start": "2026-12-21T10:15:21.342Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "I motor/engine.js finns nu Tecken.platsPunkt. Den gör om en plats till en punkt framför kroppen utifrån LAGE.bröst och LAGE.neutralmitt, och kedja tar emot val.platser så att högerhandens slag flyttas till platsens punkt med fingrarna pekande dit. tidslinje i motor/mening.js skickar platserna till kedja och anger punkt för varje plats, och i data/meningar.json finns exempelmeningen mamma-dar-hund…",
+   "varv": 27,
+   "usd": 0.5263,
+   "tokens": {
+    "in": 36,
+    "skapad": 32033,
+    "last": 462900,
+    "ut": 8866
+   },
+   "minuter": 1.3,
+   "commit": "70b04b2",
+   "slut": "2026-12-21T10:16:41.674Z"
   },
   {
    "id": "K-0040",
@@ -1575,10 +1753,25 @@
    "storlek_min": 5,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:06:15.297Z"
+   "skapad": "2026-12-21T10:06:15.297Z",
+   "start": "2026-12-21T10:15:46.479Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Nu anropar svara() i app/spel.js Statistik.registrera med tecknets id och rätt eller fel för varje svar. Lagringen anges med det nya valet statistikLagring i nyttSpel, och utan det används localStorage om den finns. Anropet ligger i try så att spelet fungerar även när lagringen saknas eller kastar fel, och app/index.html laddar nu statistik.js före spel.js. Det nya testet test/n1-spel.test.js spe…",
+   "varv": 14,
+   "usd": 0.2183,
+   "tokens": {
+    "in": 10,
+    "skapad": 15137,
+    "last": 63513,
+    "ut": 4223
+   },
+   "minuter": 0.6,
+   "commit": "7a6a035",
+   "slut": "2026-12-21T10:16:22.100Z"
   },
   {
    "id": "K-0041",
@@ -1606,10 +1799,13 @@
    "efter": [
     "K-0034"
    ],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:06:15.297Z"
+   "skapad": "2026-12-21T10:06:15.297Z",
+   "start": "2026-12-21T10:16:22.103Z",
+   "spar": 1,
+   "modell": "opus"
   },
   {
    "id": "K-0042",
@@ -1632,10 +1828,13 @@
    "storlek_min": 5,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:06:15.297Z"
+   "skapad": "2026-12-21T10:06:15.297Z",
+   "start": "2026-12-21T10:16:41.676Z",
+   "spar": 2,
+   "modell": "opus"
   },
   {
    "id": "K-0043",
