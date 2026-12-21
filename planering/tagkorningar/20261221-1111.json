@@ -1,0 +1,1227 @@
+{
+ "korning": "20261221-1111",
+ "start": "2026-12-21T11:11:15.794Z",
+ "slut": "2026-12-21T11:55:34.703Z",
+ "minuter": 44.3,
+ "avslutad": "avbruten för hand",
+ "gren": "claude/nifty-lovelace-eoou8u",
+ "start_commit": "7c4e2d7",
+ "slut_commit": "53118e1",
+ "installningar": {
+  "tag": 6,
+  "minuter": 10,
+  "spar": 2,
+  "tidsgrans": 20,
+  "push": true,
+  "modell": {
+   "projektledare": "opus",
+   "utvecklare": "opus",
+   "svar": "opus",
+   "granskare": "opus"
+  },
+  "effort": "medium"
+ },
+ "punkter": {
+  "klara": [
+   {
+    "id": "K-0055",
+    "titel": "Rätta röda tester efter tåg 3",
+    "backlogg": [],
+    "plan_min": 8,
+    "minuter": 2.3,
+    "varv": 23,
+    "usd": 0.32,
+    "commit": "9e43ebf"
+   },
+   {
+    "id": "K-0058",
+    "titel": "N1: Udda fågeln-svar ska inte räknas i statistiken per tecken",
+    "backlogg": [
+     "N1",
+     "H3"
+    ],
+    "plan_min": 10,
+    "minuter": 0.3,
+    "varv": 9,
+    "usd": 0.1014,
+    "commit": "61c9984"
+   },
+   {
+    "id": "K-0057",
+    "titel": "J3: räknaren 'tecken sitter' räknar varje tecken en gång",
+    "backlogg": [
+     "J3"
+    ],
+    "plan_min": 10,
+    "minuter": 2,
+    "varv": 15,
+    "usd": 0.208,
+    "commit": "16beeda"
+   },
+   {
+    "id": "K-0056",
+    "titel": "J3: låsta kategorier får inte låsa sig mot nivåregeln i Pluggkort",
+    "backlogg": [
+     "J3"
+    ],
+    "plan_min": 15,
+    "minuter": 1.9,
+    "varv": 14,
+    "usd": 0.4431,
+    "commit": "74404ca"
+   },
+   {
+    "id": "K-0046",
+    "titel": "H10: logiken för sorten Pussla meningen",
+    "backlogg": [
+     "H10"
+    ],
+    "plan_min": 5,
+    "minuter": 0.7,
+    "varv": 15,
+    "usd": 0.2055,
+    "commit": "048214c"
+   },
+   {
+    "id": "K-0048",
+    "titel": "H8: logiken för sorten Vad säger tecknaren? som en ren modul",
+    "backlogg": [
+     "H8"
+    ],
+    "plan_min": 5,
+    "minuter": 0.5,
+    "varv": 8,
+    "usd": 0.1696,
+    "commit": "454ebe5"
+   },
+   {
+    "id": "K-0049",
+    "titel": "I11: fyra små tecknare i rutnät 2x2 i Vilket tecken betyder ordet? i Pluggkort",
+    "backlogg": [
+     "I11"
+    ],
+    "plan_min": 8,
+    "minuter": 2.5,
+    "varv": 26,
+    "usd": 0.9784,
+    "commit": "926f074"
+   },
+   {
+    "id": "K-0050",
+    "titel": "D3: verb som rör sig mellan två platser i meningsformatet",
+    "backlogg": [
+     "D3"
+    ],
+    "plan_min": 8,
+    "minuter": 1.5,
+    "varv": 27,
+    "usd": 0.5269,
+    "commit": "33f9a20"
+   },
+   {
+    "id": "K-0051",
+    "titel": "H9: logiken för sorten Fråga eller inte? som en ren modul",
+    "backlogg": [
+     "H9"
+    ],
+    "plan_min": 5,
+    "minuter": 0.5,
+    "varv": 12,
+    "usd": 0.1875,
+    "commit": "03dd136"
+   },
+   {
+    "id": "K-0052",
+    "titel": "H8: Vad säger tecknaren? går att välja och spela i spelet",
+    "backlogg": [
+     "H8"
+    ],
+    "plan_min": 8,
+    "minuter": 4.2,
+    "varv": 47,
+    "usd": 1.1076,
+    "commit": "9a77480"
+   },
+   {
+    "id": "K-0053",
+    "titel": "J3: låsikon för låsta kategorier",
+    "backlogg": [
+     "J3"
+    ],
+    "plan_min": 3,
+    "minuter": 0.2,
+    "varv": 8,
+    "usd": 0.1,
+    "commit": "a70d054"
+   },
+   {
+    "id": "K-0054",
+    "titel": "H10: Pussla meningen går att välja och spela i spelet",
+    "backlogg": [
+     "H10"
+    ],
+    "plan_min": 8,
+    "minuter": 4.3,
+    "varv": 38,
+    "usd": 0.9322,
+    "commit": "1e643a6"
+   },
+   {
+    "id": "K-0059",
+    "titel": "H4/L5: Snabbare och snabbare ska nå normal fart",
+    "backlogg": [
+     "H4",
+     "L5"
+    ],
+    "plan_min": 15,
+    "minuter": 3.3,
+    "varv": 27,
+    "usd": 0.4905,
+    "commit": "991fcc7"
+   },
+   {
+    "id": "K-0060",
+    "titel": "F2: logiken för granskningsläget som en ren modul",
+    "backlogg": [
+     "F2"
+    ],
+    "plan_min": 7,
+    "minuter": 1.8,
+    "varv": 17,
+    "usd": 0.6029,
+    "commit": "1e6734b"
+   },
+   {
+    "id": "K-0061",
+    "titel": "F2: granskningsläget som sida i appen",
+    "backlogg": [
+     "F2",
+     "M6"
+    ],
+    "plan_min": 8,
+    "minuter": 2.9,
+    "varv": 42,
+    "usd": 1.7783,
+    "commit": "bf8ce26"
+   },
+   {
+    "id": "K-0062",
+    "titel": "M6: axe-kontroll för Om, Svåraste tecknen och Personer",
+    "backlogg": [
+     "M6"
+    ],
+    "plan_min": 6,
+    "minuter": 2.1,
+    "varv": 12,
+    "usd": 0.2295,
+    "commit": "cb04aa5"
+   },
+   {
+    "id": "K-0063",
+    "titel": "H9: Fråga eller inte? går att välja och spela i spelet",
+    "backlogg": [
+     "H9"
+    ],
+    "plan_min": 7,
+    "minuter": 4.7,
+    "varv": 47,
+    "usd": 1.0279,
+    "commit": "055fa95"
+   },
+   {
+    "id": "K-0064",
+    "titel": "D6: rytm och pauser i meningsformatet",
+    "backlogg": [
+     "D6"
+    ],
+    "plan_min": 7,
+    "minuter": 2.3,
+    "varv": 25,
+    "usd": 0.718,
+    "commit": "b65d26a"
+   },
+   {
+    "id": "K-0065",
+    "titel": "H12: logiken för sorten Svara i tecken som en ren modul",
+    "backlogg": [
+     "H12"
+    ],
+    "plan_min": 5,
+    "minuter": 0.7,
+    "varv": 10,
+    "usd": 0.2154,
+    "commit": "7682fa9"
+   },
+   {
+    "id": "K-0066",
+    "titel": "G11: logiken för läget Viskleken som en ren modul",
+    "backlogg": [
+     "G11"
+    ],
+    "plan_min": 5,
+    "minuter": 0.9,
+    "varv": 10,
+    "usd": 0.2672,
+    "commit": "7ab6c3c"
+   },
+   {
+    "id": "K-0067",
+    "titel": "C6: munformer som inte kommer från svenskan",
+    "backlogg": [
+     "C6"
+    ],
+    "plan_min": 6,
+    "minuter": 4.3,
+    "varv": 28,
+    "usd": 0.3699,
+    "commit": "354fa03"
+   },
+   {
+    "id": "K-0068",
+    "titel": "B16: ett recept kan ärva ett annat",
+    "backlogg": [
+     "B16"
+    ],
+    "plan_min": 7,
+    "minuter": 5.7,
+    "varv": 26,
+    "usd": 0.7078,
+    "commit": "0ff272d"
+   },
+   {
+    "id": "K-0069",
+    "titel": "D7: rollbyte i meningsformatet",
+    "backlogg": [
+     "D7"
+    ],
+    "plan_min": 7,
+    "minuter": 1.9,
+    "varv": 28,
+    "usd": 0.6825,
+    "commit": "9dedd9b"
+   },
+   {
+    "id": "K-0070",
+    "titel": "H12: Svara i tecken går att välja och spela i spelet",
+    "backlogg": [
+     "H12"
+    ],
+    "plan_min": 8,
+    "minuter": 3.4,
+    "varv": 40,
+    "usd": 0.9614,
+    "commit": "e3bda89"
+   },
+   {
+    "id": "K-0071",
+    "titel": "I11: förstoring av en ruta i rutnätet i Pluggkort",
+    "backlogg": [
+     "I11"
+    ],
+    "plan_min": 8,
+    "minuter": 4.7,
+    "varv": 44,
+    "usd": 2.1177,
+    "commit": "a921aa4"
+   },
+   {
+    "id": "K-0072",
+    "titel": "G10: logiken för läget Hemligt uppdrag som en ren modul",
+    "backlogg": [
+     "G10"
+    ],
+    "plan_min": 6,
+    "minuter": 1,
+    "varv": 8,
+    "usd": 0.2324,
+    "commit": "3de2f69"
+   },
+   {
+    "id": "K-0073",
+    "titel": "P5: logiken för Klassrumsläget som en ren modul",
+    "backlogg": [
+     "P5"
+    ],
+    "plan_min": 6,
+    "minuter": 1.1,
+    "varv": 17,
+    "usd": 0.3017,
+    "commit": "a2ce39a"
+   },
+   {
+    "id": "K-0074",
+    "titel": "M6: axe-kontroll för granskningsläget och spelets skärmar passa och vinnare",
+    "backlogg": [
+     "M6"
+    ],
+    "plan_min": 7,
+    "minuter": 1.8,
+    "varv": 9,
+    "usd": 0.2374,
+    "commit": "3036288"
+   },
+   {
+    "id": "K-0075",
+    "titel": "G11: Viskleken går att välja och spela i spelet",
+    "backlogg": [
+     "G11"
+    ],
+    "plan_min": 8,
+    "minuter": 3.5,
+    "varv": 26,
+    "usd": 0.6841,
+    "commit": "47c9931"
+   },
+   {
+    "id": "K-0076",
+    "titel": "I11: svara med tryck och bekräfta, och mindre rörelse i rutnätet",
+    "backlogg": [
+     "I11"
+    ],
+    "plan_min": 8,
+    "minuter": 4.4,
+    "varv": 32,
+    "usd": 1.0668,
+    "commit": "18b3dd7"
+   },
+   {
+    "id": "K-0077",
+    "titel": "P5: Klassrumsläget som sida för storskärm",
+    "backlogg": [
+     "P5"
+    ],
+    "plan_min": 8,
+    "minuter": 7,
+    "varv": 35,
+    "usd": 1.9491,
+    "commit": "53118e1"
+   },
+   {
+    "id": "K-0079",
+    "titel": "C6: insugna kinder syns i närbilden",
+    "backlogg": [
+     "C6"
+    ],
+    "plan_min": 6,
+    "minuter": 2.1,
+    "varv": 13,
+    "usd": 0.2573,
+    "commit": "62b7808"
+   },
+   {
+    "id": "K-0080",
+    "titel": "K7: logiken för spelarens egen tecknare som en ren modul",
+    "backlogg": [
+     "K7"
+    ],
+    "plan_min": 7,
+    "minuter": 1.1,
+    "varv": 10,
+    "usd": 0.4225,
+    "commit": "aa77760"
+   }
+  ],
+  "for_stora": [],
+  "misslyckade": [],
+  "kvar_i_kon": 8
+ },
+ "tag": [
+  {
+   "korning": "20261221-1111",
+   "tag": 1,
+   "tid": "2026-12-21T11:22:42Z",
+   "nya_punkter": "K-0055 K-0058 K-0046 K-0048 K-0057 K-0050 K-0051 K-0056 K-0049 K-0053 K-0052",
+   "commit": "2950ab1",
+   "tester": "grönt 1390",
+   "push": "ja",
+   "ci_forra": "fel",
+   "tokens": 3468648,
+   "usd": "4.85"
+  },
+  {
+   "korning": "20261221-1111",
+   "tag": 2,
+   "tid": "2026-12-21T11:32:42Z",
+   "nya_punkter": "K-0060 K-0061 K-0054 K-0062 K-0059 K-0064 K-0065 K-0066",
+   "commit": "0c91fc9",
+   "tester": "grönt 1444",
+   "push": "ja",
+   "ci_forra": "ok",
+   "tokens": 3155090,
+   "usd": "5.23"
+  },
+  {
+   "korning": "20261221-1111",
+   "tag": 3,
+   "tid": "2026-12-21T11:42:42Z",
+   "nya_punkter": "K-0063 K-0067 K-0069 K-0070 K-0068",
+   "commit": "ce0a991",
+   "tester": "grönt 1481",
+   "push": "ja",
+   "ci_forra": "ok",
+   "tokens": 3998207,
+   "usd": "5.04"
+  },
+  {
+   "korning": "20261221-1111",
+   "tag": 4,
+   "tid": "2026-12-21T11:52:42Z",
+   "nya_punkter": "K-0072 K-0073 K-0071 K-0074 K-0075 K-0076",
+   "commit": "1f767f9",
+   "tester": "grönt 1522",
+   "push": "ja",
+   "ci_forra": "ok",
+   "tokens": 3396546,
+   "usd": "6.21"
+  }
+ ],
+ "granskning": null,
+ "tokens": {
+  "per_roll": {
+   "utvecklare": {
+    "agenter": 38,
+    "varv": 765,
+    "in": 786,
+    "skapad": 1145758,
+    "last": 12346850,
+    "ut": 335847,
+    "total": 13829241,
+    "usd": 20.94,
+    "sekunder": 2969
+   },
+   "projektledare": {
+    "agenter": 4,
+    "varv": 59,
+    "in": 66,
+    "skapad": 92399,
+    "last": 631304,
+    "ut": 32560,
+    "total": 756329,
+    "usd": 1.52,
+    "sekunder": 297
+   }
+  },
+  "summa": {
+   "agenter": 42,
+   "varv": 824,
+   "in": 852,
+   "skapad": 1238157,
+   "last": 12978154,
+   "ut": 368407,
+   "total": 14585570,
+   "usd": 22.45,
+   "sekunder": 3266
+  },
+  "agenter_utan_matning": 1
+ },
+ "agenter": [
+  {
+   "etikett": "K-0055-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0055",
+   "start": "2026-12-21T11:12:42.071Z",
+   "sekunder": 49,
+   "utfall": "ok",
+   "in": 18,
+   "skapad": 22763,
+   "last": 153420,
+   "ut": 5359,
+   "varv": 23,
+   "usd": 0.32004,
+   "total": 181560,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0058-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0058",
+   "start": "2026-12-21T11:14:57.633Z",
+   "sekunder": 15,
+   "utfall": "ok",
+   "in": 10,
+   "skapad": 7302,
+   "last": 48221,
+   "ut": 1663,
+   "varv": 9,
+   "usd": 0.10136020000000001,
+   "total": 57196,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0057-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0057",
+   "start": "2026-12-21T11:14:57.691Z",
+   "sekunder": 31,
+   "utfall": "ok",
+   "in": 16,
+   "skapad": 13398,
+   "last": 100531,
+   "ut": 4033,
+   "varv": 15,
+   "usd": 0.20801419999999995,
+   "total": 117978,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0046-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0046",
+   "start": "2026-12-21T11:15:14.703Z",
+   "sekunder": 39,
+   "utfall": "ok",
+   "in": 12,
+   "skapad": 10901,
+   "last": 63541,
+   "ut": 5277,
+   "varv": 15,
+   "usd": 0.20550420000000003,
+   "total": 79731,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0048-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0048",
+   "start": "2026-12-21T11:15:55.080Z",
+   "sekunder": 31,
+   "utfall": "ok",
+   "in": 10,
+   "skapad": 10030,
+   "last": 53736,
+   "ut": 3929,
+   "varv": 8,
+   "usd": 0.1696072,
+   "total": 67705,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0050-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0050",
+   "start": "2026-12-21T11:16:27.162Z",
+   "sekunder": 87,
+   "utfall": "ok",
+   "in": 28,
+   "skapad": 30455,
+   "last": 339284,
+   "ut": 10765,
+   "varv": 27,
+   "usd": 0.5269088,
+   "total": 380532,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0056-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0056",
+   "start": "2026-12-21T11:16:58.945Z",
+   "sekunder": 71,
+   "utfall": "ok",
+   "in": 16,
+   "skapad": 30470,
+   "last": 198210,
+   "ut": 7980,
+   "varv": 14,
+   "usd": 0.443066,
+   "total": 236676,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0051-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0051",
+   "start": "2026-12-21T11:17:54.548Z",
+   "sekunder": 32,
+   "utfall": "ok",
+   "in": 16,
+   "skapad": 11278,
+   "last": 97815,
+   "ut": 3883,
+   "varv": 12,
+   "usd": 0.187511,
+   "total": 112992,
+   "nekade": 0
+  },
+  {
+   "etikett": "projektledare-1",
+   "roll": "projektledare",
+   "modell": "opus",
+   "punkt": "",
+   "start": "2026-12-21T11:18:57.226Z",
+   "sekunder": 97,
+   "utfall": "ok",
+   "in": 24,
+   "skapad": 29578,
+   "last": 252779,
+   "ut": 10717,
+   "varv": 20,
+   "usd": 0.5016158000000001,
+   "total": 293098,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0052-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0052",
+   "start": "2026-12-21T11:18:27.529Z",
+   "sekunder": 144,
+   "utfall": "ok",
+   "in": 40,
+   "skapad": 70298,
+   "last": 986203,
+   "ut": 17393,
+   "varv": 47,
+   "usd": 1.1076446,
+   "total": 1073934,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0049-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0049",
+   "start": "2026-12-21T11:18:54.520Z",
+   "sekunder": 119,
+   "utfall": "ok",
+   "in": 28,
+   "skapad": 66548,
+   "last": 735788,
+   "ut": 14939,
+   "varv": 26,
+   "usd": 0.9784336000000001,
+   "total": 817303,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0053-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0053",
+   "start": "2026-12-21T11:21:23.875Z",
+   "sekunder": 12,
+   "utfall": "ok",
+   "in": 8,
+   "skapad": 8236,
+   "last": 40398,
+   "ut": 1301,
+   "varv": 8,
+   "usd": 0.1000196,
+   "total": 49943,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0060-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0060",
+   "start": "2026-12-21T11:21:35.747Z",
+   "sekunder": 96,
+   "utfall": "ok",
+   "in": 14,
+   "skapad": 38283,
+   "last": 187256,
+   "ut": 12957,
+   "varv": 17,
+   "usd": 0.6029112000000001,
+   "total": 238510,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0054-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0054",
+   "start": "2026-12-21T11:22:39.388Z",
+   "sekunder": 146,
+   "utfall": "ok",
+   "in": 34,
+   "skapad": 57875,
+   "last": 647262,
+   "ut": 16982,
+   "varv": 38,
+   "usd": 0.9322283999999998,
+   "total": 722153,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0061-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0061",
+   "start": "2026-12-21T11:23:22.154Z",
+   "sekunder": 121,
+   "utfall": "ok",
+   "in": 30,
+   "skapad": 41664,
+   "last": 424754,
+   "ut": 15085,
+   "varv": 22,
+   "usd": 0.7200828,
+   "total": 481533,
+   "nekade": 1
+  },
+  {
+   "etikett": "K-0061-forsok1-rattning",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0061",
+   "start": "2026-12-21T11:25:25.957Z",
+   "sekunder": 46,
+   "utfall": "ok",
+   "in": 26,
+   "skapad": 13662,
+   "last": 660080,
+   "ut": 4836,
+   "varv": 20,
+   "usd": 1.0582188000000001,
+   "total": 678604,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0062-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0062",
+   "start": "2026-12-21T11:26:18.726Z",
+   "sekunder": 74,
+   "utfall": "ok",
+   "in": 10,
+   "skapad": 20473,
+   "last": 78012,
+   "ut": 2502,
+   "varv": 12,
+   "usd": 0.22946640000000001,
+   "total": 100997,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0059-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0059",
+   "start": "2026-12-21T11:26:59.756Z",
+   "sekunder": 113,
+   "utfall": "ok",
+   "in": 24,
+   "skapad": 32526,
+   "last": 289066,
+   "ut": 8619,
+   "varv": 27,
+   "usd": 0.4904972,
+   "total": 330235,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0064-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0064",
+   "start": "2026-12-21T11:28:24.161Z",
+   "sekunder": 127,
+   "utfall": "ok",
+   "in": 24,
+   "skapad": 44152,
+   "last": 377831,
+   "ut": 14455,
+   "varv": 25,
+   "usd": 0.7179782,
+   "total": 436462,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0065-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0065",
+   "start": "2026-12-21T11:30:44.671Z",
+   "sekunder": 43,
+   "utfall": "ok",
+   "in": 8,
+   "skapad": 11757,
+   "last": 35839,
+   "ut": 5709,
+   "varv": 10,
+   "usd": 0.21543579999999998,
+   "total": 53313,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0066-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0066",
+   "start": "2026-12-21T11:31:28.966Z",
+   "sekunder": 50,
+   "utfall": "ok",
+   "in": 14,
+   "skapad": 14925,
+   "last": 91875,
+   "ut": 6469,
+   "varv": 10,
+   "usd": 0.26721100000000003,
+   "total": 113283,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0063-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0063",
+   "start": "2026-12-21T11:30:14.919Z",
+   "sekunder": 147,
+   "utfall": "ok",
+   "in": 36,
+   "skapad": 65427,
+   "last": 786165,
+   "ut": 17355,
+   "varv": 47,
+   "usd": 1.027893,
+   "total": 868983,
+   "nekade": 0
+  },
+  {
+   "etikett": "projektledare-2",
+   "roll": "projektledare",
+   "modell": "opus",
+   "punkt": "",
+   "start": "2026-12-21T11:31:42.495Z",
+   "sekunder": 71,
+   "utfall": "ok",
+   "in": 12,
+   "skapad": 20155,
+   "last": 107223,
+   "ut": 8263,
+   "varv": 12,
+   "usd": 0.3479926,
+   "total": 135653,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0067-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0067",
+   "start": "2026-12-21T11:32:20.452Z",
+   "sekunder": 57,
+   "utfall": "ok",
+   "in": 30,
+   "skapad": 22049,
+   "last": 282355,
+   "ut": 6844,
+   "varv": 28,
+   "usd": 0.36986300000000005,
+   "total": 311278,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0069-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0069",
+   "start": "2026-12-21T11:34:55.146Z",
+   "sekunder": 95,
+   "utfall": "ok",
+   "in": 26,
+   "skapad": 44144,
+   "last": 426204,
+   "ut": 12202,
+   "varv": 28,
+   "usd": 0.6825368,
+   "total": 482576,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0068-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0068",
+   "start": "2026-12-21T11:36:37.622Z",
+   "sekunder": 101,
+   "utfall": "ok",
+   "in": 34,
+   "skapad": 43955,
+   "last": 569278,
+   "ut": 12106,
+   "varv": 26,
+   "usd": 0.7077516000000001,
+   "total": 625373,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0070-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0070",
+   "start": "2026-12-21T11:36:47.863Z",
+   "sekunder": 139,
+   "utfall": "ok",
+   "in": 34,
+   "skapad": 60864,
+   "last": 773806,
+   "ut": 15980,
+   "varv": 40,
+   "usd": 0.9614091999999999,
+   "total": 850684,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0071-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0071",
+   "start": "2026-12-21T11:40:09.434Z",
+   "sekunder": 144,
+   "utfall": "ok",
+   "in": 32,
+   "skapad": 58371,
+   "last": 648091,
+   "ut": 17166,
+   "varv": 30,
+   "usd": 0.9400342,
+   "total": 723660,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0072-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0072",
+   "start": "2026-12-21T11:42:20.418Z",
+   "sekunder": 55,
+   "utfall": "ok",
+   "in": 10,
+   "skapad": 10748,
+   "last": 50105,
+   "ut": 6820,
+   "varv": 8,
+   "usd": 0.232445,
+   "total": 67683,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0071-forsok1-rattning",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0071",
+   "start": "2026-12-21T11:43:07.334Z",
+   "sekunder": 42,
+   "utfall": "ok",
+   "in": 14,
+   "skapad": 8836,
+   "last": 406254,
+   "ut": 4284,
+   "varv": 14,
+   "usd": 1.177709,
+   "total": 419388,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0073-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0073",
+   "start": "2026-12-21T11:43:18.668Z",
+   "sekunder": 65,
+   "utfall": "ok",
+   "in": 18,
+   "skapad": 14932,
+   "last": 112019,
+   "ut": 7987,
+   "varv": 17,
+   "usd": 0.3016718,
+   "total": 134956,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0074-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0074",
+   "start": "2026-12-21T11:44:24.784Z",
+   "sekunder": 54,
+   "utfall": "ok",
+   "in": 8,
+   "skapad": 20223,
+   "last": 62777,
+   "ut": 3153,
+   "varv": 9,
+   "usd": 0.23743140000000001,
+   "total": 86161,
+   "nekade": 0
+  },
+  {
+   "etikett": "projektledare-3",
+   "roll": "projektledare",
+   "modell": "opus",
+   "punkt": "",
+   "start": "2026-12-21T11:44:57.834Z",
+   "sekunder": 65,
+   "utfall": "ok",
+   "in": 12,
+   "skapad": 18357,
+   "last": 96693,
+   "ut": 6988,
+   "varv": 13,
+   "usd": 0.3060026,
+   "total": 122050,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0075-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0075",
+   "start": "2026-12-21T11:44:53.924Z",
+   "sekunder": 92,
+   "utfall": "ok",
+   "in": 22,
+   "skapad": 49243,
+   "last": 348584,
+   "ut": 11018,
+   "varv": 26,
+   "usd": 0.6841088,
+   "total": 408867,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0076-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0076",
+   "start": "2026-12-21T11:46:14.911Z",
+   "sekunder": 200,
+   "utfall": "ok",
+   "in": 38,
+   "skapad": 63064,
+   "last": 755429,
+   "ut": 20551,
+   "varv": 32,
+   "usd": 1.0667697999999999,
+   "total": 839082,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0077-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0077",
+   "start": "2026-12-21T11:48:25.638Z",
+   "sekunder": 134,
+   "utfall": "ok",
+   "in": 36,
+   "skapad": 59130,
+   "last": 824366,
+   "ut": 14152,
+   "varv": 29,
+   "usd": 0.9210972000000001,
+   "total": 897684,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0079-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0079",
+   "start": "2026-12-21T11:50:37.047Z",
+   "sekunder": 41,
+   "utfall": "ok",
+   "in": 18,
+   "skapad": 17067,
+   "last": 127973,
+   "ut": 4755,
+   "varv": 13,
+   "usd": 0.2573026,
+   "total": 149813,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0077-forsok1-rattning",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0077",
+   "start": "2026-12-21T11:51:22.855Z",
+   "sekunder": 21,
+   "utfall": "ok",
+   "in": 10,
+   "skapad": 3348,
+   "last": 266162,
+   "ut": 1342,
+   "varv": 6,
+   "usd": 1.0279935999999998,
+   "total": 270862,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0080-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0080",
+   "start": "2026-12-21T11:52:42.843Z",
+   "sekunder": 56,
+   "utfall": "ok",
+   "in": 12,
+   "skapad": 31344,
+   "last": 145319,
+   "ut": 7133,
+   "varv": 10,
+   "usd": 0.42252379999999995,
+   "total": 183808,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0082-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0082",
+   "start": "2026-12-21T11:53:46.881Z",
+   "sekunder": 73,
+   "utfall": "ok",
+   "in": 22,
+   "skapad": 16017,
+   "last": 152841,
+   "ut": 8863,
+   "varv": 17,
+   "usd": 0.33605219999999997,
+   "total": 177743,
+   "nekade": 0
+  },
+  {
+   "etikett": "projektledare-4",
+   "roll": "projektledare",
+   "modell": "opus",
+   "punkt": "",
+   "start": "2026-12-21T11:53:58.223Z",
+   "sekunder": 64,
+   "utfall": "ok",
+   "in": 18,
+   "skapad": 24309,
+   "last": 174609,
+   "ut": 6592,
+   "varv": 14,
+   "usd": 0.3613058,
+   "total": 205528,
+   "nekade": 0
+  },
+  {
+   "etikett": "K-0078-forsok1",
+   "roll": "utvecklare",
+   "modell": "opus",
+   "punkt": "K-0078",
+   "start": "2026-12-21T11:55:26.251Z",
+   "sekunder": 7,
+   "utfall": "fel",
+   "total": null,
+   "nekade": 0
+  }
+ ]
+}

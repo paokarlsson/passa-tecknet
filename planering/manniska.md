@@ -391,3 +391,78 @@ K-0069: rollbyte i meningsformatet med vriden kropp och blick.
 Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D7 status Klar --orsak "…"
 
 **Svar:**
+
+## M-038: B11: granska handalfabetet i närbild
+
+- Från: projektledaren, 2026-12-21 11:55
+- Gäller: B11, B6
+
+När de nya bokstäverna i handalfabetet har levererats (data/handalfabet.json och motor/engine.js): kan någon som kan svenska handalfabetet titta på varje bokstav i motor/qa.html och säga vilka som är fel?
+
+**Svar:**
+
+## M-039: Förslag: markera C6 som klar
+
+- Från: projektledaren, 2026-12-21 11:55
+- Gäller: C6
+
+K-0067 levererade munformer som inte kommer från svenskan, och K-0079 lade till insugna kinder i närbilden.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera C6 status Klar --orsak "…"
+
+**Svar:**
+
+## M-040: Förslag: markera B16 som klar
+
+- Från: projektledaren, 2026-12-21 11:55
+- Gäller: B16
+
+K-0068 levererade att ett recept kan ärva ett annat och ändra en del (test/b16-arv.test.js).
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera B16 status Klar --orsak "…"
+
+**Svar:**
+
+## M-041: Förslag: markera D7 som klar
+
+- Från: projektledaren, 2026-12-21 11:55
+- Gäller: D7
+
+K-0069 levererade rollbyte med vridning av kropp och blick i meningsformatet (test/d7-rollbyte.test.js).
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D7 status Klar --orsak "…"
+
+**Svar:**
+
+## M-042: Förslag: markera H12 som klar
+
+- Från: projektledaren, 2026-12-21 11:55
+- Gäller: H12
+
+K-0065 och K-0070 levererade logiken och sorten Svara i tecken i spelet (test/h12-svara.test.js, test/h12-spel.test.js).
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H12 status Klar --orsak "…"
+
+**Svar:**
+
+## M-043: Förslag: markera G11 som klar
+
+- Från: projektledaren, 2026-12-21 11:55
+- Gäller: G11
+
+K-0066 och K-0075 levererade Viskleken som modul och som läge i spelet (test/g11-viskleken.test.js, test/g11-spel.test.js).
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera G11 status Klar --orsak "…"
+
+**Svar:**
+
+## M-044: Förslag: markera I11 som klar
+
+- Från: projektledaren, 2026-12-21 11:55
+- Gäller: I11
+
+K-0071 och K-0076 levererade rutnätet 2x2 med förstoring, svar med tryck och bekräftelse och mindre rörelse.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera I11 status Klar --orsak "…"
+
+**Svar:**

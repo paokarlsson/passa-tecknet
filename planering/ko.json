@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 84,
+ "nasta_nr": 88,
  "punkter": [
   {
    "id": "K-0001",
@@ -3359,13 +3359,25 @@
     "K-0073",
     "K-0075"
    ],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T11:32:53.750Z",
    "start": "2026-12-21T11:48:25.626Z",
    "spar": 1,
-   "modell": "opus"
+   "modell": "opus",
+   "not": "test/utkast.test.js räknade app/klassrum.html som en pluggvy, men bara för att en kommentar i sidans skript innehöll ordet \"pluggkorten\" och då träffade testets filter. Jag skrev om kommentaren så att den inte längre nämner pluggkorten och förklarar i stället att sidan inte har något utkastmärke eftersom den bara visar granskade tecken (Klassrum.farVisas). Testerna i utkast.test.js, p5-klassrum-s…",
+   "varv": 35,
+   "usd": 1.9491,
+   "tokens": {
+    "in": 46,
+    "skapad": 62478,
+    "last": 1090528,
+    "ut": 15494
+   },
+   "minuter": 7,
+   "commit": "53118e1",
+   "slut": "2026-12-21T11:55:26.234Z"
   },
   {
    "id": "K-0078",
@@ -3397,7 +3409,17 @@
    "status": "redo",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:32:53.750Z"
+   "skapad": "2026-12-21T11:32:53.750Z",
+   "modell": "opus",
+   "not": "Agenten gick inte att köra: kod 143",
+   "varv": 0,
+   "usd": 0,
+   "tokens": {
+    "in": 0,
+    "skapad": 0,
+    "last": 0,
+    "ut": 0
+   }
   },
   {
    "id": "K-0079",
@@ -3462,13 +3484,25 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T11:46:03.142Z",
    "start": "2026-12-21T11:52:42.824Z",
    "spar": 2,
-   "modell": "opus"
+   "modell": "opus",
+   "not": "Jag har skapat app/egentecknare.js som en ren UMD-modul i samma stil som hemligt.js. Den kan skapa, validera, spara, läsa och radera en figur per spelare i localStorage under nyckeln passa-tecknet-egentecknare, och lagringen går att byta ut i test. Ogiltiga värden ersätts med giltiga ur motor/utseende.js, där tröj- och hårfärger filtreras till dem som når 3:1 mot duken, och forTur väljer spelaren…",
+   "varv": 10,
+   "usd": 0.4225,
+   "tokens": {
+    "in": 12,
+    "skapad": 31344,
+    "last": 145319,
+    "ut": 7133
+   },
+   "minuter": 1.1,
+   "commit": "aa77760",
+   "slut": "2026-12-21T11:53:46.844Z"
   },
   {
    "id": "K-0081",
@@ -3525,7 +3559,8 @@
    "status": "redo",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:46:03.142Z"
+   "skapad": "2026-12-21T11:46:03.142Z",
+   "modell": "opus"
   },
   {
    "id": "K-0083",
@@ -3557,6 +3592,127 @@
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T11:46:03.142Z"
+  },
+  {
+   "id": "K-0084",
+   "titel": "B11: ett ord bokstaveras i jämn takt med handalfabetet",
+   "backlogg": [
+    "B11"
+   ],
+   "beskrivning": "Handalfabetet och bokstaveringen behöver inte lexikondumpen. Skapa data/handalfabet.json som mappar varje bokstav A–Ö till en handform som redan finns i motor/engine.js. Bokstäver som har en egen handform där i dag är A, S, O, L, V, N, T, D, E, K, M och W ('tre'). Mappningen anger också handens riktning. Bokstäver som saknar en handform ska stå i en lista saknas i filen, gissa inte. Skapa sedan motor/bokstavera.js efter mönstret i motor/tal.js. Där finns en funktion som tar ett ord (versaler, gemener och ÅÄÖ) och bygger recept för varje bokstav som skickas till kedja i motor/engine.js. Alla bokstäver hålls lika länge, så att ordet tecknas i jämn takt. Om en bokstav upprepas (till exempel LL) syns det som en liten studs eller förskjutning. En bokstav som saknas ger ett tydligt fel, eller ett fält med de bokstäver som saknas. Ändra inte motor/engine.js.",
+   "klart_nar": [
+    "data/handalfabet.json täcker A–Ö, antingen med en befintlig handform eller i listan saknas",
+    "motor/bokstavera.js bygger en tidslinje för ett ord med bara kända bokstäver, och alla bokstäver har samma längd",
+    "test/b11-bokstavera.test.js kontrollerar jämn takt, dubbelbokstav och felet för en okänd bokstav"
+   ],
+   "filer": [
+    "data/handalfabet.json",
+    "motor/bokstavera.js",
+    "test/b11-bokstavera.test.js"
+   ],
+   "tester": [
+    "test/b11-bokstavera.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:55:02.417Z"
+  },
+  {
+   "id": "K-0085",
+   "titel": "B11: logiken för sorten Bokstavera som en ren modul",
+   "backlogg": [
+    "B11"
+   ],
+   "beskrivning": "Skapa app/bokstavera.js som en ren modul efter mönstret i app/svaraitecken.js och app/hurmanga.js, utan DOM. Modulen väljer ett ord eller namn, en lista med korta svenska förnamn och vardagsord i modulen eller i data/handalfabet.json, som bara innehåller bokstäver som inte står i saknas i data/handalfabet.json. Den tar fram tre troliga felsvar (samma längd eller samma första bokstav), blandar alternativen med ett seedat slumptal och rättar svaret. Lägg också till sorten i registret i app/sorter.js om sorterna listas där, men utan att koppla in den i index.html. Det görs i en senare punkt.",
+   "klart_nar": [
+    "app/bokstavera.js exporterar funktioner för att välja ord, bygga fyra alternativ och rätta",
+    "Inget valt ord innehåller en bokstav som saknas i handalfabetet",
+    "test/b11-sort.test.js täcker valet, felsvaren och rättningen med ett fast frö"
+   ],
+   "filer": [
+    "app/bokstavera.js",
+    "app/sorter.js",
+    "data/handalfabet.json",
+    "test/b11-sort.test.js"
+   ],
+   "tester": [
+    "test/b11-sort.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [
+    "K-0084"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:55:02.417Z"
+  },
+  {
+   "id": "K-0086",
+   "titel": "B6/B11: handformer för bokstäverna som saknas i handalfabetet",
+   "backlogg": [
+    "B6",
+    "B11"
+   ],
+   "beskrivning": "Lägg till handformer i handformstabellen i motor/engine.js (runt rad 150–235, samma format f/t som A, S och E) för de bokstäver i svenska handalfabetet som står i saknas i data/handalfabet.json. Ta dem i ordning: börja med de statiska bokstäverna, som B, C, F, G, H, I, P, R, U, X och Y, och ta J, Z och Å/Ä/Ö om tiden räcker. Bokstäver som kräver rörelse får en rörelse i mappningen. Flytta varje ny bokstav från saknas till mappningen i data/handalfabet.json. Följ befintliga kommentarer om handformer. Granskningen i närbild gör en människa senare.",
+   "klart_nar": [
+    "Minst 10 nya bokstäver har en handform i motor/engine.js och en rad i data/handalfabet.json",
+    "Listan saknas är kortare med lika många bokstäver",
+    "test/b11-handformer.test.js kontrollerar att varje mappad bokstav pekar på en handform som finns och att fingervärdena ligger inom de gränser som de andra handformerna använder"
+   ],
+   "filer": [
+    "motor/engine.js",
+    "data/handalfabet.json",
+    "test/b11-handformer.test.js"
+   ],
+   "tester": [
+    "test/b11-handformer.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0085"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:55:02.417Z"
+  },
+  {
+   "id": "K-0087",
+   "titel": "B11: Bokstavera går att välja och spela i spelet",
+   "backlogg": [
+    "B11"
+   ],
+   "beskrivning": "Koppla in app/bokstavera.js som en sort i spelet i app/index.html, på samma sätt som Svara i tecken (H12) och Viskleken (G11) är inkopplade. Tecknaren bokstaverar ordet med motor/bokstavera.js, och spelaren väljer bland fyra alternativ. Lägg till de nya filerna (app/bokstavera.js, motor/bokstavera.js, data/handalfabet.json) i cachelistan i app/sw.js. Följ mönstret i test/h12-spel.test.js för Playwright-testet.",
+   "klart_nar": [
+    "Sorten Bokstavera går att välja på startskärmen och ett kort går att spela till svar",
+    "app/sw.js cachar de nya filerna",
+    "test/b11-spel.test.js (Playwright) spelar ett kort i Bokstavera utan konsolfel"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sw.js",
+    "test/b11-spel.test.js"
+   ],
+   "tester": [
+    "test/b11-spel.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0085",
+    "K-0083"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:55:02.417Z"
   }
  ]
 }
