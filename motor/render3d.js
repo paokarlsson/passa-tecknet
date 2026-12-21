@@ -171,6 +171,8 @@ function byggHand(L) {
 // ------------------------------------------------------------------ bål, ben och skor
 function byggKropp(L) {
   const g = new THREE.Group(), K = L.kropp, F = L.farg, P = L.plagg;
+  // C5: överkroppen (bål, hals, kragar, knappar) ligger i en egen grupp som lutas och vrids kring höften.
+  const ov = new THREE.Group(); g.add(ov);
   const tyg = toon(F.overdel), detalj = toon(F.overdelDetalj), hudMat = toon(F.hud);
   // bål: axlar, midja och höft, med byst och mage framtill
   const hb = [K.balB, 0.305, K.balD], rb = Math.min(0.085, K.balD * 0.86), mitt = [0, -0.09, -0.035];
@@ -187,31 +189,31 @@ function byggKropp(L) {
   };
   const bal = del(ladaGeo(hb, rb, formaB(0)), tyg, ladaGeo(hb, rb, formaB(KONTUR)));
   bal.position.set(mitt[0], mitt[1], mitt[2]);
-  g.add(bal);
+  ov.add(bal);
   const yta = (x, y) => mitt[2] + formaB(0)([x, y - mitt[1], hb[2]])[2];       // bålens framsida i världen
 
   const hals = kapsel(K.halsR + 0.001, K.halsR - 0.001, 0.11, toon(F.hudSkugga), KONTUR);
   hals.position.set(0, 0.2, -0.008);
-  g.add(hals);
+  ov.add(hals);
   const krage = (radie, tjock, y, mat) => {
     const k = del(new THREE.TorusGeometry(radie, tjock, 10, 28), mat, new THREE.TorusGeometry(radie, tjock + KONTUR, 10, 28));
-    k.position.set(0, y, -0.006); k.rotation.x = Math.PI / 2 - 0.18; g.add(k);
+    k.position.set(0, y, -0.006); k.rotation.x = Math.PI / 2 - 0.18; ov.add(k);
   };
   if (P.overdel === 'tröja') krage(K.halsR + 0.01, 0.0135, 0.214, detalj);
   if (P.overdel === 't-shirt') krage(K.halsR + 0.017, 0.008, 0.207, detalj);
   if (P.overdel === 'huvtröja') {
     krage(K.halsR + 0.014, 0.017, 0.212, tyg);
-    const huva = boll([0.105, 0.085, 0.07], tyg, KONTUR); huva.position.set(0, 0.2, -0.085); g.add(huva);
-    for (const s of [-1, 1]) g.add(mellan([s * 0.028, 0.19, yta(s * 0.028, 0.19) + 0.004], [s * 0.032, 0.095, yta(s * 0.032, 0.095) + 0.005], 0.0045, 0.0045, toon('#f3f1ec'), 0.002));
-    const ficka = lada([0.085, 0.048, 0.012], 0.012, detalj, KONTUR * 0.7); ficka.position.set(0, -0.2, yta(0, -0.2) - 0.004); g.add(ficka);
+    const huva = boll([0.105, 0.085, 0.07], tyg, KONTUR); huva.position.set(0, 0.2, -0.085); ov.add(huva);
+    for (const s of [-1, 1]) ov.add(mellan([s * 0.028, 0.19, yta(s * 0.028, 0.19) + 0.004], [s * 0.032, 0.095, yta(s * 0.032, 0.095) + 0.005], 0.0045, 0.0045, toon('#f3f1ec'), 0.002));
+    const ficka = lada([0.085, 0.048, 0.012], 0.012, detalj, KONTUR * 0.7); ficka.position.set(0, -0.2, yta(0, -0.2) - 0.004); ov.add(ficka);
   }
   if (P.overdel === 'skjorta') {
     for (const s of [-1, 1]) {                             // kragsnibbar
       const snibb = lada([0.034, 0.017, 0.006], 0.006, detalj, KONTUR * 0.7);
-      snibb.position.set(s * 0.034, 0.196, yta(s * 0.034, 0.196) + 0.006); snibb.rotation.z = s * -0.5; g.add(snibb);
+      snibb.position.set(s * 0.034, 0.196, yta(s * 0.034, 0.196) + 0.006); snibb.rotation.z = s * -0.5; ov.add(snibb);
     }
     const knappMat = toon(F.overdelDetalj);
-    for (let i = 0; i < 5; i++) { const y = 0.13 - i * 0.095, kn = boll(0.007, knappMat, 0.0018); kn.position.set(0, y, yta(0, y) + 0.003); kn.scale.z = 0.5; g.add(kn); }
+    for (let i = 0; i < 5; i++) { const y = 0.13 - i * 0.095, kn = boll(0.007, knappMat, 0.0018); kn.position.set(0, y, yta(0, y) + 0.003); kn.scale.z = 0.5; ov.add(kn); }
   }
 
   // höft och ben
@@ -244,7 +246,7 @@ function byggKropp(L) {
   }
   const skugga = new THREE.Mesh(new THREE.CircleGeometry(0.34, 36), new THREE.MeshBasicMaterial({ color: 0x1c2340, transparent: true, opacity: 0.13, depthWrite: false }));
   skugga.rotation.x = -Math.PI / 2; skugga.scale.y = 0.5; skugga.position.set(0, golv + 0.002, 0.02); g.add(skugga);
-  return { grupp: g, golv, rullstol: rullstol && rullstol.grupp };
+  return { grupp: g, ov, golv, rullstol: rullstol && rullstol.grupp };
 }
 
 /* K6: en enkel rullstol i samma tecknade stil som kroppen. Den ligger under och bakom
@@ -702,8 +704,9 @@ export class TeckenScen {
     this.kamera.aspect = b / h;
     this.kamera.updateProjectionMatrix();
   }
-  _hand(h, pose, sida) {
-    const Sx = FIG.axel[sida > 0 ? 'H' : 'V'];
+  _hand(h, pose, sida, kl) {
+    // C5: med ett kroppsläge flyttas axelpunkten (luta, vrid, ryck); händerna står kvar där posen lägger dem.
+    const Sx = kl ? T.kroppAxel(sida, kl) : FIG.axel[sida > 0 ? 'H' : 'V'];
     const { E, W } = T.armbage(Sx, pose.W, sida, pose.phi);
     const g = T.handGeom(W, pose.d, pose.n, sida, pose.form);
     const ua = V.norm(V.sub(E, Sx)), fa = V.norm(V.sub(W, E));
@@ -722,11 +725,23 @@ export class TeckenScen {
    * Rita poserna {H, V}. val: vy (grader), zoom, sikte [x,y,z], helfigur,
    * bryn (lyft som tal), brynLage ({lyft, ihop} från Tecken.brynVid), brynIhop, mun (munform), blink,
    * huvudLage ({nick, vrid, luta, fram} från Tecken.huvudVid), blickLage ({x, y} från Tecken.blickVid),
-   * blinkLage (0–1 från Tecken.blinkVid).
+   * blinkLage (0–1 från Tecken.blinkVid), kroppLage ({luta, vrid, axlar} från Tecken.kroppVid).
    */
   visaPoser(poser, val = {}) {
-    this._hand(this.H, poser.H, 1);
-    this._hand(this.Vh, poser.V, -1);
+    // C5: kroppLage lutar och vrider bålgruppen kring höften och lyfter axlarna. Utan kroppLage (eller
+    // med bara nollor) står bålen som förut.
+    const kl = val.kroppLage || null;
+    const ov = this.kropp.ov;
+    if (ov) {
+      const luta = kl ? kl.luta || 0 : 0, vrid = kl ? kl.vrid || 0 : 0;
+      if (luta || vrid) {
+        const P = new THREE.Vector3(0, FIG.axel.H[1] - 0.45, 0);   // höften, samma vridpunkt som kroppAxel
+        ov.rotation.set(0, vrid, luta, 'YXZ');
+        ov.position.copy(P).sub(P.clone().applyEuler(ov.rotation));
+      } else { ov.rotation.set(0, 0, 0); ov.position.set(0, 0, 0); }
+    }
+    this._hand(this.H, poser.H, 1, kl);
+    this._hand(this.Vh, poser.V, -1, kl);
     const a = this.huvud.ansikte, blink = val.blink || 0;
     // C3: blicken flyttar pupill och blänk inom ögonvitan, högst cirka 0,004 m.
     const bk = val.blickLage || { x: 0, y: 0 }, steg = 0.004 * (this.L.ansikte.oga || 1);
@@ -793,7 +808,10 @@ export class TeckenScen {
     const blickLage = tl.blick && T.blickVid ? T.blickVid(tl.blick, t, blickPose) : null;
     // C4: val.blinkLage går före spåret, som blickLage.
     const blinkLage = T.blinkVid ? T.blinkVid(tl, t) : 0;
-    this.visaPoser({ H, V: Vp }, Object.assign({ blink, mun, brynLage, huvudLage, blickLage, blinkLage }, val));
+    // C5: kroppsspåret (tl.kropp, ur T.kroppVid(tl, t)) vrider bålen. val.kroppLage går före. Utan spår null.
+    let kroppLage = tl.kropp && T.kroppVid ? T.kroppVid(tl, t) : null;
+    if (kroppLage && val.spegel) kroppLage = Object.assign({}, kroppLage, { vrid: -kroppLage.vrid, luta: -kroppLage.luta });
+    this.visaPoser({ H, V: Vp }, Object.assign({ blink, mun, brynLage, huvudLage, blickLage, blinkLage, kroppLage }, val));
   }
   /** Figuren i vila, för porträtt och provning av kläder. */
   visaVila(val = {}) {

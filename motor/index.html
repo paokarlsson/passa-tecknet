@@ -116,6 +116,20 @@ button{font:inherit;color:inherit;cursor:pointer}
     </div>
   </div>
   <div>
+    <label class="etikett" for="kroppval" style="display:block">Kropp</label>
+    <div class="vy">
+      <select id="kroppval" class="knapp">
+        <option value="recept">Som i receptet</option>
+        <option value="neutral">Neutral</option>
+        <option value="luta-vanster">Luta vänster</option>
+        <option value="luta-hoger">Luta höger</option>
+        <option value="vrid-vanster">Vrid vänster</option>
+        <option value="vrid-hoger">Vrid höger</option>
+        <option value="ryck">Axelryck</option>
+      </select>
+    </div>
+  </div>
+  <div>
     <label class="etikett" for="blickval" style="display:block">Blick</label>
     <div class="vy">
       <select id="blickval" class="knapp">
@@ -242,7 +256,7 @@ const fargAv = (kalla, v) => (kalla === 'hud' ? U.HUD[v].hud : kalla === 'har' ?
 const textAv = (v) => (v === true ? 'ja' : v === false ? 'nej' : String(v));
 
 function start(sparat) {
-  const lage = Object.assign({ tecken: 'hej', fart: 1, vy: 0, bryn: 'recept', huvud: 'recept', blick: 'recept', ansikte: 'recept', spegel: false, narbild: false, helfigur: false, utseende: null,
+  const lage = Object.assign({ tecken: 'hej', fart: 1, vy: 0, bryn: 'recept', huvud: 'recept', kropp: 'recept', blick: 'recept', ansikte: 'recept', spegel: false, narbild: false, helfigur: false, utseende: null,
     spelar: !matchMedia('(prefers-reduced-motion: reduce)').matches }, sparat || {});
   if (!Object.keys(TeckenRecept).length) return;           // inga giltiga recept: bara felrutan (från signs.js) visas
   if (!TeckenRecept[lage.tecken]) lage.tecken = Object.keys(TeckenRecept)[0];
@@ -287,9 +301,16 @@ function start(sparat) {
       if (lage.spegel) hl = Object.assign({}, hl, { vrid: -hl.vrid, luta: -hl.luta });
       huvud = { huvudLage: hl };
     }
+    // C5: ett valt kroppsläge skickas som kroppLage på samma sätt (speglat vänds vrid och luta).
+    let kropp = {};
+    if (lage.kropp !== 'recept' && Tecken.KROPPLAGE[lage.kropp]) {
+      let kl = Object.assign({}, Tecken.KROPPLAGE[lage.kropp]);
+      if (lage.spegel) kl = Object.assign(kl, { vrid: -kl.vrid, luta: -kl.luta });
+      kropp = { kroppLage: kl };
+    }
     // K4: samma undanflyttning som kontrollens kollision (brätte in, skärm upp, hår bakåt).
     const undan = window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(TeckenRecept[lage.tecken]) } : {};
-    scen.visa(tl, t, Object.assign({ vy: lage.vy, spegel: lage.spegel }, bryn, huvud, undan, bild()));
+    scen.visa(tl, t, Object.assign({ vy: lage.vy, spegel: lage.spegel }, bryn, huvud, kropp, undan, bild()));
     if (!drar) $('tidslinje').value = Math.round(1000 * t / tl.total);
     $('klocka').textContent = t.toFixed(1).replace('.', ',') + ' s';
   };
@@ -310,6 +331,7 @@ function start(sparat) {
     $('vy').value = lage.vy;
     $('brynval').value = lage.bryn;
     $('huvudval').value = lage.huvud;
+    $('kroppval').value = lage.kropp;
     $('blickval').value = lage.blick;
     $('ansiktsval').value = lage.ansikte;
     const u = Object.assign({}, U.STANDARD, lage.utseende);
@@ -367,6 +389,7 @@ function start(sparat) {
   $('vy').addEventListener('input', (e) => { lage.vy = +e.target.value; rita(); });
   $('brynval').addEventListener('change', (e) => { lage.bryn = e.target.value; rita(); });
   $('huvudval').addEventListener('change', (e) => { lage.huvud = e.target.value; rita(); });
+  $('kroppval').addEventListener('change', (e) => { lage.kropp = e.target.value; rita(); });
   $('blickval').addEventListener('change', (e) => { lage.blick = e.target.value; rita(); });
   $('ansiktsval').addEventListener('change', (e) => { lage.ansikte = e.target.value; rita(); });
   $('rakt').addEventListener('click', () => { lage.vy = 0; visaVal(); rita(); });
