@@ -145,7 +145,8 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .svarsknapp.fel{background:var(--fel-ljus);border-color:var(--fel);border-style:dashed}
 .svarsknapp:disabled{cursor:default;opacity:1}
 .svarsknapp{overflow-wrap:break-word;hyphens:auto}
-.svarsknapp.langt{font-size:var(--t-1);padding-left:var(--s-1);padding-right:var(--s-1);gap:0}
+.svarsknapp.langt{font-size:var(--t-2);padding-left:var(--s-1);padding-right:var(--s-1);gap:0}
+@media (max-width:350px){.svarsknapp.langt{font-size:var(--t-1)}}
 .svarsknapp .ikon{font-weight:800}
 .svarsknapp.ratt .ikon{color:var(--ratt)}
 .svarsknapp.fel .ikon{color:var(--fel)}

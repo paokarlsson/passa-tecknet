@@ -1165,7 +1165,7 @@ function starta() {
       b.textContent = f.bokstavera || f.hurmanga ? id : f.svaraitecken ? SVARA_TEXT[id] : f.fragaellerinte ? FRAGA_TEXT[id] : f.vadsager ? f.vadsager.svenska[i] : f.udda ? BOKSTAVER[i] : (recept[id].ord || id);
       if (f.udda) b.setAttribute('aria-label', `Tecken ${BOKSTAVER[i]}`);
       // Långa ord får mindre text så att de inte bryts mitt i.
-      if (Math.max(...b.textContent.split(/\s+/).map((o) => o.length)) > 9) b.classList.add('langt');
+      if (Math.max(...b.textContent.split(/\s+/).map((o) => o.length)) > 7) b.classList.add('langt');
       b.dataset.id = id;
       b.addEventListener('click', () => valt(id, b));
       svar.append(b);

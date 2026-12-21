@@ -53,6 +53,8 @@ after(async () => {
   if (server) await new Promise((r) => server.close(r));
 });
 
+const ORD = [...new Set(Object.values(require('../data/tecken.json')).map((r) => r.ord).filter(Boolean))];
+
 for (const [bredd, hojd] of [[320, 568], [360, 640], [375, 667], [390, 844]]) {
   test(`spelvyn ryms utan scroll på ${bredd}x${hojd}, före och efter svaret`, async (t) => {
     if (skal) return t.skip(skal);
@@ -77,6 +79,17 @@ for (const [bredd, hojd] of [[320, 568], [360, 640], [375, 667], [390, 844]]) {
     });
     assert.ok(farger.length >= 2);
     assert.deepStrictEqual([...new Set(farger)], ['rgb(255, 255, 255)'], 'övriga svar ska vara neutrala');
+    // Frågan är slumpad, så varje ord i datat provas i knappen med rätt svar (den har också en ikon).
+    const brutna = await sida.evaluate((ord) => {
+      const knapp = document.querySelector('#svar .svarsknapp.ratt');
+      const text = [...knapp.childNodes].find((n) => n.nodeType === Node.TEXT_NODE);
+      return ord.filter((o) => {
+        text.data = o;
+        knapp.classList.toggle('langt', o.split(/\s+/).some((x) => x.length > 7));
+        return knapp.offsetHeight > 60;
+      });
+    }, ORD);
+    assert.deepStrictEqual(brutna, [], 'ord som bryts på två rader');
     await ctx.close();
   });
 }
