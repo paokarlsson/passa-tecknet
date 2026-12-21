@@ -575,7 +575,11 @@ function starta() {
   /** Gör om frågan till en Bokstavera-runda. Returnerar false (vanlig runda) när det inte går. */
   function gorBokstavera(f) {
     const s = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.bokstavera ? Sort.RUNDSORTER.bokstavera : null;
-    const r = s && window.BokstaveraMotor && handalfabet ? s.valj(handalfabet, Math.random) : null;
+    // K8: i kategorin Pekningar och personer stavas personernas namn (versaler), annars ordlistan.
+    const Pn = typeof TeckenPersoner !== 'undefined' ? TeckenPersoner : null;
+    const namn = Pn && Array.isArray(Pn.NAMN) && fragansKategori(f) === 'pekningar-personer'
+      ? Pn.NAMN.map((n) => n.toLocaleUpperCase('sv')) : undefined;
+    const r = s && window.BokstaveraMotor && handalfabet ? s.valj(handalfabet, Math.random, namn) : null;
     if (!r || !Array.isArray(r.alternativ) || r.alternativ.length !== 4 || !r.ord) { delete f.bokstavera; return false; }
     try { bokstaveraTidslinje(r.ord); } catch (e) { delete f.bokstavera; return false; }
     f.alternativ = r.alternativ.slice();
@@ -753,6 +757,8 @@ function starta() {
   const Pers = typeof TeckenPersoner !== 'undefined' ? TeckenPersoner : null;
   let forraTecknare = null;
   let fragaKategori; // K8: kategorin för frågan som visas (sätts före bytTecknare, som plugg.html)
+  let fragaTeckenId; // K8: frågans tecken-id, så att tecken om att resa ger situationen resa
+  function fragansTeckenId(f) { return f && typeof f.tecken === 'string' ? f.tecken : undefined; }
   /** K8: kategorin (id i omfang.json) för frågans tecken, eller undefined. */
   function fragansKategori(f) {
     const id = f && f.tecken;
@@ -773,7 +779,7 @@ function starta() {
     if (!scen) return;
     const egen = Pers && Pers.personISituation && typeof egenForTur === 'function' ? egenForTur() : null;
     if (egen) {
-      const sit = Pers.personISituation(Pers.NAMN[0], fragaKategori);
+      const sit = Pers.personISituation(Pers.NAMN[0], fragaKategori, fragaTeckenId);
       forraTecknare = Object.assign({}, egen, { situation: sit.situation, bakgrund: sit.bakgrund, rekvisita: sit.rekvisita });
       duk.style.background = forraTecknare.bakgrund.farg;
       const etikett = $('personnamn');
@@ -784,7 +790,7 @@ function starta() {
       if (rekv) { rekv.innerHTML = svg; rekv.hidden = !svg; }
     } else if (Pers && Pers.nastaInomSex && Pers.personISituation) {
       const namn = Pers.nastaInomSex(forraTecknare ? forraTecknare.id : null, Math.random);
-      forraTecknare = Pers.personISituation(namn, fragaKategori);
+      forraTecknare = Pers.personISituation(namn, fragaKategori, fragaTeckenId);
       duk.style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
       const etikett = $('personnamn');
       etikett.textContent = namn;
@@ -1302,6 +1308,7 @@ function starta() {
     window.__bokstavera = f.bokstavera ? { ord: f.bokstavera.ord, bokstaver: f.bokstavera.bokstaver.slice(), alternativ: f.alternativ.slice() } : null;
     // F8: prickarna visas bara när ett enskilt recept ritas (inte i meningsrundor eller Bokstavera).
     if (window.Feedback) $('prickar').hidden = !window.Feedback.spelIndata({ fraga: f, ritas: ritasTecken(f), recept: recept[ritasTecken(f)], tecknare: null });
+    fragaTeckenId = fragansTeckenId(f); // K8: tecken om att resa ger situationen resa
     fragaKategori = fragansKategori(f); // K8: personen kläs efter frågans kategori
     bytTecknare(); // K3: ny tecknare för varje tecken
     bokstaveraTl = null;
@@ -1701,6 +1708,7 @@ function starta() {
       alderPerSpelare: aldrar.length === namn.length ? aldrar : null, tidsgrans: valdTidsgrans() });
     namn = spel.spelare.map((s) => s.namn);
     window.__spel = spel;
+    fragaTeckenId = fragansTeckenId(spel.fraga);
     fragaKategori = fragansKategori(spel.fraga);
     bytTecknare(); // K3: tecknaren byts också vid varje fråga (visaFraga)
     fore();
@@ -1715,6 +1723,7 @@ function starta() {
     namn = spel.spelare.map((s) => s.namn);
     grupper = spel.spelare.map((s) => s.grupp || 'Medel');
     window.__spel = spel;
+    fragaTeckenId = fragansTeckenId(spel.fraga);
     fragaKategori = fragansKategori(spel.fraga);
     bytTecknare();
     const f = spel.fraga;

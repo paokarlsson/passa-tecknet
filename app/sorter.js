@@ -322,12 +322,14 @@
   /**
    * Bokstavera: väljer ett ord som går att stava med handalfabetet (data/handalfabet.json) och
    * fyra alternativ med Bokstavera.skapaFraga. Returnerar {ord, bokstaver, alternativ, ratt} eller
-   * null när det inte går (alfabetet eller app/bokstavera.js saknas). Inte inkopplad i index.html än.
+   * null när det inte går (alfabetet eller app/bokstavera.js saknas). Valfri lista (K8: de sex
+   * personernas namn) ersätter ordlistan.
    */
-  function bokstavera(alfabet, slump) {
+  function bokstavera(alfabet, slump, lista) {
     const B = hamtaBokstavera();
     if (!B || !alfabet) return null;
-    try { return B.skapaFraga(alfabet, standardSlump(slump)); } catch (e) { return null; }
+    // K8: med en namnlista (personernas namn) tas orden och felsvaren ur den i stället för ur ORD.
+    try { return B.skapaFraga(alfabet, standardSlump(slump), Array.isArray(lista) ? lista : undefined); } catch (e) { return null; }
   }
 
   // ---- B12: Hur många? ----

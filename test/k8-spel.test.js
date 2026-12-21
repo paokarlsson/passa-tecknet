@@ -33,7 +33,7 @@ test('K8: bytTecknare väljer med nastaInomSex och klär personen efter frågans
   const byt = html.match(/function bytTecknare\(\) \{[\s\S]*?\n  \}/);
   assert.ok(byt, 'bytTecknare finns');
   assert.match(byt[0], /Pers\.nastaInomSex\(/);
-  assert.match(byt[0], /Pers\.personISituation\(namn, fragaKategori\)/);
+  assert.match(byt[0], /Pers\.personISituation\(namn, fragaKategori, fragaTeckenId\)/);
   assert.match(byt[0], /duk\.style\.background = forraTecknare\.bakgrund\.farg/);
   assert.match(byt[0], /scen\.utseende\(forraTecknare\)/);
   // Utan personer.js faller den tillbaka på K3-logiken.
@@ -126,8 +126,8 @@ test('K8: bytTecknare i drift: familjetecken ger hemmets bakgrund, namnet visas,
     duk: { style: {} }, $: (id) => (id === 'personnamn' ? etikett : null),
     scen: { utseende: (u) => utseenden.push(u) },
   });
-  vm.runInContext('const U = null, Pers = TeckenPersoner; let forraTecknare = null, fragaKategori;\n' +
-    kallor.join('\n') + '\nthis.kor = (tecken) => { fragaKategori = fragansKategori({ tecken }); bytTecknare(); return forraTecknare; };', ctx);
+  vm.runInContext('const U = null, Pers = TeckenPersoner; let forraTecknare = null, fragaKategori, fragaTeckenId;\n' +
+    kallor.join('\n') + '\nthis.kor = (tecken) => { fragaKategori = fragansKategori({ tecken }); fragaTeckenId = tecken; bytTecknare(); return forraTecknare; };', ctx);
   const familjTecken = omfang.kategorier.find((k) => k.id === 'familj').tecken;
   let forra = null;
   for (let i = 0; i < 12; i++) {
