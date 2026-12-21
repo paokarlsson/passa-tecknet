@@ -34,8 +34,8 @@
 // Miljövariabler: TAG_CLAUDE (sökväg till CLI:n), TAG_INSTALLNINGAR (värde till --setting-sources,
 // tomt som förval; sätt user om din inloggning ligger i ~/.claude/settings.json).
 import { spawn, execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync, symlinkSync, rmSync, statSync } from 'node:fs';
-import { join, dirname, resolve } from 'node:path';
+import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync, symlinkSync, rmSync, statSync, readdirSync } from 'node:fs';
+import { join, dirname, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { korTester } from './testa.mjs';
 import * as KO from './ko.mjs';
@@ -108,6 +108,8 @@ const T = {
   tagRullar: false, tagLofte: null, opushat: [], nyaSedanTag: [], pushadSha: '', ciKollad: new Set(),
   // senasteLeverans är grenens topp efter senaste punkten. testadLeverans är den topp som hela sviten senast kördes på.
   senasteLeverans: '', testadLeverans: '', grontSha: '', grontPunkter: [], vantarPaPush: false,
+  // Testerna som föll vid senaste helkörningen (start eller tåg). En vanlig punkt fälls inte för dem, bara rättningen ska laga dem.
+  kandaRoda: new Set(), senasteRod: null, rattningarFoll: 0, rattningLevererad: 0,
   agentfelIRad: 0, rodaIRad: 0, varnade: new Set(), klockor: [], forStora: [], misslyckade: [],
 };
 
@@ -264,7 +266,8 @@ Så går arbetet till
 - En utvecklare ser bara punkten du skriver och repot. Den minns inga tidigare punkter.
 
 Storlek
-- Sikta på 4–8 minuter för en utvecklare, tester inräknade. Bedöm storleken mot utfallet för klara punkter i lägesbilden.
+- Sikta på 4–8 minuter för en utvecklare, tester inräknade. Bedöm storleken mot utfallet för klara punkter i lägesbilden: går de fortare än planerat ska varje punkt innehålla mer, inte få en lägre siffra.
+- Två punkter som ändrar samma fil, till exempel app/index.html, kan vara gröna var för sig men krocka. Lägg dem efter varandra med efter, eller slå ihop dem.
 - Dela en punkt som är större. Varje del ska gå att leverera för sig och lämna testerna gröna. Använd efter när delarna måste komma i ordning.
 - Slå ihop småsaker som rör samma filer till en punkt.
 - En punkt får vara upp till ${K.maxStorlek} minuter bara när en delning kostar mer än den ger, till exempel en sats nya tecken. Tecken görs i satser enligt docs/arbetsflode.md. Börja med cirka 10 tecken per punkt och justera efter utfallet.
@@ -292,12 +295,12 @@ Arbetssätt
 - Lägesbilden räcker oftast. Läs bara det du behöver för att bedöma storlek och filgränser, helst med Grep. Hela raden för en backloggsuppgift finns i docs/backlogg.csv, sök på radens början, till exempel ^K8;.
 - Lämna planen i det begärda formatet och skriv kort.`;
 
-const ROLL_GRANSKARE = `Du är granskare i Passa tecknet, ett sällskapsspel för svenskt teckenspråk. Du läser det som har levererats under en körning och letar efter fel som testerna inte fångar.
+const ROLL_GRANSKARE = () => `Du är granskare i Passa tecknet, ett sällskapsspel för svenskt teckenspråk. Du läser det som har levererats under en körning och letar efter fel som testerna inte fångar.
 
 - Läs ändringarna med git diff och git show, och källfilerna med Read och Grep. Bash tar ett kommando per anrop, utan pipes. Tillåtet är git diff, git log och git show.
 - Jämför varje levererad punkt mot dess Klart när. Leta efter fel i beteendet, kriterier som inte är uppfyllda, tester som inte kontrollerar det de påstår och sådant som bryter mot docs/koncept.md.
 - Rapportera bara det som är värt att rätta, högst fem fynd, det allvarligaste först. Stil och smak hör inte hit.
-- Varje fynd blir en punkt i kön som en utvecklare ska kunna bygga utan att fråga: beskrivning med fil och rad, kriterier under klart_nar, filer som får ändras, tester under test/ och en storlek i minuter. Sätt forst till true bara för rena fel.
+- Varje fynd blir en punkt i kön som en utvecklare ska kunna bygga utan att fråga: beskrivning med fil och rad, kriterier under klart_nar, filer som får ändras, tester under test/ och en storlek i minuter (heltal, högst ${K.maxStorlek}). Sätt forst till true bara för rena fel.
 - Hittar du inget lämnar du nya tom. omdome är två eller tre meningar om körningens kvalitet.`;
 
 const TEXTLISTA = { type: 'array', items: { type: 'string' } };
@@ -481,6 +484,47 @@ function stadaArbetskopior() {
   git(['worktree', 'prune']);
 }
 const arSkyddad = (fil) => SKYDDADE.some((s) => fil === s || fil.startsWith(`${s}/`));
+const arTestfil = (f) => /^test\/.+\.test\.js$/.test(f);
+
+/**
+ * Testerna som berörs av en ändring: punktens egna, de ändrade testfilerna och alla testfiler som nämner
+ * en ändrad fil vid namn. En ny fil kan dessutom fångas av tester som går igenom hela mappar, så då
+ * körs även de. Så hittar grinden krockar mellan punkter som var gröna var för sig (körning 20261221-0947).
+ */
+function relateradeTester(wt, andrade, egna = []) {
+  // Även borttagna och omdöpta filer letar upp testerna som nämner dem (det gamla namnet ligger i x.gammal).
+  const kod = andrade.filter((x) => !arTestfil(x.fil) && !arSkyddad(x.fil));
+  const namn = [...new Set(kod.flatMap((x) => [x.fil, x.gammal].filter(Boolean).map((f) => basename(f))))];
+  const nya = kod.some((x) => x.kod.trim() === '??' || x.kod.trim().startsWith('A'));
+  const hittade = new Set(andrade.filter((x) => x.kod.trim() !== 'D' && arTestfil(x.fil)).map((x) => x.fil));
+  for (const f of readdirSync(join(wt, 'test')).filter((n) => n.endsWith('.test.js'))) {
+    const t = readFileSync(join(wt, 'test', f), 'utf8');
+    if (namn.some((n) => t.includes(n)) || (nya && /readdirSync|globSync/.test(t))) hittade.add(`test/${f}`);
+  }
+  // Punktens egna tester följer alltid med, även om de saknas: då blir grinden röd i stället för att släppa igenom punkten.
+  return [...new Set([...egna, ...[...hittade].filter((f) => existsSync(join(wt, f)))])];
+}
+
+/**
+ * Bedömer en testkörning för en punkt. En vanlig punkt fälls bara för tester som inte redan var röda på grenen.
+ * Tågets rättning måste däremot göra allt grönt.
+ */
+function bedom(t, p) {
+  if (t.ok || p.kalla === 'taget' || !T.kandaRoda.size || !t.fel.length || t.saknas?.length) return { ok: t.ok, text: t.text };
+  const nya = t.fel.filter((f) => !T.kandaRoda.has(f.namn));
+  if (nya.length) return { ok: false, text: t.text };
+  return { ok: true, text: `grönt utom ${t.fel.length} tester som redan var röda på grenen` };
+}
+
+/** Filerna som punktens commit ändrar, i samma form som andradeFiler. */
+function filerICommit(wt) {
+  const r = git(['diff', '-z', '--name-status', '--no-renames', 'HEAD~1', 'HEAD'], wt, { ra: true });
+  if (!r.ok) return [];
+  const d = r.ut.split('\0').filter(Boolean);
+  const ut = [];
+  for (let i = 0; i + 1 < d.length; i += 2) ut.push({ kod: `${d[i]} `, fil: d[i + 1] });
+  return ut;
+}
 /** Ändrade och nya filer i en katalog, som sökvägar från roten. Utskriften läses orörd: statuskoden kan börja med ett blanksteg. */
 function andradeFiler(wt) {
   const r = git(['status', '--porcelain', '-z', '--untracked-files=all'], wt, { ra: true });
@@ -489,8 +533,9 @@ function andradeFiler(wt) {
   const filer = [];
   for (let i = 0; i < delar.length; i++) {
     const kod = delar[i].slice(0, 2);
-    filer.push({ kod, fil: delar[i].slice(3) });
-    if (kod[0] === 'R' || kod[0] === 'C') i += 1; // nästa del är det gamla namnet
+    const post = { kod, fil: delar[i].slice(3) };
+    if (kod[0] === 'R' || kod[0] === 'C') { i += 1; post.gammal = delar[i]; } // nästa del är det gamla namnet
+    filer.push(post);
   }
   return filer;
 }
@@ -513,7 +558,12 @@ function startaNasta(s) {
   if (K.maxUsd !== null && T.usd >= K.maxUsd) { avsluta(`kostnaden har nått ${K.maxUsd} USD`); return; }
   let vald = null;
   medKo((ko) => {
-    const p = KO.nastaPunkt(ko);
+    // Stoppa bandet: är grenen röd byggs bara tågets rättning, så att den inte väntar på nya krockar.
+    const rattning = ko.punkter.find((x) => x.kalla === 'taget' && KO.OPPNA.includes(x.status));
+    if (T.rodaIRad > 0 && rattning) {
+      if (rattning.status !== 'redo' || ko.punkter.some((x) => x.status === 'pagar' && KO.overlappar(x, rattning))) return;
+    }
+    const p = T.rodaIRad > 0 && rattning ? rattning : KO.nastaPunkt(ko);
     if (!p) return;
     p.status = 'pagar'; p.start = new Date().toISOString(); p.spar = s.nr;
     p.modell = p.svar ? K.modell.svar : K.modell.utvecklare;
@@ -541,6 +591,7 @@ async function korPunkt(s, p) {
   const avsluta_ = (status, not, extra = {}) => {
     const minuter = Math.round((Date.now() - start) / 6000) / 10;
     T.handelser += 1;
+    let rattningFoll = false;
     medKo((ko) => {
       const x = ko.punkter.find((y) => y.id === p.id);
       if (!x) return;
@@ -552,7 +603,15 @@ async function korPunkt(s, p) {
       if (x.status === 'redo') { delete x.start; delete x.spar; } else x.slut = new Date().toISOString();
       if (x.status === 'for_stor') T.forStora.push(x.id);
       if (x.status === 'misslyckad') T.misslyckade.push(x.id);
+      if (x.kalla === 'taget' && ['misslyckad', 'for_stor'].includes(x.status) && T.rodaIRad > 0) rattningFoll = true;
     });
+    // En rättning som gav upp medan grenen är röd ersätts direkt av en ny, en gång. Ger även den upp avslutas körningen,
+    // för då kan inget levereras.
+    if (rattningFoll) {
+      T.rattningarFoll += 1;
+      if (T.rattningarFoll >= 2) avsluta('rättningen av den röda grenen har gett upp två gånger');
+      else if (T.senasteRod) { rattningspunkt(T.senasteRod.nr, T.senasteRod.provning, T.senasteRod.wt); logg('Rättningen gav upp. En ny rättning ligger först i kön.'); }
+    }
     return minuter;
   };
 
@@ -591,10 +650,18 @@ async function korPunkt(s, p) {
     }
     const andrade = andradeFiler(s.wt);
     if (!andrade.length) return { ok: false, tomt: true, text: 'Inga ändringar gjordes i arbetskopian.', aterstallda };
-    const tester = [...new Set([...(p.tester ?? []), ...andrade.filter((x) => x.kod.trim() !== 'D' && /^test\/.+\.test\.js$/.test(x.fil)).map((x) => x.fil)])];
-    if (!tester.length) return { ok: true, text: 'inga tester att köra', aterstallda };
+    if (p.kalla === 'taget') {
+      // Rättningen ska göra hela grenen grön, så dess grind är hela sviten och sajtbygget.
+      const t = await korTester([], { cwd: s.wt });
+      if (!t.ok) return { ok: false, text: t.text, aterstallda };
+      const b = await kor(process.execPath, ['verktyg/bygg-sajt.mjs', join(s.wt, '.tag-site')], { cwd: s.wt });
+      rmSync(join(s.wt, '.tag-site'), { recursive: true, force: true });
+      return { ok: b.ok, text: b.ok ? t.text : `Sajtbygget föll: ${kort(b.ut, 1500)}`, aterstallda };
+    }
+    const tester = relateradeTester(s.wt, andrade, p.tester ?? []);
+    if (!tester.length) return { ok: true, text: 'inga tester att köra', aterstallda, antal: 0 };
     const t = await korTester(tester, { cwd: s.wt, tidsgransMs: 5 * 60000 });
-    return { ok: t.ok, text: t.text, aterstallda };
+    return { ...bedom(t, p), aterstallda, antal: tester.length };
   };
   let g = await grind();
   if (!g.ok && !g.tomt && r.session && slutTid - Date.now() > Math.min(2, K.tidsgrans / 4) * 60000) {
@@ -617,13 +684,38 @@ async function korPunkt(s, p) {
   const meddelande = `${p.id}: ${p.titel}${p.backlogg?.length ? `\n\nBacklogg: ${p.backlogg.join(', ')}` : ''}`;
   const c = git(['commit', '-q', '-m', meddelande], s.wt);
   if (!c.ok) { kasta(); avsluta_('redo', `Commit gick inte: ${kort(c.ut, 300)}`); return; }
-  const lev = await medLas(() => {
-    const rb = git(['rebase', '-q', T.bas], s.wt);
-    if (!rb.ok) { git(['rebase', '--abort'], s.wt); return { ok: false, text: `Ändringen krockade med något som levererades under tiden: ${kort(rb.ut, 400)}` }; }
-    const m = git(['merge', '-q', '--ff-only', s.gren], ROT);
-    if (!m.ok) return { ok: false, text: `Grenen gick inte att spola fram: ${kort(m.ut, 400)}` };
-    return { ok: true, sha: gitKrav(['rev-parse', 'HEAD'], ROT) };
-  });
+  // Har grenen fått nya leveranser sedan punkten började körs de berörda testerna igen på den sammanslagna koden.
+  // Testerna körs utanför låset. Har grenen flyttat sig igen under tiden görs det om, sista gången inne i låset.
+  const sla = async (iLas) => {
+    const topp = gitKrav(['rev-parse', T.bas], ROT);
+    const fore = gitKrav(['rev-parse', 'HEAD~1'], s.wt);
+    if (fore !== topp) {
+      const rb = git(['rebase', '-q', topp], s.wt);
+      if (!rb.ok) { git(['rebase', '--abort'], s.wt); return { ok: false, text: `Ändringen krockade med något som levererades under tiden: ${kort(rb.ut, 400)}` }; }
+      const lista = relateradeTester(s.wt, filerICommit(s.wt), p.tester ?? []);
+      if (lista.length || p.kalla === 'taget') {
+        const t = await korTester(lista, { cwd: s.wt, tidsgransMs: 5 * 60000 });
+        const b = bedom(t, p);
+        if (!b.ok) return { ok: false, text: `Grön för sig men röd ihop med det som levererades under tiden: ${kort(b.text, 1200)}` };
+      }
+    }
+    if (!iLas && gitKrav(['rev-parse', T.bas], ROT) !== topp) return { ok: false, igen: true };
+    return { ok: true, topp };
+  };
+  let lev = null;
+  for (let forsok = 0; forsok < 3 && !lev; forsok++) {
+    const sista = forsok === 2;
+    const fore = sista ? null : await sla(false);
+    if (fore && !fore.ok && !fore.igen) { lev = fore; break; }
+    if (fore && fore.igen) continue;
+    lev = await medLas(async () => {
+      if (sista) { const x = await sla(true); if (!x.ok) return x; }
+      const m = git(['merge', '-q', '--ff-only', s.gren], ROT);
+      if (!m.ok) return { ok: false, igen: !sista, text: `Grenen gick inte att spola fram: ${kort(m.ut, 400)}` };
+      return { ok: true, sha: gitKrav(['rev-parse', 'HEAD'], ROT) };
+    });
+    if (lev.igen) lev = null;
+  }
   if (!lev.ok) {
     kasta();
     avsluta_('redo', lev.text, { raknaForsok: true });
@@ -634,6 +726,8 @@ async function korPunkt(s, p) {
   if (g.aterstallda.length) noter.push(`Tåget återställde skyddade filer: ${g.aterstallda.join(', ')}.`);
   const minuter = avsluta_('klar', noter.join(' '), { commit: lev.sha.slice(0, 7), kvar: kort(r.svar?.kvar, 500) });
   T.senasteLeverans = lev.sha;
+  // Rättningens grind har kört hela sviten grön på den sammanslagna koden, så inga tester är kända som röda längre.
+  if (p.kalla === 'taget') { T.kandaRoda = new Set(); T.rattningLevererad = Date.now(); }
   T.opushat.push(p.id);
   T.nyaSedanTag.push(p.id);
   logg(`Spår ${s.nr}: ${p.id} levererad på ${String(minuter).replace('.', ',')} min (plan ${p.storlek_min}), ${matt.varv} varv, ${miljoner(matt.in + matt.skapad + matt.last + matt.ut)} tokens${r.svar?.kvar ? `. Kvar: ${kort(r.svar.kvar, 120)}` : ''}`);
@@ -678,17 +772,35 @@ function skrivTagrad(rad) {
   T.tag.push(rad);
 }
 
+/** Rättningar som väntar men inte behövs längre, eftersom grenen är grön. */
+function strykInaktuellaRattningar(orsak) {
+  medKo((ko) => {
+    for (const p of ko.punkter.filter((x) => x.kalla === 'taget' && x.status === 'redo')) {
+      p.status = 'struken'; p.slut = new Date().toISOString(); p.not = `Struken av tåget: ${orsak}`;
+    }
+  });
+}
+
 function rattningspunkt(nr, provning, wt) {
   const filer = [...new Set(provning.fel.map((f) => f.plats.replace(`${resolve(wt)}/`, '').replace(/:\d+:\d+$/, '')).filter((f) => /^test\/.+\.test\.js$/.test(f)))];
   const falt = {
-    titel: `Rätta röda tester efter tåg ${nr}`,
+    titel: nr === 'start' ? 'Rätta röda tester från förra körningen' : `Rätta röda tester efter tåg ${nr}`,
     beskrivning: `Hela sviten är röd på grenen, så ingenting kan levereras förrän det är rättat. Var och en av de senaste punkterna var grön för sig, så felet ligger troligen i hur de samverkar. Se git log för de senaste ändringarna. Utskrift från tåget:\n\n${kort(provning.text, 3000)}`,
     klart_nar: ['De tester som föll är gröna', 'Inget test är borttaget eller avstängt för att bli grönt'],
     filer: ['app/', 'motor/', 'data/', 'test/', 'verktyg/', 'docs/'], tester: filer, storlek_min: Math.min(8, K.maxStorlek), svar: true, backlogg: [],
   };
   medKo((ko) => {
     const finns = ko.punkter.find((p) => p.kalla === 'taget' && KO.OPPNA.includes(p.status));
-    if (finns) { if (finns.status === 'redo') Object.assign(finns, { beskrivning: falt.beskrivning, tester: falt.tester }); return; }
+    if (finns) {
+      if (finns.status === 'redo') {
+        Object.assign(finns, { beskrivning: falt.beskrivning, tester: falt.tester, filer: falt.filer, forsok: 0 });
+        // Rättningen ska alltid ligga först bland de väntande.
+        ko.punkter.splice(ko.punkter.indexOf(finns), 1);
+        const i = ko.punkter.findIndex((x) => x.status === 'redo');
+        ko.punkter.splice(i === -1 ? ko.punkter.length : i, 0, finns);
+      }
+      return;
+    }
     const r = KO.laggTill(ko, falt, { kalla: 'taget', forst: true, maxMin: 60 });
     if (r.fel) logg(`Rättningspunkten gick inte att lägga in: ${r.fel.join('; ')}`);
   });
@@ -725,6 +837,7 @@ async function korTag(nr, { slut = false } = {}) {
     if (nyKod) {
       // Vad som är med på tåget avgörs i samma steg som commiten väljs. Det som levereras under testerna åker med nästa tåg.
       let leverans = '';
+      const avgang = Date.now();
       sha = await medLas(() => { leverans = T.senasteLeverans; lastade = [...T.opushat]; bokfor(`Tåg ${nr}: bokföring`); return gitKrav(['rev-parse', 'HEAD']); });
       // Hela sviten och sajtbygget körs i en egen arbetskopia, så att spåren kan fortsätta under tiden.
       const prov = join(TAGDIR, 'prov');
@@ -735,22 +848,37 @@ async function korTag(nr, { slut = false } = {}) {
       if (t.ok && existsSync(join(prov, 'verktyg/bygg-sajt.mjs'))) bygge = await kor(process.execPath, ['verktyg/bygg-sajt.mjs', '_site'], { cwd: prov });
       T.testadLeverans = leverans;
       rad.commit = sha.slice(0, 7);
+      // Har en rättning levererats medan tåget testade gäller resultatet en gammal version och räknas inte.
+      const rattadUnderTiden = T.rattningLevererad > avgang;
+      if (!rattadUnderTiden) T.kandaRoda = new Set(t.ok ? [] : t.fel.map((f) => f.namn));
+      if ((!t.ok || !bygge.ok) && rattadUnderTiden) {
+        T.testadLeverans = '';
+        rad.tester = t.ok ? 'bygget föll' : `rött ${t.fail}`; rad.push = 'nej';
+        skrivTagrad(rad);
+        logg(`Tåg ${nr} var rött, men en rättning levererades medan det testade. Nästa tåg testar igen.`);
+        return;
+      }
       if (!t.ok || !bygge.ok) {
-        T.rodaIRad += 1; T.grontSha = '';
+        T.rodaIRad += 1; T.grontSha = ''; T.grontPunkter = []; T.vantarPaPush = false;
         rad.tester = t.ok ? 'bygget föll' : `rött ${t.fail}`; rad.push = 'nej';
         skrivTagrad(rad);
         const provning = t.ok ? { fel: [], text: `Sajtbygget föll: ${kort(bygge.ut, 1500)}` } : t;
+        T.senasteRod = { nr, provning, wt: prov };
         rattningspunkt(nr, provning, prov);
         logg(`Tåg ${nr} står kvar: ${kort(provning.text, 200)}. En rättning ligger först i kön.`);
         if (T.rodaIRad >= 3) avsluta('tre röda tåg i rad');
         return;
       }
-      T.rodaIRad = 0; T.grontSha = sha; T.grontPunkter = lastade; T.vantarPaPush = true;
+      T.rodaIRad = 0; T.grontSha = sha; T.grontPunkter = lastade; T.vantarPaPush = true; T.senasteRod = null; T.rattningarFoll = 0;
+      strykInaktuellaRattningar('tåget är grönt');
       rad.tester = `grönt ${t.pass}`;
     } else rad.tester = 'grönt sedan förra tåget';
     rad.commit = sha.slice(0, 7);
     const antal = lastade.length;
-    if (!kanPusha) {
+    if (!sha) {
+      rad.push = 'nej';
+      logg(`Tåg ${nr}: inget grönt att pusha`);
+    } else if (!kanPusha) {
       rad.push = 'av';
       logg(`Tåg ${nr}: ${antal} punkter gröna på grenen (${rad.commit}), push är av`);
     } else {
@@ -788,10 +916,18 @@ async function granska() {
   logg(`Granskaren läser ${commits.length} leveranser (${K.modell.granskare}) …`);
   const prompt = `Granska det som levererades mellan ${T.startSha.slice(0, 7)} och HEAD. Börja med: git diff --stat ${T.startSha.slice(0, 7)} HEAD\n\n`
     + `Levererade punkter\n${levererade.map((p) => `- ${p.id} (${p.commit}): ${p.titel}\n  Klart när: ${p.klart_nar.join(' | ')}\n  Utvecklarens sammanfattning: ${kort(p.not, 300)}`).join('\n')}`;
-  const r = await korAgent({ etikett: 'granskare', roll: 'granskare', modell: K.modell.granskare, system: ROLL_GRANSKARE, prompt, cwd: ROT,
+  const r = await korAgent({ etikett: 'granskare', roll: 'granskare', modell: K.modell.granskare, system: ROLL_GRANSKARE(), prompt, cwd: ROT,
     verktyg: ['Read', 'Glob', 'Grep', 'Bash'], tillat: ['Bash(git diff:*)', 'Bash(git log:*)', 'Bash(git show:*)'], schema: SCHEMA_GRANSKNING, tidsgransMs: 10 * 60000 });
   if (!r.ok || !r.svar) { logg(`Granskaren gav inget resultat: ${r.fel || 'fel format'}`); return; }
-  const u = laggInPlan({ nya: r.svar.nya ?? [] }, 'granskare');
+  let u = laggInPlan({ nya: r.svar.nya ?? [] }, 'granskare');
+  // Fynd som inte gick att lägga in går tillbaka en gång, som för projektledaren. Annars tappas de.
+  if (u.fel.length && r.session) {
+    logg(`Granskarens fynd hade ${u.fel.length} fel, ber om rättning`);
+    const r2 = await korAgent({ etikett: 'granskare-rattning', roll: 'granskare', modell: K.modell.granskare, system: ROLL_GRANSKARE(), fortsatt: r.session,
+      prompt: `De här fynden gick inte att lägga in i kön:\n${u.fel.map((f) => `- ${f}`).join('\n')}\n\nLämna bara rättade versioner av dem under nya. storlek_min är ett heltal från 1 till ${K.maxStorlek}; dela fyndet om det är större. Upprepa inte fynd som redan är inlagda.`,
+      cwd: ROT, verktyg: ['Read', 'Glob', 'Grep'], schema: SCHEMA_GRANSKNING, tidsgransMs: 5 * 60000 });
+    if (r2.ok && r2.svar) { const u2 = laggInPlan({ nya: r2.svar.nya ?? [] }, 'granskare'); u = { tillagda: [...u.tillagda, ...u2.tillagda], strukna: [], fel: u2.fel }; }
+  }
   T.granskning = { omdome: r.svar.omdome, fynd: u.tillagda, fel: u.fel };
   logg(`Granskaren: ${u.tillagda.length} fynd lagda i kön${u.fel.length ? `, ${u.fel.length} gick inte att lägga in` : ''}. ${kort(r.svar.omdome, 240)}`);
 }
@@ -960,6 +1096,23 @@ async function main() {
   for (let i = 1; i <= K.spar; i++) T.spar.push({ nr: i, gren: `tag/spar-${i}`, wt: forberedArbetskopia(`spar-${i}`, `tag/spar-${i}`), punkt: null, lofte: null });
   forberedArbetskopia('prov', null);
   logg(`Körning ${T.korning} på ${T.bas}: ${K.tag} tåg med ${K.minuter} minuter emellan, ${K.spar} spår, push ${K.push ? 'på' : 'av'}.`);
+  // Är grenen redan röd från en tidigare körning ska rättningen gå först och bandet stå still tills den är levererad.
+  logg('Kör hela sviten på grenen innan spåren startar …');
+  const fore = await korTester([], { cwd: join(TAGDIR, 'prov') });
+  // Starten räknas som en helkörning av startcommiten, så första tåget testar bara det som har levererats sedan dess.
+  T.testadLeverans = T.startSha;
+  T.kandaRoda = new Set(fore.ok ? [] : fore.fel.map((f) => f.namn));
+  if (!fore.ok) {
+    T.rodaIRad = 1;
+    T.senasteRod = { nr: 'start', provning: fore, wt: join(TAGDIR, 'prov') };
+    rattningspunkt('start', fore, join(TAGDIR, 'prov'));
+    logg(`Grenen är röd från start: ${kort(fore.text, 200)}. Rättningen går först.`);
+  } else {
+    logg(`Grenen är grön: ${fore.pass} tester`);
+    strykInaktuellaRattningar('grenen var grön vid start');
+    // Opushade commits från en tidigare körning är nu testade och pushas med första tåget.
+    if (K.push && T.pushadSha !== T.startSha) { T.grontSha = T.startSha; T.vantarPaPush = true; }
+  }
   logg(`Modeller: projektledare ${K.modell.projektledare}, utvecklare ${K.modell.utvecklare} (svåra punkter ${K.modell.svar}), granskare ${K.granska ? K.modell.granskare : 'av'}${K.effort ? `, ansträngning ${K.effort}` : ''}. Avbryt med Ctrl-C.`);
   for (let n = 1; n <= K.tag; n++) {
     T.klockor.push(setTimeout(() => {

@@ -116,3 +116,11 @@ test('testa.mjs plockar ut de fallna testerna ur nodes utskrift', async () => {
   assert.strictEqual(r.fel[0].plats, '/repo/test/x.test.js:12:1');
   assert.match(r.fel[0].fel, /1 !== 2/);
 });
+
+test('en plan får sina testfiler under filer automatiskt, så att ett fynd inte tappas för det', async () => {
+  const K = await ko();
+  const k = K.tomKo();
+  const u = K.tillampaPlan(k, { nya: [punkt({ filer: ['app/plugg.js'], tester: ['test/j3-plugg.test.js'] })] });
+  assert.deepStrictEqual(u.fel, []);
+  assert.deepStrictEqual(k.punkter[0].filer, ['app/plugg.js', 'test/j3-plugg.test.js']);
+});

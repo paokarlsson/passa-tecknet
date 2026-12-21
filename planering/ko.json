@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 56,
+ "nasta_nr": 60,
  "punkter": [
   {
    "id": "K-0001",
@@ -261,6 +261,97 @@
    "skapad": "2026-12-21T10:18:33.349Z"
   },
   {
+   "id": "K-0058",
+   "titel": "N1: Udda fågeln-svar ska inte räknas i statistiken per tecken",
+   "backlogg": [
+    "N1",
+    "H3"
+   ],
+   "beskrivning": "svara() i app/spel.js (cirka rad 451) anropar Statistik.registrera(f.tecken, ratt) för varje svar. I en udda-runda (app/index.html gorUdda, f.udda satt) är f.tecken det udda tecknet, och svaret gäller handform eller läge, inte om man känner igen tecknet. Ett missat udda val sänker därför tecknets andel rätt på sidan Svåraste tecknen.",
+   "klart_nar": [
+    "Svar i en runda där spel.fraga.udda är satt registreras inte i Statistik",
+    "Vanliga rundor och Stafett registreras som förut",
+    "Ett test i Node spelar en udda-fråga och en vanlig fråga med fejkad lagring och visar att bara den vanliga räknas"
+   ],
+   "filer": [
+    "app/spel.js",
+    "test/n1-spel.test.js",
+    "test/spel.test.js"
+   ],
+   "tester": [
+    "test/n1-spel.test.js",
+    "test/spel.test.js"
+   ],
+   "storlek_min": 10,
+   "svar": true,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "granskare",
+   "skapad": "2026-12-21T10:48:36.755Z"
+  },
+  {
+   "id": "K-0057",
+   "titel": "J3: räknaren 'tecken sitter' räknar varje tecken en gång",
+   "backlogg": [
+    "J3"
+   ],
+   "beskrivning": "antalSomSitter i app/plugg.js (rad 265) räknar varje kort i låda 2 eller högre. Både 'id' och 'id|ord-tecken' räknas, så ett tecken som sitter åt båda hållen blir 2 i räknaren '12 tecken sitter' i plugg.html (rad 365) och siffran kan bli större än antalet tecken. oppnaKategorier och pluggniva räknar bara grundkortet (nyckel id). test/j3-upplasning.test.js rad 28 och 35 låser fast dubbelräkningen.",
+   "klart_nar": [
+    "antalSomSitter räknar tecken-id (grundkortet i låda 2 eller högre), samma definition som oppnaKategorier och Pluggniva",
+    "Ett tecken med både id och id|ord-tecken i låda 2+ ger 1",
+    "Förväntningarna i test/j3-upplasning.test.js är rättade och ett nytt fall täcker båda riktningarna"
+   ],
+   "filer": [
+    "app/plugg.js",
+    "test/j3-upplasning.test.js",
+    "test/j3-plugg.test.js"
+   ],
+   "tester": [
+    "test/j3-upplasning.test.js",
+    "test/j3-plugg.test.js"
+   ],
+   "storlek_min": 10,
+   "svar": true,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "granskare",
+   "skapad": "2026-12-21T10:48:36.755Z"
+  },
+  {
+   "id": "K-0056",
+   "titel": "J3: låsta kategorier får inte låsa sig mot nivåregeln i Pluggkort",
+   "backlogg": [
+    "J3"
+   ],
+   "beskrivning": "oppnaKategorier i app/plugg.js (rad 274) öppnar nästa kategori först när mer än hälften av alla tecken i den förra kategorin sitter, och då räknas tecken på alla nivåer (plugg.html rad 344 skickar alla tecken från teckenMedNiva). Pluggkort ger bara nya kort från nuvarande nivå (valjNya/ovningsTecken), och nivån går upp först när 80 % av nivåns tecken sitter i alla kategorier (app/pluggniva.js hittaNiva). Ligger mer än 20 % av de lätta tecknen i låsta kategorier når man aldrig 80 %. Är dessutom hälften eller fler av den första kategorins tecken på högre nivåer kommer man aldrig över hälften. Då fastnar användaren för alltid. Rätta regeln så att den bara räknar tecken som går att öva just nu (till exempel ovningsTecken eller tecken upp till nuvarande nivå), eller så att låsta kategoriers tecken på nuvarande nivå ändå kan erbjudas.",
+   "klart_nar": [
+    "oppnaKategorier räknar bara tecken som Pluggkort kan erbjuda på nuvarande nivå, eller så finns en annan regel som bevisligen inte kan låsa sig",
+    "Ett test simulerar inlärning med de riktiga data/tecken.json och data/omfang.json (alla erbjudna kort läggs i låda 2, upprepat) och visar att alla kategorier och alla nivåer till slut öppnas",
+    "Befintliga gränsfall i test/j3-upplasning.test.js gäller fortfarande eller är uppdaterade med en kommentar om varför"
+   ],
+   "filer": [
+    "app/plugg.js",
+    "app/plugg.html",
+    "test/j3-upplasning.test.js",
+    "test/j3-las-niva.test.js",
+    "test/j3-plugg.test.js"
+   ],
+   "tester": [
+    "test/j3-las-niva.test.js",
+    "test/j3-upplasning.test.js",
+    "test/j3-plugg.test.js"
+   ],
+   "storlek_min": 15,
+   "svar": true,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "granskare",
+   "skapad": "2026-12-21T10:48:36.755Z"
+  },
+  {
    "id": "K-0003",
    "titel": "E4: cirka 5 nya tecken i Hemma, skola och jobb (26 → 31)",
    "backlogg": [
@@ -288,10 +379,12 @@
    "efter": [
     "K-0001"
    ],
-   "status": "redo",
+   "status": "struken",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T09:49:02.206Z"
+   "skapad": "2026-12-21T09:49:02.206Z",
+   "slut": "2026-12-21T10:48:36.755Z",
+   "not": "Struken av granskare: kräver lexikondumpen, som saknas i molnmiljön"
   },
   {
    "id": "K-0004",
@@ -2253,6 +2346,38 @@
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T10:18:17.072Z"
+  },
+  {
+   "id": "K-0059",
+   "titel": "H4/L5: Snabbare och snabbare ska nå normal fart",
+   "backlogg": [
+    "H4",
+    "L5"
+   ],
+   "beskrivning": "Sedan L5 spelas tecknet en gång och står sedan still (app/index.html cirka rad 1180: t = Math.min(slut, ...)). Snabbare och snabbare börjar i kvarts fart och fördubblas var fjärde sekund (app/sorter.js snabbareFart), så ett tecken på cirka 1,5 s har spelats klart efter ungefär 5 s, innan farten nått 1. Beskrivningen på rad 76 ('normal fart efter åtta sekunder') stämmer inte längre, och sorten ger inte känslan av att tecknet går allt snabbare. Låt tecknet spelas om med sortT kvar tills sortens fart har nått 1 (och spelats klart en gång i normal fart) när sorten är snabbare, och stoppa sedan som L5 kräver.",
+   "klart_nar": [
+    "Med sorten snabbare spelas tecknet om tills det har spelats klart minst en gång i fart 1, och därefter står slingan still",
+    "Med vanlig och spegeln är beteendet oförändrat (en uppspelning, sedan stilla)",
+    "test/h4-spel.test.js visar att window.__visning.sortFart når 1 i en Snabbare-runda",
+    "Beskrivningen i app/sorter.js stämmer med beteendet"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sorter.js",
+    "test/h4-spel.test.js",
+    "test/l5-batteri.test.js"
+   ],
+   "tester": [
+    "test/h4-spel.test.js",
+    "test/l5-batteri.test.js"
+   ],
+   "storlek_min": 15,
+   "svar": true,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "granskare",
+   "skapad": "2026-12-21T10:48:36.755Z"
   }
  ]
 }

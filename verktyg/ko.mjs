@@ -162,7 +162,13 @@ export function tillampaPlan(ko, plan, { kalla = 'projektledare', nu = new Date(
   }
   const refTillId = {};
   const vantar = [];
-  for (const [i, n] of (plan.nya ?? []).entries()) {
+  for (const [i, n0] of (plan.nya ?? []).entries()) {
+    // En testfil som punkten ska göra grön får den också ändra. Den saknas ofta under filer, så den läggs till här
+    // i stället för att hela punkten stoppas (granskarens fynd i körning 20261221-0947 föll på det).
+    const n = { ...n0 };
+    if (Array.isArray(n.filer) && Array.isArray(n.tester)) {
+      n.filer = [...n.filer, ...n.tester.filter((t) => typeof t === 'string' && !n.filer.some((f) => overlapparMonster(f, t)))];
+    }
     const namn = n.ref || `nya[${i}]`;
     const fel = kollaInnehall(n, { maxMin });
     for (const e of n.efter ?? []) {

@@ -22,8 +22,8 @@ Flaggorna står överst i `verktyg/tag.mjs` och visas med `npm run tag -- --hjal
 | Kön | `planering/ko.json`. Ordningen är prioriteten. Varje punkt har beskrivning, klart-när, filer, tester och en storlek i minuter. |
 | Projektledaren | Fyller kön när den håller på att ta slut. Bedömer storlek mot utfallet för klara punkter, delar stora punkter och slår ihop små. Läser bara, och planen kontrolleras av `verktyg/ko.mjs` innan den läggs in. |
 | Spåren | En utvecklare per spår tar punkt efter punkt, i en egen arbetskopia under `.tag/`. Två punkter med överlappande filer byggs aldrig samtidigt. Varje punkt får en ny agent. Agenten committar inte. |
-| Grinden | Efter varje punkt kör skriptet punktens tester och alla ändrade testfiler. Grönt ger commit och sammanslagning med grenen. Rött ger utvecklaren en rättningsrunda, sedan räknas försöket som misslyckat. |
-| Tåget | Var tionde minut körs hela sviten och sajtbygget i en egen arbetskopia. Grönt pushas. Rött pushas inte, och en rättning läggs först i kön. |
+| Grinden | Efter varje punkt kör skriptet punktens tester, de ändrade testfilerna och alla testfiler som nämner en ändrad fil. Har grenen fått nya leveranser under tiden körs de igen efter sammanslagningen. Grönt ger commit på grenen. Rött ger utvecklaren en rättningsrunda, sedan räknas försöket som misslyckat. En punkt fälls inte för tester som redan var röda på grenen. |
+| Tåget | Hela sviten körs vid start och sedan var tionde minut, tillsammans med sajtbygget, i en egen arbetskopia. Grönt pushas. Rött pushas inte: en rättning läggs först i kön och spåren bygger bara den tills den är levererad. Rättningens grind är hela sviten. |
 | Granskaren | Läser hela körningens diff i slutet. Det den hittar blir nya punkter i kön och stoppar ingenting. |
 
 Nya tecken tas fram enligt [arbetsflödet för nya tecken](arbetsflode.md). När ett tecken har flera varianter väljs en enligt [reglerna för varianter](varianter.md).
