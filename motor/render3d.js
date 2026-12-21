@@ -620,6 +620,15 @@ function stada(obj) {                                     // frigör minnet när
   });
 }
 
+/** C4: blinkar spåret inom ±0,5 s från t? En blinkning varar 0,15 s, så steg om 0,05 s träffar den. */
+function spaarBlinkNara(tl, t) {
+  const fonster = 0.5, steg = 0.05, langd = (T.BLINK && T.BLINK.tid) || 0.15;
+  for (let d = -fonster - langd; d <= fonster + 1e-9; d += steg) {
+    if (T.blinkVid(tl, t + d) > 0) return true;
+  }
+  return false;
+}
+
 export class TeckenScen {
   /** val.renderer (I11): en delad renderare. Då skapas ingen egen WebGL-kontext, duken storleksätts
    *  inte och stang() frigör inte renderaren. Används av TeckenRutnat. Utan val.renderer som förut. */
@@ -751,7 +760,9 @@ export class TeckenScen {
     let H = T.poseVid(tl.H, t), Vp = T.poseVid(tl.V, t);
     const blickPose = { H, V: Vp };   // C3: före speglingen, blicken vänds i visaPoser
     if (val.spegel) { const h2 = T.speglaPose(Vp); Vp = T.speglaPose(H); H = h2; }
-    const blink = Math.max(0, 1 - Math.abs(((t + 0.6) % 2.7) - 1.3) / 0.07);
+    // C4: den tidsstyrda blinkningen står över inom ±0,5 s från en blinkning i spåret (ingen dubbelblink)
+    const spaarBlink = T.blinkVid && val.blinkLage == null ? spaarBlinkNara(tl, t) : false;
+    const blink = spaarBlink ? 0 : Math.max(0, 1 - Math.abs(((t + 0.6) % 2.7) - 1.3) / 0.07);
     const mun = val.munAv || !tl.mun ? null : T.munVid(tl.mun, t);
     const brynLage = tl.bryn ? T.brynVid(tl.bryn, t) : null;
     let huvudLage = tl.huvud ? T.huvudVid(tl.huvud, t) : null;
