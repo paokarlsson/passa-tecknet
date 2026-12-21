@@ -53,13 +53,71 @@ test('F8 spel: Escape och Stäng stänger formuläret och fokus går tillbaka ti
   assert.match(html, /\$\('feedback-stang'\)\.addEventListener\('click', stangFeedback\)/);
 });
 
-test('F8 spel: spara skickar tecken-id, receptets hash/version, nivå, tecknare, vinkel och fart', () => {
-  assert.match(html, /FB\.skapaFeedback\(\{/);
-  for (const nyckel of ['tecken: id', 'recept: r', 'appversion', 'niva', 'tecknare:', 'vinkel', 'fart: fart \\* installningar\\.fart']) {
+test('F8 spel: spara skickar nivå, vinkel och fart tillsammans med Feedback.spelIndata', () => {
+  assert.match(html, /FB\.skapaFeedback\(Object\.assign\(\{\}, indata, \{/);
+  for (const nyckel of ['niva', 'vinkel', 'fart: fart \\* installningar\\.fart']) {
     assert.match(html, new RegExp(nyckel), nyckel);
   }
   assert.match(html, /FB\.sparaFeedback\(localStorage, post\)/);
   assert.match(html, /FB\.delaFil\(lista, navigator/);
+});
+
+test('F8 spel: index.html använder spelIndata med ritasTecken och döljer #prickar när den ger null', () => {
+  assert.match(html, /FB\.spelIndata\(\{ fraga: spel\.fraga, ritas: ritasTecken\(spel\.fraga\)/);
+  assert.match(html, /tecknare: forraTecknare/);
+  assert.match(html, /\$\('prickar'\)\.hidden = !window\.Feedback\.spelIndata\(\{ fraga: f, ritas: ritasTecken\(f\)/);
+  assert.match(html, /fbIndata = spelIndataNu\(\);\s*if \(!fbIndata\) return;/);
+  // Det gamla sättet (facit och tecknarens id rakt in) får inte finnas kvar.
+  assert.doesNotMatch(html, /const id = spel\.fraga\.tecken;/);
+  assert.doesNotMatch(html, /forraTecknare\.id \|\| forraTecknare\.namn/);
+});
+
+const RECEPT = { ord: 'tack', version: 2, steg: [{ hand: 'flat' }] };
+
+test('F8 spelIndata: vanlig runda ger det ritade tecknet, receptet och version', () => {
+  const d = F.spelIndata({ fraga: { tecken: 'tack', alternativ: ['tack', 'hej'] }, ritas: 'tack', recept: RECEPT, tecknare: { id: 'anna' } });
+  assert.equal(d.tecken, 'tack');
+  assert.equal(d.recept, RECEPT);
+  assert.equal(d.appversion, 2);
+  assert.equal(d.tecknare, 'anna');
+  const post = F.skapaFeedback(d, NU);
+  assert.equal(post.tecken, 'tack');
+  assert.equal(post.receptHash, F.receptHash(RECEPT));
+});
+
+test('F8 spelIndata: i Udda fågeln sparas tecknet som visas, inte facit', () => {
+  const fraga = { udda: true, tecken: 'hej', alternativ: ['tack', 'hej', 'ja', 'nej'] };
+  const d = F.spelIndata({ fraga, ritas: 'ja', recept: RECEPT, tecknare: { id: 'anna' } });
+  assert.equal(d.tecken, 'ja');
+  assert.notEqual(d.tecken, fraga.tecken);
+});
+
+test('F8 spelIndata: meningsrundor och Bokstavera ger null', () => {
+  const rundor = [
+    { vadsager: { mening: 'm1' }, tecken: 'vadsager-ratt' },
+    { pussla: { mening: 'm1' }, tecken: 'pussla-ratt' },
+    { fragaellerinte: { mening: {} }, tecken: 'fraga-ja' },
+    { svaraitecken: { mening: 'm1' }, tecken: 'svara-ja' },
+    { bokstavera: { ord: 'ALMA' }, tecken: 'ALMA' },
+  ];
+  for (const fraga of rundor) {
+    assert.equal(F.spelIndata({ fraga, ritas: fraga.tecken, recept: undefined, tecknare: { id: 'anna' } }), null, fraga.tecken);
+  }
+  assert.equal(F.spelIndata({}), null);
+  assert.equal(F.spelIndata(), null);
+});
+
+test('F8 spelIndata: egen figur sparas som egen, utan spelarens namn', () => {
+  const fraga = { tecken: 'tack', alternativ: ['tack', 'hej'] };
+  for (const tecknare of [{ id: 'egen-Alva', spelare: 'Alva', egen: true }, 'egen-Alva']) {
+    const d = F.spelIndata({ fraga, ritas: 'tack', recept: RECEPT, tecknare });
+    assert.equal(d.tecknare, 'egen');
+    const post = F.skapaFeedback(d, NU);
+    assert.equal(post.tecknare, 'egen');
+    assert.doesNotMatch(JSON.stringify(post), /Alva/);
+  }
+  // En spelare med egen figur men som just nu inte använder den (egen: false) får personens id.
+  assert.equal(F.spelIndata({ fraga, ritas: 'tack', recept: RECEPT, tecknare: { id: 'maja', spelare: 'Alva', egen: false } }).tecknare, 'maja');
 });
 
 test('F8 spel: en feedback från spelet sparas med tecken-id, nivå och tecknare', () => {

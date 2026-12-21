@@ -19,6 +19,10 @@
  * sparaFeedback(lagring, post)     -> den nya listan, som också sparas.
  * qaIndata({ id, recept, version, vinkel, fart, kategorier, kommentar })
  *                                  -> indata till skapaFeedback för QA-arket (motor/qa.html).
+ * spelIndata({ fraga, ritas, recept, tecknare })
+ *                                  -> indata till skapaFeedback för en fråga i spelet, eller null
+ *                                     när inget enskilt recept visas (meningsrunda, Bokstavera).
+ *                                     Egen figur ger tecknare 'egen' (aldrig spelarens namn).
  * sparaQaFeedback(lagring, d, nu)  -> { post, lista }; skapar och sparar en post från QA-arket.
  * filnamn(nu)                     -> 'feedback-ÅÅÅÅ-MM-DD.json'.
  * delaFil(lista, nav, nu)          -> Promise med { satt: 'delad' } om nav.share användes,
@@ -165,6 +169,33 @@
     };
   }
 
+  /** Indata till skapaFeedback för en fråga i spelet (app/index.html).
+   *  fraga   = frågan som visas, ritas = id för tecknet som figuren ritar just nu (i Udda fågeln
+   *            A–D som står på tur, inte facit), recept = det receptet, tecknare = figuren (objekt
+   *            med egen/id/namn) eller ett id.
+   *  Ger null när inget enskilt recept visas (meningsrundorna och Bokstavera): där är fraga.tecken
+   *  ett påhittat id eller ordet, som inte hör till något recept.
+   *  En egen figur sparas som 'egen', aldrig med spelarens namn. */
+  function spelIndata(d) {
+    const x = d || {};
+    const f = x.fraga;
+    if (!f || typeof f !== 'object') return null;
+    if (f.vadsager || f.pussla || f.fragaellerinte || f.svaraitecken || f.bokstavera) return null;
+    if (typeof x.ritas !== 'string' || x.ritas.trim() === '') return null;
+    const t = x.tecknare;
+    let tecknare;
+    if (t && typeof t === 'object') tecknare = t.egen ? 'egen' : (t.id || t.namn);
+    else tecknare = t;
+    if (typeof tecknare === 'string' && /^egen(-|$)/.test(tecknare)) tecknare = 'egen';
+    const recept = x.recept === undefined ? null : x.recept;
+    return {
+      tecken: x.ritas,
+      recept,
+      appversion: recept && typeof recept === 'object' && recept.version !== undefined ? recept.version : undefined,
+      tecknare,
+    };
+  }
+
   /** Skapar och sparar en post från QA-arket. Returnerar { post, lista }. */
   function sparaQaFeedback(lagring, d, nu) {
     const post = skapaFeedback(qaIndata(d), nu);
@@ -204,6 +235,7 @@
     lasLista,
     sparaFeedback,
     qaIndata,
+    spelIndata,
     sparaQaFeedback,
     filnamn,
     delaFil,

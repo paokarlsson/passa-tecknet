@@ -1225,6 +1225,8 @@ function starta() {
       fraga: f.fragaellerinte.fraga, ansikte: JSON.parse(JSON.stringify(f.fragaellerinte.mening.ansikte || [])) } : null;
     window.__svaraitecken = f.svaraitecken ? Object.assign({}, f.svaraitecken) : null;
     window.__bokstavera = f.bokstavera ? { ord: f.bokstavera.ord, bokstaver: f.bokstavera.bokstaver.slice(), alternativ: f.alternativ.slice() } : null;
+    // F8: prickarna visas bara när ett enskilt recept ritas (inte i meningsrundor eller Bokstavera).
+    if (window.Feedback) $('prickar').hidden = !window.Feedback.spelIndata({ fraga: f, ritas: ritasTecken(f), recept: recept[ritasTecken(f)], tecknare: null });
     fragaKategori = fragansKategori(f); // K8: personen kläs efter frågans kategori
     bytTecknare(); // K3: ny tecknare för varje tecken
     bokstaveraTl = null;
@@ -1279,8 +1281,14 @@ function starta() {
   const FB = window.Feedback;
   const fbDialog = $('feedbackDialog');
   if (window.Ikoner) $('prickar').innerHTML = window.Ikoner.svg('meny');
+  let fbIndata = null; // indata vid öppnandet: i Udda fågeln kan figuren byta tecken medan formuläret är öppet
+  function spelIndataNu() {
+    return FB.spelIndata({ fraga: spel.fraga, ritas: ritasTecken(spel.fraga), recept: recept[ritasTecken(spel.fraga)], tecknare: forraTecknare });
+  }
   function oppnaFeedback() {
     if (!FB || !spel || !spel.fraga) return;
+    fbIndata = spelIndataNu();
+    if (!fbIndata) return; // meningsrunda eller Bokstavera: inget recept att ge feedback på
     for (const b of fbDialog.querySelectorAll('input[name="fel"]')) b.checked = false;
     $('feedback-kommentar').value = '';
     $('feedback-status').textContent = '';
@@ -1295,18 +1303,17 @@ function starta() {
   fbDialog.addEventListener('cancel', (e) => { e.preventDefault(); stangFeedback(); });
   $('feedback-stang').addEventListener('click', stangFeedback);
   $('feedback-spara').addEventListener('click', () => {
-    if (!FB || !spel || !spel.fraga) return;
-    const id = spel.fraga.tecken;
+    if (!FB || !spel || !spel.fraga || !fbIndata) return;
+    const indata = fbIndata;
+    const id = indata.tecken;
     const n = S.nivaForTecken && omfang ? S.nivaForTecken(omfang, id) : null;
     const niva = Number.isFinite(spel.niva) ? spel.niva : (n && Number.isFinite(n.niva) ? n.niva : null);
-    const r = recept[id] || null;
     const kategorier = [...fbDialog.querySelectorAll('input[name="fel"]:checked')].map((b) => b.value);
     try {
-      const post = FB.skapaFeedback({
-        tecken: id, recept: r, appversion: r && r.version !== undefined ? r.version : undefined, niva,
-        tecknare: forraTecknare ? (forraTecknare.id || forraTecknare.namn) : undefined,
+      const post = FB.skapaFeedback(Object.assign({}, indata, {
+        niva,
         vinkel, fart: fart * installningar.fart, kategorier, kommentar: $('feedback-kommentar').value,
-      }, Date.now());
+      }), Date.now());
       FB.sparaFeedback(localStorage, post);
       $('feedback-status').textContent = 'Tack, sparat';
     } catch (e) {
