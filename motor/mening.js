@@ -7,6 +7,7 @@
  * ansikte tar lägen ur Tecken.BRYNLAGE, huvud ur Tecken.HUVUDLAGE och blick ur Tecken.BLICKLAGE.
  * D2: ett tecken kan också vara { id, stall, plats } (ställer referenten stall på platsen) eller
  * { id, referent } (pekar på en referent som ställts tidigare). Platserna finns i PLATSER.
+ * D3: ett riktat verb är { id, fran, till } med två platser; handen går från den ena till den andra.
  * Kräver motor/engine.js (root.Tecken). Sätter root.Mening = { valideraMening, valideraAlla,
  * tidslinje, SPAR, RAMP, PLATSER } och module.exports i Node.
  */
@@ -59,7 +60,19 @@
         if (!t || typeof t !== 'object' || Array.isArray(t)) return;
         const v = `tecken[${i}]`;
         for (const k of Object.keys(t)) {
-          if (!['id', 'stall', 'plats', 'referent'].includes(k)) f(`${v}.${k}: okänt fält`);
+          if (!['id', 'stall', 'plats', 'referent', 'fran', 'till'].includes(k)) f(`${v}.${k}: okänt fält`);
+        }
+        // D3: riktat verb, { id, fran: plats, till: plats }.
+        if (t.fran !== undefined || t.till !== undefined) {
+          for (const k of ['fran', 'till']) {
+            if (typeof t[k] !== 'string' || !egen(PLATSER, t[k])) {
+              f(`${v}.${k}: okänd plats "${t[k]}", tillåtna är ${Object.keys(PLATSER).join(', ')}`);
+            }
+          }
+          if (t.stall !== undefined || t.plats !== undefined || t.referent !== undefined) {
+            f(`${v}: ett riktat verb (fran och till) kan inte också ha stall, plats eller referent`);
+          }
+          return;
         }
         if (t.stall !== undefined || t.plats !== undefined) {
           if (typeof t.stall !== 'string' || !t.stall) f(`${v}.stall: måste vara ett icke-tomt referentnamn när plats anges`);
@@ -157,6 +170,16 @@
       if (plats) riktningar[i] = PLATSER[plats];
     });
     const tl = T.kedja(lista, Object.assign({}, val, { platser: riktningar }));
+    // D3: riktade verb flyttar högerhanden från platsen fran till platsen till under slaget.
+    const riktade = [];
+    m.tecken.forEach((t, i) => {
+      if (!t || typeof t !== 'object' || t.fran === undefined) return;
+      const del = tl.delar[i];
+      const P1 = T.platsPunkt(PLATSER[t.fran]), P2 = T.platsPunkt(PLATSER[t.till]);
+      tl.H = riktaSlag(tl.H, del.slagStart, del.slagSlut, P1, P2);
+      del.riktning = { fran: t.fran, till: t.till, franPunkt: P1, tillPunkt: P2 };
+      riktade.push({ index: i, id: t.id, fran: t.fran, till: t.till, franPunkt: P1, tillPunkt: P2 });
+    });
     // D2: varje tecken som ställer eller pekar på en referent får platsens namn och riktning.
     const karta = {}, platser = [];
     m.tecken.forEach((t, i) => {
@@ -197,7 +220,36 @@
     tl.mening = m.id;
     tl.spann = spann;
     tl.platser = platser;
+    tl.riktade = riktade;
     return tl;
+  }
+
+  // D3: flyttar handspåret H så att handen står i P1 vid slagstart a och i P2 vid slagslut b.
+  // Tecknets egen rörelse behålls som avvikelse från den raka linjen. Hållet direkt efter b
+  // (nycklar där handen står kvar i slagets slutpunkt) flyttas med, så att handen stannar vid P2.
+  function riktaSlag(H0, a, b, P1, P2) {
+    const bara = H0.map((n) => n);
+    const pose = (t) => T.poseVid(bara, t);
+    const H = H0.map((n) => Object.assign({}, n));
+    if (H0.kropp) { H.kropp = H0.kropp; H.sida = H0.sida; }
+    for (const t of [a, b]) {
+      if (!H.some((n) => Math.abs(n.t - t) < 1e-6)) H.push(Object.assign({}, pose(t), { t, mjuk: 'io' }));
+    }
+    H.sort((x, y) => x.t - y.t);
+    const Wa = pose(a).W, Wb = pose(b).W;
+    const lerp = (p, q, s) => p.map((x, k) => x + (q[k] - x) * s);
+    const kvar = (n) => Math.hypot(n.W[0] - Wb[0], n.W[1] - Wb[1], n.W[2] - Wb[2]) < 1e-4;
+    let haller = true;
+    for (const n of H) {
+      if (n.t < a - 1e-6) continue;
+      if (n.t > b + 1e-6) {
+        if (!haller || !kvar(n)) { haller = false; continue; }
+      }
+      const s = n.t >= b ? 1 : (n.t - a) / Math.max(1e-6, b - a);
+      const mal = lerp(P1, P2, s), rak = lerp(Wa, Wb, s);
+      n.W = n.W.map((x, k) => x + mal[k] - rak[k]);
+    }
+    return H;
   }
 
   const api = { valideraMening, valideraAlla, tidslinje, SPAR, RAMP, PLATSER };

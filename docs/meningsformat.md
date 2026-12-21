@@ -81,3 +81,30 @@ Regler som valideringen kontrollerar:
 `{ index, id, referent, plats, riktning }`. Samma uppgifter (`referent`, `plats`, `riktning`)
 läggs också på tecknets del i `delar[index].plats`. En senare pekning får alltså samma plats och
 riktning som tecknet som ställde referenten.
+
+## Riktade verb (D3)
+
+Ett verb kan röra sig mellan två platser i rummet. Elementet i `tecken` anger då `fran` och `till`:
+
+| form | betydelse |
+|---|---|
+| `{ "id": "komma", "fran": "fram-vanster", "till": "fram" }` | verbets rörelse börjar vid `fram-vanster` och slutar vid `fram` |
+
+- `fran` och `till` krävs båda och måste vara platser ur tabellen i D2 (`Mening.PLATSER`).
+  En okänd plats ger fel, till exempel `x: tecken[1].till: okänd plats "uppe", tillåtna är vanster, hoger, fram, fram-vanster, fram-hoger`.
+- Ett riktat verb kan inte samtidigt ha `stall`, `plats` eller `referent`.
+- `GE` finns ännu inte i `data/tecken.json`; exemplet i `data/meningar.json` använder `komma`.
+
+I tidslinjen står högerhanden i platsens punkt (`Tecken.platsPunkt`) för `fran` vid tecknets
+slagstart och i punkten för `till` vid slagslut. Däremellan följer handen den raka linjen mellan
+punkterna, med tecknets egen rörelse som avvikelse från linjen. Hållet efter slaget stannar vid `till`.
+Tidslinjen får listan `riktade` med `{ index, id, fran, till, franPunkt, tillPunkt }`, och samma
+uppgifter ligger i `delar[index].riktning`.
+
+```json
+{
+  "id": "mamma-komma-hit",
+  "svenska": "Mamma kommer hit.",
+  "tecken": ["mamma", { "id": "komma", "fran": "fram-vanster", "till": "fram" }]
+}
+```

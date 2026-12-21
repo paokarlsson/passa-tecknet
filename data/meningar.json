@@ -104,6 +104,11 @@
    ]
   },
   {
+   "id": "mamma-komma-hit",
+   "svenska": "Mamma kommer hit.",
+   "tecken": ["mamma", { "id": "komma", "fran": "fram-vanster", "till": "fram" }]
+  },
+  {
    "id": "du-syskon",
    "svenska": "Har du syskon?",
    "tecken": ["du", "syskon"],
