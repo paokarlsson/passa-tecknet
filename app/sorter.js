@@ -308,6 +308,28 @@
     } catch (e) { return null; }
   }
 
+  // ---- B11: Bokstavera ----
+
+  /** Bokstavera (app/bokstavera.js): root.Bokstavera i webbläsaren, require i Node. */
+  function hamtaBokstavera() {
+    if (root.Bokstavera) return root.Bokstavera;
+    if (typeof require === 'function') {
+      try { return require('./bokstavera.js'); } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  /**
+   * Bokstavera: väljer ett ord som går att stava med handalfabetet (data/handalfabet.json) och
+   * fyra alternativ med Bokstavera.skapaFraga. Returnerar {ord, bokstaver, alternativ, ratt} eller
+   * null när det inte går (alfabetet eller app/bokstavera.js saknas). Inte inkopplad i index.html än.
+   */
+  function bokstavera(alfabet, slump) {
+    const B = hamtaBokstavera();
+    if (!B || !alfabet) return null;
+    try { return B.skapaFraga(alfabet, standardSlump(slump)); } catch (e) { return null; }
+  }
+
   /**
    * Sorter som väljer rundans tecken i stället för att ändra visningen. Ligger utanför SORTER
    * eftersom de saknar visning(t, slump); visningen i spelet görs separat.
@@ -353,13 +375,20 @@
       beskrivning: 'Tecknaren ställer en ja/nej-fråga. Svara ja eller nej med huvudet. Nästa spelare dömer om svaret stämde.',
       valj: svaraITecken,
     }),
+    // B11: ännu inte i index.html. valj får handalfabetet (data/handalfabet.json), inte meningarna.
+    bokstavera: Object.freeze({
+      id: 'bokstavera',
+      namn: 'Bokstavera',
+      beskrivning: 'Tecknaren stavar ett ord med handalfabetet. Välj rätt ord bland fyra.',
+      valj: bokstavera,
+    }),
   });
 
   const Sorter = {
     SORTER, SPEGEL_VYER, START_FART, FORDUBBLING, RUNDSORTER,
     hamtaSort, visningFor, valjSpegelVy, snabbareFart, spelaOm,
     uddaFageln, receptForm, receptLage, vadSagerTecknaren,
-    pusslaMeningen, teckenId, fragaEllerInte, svaraITecken,
+    pusslaMeningen, teckenId, fragaEllerInte, svaraITecken, bokstavera,
   };
   root.Sorter = Sorter;
   if (typeof module !== 'undefined' && module.exports) module.exports = Sorter;
