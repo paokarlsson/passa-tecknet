@@ -25,8 +25,11 @@ input[type=checkbox]{accent-color:var(--lila)}
 #startvy[hidden]{display:none}
 #startvy .hint{margin-top:var(--s-1)}
 #startvy #borja{width:100%}
-/* R8: Sluta plugga är en tydlig pill-knapp med kontur och hård skugga. */
-.pill{border-radius:999px;display:block;margin:var(--s-3) auto 0;padding:0 var(--s-4);min-height:44px;border:var(--linje);box-shadow:var(--skugga)}
+/* Kortets översta rad: vilket kort det är, utkastmärket och krysset som slutar plugga. */
+.korthuvud{display:flex;align-items:center;gap:var(--s-2)}
+.korthuvud #kortnr{margin:0}
+#avbryt{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;margin-left:auto;padding:0;border:var(--linje);border-radius:50%;background:var(--kort);color:var(--text);--kontur:var(--text);font-size:1.5rem;line-height:1;cursor:pointer}
+#avbryt svg{width:22px;height:22px}
 .katrad label{display:flex;gap:var(--s-2);align-items:center;min-height:44px;cursor:pointer}
 .katrad input{width:1.4rem;height:1.4rem;flex:0 0 auto}
 .katrad details{margin:0 0 0 calc(1.4rem + var(--s-2));font-size:var(--t-1);color:var(--text-2)}
@@ -43,18 +46,17 @@ main.ovar .titelblock{position:absolute;width:1px;height:1px;margin:0;overflow:h
 /* Under en omgång leder Sluta plugga ut, så pilen visas bara på ämnessidan. */
 main.ovar .tillbakapil{display:none}
 main.ovar{padding-top:var(--s-3);padding-bottom:var(--s-3)}
-main.ovar #sitter-raknare{margin:0 0 var(--s-1)}
+/* Räknaren hör till ämneslistan och visas inte under en omgång. */
+main.ovar #sitter-raknare{display:none}
 main.ovar .kort{padding-top:var(--s-3);padding-bottom:var(--s-3);margin-bottom:var(--s-2)}
 main.ovar .tecknamn{font-size:var(--t-3);margin:var(--s-2) 0 var(--s-1)}
-main.ovar #kortinfo{margin:0 0 var(--s-1)}
-main.ovar #kortinfo:empty{display:none}
+#kortinfo:empty{display:none}
 main.ovar #kortinstruktion{margin-top:0}
 main.ovar #valj,main.ovar #nastakort{margin-top:var(--s-2)}
 main.ovar .knapprad#alternativ{margin:var(--s-2) 0 0}
-main.ovar .pill{margin-top:var(--s-2)}
 #ingress[hidden],#kategoriform[hidden]{display:none}
 .tecknamn{font-size:var(--t-4);font-weight:700;text-align:center;margin:var(--s-3) 0}
-#kortinfo{text-align:center;font-size:var(--t-1);margin:0 0 var(--s-3)}
+#kortinfo{font-size:var(--t-1);margin:0}
 .knapprad{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:var(--s-3) 0}
 .knapp.ja{background:var(--accent);color:var(--accent-text);border:2px solid var(--accent)}
 .lanklik{background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;min-height:44px;padding:0 var(--s-2);cursor:pointer}
@@ -150,7 +152,11 @@ main.ovar .pill{margin-top:var(--s-2)}
   <section id="ovning" aria-labelledby="ovning-rubrik">
     <h2 id="ovning-rubrik" class="sr">Övning</h2>
     <div class="kort" id="kortvy" hidden>
-      <p class="hint" id="kortnr" role="status"></p>
+      <div class="korthuvud">
+        <p class="hint" id="kortnr" role="status"></p>
+        <p id="kortinfo"></p>
+        <button type="button" id="avbryt" aria-label="Sluta plugga" title="Sluta plugga">×</button>
+      </div>
       <p id="kortfraga" tabindex="-1"></p>
       <div id="tecknarram">
         <canvas id="plugg-duk" role="img" aria-label="Tecknaren visar ett tecken"></canvas>
@@ -185,13 +191,11 @@ main.ovar .pill{margin-top:var(--s-2)}
       </div>
       <p id="plugg-webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så tecknet kan inte visas här. Använd länken till lexikonet.</p>
       <p class="tecknamn" id="kortord" tabindex="-1"></p>
-      <p id="kortinfo"></p>
-      <p class="hint" id="kortinstruktion" aria-live="polite">Vad betyder tecknet? Välj rätt ord.</p>
+      <p class="hint" id="kortinstruktion" aria-live="polite"></p>
       <button type="button" class="knapp ja" id="visaord" hidden>Visa ordet</button>
       <div class="knapprad" id="alternativ" role="group" aria-labelledby="kortfraga" hidden></div>
       <button type="button" class="knapp ja" id="valj" hidden disabled>Välj</button>
       <button type="button" class="knapp ja" id="nastakort" hidden>Nästa</button>
-      <button type="button" class="sekundar pill" id="avbryt">Sluta plugga</button>
     </div>
     <div class="kort" id="pausruta" role="group" aria-labelledby="paus-rubrik" hidden>
       <h2 id="paus-rubrik" tabindex="-1">Paus</h2>
@@ -732,7 +736,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       vald = null; bokfort = false;
       $('kortinstruktion').textContent = ordTecken
         ? 'Tryck på ett tecken för att se det i figuren. Tryck sedan på Välj.'
-        : 'Vad betyder tecknet? Välj rätt ord.';
+        : ''; // frågan ovanför figuren räcker, raden används för Rätt!/Fel efter svaret
       spela(ordTecken ? null : aktuellt.id);
       // Utan WebGL: reservtexten visas bara när figuren skulle ha visats.
       if (!scen) $('plugg-webgl').hidden = ordTecken;
@@ -747,7 +751,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
         $('valj').textContent = iRutnat ? 'Bekräfta' : 'Välj';
         if (iRutnat) $('kortinstruktion').textContent = rutnatStilla
           ? 'Vilken figur, A–D, tecknar ordet? Tryck på en ruta för att se tecknet och sedan på Bekräfta.'
-          : 'Vilken figur, A–D, tecknar ordet? Tryck på en ruta eller bokstav och sedan på Bekräfta.';
+          : '';
         alternativ.forEach((id, i) => {
           const b = document.createElement('button');
           b.type = 'button'; b.className = 'sekundar';
@@ -783,7 +787,8 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
         marke.className = 'utkastmarke'; marke.textContent = 'Utkast';
         info.append(marke, ' ');
       }
-      const lank = S.lexikonLank(r.lex);
+      // Lexikonlänken visas bara när figuren inte kan ritas (reservtexten hänvisar till den).
+      const lank = scen ? null : S.lexikonLank(r.lex);
       if (lank) {
         const a = document.createElement('a');
         a.href = lank; a.target = '_blank'; a.rel = 'noopener';
@@ -926,6 +931,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     }
     // R10: prickarna är meny-ikonen från ikoner.js (aria-hidden), knappen heter fortfarande Mer.
     if (window.Ikoner) $('prickar').innerHTML = window.Ikoner.svg('meny');
+    if (window.Ikoner) $('avbryt').innerHTML = window.Ikoner.svg('stang');
     $('prickar').addEventListener('click', () => oppnaFeedback(aktuellt));
     $('feedback-spara').addEventListener('click', () => {
       if (!feedbackKort) return;
