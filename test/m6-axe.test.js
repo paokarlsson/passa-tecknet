@@ -32,6 +32,7 @@ const KANDA_FEL = {
   svarast: [],
   personer: [],
   granska: [],
+  klassrum: [],
 };
 
 const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
@@ -265,6 +266,45 @@ test('M6: granska.html (listan och ett öppet tecken) klarar axe och går att an
   await sida.keyboard.press('Enter');
   await sida.waitForTimeout(200);
   assert.match(await sida.textContent('#meddelande'), /underkänt/);
+  await sida.context().close();
+});
+
+// K-0081: Klassrumsläget. Startläget har kategorivalet, och när tecknen visas finns
+// duken, positionen och knapparna. Inget tecken är granskat i data/granskning.json än,
+// så svaret läggs om i testet med några granskade tecken.
+async function oppnaKlassrum(sida, granskade) {
+  if (granskade) {
+    await sida.route('**/data/granskning.json', (route) => route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ version: 1, tecken: Object.fromEntries(granskade.map((id) => [id, { status: 'granskat', av: 'Testgranskare', datum: '2026-01-01', kommentar: '' }])) }),
+    }));
+  }
+  await sida.goto(bas + '/app/klassrum.html');
+  await sida.waitForSelector('body[data-klar="ja"]', { timeout: 8000 });
+  await sida.waitForTimeout(400);
+}
+
+test('K-0081: klassrum.html i startläget (val av kategorier) klarar axe', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida();
+  await oppnaKlassrum(sida, null);
+  assert.ok((await sida.locator('#kategorival input[type=checkbox]').count()) >= 1, 'kategorivalet saknar kryssrutor');
+  await korAxe(sida, 'klassrum');
+  await sida.context().close();
+});
+
+test('K-0081: klassrum.html när tecknen visas på storskärm klarar axe', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida(1920, 1080);
+  const omfang = JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'omfang.json'), 'utf8'));
+  await oppnaKlassrum(sida, omfang.kategorier[0].tecken.slice(0, 3));
+  assert.match(await sida.textContent('#position'), /Tecken 1 av 3/);
+  await korAxe(sida, 'klassrum');
+  await sida.click('#visaord');
+  await sida.click('#nasta');
+  assert.match(await sida.textContent('#position'), /Tecken 2 av 3/);
+  assert.ok(await sida.isVisible('#ord'), 'ordet visas inte');
+  await korAxe(sida, 'klassrum');
   await sida.context().close();
 });
 
