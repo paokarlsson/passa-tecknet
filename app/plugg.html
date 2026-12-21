@@ -62,9 +62,16 @@ main.ovar #ovning{margin-top:var(--s-2)}
 .rutmarken{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;pointer-events:none}
 .rutmarke{align-self:start;justify-self:start;margin:var(--s-1);min-width:1.8rem;padding:2px 8px;text-align:center;border-radius:var(--rund-liten);background:#ffffff;color:#1d2430;font-weight:700;border:2px solid #1d2430}
 .rutmarke.vald{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+/* I11: förstoringsknappen nere till höger i varje ruta. Förstoringen visar tecknet i den stora figuren. */
+.rutknappar{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;pointer-events:none}
+.forstora{pointer-events:auto;align-self:end;justify-self:end;margin:var(--s-1);min-width:44px;min-height:44px;padding:0 8px;border-radius:var(--rund-liten);border:2px solid #1d2430;background:#ffffff;color:#1d2430;font-size:1.1rem;font-weight:700;cursor:pointer}
+#forstoring[hidden]{display:none}
+#forstoring h3{margin:var(--s-2) 0;font-size:var(--t-2)}
+#forstoring .knapprad{grid-template-columns:1fr 1fr}
+#forstoring-stang{grid-column:1/-1}
 #pausruta h2{margin:0 0 var(--s-2);font-size:var(--t-3)}
 #tecknarram{position:relative}
-#prickar{position:absolute;top:var(--s-1);right:var(--s-1);min-width:44px;min-height:44px;font-size:1.5rem;line-height:1;border-radius:var(--rund-liten);border:1px solid var(--kant);background:var(--yta);color:var(--text);cursor:pointer}
+#prickar{z-index:2;position:absolute;top:var(--s-1);right:var(--s-1);min-width:44px;min-height:44px;font-size:1.5rem;line-height:1;border-radius:var(--rund-liten);border:1px solid var(--kant);background:var(--yta);color:var(--text);cursor:pointer}
 #prickar[hidden]{display:none}
 #prickar svg{width:24px;height:24px;vertical-align:middle}
 /* K8: personens namn i hörnet vid figuren. Läses inte upp (aria-hidden), ingår inte i frågan. */
@@ -145,6 +152,21 @@ main.ovar #ovning{margin-top:var(--s-2)}
           <span class="rutmarke" data-ruta="1">B</span>
           <span class="rutmarke" data-ruta="2">C</span>
           <span class="rutmarke" data-ruta="3">D</span>
+        </div>
+        <!-- I11: förstora en ruta (även dubbeltryck i rutan). Namnet nämner bara bokstaven. -->
+        <div class="rutknappar">
+          <button type="button" class="forstora" data-ruta="0" aria-label="Förstora tecken A" title="Förstora tecken A"><span aria-hidden="true">⤢</span></button>
+          <button type="button" class="forstora" data-ruta="1" aria-label="Förstora tecken B" title="Förstora tecken B"><span aria-hidden="true">⤢</span></button>
+          <button type="button" class="forstora" data-ruta="2" aria-label="Förstora tecken C" title="Förstora tecken C"><span aria-hidden="true">⤢</span></button>
+          <button type="button" class="forstora" data-ruta="3" aria-label="Förstora tecken D" title="Förstora tecken D"><span aria-hidden="true">⤢</span></button>
+        </div>
+      </div>
+      <div id="forstoring" role="group" aria-labelledby="forstoring-rubrik" hidden>
+        <h3 id="forstoring-rubrik" tabindex="-1">Tecken A</h3>
+        <div class="knapprad">
+          <button type="button" class="sekundar" id="forstoring-igen">Se igen</button>
+          <button type="button" class="sekundar" id="forstoring-langsamt">Långsamt</button>
+          <button type="button" class="knapp ja" id="forstoring-stang">Stäng</button>
         </div>
       </div>
       <p id="plugg-webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så tecknet kan inte visas här. Använd länken till lexikonet.</p>
@@ -288,7 +310,11 @@ import { TeckenRutnat } from '../motor/render3d.js';
       }
       return tidslinjer[id];
     }
-    let visatTecken = null, tid = 0, forraTid = 0;
+    let visatTecken = null, tid = 0, forraTid = 0, uppspelningsFart = 1;
+    /** F8/I11: prickarna syns när figuren visar ett tecken och även medan rutnätet visas. */
+    function visaPrickar() {
+      $('prickar').hidden = !P.prickarSyns({ webgl: !!scen, visat: visatTecken, rutnat: !$('plugg-rutnat').hidden });
+    }
     let vackRitning = () => {}; // L5: startar ritslingan igen (sätts när figuren finns)
     // L8: vänsterhänt och fart läses från och sparas med app/installningar.js.
     const Inst = window.Installningar;
@@ -312,9 +338,10 @@ import { TeckenRutnat } from '../motor/render3d.js';
     function spela(id) {
       visatTecken = id; tid = 0;
       vackRitning(); // L5: nytt innehåll, slingan ritar igen
+      uppspelningsFart = 1; // I11: Långsamt i förstoringen sätter LANGSAM_FART efter spela
       if (scen) duk.hidden = !id;
-      // F8: prickarna syns bara när figuren visar ett tecken (feedbacken gäller det tecknet).
-      $('prickar').hidden = !(scen && id);
+      // F8: prickarna syns när figuren visar ett tecken, och (I11) även medan rutnätet visas.
+      $('prickar').hidden = !(scen && id) && !P.prickarSyns({ webgl: !!scen, rutnat: !$('plugg-rutnat').hidden });
       $('personnamn').hidden = !(scen && id); // K8: namnet syns bara med figuren
       // K8: rekvisitan syns bara med figuren och bara när situationen har någon.
       const rekv = $('rekvisita');
@@ -330,7 +357,8 @@ import { TeckenRutnat } from '../motor/render3d.js';
       const RP = window.Ritpaus;
       let ritar = false;
       const slinga = (nu) => {
-        const dt = forraTid ? Math.min(0.1, (nu - forraTid) / 1000) : 0;
+        // I11: Långsamt i förstoringen kortar tidssteget med uppspelningsFart.
+        const dt = (forraTid ? Math.min(0.1, (nu - forraTid) / 1000) : 0) * uppspelningsFart;
         forraTid = nu;
         const tl = visatTecken && !$('kortvy').hidden ? tidslinje(visatTecken) : null;
         let slut = null;
@@ -384,7 +412,7 @@ import { TeckenRutnat } from '../motor/render3d.js';
       return val;
     }
     const rutnatSlinga = (nu) => {
-      if (!rutnat || !rutnatAlt || $('kortvy').hidden || document.hidden) { rutnatRitar = false; return; }
+      if (!rutnat || !rutnatAlt || $('kortvy').hidden || $('plugg-rutnat').hidden || document.hidden) { rutnatRitar = false; return; }
       const dt = rutnatForra ? Math.min(0.1, (nu - rutnatForra) / 1000) : 0;
       rutnatForra = nu;
       rutnatTid += dt * installningar.fart; // L8: farten gäller även rutnätet
@@ -401,12 +429,62 @@ import { TeckenRutnat } from '../motor/render3d.js';
     /** Visar alternativen i rutnätet (null döljer det). Ger true när rutnätet visas. */
     function visaRutnat(alternativ) {
       rutnatAlt = alternativ && skapaRutnat() ? alternativ : null;
+      forstoradRuta = -1; // I11: ett nytt kort (eller inget rutnät) stänger förstoringen
+      $('forstoring').hidden = true;
       $('plugg-rutnat').hidden = !rutnatAlt;
+      visaPrickar();
       rutnatTid = 0;
       markeraRuta(-1);
       vackRutnat();
       return !!rutnatAlt;
     }
+
+    // --- I11: förstoring av en ruta. Tecknet visas stort i figuren med Se igen, Långsamt och Stäng. ---
+    let forstoradRuta = -1;
+    /** Öppnar förstoringen för ruta i (knappen eller dubbeltryck). */
+    function forstora(i) {
+      if (!rutnatAlt || !rutnatAlt[i]) return;
+      forstoradRuta = i;
+      $('plugg-rutnat').hidden = true; // rutnätets slinga stannar när rutnätet är dolt
+      $('forstoring-rubrik').textContent = 'Tecken ' + P.RUTNAT_BOKSTAVER[i];
+      $('forstoring').hidden = false;
+      $('forstoring').dataset.fart = '1';
+      spela(rutnatAlt[i]);
+      $('forstoring-rubrik').focus();
+    }
+    /** Stänger förstoringen: rutnätet visas igen och fokus går till samma rutas förstoringsknapp. */
+    function stangForstoring() {
+      if (forstoradRuta < 0) return;
+      const i = forstoradRuta;
+      forstoradRuta = -1;
+      $('forstoring').hidden = true;
+      spela(null);
+      $('plugg-rutnat').hidden = !rutnatAlt;
+      visaPrickar();
+      vackRutnat();
+      const knapp = document.querySelector(`#plugg-rutnat .forstora[data-ruta="${i}"]`);
+      if (knapp) knapp.focus();
+    }
+    for (const k of document.querySelectorAll('#plugg-rutnat .forstora')) {
+      k.addEventListener('click', () => forstora(Number(k.dataset.ruta)));
+    }
+    rutnatDuk.addEventListener('dblclick', (e) => {
+      const r = rutnatDuk.getBoundingClientRect();
+      const i = P.rutaVidPunkt(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
+      if (i >= 0) { e.preventDefault(); forstora(i); }
+    });
+    $('forstoring-igen').addEventListener('click', () => {
+      if (forstoradRuta < 0) return;
+      $('forstoring').dataset.fart = '1';
+      spela(rutnatAlt[forstoradRuta]);
+    });
+    $('forstoring-langsamt').addEventListener('click', () => {
+      if (forstoradRuta < 0) return;
+      $('forstoring').dataset.fart = String(P.LANGSAM_FART);
+      spela(rutnatAlt[forstoradRuta]);
+      uppspelningsFart = P.LANGSAM_FART;
+    });
+    $('forstoring-stang').addEventListener('click', stangForstoring);
     /** Markerar rutan som hör till den valda knappen (-1: ingen). */
     function markeraRuta(i) {
       for (const m of document.querySelectorAll('#plugg-rutnat .rutmarke')) m.classList.toggle('vald', Number(m.dataset.ruta) === i);
@@ -777,11 +855,16 @@ import { TeckenRutnat } from '../motor/render3d.js';
       if (!kort || !FB) return;
       // Feedbacken gäller tecknet i figuren (på ord-tecken-kortet kan det vara ett felsvar),
       // och rubriken avslöjar inte ordet innan spelaren har sett det.
+      // I11: medan rutnätet visas gäller feedbacken det valda tecknet (A–D).
+      const iRutnat = !$('plugg-rutnat').hidden;
       const mal = P.feedbackMal({
-        visat: visatTecken, aktuellt: kort.id, ord: (recept[kort.id] || {}).ord,
+        visat: visatTecken || (iRutnat ? vald : null), aktuellt: kort.id, ord: (recept[kort.id] || {}).ord,
         ordSynligt: !$('kortord').hidden, valjer: !$('valj').hidden,
       });
-      if (!mal) return;
+      if (!mal) {
+        if (iRutnat) $('kortinstruktion').textContent = 'Tryck först på en bokstav, A–D, eller förstora en ruta. Feedbacken gäller det tecknet.';
+        return;
+      }
       feedbackKort = { id: mal.id };
       for (const b of dialog.querySelectorAll('input[name="fel"]')) b.checked = false;
       $('feedback-kommentar').value = '';
