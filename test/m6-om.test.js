@@ -74,9 +74,11 @@ test('M6: redogörelsen tar upp uppfyllt, kända brister med skärmläsare och k
   assert.match(html, /<h3>Kontakta oss<\/h3>/);
 });
 
-test('M6: om.html länkar tillbaka till spelet, och index/plugg länkar inte till om.html än', () => {
+test('M6: om.html länkar tillbaka till spelet, och plugg länkar inte till om.html än', () => {
   assert.match(las(), /<a[^>]*href="\.\/"[^>]*>Tillbaka till spelet<\/a>/);
-  for (const f of ['index.html', 'plugg.html']) {
+  // G9 (K-0033) lade till länken från startvyn i index.html; den kontrolleras i test/g9-dagens.test.js.
+  assert.match(fs.readFileSync(path.join(ROT, 'app', 'index.html'), 'utf8'), /href="\.\/om\.html"/);
+  for (const f of ['plugg.html']) {
     assert.doesNotMatch(fs.readFileSync(path.join(ROT, 'app', f), 'utf8'), /om\.html/, `${f} länkar till om.html`);
   }
 });

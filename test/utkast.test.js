@@ -131,7 +131,9 @@ test('pluggvyn: finns den använder den samma märke och lexikonlänk som spelvy
     // Möt tecknarna (K8, app/personer.html) visar inga tecken, bara personerna, och nämner
     // Pluggkort bara i länkar. Märket Utkast i sidfoten kontrolleras där i stället.
     // Om-sidan (M6, app/om.html) är likadan: inga tecken, Pluggkort bara i en länk.
-    .filter(([f]) => !/(personer|om)\.html$/.test(f));
+    // Svåraste tecknen (N1, app/svarast.html) visar bara glosor och andel rätt, inga tecken,
+    // och nämner Pluggkort bara i sidfotens länk. Märket Utkast i sidfoten kontrolleras nedan.
+    .filter(([f]) => !/(personer|om|svarast)\.html$/.test(f));
   for (const [f, t] of plugg) {
     assert.match(t, /arUtkast\(/, f + ': pluggvyn saknar utkastmärket');
     assert.match(t, /lexikonLank\(/, f + ': pluggvyn saknar lexikonlänken');
@@ -142,6 +144,12 @@ test('pluggvyn: finns den använder den samma märke och lexikonlänk som spelvy
     if (!sida) continue;
     assert.match(sida[1], /class="utkastmarke">Utkast</, namn + ': sidfoten saknar märket Utkast');
     assert.doesNotMatch(sida[1], /tecken\.json/, namn + ' visar tecken och måste då ha arUtkast och lexikonLank');
+  }
+  const svarast = appFiler().find(([f]) => path.basename(f) === 'svarast.html');
+  if (svarast) {
+    assert.match(svarast[1], /class="utkastmarke">Utkast</, 'svarast.html: sidfoten saknar märket Utkast');
+    // Läser tecken.json bara för glosorna; ritar inga tecken (ingen motor eller spelare).
+    assert.doesNotMatch(svarast[1], /motor\/|engine\.js|<canvas/, 'svarast.html ritar tecken och måste då ha arUtkast och lexikonLank');
   }
   // Hjälparna som pluggvyn ska använda exporteras från spel.js.
   for (const fn of ['arUtkast', 'lexikonLank', 'filtreraUtkast']) assert.strictEqual(typeof S[fn], 'function', fn);
