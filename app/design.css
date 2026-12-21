@@ -298,3 +298,8 @@ label.kryss{display:flex;align-items:center;gap:var(--s-2);min-height:44px}
 /* M6: nivåvalet på spelarraden bryts i 320 px bredd i stället för att ge vågrät scroll (WCAG 1.4.10). */
 #namnlista .spelarniva{max-width:100%;min-width:0;flex-wrap:wrap}
 .topplista li.spelare.forst{border:3px solid var(--accent);border-left-width:.75rem;border-left-color:var(--accent);background:var(--accent-ljus)}
+/* Knappen för ljust och mörkt läge (tema.js). Den göms medan man spelar eller övar. */
+.titelblock{position:relative}
+.temaknapp{position:absolute;top:0;right:0;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:var(--linje);border-radius:var(--radie-rund);background:var(--kort);color:var(--text);box-shadow:2px 2px 0 var(--black);cursor:pointer}
+.temaknapp svg{width:24px;height:24px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body[data-vy="spelvy"] .temaknapp,body[data-vy="passa"] .temaknapp,main.ovar .temaknapp{display:none}

@@ -325,7 +325,7 @@ test('M6 Svåraste tecknen (390x844): alla länkar och knappar nås utan fälla,
       await sida.goto(bas + '/app/svarast.html');
       await sida.waitForSelector('#tom:not([hidden])');
       const besokta = await kontrolleraRunt(sida, 'Svåraste utan statistik');
-      assert.ok(besokta.every((b) => b.rad.startsWith('a')), 'bara länkar utan statistik');
+      assert.ok(besokta.every((b) => b.rad.startsWith('a') || b.rad.startsWith('button#temaknapp')), 'bara länkar och lägesknappen utan statistik');
       assert.ok(besokta.length >= 5, 'länken tillbaka och sidfotens fyra länkar');
       assert.deepStrictEqual(fel, []);
     } finally { await ctx.close(); }
@@ -358,7 +358,7 @@ test('M6 Personerna (390x844): alla länkar nås utan fälla och inget dolt får
     await sida.waitForSelector('#personlista li');
     const besokta = await kontrolleraRunt(sida, 'Personerna');
     assert.ok(besokta.length >= 4, 'sidfotens länkar nås');
-    assert.ok(besokta.every((b) => b.rad.startsWith('a')), 'personkorten har inga fokusfällor (bara länkar får fokus)');
+    assert.ok(besokta.every((b) => b.rad.startsWith('a') || b.rad.startsWith('button#temaknapp')), 'personkorten har inga fokusfällor (bara länkar och lägesknappen får fokus)');
     assert.deepStrictEqual(fel, []);
   } finally { await ctx.close(); }
 });
