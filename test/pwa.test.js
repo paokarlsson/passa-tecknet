@@ -176,6 +176,36 @@ test('alla lokala skript som index.html laddar finns i FILER, även påminnelsen
   for (const src of lokala) assert.ok(FILER.includes(src), `saknas i FILER: ${src}`);
 });
 
+test('L5: varje .html i app/ och alla skript och modulimporter den laddar ligger i precachen', () => {
+  const sidor = fs.readdirSync(APP).filter((f) => f.endsWith('.html'));
+  assert.ok(sidor.includes('index.html') && sidor.includes('om.html'));
+  const lokal = (src) => !/^(https?:|data:)?\/\//.test(src) && !src.startsWith('data:');
+  const importer = (text, bas) => [
+    ...text.matchAll(/import\s[^'"]*?from\s*['"]([^'"]+)['"]/g),
+    ...text.matchAll(/import\s*['"]([^'"]+)['"]/g),
+    ...text.matchAll(/import\(\s*['"]([^'"]+)['"]\s*\)/g),
+  ].map((m) => m[1]).filter(lokal).map((s) => path.resolve(bas, s));
+  const besokta = new Set();
+  const folj = (fil) => { // modulimporter följs rekursivt
+    if (besokta.has(fil) || !fil.endsWith('.js') || !fs.existsSync(fil)) return;
+    besokta.add(fil);
+    for (const p of importer(fs.readFileSync(fil, 'utf8'), path.dirname(fil))) folj(p);
+  };
+  for (const sida of sidor) {
+    const fil = path.join(APP, sida);
+    assert.ok(precache.has(fil), `sidan är inte precachad: app/${sida}`);
+    const text = fs.readFileSync(fil, 'utf8');
+    const skript = [...text.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]).filter(lokal)
+      .map((s) => path.resolve(APP, s.split(/[?#]/)[0]));
+    const alla = [...skript, ...importer(text, APP)];
+    for (const p of alla) folj(p);
+    for (const p of [...alla, ...besokta]) {
+      assert.ok(precache.has(p), `${sida}: inte precachad: ${path.relative(ROT, p)}`);
+    }
+  }
+  assert.ok(besokta.has(path.join(APP, 'ritpaus.js')));
+});
+
 test('F8: plugg.html har tre prickar vid tecknaren och dialogen Tecknet ser fel ut', () => {
   const plugg = fs.readFileSync(path.join(APP, 'plugg.html'), 'utf8');
   // Knappen ligger vid tecknarens canvas.
