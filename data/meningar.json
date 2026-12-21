@@ -95,6 +95,15 @@
    "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
   },
   {
+   "id": "mamma-dar-hund-dar-mamma-bra",
+   "svenska": "Mamma står där och hunden där. Mamma är snäll.",
+   "tecken": [
+    "mamma", { "id": "där", "stall": "mamma", "plats": "fram-vanster" },
+    "hund", { "id": "där", "stall": "hund", "plats": "fram-hoger" },
+    { "id": "där", "referent": "mamma" }, "bra"
+   ]
+  },
+  {
    "id": "du-syskon",
    "svenska": "Har du syskon?",
    "tecken": ["du", "syskon"],

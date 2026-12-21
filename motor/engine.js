@@ -101,6 +101,13 @@
     vila: [-0.215, -0.37, 0.07],
   };
   const LAGE0 = JSON.parse(JSON.stringify(LAGE));
+  // D2: platser i rummet. En riktning (enhetsvektor ur tecknarens synvinkel, vänster = +x,
+  // fram = +z) blir en punkt på armlängds avstånd runt bröstet, i neutralrummets höjd.
+  const PLATS_RADIE = 0.34;
+  function platsPunkt(riktning) {
+    const r = V.norm(riktning);
+    return [LAGE.bröst[0] + r[0] * PLATS_RADIE, LAGE.neutralmitt[1] + r[1] * PLATS_RADIE, LAGE.bröst[2] + r[2] * PLATS_RADIE];
+  }
   const ANSIKTSLAGEN = ['hjässa', 'panna', 'pannsida', 'tinning', 'öga', 'näsa', 'kind', 'öra', 'mun', 'haka'];
   /**
    * Byt figurens mått. Olika kroppar har olika axelbredd, huvudstorlek,
@@ -1465,6 +1472,32 @@
    * Ett enda recept ger samma tidslinje som kompilera(r).
    */
   function kedja(recept, val) {
+    const tl = kedjaUtanPlats(recept, val);
+    const platser = val && val.platser;
+    if (!platser) return tl;
+    // D2: val.platser[i] = riktning för tecken i. Högerhandens slag flyttas så att hållet
+    // hamnar i platsens punkt och fingrarna pekar ut mot den.
+    const H = tl.H.map((n) => Object.assign({}, n));
+    if (tl.H.kropp) { H.kropp = tl.H.kropp; H.sida = tl.H.sida; }
+    tl.delar.forEach((del, i) => {
+      const r = platser[i];
+      if (!Array.isArray(r)) return;
+      const mal = platsPunkt(r);
+      const a = del.slagStart, b = del.slagSlut + TID.hall;
+      const slut = poseUtanKropp(tl.H, del.slagSlut);
+      const flytt = V.sub(mal, slut.W);
+      const d = V.norm(V.sub(mal, LAGE.bröst));
+      for (const n of H) {
+        if (n.t < a - 1e-6 || n.t > b + 1e-6) continue;
+        n.W = V.add(n.W, flytt);
+        n.d = d;
+        n.n = ortho(d, n.n)[1];
+      }
+      del.platsPunkt = mal;
+    });
+    return Object.assign({}, tl, { H });
+  }
+  function kedjaUtanPlats(recept, val) {
     const lista = (Array.isArray(recept) ? recept : [recept]).filter(Boolean);
     if (!lista.length) throw new Error('kedja: inga recept');
     const ov = Math.min(0.25, Math.max(0.15, val && typeof val.overgang === 'number' ? val.overgang : 0.2));
@@ -1513,5 +1546,5 @@
 
   // B20: lägen som ett steg kan ta kontakt mot (alla LAGE-nycklar plus den andra handen).
   const kontaktNycklar = Object.freeze(Object.keys(LAGE).concat('andra'));
-  root.Tecken = { ARMLAGEN, armLage, fingerSving, FINGERARTER, kontaktNycklar, kompilera, TEMPO: Object.keys(TEMPO), kedja, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, blinkVid, BLINK, huvudVid, frasHuvud, HUVUDLAGE, foljHuvud, kroppVid, KROPPLAGE, kroppAxel, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
+  root.Tecken = { ARMLAGEN, armLage, fingerSving, FINGERARTER, kontaktNycklar, kompilera, TEMPO: Object.keys(TEMPO), kedja, platsPunkt, PLATS_RADIE, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, blinkVid, BLINK, huvudVid, frasHuvud, HUVUDLAGE, foljHuvud, kroppVid, KROPPLAGE, kroppAxel, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
 })(typeof window !== 'undefined' ? window : globalThis);

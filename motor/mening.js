@@ -148,7 +148,15 @@
     if (fel.length) throw new Error('Ogiltig mening:\n' + fel.join('\n'));
     const recept = standardRecept(val);
     const lista = m.tecken.map((t) => recept[teckenId(t)]);
-    const tl = T.kedja(lista, val);
+    // D2: pekningar på en plats får handens mål ersatt av platsens punkt (Tecken.platsPunkt).
+    const karta0 = {}, riktningar = {};
+    m.tecken.forEach((t, i) => {
+      if (!t || typeof t !== 'object') return;
+      if (t.stall !== undefined) karta0[t.stall] = t.plats;
+      const plats = t.stall !== undefined ? t.plats : t.referent !== undefined ? karta0[t.referent] : null;
+      if (plats) riktningar[i] = PLATSER[plats];
+    });
+    const tl = T.kedja(lista, Object.assign({}, val, { platser: riktningar }));
     // D2: varje tecken som ställer eller pekar på en referent får platsens namn och riktning.
     const karta = {}, platser = [];
     m.tecken.forEach((t, i) => {
@@ -157,7 +165,7 @@
       if (t.stall !== undefined) { ref = t.stall; plats = t.plats; karta[ref] = plats; }
       else if (t.referent !== undefined) { ref = t.referent; plats = karta[ref]; }
       else return;
-      const p = { index: i, id: t.id, referent: ref, plats, riktning: PLATSER[plats].slice() };
+      const p = { index: i, id: t.id, referent: ref, plats, riktning: PLATSER[plats].slice(), punkt: T.platsPunkt(PLATSER[plats]) };
       platser.push(p);
       if (tl.delar && tl.delar[i]) tl.delar[i].plats = { referent: ref, plats, riktning: p.riktning.slice() };
     });

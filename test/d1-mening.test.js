@@ -115,7 +115,10 @@ test('D1: data/meningar.json har minst 3 meningar som klarar valideringen', () =
   assert.ok(data.meningar.length >= 3);
   assert.deepEqual(Mening.valideraAlla(data), []);
   for (const m of data.meningar) {
-    for (const id of m.tecken) assert.ok(Object.prototype.hasOwnProperty.call(recept, id), id);
+    for (const t of m.tecken) {
+      const id = t && typeof t === 'object' ? t.id : t;   // D2: { id, stall, plats } eller { id, referent }
+      assert.ok(Object.prototype.hasOwnProperty.call(recept, id), id);
+    }
     const tl = Mening.tidslinje(m);
     assert.equal(tl.delar.length, m.tecken.length);
     assert.ok(Number.isFinite(tl.total) && tl.total > 0);
