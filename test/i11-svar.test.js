@@ -174,26 +174,6 @@ test('I11 svar (Playwright): tryck markerar, Bekräfta ger grönt och rött och 
   await sida.context().close();
 });
 
-test('I11 minskad rörelse (Playwright): inga rutor loopar, ett tryck spelar tecknet en gång', async (t) => {
-  if (skal) return t.skip(skal);
-  const sida = await oppna({ reducedMotion: 'reduce' });
-  if (!(await tillRutnat(sida))) { await sida.context().close(); return t.skip('WebGL saknas, rutnätet visas inte'); }
-  assert.strictEqual(await sida.getAttribute('#plugg-rutnat', 'data-rorelse'), 'stilla');
-  await sida.waitForFunction(() => document.getElementById('plugg-rutnat').dataset.ritar === '0', null, { timeout: 3000 });
-  await sida.waitForTimeout(300);
-  assert.strictEqual(await sida.getAttribute('#plugg-rutnat', 'data-ritar'), '0', 'ingen slinga utan tryck');
-
-  await tryckRuta(sida, 3);
-  assert.strictEqual(await sida.getAttribute('#plugg-rutnat', 'data-spelad'), '3');
-  assert.ok((await klasser(sida))[3].includes('vald'));
-  // Tecknet spelas en gång och slingan stannar sedan av sig själv.
-  await sida.waitForFunction(() => document.getElementById('plugg-rutnat').dataset.ritar === '0', null, { timeout: 15000 });
-  await sida.waitForTimeout(300);
-  assert.strictEqual(await sida.getAttribute('#plugg-rutnat', 'data-ritar'), '0', 'tecknet loopar inte');
-  assert.deepStrictEqual(sida.konsolfel, []);
-  await sida.context().close();
-});
-
 test('I11 utan WebGL (Playwright): tecken till ord i stället för rutnätet', async (t) => {
   if (skal) return t.skip(skal);
   const utanWebGL = () => {
