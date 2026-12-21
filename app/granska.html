@@ -72,7 +72,9 @@
     <p class="rad">
       <button type="button" id="godkann">Godkänn</button>
       <button type="button" id="underkann">Underkänn</button>
+      <button type="button" id="skickaom" hidden>Skicka till omgranskning</button>
     </p>
+    <p id="omgranskas" class="hint" tabindex="-1" hidden></p>
   </section>
 
   <section aria-labelledby="munrubrik">
@@ -92,6 +94,12 @@
   </section>
 
   <p id="meddelande" role="status" aria-live="polite"></p>
+
+  <section aria-labelledby="histrubrik">
+    <h2 id="histrubrik">Historik för tecknet</h2>
+    <p id="histtom">Inga beslut har sparats för tecknet ännu.</p>
+    <ul id="historik"></ul>
+  </section>
 
   <section aria-labelledby="omrubrik">
     <h2 id="omrubrik">Underkända tecken att granska om</h2>
@@ -215,6 +223,56 @@ function visaStatus() {
     if (lank) { $('lexlank').href = lank; $('lexlank').hidden = false; } else $('lexlank').hidden = true;
   }
   visaOmgranskning();
+  uppdateraOmgranskas();
+  visaHistorik();
+}
+
+const BESLUTSTEXT = {
+  godkant: 'godkände tecknet', underkant: 'underkände tecknet', omgranskning: 'skickade tecknet till omgranskning',
+  'mun-ok': 'bedömde att munnen stämmer', 'mun-underkant': 'bedömde att munnen inte stämmer',
+};
+
+/** Tecknets historik (Granska.historik) som en enkel lista, äldst först. */
+function visaHistorik() {
+  const lista = $('historik');
+  lista.replaceChildren();
+  const hist = G.historik(g, ids[aktuell]);
+  $('histtom').hidden = hist.length > 0;
+  for (const h of hist) {
+    const li = document.createElement('li');
+    li.textContent = (h.nar ? h.nar + ': ' : '') + h.vem + ' ' + (BESLUTSTEXT[h.beslut] || h.beslut) + (h.kommentar ? '. Kommentar: ' + h.kommentar : '');
+    lista.append(li);
+  }
+}
+
+/** Skicka-knappen syns bara för underkända tecken. Ett omgranskat tecken får bara beslutas av den som underkände det. */
+function uppdateraOmgranskas() {
+  const p = g.tecken[ids[aktuell]] || {};
+  const vem = typeof p.omgranskas === 'string' ? p.omgranskas.trim() : '';
+  const last = !!vem && namn() !== vem;
+  $('skickaom').hidden = p.status !== 'underkant';
+  for (const k of ['godkann', 'underkann', 'bedommun']) $(k).disabled = last;
+  const info = $('omgranskas');
+  info.hidden = !vem;
+  info.textContent = !vem ? '' : last
+    ? 'Tecknet ska granskas om av ' + vem + ', som underkände det. Därför är besluten avstängda för dig' + (namn() ? ' (' + namn() + ')' : '') + '.'
+    : 'Tecknet ska granskas om av dig, ' + vem + ', som underkände det. Bara du kan godkänna eller underkänna det igen.';
+}
+
+function skickaTillOmgranskning() {
+  if (!kravNamn()) return;
+  const id = ids[aktuell];
+  try {
+    g = G.omgranskning(g, id, { av: namn() });
+  } catch (e) {
+    meddela(e.message);
+    return;
+  }
+  sparaLokalt();
+  visaStatus();
+  const vem = g.tecken[id].omgranskas;
+  meddela('Tecknet ' + (recept[id].ord || id) + ' är skickat till omgranskning. Bara ' + vem + ', som underkände det, kan godkänna eller underkänna det igen.');
+  $('omgranskas').focus();
 }
 
 function visaOmgranskning() {
@@ -328,6 +386,8 @@ async function starta() {
   $('godkann').addEventListener('click', () => beslut(G.godkann, 'godkänt'));
   $('underkann').addEventListener('click', () => beslut(G.underkann, 'underkänt'));
   $('bedommun').addEventListener('click', bedomMun);
+  $('skickaom').addEventListener('click', skickaTillOmgranskning);
+  $('namn').addEventListener('input', uppdateraOmgranskas);
   $('exportera').addEventListener('click', laddaNer);
   $('dela').addEventListener('click', dela);
   skapaScener();
