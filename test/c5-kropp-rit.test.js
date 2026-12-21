@@ -119,6 +119,50 @@ test('C5: händerna ligger kvar vid vridning och axelryck, axlarna följer kropp
   assert.deepStrictEqual(bal(scen), { rot: [0, 0, 0], pos: [0, 0, 0] }, 'axelryck vrider inte bålen');
 });
 
+// D7: huvudet följer bålens lutning och vridning. Halsen sitter i bålgruppen, huvudet i ett fäste med samma transform.
+async function halsOchNacke(scen) {
+  const THREE = await import(pathToFileURL(path.join(__dirname, '..', 'node_modules', 'three', 'build', 'three.module.js')).href);
+  scen.figur.updateMatrixWorld(true);
+  const hals = scen.kropp.ov.children.find((c) => Math.abs(c.position.y - 0.2) < 1e-9 && Math.abs(c.position.z + 0.008) < 1e-9);
+  assert.ok(hals, 'halsen hittad i bålgruppen');
+  const hv = scen.huvud.grupp, F = T.FIG;
+  const halsV = new THREE.Vector3().setFromMatrixPosition(hals.matrixWorld);
+  const nackeV = new THREE.Vector3(0, -F.huvudR[1] * (F.huvudSkala || 1), 0).applyMatrix4(hv.matrixWorld);
+  return { halsV, nackeV, avstand: halsV.distanceTo(nackeV) };
+}
+
+test('D7: med bålen lutad 15° ligger huvudets fäste kvar på halsens topp', async () => {
+  const scen = await laddaScen();
+  const p = poser();
+  scen.visaPoser(p, {});
+  const vila0 = await halsOchNacke(scen);
+  const grader = 15 * Math.PI / 180;
+  for (const kl of [{ luta: grader, vrid: 0, axlar: 0 }, { luta: -grader, vrid: 0, axlar: 0 }, { luta: grader, vrid: 0.4, axlar: 1 }]) {
+    scen.visaPoser(p, { kroppLage: kl });
+    const l = await halsOchNacke(scen);
+    assert.ok(l.halsV.distanceTo(vila0.halsV) > 0.02, 'halsen har flyttat sig när bålen lutar');
+    assert.ok(Math.abs(l.avstand - vila0.avstand) < 0.002, `fästet ligger kvar på halsen, avstånd ${l.avstand} mot ${vila0.avstand}`);
+  }
+  assert.strictEqual(scen.huvud.grupp.parent, scen.huvud.fast);
+  scen.visaPoser(p, {});
+  assert.deepStrictEqual([scen.huvud.fast.rotation.toArray().slice(0, 3), vek(scen.huvud.fast)], [[0, 0, 0], [0, 0, 0]], 'fästet nollas när lutningen tas bort');
+});
+
+test('D7: huvudets nick och skakning fungerar när bålen är lutad', async () => {
+  const scen = await laddaScen();
+  const p = poser();
+  const kl = { luta: 15 * Math.PI / 180, vrid: 0, axlar: 0 };
+  scen.visaPoser(p, { kroppLage: kl });
+  const still = await halsOchNacke(scen);
+  const hv = scen.huvud.grupp, u = hv.userData.urspr;
+  scen.visaPoser(p, { kroppLage: kl, huvudLage: { nick: 0.2, vrid: 0.3, luta: 0, fram: 0 } });
+  assert.ok(Math.abs(hv.rotation.x - u.x - 0.2) < 1e-9, 'nick ligger ovanpå');
+  assert.ok(Math.abs(hv.rotation.y - u.y - 0.3) < 1e-9, 'skakning ligger ovanpå');
+  assert.ok(Math.abs(scen.kropp.ov.rotation.z - kl.luta) < 1e-9, 'bålen står kvar lutad');
+  const rort = await halsOchNacke(scen);
+  assert.ok(Math.abs(rort.avstand - still.avstand) < 0.002, 'huvudet vrids kring nacken och glipar inte');
+});
+
 test('C5: visa använder tidslinjens kroppsspår, utan spår är kroppLage null, och val går före', async () => {
   const scen = await laddaScen();
   let sist = null;

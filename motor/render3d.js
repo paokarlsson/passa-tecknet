@@ -687,7 +687,10 @@ export class TeckenScen {
       T.sattFigur(L.matt);
       const figur = new THREE.Group();
       const kropp = byggKropp(L), huvud = byggHuvud(L), H = byggHand(L), Vh = byggHand(L);
-      figur.add(kropp.grupp, huvud.grupp, H.grupp, Vh.grupp);
+      // C5: huvudet sitter under ett fäste som får bålens lutning och vridning, så att det följer med halsen.
+      // Huvudets egna rörelser ligger kvar på huvud.grupp, i fästets koordinater.
+      huvud.fast = new THREE.Group(); huvud.fast.add(huvud.grupp);
+      figur.add(kropp.grupp, huvud.fast, H.grupp, Vh.grupp);
       figur.scale.setScalar(L.skala);
       f = { L, figur, kropp, huvud, H, Vh };
       this.byggda = (this.byggda || 0) + 1;               // K5: antal hela byggen, för test och mätning
@@ -739,11 +742,14 @@ export class TeckenScen {
     const ov = this.kropp.ov;
     if (ov) {
       const luta = kl ? kl.luta || 0 : 0, vrid = kl ? kl.vrid || 0 : 0;
-      if (luta || vrid) {
-        const P = new THREE.Vector3(0, FIG.axel.H[1] - 0.45, 0);   // höften, samma vridpunkt som kroppAxel
-        ov.rotation.set(0, vrid, luta, 'YXZ');
-        ov.position.copy(P).sub(P.clone().applyEuler(ov.rotation));
-      } else { ov.rotation.set(0, 0, 0); ov.position.set(0, 0, 0); }
+      const fast = this.huvud.fast;   // huvudets fäste får samma transform som överkroppen
+      for (const o of fast ? [ov, fast] : [ov]) {
+        if (luta || vrid) {
+          const P = new THREE.Vector3(0, FIG.axel.H[1] - 0.45, 0);   // höften, samma vridpunkt som kroppAxel
+          o.rotation.set(0, vrid, luta, 'YXZ');
+          o.position.copy(P).sub(P.clone().applyEuler(o.rotation));
+        } else { o.rotation.set(0, 0, 0); o.position.set(0, 0, 0); }
+      }
     }
     this._hand(this.H, poser.H, 1, kl);
     this._hand(this.Vh, poser.V, -1, kl);
