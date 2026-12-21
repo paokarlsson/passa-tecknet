@@ -10,6 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="design.css">
+<script src="./tema.js"></script>
 <style>
 /* P5: storskärm – sidan får bli bred, duken är så stor som fönstret tillåter. */
 main#klassrum{max-width:72rem}
@@ -20,7 +21,7 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
 #kategorier input{width:1.4rem;height:1.4rem;flex:0 0 auto}
 #scen{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3);justify-items:center}
 #klassrum-duk{display:block;width:min(100%,70vh);aspect-ratio:1/1;background:#fff;border:var(--linje);border-radius:var(--rund);box-sizing:border-box}
-#klassrum-duk[hidden],#klassrum-webgl[hidden],#tomt[hidden],#ord[hidden]{display:none}
+#klassrum-duk[hidden],#klassrum-webgl[hidden],#tomt[hidden],#ord[hidden],#bladdra[hidden],#ingress[hidden],#kategoriform[hidden]{display:none}
 #klassrum-webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
 #ord{font-size:clamp(2.5rem,2rem + 4vw,5rem);font-weight:800;margin:0;text-align:center;line-height:1.1}
 #position{text-align:center;font-weight:700;margin:0}
@@ -33,7 +34,7 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
   <header class="titelblock">
     <h1>Klassrum</h1>
   </header>
-  <p class="ingress">Visa tecknen stort på en storskärm. Välj ämnen och bläddra med knapparna, piltangenterna eller mellanslag.</p>
+  <p class="ingress" id="ingress">Visa tecknen stort på en storskärm. Välj ämnen och bläddra med knapparna, piltangenterna eller mellanslag.</p>
   <p id="laddfel" role="alert" hidden>Tecknen gick inte att läsa in. Ladda om sidan.</p>
   <form id="kategoriform" onsubmit="return false">
     <fieldset id="kategorier">
@@ -47,8 +48,9 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
     <canvas id="klassrum-duk" role="img" aria-label="Tecknaren visar ett tecken"></canvas>
     <p id="klassrum-webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så tecknet kan inte visas här.</p>
     <p id="tomt" hidden>Inga tecken att visa. Välj ett annat ämne. Bara granskade tecken visas i klassrumsläget.</p>
+    <p id="inga-granskade" class="info" hidden>Klassrum öppnar när döva granskare har godkänt de första tecknen. Än så länge är alla tecken utkast, och här visas bara granskade tecken. Under tiden kan du öva med <a href="./plugg.html">Pluggkort</a>.</p>
     <p id="ord" hidden></p>
-    <div class="knapprad">
+    <div class="knapprad" id="bladdra">
       <button type="button" class="sekundar" id="forra">Förra</button>
       <button type="button" class="sekundar" id="nasta">Nästa</button>
       <button type="button" class="sekundar" id="seigen">Se igen</button>
@@ -164,6 +166,13 @@ import { Tecken, Kontroll } from '../motor/index.js';
     }
 
     // --- Bläddring ---
+    // Finns inget granskat tecken alls hjälper det inte att byta ämne: förklara i stället.
+    const inget = !!granskning && !K.kategorier(omfang).some((k) =>
+      omfang.kategorier.find((x) => x.id === k.id).tecken.some((id) => K.farVisas(granskning, id)));
+    $('inga-granskade').hidden = !inget;
+    $('ingress').hidden = inget;
+    $('kategoriform').hidden = inget;
+    $('bladdra').hidden = inget;
     let visning = K.skapaVisning([]);
     let ordSyns = false;
     function bygg() {
@@ -174,7 +183,7 @@ import { Tecken, Kontroll } from '../motor/index.js';
     function visa() {
       const id = K.aktuellt(visning);
       const n = visning.lista.length;
-      $('tomt').hidden = !!id;
+      $('tomt').hidden = !!id || inget;
       duk.hidden = !id || !scen;
       $('klassrum-webgl').hidden = !id || !!scen;
       $('position').textContent = id ? `Tecken ${visning.index + 1} av ${n}` : '';
