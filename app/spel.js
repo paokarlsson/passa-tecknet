@@ -249,13 +249,11 @@
   }
 
   /** Nytt spel. `rundor` är antal frågor per spelare. */
-  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null, niva = null, liv = 3, bomb = true, tidsgrans = null, frikort = 1, nivaPerSpelare = null, alderPerSpelare = null, statistikLagring = undefined }) {
+  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null, niva = null, liv = 3, bomb = true, tidsgrans = null, frikort = 1, nivaPerSpelare = null, statistikLagring = undefined }) {
     // M6 (WCAG 2.2.1): tidsgränsen kan stängas av ('av' ger bomb: null) eller förlängas ('mer' = dubbel stubin).
     const grans = tolkaTidsgrans(tidsgrans);
     if (grans === 'av') bomb = false;
     const lista = skapaSpelare(spelare);
-    // G7: frivillig ålder per spelare (null när den saknas).
-    if (Array.isArray(alderPerSpelare)) lista.forEach((sp, i) => { const a = tolkaAlder(alderPerSpelare[i]); if (a !== null) sp.alder = a; });
     // G7: nivågrupp per spelare (Lätt/Medel/Svår). Utan listan gäller den gemensamma nivån.
     const perSpelare = Array.isArray(nivaPerSpelare) && nivaPerSpelare.length > 0;
     if (perSpelare) lista.forEach((sp, i) => { sp.grupp = giltigGrupp(nivaPerSpelare[i]); });
@@ -335,7 +333,6 @@
         namn: s.namn, poang: s.poang, svit: s.svit, ratt: s.ratt,
         liv: s.liv === undefined ? null : s.liv, ute: !!s.ute, frikort: s.frikort | 0,
         ...(spel.nivaPerSpelare && s.grupp ? { grupp: s.grupp } : {}),
-        ...(tolkaAlder(s.alder) !== null ? { alder: tolkaAlder(s.alder) } : {}),
       })),
       tur: spel.tur, haller: spel.haller, runda: spel.runda, rundor: spel.rundor, niva: spel.niva,
       liv: spel.liv, frikort: spel.frikort === undefined ? 1 : spel.frikort, klart: !!spel.klart,
@@ -397,7 +394,6 @@
         const sp = { namn: s.namn, poang: s.poang, svit: s.svit, ratt: s.ratt, frikort: Math.floor(s.frikort) };
         if (harBomb) { sp.liv = Math.floor(s.liv); sp.ute = !!s.ute || sp.liv === 0; }
         if (spel.nivaPerSpelare) sp.grupp = giltigGrupp(s.grupp);
-        if (tolkaAlder(s.alder) !== null) sp.alder = tolkaAlder(s.alder);
         return sp;
       });
       spel.tur = data.tur;
@@ -731,37 +727,14 @@
   const sparaGrupp = sparaSpelarniva;
   const laddaGrupp = lasSpelarniva;
 
-  /**
-   * G7 (sprint 47): frivillig ålder per spelare. Heltal 5–99; tomt eller ogiltigt ger null, och
-   * tal utanför intervallet kläms till 5 eller 99. Åldern påverkar inget annat i spelet än att den
-   * sparas och visas.
-   */
-  const ALDER_MIN = 5, ALDER_MAX = 99;
-  const ALDERNYCKEL = 'passa-tecknet-alder:';
-  function tolkaAlder(v) {
-    if (v === null || v === undefined) return null;
-    const t = typeof v === 'number' ? v : String(v).trim();
-    if (t === '') return null;
-    const n = Number(t);
-    if (!Number.isFinite(n)) return null;
-    return Math.min(ALDER_MAX, Math.max(ALDER_MIN, Math.round(n)));
-  }
-  /** Sparar spelarens ålder i lagring (null tar bort den). Fel ignoreras. */
-  function sparaAlder(lagring, alias, alder) {
+  /** Tar bort åldrar som äldre versioner sparade per spelare. Fältet finns inte längre. Fel ignoreras. */
+  const GAMMAL_ALDERNYCKEL = 'passa-tecknet-alder:';
+  function rensaAldrar(lagring) {
     try {
-      if (!lagring || !alias) return false;
-      const a = tolkaAlder(alder);
-      if (a === null) lagring.removeItem(ALDERNYCKEL + alias);
-      else lagring.setItem(ALDERNYCKEL + alias, String(a));
-      return true;
-    } catch (e) { return false; }
-  }
-  /** Läser spelarens ålder. Saknas den eller blir det fel ges null. */
-  function laddaAlder(lagring, alias) {
-    try {
-      if (!lagring || !alias) return null;
-      return tolkaAlder(lagring.getItem(ALDERNYCKEL + alias));
-    } catch (e) { return null; }
+      const nycklar = [];
+      for (let i = 0; i < lagring.length; i++) nycklar.push(lagring.key(i));
+      for (const k of nycklar) if (k.startsWith(GAMMAL_ALDERNYCKEL)) lagring.removeItem(k);
+    } catch (e) { /* ingen lagring */ }
   }
 
   /**
@@ -822,7 +795,7 @@
     anvandFrikort, sparaSpel, laddaSpel, SPARVERSION,
     TIDSGRANSER, TIDSGRANS_NYCKEL, tolkaTidsgrans, sparaTidsgrans, laddaTidsgrans,
     nastaTur, arSlut, lottaStubin, startaBomb, pausaBomb, bombKvar, passa, tickaBomb, smallText, livText,
-    tolkaAlder, sparaAlder, laddaAlder, ALDERNYCKEL, ALDER_MIN, ALDER_MAX, pulsIntervall, vibrera, PULS_LANGSAM, PULS_SNABB,
+    rensaAldrar, pulsIntervall, vibrera, PULS_LANGSAM, PULS_SNABB,
   };
   root.PassaSpel = PassaSpel;
   if (typeof module !== 'undefined' && module.exports) module.exports = PassaSpel;

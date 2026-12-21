@@ -947,42 +947,12 @@ test('G7: sparaGrupp/laddaGrupp mot en låtsaslagring', () => {
   assert.strictEqual(S.laddaGrupp(trasig, 'Ada'), 'Medel');
 });
 
-test('G7 (sprint 47): tolkaAlder ger heltal 5–99, kläms utanför och null för tomt', () => {
-  assert.strictEqual(S.tolkaAlder(''), null);
-  assert.strictEqual(S.tolkaAlder(null), null);
-  assert.strictEqual(S.tolkaAlder('abc'), null);
-  assert.strictEqual(S.tolkaAlder('12'), 12);
-  assert.strictEqual(S.tolkaAlder(' 40 '), 40);
-  assert.strictEqual(S.tolkaAlder(2), 5);
-  assert.strictEqual(S.tolkaAlder(150), 99);
-  assert.strictEqual(S.tolkaAlder('7.6'), 8);
-});
-
-test('G7 (sprint 47): ålder sparas och läses tillbaka per alias, och följer med en sparad match', async () => {
-  const minne = {};
-  const lagring = {
-    setItem: (k, v) => { minne[k] = String(v); }, getItem: (k) => (k in minne ? minne[k] : null),
-    removeItem: (k) => { delete minne[k]; },
-  };
-  assert.strictEqual(S.laddaAlder(lagring, 'Ada'), null);
-  assert.ok(S.sparaAlder(lagring, 'Ada', '9'));
-  assert.strictEqual(minne[S.ALDERNYCKEL + 'Ada'], '9');
-  assert.strictEqual(S.laddaAlder(lagring, 'Ada'), 9);
-  S.sparaAlder(lagring, 'Ada', '');
-  assert.strictEqual(S.laddaAlder(lagring, 'Ada'), null);
-  const trasig = { setItem: () => { throw new Error('full'); }, getItem: () => { throw new Error('nej'); }, removeItem: () => {} };
-  assert.strictEqual(S.sparaAlder(trasig, 'Ada', 30), false);
-  assert.strictEqual(S.laddaAlder(trasig, 'Ada'), null);
-  // Åldern ligger i spelarobjektet och följer med sparaSpel/laddaSpel.
-  const r = await recept();
-  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(3), spelare: ['Ada', 'Bo'], alderPerSpelare: [9, null] });
-  assert.strictEqual(spel.spelare[0].alder, 9);
-  assert.strictEqual(spel.spelare[1].alder, undefined);
-  const data = JSON.parse(JSON.stringify(S.sparaSpel(spel, 0)));
-  assert.strictEqual(data.spelare[0].alder, 9);
-  const igen = S.laddaSpel(data, { recept: r });
-  assert.strictEqual(igen.spelare[0].alder, 9);
-  assert.strictEqual(igen.spelare[1].alder, undefined);
+test('rensaAldrar tar bort åldrar från äldre versioner och låter allt annat vara', () => {
+  const minne = new Map([['passa-tecknet-alder:Ada', '9'], [S.NIVANYCKEL + 'Ada', 'Lätt'], ['passa-tecknet-alder:Bo', '40'], ['annat', 'x']]);
+  const lagring = { get length() { return minne.size; }, key: (i) => [...minne.keys()][i], removeItem: (k) => { minne.delete(k); } };
+  S.rensaAldrar(lagring);
+  assert.deepStrictEqual([...minne.keys()], [S.NIVANYCKEL + 'Ada', 'annat']);
+  assert.doesNotThrow(() => S.rensaAldrar(null));
 });
 
 test('G2: pulsIntervall går från 1000 ms till 250 ms, avtar monotont och aldrig under 250', () => {
