@@ -236,8 +236,23 @@
     });
   }
 
+  /** M6: tidsgränsens tre lägen. Ogiltigt värde (eller null) ger 'vanlig'. */
+  const TIDSGRANSER = Object.freeze(['av', 'vanlig', 'mer']);
+  const TIDSGRANS_NYCKEL = 'passa-tecknet-tidsgrans';
+  function tolkaTidsgrans(v) { return TIDSGRANSER.includes(v) ? v : 'vanlig'; }
+  /** M6: sparar valet (som sorten, i localStorage). Utan lagring gäller valet bara nu. */
+  function sparaTidsgrans(lagring, v) {
+    try { if (lagring) lagring.setItem(TIDSGRANS_NYCKEL, tolkaTidsgrans(v)); } catch (e) { /* ingen lagring */ }
+  }
+  function laddaTidsgrans(lagring) {
+    try { return tolkaTidsgrans(lagring ? lagring.getItem(TIDSGRANS_NYCKEL) : null); } catch (e) { return 'vanlig'; }
+  }
+
   /** Nytt spel. `rundor` är antal frågor per spelare. */
-  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null, niva = null, liv = 3, bomb = true, frikort = 1, nivaPerSpelare = null, alderPerSpelare = null, statistikLagring = undefined }) {
+  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null, niva = null, liv = 3, bomb = true, tidsgrans = null, frikort = 1, nivaPerSpelare = null, alderPerSpelare = null, statistikLagring = undefined }) {
+    // M6 (WCAG 2.2.1): tidsgränsen kan stängas av ('av' ger bomb: null) eller förlängas ('mer' = dubbel stubin).
+    const grans = tolkaTidsgrans(tidsgrans);
+    if (grans === 'av') bomb = false;
     const lista = skapaSpelare(spelare);
     // G7: frivillig ålder per spelare (null när den saknas).
     if (Array.isArray(alderPerSpelare)) lista.forEach((sp, i) => { const a = tolkaAlder(alderPerSpelare[i]); if (a !== null) sp.alder = a; });
@@ -257,6 +272,7 @@
       // G1: bomben. stubin = lottad längd (ms), startad = när den senast startades, kvar = ms kvar vid start.
       bomb: bomb ? { stubin: null, startad: null, kvar: null } : null,
       liv: bomb ? startLiv : null, haller: 0, frikort: startFrikort,
+      tidsgrans: bomb ? grans : 'av',
       nivaPerSpelare: perSpelare,
       // N1: lagring för statistiken (undefined = localStorage om den finns, null = ingen lagring).
       statistikLagring,
@@ -329,6 +345,7 @@
         svarat: f.svarat, seIgen: !!f.seIgen,
       } : null,
       bomb: b ? { stubin: b.stubin, kvar: b.stubin === null ? null : kvar, startad: null } : null,
+      tidsgrans: b ? tolkaTidsgrans(spel.tidsgrans) : 'av',
     };
   }
 
@@ -373,7 +390,7 @@
       const spel = nyttSpel({
         recept, slump: (ctx && ctx.slump) || Math.random, rundor: data.rundor, spelare: sl.map((s) => s.namn),
         kategorier: ctx.kategorier || null, omfang: ctx.omfang || null, niva: data.niva,
-        liv: arTal(data.liv) ? data.liv : 3, bomb: harBomb, frikort: arTal(data.frikort) ? data.frikort : 1,
+        liv: arTal(data.liv) ? data.liv : 3, bomb: harBomb, tidsgrans: data.tidsgrans, frikort: arTal(data.frikort) ? data.frikort : 1,
         nivaPerSpelare: sl.every((s) => typeof s.grupp === 'string') ? sl.map((s) => s.grupp) : null,
       });
       spel.spelare = sl.map((s) => {
@@ -519,7 +536,8 @@
   /** G1: lottar en ny stubin inom nivåns intervall med spelets slump. Returnerar längden i ms. */
   function lottaStubin(spel) {
     const s = spel.svarighet || svarighetForNiva(spel.niva, spel.omfang);
-    const min = s.stubinMin, max = Math.max(s.stubinMin, s.stubinMax);
+    const faktor = spel.tidsgrans === 'mer' ? 2 : 1; // M6: Mer tid = dubbel stubin
+    const min = s.stubinMin * faktor, max = Math.max(s.stubinMin, s.stubinMax) * faktor;
     return Math.round(min + spel.slump() * (max - min));
   }
 
@@ -802,6 +820,7 @@
     skapaSlump, likhet, kategoriKarta, nivaForTecken, teckenTillNiva, nivaText, sorteraPaNiva, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, seIgen, svara,
     aktuellSpelare, nastaSpelare, topplista, topplisteRader,
     anvandFrikort, sparaSpel, laddaSpel, SPARVERSION,
+    TIDSGRANSER, TIDSGRANS_NYCKEL, tolkaTidsgrans, sparaTidsgrans, laddaTidsgrans,
     nastaTur, arSlut, lottaStubin, startaBomb, pausaBomb, bombKvar, passa, tickaBomb, smallText, livText,
     tolkaAlder, sparaAlder, laddaAlder, ALDERNYCKEL, ALDER_MIN, ALDER_MAX, pulsIntervall, vibrera, PULS_LANGSAM, PULS_SNABB,
   };

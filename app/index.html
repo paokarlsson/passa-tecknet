@@ -63,6 +63,8 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 .rekvisita svg{display:block;width:100%;height:100%}
 .rekvisita[hidden]{display:none}
 #aterkoppling{min-height:1.6em;text-align:center;font-weight:600;margin:var(--s-3) 0 var(--s-1)}
+.tidsgrans .tidsval{display:flex;gap:var(--s-2);align-items:center;min-height:44px;cursor:pointer}
+.tidsgrans .tidsval input{flex:0 0 auto;width:1.5em;height:1.5em;min-width:24px;min-height:24px;margin:0}
 .ljudknapp{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;margin-left:auto;padding:0;border-radius:var(--radie-rund);background:var(--duk-yta);color:var(--black);border:var(--linje);border-color:var(--black);box-shadow:2px 2px 0 var(--black);cursor:pointer;--kontur:var(--black)}
 .ljudknapp .ikon{width:24px;height:24px}
 .ljudknapp[aria-pressed="true"]{background:var(--sol)}
@@ -182,6 +184,13 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <p class="hint" id="sort-text"></p>
       <label class="kryss" for="doljUtkast"><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
       <p class="hint" id="utkast-notis" role="status" hidden></p>
+      <!-- M6 (WCAG 2.2.1): bomben kan stängas av eller få dubbel tid. Valet sparas i localStorage. -->
+      <fieldset id="tidsgrans" class="tidsgrans">
+        <legend>Tidsgräns (bomben)</legend>
+        <label class="tidsval" for="tidsgrans-vanlig"><input type="radio" name="tidsgrans" id="tidsgrans-vanlig" value="vanlig" checked> Vanlig</label>
+        <label class="tidsval" for="tidsgrans-mer"><input type="radio" name="tidsgrans" id="tidsgrans-mer" value="mer"> Mer tid</label>
+        <label class="tidsval" for="tidsgrans-av"><input type="radio" name="tidsgrans" id="tidsgrans-av" value="av"> Bomb av</label>
+      </fieldset>
       <!-- L8: inställningar som sparas med app/installningar.js. -->
       <fieldset id="installningar">
         <legend>Inställningar</legend>
@@ -797,6 +806,18 @@ function starta() {
 
   // F4: inställningen 'Dölj utkast' sparas i localStorage.
   const UTKASTNYCKEL = 'passa-tecknet-dolj-utkast';
+  // M6: tidsgränsen (Bomb av / Vanlig / Mer tid) sparas i localStorage som sorten.
+  const tidsval = Array.from(document.querySelectorAll('input[name="tidsgrans"]'));
+  function valdTidsgrans() { const v = tidsval.find((r) => r.checked); return S.tolkaTidsgrans(v ? v.value : null); }
+  {
+    let lagring = null;
+    try { lagring = window.localStorage; } catch (e) { /* ingen lagring */ }
+    const sparad = S.laddaTidsgrans(lagring);
+    for (const r of tidsval) {
+      r.checked = r.value === sparad;
+      r.addEventListener('change', () => S.sparaTidsgrans(lagring, valdTidsgrans()));
+    }
+  }
   const doljUtkast = $('doljUtkast');
   try { doljUtkast.checked = localStorage.getItem(UTKASTNYCKEL) === '1'; } catch (e) { /* ingen lagring */ }
   doljUtkast.addEventListener('change', () => {
@@ -1214,7 +1235,7 @@ function starta() {
       clearTimeout(slagTimer);
       slagTimer = setTimeout(() => document.body.classList.remove('puls'), 150);
     }
-    S.vibrera(navigator, 40);
+    if (window.Ljud && window.Ljud.paSlaget()) S.vibrera(navigator, 40); // R10: vibration bara när ljudet är på
     pulsTimer = setTimeout(pulsSlag, S.pulsIntervall(kvar, total));
   }
   setInterval(() => {
@@ -1677,7 +1698,7 @@ function starta() {
     $('utkast-notis').hidden = !urval.notis;
     spel = S.nyttSpel({ recept: urval.recept, slump: Math.random, rundor: 10, spelare: namn, kategorier, omfang,
       nivaPerSpelare: grupper.length === namn.length ? grupper : namn.map(() => 'Medel'),
-      alderPerSpelare: aldrar.length === namn.length ? aldrar : null, bomb: true });
+      alderPerSpelare: aldrar.length === namn.length ? aldrar : null, tidsgrans: valdTidsgrans() });
     namn = spel.spelare.map((s) => s.namn);
     window.__spel = spel;
     fragaKategori = fragansKategori(spel.fraga);
