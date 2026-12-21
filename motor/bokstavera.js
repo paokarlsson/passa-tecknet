@@ -10,6 +10,9 @@
  *    Alla bokstäver hålls lika länge (val.tid, standard TAKT sekunder), så ordet tecknas i jämn takt.
  *  - Upprepas samma bokstav direkt (LL) får den andra en liten studs nedåt (STUDS meter).
  *    Studsen delar samma tid som en vanlig bokstav, så takten är oförändrad.
+ *  - En bokstav kan ha ett valfritt fält rorelse (J, Z): en lista receptsteg (se docs/receptformat.md)
+ *    som bygger bokstavens steg i stället för att handen hålls still. Stegens tid är vikter som
+ *    skalas till val.tid, så bokstaven tar lika lång tid som de andra. Rörelsen ersätter studsen.
  *  - Saknas en bokstav kastar bokstavsRecept/bokstavera ett Error med fältet saknas (lista).
  *    bokstaverSomSaknas ger listan utan att kasta.
  *  - Alfabetet skickas in (data/handalfabet.json). I Node läses filen om inget skickas. */
@@ -48,6 +51,15 @@
     return saknas;
   }
 
+  // Stegen för en bokstav med rörelse (J, Z). Varje steg är ett vanligt receptsteg; dess tid är bara
+  // en vikt (saknas den räknas 1). Tiderna skalas så att summan blir exakt tid, då tar bokstaven
+  // lika lång tid som en stillastående.
+  function rorelseSteg(b, rorelse, tid) {
+    const vikter = rorelse.map((s) => (s && typeof s.tid === 'number' && s.tid > 0 ? s.tid : 1));
+    const summa = vikter.reduce((x, y) => x + y, 0);
+    return rorelse.map((s, i) => Object.assign({}, s, { tid: (tid * vikter[i]) / summa }));
+  }
+
   // Ett recept per bokstav, alla lika långa. Kastar Error med .saknas om någon bokstav saknas.
   function bokstavsRecept(ord, alfabet, val) {
     const a = alfabetAv(alfabet);
@@ -63,9 +75,10 @@
     return lista.map((b, i) => {
       const h = a.bokstaver[b];
       const upprepad = i > 0 && lista[i - 1] === b;
-      const steg = upprepad
-        ? [{ typ: 'för', hall: 'ned', langd: STUDS, tid: tid / 2 }, { typ: 'för', hall: 'upp', langd: STUDS, tid: tid / 2 }]
-        : [{ typ: 'håll', tid }];
+      let steg;
+      if (Array.isArray(h.rorelse) && h.rorelse.length) steg = rorelseSteg(b, h.rorelse, tid);
+      else if (upprepad) steg = [{ typ: 'för', hall: 'ned', langd: STUDS, tid: tid / 2 }, { typ: 'för', hall: 'upp', langd: STUDS, tid: tid / 2 }];
+      else steg = [{ typ: 'håll', tid }];
       return { ord: b, form: h.form, rikt: h.rikt, vrid: h.vrid, start: { lage: 'neutral' }, steg };
     });
   }

@@ -27,11 +27,11 @@ test('B11: ordlistan har bara bokstäver som finns i handalfabetet och inte i sa
 
 test('B11: kanStavas och lampligaOrd sållar bort ord med saknade bokstäver', () => {
   assert.equal(B.kanStavas('Anna', ALFABET), true);
-  assert.equal(B.kanStavas('JENS', ALFABET), false);
+  assert.equal(B.kanStavas('QUIZ', ALFABET), false);
   assert.equal(B.kanStavas('', ALFABET), false);
-  assert.deepEqual(B.lampligaOrd(ALFABET, ['anna', 'ANNA', 'Zara', 'Åke', 'Eva']), ['ANNA', 'EVA']);
+  assert.deepEqual(B.lampligaOrd(ALFABET, ['anna', 'ANNA', 'Quiz', 'Åke', 'Eva']), ['ANNA', 'EVA']);
   assert.throws(() => B.bokstaver({}), /handalfabetet/);
-  assert.throws(() => B.valjOrd(ALFABET, skapaSlump(1), ['JAZZ']), /inga ord/);
+  assert.throws(() => B.valjOrd(ALFABET, skapaSlump(1), ['QUIZ']), /inga ord/);
   assert.throws(() => B.valjOrd(ALFABET, skapaSlump(1), ['ANNA', 'ALMA', 'DAN']), /inga ord/);
 });
 

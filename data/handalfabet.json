@@ -1,5 +1,5 @@
 {
-  "anmarkning": "Ogranskat utkast (B11). Varje bokstav pekar på en handform som redan finns i HANDFORM i motor/engine.js. Riktningen (rikt = handens längdaxel, vrid = handflatans håll) är ett utkast som döva granskare ska godkänna. Bokstäver utan egen handform står i saknas och är inte gissade.",
+  "anmarkning": "Ogranskat utkast (B11). Varje bokstav pekar på en handform som redan finns i HANDFORM i motor/engine.js. Riktningen (rikt = handens längdaxel, vrid = handflatans håll) är ett utkast som döva granskare ska godkänna. Bokstäver utan egen handform står i saknas och är inte gissade. J och Z har ett valfritt fält rorelse (en lista receptsteg där tid är vikt, skalad så att bokstaven tar lika lång tid som de andra): Z ritar ett Z med pekfingret och J drar en krok nedåt med I-handen. Banorna för J och Z är ogranskade utkast.",
   "bokstaver": {
     "A": { "form": "A",   "rikt": "upp", "vrid": "fram" },
     "B": { "form": "B",   "rikt": "upp", "vrid": "fram" },
@@ -10,6 +10,11 @@
     "G": { "form": "G",   "rikt": "vänster", "vrid": "fram" },
     "H": { "form": "H",   "rikt": "vänster", "vrid": "fram" },
     "I": { "form": "I",   "rikt": "upp", "vrid": "fram" },
+    "J": { "form": "I",   "rikt": "upp", "vrid": "fram", "rorelse": [
+      { "typ": "för", "hall": "ned", "langd": 0.06, "tid": 2 },
+      { "typ": "för", "hall": ["ned", "vänster"], "langd": 0.02, "tid": 1 },
+      { "typ": "för", "hall": ["vänster", "upp"], "langd": 0.02, "tid": 1 }
+    ] },
     "K": { "form": "K",   "rikt": "upp", "vrid": "fram" },
     "L": { "form": "L",   "rikt": "upp", "vrid": "fram" },
     "M": { "form": "M",   "rikt": "ned", "vrid": "fram" },
@@ -23,7 +28,12 @@
     "V": { "form": "V",   "rikt": "upp", "vrid": "fram" },
     "W": { "form": "tre", "rikt": "upp", "vrid": "fram" },
     "X": { "form": "X",   "rikt": "upp", "vrid": "fram" },
-    "Y": { "form": "Y",   "rikt": "upp", "vrid": "fram" }
+    "Y": { "form": "Y",   "rikt": "upp", "vrid": "fram" },
+    "Z": { "form": "D",   "rikt": "upp", "vrid": "fram", "rorelse": [
+      { "typ": "för", "hall": "höger", "langd": 0.05, "tid": 1 },
+      { "typ": "för", "hall": ["ned", "vänster"], "langd": 0.05, "tid": 1.4 },
+      { "typ": "för", "hall": "höger", "langd": 0.05, "tid": 1 }
+    ] }
   },
-  "saknas": ["J", "Q", "Z", "Å", "Ä", "Ö"]
+  "saknas": ["Q", "Å", "Ä", "Ö"]
 }

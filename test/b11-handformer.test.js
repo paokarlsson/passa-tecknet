@@ -8,7 +8,7 @@ const alfabet = require('../data/handalfabet.json');
 const { Tecken } = globalThis;
 const { V } = Tecken;
 const NYA = ['B', 'C', 'F', 'G', 'H', 'I', 'P', 'R', 'U', 'X', 'Y'];
-const BORDE_SAKNAS = ['J', 'Q', 'Z', 'Å', 'Ä', 'Ö'];
+const BORDE_SAKNAS = ['Q', 'Å', 'Ä', 'Ö'];   // J och Z har rörelse sedan b11-rorelse
 const RIKTNINGAR = ['upp', 'ned', 'fram', 'vänster', 'höger'];
 const MAX_AVSTAND = 0.25;   // meter från handleden till en fingertopp
 
@@ -40,7 +40,7 @@ test('B11-handformer: varje mappad bokstav pekar på en handform som finns', () 
 
 test('B11-handformer: saknas är kortare med de nya bokstäverna och överlappar inte bokstaver', () => {
   assert.deepStrictEqual(alfabet.saknas, BORDE_SAKNAS);
-  assert.strictEqual(alfabet.saknas.length, 17 - NYA.length);
+  assert.strictEqual(alfabet.saknas.length, 15 - NYA.length);
   for (const b of NYA) assert.ok(!alfabet.saknas.includes(b), `${b} står kvar i saknas`);
   for (const b of alfabet.saknas) assert.ok(!(b in alfabet.bokstaver), `${b} är både mappad och saknas`);
 });
