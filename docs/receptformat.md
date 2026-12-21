@@ -141,6 +141,25 @@ Lägena används i `start.lage`, `start.kontakt`, `mot`/`kontakt` i kontaktsteg 
   "start": { "lage": "neutral" }, "steg": [{ "typ": "kontakt", "mot": "underarm", "del": "flata" }] }
 ```
 
+## Munformer som inte kommer från svenskan (C6)
+
+Fältet `mun` tar sex nya namn ur `MUNFORM` i `motor/engine.js`, för munformer som används i
+teckenspråket men inte kommer från svenska ord. De används som de andra munformerna, till
+exempel `"mun": { "segment": ["insugna"] }` eller ett segment som `{ "form": "luftpust", "styrka": 0.7 }`.
+
+| namn | munform |
+|---|---|
+| `spända` | spända läppar, dragna utåt |
+| `spetsade` | spetsade läppar, framskjutna i en liten spets |
+| `sammanpressade` | sammanpressade läppar, smala och med mungiporna något nedåt |
+| `tungspets` | tungspetsen mellan tänderna |
+| `luftpust` | luftpust genom en smal öppning, kinderna lätt fyllda |
+| `insugna` | insugna kinder (`ki` under 0) |
+
+Den äldre formen `kinder` är uppblåsta kinder. `motor/qa.html` visar alla munformer i närbild
+när `qaMun` anropas utan namn. Insugna kinder ritas ännu inte i närbilden (`render3d.js` ritar
+bara kinder när `ki` är över 0); läpparna gör det.
+
 ## Tecken i följd (B13)
 
 `Tecken.kedja(recept[], val)` kompilerar flera recept till en tidslinje. Händerna går direkt

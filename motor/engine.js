@@ -794,6 +794,13 @@
     luftström: { b: 0.7, o: 0.2, k: 0.75, le: 0, ta: 0, tu: 0, fv: 0, lt: 1.2, ki: 0, up: 0.4 },
     tunga: { b: 0.8, o: 0.42, k: 0.8, le: 0, ta: 0.2, tu: 1.6, fv: 0, lt: 1, ki: 0, up: 0.3 },
     glipa: { b: 0.84, o: 0.16, k: 0.65, le: 0.2, ta: 0.3, tu: 0, fv: 0, lt: 1, ki: 0, up: 0.3 },   // lätt öppen mun mellan segment
+    // C6: munformer i teckenspråket som inte kommer från svenska ord. ki under 0 är insugna kinder.
+    spända: { b: 0.98, o: 0, k: 0.5, le: 0.4, ta: 0, tu: 0, fv: 0, lt: 0.7, ki: 0, up: 0.2 },          // spända, utdragna läppar
+    spetsade: { b: 0.4, o: 0.04, k: 1, le: 0, ta: 0, tu: 0, fv: 0, lt: 1.8, ki: 0, up: 0.5 },          // läpparna spetsade framåt
+    sammanpressade: { b: 0.76, o: 0, k: 0.6, le: -0.3, ta: 0, tu: 0, fv: 0, lt: 0.5, ki: 0, up: 0.2 }, // läpparna hårt ihop, smala
+    tungspets: { b: 0.78, o: 0.14, k: 0.7, le: 0, ta: 0.5, tu: 1.15, fv: 0, lt: 1, ki: 0, up: 0.35 },  // tungspetsen mellan tänderna
+    luftpust: { b: 0.5, o: 0.12, k: 0.9, le: 0, ta: 0, tu: 0, fv: 0, lt: 1.6, ki: 0.5, up: 0.45 },    // kort pust genom smal öppning
+    insugna: { b: 0.6, o: 0, k: 0.6, le: 0, ta: 0, tu: 0, fv: 0, lt: 1.2, ki: -1, up: 0.2 },          // insugna kinder
   };
   /** 'öppen' eller { form: 'utdragen', styrka: 0.7 }: styrka under 1 ger en svagare form. */
   function munform(x) {
