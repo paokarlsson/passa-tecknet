@@ -1,6 +1,6 @@
 /* Pluggkort (I2, grunden): kort åt båda håll.
  *
- * Rena funktioner utan DOM och utan sidoeffekter, samma UMD-stil som app/pluggniva.js.
+ * Rena funktioner utan DOM och utan sidoeffekter, samma UMD-stil som app/kort.js.
  *
  * Riktningar:
  *   'tecken-ord'  kortet visar tecknet och frågar efter ordet (som förut).
