@@ -149,17 +149,14 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       </div>
     </section>
     <section class="kort" id="niva-val">
-      <!-- G4: läget Stafett (app/stafett.js). Passa tecknet är förval. -->
+      <!-- Passa tecknet är förval. -->
       <label for="lage">Läge</label>
       <select id="lage" aria-describedby="lage-text">
         <option value="passa" selected>Passa tecknet</option>
-        <option value="stafett">Stafett</option>
-        <!-- G11: Viskleken (app/viskleken.js). -->
-        <option value="viskleken">Viskleken</option>
         <!-- G10: Hemligt uppdrag (app/hemligt.js). -->
         <option value="hemligt">Hemligt uppdrag</option>
       </select>
-      <p class="hint" id="lage-text">Stafett: en spelare ser tecknet, lägger ner mobilen och tecknar för nästa spelare, som svarar. Rätt svar ger poäng till båda. Viskleken: första spelaren ser tecknet och tecknar vidare runt bordet. Sista spelaren väljer vad det var. Hemligt uppdrag: den som har turen ser ett hemligt uppdrag och försöker få någon att göra det utan röst.</p>
+      <p class="hint" id="lage-text">Hemligt uppdrag: den som har turen ser ett hemligt uppdrag och försöker få någon att göra det utan röst.</p>
       <!-- H4: sort som ändrar visningen (app/sorter.js). Vanlig är förval. -->
       <label for="sort">Sort</label>
       <select id="sort" aria-describedby="sort-text">
@@ -230,12 +227,6 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <button id="seIgen" class="sekundar" type="button" aria-label="Se igen i halv fart. Rätt svar ger då 1 poäng." title="Se igen i halv fart. Rätt svar ger då 1 poäng.">Se igen · halv fart</button>
       <button id="frikort" class="sekundar" type="button" aria-label="Använd frikort, 1 kvar">Frikort (1)</button>
     </div>
-    <!-- G4: Stafett visar vem som tecknar och svarar, och knappen Lägg ner mobilen. -->
-    <p id="stafett-rad" class="fragetext" role="status" hidden></p>
-    <button id="laggNer" class="stor" type="button" hidden>Lägg ner mobilen</button>
-    <!-- G11: Viskleken visar vems tur det är och knappen Lämna vidare. -->
-    <p id="viskleken-rad" class="fragetext" role="status" hidden></p>
-    <button id="lamnaVidare" class="stor" type="button" hidden>Lämna mobilen vidare</button>
     <div id="svar"></div>
     <p id="aterkoppling" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="niva-rad" hidden></p>
@@ -383,8 +374,6 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script src="./feedback.js"></script>
 <script src="./statistik.js"></script>
 <script src="./spel.js"></script>
-<script src="./stafett.js"></script>
-<script src="./viskleken.js"></script>
 <script src="./hemligt.js"></script>
 <script src="./egentecknare.js"></script>
 <script src="./fragaellerinte.js"></script>
@@ -660,7 +649,6 @@ function starta() {
     window.__pussla = { mening: f.pussla.mening, blandad: f.pussla.blandad.slice(), ordning: pusslaOrdning.slice() };
   }
   function laggBit(i) {
-    if (stafett && stafett.fas !== 'svara') return;
     if (pusslaOrdning.includes(i)) return;
     pusslaOrdning.push(i);
     uppdateraPussel();
@@ -674,7 +662,6 @@ function starta() {
   }
   function kollaPussel(knapp) {
     const f = spel.fraga;
-    if (stafett && stafett.fas !== 'svara') return;
     if (!f || !f.pussla || f.svarat !== null || pusslaOrdning.length !== f.pussla.blandad.length) return;
     const m = meningMedId(f.pussla.mening);
     const ordning = pusslaOrdning.map((i) => f.pussla.blandad[i]);
@@ -1052,7 +1039,7 @@ function starta() {
     }
   }
   function spara() {
-    if (!spel || spel.klart || stafett || lageViskleken) return; // G4/G11: stafett och viskleken sparas inte
+    if (!spel || spel.klart) return;
     try { localStorage.setItem(MATCHNYCKEL, JSON.stringify(S.sparaSpel(spel, performance.now()))); } catch (e) { /* full eller avstängd lagring */ }
   }
   function visaStart() {
@@ -1232,96 +1219,6 @@ function starta() {
 
   // L5: startar ritslingan igen (sätts när figuren finns, annars gör den inget).
   let vackRitning = () => {};
-
-  // G4: läget Stafett (app/stafett.js). Faserna visa -> lagg-ner -> svara -> resultat styr vad
-  // spelvyn visar. Frågan och svarsknapparna kommer från den vanliga spelvyn (PassaSpel).
-  const St = window.Stafett;
-  let stafett = null;
-  function visaStafettFas() {
-    const fas = stafett ? stafett.fas : null;
-    $('tecknarkort').hidden = fas === 'svara'; // den som svarar ser inte tecknet
-    $('svar').hidden = fas === 'visa';
-    $('laggNer').hidden = fas !== 'visa';
-    $('frikort').hidden = !!stafett;
-    $('seIgen').hidden = fas === 'svara';
-    const rad = $('stafett-rad');
-    rad.hidden = !stafett;
-    if (stafett) {
-      const vem = St.tecknare(stafett), till = St.svarare(stafett);
-      rad.textContent = fas === 'visa' ? `${vem}: titta på tecknet, lägg sedan ner mobilen och teckna för ${till}`
-        : fas === 'svara' ? `${till}: vilket tecken gjorde ${vem}?`
-          : `${vem} tecknade för ${till}`;
-    }
-    window.__stafett = stafett ? { fas, tecknare: St.tecknare(stafett), svarare: St.svarare(stafett),
-      tur: stafett.tur, runda: stafett.runda, poang: Object.assign({}, stafett.poang) } : null;
-  }
-  $('laggNer').addEventListener('click', () => {
-    if (!stafett || stafett.fas !== 'visa') return;
-    stafett = St.nastaFas(stafett); // lagg-ner
-    const till = St.svarare(stafett);
-    $('smallText').textContent = '';
-    $('avatar').textContent = (String(till).trim()[0] || '?').toUpperCase();
-    $('passaText').textContent = `Teckna tecknet för ${till}`;
-    $('redo').textContent = 'Jag svarar';
-    redoAtgard = () => {
-      stafett = St.nastaFas(stafett); // svara
-      visaVy('spelvy');
-      visaStafettFas();
-      const forsta = $('svar').querySelector('button');
-      if (forsta) forsta.focus({ preventScroll: true });
-    };
-    visaVy('passa');
-    popaTurkort(); // R10: turkortet poppar in
-    visaStafettFas();
-    $('redo').focus({ preventScroll: true });
-  });
-
-  // G11: läget Viskleken (app/viskleken.js). Första spelaren ser tecknet och tecknar för nästa,
-  // som tecknar vidare. Sista spelaren ser bara föregående spelare och väljer bland alternativen.
-  const Vk = window.Viskleken;
-  let lageViskleken = false;
-  let viskleken = null;
-  function visaVisklekFas() {
-    const fas = viskleken ? viskleken.fas : null;
-    const rad = $('viskleken-rad');
-    rad.hidden = !viskleken;
-    $('lamnaVidare').hidden = fas !== 'kedja';
-    if (viskleken) {
-      $('tecknarkort').hidden = viskleken.tur > 0; // bara första spelaren ser tecknet i mobilen
-      $('svar').hidden = fas === 'kedja';
-      $('frikort').hidden = true;
-      $('seIgen').hidden = viskleken.tur > 0;
-      const vem = Vk.aktuell(viskleken), ser = Vk.serPa(viskleken), till = Vk.tecknarFor(viskleken);
-      rad.textContent = fas === 'kedja'
-        ? (ser.typ === 'mobil' ? `${vem}: titta på tecknet och teckna det för ${till}` : `${vem}: titta på ${ser.namn} och teckna vidare för ${till}`)
-        : fas === 'gissa' ? `${vem}: vilket tecken gjorde ${ser.namn}?`
-          : `Viskleken gick genom ${viskleken.spelare.join(', ')}`;
-    }
-    window.__viskleken = viskleken ? { fas, tur: viskleken.tur, aktuell: Vk.aktuell(viskleken),
-      tecknarFor: Vk.tecknarFor(viskleken), serPa: Vk.serPa(viskleken), spelare: viskleken.spelare.slice(),
-      svar: viskleken.svar, ratt: viskleken.ratt } : null;
-  }
-  $('lamnaVidare').addEventListener('click', () => {
-    if (!viskleken || viskleken.fas !== 'kedja') return;
-    const till = Vk.tecknarFor(viskleken);
-    const forra = Vk.aktuell(viskleken);
-    const sista = viskleken.tur + 2 === viskleken.spelare.length;
-    $('smallText').textContent = '';
-    $('avatar').textContent = (String(till).trim()[0] || '?').toUpperCase();
-    $('passaText').textContent = sista ? `Ge mobilen till ${till}. ${forra} tecknar, ${till} gissar.`
-      : `Ge mobilen till ${till}. ${forra} tecknar för ${till}.`;
-    $('redo').textContent = sista ? `Jag är ${till} – jag gissar` : `Jag är ${till} – jag tecknar vidare`;
-    redoAtgard = () => {
-      viskleken = Vk.nastaSpelare(viskleken);
-      visaVy('spelvy');
-      visaVisklekFas();
-      const forsta = viskleken.fas === 'gissa' ? $('svar').querySelector('button') : $('lamnaVidare');
-      if (forsta) forsta.focus({ preventScroll: true });
-    };
-    visaVy('passa');
-    popaTurkort();
-    $('redo').focus({ preventScroll: true });
-  });
 
   // G10: läget Hemligt uppdrag (app/hemligt.js). Agenten får mobilen, trycker på Visa uppdraget för
   // att se uppdraget, döljer det, lägger ner mobilen och försöker få någon att göra det utan röst.
@@ -1505,14 +1402,6 @@ function starta() {
     $('nasta').hidden = true;
     $('seIgen').disabled = !!f.seIgen;
     visaVy('spelvy');
-    visaStafettFas(); // G4
-    // G11: kedjan börjar hos spelaren som har frågan och går runt bordet.
-    if (lageViskleken && Vk && spel.spelare.length >= 2) {
-      const n = spel.spelare.length, forst = Number.isInteger(f.spelare) ? f.spelare : 0;
-      const ordning = spel.spelare.map((_, i) => spel.spelare[(forst + i) % n].namn);
-      viskleken = Vk.start(ordning.slice(0, Vk.MAX_SPELARE), f.tecken);
-    } else viskleken = null;
-    visaVisklekFas();
     visaPoang();
     vackRitning(); // L5: nytt tecken, slingan ritar igen
   }
@@ -1657,28 +1546,8 @@ function starta() {
   }
 
   function valt(id, knapp) {
-    if (stafett && stafett.fas !== 'svara') return;
-    if (viskleken && viskleken.fas !== 'gissa') return; // G11: bara sista spelaren svarar
     const res = S.svara(spel, id);
     if (!res) return;
-    if (viskleken) { viskleken = Vk.svara(viskleken, id); visaVisklekFas(); }
-    let stafettText = null;
-    if (stafett) {
-      // G4: Stafett ger poäng till både den som tecknar och den som svarar.
-      const vem = St.tecknare(stafett), till = St.svarare(stafett);
-      stafett = St.svara(stafett, res.ratt);
-      for (const sp of spel.spelare) sp.poang = stafett.poang[sp.namn] || 0;
-      spel.poang = spel.spelare.reduce((s, x) => s + x.poang, 0);
-      const facitText = spel.fraga && spel.fraga.bokstavera ? spel.fraga.bokstavera.ord // B11: ordet
-        : spel.fraga && spel.fraga.svaraitecken ? spel.fraga.svaraitecken.svenska // H12: frågan
-        : spel.fraga && spel.fraga.fragaellerinte ? FRAGA_TEXT[res.facit] // H9: ja eller nej
-        : spel.fraga && spel.fraga.vadsager // H8: meningsrundans rätta översättning
-        ? spel.fraga.vadsager.svenska[spel.fraga.vadsager.ratt]
-        : spel.fraga && spel.fraga.pussla ? pusselFacit(spel.fraga) // H10: rätt ordning
-          : recept[res.facit].ord;
-      stafettText = res.ratt ? `Rätt! +${St.POANG} p till ${vem} och ${till}` : `Fel, det var «${facitText}»`;
-      visaStafettFas();
-    }
     spara();
     $('seIgen').disabled = true;
     // R3/R10: rätt och fel syns med ikon (från ikoner.js) och dold text, inte bara med färg.
@@ -1722,8 +1591,7 @@ function starta() {
         b.removeAttribute('aria-label');
         if (ord && i >= 0) b.append(` · ${ord}`);
       }
-    } else if (stafettText) a.textContent = stafettText;
-    else if (f && f.vadsager) {
+    } else if (f && f.vadsager) {
       // H8: beskedet säger vilken översättning som var rätt.
       const rattText = f.vadsager.svenska[f.vadsager.ratt];
       a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel, tecknaren sa «${rattText}»`;
@@ -1867,26 +1735,18 @@ function starta() {
     const urval = S.filtreraUtkast(recept, granskning, doljUtkast.checked);
     $('utkast-notis').textContent = urval.notis || '';
     $('utkast-notis').hidden = !urval.notis;
-    // G4: Stafett kräver två spelare och spelas utan bomb.
-    const arStafett = !!St && $('lage').value === 'stafett';
-    // G11: Viskleken kräver också två spelare och spelas utan bomb.
-    lageViskleken = !!Vk && $('lage').value === 'viskleken';
-    viskleken = null;
     // G10: Hemligt uppdrag har ingen frågerunda: någon måste kunna avslöja uppdraget, så två spelare krävs.
     const arHemligt = !!Hm && $('lage').value === 'hemligt';
-    if ((arStafett || lageViskleken || arHemligt) && namn.length < 2) { namn = namn.concat(['Spelare 2']).slice(0, 2); grupper = []; aldrar = []; }
+    if (arHemligt && namn.length < 2) { namn = namn.concat(['Spelare 2']).slice(0, 2); grupper = []; aldrar = []; }
     hemligt = null; hFas = null; window.__hemligt = null;
     if (arHemligt) {
-      stafett = null; viskleken = null; lageViskleken = false;
-      window.__stafett = null; window.__viskleken = null;
       startaHemligt();
       return;
     }
     spel = S.nyttSpel({ recept: urval.recept, slump: Math.random, rundor: 10, spelare: namn, kategorier, omfang,
       nivaPerSpelare: grupper.length === namn.length ? grupper : namn.map(() => 'Medel'),
-      alderPerSpelare: aldrar.length === namn.length ? aldrar : null, bomb: !arStafett && !lageViskleken });
+      alderPerSpelare: aldrar.length === namn.length ? aldrar : null, bomb: true });
     namn = spel.spelare.map((s) => s.namn);
-    stafett = arStafett && namn.length >= 2 ? St.skapa(namn) : null;
     window.__spel = spel;
     fragaKategori = fragansKategori(spel.fraga);
     bytTecknare(); // K3: tecknaren byts också vid varje fråga (visaFraga)
@@ -1897,7 +1757,7 @@ function starta() {
   // trycker på knappen. En obesvarad fråga visas igen, annars dras en ny.
   $('fortsatt').addEventListener('click', () => {
     if (!sparad) return;
-    spel = sparad; sparad = null; stafett = null; lageViskleken = false; viskleken = null; hemligt = null; hFas = null; window.__hemligt = null;
+    spel = sparad; sparad = null; hemligt = null; hFas = null; window.__hemligt = null;
     sortId = sortVal.value || 'vanlig'; // H4: sorten sparas inte i matchen, valet på startskärmen gäller
     namn = spel.spelare.map((s) => s.namn);
     grupper = spel.spelare.map((s) => s.grupp || 'Medel');
@@ -1919,7 +1779,6 @@ function starta() {
   });
   $('nasta').addEventListener('click', () => {
     if (spel.klart) { visaSlut(); return; }
-    if (stafett && stafett.fas === 'resultat') stafett = St.nastaFas(stafett); // G4: nästa spelare tecknar
     fore();
   });
   $('igen').addEventListener('click', startaSpel);

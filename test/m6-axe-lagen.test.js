@@ -1,6 +1,6 @@
 'use strict';
 // M6 (läges-delen): axe-kontroll (wcag2a, wcag2aa, wcag21aa, wcag22aa) av de nyare lägena i
-// app/index.html: Hemligt uppdrag, Viskleken, Svara i tecken, Bokstavera, spelarens egen tecknare
+// app/index.html: Hemligt uppdrag, Svara i tecken, Bokstavera, spelarens egen tecknare
 // (byggaren på startskärmen och spelvyn med egen figur) och feedbackformuläret i spelet.
 // Stilen följer test/m6-axe.test.js. Playwright finns inte i CI (npm ci utan webbläsare), så
 // testet hoppar över med ett tydligt skäl där. Kända fel står i KANDA_FEL med regel-id och skäl.
@@ -18,7 +18,6 @@ const ROT = path.join(__dirname, '..');
 /** Kända axe-fel per skärm: { regel, skal }. Rättas i app-filerna, inte här. */
 const KANDA_FEL = {
   hemligt: [],
-  viskleken: [],
   svara: [],
   bokstavera: [],
   egentecknare: [],
@@ -133,31 +132,6 @@ test('M6: Hemligt uppdrag klarar axe i alla steg', async (t) => {
   }
   await sida.waitForSelector('#hemligt-stallning:not([hidden])', { timeout: 5000 });
   await korAxe(sida, 'hemligt', 'ställning');
-  await sida.context().close();
-});
-
-test('M6: Viskleken klarar axe i kedjan och vid svarsvalet', async (t) => {
-  if (skal) return t.skip(skal);
-  const sida = await nySida();
-  await oppnaStart(sida, { namn: ['Anna', 'Bo', 'Cia'], lage: 'viskleken' });
-  await tillSpelvy(sida);
-  assert.ok(await sida.isVisible('#lamnaVidare'), 'första spelaren ser Lämna vidare');
-  await korAxe(sida, 'viskleken', 'första i kedjan');
-  await sida.click('#lamnaVidare');
-  await sida.waitForSelector('#passa:not([hidden])');
-  await sida.click('#redo');
-  await sida.waitForSelector('#spelvy:not([hidden])');
-  await sida.waitForTimeout(300);
-  await korAxe(sida, 'viskleken', 'mellanspelare');
-  await sida.click('#lamnaVidare');
-  await sida.waitForSelector('#passa:not([hidden])');
-  await sida.click('#redo');
-  await sida.waitForSelector('#svar button', { timeout: 5000 });
-  await sida.waitForTimeout(300);
-  await korAxe(sida, 'viskleken', 'svarsvalet');
-  await sida.locator('#svar button').first().click();
-  await sida.waitForTimeout(300);
-  await korAxe(sida, 'viskleken', 'efter svar');
   await sida.context().close();
 });
 
