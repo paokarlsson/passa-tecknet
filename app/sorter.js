@@ -9,7 +9,8 @@
  * Sorter: 'vanlig' (neutral visning), 'spegeln' (vänsterhänt eller från sidan, lottas en gång per runda)
  * och 'snabbare' (Snabbare och snabbare: farten börjar i kvarts fart och fördubblas var 4:e sekund
  * upp till normal fart).
- * Kopplingen till UI:t i app/index.html och till renderaren (motor/) kommer i en senare sprint.
+ * H4: app/index.html har sortvalet (#sort) på startskärmen och använder visningFor i ritslingan:
+ * spegel och vinkel går till render-valen och farten multipliceras med nivåns fart.
  * Ren logik utan DOM, så att den går att testa i Node.
  * Sätter root.Sorter i webbläsaren och module.exports i Node.
  */

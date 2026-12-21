@@ -123,6 +123,14 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       </div>
     </section>
     <section class="kort" id="niva-val">
+      <!-- H4: sort som ändrar visningen (app/sorter.js). Vanlig är förval. -->
+      <label for="sort">Sort</label>
+      <select id="sort" aria-describedby="sort-text">
+        <option value="vanlig" selected>Vanlig</option>
+        <option value="spegeln">Spegeln</option>
+        <option value="snabbare">Snabbare och snabbare</option>
+      </select>
+      <p class="hint" id="sort-text"></p>
       <label class="kryss" for="doljUtkast"><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
       <p class="hint" id="utkast-notis" role="status" hidden></p>
     </section>
@@ -146,7 +154,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <button id="ljudknapp" class="ljudknapp" type="button" aria-pressed="false" aria-label="Ljud" title="Ljud av"><span aria-hidden="true">♪</span></button>
         <span id="bomb-rad" class="bombrad" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikon" style="stroke:var(--kontur, #000);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="10.5" cy="14" r="6.5" style="fill:var(--lila, #c3adff)"/><path d="M15 9.5l2.5-2.5" style="fill:none"/><path d="M17.5 7l1-1M19.5 4.5v1.5M21 6.5h-1.5" style="fill:none"/></svg>Bomben tickar</span>
       </div>
-      <div class="rad"><span id="poang-fraga" class="fragetext">Fråga 0 av 10</span><span id="poang-niva" class="fragetext"></span></div>
+      <div class="rad"><span id="poang-fraga" class="fragetext">Fråga 0 av 10</span><span id="poang-niva" class="fragetext"></span><span id="poang-sort" class="fragetext" hidden></span></div>
       <div class="forlopp" aria-hidden="true"><span id="poang-stapel" style="--andel:0"></span></div>
     </section>
     <div id="tecknarkort" class="kort">
@@ -242,6 +250,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 })();
 </script>
 <script src="./spel.js"></script>
+<script src="./sorter.js"></script>
 <script type="module">
 import { TeckenScen } from '../motor/render3d.js';
 
@@ -311,6 +320,21 @@ function starta() {
   const tidslinjer = {};
   for (const id of Object.keys(recept)) tidslinjer[id] = Tecken.kompilera(recept[id]);
   let spel = null, t = 0, fart = 1, forraTid = 0, namn = [], grupper = [], aldrar = [], vinkel = 0;
+  // H4: vald sort (app/sorter.js). sortT är sekunder sedan tecknet började visas, rundSlump lottas
+  // en gång per runda så att Spegelns vy står still under rundan.
+  const Sort = window.Sorter;
+  let sortId = 'vanlig', sortT = 0, rundSlump = 0;
+  const sortVal = $('sort');
+  const visaSortText = () => {
+    if (!Sort || !Object.prototype.hasOwnProperty.call(Sort.SORTER, sortVal.value)) sortVal.value = 'vanlig';
+    $('sort-text').textContent = Sort ? Sort.hamtaSort(sortVal.value).beskrivning : '';
+  };
+  sortVal.addEventListener('change', visaSortText);
+  visaSortText();
+  function sortVisning() {
+    if (!Sort) return { spegel: false, vinkel: 0, fart: 1 };
+    return Sort.visningFor(sortId, sortT, () => rundSlump);
+  }
 
   // G7: nivån väljs per spelare (Lätt/Medel/Svår) i stället för en gemensam rullista.
   let lagring = null;
@@ -641,6 +665,10 @@ function starta() {
     // J2: nivåns svårighet styr fart, vinkel och tecknare.
     if (!f.svarighet) f.svarighet = { fart: 1, vinkel: 0, tecknare: 'fast', likhet: 1 };
     t = 0; fart = f.svarighet.fart; vinkel = f.svarighet.vinkel;
+    sortT = 0; rundSlump = Math.random(); // H4: Spegelns vy lottas en gång per runda
+    const sortNamn = sortId !== 'vanlig' && Sort ? Sort.hamtaSort(sortId).namn : '';
+    $('poang-sort').textContent = sortNamn ? `Sort: ${sortNamn}` : '';
+    $('poang-sort').hidden = !sortNamn;
     fragaKategori = fragansKategori(f); // K8: personen kläs efter frågans kategori
     bytTecknare(); // K3: ny tecknare för varje tecken
     const svar = $('svar');
@@ -677,6 +705,7 @@ function starta() {
     if (!r) return;
     // Se igen ger halva nivåns fart.
     t = 0; fart = r.fart * (spel.fraga.svarighet ? spel.fraga.svarighet.fart : 1);
+    sortT = 0; // H4: sortens fart (Snabbare) börjar om; den multipliceras med den halva farten
   });
 
   // R10 (sprint 79): kort blixt över skärmen, mint RÄTT! eller korall FEL!, cirka 400 ms.
@@ -827,6 +856,7 @@ function starta() {
   }
 
   function startaSpel() {
+    sortId = sortVal.value || 'vanlig'; // H4
     // F4: 'Dölj utkast' filtrerar ordlistan, men aldrig till en tom lista.
     const urval = S.filtreraUtkast(recept, granskning, doljUtkast.checked);
     $('utkast-notis').textContent = urval.notis || '';
@@ -846,6 +876,7 @@ function starta() {
   $('fortsatt').addEventListener('click', () => {
     if (!sparad) return;
     spel = sparad; sparad = null;
+    sortId = sortVal.value || 'vanlig'; // H4: sorten sparas inte i matchen, valet på startskärmen gäller
     namn = spel.spelare.map((s) => s.namn);
     grupper = spel.spelare.map((s) => s.grupp || 'Medel');
     window.__spel = spel;
@@ -877,11 +908,18 @@ function starta() {
       forraTid = nu;
       if (spel && spel.fraga && !$('spelvy').hidden) {
         const tl = tidslinjer[spel.fraga.tecken];
-        t += dt * fart;
+        // H4: sortens visning. Farten multipliceras med nivåns fart (och Se igens halva fart).
+        sortT += dt;
+        const sv = sortVisning();
+        const totFart = fart * sv.fart;
+        t += dt * totFart;
         if (t > tl.total + 0.35) t = 0;
         // K4: samma undanflyttning som motor/index.html (brätte in, skärm upp, hår bakåt vid huvudet).
         const undan = window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(recept[spel.fraga.tecken]) } : {};
-        scen.visa(tl, t, Object.assign({ zoom: 0.96, vy: vinkel }, undan)); // vy: vinkel i grader runt y-axeln
+        const val = Object.assign({ zoom: 0.96, vy: vinkel + sv.vinkel }, undan); // vy: vinkel i grader runt y-axeln
+        if (sv.spegel) val.spegel = true;
+        window.__visning = { sort: sortId, spegel: !!val.spegel, vy: val.vy, sortVinkel: sv.vinkel, fart: totFart, sortFart: sv.fart };
+        scen.visa(tl, t, val);
       }
       requestAnimationFrame(loop);
     };
