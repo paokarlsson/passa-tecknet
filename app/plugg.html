@@ -180,6 +180,7 @@ main.ovar #ovning{margin-top:var(--s-2)}
 <script src="./pluggriktning.js"></script>
 <script src="./feedback.js"></script>
 <script src="./plugg.js"></script>
+<script src="./ritpaus.js"></script>
 <script type="module">
 // I2: tecknen visas som 3D-figur i kortet (samma motor som spelet i index.html).
 import { TeckenScen } from '../motor/render3d.js';
@@ -248,9 +249,11 @@ import { TeckenScen } from '../motor/render3d.js';
       return tidslinjer[id];
     }
     let visatTecken = null, tid = 0, forraTid = 0;
+    let vackRitning = () => {}; // L5: startar ritslingan igen (sätts när figuren finns)
     /** Spelar ett tecken i figuren från början (null visar inget tecken). */
     function spela(id) {
       visatTecken = id; tid = 0;
+      vackRitning(); // L5: nytt innehåll, slingan ritar igen
       if (scen) duk.hidden = !id;
       // F8: prickarna syns bara när figuren visar ett tecken (feedbacken gäller det tecknet).
       $('prickar').hidden = !(scen && id);
@@ -262,22 +265,36 @@ import { TeckenScen } from '../motor/render3d.js';
     if (scen) {
       new ResizeObserver(([e]) => {
         const w = Math.round(e.contentRect.width);
-        if (w > 0) scen.storlek(w, w);
+        if (w > 0) { scen.storlek(w, w); vackRitning(); } // L5: ny storlek ritas om en gång
       }).observe(duk);
+      // L5: slingan begär inga bildrutor när sidan är dold eller när tecknet har spelats klart
+      // (Ritpaus.behoverRita). vackRitning startar den igen vid nytt tecken och när sidan syns.
+      const RP = window.Ritpaus;
+      let ritar = false;
       const slinga = (nu) => {
         const dt = forraTid ? Math.min(0.1, (nu - forraTid) / 1000) : 0;
         forraTid = nu;
         const tl = visatTecken && !$('kortvy').hidden ? tidslinje(visatTecken) : null;
+        let slut = null;
         if (tl) {
-          tid += dt;
-          if (tid > tl.total + 0.35) tid = 0;
+          // L5: tecknet spelas en gång och figuren står sedan still i slutläget.
+          slut = tl.total + 0.35;
+          tid = Math.min(slut, tid + dt);
           const kontroll = window.TeckenKontroll;
           const undan = kontroll && kontroll.huvudUndan ? { huvudUndan: kontroll.huvudUndan(recept[visatTecken]) } : {};
           scen.visa(tl, tid, Object.assign({ zoom: 0.96 }, undan));
         }
+        if (RP.behoverRita({ dold: document.hidden, slut, t: tid })) requestAnimationFrame(slinga);
+        else ritar = false;
+      };
+      vackRitning = () => {
+        if (ritar || document.hidden) return;
+        ritar = true;
+        forraTid = 0; // ingen tidshopp efter pausen
         requestAnimationFrame(slinga);
       };
-      requestAnimationFrame(slinga);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) vackRitning(); });
+      vackRitning();
     }
 
     // I7: recepten får kategorin ur omfang.json, så att felsvaren kan tas ur samma ämne.
@@ -386,6 +403,7 @@ import { TeckenScen } from '../motor/render3d.js';
 
     function visaVy(id) {
       for (const v of ['startvy', 'kortvy', 'pausruta']) $(v).hidden = v !== id;
+      if (id === 'kortvy') vackRitning(); // L5: kortet syns igen, figuren ritas
       // R8: övningskortet och pausen är en egen vy: ämneslistan döljs medan man övar.
       const ovar = id !== 'startvy';
       for (const v of ['ingress', 'kategoriform', 'plugg-niva']) $(v).hidden = ovar;

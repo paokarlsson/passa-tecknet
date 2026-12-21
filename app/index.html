@@ -251,6 +251,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 </script>
 <script src="./spel.js"></script>
 <script src="./sorter.js"></script>
+<script src="./ritpaus.js"></script>
 <script type="module">
 import { TeckenScen } from '../motor/render3d.js';
 
@@ -662,6 +663,9 @@ function starta() {
     spara();
   }
 
+  // L5: startar ritslingan igen (sätts när figuren finns, annars gör den inget).
+  let vackRitning = () => {};
+
   function visaFraga(f) {
     S.startaBomb(spel, performance.now());
     // J2: nivåns svårighet styr fart, vinkel och tecknare.
@@ -699,6 +703,7 @@ function starta() {
     $('seIgen').disabled = !!f.seIgen;
     visaVy('spelvy');
     visaPoang();
+    vackRitning(); // L5: nytt tecken, slingan ritar igen
   }
 
   $('seIgen').addEventListener('click', () => {
@@ -708,6 +713,7 @@ function starta() {
     // Se igen ger halva nivåns fart.
     t = 0; fart = r.fart * (spel.fraga.svarighet ? spel.fraga.svarighet.fart : 1);
     sortT = 0; // H4: sortens fart (Snabbare) börjar om; den multipliceras med den halva farten
+    vackRitning(); // L5: tecknet spelas igen
   });
 
   // R10 (sprint 79): kort blixt över skärmen, mint RÄTT! eller korall FEL!, cirka 400 ms.
@@ -918,19 +924,25 @@ function starta() {
   if (scen) {
     new ResizeObserver(([e]) => {
       const w = Math.round(e.contentRect.width);
-      if (w > 0) scen.storlek(w, w);
+      if (w > 0) { scen.storlek(w, w); vackRitning(); } // L5: ny storlek ritas om en gång
     }).observe(duk);
+    // L5: slingan begär inga bildrutor när sidan är dold eller när tecknet har spelats klart
+    // (Ritpaus.behoverRita). vackRitning startar den igen vid nytt innehåll och när sidan syns.
+    const RP = window.Ritpaus;
+    let ritar = false;
     const loop = (nu) => {
       const dt = forraTid ? Math.min(0.1, (nu - forraTid) / 1000) : 0;
       forraTid = nu;
+      let slut = null;
       if (spel && spel.fraga && !$('spelvy').hidden) {
         const tl = tidslinjer[spel.fraga.tecken];
         // H4: sortens visning. Farten multipliceras med nivåns fart (och Se igens halva fart).
         sortT += dt;
         const sv = sortVisning();
         const totFart = fart * sv.fart;
-        t += dt * totFart;
-        if (t > tl.total + 0.35) t = 0;
+        // L5: tecknet spelas en gång och figuren står sedan still i slutläget (ingen omstart här).
+        slut = tl.total + 0.35;
+        t = Math.min(slut, t + dt * totFart);
         // K4: samma undanflyttning som motor/index.html (brätte in, skärm upp, hår bakåt vid huvudet).
         const undan = window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(recept[spel.fraga.tecken]) } : {};
         const val = Object.assign({ zoom: 0.96, vy: vinkel + sv.vinkel }, undan); // vy: vinkel i grader runt y-axeln
@@ -938,9 +950,17 @@ function starta() {
         window.__visning = { sort: sortId, spegel: !!val.spegel, vy: val.vy, sortVinkel: sv.vinkel, fart: totFart, sortFart: sv.fart };
         scen.visa(tl, t, val);
       }
+      if (RP.behoverRita({ dold: document.hidden, slut, t })) requestAnimationFrame(loop);
+      else ritar = false;
+    };
+    vackRitning = () => {
+      if (ritar || document.hidden) return;
+      ritar = true;
+      forraTid = 0; // ingen tidshopp efter pausen
       requestAnimationFrame(loop);
     };
-    requestAnimationFrame(loop);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) vackRitning(); });
+    vackRitning();
   }
   visaStart();
 }
