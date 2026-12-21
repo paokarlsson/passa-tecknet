@@ -2508,13 +2508,25 @@
     "K-0046",
     "K-0052"
    ],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T10:18:17.072Z",
    "start": "2026-12-21T11:22:39.375Z",
    "spar": 1,
-   "modell": "opus"
+   "modell": "opus",
+   "not": "Pussla meningen går nu att välja i spelet och testerna är gröna (test/h10-spel.test.js med 11 tester, plus h8-spel, h10-pussla, h3-spel och h4-spel). Sorten heter RUNDSORTER.pussla i app/sorter.js och finns i sortvalet i app/index.html. Tecknaren spelar hela meningen, spelaren lägger tecknen i ordning med vanliga knappar, Ångra och Kolla ordningen, och får rätt (+2 p) eller fel med den rätta ordn…",
+   "varv": 38,
+   "usd": 0.9322,
+   "tokens": {
+    "in": 34,
+    "skapad": 57875,
+    "last": 647262,
+    "ut": 16982
+   },
+   "minuter": 4.3,
+   "commit": "1e643a6",
+   "slut": "2026-12-21T11:26:59.739Z"
   },
   {
    "id": "K-0059",
@@ -2543,10 +2555,25 @@
    "storlek_min": 15,
    "svar": true,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "granskare",
-   "skapad": "2026-12-21T10:48:36.755Z"
+   "skapad": "2026-12-21T10:48:36.755Z",
+   "start": "2026-12-21T11:26:59.742Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Med Snabbare och snabbare spelas tecknet nu om och om igen medan sortT fortsätter att räkna, ända tills ett helt varv har spelats i fart 1. Sedan står figuren still som L5 kräver, medan Vanlig och Spegeln fortfarande spelas en gång. Beslutet ligger i den nya funktionen Sorter.spelaOm, som slingan i app/index.html anropar, och sortens beskrivning är ändrad så att den stämmer. Nya tester i h4-spel …",
+   "varv": 27,
+   "usd": 0.4905,
+   "tokens": {
+    "in": 24,
+    "skapad": 32526,
+    "last": 289066,
+    "ut": 8619
+   },
+   "minuter": 3.3,
+   "commit": "991fcc7",
+   "slut": "2026-12-21T11:30:14.901Z"
   },
   {
    "id": "K-0060",
@@ -2573,13 +2600,25 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T11:20:34.495Z",
    "start": "2026-12-21T11:21:35.722Z",
    "spar": 2,
-   "modell": "opus"
+   "modell": "opus",
+   "not": "Jag har byggt app/granska.js som en ren UMD-modul. Den har funktioner för att godkänna, underkänna (kommentar krävs), skicka till omgranskning (fältet omgranskas låser tecknet så att bara samma granskare kan granska igen), bedöma munnen för sig, läsa historiken, slå ihop flera granskares svar och exportera som JSON, och varje beslut sparas i historiken. I motor/validera.js godtar valideraGranskni…",
+   "varv": 17,
+   "usd": 0.6029,
+   "tokens": {
+    "in": 14,
+    "skapad": 38283,
+    "last": 187256,
+    "ut": 12957
+   },
+   "minuter": 1.8,
+   "commit": "1e6734b",
+   "slut": "2026-12-21T11:23:22.129Z"
   },
   {
    "id": "K-0061",
@@ -2606,10 +2645,25 @@
    "efter": [
     "K-0060"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:20:34.495Z"
+   "skapad": "2026-12-21T11:20:34.495Z",
+   "start": "2026-12-21T11:23:22.131Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Granska-sidan har nu samma Utkast-märke och lexikonlänk som spelvyn via app/spel.js, och ett test kontrollerar det; de två röda testerna är gröna igen, liksom pwa-, utkast- och f2-testerna (33 av 33), där de 2 webbläsartesterna i f2 faktiskt kördes. Observera: punkten sa att app/sw.js inte skulle röras, men grindens L5-test kräver att varje sida i app/ ligger i precachen, så jag lade till './gran…",
+   "varv": 42,
+   "usd": 1.7783,
+   "tokens": {
+    "in": 56,
+    "skapad": 55326,
+    "last": 1084834,
+    "ut": 19921
+   },
+   "minuter": 2.9,
+   "commit": "bf8ce26",
+   "slut": "2026-12-21T11:26:18.711Z"
   },
   {
    "id": "K-0062",
@@ -2636,10 +2690,25 @@
    "storlek_min": 6,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:20:34.495Z"
+   "skapad": "2026-12-21T11:20:34.495Z",
+   "start": "2026-12-21T11:26:18.714Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Jag lade till axe-kontroller för om.html, svarast.html och personer.html i test/m6-axe.test.js och kontroller av vågrät rullning i 320x640 för samma tre sidor i test/m6-reflow.test.js. Testerna hoppar över på samma sätt som de befintliga när Playwright saknas. Båda testfilerna är gröna, och de nya testerna kördes på riktigt i Chromium utan att hoppas över, så de tre sidorna behövde inga rättelser.",
+   "varv": 12,
+   "usd": 0.2295,
+   "tokens": {
+    "in": 10,
+    "skapad": 20473,
+    "last": 78012,
+    "ut": 2502
+   },
+   "minuter": 2.1,
+   "commit": "cb04aa5",
+   "slut": "2026-12-21T11:28:24.145Z"
   },
   {
    "id": "K-0063",
@@ -2667,10 +2736,13 @@
    "efter": [
     "K-0054"
    ],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:20:34.495Z"
+   "skapad": "2026-12-21T11:20:34.495Z",
+   "start": "2026-12-21T11:30:14.904Z",
+   "spar": 1,
+   "modell": "opus"
   },
   {
    "id": "K-0064",
@@ -2698,10 +2770,25 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:20:34.495Z"
+   "skapad": "2026-12-21T11:20:34.495Z",
+   "start": "2026-12-21T11:28:24.148Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Meningsformatet i motor/mening.js har två nya fält: `paus` (en lista med `{ fore, tid }`) och `slut` (hur länge sista tecknet hålls). Om de inte anges blir det en paus på 0,15 s före sista tecknet när meningen har minst tre tecken, och ett slut på 0,25 s. Under en paus står händerna still och allt efter skjuts fram i tidslinjen, och ogiltiga värden avvisas av valideringen. Fälten finns i tre meni…",
+   "varv": 25,
+   "usd": 0.718,
+   "tokens": {
+    "in": 24,
+    "skapad": 44152,
+    "last": 377831,
+    "ut": 14455
+   },
+   "minuter": 2.3,
+   "commit": "b65d26a",
+   "slut": "2026-12-21T11:30:44.652Z"
   },
   {
    "id": "K-0065",
@@ -2724,10 +2811,25 @@
    "storlek_min": 5,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:20:34.495Z"
+   "skapad": "2026-12-21T11:20:34.495Z",
+   "start": "2026-12-21T11:30:44.655Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Jag har byggt app/svaraitecken.js som en ren modul i samma stil som fragaellerinte.js. Den väljer ja/nej-frågor ur meningar.json, alltså meningar med frågeansikte 'lyft' som slutar på '?', och har funktioner för nytt spel, ny runda (nyRunda), domarens beslut (doma) och poäng; samma fråga kommer aldrig två gånger i rad. Svararen får en poäng när domaren säger att svaret stämde, och domaren får en …",
+   "varv": 10,
+   "usd": 0.2154,
+   "tokens": {
+    "in": 8,
+    "skapad": 11757,
+    "last": 35839,
+    "ut": 5709
+   },
+   "minuter": 0.7,
+   "commit": "7682fa9",
+   "slut": "2026-12-21T11:31:28.943Z"
   },
   {
    "id": "K-0066",
@@ -2750,10 +2852,25 @@
    "storlek_min": 5,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:20:34.495Z"
+   "skapad": "2026-12-21T11:20:34.495Z",
+   "start": "2026-12-21T11:31:28.950Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Jag har byggt app/viskleken.js som en ren modul i samma stil som app/stafett.js, och den är inte inkopplad i spelet. Den har funktioner för start, nästa spelare, alternativ och slutresultat samt några hjälpfunktioner för vem som har turen och vad spelaren ser: bara första spelaren ser mobilen, de andra ser föregående spelare. Alternativen tar felsvar ur samma kategori först, och test/g11-viskleke…",
+   "varv": 10,
+   "usd": 0.2672,
+   "tokens": {
+    "in": 14,
+    "skapad": 14925,
+    "last": 91875,
+    "ut": 6469
+   },
+   "minuter": 0.9,
+   "commit": "7ab6c3c",
+   "slut": "2026-12-21T11:32:20.432Z"
   },
   {
    "id": "K-0067",
@@ -2778,10 +2895,13 @@
    "storlek_min": 6,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:20:34.495Z"
+   "skapad": "2026-12-21T11:20:34.495Z",
+   "start": "2026-12-21T11:32:20.436Z",
+   "spar": 2,
+   "modell": "opus"
   },
   {
    "id": "K-0068",
