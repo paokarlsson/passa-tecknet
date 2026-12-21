@@ -916,12 +916,51 @@
     (spar.svang || []).forEach((s) => {
       if (t <= s.a || t >= s.b) return;
       const x = (t - s.a) / (s.b - s.a), sv = HUVUD_SVANG[s.rorelse];
-      const ton = Math.min(1, x / 0.2, (1 - x) / 0.2);               // tonas in och ut
-      const y = sv.amp * ton * Math.sin(2 * Math.PI * sv.perioder * x);
+      // tonas in och ut; C8: frasspår har egen perioder och tonar under s.ton sekunder
+      const ton = s.ton ? Math.min(1, (t - s.a) / s.ton, (s.b - t) / s.ton) : Math.min(1, x / 0.2, (1 - x) / 0.2);
+      const y = sv.amp * ton * Math.sin(2 * Math.PI * (s.perioder || sv.perioder) * x);
       if (s.rorelse === 'nick') v.nick += Math.abs(y);                // nedåtrörelser
       else v.vrid += y;
     });
     return v;
+  }
+
+  /**
+   * C8: huvudspår över en hel fras. recepter spelas i följd, vart och ett under sin
+   * kompilerade total (tecken i startar vid summan av de föregåendes total).
+   * lage är ett rörelseläge ur HUVUDLAGE ('skaka' eller 'nick') som läggs från första
+   * tecknets slagstart till sista tecknets slagslut. Tecknens egna huvudlägen (luta, fram ...)
+   * behålls förskjutna i tid; deras egna svängningar behålls där frasrörelsen inte gäller.
+   * Före och efter frasrörelsen är huvudet neutralt (om tecknen inte säger annat).
+   * Returnerar spåret (för huvudVid) med spar.total och spar.delar = [{ start, slut }].
+   */
+  function frasHuvud(recepter, lage) {
+    const p = HUVUDLAGE[lage];
+    if (!p || !p.rorelse) throw new Error('Okänt huvudläge för fras: ' + lage);
+    const neutral = HUVUDLAGE.neutral, spar = [{ t: 0, p: neutral }], egna = [];
+    spar.svang = []; spar.delar = [];
+    let off = 0, a = null, b = 0;
+    (recepter || []).forEach((r) => {
+      const tl = kompilera(r);
+      spar.delar.push({ start: off, slut: off + tl.total });
+      if (a === null) a = off + tl.slagStart;
+      b = off + tl.slagSlut;
+      (tl.huvud || []).slice(1).forEach((k) => spar.push({ t: off + k.t, p: k.p }));
+      (tl.huvud.svang || []).forEach((s) => egna.push({ rorelse: s.rorelse, a: off + s.a, b: off + s.b }));
+      off += tl.total;
+    });
+    spar.total = off;
+    if (a === null || b <= a) return spar;
+    const sv = HUVUD_SVANG[p.rorelse];
+    const fart = sv.perioder / 0.8;                                  // ungefär som i ett tecken
+    spar.svang.push({ rorelse: p.rorelse, a, b, perioder: Math.max(sv.perioder, Math.round((b - a) * fart) + 0.5), ton: 0.15 });
+    // Egna svängningar: bara delarna utanför frasrörelsen.
+    egna.forEach((s) => {
+      if (s.a < a) spar.svang.push({ rorelse: s.rorelse, a: s.a, b: Math.min(s.b, a) });
+      if (s.b > b) spar.svang.push({ rorelse: s.rorelse, a: Math.max(s.a, b), b: s.b });
+    });
+    spar.svang = spar.svang.filter((s) => s.b - s.a > 1e-6);
+    return spar;
   }
 
   /**
@@ -1251,5 +1290,5 @@
 
   // B20: lägen som ett steg kan ta kontakt mot (alla LAGE-nycklar plus den andra handen).
   const kontaktNycklar = Object.freeze(Object.keys(LAGE).concat('andra'));
-  root.Tecken = { fingerSving, FINGERARTER, kontaktNycklar, kompilera, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, huvudVid, HUVUDLAGE, foljHuvud, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
+  root.Tecken = { fingerSving, FINGERARTER, kontaktNycklar, kompilera, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, huvudVid, frasHuvud, HUVUDLAGE, foljHuvud, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
 })(typeof window !== 'undefined' ? window : globalThis);
