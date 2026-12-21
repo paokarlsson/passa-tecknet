@@ -584,10 +584,31 @@ function ritaMun(c, p, farg) {
     c.beginPath(); c.moveTo(cx - hw * 0.82, y + h + 1); c.quadraticCurveTo(cx, y + h + 3.2, cx + hw * 0.82, y + h + 1);
     c.lineWidth = lapp * 0.85; c.stroke();
   }
-  if (p.ki > 0.15) {                                     // uppblåsta kinder
-    c.strokeStyle = farg.linje; c.lineWidth = 1.1;
-    for (const s of [-1, 1]) { c.beginPath(); c.arc(cx + s * (hw + 2), y0, 7 * p.ki, s > 0 ? -1 : Math.PI - 1, s > 0 ? 1 : Math.PI + 1); c.stroke(); }
+  const kinder = kindMarkering(p.ki, cx, y0, hw);
+  if (kinder.length) {
+    c.strokeStyle = farg.linje;
+    for (const d of kinder) {
+      c.lineWidth = d.bredd; c.beginPath();
+      if (d.typ === 'bage') c.arc(d.x, d.y, d.r, d.fran, d.till);
+      else { c.moveTo(d.x0, d.y0); c.quadraticCurveTo(d.kx, d.ky, d.x1, d.y1); }
+      c.stroke();
+    }
   }
+}
+
+/** C6: kindmarkeringen i närbilden som en ren lista med drag (mm på munduken).
+ *  ki > 0.15: uppblåsta kinder, bågar som buktar utåt. ki < -0.1: insugna kinder, kindlinjer
+ *  som buktar inåt mot munnen och blir längre, djupare och tjockare ju starkare ki är. Annars inget. */
+export function kindMarkering(ki, cx, y0, hw) {
+  const ut = [];
+  if (!(Math.abs(ki) > 0)) return ut;
+  if (ki > 0.15) {
+    for (const s of [-1, 1]) ut.push({ typ: 'bage', s, x: cx + s * (hw + 2), y: y0, r: 7 * ki, fran: s > 0 ? -1 : Math.PI - 1, till: s > 0 ? 1 : Math.PI + 1, bredd: 1.1 });
+  } else if (ki < -0.1) {
+    const k = Math.min(1.5, -ki), x = hw + 5, h = 9 * k, djup = 5 * k;
+    for (const s of [-1, 1]) ut.push({ typ: 'kurva', s, x0: cx + s * x, y0: y0 - h, kx: cx + s * (x - djup), ky: y0, x1: cx + s * x, y1: y0 + h, bredd: 0.6 + 0.7 * k });
+  }
+  return ut;
 }
 
 // ------------------------------------------------------------------ scenen
