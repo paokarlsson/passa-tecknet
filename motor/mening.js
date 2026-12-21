@@ -1,0 +1,152 @@
+/* D1: meningsformat. En mening är en lista av tecken plus spår för ansikte, huvud och blick
+ * över hela meningen. Formatet beskrivs i docs/meningsformat.md.
+ *
+ *   { id, svenska, tecken: [id…], ansikte?: [spann], huvud?: [spann], blick?: [spann] }
+ *   spann = { lage, fran, till }   (fran och till är index i tecken, till ingår)
+ *
+ * ansikte tar lägen ur Tecken.BRYNLAGE, huvud ur Tecken.HUVUDLAGE och blick ur Tecken.BLICKLAGE.
+ * Kräver motor/engine.js (root.Tecken). Sätter root.Mening = { valideraMening, valideraAlla,
+ * tidslinje, SPAR, RAMP } och module.exports i Node.
+ */
+(function (root) {
+  const T = root.Tecken || (typeof require === 'function' ? (require('./engine.js'), root.Tecken) : null);
+  const RAMP = 0.12;                       // tonas in och ut som tecknens egna spår
+  const SPAR = {
+    ansikte: { tabell: 'BRYNLAGE', falt: 'bryn', neutral: 'neutral' },
+    huvud: { tabell: 'HUVUDLAGE', falt: 'huvud', neutral: 'neutral' },
+    blick: { tabell: 'BLICKLAGE', falt: 'blick', neutral: 'betraktare' },
+  };
+
+  function standardRecept(val) {
+    if (val && val.recept) return val.recept;
+    if (root.TeckenRecept) return root.TeckenRecept;
+    if (typeof require === 'function') return require('../data/tecken.json');
+    return {};
+  }
+  const egen = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const heltal = (x) => typeof x === 'number' && Number.isInteger(x);
+
+  /** Returnerar en lista med fel (tom när meningen är giltig). */
+  function valideraMening(m, val) {
+    const recept = standardRecept(val), fel = [];
+    if (!m || typeof m !== 'object' || Array.isArray(m)) return ['mening: måste vara ett objekt'];
+    const namn = typeof m.id === 'string' && m.id ? m.id : '(utan id)';
+    const f = (s) => fel.push(namn + ': ' + s);
+    if (typeof m.id !== 'string' || !m.id) f('id: måste vara en icke-tom text');
+    if (typeof m.svenska !== 'string' || !m.svenska) f('svenska: måste vara en icke-tom text');
+    if (!Array.isArray(m.tecken) || !m.tecken.length) {
+      f('tecken: måste vara en lista med minst ett tecken-id');
+    } else {
+      m.tecken.forEach((id, i) => {
+        if (typeof id !== 'string' || !egen(recept, id)) f(`tecken[${i}]: okänt tecken-id "${id}" (finns inte i tecken.json)`);
+      });
+    }
+    const n = Array.isArray(m.tecken) ? m.tecken.length : 0;
+    for (const k of Object.keys(m)) {
+      if (!['id', 'svenska', 'tecken', 'ansikte', 'huvud', 'blick'].includes(k)) f(`${k}: okänt fält`);
+    }
+    for (const [spar, def] of Object.entries(SPAR)) {
+      if (m[spar] === undefined) continue;
+      if (!Array.isArray(m[spar])) { f(`${spar}: måste vara en lista med spann`); continue; }
+      const tabell = T[def.tabell], giltiga = [];
+      m[spar].forEach((s, i) => {
+        const v = `${spar}[${i}]`;
+        if (!s || typeof s !== 'object') { f(`${v}: måste vara ett objekt { lage, fran, till }`); return; }
+        let ok = true;
+        if (typeof s.lage !== 'string' || !egen(tabell, s.lage)) {
+          f(`${v}.lage: okänt läge "${s.lage}", tillåtna är ${Object.keys(tabell).join(', ')}`); ok = false;
+        }
+        if (!heltal(s.fran) || !heltal(s.till)) {
+          f(`${v}: fran och till måste vara heltal, fick ${s.fran} och ${s.till}`); ok = false;
+        } else if (s.fran < 0 || s.till >= n || s.fran > s.till) {
+          f(`${v}: spannet ${s.fran}–${s.till} ligger utanför meningen (index 0–${n - 1}, fran ≤ till)`); ok = false;
+        }
+        if (ok) giltiga.push({ s, i });
+      });
+      giltiga.sort((a, b) => a.s.fran - b.s.fran);
+      for (let j = 1; j < giltiga.length; j++) {
+        if (giltiga[j].s.fran <= giltiga[j - 1].s.till) f(`${spar}[${giltiga[j].i}]: överlappar ${spar}[${giltiga[j - 1].i}]`);
+      }
+    }
+    return fel;
+  }
+
+  /** Validerar en lista eller ett { meningar: [...] }-objekt. Returnerar alla fel. */
+  function valideraAlla(lista, val) {
+    const ms = Array.isArray(lista) ? lista : (lista && lista.meningar) || [];
+    const fel = [], sedda = new Set();
+    ms.forEach((m) => {
+      fel.push(...valideraMening(m, val));
+      if (m && typeof m.id === 'string') {
+        if (sedda.has(m.id)) fel.push(m.id + ': id finns redan');
+        sedda.add(m.id);
+      }
+    });
+    return fel;
+  }
+
+  // Senaste nyckelns läge vid t (stegvis; räcker för kanterna kring ett spann).
+  function lageVid(spar, t, neutral) {
+    let p = neutral;
+    for (const n of spar) if (n.t <= t + 1e-9) p = n.p;
+    return p;
+  }
+  // Ersätter spåret inom [a − RAMP, b + RAMP] med läget p för varje spann.
+  function lagg(spar, spann, neutral) {
+    let ut = spar.slice();
+    for (const { a, b, p } of spann) {
+      const fore = lageVid(ut, a - RAMP, neutral), efter = lageVid(ut, b + RAMP, neutral);
+      ut = ut.filter((n) => n.t < a - RAMP - 1e-9 || n.t > b + RAMP + 1e-9);
+      ut.push({ t: Math.max(0, a - RAMP), p: fore }, { t: a, p }, { t: b, p }, { t: b + RAMP, p: efter });
+      ut.sort((x, y) => x.t - y.t);
+    }
+    return ut;
+  }
+
+  /**
+   * Bygger meningens tidslinje: tecknen kedjas (Tecken.kedja, B13) och spåren läggs ovanpå.
+   * Ett spann gäller från tecknet frans slagstart till tecknet tills slagslut.
+   * Huvudets rörelselägen (nick, skaka) byggs med Tecken.frasHuvud (C8) och läggs i huvud.svang.
+   * Kastar ett fel med alla valideringsfel om meningen är ogiltig.
+   * Returnerar kedjans tidslinje med mening (id) och spann = { ansikte, huvud, blick } i sekunder.
+   */
+  function tidslinje(m, val) {
+    const fel = valideraMening(m, val);
+    if (fel.length) throw new Error('Ogiltig mening:\n' + fel.join('\n'));
+    const recept = standardRecept(val);
+    const lista = m.tecken.map((id) => recept[id]);
+    const tl = T.kedja(lista, val);
+    const spann = { ansikte: [], huvud: [], blick: [] };
+    for (const [spar, def] of Object.entries(SPAR)) {
+      const tabell = T[def.tabell], neutral = tabell[def.neutral];
+      const tid = (m[spar] || []).map((s) => ({
+        lage: s.lage, fran: s.fran, till: s.till,
+        a: tl.delar[s.fran].slagStart, b: tl.delar[s.till].slagSlut,
+      }));
+      spann[spar] = tid;
+      const statiska = tid.filter((s) => !tabell[s.lage].rorelse).map((s) => ({ a: s.a, b: s.b, p: tabell[s.lage] }));
+      const svang = (tl[def.falt] && tl[def.falt].svang) || [];
+      const nytt = lagg(tl[def.falt] || [], statiska, neutral);
+      if (spar === 'huvud') {
+        nytt.svang = svang.slice();
+        tid.filter((s) => tabell[s.lage].rorelse).forEach((s) => {
+          // C8 bygger frasrörelsen; vi tar dess täthet och lägger den på kedjans tider.
+          const fras = T.frasHuvud(lista.slice(s.fran, s.till + 1), s.lage);
+          const r = fras.svang[0];
+          const tathet = r ? r.perioder / Math.max(1e-6, r.b - r.a) : 2.5 / 0.8;
+          const perioder = Math.max(r ? Math.min(r.perioder, 2.5) : 2.5, Math.round((s.b - s.a) * tathet) + 0.5);
+          nytt.svang = nytt.svang.filter((x) => x.b <= s.a || x.a >= s.b);
+          nytt.svang.push({ rorelse: tabell[s.lage].rorelse, a: s.a, b: s.b, perioder, ton: r ? r.ton : 0.15 });
+        });
+      }
+      tl[def.falt] = nytt;
+    }
+    tl.mening = m.id;
+    tl.spann = spann;
+    return tl;
+  }
+
+  const api = { valideraMening, valideraAlla, tidslinje, SPAR, RAMP };
+  root.Mening = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,26 @@
+{
+ "meningar": [
+  {
+   "id": "jag-dricka-inte-kaffe",
+   "svenska": "Jag dricker inte kaffe.",
+   "tecken": ["jag", "kaffe", "dricka", "inte"],
+   "huvud": [{ "lage": "skaka", "fran": 1, "till": 3 }]
+  },
+  {
+   "id": "vad-namn-du",
+   "svenska": "Vad heter du?",
+   "tecken": ["namn", "du", "vad"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+   "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+  },
+  {
+   "id": "du-hund-bra",
+   "svenska": "Är din hund snäll?",
+   "tecken": ["du", "hund", "bra"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 2 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 2 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  }
+ ]
+}
