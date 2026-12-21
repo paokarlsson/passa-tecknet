@@ -233,7 +233,7 @@
    "id": "K-0055",
    "titel": "Rätta röda tester efter tåg 3",
    "backlogg": [],
-   "beskrivning": "Hela sviten är röd på grenen, så ingenting kan levereras förrän det är rättat. Var och en av de senaste punkterna var grön för sig, så felet ligger troligen i hur de samverkar. Se git log för de senaste ändringarna. Utskrift från tåget:\n\nRÖTT: 3 av 1306 föll (86 s) - M6: om.html länkar tillbaka till spelet, och index/plugg länkar inte till om.html än (test/m6-om.test.js:77:1): index.html länkar till om.html - index.html sätter .pop på turkortet och vinnarkortet (test/r10-pop.test.js:49:1): Expected values to be strictly equal: 3 !== 4 - R6: svårigheten är en radiogrupp med Lätt, Medel och Svår (test/startskarm.test.js:46:1): Expected values to be strictly equal: 2 !== 1",
+   "beskrivning": "Hela sviten är röd på grenen, så ingenting kan levereras förrän det är rättat. Var och en av de senaste punkterna var grön för sig, så felet ligger troligen i hur de samverkar. Se git log för de senaste ändringarna. Utskrift från tåget:\n\nRÖTT: 4 av 1340 föll (86 s) - M6: om.html länkar tillbaka till spelet, och index/plugg länkar inte till om.html än (test/m6-om.test.js:77:1): index.html länkar till om.html - index.html sätter .pop på turkortet och vinnarkortet (test/r10-pop.test.js:49:1): Expected values to be strictly equal: 3 !== 4 - R6: svårigheten är en radiogrupp med Lätt, Medel och Svår (test/startskarm.test.js:46:1): Expected values to be strictly equal: 2 !== 1 - pluggvyn: finns den använder den samma märke och lexikonlänk som spelvyn (test/utkast.test.js:125:1): app/svarast.html: pluggvyn saknar utkastmärket",
    "klart_nar": [
     "De tester som föll är gröna",
     "Inget test är borttaget eller avstängt för att bli grönt"
@@ -249,7 +249,8 @@
    "tester": [
     "test/m6-om.test.js",
     "test/r10-pop.test.js",
-    "test/startskarm.test.js"
+    "test/startskarm.test.js",
+    "test/utkast.test.js"
    ],
    "storlek_min": 8,
    "svar": true,
