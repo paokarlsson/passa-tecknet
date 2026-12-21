@@ -173,6 +173,9 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <option value="svaraitecken">Svara i tecken</option>
         <!-- B11: Bokstavera (Sorter.RUNDSORTER.bokstavera): tecknaren stavar ett ord med handalfabetet. -->
         <option value="bokstavera">Bokstavera</option>
+        <!-- H2: Bara munnen (Sorter.RUNDSORTER.baramunnen): munnen i närbild utan händer. Valet öppnas av
+             skriptet först när BaraMunnen.garAttSpela(recept) är true. -->
+        <option value="baramunnen" id="sort-baramunnen" disabled hidden>Bara munnen</option>
       </select>
       <p class="hint" id="sort-text"></p>
       <label class="kryss" for="doljUtkast"><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
@@ -351,6 +354,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script src="./fragaellerinte.js"></script>
 <script src="./svaraitecken.js"></script>
 <script src="./bokstavera.js"></script>
+<script src="./baramunnen.js"></script>
 <script src="./pussla.js"></script>
 <script src="./vadsager.js"></script>
 <script src="./sorter.js"></script>
@@ -448,8 +452,14 @@ function starta() {
   const harEgen = (o, id) => !!o && Object.prototype.hasOwnProperty.call(o, id);
   const sortInfo = (id) => (!Sort ? null : harEgen(Sort.SORTER, id) ? Sort.SORTER[id]
     : harEgen(Sort.RUNDSORTER, id) ? Sort.RUNDSORTER[id] : null);
+  // H2: Bara munnen kan väljas först när tillräckligt många tecken har mun (BaraMunnen.garAttSpela).
+  {
+    const val = $('sort-baramunnen');
+    const gar = !!Sort && Sort.baraMunnenGarAttSpela(recept);
+    if (val) { val.disabled = !gar; val.hidden = !gar; }
+  }
   const visaSortText = () => {
-    if (!sortInfo(sortVal.value)) sortVal.value = 'vanlig';
+    if (!sortInfo(sortVal.value) || (sortVal.value === 'baramunnen' && $('sort-baramunnen').disabled)) sortVal.value = 'vanlig';
     const info = sortInfo(sortVal.value);
     $('sort-text').textContent = info ? info.beskrivning : '';
   };
@@ -558,6 +568,19 @@ function starta() {
     f.alternativ = r.alternativ.slice();
     f.tecken = r.ord;
     f.bokstavera = { ord: r.ord, bokstaver: r.bokstaver.slice() };
+    return true;
+  }
+  // H2: Bara munnen. Facit är ett vanligt tecken med mun och alternativen är fyra tecken-id:n (knapparna
+  // visar orden), så S.svara rättar som vanligt. Rundan ritas i närbild på munnen utan händer.
+  /** Gör om frågan till en Bara munnen-runda. Returnerar false (vanlig runda) när det inte går. */
+  function gorBaraMunnen(f) {
+    const s = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.baramunnen ? Sort.RUNDSORTER.baramunnen : null;
+    const r = s ? s.valj(recept, Math.random) : null;
+    if (!r || !r.facit || !Array.isArray(r.alternativ) || r.alternativ.length !== 4
+      || !r.alternativ.every((x) => recept[x.id]) || !tidslinjer[r.facit.id]) { delete f.baraMunnen; return false; }
+    f.alternativ = r.alternativ.map((x) => x.id);
+    f.tecken = r.facit.id;
+    f.baraMunnen = { facit: r.facit.id, ord: r.facit.ord };
     return true;
   }
   /** Ordet för ett tecken i meningen (receptets ord, annars id). */
@@ -1194,6 +1217,8 @@ function starta() {
     if (sortId === 'svaraitecken') gorSvaraITecken(f);
     // B11: med Bokstavera stavar tecknaren ett ord; utan handalfabetet blir rundan vanlig.
     if (sortId === 'bokstavera') gorBokstavera(f);
+    // H2: med Bara munnen visas munnen i närbild utan händer; utan tecken med mun blir rundan vanlig.
+    if (sortId === 'baramunnen') gorBaraMunnen(f);
     visaFraga(f);
     spara();
   }
@@ -1212,7 +1237,7 @@ function starta() {
     // H10: och en pusselrunda som föll tillbaka.
     const info = sortId !== 'vanlig' && (sortId !== 'udda' || f.udda) && (sortId !== 'vadsager' || f.vadsager)
       && (sortId !== 'pussla' || f.pussla) && (sortId !== 'fragaellerinte' || f.fragaellerinte)
-      && (sortId !== 'svaraitecken' || f.svaraitecken) && (sortId !== 'bokstavera' || f.bokstavera) ? sortInfo(sortId) : null;
+      && (sortId !== 'svaraitecken' || f.svaraitecken) && (sortId !== 'bokstavera' || f.bokstavera) && (sortId !== 'baramunnen' || f.baraMunnen) ? sortInfo(sortId) : null;
     const sortNamn = info ? info.namn : '';
     $('poang-sort').textContent = sortNamn ? `Sort: ${sortNamn}` : '';
     $('poang-sort').hidden = !sortNamn;
@@ -1224,6 +1249,7 @@ function starta() {
     window.__fragaellerinte = f.fragaellerinte ? { mening: f.fragaellerinte.mening.id, original: f.fragaellerinte.original,
       fraga: f.fragaellerinte.fraga, ansikte: JSON.parse(JSON.stringify(f.fragaellerinte.mening.ansikte || [])) } : null;
     window.__svaraitecken = f.svaraitecken ? Object.assign({}, f.svaraitecken) : null;
+    window.__baramunnen = f.baraMunnen ? { facit: f.baraMunnen.facit, ord: f.baraMunnen.ord, alternativ: f.alternativ.slice() } : null;
     window.__bokstavera = f.bokstavera ? { ord: f.bokstavera.ord, bokstaver: f.bokstavera.bokstaver.slice(), alternativ: f.alternativ.slice() } : null;
     // F8: prickarna visas bara när ett enskilt recept ritas (inte i meningsrundor eller Bokstavera).
     if (window.Feedback) $('prickar').hidden = !window.Feedback.spelIndata({ fraga: f, ritas: ritasTecken(f), recept: recept[ritasTecken(f)], tecknare: null });
@@ -1483,6 +1509,10 @@ function starta() {
       // H10: beskedet säger den rätta ordningen.
       a.textContent = res.ratt ? `Rätt ordning! +${res.poang} p` : `Fel ordning, rätt är «${pusselFacit(f)}»`;
     }
+    else if (f && f.baraMunnen) {
+      // H2: beskedet säger vilket ord munnen sa.
+      a.textContent = res.ratt ? `Rätt! Munnen sa «${recept[res.facit].ord || res.facit}». +${res.poang} p` : `Fel, munnen sa «${recept[res.facit].ord || res.facit}»`;
+    }
     else if (f && f.bokstavera) {
       // B11: beskedet säger vilket ord som stavades.
       a.textContent = res.ratt ? `Rätt! Det stavades «${f.bokstavera.ord}». +${res.poang} p` : `Fel, det stavades «${f.bokstavera.ord}»`;
@@ -1684,12 +1714,14 @@ function starta() {
         // K4: samma undanflyttning som motor/index.html (brätte in, skärm upp, hår bakåt vid huvudet).
         const undan = !spel.fraga.bokstavera && recept[ritId] && window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(recept[ritId]) } : {};
         const val = { zoom: 0.96, vy: vinkel + sv.vinkel }; // vy: vinkel i grader runt y-axeln
+        if (spel.fraga.baraMunnen) val.baraMunnen = true; // H2: närbild på munnen, händer och armar dolda
         // L8: vänsterhänt speglar med samma val.spegel (Tecken.speglaPose) som Spegeln-sorten.
         // Spegeln speglar i förhållande till den vanliga visningen, så två speglingar tar ut varandra.
         if (!!sv.spegel !== !!installningar.vansterhant) val.spegel = true;
         window.__visning = { sort: sortId, spegel: !!val.spegel, vy: val.vy, sortVinkel: sv.vinkel, fart: totFart, sortFart: sv.fart, t, slut, varv: sortVarv, vansterhant: !!installningar.vansterhant, installningsFart: installningar.fart };
         if (spel.fraga.udda) window.__visning.udda = { visar: uddaVisar, tecken: ritId };
         if (spel.fraga.vadsager || spel.fraga.pussla || spel.fraga.fragaellerinte || spel.fraga.svaraitecken) window.__visning.mening = { id: tl.mening, total: tl.total, t };
+        if (spel.fraga.baraMunnen) window.__visning.baraMunnen = { facit: spel.fraga.baraMunnen.facit, ritad: !!val.baraMunnen };
         if (spel.fraga.bokstavera) window.__visning.bokstavera = { ord: spel.fraga.bokstavera.ord, total: tl.total, t };
         scen.visa(tl, t, Object.assign(val, undan));
         // H3: när ett av A–C har spelats klart börjar nästa från början.

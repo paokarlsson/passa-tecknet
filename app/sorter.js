@@ -330,6 +330,35 @@
     try { return B.skapaFraga(alfabet, standardSlump(slump)); } catch (e) { return null; }
   }
 
+  // ---- H2: Bara munnen ----
+
+  /** BaraMunnen (app/baramunnen.js): root.BaraMunnen i webbläsaren, require i Node. */
+  function hamtaBaraMunnen() {
+    if (root.BaraMunnen) return root.BaraMunnen;
+    if (typeof require === 'function') {
+      try { return require('./baramunnen.js'); } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  /**
+   * Bara munnen: väljer ett tecken med mun (facit) och fyra ordalternativ med BaraMunnen.kort ur
+   * recept (objekt id -> recept, som data/tecken.json). Returnerar {facit: {id, ord},
+   * alternativ: [{id, ord}]} eller null när sorten inte går att spela (BaraMunnen.garAttSpela är
+   * false eller app/baramunnen.js saknas). Samma slump ger samma val.
+   */
+  function baraMunnen(recept, slump) {
+    const B = hamtaBaraMunnen();
+    if (!B || !recept || !B.garAttSpela(recept)) return null;
+    try { return B.kort(recept, standardSlump(slump)); } catch (e) { return null; }
+  }
+
+  /** H2: går Bara munnen att spela med de här recepten? Index.html döljer valet annars. */
+  function baraMunnenGarAttSpela(recept) {
+    const B = hamtaBaraMunnen();
+    return !!B && !!recept && B.garAttSpela(recept);
+  }
+
   /**
    * Sorter som väljer rundans tecken i stället för att ändra visningen. Ligger utanför SORTER
    * eftersom de saknar visning(t, slump); visningen i spelet görs separat.
@@ -382,6 +411,14 @@
       beskrivning: 'Tecknaren stavar ett ord med handalfabetet. Välj rätt ord bland fyra.',
       valj: bokstavera,
     }),
+    // H2: app/index.html har 'baramunnen' i sortvalet (bara när BaraMunnen.garAttSpela). valj får recepten;
+    // tecknaren visas i närbild på munnen utan händer och spelaren väljer bland fyra ord.
+    baramunnen: Object.freeze({
+      id: 'baramunnen',
+      namn: 'Bara munnen',
+      beskrivning: 'Bara munnen visas i närbild, utan händer. Välj rätt ord bland fyra.',
+      valj: baraMunnen,
+    }),
   });
 
   const Sorter = {
@@ -389,6 +426,7 @@
     hamtaSort, visningFor, valjSpegelVy, snabbareFart, spelaOm,
     uddaFageln, receptForm, receptLage, vadSagerTecknaren,
     pusslaMeningen, teckenId, fragaEllerInte, svaraITecken, bokstavera,
+    baraMunnen, baraMunnenGarAttSpela,
   };
   root.Sorter = Sorter;
   if (typeof module !== 'undefined' && module.exports) module.exports = Sorter;
