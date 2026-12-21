@@ -41,6 +41,13 @@
  *     receptkartan ur data/tecken.json, som då först görs om med teckenMedKategori.
  *     Tomma ämnen tas inte med.
  *
+ * Upplåsning (J3):
+ * antalSomSitter(lador, tecken?) -> antal kort i låda 2 eller högre. Med tecken räknas bara
+ *     kort vars tecken finns kvar (kandaKort).
+ * oppnaKategorier(tecken, lador, ordning) -> de öppna kategorierna i ordningen. Den första är
+ *     alltid öppen; nästa öppnas när mer än hälften av tecknen i den förra sitter (låda 2+).
+ *     Exakt hälften räcker inte. En tom kategori spärrar inte nästa.
+ *
  * Nivån (I8): pluggläget följer nivån automatiskt med regeln i app/pluggniva.js. Ingen nivåväljare.
  * nivaGrupp(omfang, id) -> 'latt', 'medel' eller 'svar'. Samma härledning som spelet (G12 i
  *     spel.js): tecknets nivå ur omfang.json (PassaSpel.nivaForTecken) läggs i den grupp
@@ -246,6 +253,46 @@
     return (lador || []).filter((k) => k && typeof k.id === 'string' && !idn.has(tolkaKortnyckel(k.id).id));
   }
 
+  // --- J3: tecken som sitter och upplåsta kategorier (ingen ändring i gränssnittet än). ---
+  const SITTER_FRAN_LADA = 2;
+
+  /** Sant när kortet ligger i låda 2 eller högre. */
+  function kortSitter(k) {
+    return !!k && Number.isFinite(k.lada) && k.lada >= SITTER_FRAN_LADA;
+  }
+
+  /** Antal kort i låda 2 eller högre. Med tecken räknas bara kort vars tecken finns kvar. */
+  function antalSomSitter(lador, tecken) {
+    let kort = Object.values(kortKarta(lador));
+    if (tecken !== undefined) kort = kandaKort(kort, tecken);
+    return kort.filter(kortSitter).length;
+  }
+
+  /** De öppna kategorierna i ordningens ordning. Första är alltid öppen; nästa öppnas när mer än
+   *  hälften av tecknen i den förra sitter (tecknets kort, nyckel id, i låda 2+). En tom kategori
+   *  spärrar inte: är den öppen är nästa också öppen. ordning: id-lista eller [{ id }]. */
+  function oppnaKategorier(tecken, lador, ordning) {
+    const kort = kortKarta(lador);
+    const per = Object.create(null);
+    for (const t of tecken || []) {
+      if (!t || typeof t.id !== 'string') continue;
+      const kat = t.kategori || OVRIGT;
+      const r = per[kat] || (per[kat] = { antal: 0, sitter: 0 });
+      r.antal++;
+      if (kortSitter(kort[t.id])) r.sitter++;
+    }
+    const idn = (ordning || []).map((o) => (typeof o === 'string' ? o : o && o.id)).filter((x) => typeof x === 'string');
+    const ut = [];
+    for (let i = 0; i < idn.length; i++) {
+      if (i > 0) {
+        const r = per[idn[i - 1]];
+        if (r && r.antal > 0 && r.sitter * 2 <= r.antal) break;
+      }
+      ut.push(idn[i]);
+    }
+    return ut;
+  }
+
   // --- I8: nivån följer pluggandet automatiskt. ---
   const NIVANAMN = Object.freeze({ latt: 'Lätt', medel: 'Medel', svar: 'Svår' });
   const GRUPPNYCKEL = Object.freeze({ 'Lätt': 'latt', 'Medel': 'medel', 'Svår': 'svar' });
@@ -409,6 +456,7 @@
     NIVANAMN, nivaGrupp, teckenMedNiva, valjNya, ovningsTecken, nivaRad,
     NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, kategoriEtikett, kategoriChips, kortRaknare, tolkaSparat, sparatTillText,
     kortForTecken, omgang, svagaste, behoverPaus, uppdateraLador, kandaKort, vilandeKort,
+    antalSomSitter, oppnaKategorier,
   };
   root.PluggSkarm = PluggSkarm;
   if (typeof module !== 'undefined' && module.exports) module.exports = PluggSkarm;
