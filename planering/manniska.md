@@ -618,3 +618,11 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera K8 status Kl
 Testerna var gröna lokalt men CI föll för commit 3d1f5554697df7454f89137dad7888ffe934c158. Titta på körningen under Actions i GitHub. Main spolas inte fram förrän en senare commit är grön.
 
 **Svar:**
+
+## M-061: CI är rött för 9f40d57
+
+- Från: tåget, 2026-12-21 15:46
+
+Testerna var gröna lokalt men CI föll för commit 9f40d5742a7f411debc5f9bb3fa0898e34d0cb34. Titta på körningen under Actions i GitHub. Main spolas inte fram förrän en senare commit är grön.
+
+**Svar:**

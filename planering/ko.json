@@ -5255,13 +5255,26 @@
    "storlek_min": 8,
    "svar": true,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T15:26:33.713Z",
    "start": "2026-12-21T15:33:52.548Z",
    "spar": 1,
-   "modell": "opus"
+   "modell": "opus",
+   "not": "Jag kunde inte läsa CI-loggarna eftersom `gh run list` och `gh run view` nekades i sessionen. Därför jämförde jag CI-stegen lokalt med CI=true och TZ=UTC: byggsteget `node verktyg/bygg-sajt.mjs _site`, M6-webbläsartesterna (Playwright 1.63 globalt), tester som beror på datum och tester som läser backlogg, prognos och kö gick alla igenom. Det enda miljöberoende fel jag hittade var att test/integri…",
+   "varv": 41,
+   "usd": 0.6193,
+   "tokens": {
+    "in": 54,
+    "skapad": 34263,
+    "last": 703533,
+    "ut": 10214
+   },
+   "minuter": 3.6,
+   "commit": "e134c77",
+   "kvar": "Orsaken till att CI är rött för 1885b6b och 0f01cf3 (och db8f5b4, M-055) är inte namngiven och inte rättad, eftersom gh nekades och jag aldrig såg loggen. Det felande steget och testet okänt. Steget kan avgöras med `gh run list --workflow ci.yml` och `gh run view <id> --log-failed`. Inget av de tester jag körde lokalt föll, och byggsteget gick igenom. Det tyder på att felet ligger i befordra-jobbet (ci.yml rad 46–50: main har commits som grenen saknar, till exempel om tåget har pushat en bokför…",
+   "slut": "2026-12-21T15:37:29.199Z"
   },
   {
    "id": "K-0110",
@@ -6241,7 +6254,7 @@
    "efter": [
     "K-0134"
    ],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 1,
    "kalla": "projektledare",
    "skapad": "2026-12-21T15:12:17.838Z",
@@ -6254,7 +6267,9 @@
     "skapad": 86643,
     "last": 1104166,
     "ut": 15505
-   }
+   },
+   "start": "2026-12-21T15:37:29.206Z",
+   "spar": 1
   },
   {
    "id": "K-0141",
@@ -6333,10 +6348,25 @@
    "efter": [
     "K-0138"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T15:12:17.838Z"
+   "skapad": "2026-12-21T15:12:17.838Z",
+   "start": "2026-12-21T15:37:29.230Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "Det röda testet (pluggniva.test.js) krävde att plugg.html anropar P.teckenMedNiva. Jag lät P.starta lämna ut teckenKarta (id utan recept ur omfang.json) så att plugg.html åter bygger tecknen med P.teckenMedNiva(pl.teckenKarta, omfang). Pluggkort hämtar fortfarande bara de valda och öppna ämnenas filer, och pluggniva-, l6-plugg-, plugg-, l9-, pwa- och j3-plugg-testerna är gröna.",
+   "varv": 62,
+   "usd": 1.6104,
+   "tokens": {
+    "in": 70,
+    "skapad": 88222,
+    "last": 2285397,
+    "ut": 25741
+   },
+   "minuter": 4.7,
+   "commit": "513a5f2",
+   "slut": "2026-12-21T15:42:09.956Z"
   },
   {
    "id": "K-0143",
@@ -6428,10 +6458,25 @@
    "storlek_min": 5,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T15:26:33.713Z"
+   "skapad": "2026-12-21T15:26:33.713Z",
+   "start": "2026-12-21T15:42:09.968Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "Jag skrev test/m6-tangentbord-matning.test.js på 390x844. Det tabbar till #start, startar mätningen med Enter och därefter med mellanslag, och kontrollerar synligt fokus, Tab-ordning, ingen fokusfälla och resultat i en live-region. I app/matning.html rättade jag tre brister: startknappen förlorade fokus eftersom den var disabled under mätningen, så den använder nu aria-disabled. Resultatet låg ba…",
+   "varv": 19,
+   "usd": 0.2124,
+   "tokens": {
+    "in": 20,
+    "skapad": 24006,
+    "last": 207230,
+    "ut": 9558
+   },
+   "minuter": 2.2,
+   "commit": "e8d2bf4",
+   "slut": "2026-12-21T15:44:21.669Z"
   },
   {
    "id": "K-0147",
@@ -6455,10 +6500,13 @@
    "storlek_min": 10,
    "svar": true,
    "efter": [],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T15:26:33.713Z"
+   "skapad": "2026-12-21T15:26:33.713Z",
+   "start": "2026-12-21T15:44:21.675Z",
+   "spar": 2,
+   "modell": "opus"
   },
   {
    "id": "K-0148",
