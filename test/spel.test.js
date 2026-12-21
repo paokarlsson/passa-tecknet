@@ -916,8 +916,9 @@ test('G1: laddaSpel ger null för trasig data, fel version och saknade tecken', 
   assert.strictEqual(S.laddaSpel(andrad((d) => { d.spelare = []; }), ctx), null);
   assert.strictEqual(S.laddaSpel(andrad((d) => { d.tur = 7; }), ctx), null);
   assert.strictEqual(S.laddaSpel(andrad((d) => { d.spelare[0].poang = 'x'; }), ctx), null);
-  assert.strictEqual(S.laddaSpel(andrad((d) => { d.fraga.tecken = 'finns-inte'; }), ctx), null);
-  assert.strictEqual(S.laddaSpel(andrad((d) => { d.fraga.alternativ[0] = 'finns-inte'; }), ctx), null);
+  // K-0119: en okänd fråga släpps i stället för att hela matchen förkastas.
+  assert.strictEqual(S.laddaSpel(andrad((d) => { d.fraga.tecken = 'finns-inte'; }), ctx).fraga, null);
+  assert.strictEqual(S.laddaSpel(andrad((d) => { d.fraga.alternativ[0] = 'finns-inte'; }), ctx).fraga, null);
   assert.strictEqual(S.laddaSpel(andrad((d) => { d.bomb = { stubin: -1, kvar: 3 }; }), ctx), null);
   assert.strictEqual(S.laddaSpel(data, {}), null);
 });

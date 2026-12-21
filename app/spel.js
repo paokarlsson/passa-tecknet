@@ -334,7 +334,8 @@
 
   /**
    * G1/G8: bygger upp ett sparat spel. ctx = { recept, slump, kategorier, omfang }.
-   * Ger null om versionen är fel, datat trasigt eller ett tecken i frågan saknas i recepten.
+   * Ger null om versionen är fel eller datat trasigt. Saknas frågans tecken eller alternativ i recepten
+   * (rundsorter med ord eller påhittade id:n) släpps frågan (fraga = null) men matchen behålls.
    * Bomben är pausad; den startar med startaBomb. Slumpen tas ur ctx, så nya frågor får vara nya.
    */
   function laddaSpel(data, ctx = {}) {
@@ -354,10 +355,15 @@
       if (!Number.isInteger(data.tur) || data.tur < 0 || data.tur >= n) return null;
       if (!arTal(data.runda) || data.runda < 0 || !arTal(data.rundor) || data.rundor < 1) return null;
       const har = (id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(recept, id);
-      const f = data.fraga;
+      let f = data.fraga;
       if (f !== null && f !== undefined) {
-        if (typeof f !== 'object' || !har(f.tecken) || !Array.isArray(f.alternativ) || !f.alternativ.every(har)) return null;
+        if (typeof f !== 'object') return null;
         if (!Number.isInteger(f.spelare) || f.spelare < 0 || f.spelare >= n) return null;
+        // Rundsorterna (Bokstavera, Vad säger, Pussla m.fl.) har ord eller påhittade id:n som tecken.
+        // En fråga som inte går att bygga upp släpps; Fortsätt drar då en ny fråga.
+        if (!har(f.tecken) || !Array.isArray(f.alternativ) || !f.alternativ.every(har)) f = null;
+      } else {
+        f = null;
       }
       if (harBomb) {
         const b = data.bomb;
