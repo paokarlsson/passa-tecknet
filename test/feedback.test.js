@@ -133,6 +133,37 @@ test('delaFil ger reserven med JSON-texten utan delning', async () => {
   assert.equal((await F.delaFil(lista, undefined, NU)).satt, 'reserv');
 });
 
+test('reservDela kopierar texten när urklipp finns', async () => {
+  const kopierat = [];
+  const nav = { clipboard: { writeText: async (t) => { kopierat.push(t); } } };
+  const svar = { satt: 'reserv', filnamn: 'feedback-2026-12-20.json', text: '[1]' };
+  const laddat = [];
+  const satt = await F.reservDela(svar, nav, (n, t) => laddat.push([n, t]));
+  assert.equal(satt, 'kopierad');
+  assert.deepEqual(kopierat, ['[1]']);
+  assert.deepEqual(laddat, []);
+});
+
+test('reservDela laddar ner när kopiering saknas eller misslyckas', async () => {
+  const svar = { satt: 'reserv', filnamn: 'feedback-2026-12-20.json', text: '[2]' };
+  for (const nav of [{}, undefined, { clipboard: {} }, { clipboard: { writeText: async () => { throw new Error('nekad'); } } }]) {
+    const laddat = [];
+    const satt = await F.reservDela(svar, nav, (n, t) => laddat.push([n, t]));
+    assert.equal(satt, 'nedladdad');
+    assert.deepEqual(laddat, [['feedback-2026-12-20.json', '[2]']]);
+  }
+});
+
+test('F8: plugg.html och index.html använder reservDela efter delaFil', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  for (const fil of ['plugg.html', 'index.html']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'app', fil), 'utf8');
+    assert.ok(html.indexOf('FB.delaFil') !== -1 && html.indexOf('FB.reservDela') > html.indexOf('FB.delaFil'), fil);
+    assert.ok(html.includes('Texten är kopierad.'), fil);
+  }
+});
+
 test('modulen sätter globalThis.Feedback', () => {
   assert.equal(globalThis.Feedback, F);
 });

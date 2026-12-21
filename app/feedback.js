@@ -28,6 +28,8 @@
  * delaFil(lista, nav, nu)          -> Promise med { satt: 'delad' } om nav.share användes,
  *                                     annars { satt: 'reserv', filnamn, text } så att UI
  *                                     kan kopiera eller ladda ner.
+ * reservDela(svar, nav, ladda)     -> Promise med 'kopierad' (nav.clipboard.writeText) eller,
+ *                                     när det inte går, 'nedladdad' efter ladda(filnamn, text).
  *
  * Sätter globalThis.Feedback (webbläsaren: window.Feedback) och module.exports.
  */
@@ -225,6 +227,23 @@
     }
   }
 
+  /** Reserv när delning saknas: kopierar texten, annars laddas filen ner via ladda(filnamn, text).
+   *  Ger 'kopierad' eller 'nedladdad'. */
+  async function reservDela(svar, nav, ladda) {
+    const text = svar && typeof svar.text === 'string' ? svar.text : '';
+    const namn = svar ? svar.filnamn : undefined;
+    if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
+      try {
+        await nav.clipboard.writeText(text);
+        return 'kopierad';
+      } catch (e) {
+        /* faller igenom till nedladdning */
+      }
+    }
+    if (typeof ladda === 'function') await ladda(namn, text);
+    return 'nedladdad';
+  }
+
   const Feedback = {
     NYCKEL,
     MAX_KOMMENTAR,
@@ -239,6 +258,7 @@
     sparaQaFeedback,
     filnamn,
     delaFil,
+    reservDela,
   };
   root.Feedback = Feedback;
   if (typeof module !== 'undefined' && module.exports) module.exports = Feedback;

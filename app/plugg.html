@@ -978,13 +978,16 @@ import { TeckenRutnat } from '../motor/render3d.js';
       const svar = await FB.delaFil(lista, navigator, Date.now());
       if (svar.satt === 'delad') { $('feedback-status').textContent = 'Delad.'; return; }
       if (svar.satt === 'avbruten') { $('feedback-status').textContent = 'Delningen avbröts.'; return; }
-      // Reserv: ladda ner filen (ingen server).
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([svar.text], { type: 'application/json' }));
-      a.download = svar.filnamn;
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      $('feedback-status').textContent = `Filen ${svar.filnamn} laddades ner (${lista.length} poster).`;
+      // Reserv: kopiera texten, annars ladda ner filen (ingen server).
+      const satt = await FB.reservDela(svar, navigator, (filnamn, text) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+        a.download = filnamn;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      $('feedback-status').textContent = satt === 'kopierad' ? 'Texten är kopierad.'
+        : `Filen ${svar.filnamn} laddades ner (${lista.length} poster).`;
     });
     $('feedback-stang').addEventListener('click', stangFeedback);
     visa();
