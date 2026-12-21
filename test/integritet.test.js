@@ -201,8 +201,17 @@ test('B22: motor/index.html har ingen LEXIKON-karta och bygger facit-länken fr�
 
 const FILM_ELLER_FOTO = /\.(mp4|webm|mov|m4v|jpe?g|gif)$/i;
 
+// Filerna som hör till repot: spårade och nya som inte är ignorerade. Lokala utdata i
+// gitignorerade mappar (out/, _site/, .tag/) är inte repot och ska inte fälla testet lokalt.
+function repoFiler() {
+  try {
+    return execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+      { cwd: ROT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\0').filter(Boolean);
+  } catch { return allaFiler(); } // inget git: gå igenom allt
+}
+
 test('B22: ingen fil i repot är en film eller ett foto (mp4/webm/mov/m4v/jpg/jpeg/gif)', () => {
-  const filer = allaFiler();
+  const filer = repoFiler();
   assert.ok(filer.includes('data/tecken.json'), 'genomgången hittar inte data/tecken.json');
   const traffar = filer.filter((f) => FILM_ELLER_FOTO.test(f));
   assert.deepStrictEqual(traffar, [], 'filmer eller foton i repot: ' + traffar.join(', '));
