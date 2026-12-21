@@ -15,7 +15,7 @@ npm run tag             # en körning: 6 tåg med 10 minuter emellan, 2 spår
 ```
 
 Kör från en gren som börjar med `claude/`, så testar CI varje push och spolar fram main när den är grön.
-Flaggorna står överst i `verktyg/tag.mjs` och visas med `npm run tag -- --hjalp`. Avbryt med Ctrl-C: då pushas ingenting och påbörjade punkter läggs tillbaka i kön.
+Flaggorna står överst i `verktyg/tag.mjs` och visas med `npm run tag -- --hjalp`. Modell och ansträngning går att välja per roll, till exempel `--modell opus --modell-utv sonnet --effort-pl high --effort-utv high`. Stoppa mjukt med `touch .tag/stopp`: då startas inga nya punkter, de pågående levereras och ett sluttåg testar och pushar. Avbryt direkt med Ctrl-C: då pushas ingenting och påbörjade punkter läggs tillbaka i kön.
 
 | Del | Gör |
 | --- | --- |

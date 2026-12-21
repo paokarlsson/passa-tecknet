@@ -15,7 +15,11 @@
 //   --utan-granskning    hoppa över granskaren i slutet
 //   --modell-pl, --modell-utv, --modell-svar, --modell-granskare   modell per roll
 //   --modell M           samma modell för alla roller (till exempel opus)
-//   --effort N           ansträngning för alla agenter: low, medium, high, xhigh eller max (CLI:ns förval)
+//   --effort N           ansträngning för alla roller: low, medium, high, xhigh eller max (CLI:ns förval)
+//   --effort-pl, --effort-utv, --effort-svar, --effort-granskare   ansträngning per roll, går före --effort
+//
+// Stoppa mjukt: touch .tag/stopp. Då startas inga nya punkter, de pågående levereras, granskaren läser
+// och ett sluttåg testar och pushar. Ctrl-C avbryter direkt och lägger påbörjade punkter tillbaka i kön.
 //
 // Så hänger det ihop:
 //   Kön              planering/ko.json. Ordningen är prioriteten. Se verktyg/ko.mjs.
@@ -42,6 +46,7 @@ import * as KO from './ko.mjs';
 
 const ROT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TAGDIR = join(ROT, '.tag');
+const STOPPFIL = join(TAGDIR, 'stopp');
 
 // ------------------------------------------------------------------ inställningar
 const argv = process.argv.slice(2);
@@ -72,9 +77,18 @@ const K = {
     granskare: varde('modell-granskare', varde('modell', 'sonnet')),
   },
   effort: (() => {
-    const e = varde('effort');
-    if (e !== undefined && !['low', 'medium', 'high', 'xhigh', 'max'].includes(e)) throw new Error('--effort ska vara low, medium, high, xhigh eller max');
-    return e ?? null;
+    const niva = (namn) => {
+      const e = varde(namn);
+      if (e !== undefined && !['low', 'medium', 'high', 'xhigh', 'max'].includes(e)) throw new Error(`--${namn} ska vara low, medium, high, xhigh eller max`);
+      return e;
+    };
+    const alla = niva('effort') ?? null;
+    return {
+      projektledare: niva('effort-pl') ?? alla,
+      utvecklare: niva('effort-utv') ?? alla,
+      svar: niva('effort-svar') ?? alla,
+      granskare: niva('effort-granskare') ?? alla,
+    };
   })(),
   claude: process.env.TAG_CLAUDE || 'claude',
   installningar: process.env.TAG_INSTALLNINGAR ?? '',
@@ -183,10 +197,10 @@ function lasKo() { try { return KO.lasKo(ROT); } catch { return null; } }
  * Startar en agent med claude -p och väntar på svaret. Kontexten hålls liten: inga anslutna tjänster,
  * inga skills, inga inställningsfiler, egen systemprompt och bara de verktyg rollen behöver.
  */
-function korAgent({ etikett, roll, modell, system, prompt, cwd, verktyg, tillat = [], lage = null, schema = null, tidsgransMs, fortsatt = null, punkt = '' }) {
+function korAgent({ etikett, roll, modell, effort = null, system, prompt, cwd, verktyg, tillat = [], lage = null, schema = null, tidsgransMs, fortsatt = null, punkt = '' }) {
   const args = ['-p', '--model', modell, '--output-format', 'json', '--strict-mcp-config', '--disable-slash-commands',
     '--setting-sources', K.installningar, '--permission-prompts', 'none', '--system-prompt', system];
-  if (K.effort) args.push('--effort', K.effort);
+  if (effort) args.push('--effort', effort);
   if (fortsatt) args.push('--resume', fortsatt);
   if (lage) args.push('--permission-mode', lage);
   if (schema) args.push('--json-schema', JSON.stringify(schema));
@@ -218,7 +232,7 @@ function korAgent({ etikett, roll, modell, system, prompt, cwd, verktyg, tillat 
       const fel = ok ? '' : timeout ? `avbruten efter ${Math.round(tidsgransMs / 60000)} min`
         : kort(startfel || (j?.is_error ? j.result : '') || err || ut || `kod ${kod}`, 300);
       const sekunder = Math.round((Date.now() - start) / 1000);
-      T.agenter.push({ etikett, roll, modell, punkt, start: new Date(start).toISOString(), sekunder,
+      T.agenter.push({ etikett, roll, modell, effort, punkt, start: new Date(start).toISOString(), sekunder,
         utfall: ok ? 'ok' : timeout ? 'tidsgräns' : 'fel', ...(matt ?? {}), total: matt ? matt.in + matt.skapad + matt.last + matt.ut : null,
         nekade: (j?.permission_denials ?? []).length });
       if (matt) T.usd += matt.usd; else T.omatta += 1;
@@ -424,7 +438,7 @@ async function planera(ko) {
   logg(`Projektledaren planerar (${K.modell.projektledare}) …`);
   try {
     const visade = ko.punkter.filter((p) => ['for_stor', 'misslyckad'].includes(p.status) && !p.pl_sedd).map((p) => p.id);
-    let r = await korAgent({ etikett: `projektledare-${nr}`, roll: 'projektledare', modell: K.modell.projektledare, system: ROLL_PROJEKTLEDARE(),
+    let r = await korAgent({ etikett: `projektledare-${nr}`, roll: 'projektledare', modell: K.modell.projektledare, effort: K.effort.projektledare, system: ROLL_PROJEKTLEDARE(),
       prompt: lagesbild(ko), cwd: ROT, verktyg: ['Read', 'Glob', 'Grep'], schema: SCHEMA_PLAN, tidsgransMs: 8 * 60000 });
     if (!r.ok || !r.svar) { raknaAgentfel(`projektledaren: ${r.fel || 'inget svar i rätt format'}`); return; }
     T.agentfelIRad = 0;
@@ -432,7 +446,7 @@ async function planera(ko) {
     // Fel i planen går tillbaka en gång i samma samtal. Det som fortfarande är fel följer med till nästa planering.
     if (utfall.fel.length && r.session && !T.stangt) {
       logg(`Projektledarens plan hade ${utfall.fel.length} fel, ber om rättning`);
-      const r2 = await korAgent({ etikett: `projektledare-${nr}-rattning`, roll: 'projektledare', modell: K.modell.projektledare, system: ROLL_PROJEKTLEDARE(), fortsatt: r.session,
+      const r2 = await korAgent({ etikett: `projektledare-${nr}-rattning`, roll: 'projektledare', modell: K.modell.projektledare, effort: K.effort.projektledare, system: ROLL_PROJEKTLEDARE(), fortsatt: r.session,
         prompt: `De här delarna av planen lades inte in:\n${utfall.fel.map((f) => `- ${f}`).join('\n')}\n\nLämna en ny plan som bara innehåller rättade versioner av dem. Allt annat i din förra plan är redan inlagt och ska inte upprepas. Lämna ta_bort, manniska och backlogg_klar tomma.`,
         cwd: ROT, verktyg: ['Read', 'Glob', 'Grep'], schema: SCHEMA_PLAN, tidsgransMs: 5 * 60000 });
       if (r2.ok && r2.svar) {
@@ -615,7 +629,7 @@ async function korPunkt(s, p) {
     return minuter;
   };
 
-  let r = await korAgent({ etikett: `${p.id}-forsok${p.forsok + 1}`, roll: 'utvecklare', modell: p.modell, system: ROLL_UTVECKLARE, prompt: promptForPunkt(p),
+  let r = await korAgent({ etikett: `${p.id}-forsok${p.forsok + 1}`, roll: 'utvecklare', modell: p.modell, effort: p.svar ? K.effort.svar : K.effort.utvecklare, system: ROLL_UTVECKLARE, prompt: promptForPunkt(p),
     cwd: s.wt, verktyg: UTV_VERKTYG, tillat: UTV_TILLAT, lage: 'acceptEdits', schema: SCHEMA_UTVECKLARE, tidsgransMs: K.tidsgrans * 60000, punkt: p.id });
   lagg(r.matt);
   if (r.timeout) {
@@ -666,7 +680,7 @@ async function korPunkt(s, p) {
   let g = await grind();
   if (!g.ok && !g.tomt && r.session && slutTid - Date.now() > Math.min(2, K.tidsgrans / 4) * 60000) {
     logg(`Spår ${s.nr}: ${p.id} är röd i grinden, utvecklaren får rätta en gång`);
-    r = await korAgent({ etikett: `${p.id}-forsok${p.forsok + 1}-rattning`, roll: 'utvecklare', modell: p.modell, system: ROLL_UTVECKLARE, fortsatt: r.session,
+    r = await korAgent({ etikett: `${p.id}-forsok${p.forsok + 1}-rattning`, roll: 'utvecklare', modell: p.modell, effort: p.svar ? K.effort.svar : K.effort.utvecklare, system: ROLL_UTVECKLARE, fortsatt: r.session,
       prompt: `Tågets grind körde testerna efter dig och de är röda:\n\n${kort(g.text, 3000)}\n\nRätta det och svara i samma format som förut.`,
       cwd: s.wt, verktyg: UTV_VERKTYG, tillat: UTV_TILLAT, lage: 'acceptEdits', schema: SCHEMA_UTVECKLARE, tidsgransMs: Math.max(60000, slutTid - Date.now()), punkt: p.id });
     lagg(r.matt);
@@ -916,14 +930,14 @@ async function granska() {
   logg(`Granskaren läser ${commits.length} leveranser (${K.modell.granskare}) …`);
   const prompt = `Granska det som levererades mellan ${T.startSha.slice(0, 7)} och HEAD. Börja med: git diff --stat ${T.startSha.slice(0, 7)} HEAD\n\n`
     + `Levererade punkter\n${levererade.map((p) => `- ${p.id} (${p.commit}): ${p.titel}\n  Klart när: ${p.klart_nar.join(' | ')}\n  Utvecklarens sammanfattning: ${kort(p.not, 300)}`).join('\n')}`;
-  const r = await korAgent({ etikett: 'granskare', roll: 'granskare', modell: K.modell.granskare, system: ROLL_GRANSKARE(), prompt, cwd: ROT,
+  const r = await korAgent({ etikett: 'granskare', roll: 'granskare', modell: K.modell.granskare, effort: K.effort.granskare, system: ROLL_GRANSKARE(), prompt, cwd: ROT,
     verktyg: ['Read', 'Glob', 'Grep', 'Bash'], tillat: ['Bash(git diff:*)', 'Bash(git log:*)', 'Bash(git show:*)'], schema: SCHEMA_GRANSKNING, tidsgransMs: 10 * 60000 });
   if (!r.ok || !r.svar) { logg(`Granskaren gav inget resultat: ${r.fel || 'fel format'}`); return; }
   let u = laggInPlan({ nya: r.svar.nya ?? [] }, 'granskare');
   // Fynd som inte gick att lägga in går tillbaka en gång, som för projektledaren. Annars tappas de.
   if (u.fel.length && r.session) {
     logg(`Granskarens fynd hade ${u.fel.length} fel, ber om rättning`);
-    const r2 = await korAgent({ etikett: 'granskare-rattning', roll: 'granskare', modell: K.modell.granskare, system: ROLL_GRANSKARE(), fortsatt: r.session,
+    const r2 = await korAgent({ etikett: 'granskare-rattning', roll: 'granskare', modell: K.modell.granskare, effort: K.effort.granskare, system: ROLL_GRANSKARE(), fortsatt: r.session,
       prompt: `De här fynden gick inte att lägga in i kön:\n${u.fel.map((f) => `- ${f}`).join('\n')}\n\nLämna bara rättade versioner av dem under nya. storlek_min är ett heltal från 1 till ${K.maxStorlek}; dela fyndet om det är större. Upprepa inte fynd som redan är inlagda.`,
       cwd: ROT, verktyg: ['Read', 'Glob', 'Grep'], schema: SCHEMA_GRANSKNING, tidsgransMs: 5 * 60000 });
     if (r2.ok && r2.svar) { const u2 = laggInPlan({ nya: r2.svar.nya ?? [] }, 'granskare'); u = { tillagda: [...u.tillagda, ...u2.tillagda], strukna: [], fel: u2.fel }; }
@@ -986,6 +1000,7 @@ function skrivSammanfattning(rapport) {
 // ------------------------------------------------------------------ styrning
 function tick() {
   if (T.slutar || T.avbryter || K.baraPlanera) return;
+  if (existsSync(STOPPFIL)) { rmSync(STOPPFIL, { force: true }); avsluta('stoppad med .tag/stopp'); return; }
   planeraVidBehov();
   for (const s of T.spar) startaNasta(s);
   const ko = lasKo();
@@ -1093,6 +1108,7 @@ async function main() {
     process.exit(T.agenter.some((a) => a.utfall !== 'ok') ? 1 : 0);
   }
 
+  rmSync(STOPPFIL, { force: true });
   for (let i = 1; i <= K.spar; i++) T.spar.push({ nr: i, gren: `tag/spar-${i}`, wt: forberedArbetskopia(`spar-${i}`, `tag/spar-${i}`), punkt: null, lofte: null });
   forberedArbetskopia('prov', null);
   logg(`Körning ${T.korning} på ${T.bas}: ${K.tag} tåg med ${K.minuter} minuter emellan, ${K.spar} spår, push ${K.push ? 'på' : 'av'}.`);
@@ -1113,7 +1129,8 @@ async function main() {
     // Opushade commits från en tidigare körning är nu testade och pushas med första tåget.
     if (K.push && T.pushadSha !== T.startSha) { T.grontSha = T.startSha; T.vantarPaPush = true; }
   }
-  logg(`Modeller: projektledare ${K.modell.projektledare}, utvecklare ${K.modell.utvecklare} (svåra punkter ${K.modell.svar}), granskare ${K.granska ? K.modell.granskare : 'av'}${K.effort ? `, ansträngning ${K.effort}` : ''}. Avbryt med Ctrl-C.`);
+  const roll = (r) => `${K.modell[r]}${K.effort[r] ? ` ${K.effort[r]}` : ''}`;
+  logg(`Modeller: projektledare ${roll('projektledare')}, utvecklare ${roll('utvecklare')} (svåra punkter ${roll('svar')}), granskare ${K.granska ? roll('granskare') : 'av'}. Stoppa mjukt med: touch .tag/stopp. Avbryt direkt med Ctrl-C.`);
   for (let n = 1; n <= K.tag; n++) {
     T.klockor.push(setTimeout(() => {
       T.tagLofte = korTag(n).then(() => { if (n === K.tag) avsluta('sista tåget har gått'); });
