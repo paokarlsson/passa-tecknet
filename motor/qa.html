@@ -253,12 +253,16 @@ window.qaFeedbackKnapp = function (id, recept) {
     const svar = await FB.delaFil(lista, navigator, Date.now());
     if (svar.satt === 'delad') { status('Delad.'); return; }
     if (svar.satt === 'avbruten') { status('Delningen avbröts.'); return; }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([svar.text], { type: 'application/json' }));
-    a.download = svar.filnamn;
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    status('Filen ' + svar.filnamn + ' laddades ner (' + lista.length + ' poster).');
+    // Reserv: kopiera texten, annars ladda ner filen (ingen server).
+    const satt = await FB.reservDela(svar, navigator, (filnamn, text) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      a.download = filnamn;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    status(satt === 'kopierad' ? 'Texten är kopierad.'
+      : 'Filen ' + svar.filnamn + ' laddades ner (' + lista.length + ' poster).');
   });
   q('#feedback-stang').addEventListener('click', () => {
     if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open');

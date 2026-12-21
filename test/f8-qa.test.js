@@ -39,6 +39,32 @@ test('F8 QA: formuläret har kryssrutor ur Feedback.KATEGORIER, vinkel, fart, ko
   assert.match(html, /FB\.sparaQaFeedback\(localStorage/);
 });
 
+test('F8 QA: reservDela anropas efter delaFil och statusraden säger kopierad eller nedladdad', () => {
+  const i = html.indexOf('FB.delaFil(');
+  const j = html.indexOf('FB.reservDela(svar, navigator');
+  assert.ok(i >= 0 && j > i, 'reservDela ska anropas efter delaFil');
+  assert.match(html, /satt === 'kopierad' \? 'Texten är kopierad\.'/);
+  assert.match(html, /'Filen ' \+ svar\.filnamn \+ ' laddades ner \(' \+ lista\.length \+ ' poster\)\.'/);
+  // Nedladdningen sker bara via återanropet till reservDela, inte direkt efter delaFil.
+  assert.ok(html.indexOf('a.download = filnamn') > j);
+});
+
+test('F8 QA: utan delning kopieras texten, och utan urklipp blir det nedladdning', async () => {
+  const lista = [{ tecken: 'tack' }];
+  const svar = await F.delaFil(lista, {}, NU);
+  assert.equal(svar.satt, 'reserv');
+  const kopierat = [];
+  const laddat = [];
+  const ladda = (n, t) => laddat.push([n, t]);
+  const kopia = await F.reservDela(svar, { clipboard: { writeText: async (t) => kopierat.push(t) } }, ladda);
+  assert.equal(kopia, 'kopierad');
+  assert.deepEqual(kopierat, [svar.text]);
+  assert.deepEqual(laddat, []);
+  const ner = await F.reservDela(svar, {}, ladda);
+  assert.equal(ner, 'nedladdad');
+  assert.deepEqual(laddat, [[svar.filnamn, svar.text]]);
+});
+
 test('F8 QA: en feedback från QA-arket sparas med tecken-id, receptets hash, vinkel och fart', () => {
   const recept = { ord: 'tack', steg: [{ hand: 'flat' }] };
   const lagring = fejkLagring();
