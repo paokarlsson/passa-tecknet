@@ -77,7 +77,7 @@
   // B18: längsta rimliga tid för ett steg i sekunder (recepten har högst 1 s).
   const MAXTID = 5;
   // B18: tillåtna fält på receptnivå (de fält engine.js läser plus metadata).
-  const RECEPTFALT = new Set(['ord', 'mun', 'bryn', 'huvud', 'kropp', 'blick', 'ansikte', 'hander', 'bekvam', 'V', 'variant', 'stegV', 'startV', 'lex', 'avvikelse',
+  const RECEPTFALT = new Set(['ord', 'mun', 'bryn', 'huvud', 'kropp', 'blick', 'ansikte', 'kansla', 'hander', 'bekvam', 'V', 'variant', 'stegV', 'startV', 'lex', 'avvikelse',
     'form', 'rikt', 'vrid', 'start', 'steg', 'vaxelvis', 'tempo']);
   // B15: tillåtna tempon (samma lista som Tecken.TEMPO).
   const TEMPON = T.TEMPO || ['lugn', 'snabb', 'betonad'];
@@ -317,6 +317,13 @@
       a.forlopp.forEach((x, i) => kolla(sokvag + '.forlopp[' + i + ']', x));
     };
 
+    // C9: kansla är ett namn ur Tecken.KANSLA.
+    const kansla = (sokvag, k) => {
+      if (k === undefined) return;
+      const tillatna = Object.keys(T.KANSLA || {});
+      if (typeof k !== 'string' || !Object.prototype.hasOwnProperty.call(T.KANSLA || {}, k)) f(sokvag, 'okänd känsla ' + visa(k) + ' (tillåtna: ' + tillatna.join(', ') + ')');
+    };
+
     if (!r || typeof r !== 'object' || ARRAYFORM(r)) { f('(recept)', 'måste vara ett objekt'); return { fel, varningar }; }
     saknas(r, ['form', 'rikt', 'vrid', 'steg'], '');
     for (const k of Object.keys(r)) if (!RECEPTFALT.has(k)) f(k, 'okänt fält ' + visa(k));
@@ -343,6 +350,7 @@
     kropp('kropp', r.kropp);
     blick('blick', r.blick);
     ansikte('ansikte', r.ansikte);
+    kansla('kansla', r.kansla);
     if (r.hander !== undefined && r.hander !== 'höger' && r.hander !== 'båda') f('hander', "måste vara 'höger' eller 'båda', fick " + visa(r.hander));
     if (r.bekvam !== undefined) ändligt('bekvam', r.bekvam);
     if (r.tempo !== undefined && TEMPON.indexOf(r.tempo) < 0) f('tempo', 'okänt tempo ' + visa(r.tempo) + ' (tillåtna: ' + TEMPON.join(', ') + ')');

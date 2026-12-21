@@ -916,7 +916,9 @@
     const total = typeof tidslinje === 'number' ? tidslinje : tidslinje && tidslinje.total;
     const { slut, naturlig } = blinkTider(total);
     const form = (a) => (a === null || t < a || t > a + BLINK.tid) ? 0 : Math.sin(Math.PI * (t - a) / BLINK.tid);
-    let v = form(slut);
+    // C9: tidslinjens ogon (t.ex. känslan trött) är ögonlockens vilonivå.
+    const bas = tidslinje && typeof tidslinje === 'object' && Number.isFinite(tidslinje.ogon) ? tidslinje.ogon : 0;
+    let v = Math.max(bas, form(slut));
     const n = naturlig(t);
     // naturliga blinkningar som krockar med slutblinkningen hoppas över
     if (n !== null && (slut === null || Math.abs(n - slut) > 0.5)) v = Math.max(v, form(n));
@@ -1237,6 +1239,31 @@
     return ut;
   }
 
+  // ------------------------------------------------------------------ C9: känslor
+  /*
+   * Sex känsloansikten byggda av befintliga lägen: bryn ur BRYNLAGE, mun ur MUNFORM och
+   * huvud ur HUVUDLAGE. ogon (0..1) är hur stängda ögonlocken är i vila och läggs på
+   * blinkläget (blinkVid), så trött får halvstängda ögon. Egna utkast, ogranskade.
+   */
+  const KANSLA = {
+    glad: { bryn: 'lyft', mun: 'utdragen', huvud: 'luta-hoger', ogon: 0 },
+    ledsen: { bryn: 'lyft+ihop', mun: 'snörpt', huvud: 'fram', ogon: 0 },
+    arg: { bryn: 'sank+ihop', mun: 'bilabial', huvud: 'fram', ogon: 0 },
+    'förvånad': { bryn: 'lyft', mun: 'öppen', huvud: 'bak', ogon: 0 },
+    'trött': { bryn: 'sank', mun: 'glipa', huvud: 'luta-vanster', ogon: 0.5 },
+    'rädd': { bryn: 'lyft+ihop', mun: 'halvöppen', huvud: 'bak', ogon: 0 },
+  };
+  /** Receptet med känslans bryn, mun och huvud ifyllda där receptet saknar egna. */
+  function medKansla(r) {
+    if (!r || r.kansla === undefined) return r;
+    if (typeof r.kansla !== 'string' || !Object.prototype.hasOwnProperty.call(KANSLA, r.kansla)) throw new Error('Okänd känsla: ' + JSON.stringify(r.kansla));
+    const k = KANSLA[r.kansla], ut = Object.assign({}, r);
+    if (!r.bryn) ut.bryn = [k.bryn];
+    if (!r.mun) ut.mun = [k.mun];
+    if (!r.huvud) ut.huvud = [k.huvud];
+    return ut;
+  }
+
   // ------------------------------------------------------------------ B35: tvåhandssteg
   // Ett för-steg i steg (högerhanden) kan ha tvahand: 'konvergera' | 'divergera' | 'studs'.
   // Vänsterhanden får då ett speglat för-steg med samma tid och varaktighet. Vänsterhandens
@@ -1337,7 +1364,8 @@
 
   /** Kompilera ett recept till en tidslinje för båda händerna. */
   function kompilera(r) {
-    r = expanderaTvahand(medAnsikte(r));
+    const kansla = r && r.kansla;
+    r = expanderaTvahand(medKansla(medAnsikte(r)));
     const styrka = r.bekvam == null ? 0.62 : r.bekvam;
     let vanR = null;
     if (r.hander === 'båda') vanR = Object.assign({}, r, { steg: r.stegV || r.steg, start: r.startV || r.start });
@@ -1433,6 +1461,8 @@
     // Kroppsspåret finns bara när receptet har kropp, så att recept utan kropp ger samma
     // tidslinje som före C5 (snapshoten och nyckelfixturerna). kroppVid ger neutralt utan spår.
     if (r.kropp) tl.kropp = kroppSpar;
+    // C9: känslans vilonivå för ögonlocken (bara när den inte är 0, så att övriga tidslinjer är oförändrade).
+    if (kansla !== undefined && KANSLA[kansla].ogon) tl.ogon = KANSLA[kansla].ogon;
     return tl;
   }
 
@@ -1498,8 +1528,10 @@
     return Object.assign({}, tl, { H });
   }
   function kedjaUtanPlats(recept, val) {
-    const lista = (Array.isArray(recept) ? recept : [recept]).filter(Boolean);
+    let lista = (Array.isArray(recept) ? recept : [recept]).filter(Boolean);
     if (!lista.length) throw new Error('kedja: inga recept');
+    // C9: val.kansla ger hela meningen en känsla. Tecken med egen kansla behåller sin.
+    if (val && val.kansla !== undefined) lista = lista.map((r) => (r.kansla === undefined ? Object.assign({}, r, { kansla: val.kansla }) : r));
     const ov = Math.min(0.25, Math.max(0.15, val && typeof val.overgang === 'number' ? val.overgang : 0.2));
     const delarK = lista.map(kompilera);
     if (delarK.length === 1) return Object.assign({}, delarK[0], { delar: [{ ord: delarK[0].ord, start: 0, slagStart: delarK[0].slagStart, slagSlut: delarK[0].slagSlut }] });
@@ -1530,8 +1562,12 @@
     });
     const medKropp = lista.some((r) => r.kropp);
     if (medKropp) { ut.H.kropp = ut.kropp; ut.H.sida = 1; ut.V.kropp = ut.kropp; ut.V.sida = -1; }
+    // C9: ögonlockens vilonivå gäller meningen bara när alla tecken har samma.
+    const ogon = delarK[0].ogon;
+    const sammaOgon = ogon !== undefined && delarK.every((k) => k.ogon === ogon);
     return {
       ...(medKropp ? { kropp: ut.kropp } : {}),
+      ...(sammaOgon ? { ogon } : {}),
       ord: delarK.map((k) => k.ord).join(' '), total: slut,
       slagStart: delar[0].slagStart, slagSlut: delar[sist].slagSlut, overgang: ov, delar,
       H: ut.H, V: ut.V, mun: ut.mun, bryn: ut.bryn, huvud: ut.huvud, blick: ut.blick,
@@ -1546,5 +1582,5 @@
 
   // B20: lägen som ett steg kan ta kontakt mot (alla LAGE-nycklar plus den andra handen).
   const kontaktNycklar = Object.freeze(Object.keys(LAGE).concat('andra'));
-  root.Tecken = { ARMLAGEN, armLage, fingerSving, FINGERARTER, kontaktNycklar, kompilera, TEMPO: Object.keys(TEMPO), kedja, platsPunkt, PLATS_RADIE, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, blinkVid, BLINK, huvudVid, frasHuvud, HUVUDLAGE, foljHuvud, kroppVid, KROPPLAGE, kroppAxel, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
+  root.Tecken = { ARMLAGEN, armLage, fingerSving, FINGERARTER, kontaktNycklar, kompilera, TEMPO: Object.keys(TEMPO), kedja, platsPunkt, PLATS_RADIE, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, blinkVid, BLINK, huvudVid, frasHuvud, HUVUDLAGE, foljHuvud, kroppVid, KROPPLAGE, kroppAxel, blickVid, BLICKLAGE, ANSIKTE, KANSLA, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
 })(typeof window !== 'undefined' ? window : globalThis);
