@@ -96,9 +96,96 @@
     return hamtaSort(id).visning(t, slump);
   }
 
+  // ---- H3: Udda fågeln ----
+
+  /** Handformen i ett recept (fältet form). */
+  function receptForm(r) {
+    return r && typeof r.form === 'string' && r.form ? r.form : null;
+  }
+
+  /** Startläget i ett recept: start.lage, annars start.kontakt. */
+  function receptLage(r) {
+    const s = r && r.start;
+    if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+    if (typeof s.lage === 'string' && s.lage) return s.lage;
+    if (typeof s.kontakt === 'string' && s.kontakt) return s.kontakt;
+    return null;
+  }
+
+  const EGENSKAPER = Object.freeze([
+    Object.freeze({ namn: 'handform', hamta: receptForm }),
+    Object.freeze({ namn: 'läge', hamta: receptLage }),
+  ]);
+
+  function valjIndex(slump, n) {
+    const i = Math.floor(slump() * n);
+    return Math.min(Math.max(i, 0), n - 1);
+  }
+
+  /** Fisher–Yates med slump; returnerar en ny lista. */
+  function blanda(lista, slump) {
+    const ut = lista.slice();
+    for (let i = ut.length - 1; i > 0; i--) {
+      const j = valjIndex(slump, i + 1);
+      const tmp = ut[i]; ut[i] = ut[j]; ut[j] = tmp;
+    }
+    return ut;
+  }
+
+  /**
+   * Udda fågeln: väljer fyra tecken ur recept (objekt id -> recept, som data/tecken.json)
+   * där tre delar handform och ett har en annan. Går det inte används startläget i stället.
+   * Returnerar {tecken: [fyra id i blandad ordning], udda: id, uddaIndex, egenskap: 'handform'|'läge',
+   * varde: det gemensamma värdet, uddaVarde: det udda tecknets värde}, eller null när det inte
+   * finns tre tecken med samma värde och ett med ett annat. Samma slump ger samma val.
+   */
+  function uddaFageln(recept, slump) {
+    const s = standardSlump(slump);
+    if (!recept || typeof recept !== 'object') return null;
+    const ids = Object.keys(recept).sort();
+    for (const eg of EGENSKAPER) {
+      const grupper = new Map();
+      const medVarde = [];
+      for (const id of ids) {
+        const v = eg.hamta(recept[id]);
+        if (v === null) continue;
+        medVarde.push(id);
+        if (!grupper.has(v)) grupper.set(v, []);
+        grupper.get(v).push(id);
+      }
+      const kandidater = [...grupper.keys()].sort()
+        .filter((v) => grupper.get(v).length >= 3 && grupper.get(v).length < medVarde.length);
+      if (kandidater.length === 0) continue;
+      const varde = kandidater[valjIndex(s, kandidater.length)];
+      const tre = blanda(grupper.get(varde), s).slice(0, 3);
+      const andra = medVarde.filter((id) => eg.hamta(recept[id]) !== varde);
+      const udda = andra[valjIndex(s, andra.length)];
+      const tecken = blanda(tre.concat([udda]), s);
+      return {
+        tecken, udda, uddaIndex: tecken.indexOf(udda),
+        egenskap: eg.namn, varde, uddaVarde: eg.hamta(recept[udda]),
+      };
+    }
+    return null;
+  }
+
+  /**
+   * Sorter som väljer rundans tecken i stället för att ändra visningen. Ligger utanför SORTER
+   * eftersom de saknar visning(t, slump); visningen i spelet görs separat.
+   */
+  const RUNDSORTER = Object.freeze({
+    udda: Object.freeze({
+      id: 'udda',
+      namn: 'Udda fågeln',
+      beskrivning: 'Fyra tecken visas. Tre har samma handform och ett avviker. Hitta det udda tecknet.',
+      valj: uddaFageln,
+    }),
+  });
+
   const Sorter = {
-    SORTER, SPEGEL_VYER, START_FART, FORDUBBLING,
+    SORTER, SPEGEL_VYER, START_FART, FORDUBBLING, RUNDSORTER,
     hamtaSort, visningFor, valjSpegelVy, snabbareFart,
+    uddaFageln, receptForm, receptLage,
   };
   root.Sorter = Sorter;
   if (typeof module !== 'undefined' && module.exports) module.exports = Sorter;
