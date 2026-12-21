@@ -24,6 +24,7 @@ const FILER = [
   './hurmanga.js',
   './dagens.js',
   './om.html',
+  './svarast.html',
   './design.css',
   './typsnitt/lilita-one-latin.woff2',
   './typsnitt/nunito-latin.woff2',

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Svåraste tecknen – Passa tecknet</title>
+<meta name="description" content="Andel rätt per tecken och de tecken du har svårast för i Passa tecknet.">
+<meta name="theme-color" content="#7ad3ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f2a3d" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design.css">
+<style>
+#svarast section{margin-top:var(--s-4)}
+#svarast h2{font-size:var(--t-3);margin:0 0 var(--s-2)}
+#svarast ol{padding-left:1.4rem}
+#svarast li{margin:var(--s-1) 0}
+.tillbaka{display:inline-flex;align-items:center;min-height:44px}
+#dela{min-height:44px}
+</style>
+</head>
+<body>
+<main id="svarast">
+  <header class="titelblock">
+    <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <rect x="6" y="14" width="34" height="34" rx="12" fill="var(--accent-ljus)" stroke="var(--accent)" stroke-width="2"/>
+      <rect x="22" y="8" width="36" height="36" rx="14" fill="var(--accent)" opacity=".9" transform="rotate(12 40 26)"/>
+      <circle cx="40" cy="26" r="5" fill="var(--accent-ljus)"/>
+    </svg>
+    <h1>Svåraste tecknen</h1>
+  </header>
+  <p><a class="tillbaka" href="./">Tillbaka till spelet</a></p>
+
+  <section aria-labelledby="andel-rubrik">
+    <h2 id="andel-rubrik">Andel rätt per tecken</h2>
+    <p>Svåraste tecknet först. Ett tecken visas när det har gissats minst tre gånger.</p>
+    <ol id="lista" hidden></ol>
+    <p id="tom">Här finns ingen statistik än. Spela några rundor, så dyker tecknen du har svårast för upp här.</p>
+    <p><button type="button" id="dela" hidden>Dela</button></p>
+    <p id="delastatus" role="status" aria-live="polite"></p>
+    <p>Statistiken sparas bara i din webbläsare. Inget lämnar mobilen förrän du själv delar.</p>
+  </section>
+</main>
+<footer class="sidfot">
+  <p>Svenskt teckenspråk (STS), inte TAKK. Alla tecken är <span class="utkastmarke">Utkast</span> tills döva granskare har godkänt dem.</p>
+  <nav aria-label="Mer om projektet">
+    <a href="./">Till spelet Passa tecknet</a> ·
+    <a href="./plugg.html">Pluggkort</a> ·
+    <a href="./om.html">Om Passa tecknet</a>
+  </nav>
+</footer>
+<script src="statistik.js"></script>
+<script>
+/* N1: sidan Svåraste tecknen. Svarast.rendera(doc, stat, tecken) ritar listan och den tomma
+   texten och returnerar listan. Svarast.dela(nav, text) delar med nav.share, annars kopieras
+   texten med nav.clipboard. Ger 'delad', 'kopierad', 'avbruten' eller 'misslyckad'. */
+(function (root) {
+  'use strict';
+  const ANTAL_DELA = 5;
+
+  function procent(r) { return Math.round((100 * r.ratt) / r.totalt); }
+
+  function rendera(doc, stat, tecken) {
+    const lista = root.Statistik.svarast(stat, tecken);
+    const ol = doc.getElementById('lista');
+    ol.textContent = '';
+    for (const r of lista) {
+      const li = doc.createElement('li');
+      li.textContent = r.glosa + ': ' + procent(r) + ' % rätt (' + r.ratt + ' av ' + r.totalt + ')';
+      ol.appendChild(li);
+    }
+    const finns = lista.length > 0;
+    ol.hidden = !finns;
+    doc.getElementById('tom').hidden = finns;
+    doc.getElementById('dela').hidden = !finns;
+    return lista;
+  }
+
+  function delningstext(lista, tecken) {
+    return 'Mina svåraste tecken i Passa tecknet:\n' + root.Statistik.delningstext(lista.slice(0, ANTAL_DELA), tecken);
+  }
+
+  async function dela(nav, text) {
+    if (nav && typeof nav.share === 'function') {
+      try {
+        await nav.share({ title: 'Svåraste tecknen', text });
+        return 'delad';
+      } catch (e) {
+        if (e && e.name === 'AbortError') return 'avbruten';
+      }
+    }
+    if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
+      try { await nav.clipboard.writeText(text); return 'kopierad'; } catch (e) { /* faller igenom */ }
+    }
+    return 'misslyckad';
+  }
+
+  root.Svarast = { rendera, delningstext, dela };
+
+  if (root.document && root.document.getElementById && root.document.getElementById('lista')) {
+    const doc = root.document;
+    const start = (tecken) => {
+      const lista = rendera(doc, root.Statistik.las(), tecken);
+      doc.getElementById('dela').addEventListener('click', async () => {
+        const satt = await dela(root.navigator, delningstext(lista, tecken));
+        const status = doc.getElementById('delastatus');
+        status.textContent = satt === 'kopierad' ? 'Texten är kopierad.'
+          : satt === 'misslyckad' ? 'Det gick inte att dela eller kopiera.' : '';
+      });
+    };
+    root.fetch('../data/tecken.json').then((s) => s.json()).then(start, () => start(null));
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+</body>
+</html>
