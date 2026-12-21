@@ -11,6 +11,8 @@
 //   node verktyg/regelark.mjs [--rendera] [--narbild] [--skriv]
 //   REGELARK_UT=mapp  utmapp för recept och bilder (standard: <tmpdir>/regelark). Checkas inte in.
 //   --narbild  B41: större rutor (160 px) så att handformen går att avgöra
+//   --handform K-0135: handformsrader med öppen fråga och utan regel-ok i stället för piloten
+//              (ark kontaktark-handform.jpg)
 //   Regler utan tecken i data/tecken.json ritas med ett syntetiskt testtecken (syntetisktRecept).
 //   --rendera  renderar bilderna (högst REGELARK_TID sekunder, standard 60)
 //   --skriv    skriver fältet arkfil ('<arknamn> <datum>' eller 'ej renderat') på varje
@@ -61,11 +63,15 @@ export function grupper(lista, storlek = PER_ARK) {
 }
 
 export const arkNamn = (i) => 'regelark-' + String(i + 1).padStart(2, '0') + '.jpg';
+// K-0135 (B6/B41): närbildsark för handformsrader utan regel-ok men med öppen fråga.
+export const handformArkNamn = (i) => 'kontaktark-handform' + (i ? i + 1 : '') + '.jpg';
+export const oppnaHandformer = (rader) =>
+  oppnaFragor(rader).filter((r) => r.grupp === 'handform' && !r['regel-ok']);
 
 // Plan: en post per grupp med regler och valda tecken. Ren funktion (ingen I/O).
-export function planera(regler, tecken) {
+export function planera(regler, tecken, namnge = arkNamn) {
   return grupper(regler).map((g, i) => ({
-    namn: arkNamn(i),
+    namn: namnge(i),
     regler: g.map((r) => ({ kod: r.kod, namn: r.namn, tecken: valjTecken(r, tecken) })),
   }));
 }
@@ -182,8 +188,9 @@ async function main() {
   const tidMs = 1000 * Number(process.env.REGELARK_TID || 60);
   const symbolerText = fs.readFileSync(SYMBOLER, 'utf8');
   const tecken = JSON.parse(fs.readFileSync(TECKEN, 'utf8'));
-  const regler = await pilotregler(JSON.parse(symbolerText));
-  const plan = planera(regler, tecken);
+  const handform = arg.has('--handform');
+  const regler = handform ? oppnaHandformer(JSON.parse(symbolerText).rader) : await pilotregler(JSON.parse(symbolerText));
+  const plan = handform ? planera(regler, tecken, handformArkNamn) : planera(regler, tecken);
   fs.mkdirSync(path.join(utmapp, 'recept'), { recursive: true });
   for (const ark of plan) for (const r of ark.regler) for (const id of r.tecken) {
     fs.writeFileSync(path.join(utmapp, 'recept', id + '.json'), JSON.stringify({ id, ...tecken[id] }, null, 2) + '\n');

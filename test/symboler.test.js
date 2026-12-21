@@ -554,6 +554,10 @@ const B39_EXTRA = ['U+10C925', 'U+10C94C', 'U+10C929', 'U+10C946', 'U+10C913', '
 // Sprint 62 (E4): i sidled (U+10C964) och inåt (U+10C984) avgjordes för syster och jag.
 const E4_AVGJORDA = ['U+10C975', 'U+10C978', 'U+10C96F', 'U+10C964', 'U+10C984'];
 
+// K-0135 (B6/B41): handformsraden granskades mot närbildsarket och fick regel-ok.
+const narbildOk = (r) => r.grupp === 'handform' && /^\d{4}-\d{2}-\d{2}$/.test(r['regel-ok']) &&
+  /^kontaktark-handform\d*\.jpg /.test(r.arkfil || '') && !('fraga' in r);
+
 test('B39: de 14 extra raderna har öppen fråga, tom forekomst och nämns i beskrivningen (B40)', () => {
   const t = tabell();
   const rader = new Map(t.rader.map((r) => [r.kod, r]));
@@ -563,9 +567,12 @@ test('B39: de 14 extra raderna har öppen fråga, tom forekomst och nämns i bes
     const r = rader.get(kod);
     assert.ok(r, 'rad saknas för ' + kod);
     assert.ok(['handform', 'läge', 'rorelse'].includes(r.grupp), kod);
-    assert.ok(typeof r.fraga === 'string' && r.fraga.trim(), kod + ': ska ha en öppen fråga');
+    // K-0135: handformsrader som stämde på närbildsarket kontaktark-handform.jpg har regel-ok i stället för fråga.
+    if (!narbildOk(r)) assert.ok(typeof r.fraga === 'string' && r.fraga.trim(), kod + ': ska ha en öppen fråga');
+    if (narbildOk(r)) {
+      assert.deepEqual(r.forekomst, [], kod);
     // E4 (sprint 61): de korta rörelserna och bågen är avgjorda (regel-ok) och används av urvalet.
-    if (E4_AVGJORDA.includes(kod)) {
+    } else if (E4_AVGJORDA.includes(kod)) {
       assert.match(r['regel-ok'], /^\d{4}-\d{2}-\d{2}$/, kod);
       assert.deepEqual([...r.forekomst].sort(), URVAL_RORELSE[kod], kod);
     } else {
@@ -591,8 +598,10 @@ test('E4 (sprint 65): tre, D och bojdTupp är kopplade i symboler.json och finns
     assert.equal(r.grupp, 'handform', kod);
     assert.deepEqual(r.token, { form }, kod);
     assert.ok(globalThis.Tecken.HANDFORM[form], form + ' finns i Tecken.HANDFORM');
-    assert.equal(r['regel-ok'], '', kod);
-    assert.ok(typeof r.fraga === 'string' && r.fraga.trim(), kod + ': öppen fråga');
+    if (!narbildOk(r)) {
+      assert.equal(r['regel-ok'], '', kod);
+      assert.ok(typeof r.fraga === 'string' && r.fraga.trim(), kod + ': öppen fråga');
+    }
     assert.ok(Array.isArray(r.forekomst), kod);
   }
   const omf = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'omfang.json'), 'utf8'));

@@ -201,6 +201,42 @@ test('B41: oppnaFragor hittar frågor som börjar med "Öppen fråga" och räkna
   assert.ok(Array.isArray(oppna));
 });
 
+// K-0135 (B6/B41): de 16 handformsraderna med öppen fråga renderades i närbild på
+// kontaktark-handform.jpg (verktyg/regelark.mjs --handform --rendera --narbild --skriv).
+// Varje rad är regel-ok med datum och arkfil, eller har en fråga som säger vad som syns fel.
+const K135_OK = ['U+10C925', 'U+10C929', 'U+10C946', 'U+10C928', 'U+10C92A', 'U+10C944', 'U+10C930', 'U+10C9AB', 'U+10C92F'];
+const K135_FEL = ['U+10C94C', 'U+10C949', 'U+10C92E', 'U+10C951', 'U+10C947', 'U+10C94E', 'U+10C93F'];
+
+test('K-0135: handformsraderna är regel-ok med arkfil eller har en uppdaterad fråga från närbilden', async () => {
+  const rader = new Map(tabell().rader.map((r) => [r.kod, r]));
+  for (const kod of [...K135_OK, ...K135_FEL]) {
+    const r = rader.get(kod);
+    assert.equal(r.grupp, 'handform', kod);
+    assert.equal(r.arkfil, 'kontaktark-handform.jpg 2026-12-21', kod);
+    assert.ok(r.ark >= 1, kod + ': ark');
+  }
+  for (const kod of K135_OK) {
+    assert.equal(rader.get(kod)['regel-ok'], '2026-12-21', kod);
+    assert.ok(!('fraga' in rader.get(kod)), kod + ': fraga ska vara borttagen');
+  }
+  for (const kod of K135_FEL) {
+    const r = rader.get(kod);
+    assert.equal(r['regel-ok'], '', kod);
+    assert.match(r.fraga, /^Öppen fråga \(K-0135.*kontaktark-handform\.jpg/, kod);
+  }
+  // Ingen handformsrad har kvar en öppen fråga som inte bygger på närbildsarket.
+  const ra = await import(REGELARK);
+  for (const r of ra.oppnaHandformer(tabell().rader)) assert.match(r.fraga, /K-0135/, r.kod);
+  assert.equal(ra.handformArkNamn(0), 'kontaktark-handform.jpg');
+  assert.equal(ra.handformArkNamn(1), 'kontaktark-handform2.jpg');
+});
+
+test('K-0135: produktionsloggen har en rad med regel-tittar inklusive de 16 närbildstittarna', () => {
+  const rader = fs.readFileSync(path.join(ROT, 'planering', 'produktionslogg.csv'), 'utf8').trim().split('\n');
+  const i = rader[0].split(';').indexOf('regel-tittar');
+  assert.ok(rader.slice(1).some((r) => r.startsWith('2026-12-21;') && Number(r.split(';')[i]) >= 72));
+});
+
 test('B41: syntetisktRecept bygger ett minimalt recept av token utan att röra tecken.json', async () => {
   const ra = await import(REGELARK);
   const fore = fs.readFileSync(path.join(ROT, 'data', 'tecken.json'), 'utf8');

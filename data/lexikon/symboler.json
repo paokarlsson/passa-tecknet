@@ -1616,10 +1616,10 @@
       "token": {
         "form": "klo"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B39, sprint 45): stämmer klohanden ({\"form\":\"klo\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga-fore": "Öppen fråga (B39, sprint 45): stämmer klohanden ({\"form\":\"klo\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
       "forekomst": []
     },
     {
@@ -1630,9 +1630,9 @@
         "form": "N"
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B39, sprint 45): stämmer N-handen ({\"form\":\"N\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0135, B6/B41): kontaktark-handform.jpg (160 px-närbild, syntetiskt testtecken) sågs en gång 2026-12-21. Två fingrar syns utsträckta, men de ser isärspärrade ut som en V-hand, inte samlade som N-handen. Motorn rättas inte här.",
       "forekomst": []
     },
     {
@@ -1642,10 +1642,10 @@
       "token": {
         "form": "nyp"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B39, sprint 45): stämmer nyphanden ({\"form\":\"nyp\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga-fore": "Öppen fråga (B39, sprint 45): stämmer nyphanden ({\"form\":\"nyp\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
       "forekomst": []
     },
     {
@@ -1655,10 +1655,10 @@
       "token": {
         "form": "O"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B39, sprint 45): stämmer O-handen ({\"form\":\"O\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga-fore": "Öppen fråga (B39, sprint 45): stämmer O-handen ({\"form\":\"O\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
       "forekomst": []
     },
     {
@@ -1930,10 +1930,10 @@
       "token": {
         "form": "L"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): stämmer L-handen ({\"form\":\"L\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga-fore": "Öppen fråga (B40, sprint 48): stämmer L-handen ({\"form\":\"L\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
       "not": "B40 (sprint 48): vanlig symbol (523 lexikontecken). Motorn har handformen L. Namnet följer tsplex-namnet. Ogranskat utkast.",
       "forekomst": []
     },
@@ -1994,10 +1994,10 @@
       "token": {
         "form": "krokfinger"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): stämmer krokfingret ({\"form\":\"krokfinger\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga-fore": "Öppen fråga (B40, sprint 48): stämmer krokfingret ({\"form\":\"krokfinger\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
       "not": "B40 (sprint 48): vanlig symbol (464 lexikontecken). Motorn har handformen krokfinger. Namnet följer tsplex-namnet. Ogranskat utkast.",
       "forekomst": []
     },
@@ -2034,9 +2034,9 @@
       "grupp": "handform",
       "namn": "raka måtthanden",
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 49): stämmer raka måtthanden: motorns måtthand (matt), samma mönster som måtthanden? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0135, B6/B41): kontaktark-handform.jpg (160 px-närbild, syntetiskt testtecken) sågs en gång 2026-12-21. Ett utsträckt pekfinger syns, men tummen syns inte rak och parallell med pekfingret som i raka måtthanden. Motorn rättas inte här.",
       "not": "B40 (sprint 48): vanlig symbol (388 lexikontecken). Motorn har bara måtthanden (matt), inte den raka varianten (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; raka måtthanden: motorns måtthand (matt), samma mönster som måtthanden. Ogranskat utkast.",
       "forekomst": [],
       "token": {
@@ -2047,10 +2047,10 @@
       "kod": "U+10C944",
       "grupp": "handform",
       "namn": "tumvinkelhanden",
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 49): stämmer tumvinkelhanden: motorns L-hand, närmaste befintliga form? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga-fore": "Öppen fråga (B40, sprint 49): stämmer tumvinkelhanden: motorns L-hand, närmaste befintliga form? Regeln är inte renderad eller granskad mot ett närbildsark än.",
       "not": "B40 (sprint 48): vanlig symbol (379 lexikontecken). Motorn har vinkelhanden men inte tumvinkelhanden (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; tumvinkelhanden: motorns L-hand, närmaste befintliga form. Ogranskat utkast.",
       "forekomst": [
         "00820"
@@ -2154,9 +2154,9 @@
       "grupp": "handform",
       "namn": "tupphanden",
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 49): stämmer tupphanden: motorns nyphand (nyp), närmaste befintliga form? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0135, B6/B41): kontaktark-handform.jpg (160 px-närbild, syntetiskt testtecken) sågs en gång 2026-12-21. Motorns nyphand visar bara pekfingret mot tummen, inte alla fingertoppar samlade mot tummen som i tupphanden. Motorn rättas inte här.",
       "not": "B40 (sprint 48): vanlig symbol (276 lexikontecken). Motorn saknar tupphanden (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; tupphanden: motorns nyphand (nyp), närmaste befintliga form. Ogranskat utkast.",
       "forekomst": [],
       "token": {
@@ -2168,9 +2168,9 @@
       "grupp": "handform",
       "namn": "flyghanden",
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 49): stämmer flyghanden: motorns lillfingerhand (lill), närmaste befintliga form? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0135, B6/B41): kontaktark-handform.jpg (160 px-närbild, syntetiskt testtecken) sågs en gång 2026-12-21. Ett enda utsträckt finger syns; tummen syns inte utsträckt, så formen ser inte ut som flyghanden. Motorn rättas inte här.",
       "not": "B40 (sprint 48): vanlig symbol (254 lexikontecken). Motorn saknar flyghanden (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; flyghanden: motorns lillfingerhand (lill), närmaste befintliga form. Ogranskat utkast.",
       "forekomst": [],
       "token": {
@@ -2184,10 +2184,10 @@
       "token": {
         "form": "tre"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (E4, sprint 65): stämmer W-handen ({\"form\":\"tre\"}) mot lexikonets transkription? Formen lades till i motorn i sprint 64 (B6, test/b6-handformer.test.js) och kopplades här; regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga-fore": "Öppen fråga (E4, sprint 65): stämmer W-handen ({\"form\":\"tre\"}) mot lexikonets transkription? Formen lades till i motorn i sprint 64 (B6, test/b6-handformer.test.js) och kopplades här; regeln är inte renderad eller granskad mot ett närbildsark än.",
       "forekomst": []
     },
     {
@@ -2197,10 +2197,10 @@
       "token": {
         "form": "D"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (E4, sprint 65): stämmer D-handen ({\"form\":\"D\"}) mot lexikonets transkription? Formen lades till i motorn i sprint 64 (B6, test/b6-handformer.test.js) och kopplades här; regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga-fore": "Öppen fråga (E4, sprint 65): stämmer D-handen ({\"form\":\"D\"}) mot lexikonets transkription? Formen lades till i motorn i sprint 64 (B6, test/b6-handformer.test.js) och kopplades här; regeln är inte renderad eller granskad mot ett närbildsark än.",
       "forekomst": []
     },
     {
@@ -2210,10 +2210,10 @@
       "token": {
         "form": "bojdTupp"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (E4, sprint 65): stämmer böjda tupphanden ({\"form\":\"bojdTupp\"}) mot lexikonets transkription? Formen lades till i motorn i sprint 64 (B6, test/b6-handformer.test.js) och kopplades här; regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga-fore": "Öppen fråga (E4, sprint 65): stämmer böjda tupphanden ({\"form\":\"bojdTupp\"}) mot lexikonets transkription? Formen lades till i motorn i sprint 64 (B6, test/b6-handformer.test.js) och kopplades här; regeln är inte renderad eller granskad mot ett närbildsark än.",
       "forekomst": []
     },
     {
@@ -2224,9 +2224,9 @@
         "form": "E"
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B6, sprint 66): stämmer E-handen ({\"form\":\"E\"}) mot lexikonets transkription? Formen lades till i motorn i sprint 66 (B6, test/b6-handformer-3.test.js) och kopplades här; regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0135, B6/B41): kontaktark-handform.jpg (160 px-närbild, syntetiskt testtecken) sågs en gång 2026-12-21. Fingrarna ser raka och uppåtriktade ut framifrån, inte böjda över tummen som i E-handen. Motorn rättas inte här.",
       "forekomst": []
     },
     {
@@ -2237,9 +2237,9 @@
         "form": "K"
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B6, sprint 66): stämmer K-handen ({\"form\":\"K\"}) mot lexikonets transkription? Formen lades till i motorn i sprint 66 (B6, test/b6-handformer-3.test.js) och kopplades här; regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0135, B6/B41): kontaktark-handform.jpg (160 px-närbild, syntetiskt testtecken) sågs en gång 2026-12-21. Formen ser ut som en V-hand; tummen mellan pek- och långfingret syns inte, så K-handen går inte att skilja från V. Motorn rättas inte här.",
       "forekomst": []
     },
     {
@@ -2250,9 +2250,9 @@
         "form": "M"
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B6, sprint 66): stämmer M-handen ({\"form\":\"M\"}) mot lexikonets transkription? Formen lades till i motorn i sprint 66 (B6, test/b6-handformer-3.test.js) och kopplades här; regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-handform.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0135, B6/B41): kontaktark-handform.jpg (160 px-närbild, syntetiskt testtecken) sågs en gång 2026-12-21. Fingrarna ser utsträckta ut, inte tre fingrar vikta över tummen som i M-handen. Motorn rättas inte här.",
       "forekomst": []
     },
     {

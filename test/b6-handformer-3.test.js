@@ -113,7 +113,9 @@ test('B6-3: varje form är kopplad till sin lexikonsymbol i symboler.json med sa
   for (const [namn, kod] of Object.entries(NYA)) {
     const r = s.rader.filter((x) => x.kod === kod);
     assert.strictEqual(r.length, 1, `${kod}: en rad`);
-    assert.deepStrictEqual(Object.keys(r[0]).sort(), Object.keys(mall).sort(), `${kod}: samma fält som W-handen`);
+    // K-0135: en granskad rad (regel-ok) flyttar fraga till fraga-fore; fälten jämförs utan den skillnaden.
+    const falt = (x) => Object.keys(x).map((k) => (k === 'fraga-fore' ? 'fraga' : k)).sort();
+    assert.deepStrictEqual(falt(r[0]), falt(mall), `${kod}: samma fält som W-handen`);
     assert.strictEqual(r[0].grupp, 'handform');
     assert.deepStrictEqual(r[0].token, { form: namn });
     assert.strictEqual(r[0]['regel-ok'], '', `${kod}: inte granskad än`);
