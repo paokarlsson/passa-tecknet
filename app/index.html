@@ -42,6 +42,17 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #duk{display:block;width:100%;aspect-ratio:1/1;background:var(--duk-yta);border:3px solid var(--duk-kontur);border-radius:var(--rund-liten)}
 #tecknarkort{position:relative;padding:var(--s-2)}
 #tecknarkort .etikett{position:absolute;top:var(--s-3);left:var(--s-3);margin:0;z-index:1}
+/* F8: tre prickar under personnamnet, uppe till höger vid tecknaren. */
+#prickar{z-index:2;position:absolute;top:calc(var(--s-3) + 2.2rem);right:var(--s-3);min-width:44px;min-height:44px;padding:0;line-height:1;border-radius:var(--rund-liten);border:1px solid var(--kant);background:var(--yta);color:var(--text);cursor:pointer}
+#prickar svg{width:24px;height:24px;vertical-align:middle}
+#feedbackDialog{max-width:24rem;width:calc(100% - 2rem);border:1px solid var(--kant);border-radius:var(--rund);background:var(--yta);color:var(--text);padding:var(--s-4)}
+#feedbackDialog::backdrop{background:rgba(0,0,0,.45)}
+#feedbackDialog h2{margin:0 0 var(--s-2);font-size:var(--t-3)}
+#feedbackDialog label.val{display:flex;gap:var(--s-2);align-items:center;min-height:44px;cursor:pointer}
+#feedbackDialog input[type=checkbox]{width:1.4rem;height:1.4rem;flex:0 0 auto}
+#feedbackDialog textarea{width:100%;min-height:5rem;font:inherit;margin-top:var(--s-1)}
+#feedbackDialog .knapprad{grid-template-columns:1fr 1fr}
+#feedback-stang{grid-column:1/-1}
 /* K8: personens namn vid figuren. Läses inte upp (aria-hidden), ingår inte i frågan. */
 .personnamn{position:absolute;top:var(--s-3);right:var(--s-3);z-index:1;padding:2px 8px;border-radius:var(--rund-liten);background:#ffffff;color:#1d2430;font-size:.85rem;font-weight:700;border:1px solid #c9d1da;pointer-events:none}
 .personnamn[hidden]{display:none}
@@ -208,6 +219,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <canvas id="duk" aria-label="Tecknaren visar ett tecken"></canvas>
       <span id="rekvisita" class="rekvisita" aria-hidden="true" hidden></span>
       <span class="personnamn" id="personnamn" aria-hidden="true" hidden></span>
+      <!-- F8: namnet säger inget om tecknet (inget ord, inget svar). -->
+      <button type="button" id="prickar" aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut"></button>
       <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL)</p>
       <p id="utkast-rad" class="utkastrad" hidden><span class="utkastmarke">Utkast</span> <a id="lexlank" target="_blank" rel="noopener" hidden>Se tecknet i Svenskt teckenspråkslexikon</a><span class="sr">Maskinomvandlat och ogranskat.</span></p>
     </div>
@@ -227,6 +240,31 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <p id="aterkoppling" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="niva-rad" hidden></p>
     <button id="nasta" class="stor" hidden>Nästa</button>
+    <dialog id="feedbackDialog" aria-labelledby="feedback-rubrik">
+      <form method="dialog" id="feedbackForm">
+        <h2 id="feedback-rubrik">Tecknet ser fel ut</h2>
+        <p class="hint" id="feedback-tecken">Feedbacken gäller tecknet som visas i figuren.</p>
+        <fieldset>
+          <legend>Vad ser fel ut?</legend>
+          <label class="val"><input type="checkbox" name="fel" value="handform"> Handform</label>
+          <label class="val"><input type="checkbox" name="fel" value="lage"> Läge</label>
+          <label class="val"><input type="checkbox" name="fel" value="rorelse"> Rörelse</label>
+          <label class="val"><input type="checkbox" name="fel" value="riktning"> Riktning</label>
+          <label class="val"><input type="checkbox" name="fel" value="mun-ansikte"> Mun eller ansikte</label>
+          <label class="val"><input type="checkbox" name="fel" value="fel-tecken"> Fel tecken</label>
+          <label class="val"><input type="checkbox" name="fel" value="annat"> Annat</label>
+        </fieldset>
+        <label for="feedback-kommentar">Kommentar (frivillig)</label>
+        <textarea id="feedback-kommentar" maxlength="500"></textarea>
+        <p class="hint" id="feedback-status" role="status"></p>
+        <div class="knapprad">
+          <button type="button" class="knapp ja" id="feedback-spara">Spara</button>
+          <button type="button" class="sekundar" id="feedback-dela">Dela feedback</button>
+          <button type="button" class="lanklik" id="feedback-stang">Stäng</button>
+        </div>
+        <p class="hint">Det du sparar stannar i den här webbläsaren tills du själv delar det.</p>
+      </form>
+    </dialog>
   </div>
   <!-- G10: Hemligt uppdrag. Uppdraget syns bara efter ett aktivt tryck på Visa uppdraget. -->
   <div id="hemligt" hidden>
@@ -342,6 +380,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 })();
 </script>
 <script src="./installningar.js"></script>
+<script src="./feedback.js"></script>
 <script src="./statistik.js"></script>
 <script src="./spel.js"></script>
 <script src="./stafett.js"></script>
@@ -1477,6 +1516,59 @@ function starta() {
     visaPoang();
     vackRitning(); // L5: nytt tecken, slingan ritar igen
   }
+
+  // --- F8: tre prickar vid tecknaren -> 'Tecknet ser fel ut'. Sparas bara i webbläsaren. ---
+  // Knappen och rubriken nämner varken ordet eller svaret; tecken-id:t går bara in i den sparade posten.
+  const FB = window.Feedback;
+  const fbDialog = $('feedbackDialog');
+  if (window.Ikoner) $('prickar').innerHTML = window.Ikoner.svg('meny');
+  function oppnaFeedback() {
+    if (!FB || !spel || !spel.fraga) return;
+    for (const b of fbDialog.querySelectorAll('input[name="fel"]')) b.checked = false;
+    $('feedback-kommentar').value = '';
+    $('feedback-status').textContent = '';
+    if (typeof fbDialog.showModal === 'function') fbDialog.showModal(); else fbDialog.setAttribute('open', '');
+  }
+  function stangFeedback() {
+    if (typeof fbDialog.close === 'function') fbDialog.close(); else fbDialog.removeAttribute('open');
+    $('prickar').focus();
+  }
+  $('prickar').addEventListener('click', oppnaFeedback);
+  fbDialog.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); stangFeedback(); } });
+  fbDialog.addEventListener('cancel', (e) => { e.preventDefault(); stangFeedback(); });
+  $('feedback-stang').addEventListener('click', stangFeedback);
+  $('feedback-spara').addEventListener('click', () => {
+    if (!FB || !spel || !spel.fraga) return;
+    const id = spel.fraga.tecken;
+    const n = S.nivaForTecken && omfang ? S.nivaForTecken(omfang, id) : null;
+    const niva = Number.isFinite(spel.niva) ? spel.niva : (n && Number.isFinite(n.niva) ? n.niva : null);
+    const r = recept[id] || null;
+    const kategorier = [...fbDialog.querySelectorAll('input[name="fel"]:checked')].map((b) => b.value);
+    try {
+      const post = FB.skapaFeedback({
+        tecken: id, recept: r, appversion: r && r.version !== undefined ? r.version : undefined, niva,
+        tecknare: forraTecknare ? (forraTecknare.id || forraTecknare.namn) : undefined,
+        vinkel, fart: fart * installningar.fart, kategorier, kommentar: $('feedback-kommentar').value,
+      }, Date.now());
+      FB.sparaFeedback(localStorage, post);
+      $('feedback-status').textContent = 'Tack, sparat';
+    } catch (e) {
+      $('feedback-status').textContent = 'Det gick inte att spara här.';
+    }
+  });
+  $('feedback-dela').addEventListener('click', async () => {
+    let lista = [];
+    try { lista = FB.lasLista(localStorage); } catch (e) { lista = []; }
+    const svar = await FB.delaFil(lista, navigator, Date.now());
+    if (svar.satt === 'delad') { $('feedback-status').textContent = 'Delad.'; return; }
+    if (svar.satt === 'avbruten') { $('feedback-status').textContent = 'Delningen avbröts.'; return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([svar.text], { type: 'application/json' }));
+    a.download = svar.filnamn;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $('feedback-status').textContent = `Filen ${svar.filnamn} laddades ner (${lista.length} poster).`;
+  });
 
   $('seIgen').addEventListener('click', () => {
     const r = S.seIgen(spel);
