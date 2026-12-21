@@ -177,10 +177,15 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .konfetti span:nth-child(3n+1){background:var(--korall)}
 .konfetti span:nth-child(3n+2){background:var(--sol)}
 @keyframes konfettifall{0%{opacity:1;transform:translateY(0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translateY(var(--fall,260px)) rotate(var(--snurr,540deg))}}
+/* R10: nytt innehåll (turkortet och vinnarkortet) dyker upp med en kort pop, skala 0,92 → 1 på cirka
+   200 ms. index.html lägger på .pop när kortet visas och tar bort den vid animationend. */
+.pop{animation:pop 200ms ease-out}
+@keyframes pop{0%{transform:scale(.92)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
-  /* R10: ingen skakning och ingen konfetti alls vid minskad rörelse. */
+  /* R10: ingen skakning, ingen pop och ingen konfetti alls vid minskad rörelse. */
   .skak{animation:none}
+  .pop{animation:none;transform:none}
   .konfetti,.konfetti span{animation:none;display:none}
 }
 /* F4: diskret utkastmärke och lexikonlänk under tecknaren. */

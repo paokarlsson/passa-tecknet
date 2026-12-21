@@ -579,6 +579,7 @@ function starta() {
       $('redo').textContent = 'Se resultat';
       redoAtgard = visaSlut;
       visaVy('passa');
+      popaTurkort(); // R10: turkortet poppar in
       $('redo').focus({ preventScroll: true });
       return;
     }
@@ -591,6 +592,7 @@ function starta() {
       $('redo').textContent = `Jag är ${nasta} – visa tecknet`;
       redoAtgard = nyRunda;
       visaVy('passa');
+      popaTurkort(); // R10: turkortet poppar in
       $('redo').focus({ preventScroll: true });
     } else nyRunda();
   }
@@ -746,6 +748,19 @@ function starta() {
     skakTimer = setTimeout(sluta, 450);
   }
 
+  // R10: nytt innehåll dyker upp med en kort pop (skala 0,92 → 1, cirka 200 ms). Används på turkortet
+  // (#passa .kort) och vinnarkortet. Flyttar inte fokus och rör inte aria-live. Ingen pop vid
+  // prefers-reduced-motion: reduce.
+  function popa(kort) {
+    if (!kort) return;
+    kort.classList.remove('pop');
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    void kort.offsetWidth; // starta om animationen
+    kort.classList.add('pop');
+    kort.addEventListener('animationend', () => kort.classList.remove('pop'), { once: true });
+  }
+  function popaTurkort() { popa(document.querySelector('#passa .kort')); }
+
   // R10 (sprint 80): konfetti i vinnarkortet, cirka 30 bitar som faller i cirka 1,8 s. Lagret är
   // aria-hidden och tas bort efter 2 s. Skapas inte alls vid prefers-reduced-motion: reduce.
   let konfettiTimer = null;
@@ -849,6 +864,7 @@ function starta() {
       ol.append(li);
     }
     visaVy('slut');
+    popa(document.querySelector('#slut .vinnarkort')); // R10: vinnarkortet poppar in
     visaKonfetti(); // R10: konfetti i vinnarkortet i cirka 2 s, ingen vid minskad rörelse
     // R7: fokus till rubriken utan att webbläsaren scrollar, sedan skärmen överst så att 'X vann!' syns.
     $('slutText').focus({ preventScroll: true });
@@ -892,6 +908,7 @@ function starta() {
     $('redo').textContent = `Jag är ${vem.namn} – fortsätt`;
     redoAtgard = oppen ? () => visaFraga(f) : nyRunda;
     visaVy('passa');
+    popaTurkort(); // R10: turkortet poppar in
     $('redo').focus({ preventScroll: true });
   });
   $('nasta').addEventListener('click', () => { if (spel.klart) visaSlut(); else fore(); });
