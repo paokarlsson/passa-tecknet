@@ -2,7 +2,7 @@
 <style>body{margin:0;background:#fff}canvas{display:block}</style>
 <canvas id="gl" width="300" height="300" style="position:absolute;left:-9999px"></canvas>
 <canvas id="c"></canvas>
-<script src="engine.js"></script><script src="validera.js"></script><script src="signs.js"></script><script src="utseende.js"></script><script src="kontroll.js"></script>
+<script src="engine.js"></script><script src="validera.js"></script><script src="signs.js"></script><script src="utseende.js"></script><script src="kontroll.js"></script><script src="../app/feedback.js"></script>
 <script type="module">
 import { TeckenScen } from './render3d.js';
 await TeckenLaddning;
@@ -184,6 +184,72 @@ function ritaArk(id, recept, cell, st, fel) {
   }
   return { id, ord: recept.ord, status: st.status, bryn: recept.bryn || null, huvud: recept.huvud || null, blick: recept.blick || null, ansikte: recept.ansikte || null, ansiktsmarke: recept.ansikte ? ANSIKTSMARKE : null, total: +tl.total.toFixed(2), slag: [+tl.slagStart.toFixed(2), +tl.slagSlut.toFixed(2)], mitt: +tMitt.toFixed(2), ...(fel ? { fel } : {}) };
 }
+// F8: tre prickar vid tecknet. Samma formulär som i Pluggkort (kryssrutor + kommentar), sparas via
+// window.Feedback i webbläsaren. Posten får tecken-id, receptets hash, vinkel och fart.
+window.qaFeedbackKnapp = function (id, recept) {
+  const FB = window.Feedback;
+  const knapp = document.createElement('button');
+  knapp.type = 'button'; knapp.id = 'prickar';
+  knapp.setAttribute('aria-label', 'Tecknet ser fel ut: ' + id);
+  knapp.setAttribute('aria-haspopup', 'dialog');
+  knapp.title = 'Tecknet ser fel ut';
+  knapp.style.cssText = 'min-width:44px;min-height:44px;font-size:1.5rem;line-height:1;cursor:pointer';
+  knapp.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  if (!FB) { knapp.disabled = true; return knapp; }
+  const dialog = document.createElement('dialog');
+  dialog.id = 'feedbackDialog'; dialog.setAttribute('aria-labelledby', 'feedback-rubrik');
+  dialog.style.cssText = 'max-width:24rem;font:16px sans-serif';
+  const kryss = FB.KATEGORIER.map((k) => '<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" name="fel" value="' + k + '"> ' + FB.ETIKETTER[k] + '</label>').join('');
+  dialog.innerHTML = '<form method="dialog"><h2 id="feedback-rubrik" style="font-size:18px;margin:0 0 4px">Tecknet ser fel ut</h2>'
+    + '<p id="feedback-tecken" style="margin:0 0 8px"></p>'
+    + '<fieldset><legend>Vad ser fel ut?</legend>' + kryss + '</fieldset>'
+    + '<p><label>Vinkel <select id="feedback-vinkel"><option value="0">framifrån (0°)</option><option value="90">från sidan (90°)</option></select></label> '
+    + '<label>Fart <select id="feedback-fart"><option value="0.5">50 %</option><option value="0.75">75 %</option><option value="1" selected>100 %</option><option value="1.25">125 %</option><option value="1.5">150 %</option></select></label></p>'
+    + '<label for="feedback-kommentar">Kommentar (frivillig)</label><br>'
+    + '<textarea id="feedback-kommentar" maxlength="500" style="width:100%;min-height:5rem;font:inherit"></textarea>'
+    + '<p id="feedback-status" role="status"></p>'
+    + '<div><button type="button" id="feedback-spara" style="min-height:44px">Spara</button> '
+    + '<button type="button" id="feedback-dela" style="min-height:44px">Dela feedback</button> '
+    + '<button type="button" id="feedback-stang" style="min-height:44px">Stäng</button></div>'
+    + '<p>Det du sparar stannar i den här webbläsaren tills du själv delar det.</p></form>';
+  const q = (s) => dialog.querySelector(s);
+  const status = (t) => { q('#feedback-status').textContent = t; };
+  knapp.addEventListener('click', () => {
+    for (const b of dialog.querySelectorAll('input[name="fel"]')) b.checked = false;
+    q('#feedback-kommentar').value = ''; status('');
+    q('#feedback-tecken').textContent = 'Tecken: ' + id;
+    if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+  });
+  q('#feedback-spara').addEventListener('click', () => {
+    const kategorier = [...dialog.querySelectorAll('input[name="fel"]:checked')].map((b) => b.value);
+    try {
+      FB.sparaQaFeedback(localStorage, {
+        id, recept, kategorier, kommentar: q('#feedback-kommentar').value,
+        vinkel: q('#feedback-vinkel').value, fart: q('#feedback-fart').value,
+      }, Date.now());
+      status('Tack, sparat');
+    } catch (e) { status('Det gick inte att spara här.'); }
+  });
+  q('#feedback-dela').addEventListener('click', async () => {
+    let lista = [];
+    try { lista = FB.lasLista(localStorage); } catch (e) { lista = []; }
+    const svar = await FB.delaFil(lista, navigator, Date.now());
+    if (svar.satt === 'delad') { status('Delad.'); return; }
+    if (svar.satt === 'avbruten') { status('Delningen avbröts.'); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([svar.text], { type: 'application/json' }));
+    a.download = svar.filnamn;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    status('Filen ' + svar.filnamn + ' laddades ner (' + lista.length + ' poster).');
+  });
+  q('#feedback-stang').addEventListener('click', () => {
+    if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open');
+    knapp.focus();
+  });
+  knapp.dialog = dialog; // anroparen lägger dialogen bredvid knappen (inte inuti, så klick inte bubblar till knappen)
+  return knapp;
+};
 // Läget qa.html?ark=ID visar arket direkt i webbläsaren.
 const arkId = new URLSearchParams(location.search).get('ark');
 if (arkId !== null) {
@@ -200,6 +266,9 @@ if (arkId !== null) {
   document.body.insertBefore(huvud, document.getElementById('c'));
   if (Object.prototype.hasOwnProperty.call(TeckenRecept, arkId)) {
     window.qaArk(arkId, 220);
+    const prickar = window.qaFeedbackKnapp(arkId, TeckenRecept[arkId]);
+    huvud.appendChild(prickar);
+    if (prickar.dialog) huvud.appendChild(prickar.dialog);
   } else {
     const p = document.createElement('p');
     p.id = 'fel'; p.style.cssText = 'color:#a33;margin:4px 0';

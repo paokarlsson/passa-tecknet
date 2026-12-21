@@ -17,7 +17,10 @@
  *                                     Kastar TypeError utan tecken-id eller med okänd kategori.
  * lasLista(lagring)                -> lista med poster (trasig eller saknad JSON ger []).
  * sparaFeedback(lagring, post)     -> den nya listan, som också sparas.
- * filnamn(nu)                      -> 'feedback-ÅÅÅÅ-MM-DD.json'.
+ * qaIndata({ id, recept, version, vinkel, fart, kategorier, kommentar })
+ *                                  -> indata till skapaFeedback för QA-arket (motor/qa.html).
+ * sparaQaFeedback(lagring, d, nu)  -> { post, lista }; skapar och sparar en post från QA-arket.
+ * filnamn(nu)                     -> 'feedback-ÅÅÅÅ-MM-DD.json'.
  * delaFil(lista, nav, nu)          -> Promise med { satt: 'delad' } om nav.share användes,
  *                                     annars { satt: 'reserv', filnamn, text } så att UI
  *                                     kan kopiera eller ladda ner.
@@ -144,6 +147,31 @@
     return null;
   }
 
+  /** Indata till skapaFeedback för QA-arket (motor/qa.html): tecken-id, receptet (för hashen),
+   *  receptets version om det har någon, vinkel och fart. Ingen nivå eller tecknare. */
+  function qaIndata(d) {
+    const x = d || {};
+    const recept = x.recept === undefined ? null : x.recept;
+    const version = x.version !== undefined && x.version !== null ? x.version
+      : recept && typeof recept === 'object' ? recept.version : undefined;
+    return {
+      tecken: x.id,
+      recept,
+      appversion: version,
+      vinkel: x.vinkel,
+      fart: x.fart,
+      kategorier: Array.isArray(x.kategorier) ? x.kategorier : [],
+      kommentar: x.kommentar || '',
+    };
+  }
+
+  /** Skapar och sparar en post från QA-arket. Returnerar { post, lista }. */
+  function sparaQaFeedback(lagring, d, nu) {
+    const post = skapaFeedback(qaIndata(d), nu);
+    const lista = sparaFeedback(lagring, post);
+    return { post, lista };
+  }
+
   async function delaFil(lista, nav, nu) {
     const text = JSON.stringify(Array.isArray(lista) ? lista : [], null, 2);
     const namn = filnamn(nu);
@@ -175,6 +203,8 @@
     skapaFeedback,
     lasLista,
     sparaFeedback,
+    qaIndata,
+    sparaQaFeedback,
     filnamn,
     delaFil,
   };
