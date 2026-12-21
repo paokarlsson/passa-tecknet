@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 107,
+ "nasta_nr": 111,
  "punkter": [
   {
    "id": "K-0001",
@@ -4250,13 +4250,25 @@
    "efter": [
     "K-0092"
    ],
-   "status": "pagar",
-   "forsok": 0,
+   "status": "klar",
+   "forsok": 1,
    "kalla": "projektledare",
    "skapad": "2026-12-21T13:17:59.344Z",
-   "start": "2026-12-21T13:36:59.413Z",
+   "modell": "sonnet",
+   "not": "Jag har lagt till val.baraMunnen i visaPoser i motor/render3d.js. Med valet döljs händer och armar, och kameran siktar på munnen med zoom 5,5, så att mun, kinder och haka syns. Ansiktet ritas som vanligt. Utan valet är kameran och synligheten oförändrade. Nya test/h2-munnen-rit.test.js och snapshot-testerna är gröna.",
+   "varv": 41,
+   "usd": 0.4019,
+   "tokens": {
+    "in": 46,
+    "skapad": 54320,
+    "last": 482865,
+    "ut": 13619
+   },
+   "start": "2026-12-21T13:43:16.040Z",
    "spar": 2,
-   "modell": "sonnet"
+   "minuter": 3.4,
+   "commit": "a08d970",
+   "slut": "2026-12-21T13:46:38.053Z"
   },
   {
    "id": "K-0098",
@@ -4282,13 +4294,25 @@
    "storlek_min": 5,
    "svar": false,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T13:17:59.344Z",
    "start": "2026-12-21T13:38:19.721Z",
    "spar": 1,
-   "modell": "sonnet"
+   "modell": "sonnet",
+   "not": "Jag skapade data/granskare.json med en tom lista och ett format som beskriver namn, roll och visa. Jag lade till avdelningen \"Tack till granskarna\" i app/om.html. Den hämtar filen, listar bara poster med visa: true, sätter in namn och roll med textContent och visar en neutral text när listan är tom eller filen saknas. test/o5-tack.test.js och test/m6-om.test.js är gröna (12 godkända).",
+   "varv": 14,
+   "usd": 0.1096,
+   "tokens": {
+    "in": 14,
+    "skapad": 12946,
+    "last": 90758,
+    "ut": 4870
+   },
+   "minuter": 2,
+   "commit": "c228d30",
+   "slut": "2026-12-21T13:40:20.366Z"
   },
   {
    "id": "K-0099",
@@ -4313,10 +4337,26 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:34:48.171Z"
+   "skapad": "2026-12-21T13:34:48.171Z",
+   "start": "2026-12-21T13:40:20.374Z",
+   "spar": 1,
+   "modell": "sonnet",
+   "not": "J (I-hand, krok nedåt) och Z (pekfinger, Z-bana) ligger nu i bokstaver i data/handalfabet.json med ett valfritt fält `rorelse` (receptsteg). `bokstavsRecept` bygger deras steg av rörelsen och skalar stegtiderna så att de tar lika lång tid som A. Det gör att JAZZ ger en jämn tidslinje, och anmärkningen markerar banorna som ogranskade utkast. Ett nytt test, test/b11-rorelse.test.js, kontrollerar kr…",
+   "varv": 31,
+   "usd": 0.2144,
+   "tokens": {
+    "in": 22,
+    "skapad": 25757,
+    "last": 207224,
+    "ut": 9060
+   },
+   "minuter": 1.2,
+   "commit": "e383b50",
+   "kvar": "Inget av kriterierna återstår. Q, Å, Ä och Ö står kvar i saknas, som punkten säger. Kriteriet att de befintliga B11-testerna ska vara oförändrade gick inte att hålla. Tre testfiler hävdade att J och Z saknas: b11-bokstavera, b11-handformer och b11-sort. Jag ändrade bara de raderna, så att de använder Q och Ö eller förväntar sig J och Z i bokstaver. Resten av testerna är orörda. Dubbelbokstäver med rörelse (ZZ) får ingen studs, eftersom rörelsen ersätter den.",
+   "slut": "2026-12-21T13:41:35.127Z"
   },
   {
    "id": "K-0100",
@@ -4341,10 +4381,25 @@
    "storlek_min": 6,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:34:48.171Z"
+   "skapad": "2026-12-21T13:34:48.171Z",
+   "start": "2026-12-21T13:41:35.131Z",
+   "spar": 1,
+   "modell": "sonnet",
+   "not": "Jag skapade motor/munbild.js med Munbild.franOrd(ord), som ger { segment } med 1–3 namn ur MUNFORM (module.exports och globalThis.Munbild). Bokstäverna mappas till munformer, lika segment i rad slås ihop, och långa ord kortas till första, sista och ett mellansegment. test/a11-munbild.test.js har 9 tester, bland annat MAMMA (bilabial först), FIKA (labiodental först), alla ord i data/tecken.json oc…",
+   "varv": 18,
+   "usd": 0.156,
+   "tokens": {
+    "in": 18,
+    "skapad": 18859,
+    "last": 157725,
+    "ut": 6471
+   },
+   "minuter": 1.7,
+   "commit": "e4581d9",
+   "slut": "2026-12-21T13:43:17.310Z"
   },
   {
    "id": "K-0101",
@@ -4368,10 +4423,110 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:34:48.171Z",
+   "start": "2026-12-21T13:43:17.313Z",
+   "spar": 1,
+   "modell": "sonnet",
+   "not": "granska.html har nu knappen Skicka till omgranskning, som anropar Granska.omgranskning och bara syns för underkända tecken. Efter omgranskningen visar sidan vem som ska granska och stänger av Godkänn, Underkänn och munbedömningen för alla andra, med förklaring. Sidan visar också tecknets historik (Granska.historik) som lista, och meddelandena går via #meddelande. test/f2-omgranskning.test.js kör …",
+   "varv": 16,
+   "usd": 0.2516,
+   "tokens": {
+    "in": 16,
+    "skapad": 32316,
+    "last": 176642,
+    "ut": 10466
+   },
+   "minuter": 1.7,
+   "commit": "ea2f341",
+   "slut": "2026-12-21T13:44:58.931Z"
+  },
+  {
+   "id": "K-0108",
+   "titel": "Ta bort Hemligt uppdrag och lägesvalet, så att bara Passa tecknet finns kvar",
+   "backlogg": [
+    "G10"
+   ],
+   "beskrivning": "Fortsättning på borttagningen av lägen (planering/onskemal.md). I app/index.html: ta bort hela lägesvalet, alltså <label for=\"lage\">, <select id=\"lage\">, hinten #lage-text och kommentarerna intill. Ta bort script-taggen för ./hemligt.js, kodblocket för G10 (runt rad 1326), arHemligt och alla vyer med id som börjar på hemligt, och all kod som läser $('lage'). Radera app/hemligt.js och raden i app/sw.js. Radera test/g10-hemligt.test.js och test/g10-spel.test.js. I test/m6-axe-lagen.test.js tar du bort testet för Hemligt uppdrag, nyckeln hemligt och parametern lage i oppnaStart. I test/startskarm.test.js ska undantaget för #lage bort, så att bara #sort tillåts som rullista. Sparade matcher (provaSparad och lasMatch i index.html, laddaSpel i app/spel.js) som innehåller ett fält för läge, eller sparats under ett borttaget läge, ska öppnas som Passa tecknet utan fel. Om något läge eller tillstånd för läget sparas i localStorage ska ett okänt värde ignoreras. Skriv test/ett-lage.test.js (Node): index.html har ingen #lage och nämner inte hemligt, och ett sparat matchobjekt med lage: 'hemligt' respektive 'stafett' laddas med laddaSpel till ett spelbart Passa tecknet-spel.",
+   "klart_nar": [
+    "app/hemligt.js och test/g10-* finns inte, och app/index.html och app/sw.js nämner varken hemligt eller id=\"lage\"",
+    "test/ett-lage.test.js visar att en sparad match med ett borttaget läge laddas utan fel som Passa tecknet",
+    "test/startskarm.test.js tillåter bara rullistan #sort"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sw.js",
+    "app/spel.js",
+    "app/hemligt.js",
+    "test/g10-hemligt.test.js",
+    "test/g10-spel.test.js",
+    "test/m6-axe-lagen.test.js",
+    "test/startskarm.test.js",
+    "test/ett-lage.test.js"
+   ],
+   "tester": [
+    "test/ett-lage.test.js",
+    "test/startskarm.test.js",
+    "test/m6-axe-lagen.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [
+    "K-0107"
+   ],
    "status": "redo",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:34:48.171Z"
+   "skapad": "2026-12-21T13:43:59.720Z"
+  },
+  {
+   "id": "K-0107",
+   "titel": "Ta bort lägena Stafett och Viskleken ur spelet",
+   "backlogg": [
+    "G4",
+    "G11"
+   ],
+   "beskrivning": "Produktägaren vill att spelet bara har läget Passa tecknet (planering/onskemal.md). Den här punkten tar bort Stafett och Viskleken. Hemligt uppdrag och själva rullistan #lage tas bort i nästa punkt, så låt <select id=\"lage\"> stå kvar med alternativen Passa tecknet och Hemligt uppdrag. I app/index.html: ta bort <option> för stafett och viskleken, deras delar i hinttexten #lage-text, script-taggarna för ./stafett.js och ./viskleken.js, kodblocken för G4 (runt rad 1236) och G11 (runt rad 1279), variablerna arStafett, stafett och lageViskleken (bland annat i spara() och runt rad 1871) samt de vyer och den CSS som bara används av de två lägena. Radera app/stafett.js och app/viskleken.js och deras rader i cachelistan i app/sw.js. Radera test/g4-stafett.test.js, test/g4-spel.test.js, test/g11-viskleken.test.js och test/g11-spel.test.js. Ta bort Viskleken-testet och nyckeln viskleken i test/m6-axe-lagen.test.js. Passa tecknet och sorterna ska fungera som förut.",
+   "klart_nar": [
+    "app/stafett.js, app/viskleken.js och testerna test/g4-* och test/g11-* finns inte längre",
+    "Varken app/index.html eller app/sw.js nämner stafett eller viskleken (grep, oavsett skiftläge)",
+    "test/m6-axe-lagen.test.js har inget test för Viskleken och är grönt"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sw.js",
+    "app/stafett.js",
+    "app/viskleken.js",
+    "test/g4-stafett.test.js",
+    "test/g4-spel.test.js",
+    "test/g11-viskleken.test.js",
+    "test/g11-spel.test.js",
+    "test/m6-axe-lagen.test.js"
+   ],
+   "tester": [
+    "test/m6-axe-lagen.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "pagar",
+   "forsok": 1,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:43:59.720Z",
+   "modell": "sonnet",
+   "not": "Utvecklaren hade inget att leverera: Jag har tagit bort Stafett och Viskleken ur app/index.html (alternativ, hinttext, vyer, script-taggar, kodblocken G4 och G11 och variablerna) och ur cachelistan i app/sw.js. Viskleken-testet och nyckeln viskleken är borta ur test/m6-axe-lagen.test.js, och det testet är grönt (5 godkända). Jag kunde inte radera filerna: `git rm` nekades och gick inte att godkänna i den här sessionen, så de ligger kvar. Sex filer ska raderas och är inte raderade: app/stafett.js, app/viskleken.js, test/g4-stafett.test.js, test/g4-spel.test.js, test/g11-viskleken.test.js och test/g11-spel.test.js. Jag försökte in…",
+   "varv": 40,
+   "usd": 0.3293,
+   "tokens": {
+    "in": 26,
+    "skapad": 43633,
+    "last": 388167,
+    "ut": 11590
+   },
+   "start": "2026-12-21T13:46:22.720Z",
+   "spar": 1
   },
   {
    "id": "K-0102",
@@ -4396,10 +4551,25 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:34:48.171Z"
+   "skapad": "2026-12-21T13:34:48.171Z",
+   "start": "2026-12-21T13:46:38.057Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "Jag skapade verktyg/granskning-in.mjs. Det läser och kontrollerar alla filer, slår ihop dem med målfilen via Granska.slaIhop och skriver tillbaka. Med --mal väljs en annan målfil, och --rattning listar underkända tecken (hand och mun) utan att skriva. En trasig fil ger exit-kod 1 och lämnar målfilen orörd. test/f2-granskning-in.test.js (8 tester, gröna) kör allt mot tillfälliga filer och rör inte…",
+   "varv": 10,
+   "usd": 0.1425,
+   "tokens": {
+    "in": 12,
+    "skapad": 14909,
+    "last": 76630,
+    "ut": 7516
+   },
+   "minuter": 0.8,
+   "commit": "77d15bd",
+   "slut": "2026-12-21T13:47:24.258Z"
   },
   {
    "id": "K-0103",
@@ -4430,10 +4600,13 @@
    "efter": [
     "K-0100"
    ],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:34:48.171Z"
+   "skapad": "2026-12-21T13:34:48.171Z",
+   "start": "2026-12-21T13:47:24.262Z",
+   "spar": 2,
+   "modell": "sonnet"
   },
   {
    "id": "K-0104",
@@ -4529,6 +4702,70 @@
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T13:34:48.171Z"
+  },
+  {
+   "id": "K-0109",
+   "titel": "B11: Q, Å, Ä och Ö i handalfabetet, så att saknas blir tom",
+   "backlogg": [
+    "B11",
+    "B6"
+   ],
+   "beskrivning": "B11 kräver att alla bokstäver i svenska handalfabetet finns som recept. I data/handalfabet.json står Q, Å, Ä och Ö kvar i saknas. Lägg till dem i bokstaver i samma format som övriga bokstäver: form, rikt, vrid och vid behov rorelse, som J och Z. Använd befintliga handformer i HANDFORM i motor/engine.js. Lägg bara till en ny handform där ingen befintlig passar, med fingervärden inom de gränser som test/b11-handformer.test.js kontrollerar. Märk dem som ogranskade utkast på samma sätt som J och Z. Granskningen i närbild görs av en människa (M-038). Töm saknas. Uppdatera de tester som hävdar att de här bokstäverna saknas: test/b11-rorelse.test.js rad 21, test/b11-handformer.test.js (BORDE_SAKNAS) och test/b11-bokstavera.test.js rad 61–67. Felet för en okänd bokstav ska då testas med ett tecken utanför alfabetet, till exempel en siffra eller X-liknande symbol. Lägg till ett test som bokstaverar Åsa, Qvist och Örjan med bokstavsRecept utan fel.",
+   "klart_nar": [
+    "alfabet.saknas är en tom lista och Q, Å, Ä och Ö finns i bokstaver med handformer som finns i motorn",
+    "bokstavsRecept ger recept för Åsa, Qvist och Örjan utan fel, i ett test",
+    "Testet för en okänd bokstav finns kvar och använder ett tecken utanför alfabetet"
+   ],
+   "filer": [
+    "data/handalfabet.json",
+    "motor/engine.js",
+    "test/b11-rorelse.test.js",
+    "test/b11-handformer.test.js",
+    "test/b11-bokstavera.test.js"
+   ],
+   "tester": [
+    "test/b11-rorelse.test.js",
+    "test/b11-handformer.test.js",
+    "test/b11-bokstavera.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:43:59.720Z"
+  },
+  {
+   "id": "K-0110",
+   "titel": "B12: sorten Hur många? går att välja och spela i spelet",
+   "backlogg": [
+    "B12"
+   ],
+   "beskrivning": "Logiken för Hur många? finns i app/hurmanga.js (fragaHurManga och felsvar, med test/b12-hurmanga.test.js) och modulen ligger redan i cachelistan i app/sw.js. Den är dock inte inkopplad i spelet. Koppla in den på samma sätt som Bokstavera (B11) är inkopplad: som en post i app/sorter.js (se blocket ”B11: Bokstavera” runt rad 311, med en hämtfunktion som tar root.HurManga i webbläsaren och require i Node) och som ett val i rullistan #sort i app/index.html. Lägg till en script-tagg för ./hurmanga.js och visa rundan med tecknaren som tecknar talet och fyra svarsknappar, som Bokstavera gör. Följ mönstret i test/b11-spel.test.js och skriv test/b12-spel.test.js: en Node-del som kontrollerar sorten i sorter.js och kopplingen i index.html som text, och en Playwright-del som hoppar över med ett tydligt skäl när Playwright saknas.",
+   "klart_nar": [
+    "app/sorter.js exporterar sorten hurmanga med id, namn och valj, och valj ger ett tal, fyra alternativ och rätt svar",
+    "Rullistan #sort i app/index.html har Hur många? och index.html laddar ./hurmanga.js",
+    "test/b12-spel.test.js är grönt"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sorter.js",
+    "test/b12-spel.test.js"
+   ],
+   "tester": [
+    "test/b12-spel.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [
+    "K-0106",
+    "K-0108"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:43:59.720Z"
   }
  ]
 }
