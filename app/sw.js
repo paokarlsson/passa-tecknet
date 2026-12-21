@@ -28,6 +28,8 @@ const FILER = [
   './svarast.html',
   './tycktill.html',
   './tycktill.js',
+  './granska.html',
+  './granska.js',
   './design.css',
   './typsnitt/lilita-one-latin.woff2',
   './typsnitt/nunito-latin.woff2',

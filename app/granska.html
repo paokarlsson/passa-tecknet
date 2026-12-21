@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Granska tecknen – Passa tecknet</title>
+<meta name="description" content="Granskningsläget: döva granskare godkänner eller underkänner tecknen och bedömer munnen. Svaren sparas i webbläsaren och delas som en JSON-fil.">
+<meta name="theme-color" content="#7ad3ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f2a3d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design.css">
+<style>
+/* F2: granskningsläget. Helfigur och munnen i närbild sida vid sida, besluten under. */
+#granska fieldset{border:0;padding:0;margin:0 0 var(--s-4)}
+#granska legend,#granska .falt label.rubrik{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0;display:block}
+#granska input[type=text],#granska select,#granska textarea{font:inherit;min-height:44px;padding:.4rem;box-sizing:border-box;max-width:100%}
+#granska textarea{display:block;width:100%;min-height:5rem}
+#granska button{min-height:44px;min-width:44px}
+#granska .rad{display:flex;flex-wrap:wrap;gap:var(--s-2);align-items:center}
+#granska .alternativ label{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:0 .6rem;cursor:pointer}
+#granska .alternativ input{width:24px;height:24px;margin:0}
+.bilder{display:flex;flex-wrap:wrap;gap:var(--s-3);margin:var(--s-3) 0}
+.bilder figure{margin:0;flex:1 1 12rem;max-width:20rem}
+.bilder canvas{display:block;width:100%;aspect-ratio:1/1;border:var(--linje);border-radius:var(--rund);box-sizing:border-box;background:#f6efe2}
+.bilder canvas[hidden]{display:none}
+#omgranskning{padding-left:1.2rem}
+#omgranskning button{text-align:left}
+</style>
+</head>
+<body>
+<main id="granska">
+  <header class="titelblock">
+    <h1>Granska tecknen</h1>
+  </header>
+  <p class="ingress">Här bedömer döva granskare tecknen. Godkänn eller underkänn varje tecken och bedöm munnen för sig. Svaren sparas bara i din webbläsare tills du delar dem.</p>
+  <p class="hint" id="laddfel" role="alert" hidden>Tecknen kunde inte läsas in.</p>
+
+  <div class="falt">
+    <label class="rubrik" for="namn">Ditt namn</label>
+    <input type="text" id="namn" name="namn" autocomplete="name" required aria-describedby="namnhjalp">
+    <p class="hint" id="namnhjalp">Namnet sparas med varje beslut.</p>
+  </div>
+
+  <section aria-labelledby="tecknrubrik">
+    <h2 id="tecknrubrik">Tecknet</h2>
+    <div class="rad">
+      <button type="button" id="forra">Förra tecknet</button>
+      <label for="tecknval">Välj tecken</label>
+      <select id="tecknval"></select>
+      <button type="button" id="nasta">Nästa tecken</button>
+    </div>
+    <p id="tecknstatus"></p>
+    <p id="utkast-rad" class="utkastrad" hidden><span class="utkastmarke">Utkast</span> <a id="lexlank" target="_blank" rel="noopener" hidden>Se tecknet i Svenskt teckenspråkslexikon</a></p>
+    <div class="bilder">
+      <figure>
+        <canvas id="helfigur" width="320" height="320" role="img" aria-label="Tecknet i helfigur"></canvas>
+        <figcaption>Helfigur</figcaption>
+      </figure>
+      <figure>
+        <canvas id="munbild" width="320" height="320" role="img" aria-label="Munnen i närbild"></canvas>
+        <figcaption>Munnen i närbild</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="beslutrubrik">
+    <h2 id="beslutrubrik">Ditt beslut om tecknet</h2>
+    <div class="falt">
+      <label class="rubrik" for="kommentar">Kommentar (krävs när du underkänner)</label>
+      <textarea id="kommentar" name="kommentar" maxlength="1000" rows="3"></textarea>
+    </div>
+    <p class="rad">
+      <button type="button" id="godkann">Godkänn</button>
+      <button type="button" id="underkann">Underkänn</button>
+    </p>
+  </section>
+
+  <section aria-labelledby="munrubrik">
+    <h2 id="munrubrik">Munnen</h2>
+    <fieldset>
+      <legend>Stämmer munnen?</legend>
+      <div class="alternativ">
+        <label><input type="radio" name="mun" value="ok" id="mun-ok"> Ja, munnen stämmer</label>
+        <label><input type="radio" name="mun" value="fel" id="mun-fel"> Nej, munnen stämmer inte</label>
+      </div>
+    </fieldset>
+    <div class="falt">
+      <label class="rubrik" for="munkommentar">Kommentar om munnen (krävs vid nej)</label>
+      <textarea id="munkommentar" name="munkommentar" maxlength="1000" rows="2"></textarea>
+    </div>
+    <p><button type="button" id="bedommun">Spara munbedömningen</button></p>
+  </section>
+
+  <p id="meddelande" role="status" aria-live="polite"></p>
+
+  <section aria-labelledby="omrubrik">
+    <h2 id="omrubrik">Underkända tecken att granska om</h2>
+    <p id="omtom">Inga underkända tecken just nu.</p>
+    <ul id="omgranskning"></ul>
+  </section>
+
+  <section aria-labelledby="delarubrik">
+    <h2 id="delarubrik">Dela dina svar</h2>
+    <p class="rad">
+      <button type="button" id="exportera">Ladda ner som JSON-fil</button>
+      <button type="button" id="dela">Dela</button>
+    </p>
+  </section>
+</main>
+<footer class="sidfot">
+  <p>Svenskt teckenspråk (STS), inte TAKK. Alla tecken är <span class="utkastmarke">Utkast</span> tills döva granskare har godkänt dem.</p>
+  <nav aria-label="Mer om projektet">
+    <a href="./">Till spelet Passa tecknet</a> ·
+    <a href="./plugg.html">Till Pluggkort</a>
+  </nav>
+</footer>
+<script src="../motor/engine.js"></script>
+<script src="../motor/validera.js"></script>
+<script src="../motor/signs.js"></script>
+<script src="../motor/kontroll.js"></script>
+<script src="spel.js"></script>
+<script src="granska.js"></script>
+<script type="module">
+// F2: granskningsläget som sida. Logiken (beslut, historik, export) ligger i granska.js,
+// här finns bara sidan: laddning, ritning med motorn, formuläret och localStorage.
+import { TeckenScen } from '../motor/render3d.js';
+
+const G = window.Granska;
+const NYCKEL = 'passa-tecknet-granskning';
+const NAMNNYCKEL = 'passa-tecknet-granskare';
+const $ = (id) => document.getElementById(id);
+const egen = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const STATUSTEXT = { utkast: 'ogranskat utkast', granskat: 'skickat till omgranskning', godkant: 'godkänt', underkant: 'underkänt' };
+
+let recept = {};
+let ids = [];
+let g = { version: 1, tecken: {} };
+let aktuell = 0;
+
+function lasLokalt() {
+  try { const t = localStorage.getItem(NYCKEL); return t ? JSON.parse(t) : null; } catch (e) { return null; }
+}
+function sparaLokalt() {
+  try { localStorage.setItem(NYCKEL, JSON.stringify(g)); } catch (e) { meddela('Det gick inte att spara i webbläsaren.'); }
+}
+function meddela(text) { $('meddelande').textContent = text; }
+
+/** Varje tecken i tecken.json får en post, så att Granska kan arbeta på alla. */
+function fyllPoster() {
+  for (const id of ids) if (!egen(g.tecken, id)) g.tecken[id] = { status: 'utkast', av: null, datum: null, kommentar: '' };
+}
+
+function namn() { return $('namn').value.trim(); }
+
+// --- Ritning: två scener, helfigur och munnen i närbild (samma sikte som motor/qa.html). ---
+let hel = null, mun = null, tl = null, start = 0;
+function undan(r, val) {
+  const auto = window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(r) } : {};
+  return Object.assign(auto, val);
+}
+function skapaScener() {
+  try {
+    hel = new TeckenScen($('helfigur'), { bredd: 320, hojd: 320 });
+    mun = new TeckenScen($('munbild'), { bredd: 320, hojd: 320 });
+  } catch (e) {
+    hel = mun = null;
+    $('helfigur').hidden = true; $('munbild').hidden = true;
+  }
+}
+function rita(nu) {
+  if (hel && mun && tl) {
+    const r = recept[ids[aktuell]];
+    const langd = tl.total + 0.6;
+    const t = ((nu - start) / 1000) % langd;
+    try {
+      hel.visa(tl, t, undan(r, { helfigur: true }));
+      mun.visa(tl, t, undan(r, { sikte: [0, 0.37, 0.05], zoom: 3.4 }));
+    } catch (e) { /* ritfel stoppar inte granskningen */ }
+  }
+  requestAnimationFrame(rita);
+}
+
+// --- Sidan ---
+function visaTecken(i) {
+  if (!ids.length) return;
+  aktuell = (i + ids.length) % ids.length;
+  const id = ids[aktuell];
+  $('tecknval').value = id;
+  const ord = recept[id].ord || id;
+  $('helfigur').setAttribute('aria-label', 'Tecknet ' + ord + ' i helfigur');
+  $('munbild').setAttribute('aria-label', 'Munnen i närbild för tecknet ' + ord);
+  try { tl = Tecken.kompilera(recept[id]); } catch (e) { tl = null; }
+  start = performance.now();
+  const p = g.tecken[id];
+  $('kommentar').value = '';
+  $('munkommentar').value = '';
+  for (const r of document.querySelectorAll('input[name="mun"]')) r.checked = false;
+  visaStatus();
+  if (p && p.mun) { $(p.mun.ok ? 'mun-ok' : 'mun-fel').checked = true; }
+}
+
+function visaStatus() {
+  const id = ids[aktuell];
+  const p = g.tecken[id] || {};
+  let text = 'Status: ' + (STATUSTEXT[p.status] || STATUSTEXT.utkast);
+  if (p.av) text += ' (' + p.av + (p.datum ? ', ' + p.datum : '') + ')';
+  if (p.kommentar) text += '. Kommentar: ' + p.kommentar;
+  if (p.mun) text += '. Munnen: ' + (p.mun.ok ? 'stämmer' : 'stämmer inte' + (p.mun.kommentar ? ' – ' + p.mun.kommentar : ''));
+  $('tecknstatus').textContent = text;
+  // Samma utkastmärke och lexikonlänk som spelvyn (app/spel.js).
+  const S = window.PassaSpel;
+  if (S) {
+    $('utkast-rad').hidden = !S.arUtkast(g, id);
+    const lank = S.lexikonLank(recept[id].lex);
+    if (lank) { $('lexlank').href = lank; $('lexlank').hidden = false; } else $('lexlank').hidden = true;
+  }
+  visaOmgranskning();
+}
+
+function visaOmgranskning() {
+  const lista = $('omgranskning');
+  lista.replaceChildren();
+  const under = ids.filter((id) => g.tecken[id] && g.tecken[id].status === 'underkant' && g.tecken[id].kommentar);
+  $('omtom').hidden = under.length > 0;
+  for (const id of under) {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = (recept[id].ord || id) + ': ' + g.tecken[id].kommentar + ' (' + g.tecken[id].av + ')';
+    b.addEventListener('click', () => { visaTecken(ids.indexOf(id)); $('helfigur').scrollIntoView({ block: 'nearest' }); $('kommentar').focus(); });
+    li.append(b);
+    lista.append(li);
+  }
+}
+
+function kravNamn() {
+  if (namn()) return true;
+  meddela('Skriv ditt namn först.');
+  $('namn').focus();
+  return false;
+}
+
+function beslut(fn, vad) {
+  if (!kravNamn()) return;
+  const id = ids[aktuell];
+  try {
+    g = fn(g, id, { av: namn(), kommentar: $('kommentar').value });
+  } catch (e) {
+    meddela(e.message.includes('kommentar') ? 'Skriv en kommentar om varför tecknet underkänns.' : e.message);
+    if (e.message.includes('kommentar')) $('kommentar').focus();
+    return;
+  }
+  sparaLokalt();
+  visaStatus();
+  $('kommentar').value = '';
+  meddela('Tecknet ' + (recept[id].ord || id) + ' är ' + vad + '.');
+}
+
+function bedomMun() {
+  if (!kravNamn()) return;
+  const val = document.querySelector('input[name="mun"]:checked');
+  if (!val) { meddela('Välj om munnen stämmer.'); $('mun-ok').focus(); return; }
+  const id = ids[aktuell];
+  try {
+    g = G.bedomMun(g, id, { av: namn(), ok: val.value === 'ok', kommentar: $('munkommentar').value });
+  } catch (e) {
+    meddela(val.value === 'fel' ? 'Skriv en kommentar om vad som är fel med munnen.' : e.message);
+    $('munkommentar').focus();
+    return;
+  }
+  sparaLokalt();
+  visaStatus();
+  meddela('Munbedömningen för ' + (recept[id].ord || id) + ' är sparad.');
+}
+
+function exportText() { return namn() ? G.exportera(g, namn()) : G.exportera(g); }
+function filnamn() { return 'granskning-' + (namn() || 'alla').replace(/[^\wåäöÅÄÖ-]+/g, '_') + '.json'; }
+
+function laddaNer() {
+  const text = exportText();
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = filnamn();
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  meddela('Filen ' + a.download + ' laddas ner.');
+}
+
+async function dela() {
+  const text = exportText();
+  const nav = navigator;
+  if (nav && typeof nav.share === 'function') {
+    try {
+      const fil = typeof File === 'function' ? new File([text], filnamn(), { type: 'application/json' }) : null;
+      if (fil && nav.canShare && nav.canShare({ files: [fil] })) await nav.share({ title: 'Granskning – Passa tecknet', files: [fil] });
+      else await nav.share({ title: 'Granskning – Passa tecknet', text });
+      meddela('Svaren är delade.');
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+  laddaNer();
+}
+
+async function starta() {
+  try { recept = await window.TeckenLaddning; } catch (e) { recept = {}; }
+  ids = Object.keys(recept || {});
+  if (!ids.length) { $('laddfel').hidden = false; return; }
+  const lokal = lasLokalt();
+  if (lokal && lokal.tecken) g = lokal;
+  else {
+    try { const s = await fetch('../data/granskning.json'); if (s.ok) g = await s.json(); } catch (e) { /* tom granskning */ }
+    if (!g || !g.tecken) g = { version: 1, tecken: {} };
+  }
+  fyllPoster();
+  try { $('namn').value = localStorage.getItem(NAMNNYCKEL) || ''; } catch (e) { /* inget sparat namn */ }
+  const val = $('tecknval');
+  for (const id of ids) {
+    const o = document.createElement('option');
+    o.value = id; o.textContent = recept[id].ord || id;
+    val.append(o);
+  }
+  $('namn').addEventListener('change', () => { try { localStorage.setItem(NAMNNYCKEL, namn()); } catch (e) { /* ignoreras */ } });
+  val.addEventListener('change', () => visaTecken(ids.indexOf(val.value)));
+  $('forra').addEventListener('click', () => visaTecken(aktuell - 1));
+  $('nasta').addEventListener('click', () => visaTecken(aktuell + 1));
+  $('godkann').addEventListener('click', () => beslut(G.godkann, 'godkänt'));
+  $('underkann').addEventListener('click', () => beslut(G.underkann, 'underkänt'));
+  $('bedommun').addEventListener('click', bedomMun);
+  $('exportera').addEventListener('click', laddaNer);
+  $('dela').addEventListener('click', dela);
+  skapaScener();
+  visaTecken(0);
+  requestAnimationFrame(rita);
+  document.body.dataset.klar = 'ja';
+}
+
+window.GranskaSida = { granskning: () => g, exportText };
+starta();
+</script>
+</body>
+</html>
