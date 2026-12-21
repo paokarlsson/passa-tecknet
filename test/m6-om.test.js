@@ -74,6 +74,13 @@ test('M6: redogörelsen tar upp uppfyllt, kända brister med skärmläsare och k
   assert.match(html, /<h3>Kontakta oss<\/h3>/);
 });
 
+test('M6: om.html har en tack-avdelning för granskare (O5)', () => {
+  const html = las();
+  assert.match(html, /<h2 id="tack-rubrik">Tack till granskarna<\/h2>/);
+  assert.match(html, /id="tack-tom"/);
+  assert.match(html, /id="tack-lista"/);
+});
+
 test('M6: om.html länkar tillbaka till spelet, och plugg länkar inte till om.html än', () => {
   assert.match(las(), /<a[^>]*href="\.\/"[^>]*>Tillbaka till spelet<\/a>/);
   // G9 (K-0033) lade till länken från startvyn i index.html; den kontrolleras i test/g9-dagens.test.js.

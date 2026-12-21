@@ -68,7 +68,39 @@
     <h3>Hur vi har granskat</h3>
     <p>Redogörelsen bygger på automatiska tester med axe i webbläsaren och på egen granskning. Den uppdateras när spelet ändras.</p>
   </section>
+
+  <section id="tack" aria-labelledby="tack-rubrik">
+    <h2 id="tack-rubrik">Tack till granskarna</h2>
+    <p id="tack-tom">Inga granskare är namngivna här än. Tack till alla som hjälper till att granska tecknen.</p>
+    <ul id="tack-lista" hidden></ul>
+  </section>
 </main>
+<script>
+(function () {
+  var lista = document.getElementById('tack-lista');
+  var tom = document.getElementById('tack-tom');
+  function visa(data) {
+    var poster = data && Array.isArray(data.granskare) ? data.granskare : [];
+    var antal = 0;
+    poster.forEach(function (g) {
+      if (!g || g.visa !== true || typeof g.namn !== 'string' || !g.namn.trim()) return;
+      var li = document.createElement('li');
+      li.textContent = g.namn.trim();
+      if (typeof g.roll === 'string' && g.roll.trim()) {
+        var roll = document.createElement('span');
+        roll.textContent = ', ' + g.roll.trim();
+        li.appendChild(roll);
+      }
+      lista.appendChild(li);
+      antal++;
+    });
+    lista.hidden = antal === 0;
+    tom.hidden = antal > 0;
+  }
+  fetch('../data/granskare.json').then(function (s) { if (!s.ok) throw new Error('granskare.json'); return s.json(); })
+    .then(visa, function () { /* neutral text står kvar */ });
+})();
+</script>
 <footer class="sidfot">
   <p>Svenskt teckenspråk (STS), inte TAKK. Alla tecken är <span class="utkastmarke">Utkast</span> tills döva granskare har godkänt dem.</p>
   <p>Tecknen är maskinomvandlade utkast med underlag från <a href="https://teckensprakslexikon.su.se/" target="_blank" rel="noopener">Svenskt teckenspråkslexikon, Stockholms universitet</a>. Teckendatat får användas under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (ingen kommersiell användning).</p>

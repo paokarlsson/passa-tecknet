@@ -1,0 +1,4 @@
+{
+  "format": "granskare är en lista med objekt: namn (text, obligatoriskt), roll (text, till exempel 'döv granskare', valfri) och visa (true eller false). Bara poster med visa: true tackas på Om-sidan (app/om.html). Sätt visa till false, eller ta bort posten, om personen inte vill synas. Alla värden visas som ren text, aldrig som HTML.",
+  "granskare": []
+}
