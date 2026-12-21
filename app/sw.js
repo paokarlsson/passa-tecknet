@@ -21,6 +21,7 @@ const FILER = [
   './ritpaus.js',
   './statistik.js',
   './hurmanga.js',
+  './dagens.js',
   './om.html',
   './design.css',
   './typsnitt/lilita-one-latin.woff2',

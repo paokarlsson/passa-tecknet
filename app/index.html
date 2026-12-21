@@ -73,6 +73,13 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 @keyframes blixt-in-ut{0%{opacity:0;transform:scale(.92)}30%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
 @media (prefers-reduced-motion: reduce){.blixt,.blixt.ratt,.blixt.fel{animation:none;display:none}}
 [hidden]{display:none!important}
+/* G9: dagens tecken på vinnarkortet. */
+.om-lank{text-align:center;margin:0 0 var(--s-3)}
+.om-lank a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.dagens{margin-top:var(--s-4);text-align:center}
+.dagens h3{font-size:var(--t-1);margin:0 0 var(--s-2)}
+#dagens-duk{display:block;width:100%;max-width:16rem;aspect-ratio:1/1;margin:0 auto;background:var(--duk-yta);border:3px solid var(--duk-kontur);border-radius:var(--rund-liten)}
+.dagens-glosa{font-family:var(--rubrik);font-size:var(--t-3);font-weight:800;margin:var(--s-2) 0;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -96,6 +103,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <button id="fortsatt" class="stor" type="button">Fortsätt match</button>
     </section>
     <p class="ingress">Ett sällskapsspel med en mobil. En tecknare visar ett tecken, och ni gissar i tur och ordning vad det betyder.</p>
+    <!-- M6: synlig länk till sidan Om. -->
+    <p class="om-lank"><a id="om-lank" href="./om.html">Om Passa tecknet</a></p>
     <!-- R6 (sprint 71): två lägeskort i klistermärkesstil. Spelet först och störst, pluggläget under Plugga själv. -->
     <nav class="lagen" aria-label="Välj läge">
       <button id="lage-spel" class="lageskort spel" type="button" aria-describedby="lage-spel-text">
@@ -196,6 +205,13 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <circle cx="32" cy="22" r="5" fill="var(--accent-ljus)"/>
       </svg>
       <h2 id="slutText" tabindex="-1">Resultat</h2>
+      <!-- G9: dagens tecken (app/dagens.js), samma för alla som spelar samma dag. Alla gör det tillsammans. -->
+      <div id="dagens" class="dagens" role="group" aria-labelledby="dagens-rubrik" hidden>
+        <h3 id="dagens-rubrik">Dagens tecken – gör det tillsammans</h3>
+        <canvas id="dagens-duk" aria-label="Tecknaren visar dagens tecken"></canvas>
+        <p id="dagens-glosa" class="dagens-glosa"></p>
+        <button id="dagens-igen" class="knapp sekundar" type="button">Visa tecknet igen</button>
+      </div>
     </section>
     <h3 class="dold" id="topplista-rubrik">Topplista</h3>
     <ol id="topplista" class="topplista" aria-labelledby="topplista-rubrik"></ol>
@@ -265,6 +281,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script src="./spel.js"></script>
 <script src="./sorter.js"></script>
 <script src="./ritpaus.js"></script>
+<script src="./dagens.js"></script>
 <script type="module">
 import { TeckenScen } from '../motor/render3d.js';
 
@@ -954,10 +971,60 @@ function starta() {
     visaVy('slut');
     popa(document.querySelector('#slut .vinnarkort')); // R10: vinnarkortet poppar in
     visaKonfetti(); // R10: konfetti i vinnarkortet i cirka 2 s, ingen vid minskad rörelse
+    visaDagens(); // G9: dagens tecken med figur och glosa
     // R7: fokus till rubriken utan att webbläsaren scrollar, sedan skärmen överst så att 'X vann!' syns.
     $('slutText').focus({ preventScroll: true });
     $('slut').scrollIntoView({ block: 'start' });
   }
+
+  // G9: dagens tecken på vinnarkortet. Figuren spelar tecknet en gång och står sedan still.
+  // Vid prefers-reduced-motion: reduce startar ingen rörelse av sig själv: figuren visar en stillbild
+  // mitt i tecknet, och knappen spelar tecknet först när någon trycker. Glosan står alltid som text.
+  let dagensScen = null, dagensVal = null, dagensT = 0, dagensForra = 0, dagensRitar = false;
+  function dagensRita(t) {
+    const tl = tidslinjer[dagensVal.id];
+    const w = Math.round($('dagens-duk').clientWidth);
+    if (w > 0) dagensScen.storlek(w, w);
+    const val = { zoom: 0.96, vy: 0 };
+    if (installningar.vansterhant) val.spegel = true; // L8: samma spegling som i spelet
+    if (window.TeckenKontroll && TeckenKontroll.huvudUndan) val.huvudUndan = TeckenKontroll.huvudUndan(recept[dagensVal.id]);
+    dagensScen.visa(tl, Math.min(t, tl.total + 0.35), val);
+  }
+  function dagensSpela() {
+    if (!dagensScen || !dagensVal) return;
+    dagensT = 0; dagensForra = 0;
+    if (dagensRitar) return;
+    dagensRitar = true;
+    const steg = (nu) => {
+      const dt = dagensForra ? Math.min(0.1, (nu - dagensForra) / 1000) : 0;
+      dagensForra = nu;
+      dagensT += dt * installningar.fart;
+      const tl = tidslinjer[dagensVal.id];
+      dagensRita(dagensT);
+      if (!$('slut').hidden && !document.hidden && dagensT < tl.total + 0.35) requestAnimationFrame(steg);
+      else dagensRitar = false;
+    };
+    requestAnimationFrame(steg);
+  }
+  function visaDagens() {
+    const ruta = $('dagens');
+    dagensVal = window.Dagens ? window.Dagens.dagensTecken(recept, new Date(), granskning) : null;
+    if (!dagensVal || !tidslinjer[dagensVal.id]) { ruta.hidden = true; return; }
+    $('dagens-glosa').textContent = dagensVal.glosa;
+    ruta.hidden = false;
+    window.__dagens = dagensVal;
+    if (!dagensScen && !$('dagens-duk').hidden) {
+      try { dagensScen = new TeckenScen($('dagens-duk'), {}); } catch (e) { $('dagens-duk').hidden = true; }
+    }
+    $('dagens-igen').hidden = !dagensScen;
+    if (!dagensScen) return;
+    if (forraTecknare) dagensScen.utseende(forraTecknare); // samma mått som tidslinjerna kompilerades med
+    const lugn = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('dagens-igen').textContent = lugn ? 'Spela tecknet' : 'Visa tecknet igen';
+    if (lugn) dagensRita(tidslinjer[dagensVal.id].total / 2);
+    else dagensSpela();
+  }
+  $('dagens-igen').addEventListener('click', dagensSpela);
 
   function startaSpel() {
     sortId = sortVal.value || 'vanlig'; // H4
