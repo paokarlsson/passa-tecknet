@@ -853,6 +853,35 @@
     return ut(spar[spar.length - 1].p);
   }
 
+  // ------------------------------------------------------------------ blinkningar
+  /*
+   * C4: ögonlocken. Naturliga blinkningar med 3–5 s mellanrum ur en fast följd (inte
+   * slump, så att bilderna blir stabila) och alltid en blinkning vid frasens slut.
+   */
+  const BLINK = { tid: 0.15, forsta: 1.7, mellan: [3.6, 4.4, 3.1, 4.8, 3.9, 4.2, 3.4] };
+  /** Starttiderna för blinkningarna i en fras som är total sekunder lång (eller öppen). */
+  function blinkTider(total) {
+    const slut = Number.isFinite(total) && total > 0 ? Math.max(0, total - BLINK.tid - 0.05) : null;
+    return { slut, naturlig: (t) => {
+      // senaste naturliga blinkstart <= t
+      let s = BLINK.forsta, i = 0, forra = null;
+      while (s <= t) { forra = s; s += BLINK.mellan[i++ % BLINK.mellan.length]; }
+      return forra;
+    } };
+  }
+  /** Hur stängda ögonlocken är vid tiden t, 0 (öppna) till 1 (stängda). tidslinje: { total } eller ett tal. */
+  function blinkVid(tidslinje, t) {
+    if (!Number.isFinite(t) || t < 0) return 0;
+    const total = typeof tidslinje === 'number' ? tidslinje : tidslinje && tidslinje.total;
+    const { slut, naturlig } = blinkTider(total);
+    const form = (a) => (a === null || t < a || t > a + BLINK.tid) ? 0 : Math.sin(Math.PI * (t - a) / BLINK.tid);
+    let v = form(slut);
+    const n = naturlig(t);
+    // naturliga blinkningar som krockar med slutblinkningen hoppas över
+    if (n !== null && (slut === null || Math.abs(n - slut) > 0.5)) v = Math.max(v, form(n));
+    return Math.min(1, Math.max(0, v));
+  }
+
   // ------------------------------------------------------------------ huvudet
   /*
    * C2: huvudets lägen och rörelser. nick (x, + nedåt), vrid (y), luta (z) i radianer
@@ -1333,5 +1362,5 @@
 
   // B20: lägen som ett steg kan ta kontakt mot (alla LAGE-nycklar plus den andra handen).
   const kontaktNycklar = Object.freeze(Object.keys(LAGE).concat('andra'));
-  root.Tecken = { fingerSving, FINGERARTER, kontaktNycklar, kompilera, kedja, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, huvudVid, frasHuvud, HUVUDLAGE, foljHuvud, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
+  root.Tecken = { fingerSving, FINGERARTER, kontaktNycklar, kompilera, kedja, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, blinkVid, BLINK, huvudVid, frasHuvud, HUVUDLAGE, foljHuvud, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
 })(typeof window !== 'undefined' ? window : globalThis);
