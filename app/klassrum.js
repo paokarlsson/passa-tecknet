@@ -20,6 +20,10 @@
  * aktuellt(v) -> id eller null. nasta(v), forra(v), hoppaTill(v, i) -> ny visning.
  *     Bläddring stannar vid början och slutet (ingen omlindning). Tom lista ger index 0, aktuellt null.
  *
+ * L6: kategoriFil(id) -> 'kategorier/<id>.json' (null för ogiltigt id).
+ * skapaLaddare({ hamta, bas }) -> { recept, laddaKategori, laddaValda, hamtade }: hämtar bara de
+ *     valda kategoriernas filer och faller tillbaka på tecken.json om en kategorifil inte går att hämta.
+ *
  * Sätter globalThis.Klassrum och module.exports.
  */
 (function (root) {
@@ -102,6 +106,56 @@
     return b + (b.includes('?') ? '&' : '?') + PARAM + '=' + p;
   }
 
+  // L6: recepten hämtas per kategori. Sidan hämtar inte data/tecken.json vid start, bara den
+  // kategorifil som läraren väljer. Går kategorifilen inte att hämta (offline, filen saknas,
+  // trasigt svar) hämtas hela data/tecken.json i stället, och då behövs inga fler hämtningar.
+  const RECEPT_ALLA = 'tecken.json';
+  const RECEPT_KATEGORI = 'kategorier/';
+
+  /** Filen (relativt datamappen) som hör till kategorin, eller null för ett ogiltigt id. */
+  function kategoriFil(id) {
+    return typeof id === 'string' && /^[a-z0-9-]+$/.test(id) ? RECEPT_KATEGORI + id + '.json' : null;
+  }
+
+  const ettObjekt = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+
+  /**
+   * skapaLaddare({ hamta, bas }) -> { recept, laddaKategori(id), laddaValda(ids), hamtade }
+   * hamta(url) ska ge en tolkad JSON eller kasta fel (sidan skickar en fetch-omslutning).
+   * bas är datamappens adress, standard '../data/'. recept är ett och samma objekt som fylls på.
+   * laddaKategori(id) löses när kategorins recept ligger i recept. hamtade är listan över
+   * hämtade adresser i ordning. Kastar bara om även reservvägen (tecken.json) misslyckas.
+   */
+  function skapaLaddare({ hamta, bas = '../data/' } = {}) {
+    const recept = {};
+    const hamtade = [];
+    const lofte = new Map();
+    let allt = false;
+    const hamtaJson = async (fil) => {
+      hamtade.push(bas + fil);
+      const j = await hamta(bas + fil);
+      if (!ettObjekt(j)) throw new Error('Oväntat innehåll i ' + fil);
+      return j;
+    };
+    async function las(id) {
+      const fil = kategoriFil(id);
+      if (fil) {
+        try { Object.assign(recept, await hamtaJson(fil)); return; } catch (e) { /* reservväg */ }
+      }
+      Object.assign(recept, await hamtaJson(RECEPT_ALLA));
+      allt = true;
+    }
+    function laddaKategori(id) {
+      if (allt) return Promise.resolve(recept);
+      if (!lofte.has(id)) {
+        lofte.set(id, las(id).then(() => recept, (e) => { lofte.delete(id); throw e; }));
+      }
+      return lofte.get(id);
+    }
+    const laddaValda = (ids) => Promise.all(rensaVal(ids).map(laddaKategori)).then(() => recept);
+    return { recept, laddaKategori, laddaValda, hamtade };
+  }
+
   function klamma(lista, i) {
     if (!lista.length) return 0;
     const n = Number.isFinite(i) ? Math.trunc(i) : 0;
@@ -126,6 +180,7 @@
   const Klassrum = {
     PARAM, farVisas, kategorier, byggLista, katTillParam, paramTillKat, delaLank,
     skapaVisning, aktuellt, nasta, forra, hoppaTill, iSlutet, iBorjan,
+    kategoriFil, skapaLaddare,
   };
   root.Klassrum = Klassrum;
   if (typeof module !== 'undefined' && module.exports) module.exports = Klassrum;

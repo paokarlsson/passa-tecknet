@@ -67,7 +67,6 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
 </footer>
 <script src="../motor/engine.js"></script>
 <script src="../motor/validera.js"></script>
-<script src="../motor/signs.js"></script>
 <script src="../motor/utseende.js"></script>
 <script src="../motor/kontroll.js"></script>
 <script src="./klassrum.js"></script>
@@ -87,11 +86,20 @@ import { TeckenScen } from '../motor/render3d.js';
   }
 
   async function start() {
-    let recept, omfang, granskning;
+    // L6: vid start hämtas bara kategorilistan (omfang och granskning). Recepten hämtas per kategori
+    // (data/kategorier/<id>.json) när den väljs; går det inte används reservfilen (se skapaLaddare i klassrum.js).
+    let omfang, granskning;
+    const laddare = K.skapaLaddare({ hamta });
+    const recept = laddare.recept;
+    const kategorier = [];
+    const valda = new Set();
     try {
-      recept = await hamta('../data/tecken.json');
       omfang = await hamta('../data/omfang.json', {});
       granskning = await hamta('../data/granskning.json', null);
+      kategorier.push(...K.kategorier(omfang));
+      const fran = K.paramTillKat(location.search).filter((k) => kategorier.some((x) => x.id === k));
+      for (const id of (fran.length ? fran : kategorier.map((k) => k.id))) valda.add(id);
+      await laddare.laddaValda([...valda]);
     } catch (e) { $('laddfel').hidden = false; return; }
 
     // --- Figuren. Utan WebGL visas en text i stället. ---
@@ -140,18 +148,20 @@ import { TeckenScen } from '../motor/render3d.js';
     }
 
     // --- Kategorival, läses från och skrivs till ?kat=. ---
-    const kategorier = K.kategorier(omfang);
-    const fran = K.paramTillKat(location.search).filter((k) => kategorier.some((x) => x.id === k));
-    const valda = new Set(fran.length ? fran : kategorier.map((k) => k.id));
     const ruta = $('kategorival');
     for (const k of kategorier) {
       const lab = document.createElement('label');
       const box = document.createElement('input');
       box.type = 'checkbox'; box.name = 'kategori'; box.value = k.id; box.checked = valda.has(k.id);
-      box.addEventListener('change', () => {
+      box.addEventListener('change', async () => {
         if (box.checked) valda.add(k.id); else valda.delete(k.id);
         const lista = kategorier.map((x) => x.id).filter((id) => valda.has(id));
         try { history.replaceState(null, '', K.delaLank(location.pathname, lista)); } catch (e) { /* file:// m.m. */ }
+        // Den nyss valda kategorins recept hämtas först nu.
+        if (box.checked) {
+          try { await laddare.laddaKategori(k.id); $('laddfel').hidden = true; }
+          catch (e) { $('laddfel').hidden = false; return; }
+        }
         bygg();
       });
       lab.append(box, ' ', k.namn);
