@@ -53,7 +53,6 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 | 39 | B34 | Fingrar som spelar, strör och vinkar under en förflyttning (handintern rörelseart) | Fingrar som spelar: få tecken |
 | 40 | L6 | Datafiler per kategori | Prestanda: filen är liten nog i dag |
 | 41 | D7 | Rollbyte, att känna igen | Rollbyte, efter C5 |
-| 42 | G10 | Hemligt uppdrag | Hemligt uppdrag, Kan |
 | 43 | K7 | Spelarens egen tecknare | Egen tecknare, Kan |
 | 44 | P5 | Klassrumsläge | Klassrumsläget visar inget förrän tecken är granskade |
 | 45 | P2 | Demofilm | Demofilm inför lansering |
@@ -196,14 +195,14 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 | G1 | Spelmotorn från Kluriga kartan | 2 Prototyp | Måste | Klar | M | Bomben, liv, turordning, frikort och sparad match fungerar med tecken i stället för kluringar. | L1 |
 | G2 | Bomb som syns | 2 Prototyp | Måste | AI klar | M | Pulsen syns i skärmens kant och känns som vibration, så att spelet går att spela helt tyst. | G1 |
 | G3 | Läget Förstå | 2 Prototyp | Måste | Klar | M | Mobilen tecknar, spelaren väljer betydelse och skickar vidare. | G1, B3 |
-| G4 | Läget Stafett | 2 Prototyp | Måste | Klar | L | Spelaren ser tecknet, lägger ner mobilen och tecknar för nästa, som tar mobilen och svarar. | G3 |
+| G4 | Läget Stafett | 2 Prototyp | Måste | Struken | L | Borttagen 2026-12-21: spelet har bara läget Passa tecknet. Spelaren ser tecknet, lägger ner mobilen och tecknar för nästa, som tar mobilen och svarar. | G3 |
 | G5 | Felsvar som liknar | 2 Prototyp | Måste | Klar | M | Felsvaren räknas ur recepten: samma handform, läge eller kategori, och mer lika högre upp. | B3 |
 | G6 | Se igen | 2 Prototyp | Bör | Klar | S | Spelaren kan se tecknet en gång till i halv fart, och det kostar sekunder. | G3 |
 | G7 | Startskärmen | 2 Prototyp | Måste | Klar | M | Spelare med alias och ålder, nivå och kategorier, som i Kluriga kartan. | G1 |
 | G8 | Sparad match | 2 Prototyp | Måste | Klar | S | Stängs appen mitt i en runda fortsätter den pausad. | G1 |
 | G9 | Dagens tecken på vinnarskärmen | 4 Provspel | Kan | Klar | S | Vinnarskärmen visar ett tecken som alla gör tillsammans. | G1 |
-| G10 | Hemligt uppdrag | 4 Provspel | Kan | Pågår | M | En spelare får i uppdrag att få någon att göra något, utan röst. | G1 |
-| G11 | Viskleken | 4 Provspel | Kan | Klar | M | Ett tecken eller en mening går runt bordet, och sista spelaren väljer vad det var. | G4 |
+| G10 | Hemligt uppdrag | 4 Provspel | Kan | Struken | M | Borttagen 2026-12-21: spelet har bara läget Passa tecknet. En spelare får i uppdrag att få någon att göra något, utan röst. | G1 |
+| G11 | Viskleken | 4 Provspel | Kan | Struken | M | Borttagen 2026-12-21: spelet har bara läget Passa tecknet. Ett tecken eller en mening går runt bordet, och sista spelaren väljer vad det var. | G4 |
 | G12 | Nivå per spelare: Lätt, Medel och Svår | 2 Prototyp | Måste | Klar | M | Den gemensamma rullistan Nivå 1–10 på startskärmen är borta. Varje spelare väljer Lätt, Medel eller Svår på sin rad, och spelarens tur använder den nivån (tecken, fart, vinkel, tecknare och hur lika felsvaren är, via nivåerna från J1 och J2). Valen sparas till nästa match. Fungerar med tangentbord och skärmläsare på 390 px. | J2, R2 |
 
 
@@ -296,7 +295,7 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
 | N1 | Tyck till och svåraste tecknen | 4 Provspel | Bör | Klar | M | Formuläret från Kluriga kartan finns, med frågor om tecknen, tecknaren och svårigheten. Appen visar andel rätt per tecken, och spelaren kan dela listan. | L1 |
-| N2 | Provspel med kompisgäng | 4 Provspel | Måste | Att göra | M | Tre sällskap har spelat en kväll var och svarat i Tyck till. | G4, N1 |
+| N2 | Provspel med kompisgäng | 4 Provspel | Måste | Att göra | M | Tre sällskap har spelat en kväll var och svarat i Tyck till. | G1, N1 |
 | N3 | Provspel med teckenspråkiga | 4 Provspel | Måste | Struken | M | Inbakad i F6: Döva testar: läsbarhet och provspel | F6 |
 | N4 | Mät inlärningen | 4 Provspel | Bör | Att göra | M | Test före och efter tre kvällar: hur många tecken förstår nybörjarna? | N2 |
 | N5 | Svåraste tecknen | 4 Provspel | Kan | Struken | S | Inbakad i N1: Tyck till och svåraste tecknen | N1 |
@@ -317,7 +316,7 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
 | P1 | Namn och ikon | 4 Provspel | Bör | Att göra | S | Ett namn och en ikon som inte liknar andra appar. |  |
-| P2 | Demofilm | 5 Lansering | Bör | Att göra | M | En film gjord med app-demo-film som visar stafetten. | G4 |
+| P2 | Demofilm | 5 Lansering | Bör | Att göra | M | En film gjord med app-demo-film som visar Passa tecknet. | G1 |
 | P3 | GitHub Pages | 5 Lansering | Måste | Klar | S | Appen ligger publikt och går att installera. | L7 |
 | P4 | README | 5 Lansering | Måste | Klar | S | Som Kluriga kartans: sorter, trappa, motor, recept och granskning. | L1 |
 | P5 | Klassrumsläge | 5 Lansering | Kan | AI klar | M | En lärare kan välja kategorier och visa tecknen på storskärm. | J1 |

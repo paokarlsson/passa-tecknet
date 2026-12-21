@@ -1,6 +1,6 @@
 ID;Uppgift;Epos;Fas;Prio;Status;Storlek;Klart när;Beror på
 F1;Förankra hos döva och hitta granskare;Granskning;1 Grund;Måste;Att göra;M;SDR eller en lokal dövförening har fått höra om idén, och två eller tre döva tecknare har sagt ja, med arvode och tydlig tidsplan.;
-N2;Provspel med kompisgäng;Provspel;4 Provspel;Måste;Att göra;M;Tre sällskap har spelat en kväll var och svarat i Tyck till.;G4, N1
+N2;Provspel med kompisgäng;Provspel;4 Provspel;Måste;Att göra;M;Tre sällskap har spelat en kväll var och svarat i Tyck till.;G1, N1
 L3;Mät på riktiga mobiler: bildfrekvens och byte av tecknare;Appen och tekniken;2 Prototyp;Måste;Att göra;M;En billig Android och en äldre iPhone klarar 30 bilder per sekund, och ett byte av tecknare tar under 100 ms på en mellanklassmobil.;L2
 A1;Bestäm omfånget per nivå;Urval och ordlista;1 Grund;Måste;AI klar;S;Ungefär 300 tecken och 60 meningar, fördelade på 15 kategorier och nivå 1–10.;
 B11;Handalfabetet och sorten Bokstavera;Motorn;2 Prototyp;Måste;Att göra;L;Alla bokstäver i svenska handalfabetet finns som recept, och ett ord bokstaveras i jämn takt. I sorten Bokstavera läser spelaren ett bokstaverat namn eller ord och väljer svar.;B6
@@ -40,10 +40,10 @@ B33;Hakning, kors och flätas;Motorn;3 Innehåll;Bör;Pågår;M;Symbolerna för 
 B34;Fingrar som spelar, strör och vinkar under en förflyttning (handintern rörelseart);Motorn;3 Innehåll;Bör;Pågår;M;U+10C973 och närliggande symboler har en token och regel-ok. Rapporten visar 0 tecken med väntar:B7 i urvalet.;B7
 L6;Datafiler per kategori;Appen och tekniken;3 Innehåll;Bör;Att göra;S;Recepten ligger i en fil per kategori och laddas när de behövs.;B3
 D7;Rollbyte, att känna igen;Meningar;5 Lansering;Kan;Pågår;L;Figuren kan visa att den citerar någon annan genom att vrida kropp och blick.;D2, C5
-G10;Hemligt uppdrag;Spelet: Passa tecknet;4 Provspel;Kan;Pågår;M;En spelare får i uppdrag att få någon att göra något, utan röst.;G1
+G10;Hemligt uppdrag;Spelet: Passa tecknet;4 Provspel;Kan;Struken;M;Borttagen 2026-12-21: spelet har bara läget Passa tecknet. En spelare får i uppdrag att få någon att göra något, utan röst.;G1
 K7;Spelarens egen tecknare;Tecknaren;5 Lansering;Kan;Pågår;M;Varje spelare kan bygga sin figur, som tecknar när det är deras tur.;K1
 P5;Klassrumsläge;Lansering;5 Lansering;Kan;AI klar;M;En lärare kan välja kategorier och visa tecknen på storskärm.;J1
-P2;Demofilm;Lansering;5 Lansering;Bör;Att göra;M;En film gjord med app-demo-film som visar stafetten.;G4
+P2;Demofilm;Lansering;5 Lansering;Bör;Att göra;M;En film gjord med app-demo-film som visar Passa tecknet.;G1
 O5;Tack till granskarna;Juridik och etik;5 Lansering;Måste;Att göra;S;Granskarna står med namn i appen om de vill.;F1
 A4;Gissbarhet per tecken;Urval och ordlista;2 Prototyp;Bör;Att göra;M;Varje tecken har betyg 1–5 för hur lätt nybörjare gissar det, satt av provspelare utan STS.;E3
 A3;Följ STS-LEX och byt till deras data;Urval och ordlista;3 Innehåll;Bör;Att göra;S;Frekvens och ikonicitet från SU:s STS-LEX ersätter egna uppskattningar när databasen släpps.;A2
@@ -90,13 +90,13 @@ F5;Granska munbilderna för sig;Granskning;3 Innehåll;Bör;Struken;S;Inbakad i 
 F7;Rättning och omgranskning;Granskning;2 Prototyp;Måste;Struken;S;Inbakad i F2: Granskningsläge i appen med munnen för sig, rättning och omgranskning;F2
 G1;Spelmotorn från Kluriga kartan;Spelet: Passa tecknet;2 Prototyp;Måste;Klar;M;Bomben, liv, turordning, frikort och sparad match fungerar med tecken i stället för kluringar.;L1
 G3;Läget Förstå;Spelet: Passa tecknet;2 Prototyp;Måste;Klar;M;Mobilen tecknar, spelaren väljer betydelse och skickar vidare.;G1, B3
-G4;Läget Stafett;Spelet: Passa tecknet;2 Prototyp;Måste;Klar;L;Spelaren ser tecknet, lägger ner mobilen och tecknar för nästa, som tar mobilen och svarar.;G3
+G4;Läget Stafett;Spelet: Passa tecknet;2 Prototyp;Måste;Struken;L;Borttagen 2026-12-21: spelet har bara läget Passa tecknet. Spelaren ser tecknet, lägger ner mobilen och tecknar för nästa, som tar mobilen och svarar.;G3
 G5;Felsvar som liknar;Spelet: Passa tecknet;2 Prototyp;Måste;Klar;M;Felsvaren räknas ur recepten: samma handform, läge eller kategori, och mer lika högre upp.;B3
 G6;Se igen;Spelet: Passa tecknet;2 Prototyp;Bör;Klar;S;Spelaren kan se tecknet en gång till i halv fart, och det kostar sekunder.;G3
 G7;Startskärmen;Spelet: Passa tecknet;2 Prototyp;Måste;Klar;M;Spelare med alias och ålder, nivå och kategorier, som i Kluriga kartan.;G1
 G8;Sparad match;Spelet: Passa tecknet;2 Prototyp;Måste;Klar;S;Stängs appen mitt i en runda fortsätter den pausad.;G1
 G9;Dagens tecken på vinnarskärmen;Spelet: Passa tecknet;4 Provspel;Kan;Klar;S;Vinnarskärmen visar ett tecken som alla gör tillsammans.;G1
-G11;Viskleken;Spelet: Passa tecknet;4 Provspel;Kan;Klar;M;Ett tecken eller en mening går runt bordet, och sista spelaren väljer vad det var.;G4
+G11;Viskleken;Spelet: Passa tecknet;4 Provspel;Kan;Struken;M;Borttagen 2026-12-21: spelet har bara läget Passa tecknet. Ett tecken eller en mening går runt bordet, och sista spelaren väljer vad det var.;G4
 H1;Vad betyder tecknet?;Sorter;2 Prototyp;Måste;Klar;S;Grundsorten: se tecknet och välj ord.;G3
 H3;Udda fågeln;Sorter;3 Innehåll;Bör;Klar;S;Fyra tecken där tre har samma handform eller läge. Vilket sticker ut?;B3
 H4;Sorter som ändrar visningen: Spegeln och Snabbare och snabbare;Sorter;3 Innehåll;Bör;Klar;M;Två sorter finns i spelet. I Spegeln visas tecknet vänsterhänt eller från sidan. I Snabbare och snabbare börjar tecknet i kvarts fart och ökar tills någon svarar. Ramverket för sorter som ändrar visningen byggs en gång. Båda har Node-tester.;G3, K3
