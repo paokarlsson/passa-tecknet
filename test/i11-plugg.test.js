@@ -60,7 +60,7 @@ test('I11: rutnatsLista ger fyra figurer till TeckenRutnat.visa, i alternativens
 
 test('I11: plugg.html skapar ett TeckenRutnat på en egen duk för ord-tecken', () => {
   assert.match(html, /import \{ TeckenRutnat \} from '\.\.\/motor\/render3d\.js'/);
-  assert.match(html, /<div id="plugg-rutnat" hidden>\s*<canvas id="rutnat-duk" aria-label="[^"]+"><\/canvas>/);
+  assert.match(html, /<div id="plugg-rutnat" hidden>\s*<canvas id="rutnat-duk" role="img" aria-label="[^"]+"><\/canvas>/);
   const skapa = funktion('skapaRutnat');
   assert.match(skapa, /new TeckenRutnat\(rutnatDuk, \{ utseenden: \[u, u, u, u\] \}\)/, 'fyra figurer');
   assert.strictEqual((html.match(/new TeckenRutnat\(/g) || []).length, 1, 'ett rutnät, en WebGL-kontext');

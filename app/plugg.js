@@ -458,6 +458,7 @@
     return {
       tecken: x.id,
       recept: x.recept === undefined ? null : x.recept,
+      appversion: x.recept && typeof x.recept === 'object' && x.recept.version !== undefined ? x.recept.version : undefined,
       niva: n && Number.isFinite(n.niva) ? n.niva : null,
       tecknare: x.tecknare,
       vinkel: x.vinkel,

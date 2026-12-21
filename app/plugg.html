@@ -155,14 +155,14 @@ main.ovar .pill{margin-top:var(--s-2)}
       <p class="hint" id="kortnr" role="status"></p>
       <p id="kortfraga" tabindex="-1"></p>
       <div id="tecknarram">
-        <canvas id="plugg-duk" aria-label="Tecknaren visar ett tecken"></canvas>
+        <canvas id="plugg-duk" role="img" aria-label="Tecknaren visar ett tecken"></canvas>
         <span class="personnamn" id="personnamn" aria-hidden="true" hidden></span>
         <span id="rekvisita" class="rekvisita" aria-hidden="true" hidden></span>
         <button type="button" id="prickar" hidden aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut"></button>
       </div>
       <!-- I11: Vilket tecken betyder ordet? Alla fyra alternativen tecknar samtidigt, ruta A–D = knapp Tecken A–D. -->
       <div id="plugg-rutnat" hidden>
-        <canvas id="rutnat-duk" aria-label="Fyra tecknare visar tecken A, B, C och D"></canvas>
+        <canvas id="rutnat-duk" role="img" aria-label="Fyra tecknare visar tecken A, B, C och D"></canvas>
         <div class="rutmarken" aria-hidden="true">
           <span class="rutmarke" data-ruta="0">A</span>
           <span class="rutmarke" data-ruta="1">B</span>
@@ -965,6 +965,7 @@ import { TeckenRutnat } from '../motor/render3d.js';
       const indata = P.feedbackIndata({
         id: feedbackKort.id, recept: recept[feedbackKort.id], omfang, kategorier,
         kommentar: $('feedback-kommentar').value,
+        vinkel: 0, fart: installningar.fart, // Pluggkort ritar alltid framifrån; farten är inställningens
         tecknare: forraTecknare ? (forraTecknare.id || forraTecknare.namn) : undefined, // F8: den aktuella tecknaren
       });
       try {

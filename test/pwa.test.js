@@ -136,7 +136,7 @@ test('I2: plugg.html visar 3D-figuren, och alla skript och modulimporter ligger 
   // Figuren: render3d.js importeras som modul och ritas i en canvas med en reservtext utan WebGL.
   assert.match(plugg, /import\s*\{\s*TeckenScen\s*\}\s*from\s*'\.\.\/motor\/render3d\.js'/);
   assert.match(plugg, /<script type="module">/);
-  assert.match(plugg, /<canvas id="plugg-duk" aria-label="[^"]+"><\/canvas>/);
+  assert.match(plugg, /<canvas id="plugg-duk" role="img" aria-label="[^"]+"><\/canvas>/);
   assert.match(plugg, /<p id="plugg-webgl" hidden>[^<]*WebGL/);
   assert.match(plugg, /new TeckenScen\(/);
   assert.match(plugg, /scen\.visa\(/);
