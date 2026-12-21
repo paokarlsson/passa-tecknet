@@ -217,6 +217,9 @@
     // knogen och tummen rak, parallella med ett mellanrum, de andra knutna. Skiljer sig från matt
     // (måtthanden) genom att pekfingret och tummen är raka i stället för rundade mot varandra
     mattRak: { f: [[46, 2, 0, 0], F.knuten, F.knuten, F.knuten], t: [40, 78, 0, 0] },
+    // K-0147 (B6): rakMatt är namnet som data/lexikon/symboler.json använder för raka måtthanden (U+10C949).
+    // Samma värden som mattRak men ett eget objekt, som Y och flyg, så att formerna kan justeras var för sig
+    rakMatt: { f: [[46, 2, 0, 0], F.knuten, F.knuten, F.knuten], t: [40, 78, 0, 0] },
     // B6/B11 (sprint 78): elva statiska handformer ur handalfabetet som saknades i data/handalfabet.json.
     // Ligger före B31/B32-blocket eftersom test/handform.test.js kräver att det ligger sist. Formerna är
     // ogranskade utkast; närbildsgranskningen (M-038) görs av människa. Bokstäver som kräver rörelse (J, Z)

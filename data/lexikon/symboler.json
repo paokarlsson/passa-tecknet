@@ -2027,11 +2027,11 @@
       "regel-ok": "",
       "ark": 1,
       "arkfil": "kontaktark-handform.jpg 2026-12-21",
-      "fraga": "Öppen fråga (K-0135, B6/B41): kontaktark-handform.jpg (160 px-närbild, syntetiskt testtecken) sågs en gång 2026-12-21. Ett utsträckt pekfinger syns, men tummen syns inte rak och parallell med pekfingret som i raka måtthanden. Motorn rättas inte här.",
-      "not": "B40 (sprint 48): vanlig symbol (388 lexikontecken). Motorn har bara måtthanden (matt), inte den raka varianten (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; raka måtthanden: motorns måtthand (matt), samma mönster som måtthanden. Ogranskat utkast.",
+      "fraga": "Öppen fråga (K-0135, K-0147, B6): på kontaktark-handform.jpg 2026-12-21 syntes tummen inte rak och parallell med pekfingret när token var matt. K-0147 pekar token på motorns egen raka måtthand (rakMatt). Närbildsarket (python3 verktyg/shoot.py UT.png former tupp,flyg,rakMatt) kunde inte renderas i K-0147 (körningen nekades), så den nya formen är inte sedd.",
+      "not": "B40 (sprint 48): vanlig symbol (388 lexikontecken). Namnet följer tsplex-namnet. B6 (K-0147): token är motorns raka måtthand (rakMatt): rakt pekfinger, tummen rak och parallell med ett mellanrum, de andra fingrarna knutna. Tidigare närmaste form var måtthanden (matt). Ogranskat utkast.",
       "forekomst": [],
       "token": {
-        "form": "matt"
+        "form": "rakMatt"
       }
     },
     {
@@ -2143,11 +2143,11 @@
       "regel-ok": "",
       "ark": 1,
       "arkfil": "kontaktark-handform.jpg 2026-12-21",
-      "fraga": "Öppen fråga (K-0135, B6/B41): kontaktark-handform.jpg (160 px-närbild, syntetiskt testtecken) sågs en gång 2026-12-21. Motorns nyphand visar bara pekfingret mot tummen, inte alla fingertoppar samlade mot tummen som i tupphanden. Motorn rättas inte här.",
-      "not": "B40 (sprint 48): vanlig symbol (276 lexikontecken). Motorn saknar tupphanden (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; tupphanden: motorns nyphand (nyp), närmaste befintliga form. Ogranskat utkast.",
+      "fraga": "Öppen fråga (K-0135, K-0147, B6): på kontaktark-handform.jpg 2026-12-21 syntes bara pekfingret mot tummen när token var nyp. K-0147 pekar token på motorns egen tupphand (tupp). Närbildsarket (python3 verktyg/shoot.py UT.png former tupp,flyg,rakMatt) kunde inte renderas i K-0147 (körningen nekades), så den nya formen är inte sedd.",
+      "not": "B40 (sprint 48): vanlig symbol (276 lexikontecken). Namnet följer tsplex-namnet. B6 (K-0147): token är motorns tupphand (tupp): alla fingertoppar samlade mot den motställda tummen. Tidigare närmaste form var nyphanden (nyp). Ogranskat utkast.",
       "forekomst": [],
       "token": {
-        "form": "nyp"
+        "form": "tupp"
       }
     },
     {
@@ -2157,11 +2157,11 @@
       "regel-ok": "",
       "ark": 1,
       "arkfil": "kontaktark-handform.jpg 2026-12-21",
-      "fraga": "Öppen fråga (K-0135, B6/B41): kontaktark-handform.jpg (160 px-närbild, syntetiskt testtecken) sågs en gång 2026-12-21. Ett enda utsträckt finger syns; tummen syns inte utsträckt, så formen ser inte ut som flyghanden. Motorn rättas inte här.",
-      "not": "B40 (sprint 48): vanlig symbol (254 lexikontecken). Motorn saknar flyghanden (B6, fler handformer). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; flyghanden: motorns lillfingerhand (lill), närmaste befintliga form. Ogranskat utkast.",
+      "fraga": "Öppen fråga (K-0135, K-0147, B6): på kontaktark-handform.jpg 2026-12-21 syntes tummen inte utsträckt när token var lill. K-0147 pekar token på motorns egen flyghand (flyg). Närbildsarket (python3 verktyg/shoot.py UT.png former tupp,flyg,rakMatt) kunde inte renderas i K-0147 (körningen nekades), så den nya formen är inte sedd.",
+      "not": "B40 (sprint 48): vanlig symbol (254 lexikontecken). Namnet följer tsplex-namnet. B6 (K-0147): token är motorns flyghand (flyg): lillfinger och tumme utsträckta och isär, de andra fingrarna knutna. Tidigare närmaste form var lillfingerhanden (lill). Ogranskat utkast.",
       "forekomst": [],
       "token": {
-        "form": "lill"
+        "form": "flyg"
       }
     },
     {
