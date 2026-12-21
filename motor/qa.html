@@ -82,6 +82,20 @@ window.qaMun = function (namn, cell) {
   });
   return namn.length;
 };
+// C9: de sex känsloansiktena i närbild, en ruta per känsla med namnet som etikett.
+// Utan namn (eller med tom lista) visas alla i Tecken.KANSLA.
+window.qaKanslor = function (namn, cell) {
+  if (!namn || !namn.length) namn = Object.keys(Tecken.KANSLA);
+  cell = cell || 300;
+  const kol = 6, ctx = rutor(Math.min(kol, namn.length), Math.ceil(namn.length / kol), cell);
+  namn.forEach((nm, i) => {
+    const recept = { ord: 'x', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [], kansla: nm };
+    const tl = Tecken.kompilera(recept);
+    scen.visa(tl, 0, undan(recept, { sikte: [0, 0.35, 0.05], zoom: 2.9 }));
+    klistra(ctx, i % kol, Math.floor(i / kol), cell, nm);
+  });
+  return namn.length;
+};
 // Ansiktet i närbild vid givna tider.
 window.qaAnsikte = function (id, tider, cell) {
   const ctx = rutor(tider.length, 1, cell);
@@ -168,9 +182,12 @@ function ritaArk(id, recept, cell, st, fel) {
   ctx.fillStyle = '#a33'; ctx.font = 'bold ' + f + 'px sans-serif';
   ctx.fillText(st.status === 'godkant' ? 'Godkänt' : st.status === 'granskat' ? 'Granskat' : 'Ogranskat utkast', x + 14, f * 1.6);
   ctx.fillStyle = '#2a2136'; ctx.font = Math.round(f * 0.8) + 'px sans-serif';
-  [['status', st.text.slice(8)], ['id', id], ['ord', recept.ord || ''], ['total tid', tl.total.toFixed(2) + ' s'],
-   ['slag', tl.slagStart.toFixed(2) + '–' + tl.slagSlut.toFixed(2) + ' s'], ['bryn', brynText(recept.bryn)], ['huvud', huvudText(recept.huvud)], ['blick', blickText(recept.blick)], ['ansikte', ansiktsText(recept.ansikte)]]
-    .forEach(([k, v], i) => ctx.fillText(k + ': ' + v, x + 14, f * (2.9 + i * 1.15)));
+  const rader = [['status', st.text.slice(8)], ['id', id], ['ord', recept.ord || ''], ['total tid', tl.total.toFixed(2) + ' s'],
+   ['slag', tl.slagStart.toFixed(2) + '–' + tl.slagSlut.toFixed(2) + ' s'], ['bryn', brynText(recept.bryn)], ['huvud', huvudText(recept.huvud)], ['blick', blickText(recept.blick)], ['ansikte', ansiktsText(recept.ansikte)]];
+  // C9: receptets känsla, bara om den finns (radavståndet minskas så raden ryms).
+  if (recept.kansla !== undefined) rader.push(['känsla', String(recept.kansla)]);
+  const steg = rader.length > 9 ? 1.0 : 1.15;
+  rader.forEach(([k, v], i) => ctx.fillText(k + ': ' + v, x + 14, f * (2.9 + i * steg)));
   if (fel && fel.length) {
     ctx.fillStyle = '#a33'; ctx.font = 'bold ' + Math.round(f * 0.7) + 'px sans-serif';
     ctx.fillText(fel.length + ' valideringsfel: ' + fel[0] + (fel.length > 1 ? ' …' : ''), x + 14, cell - f * 0.5);
@@ -182,7 +199,7 @@ function ritaArk(id, recept, cell, st, fel) {
     scen.visa(tl, t, undan(recept, {}));
     klistra(ctx, i % kol, 1 + Math.floor(i / kol), cell, id + '  ' + t.toFixed(2) + ' s');
   }
-  return { id, ord: recept.ord, status: st.status, bryn: recept.bryn || null, huvud: recept.huvud || null, blick: recept.blick || null, ansikte: recept.ansikte || null, ansiktsmarke: recept.ansikte ? ANSIKTSMARKE : null, total: +tl.total.toFixed(2), slag: [+tl.slagStart.toFixed(2), +tl.slagSlut.toFixed(2)], mitt: +tMitt.toFixed(2), ...(fel ? { fel } : {}) };
+  return { id, ord: recept.ord, status: st.status, kansla: recept.kansla === undefined ? null : recept.kansla, bryn: recept.bryn || null, huvud: recept.huvud || null, blick: recept.blick || null, ansikte: recept.ansikte || null, ansiktsmarke: recept.ansikte ? ANSIKTSMARKE : null, total: +tl.total.toFixed(2), slag: [+tl.slagStart.toFixed(2), +tl.slagSlut.toFixed(2)], mitt: +tMitt.toFixed(2), ...(fel ? { fel } : {}) };
 }
 // F8: tre prickar vid tecknet. Samma formulär som i Pluggkort (kryssrutor + kommentar), sparas via
 // window.Feedback i webbläsaren. Posten får tecken-id, receptets hash, vinkel och fart.

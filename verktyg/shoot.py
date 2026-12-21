@@ -2,7 +2,8 @@
 """Rendera kontaktkartor av teckenmotorn.
   python3 shoot.py UT.png tecken id1,id2 [n] [cell] [vy] [zoom]
   python3 shoot.py UT.png former flat,knuten [cell]
-  python3 shoot.py UT.png ark id [cell]          QA-ark för ett tecken
+  python3 shoot.py UT.png kanslor glad,arg|- [cell]   känsloansikten i närbild (- = alla sex)
+  python3 shoot.py UT.png ark id [cell]         QA-ark för ett tecken
   python3 shoot.py UT.png fil recept.json [cell] QA-ark för ett recept ur en JSON-fil (B37);
       receptet behöver inte finnas i data/tecken.json och inget skrivs i data/
 """
@@ -41,6 +42,10 @@ with sync_playwright() as pw:
             info = pg.evaluate('([ids,c,t]) => window.qaSammaTecken(ids, TeckenUtseende.FORVAL, c, t)', [ids, int(sys.argv[4]) if len(sys.argv) > 4 else 200, json.loads(sys.argv[5]) if len(sys.argv) > 5 else None])
         elif lage == 'mun':
             info = pg.evaluate('([n,c]) => window.qaMun(n,c)', [ids, int(sys.argv[4]) if len(sys.argv) > 4 else 200])
+        elif lage == 'kanslor':
+            # Namn efter kommatecken; '-' eller tomt visar alla i KANSLA.
+            namn = [] if ids == ['-'] or ids == [''] else ids
+            info = pg.evaluate('([n,c]) => window.qaKanslor(n,c)', [namn, int(sys.argv[4]) if len(sys.argv) > 4 else 300])
         elif lage == 'ansikte':
             info = pg.evaluate('([id,t,c]) => window.qaAnsikte(id,t,c)', [ids[0], json.loads(sys.argv[4]), int(sys.argv[5]) if len(sys.argv) > 5 else 300])
         elif lage == 'ark':
