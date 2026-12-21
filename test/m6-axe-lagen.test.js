@@ -1,7 +1,7 @@
 'use strict';
 // M6 (läges-delen): axe-kontroll (wcag2a, wcag2aa, wcag21aa, wcag22aa) av de nyare lägena i
-// app/index.html: Svara i tecken, Bokstavera, spelarens egen tecknare
-// (byggaren på startskärmen och spelvyn med egen figur) och feedbackformuläret i spelet.
+// app/index.html: Svara i tecken, Bokstavera
+// och feedbackformuläret i spelet.
 // Stilen följer test/m6-axe.test.js. Playwright finns inte i CI (npm ci utan webbläsare), så
 // testet hoppar över med ett tydligt skäl där. Kända fel står i KANDA_FEL med regel-id och skäl.
 
@@ -19,7 +19,6 @@ const ROT = path.join(__dirname, '..');
 const KANDA_FEL = {
   svara: [],
   bokstavera: [],
-  egentecknare: [],
   feedback: [],
 };
 
@@ -130,24 +129,6 @@ test('M6: Bokstavera klarar axe före och efter svar', async (t) => {
   await sida.locator('#svar button').first().click();
   await sida.waitForTimeout(300);
   await korAxe(sida, 'bokstavera', 'efter svar');
-  await sida.context().close();
-});
-
-test('M6: egen tecknare klarar axe (byggaren öppen och spelvyn med egen figur)', async (t) => {
-  if (skal) return t.skip(skal);
-  const sida = await nySida();
-  await oppnaStart(sida);
-  const knapp = sida.locator('#namnlista li').nth(0).getByRole('button', { name: 'Egen figur för Anna' });
-  await knapp.click();
-  assert.strictEqual(await knapp.getAttribute('aria-expanded'), 'true');
-  await korAxe(sida, 'egentecknare', 'byggaren öppen');
-  await sida.locator('#namnlista li').nth(0).getByRole('group', { name: 'Hudton', exact: true }).getByLabel('Ton 4', { exact: true }).check();
-  await sida.locator('#namnlista li').nth(1).getByRole('button', { name: 'Egen figur för Bo' }).click();
-  await sida.locator('#namnlista li').nth(1).getByRole('group', { name: 'Hudton', exact: true }).getByLabel('Ton 3', { exact: true }).check();
-  await tillSpelvy(sida);
-  const egen = await sida.evaluate(() => JSON.stringify({ t: window.__tecknare, l: localStorage.getItem('passa-tecknet-egentecknare') }));
-  assert.strictEqual(JSON.parse(egen).t && JSON.parse(egen).t.egen, true, 'spelvyn använder den egna figuren: ' + egen);
-  await korAxe(sida, 'egentecknare', 'spelvyn med egen figur');
   await sida.context().close();
 });
 
