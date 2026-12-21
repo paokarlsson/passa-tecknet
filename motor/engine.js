@@ -217,6 +217,33 @@
     // knogen och tummen rak, parallella med ett mellanrum, de andra knutna. Skiljer sig från matt
     // (måtthanden) genom att pekfingret och tummen är raka i stället för rundade mot varandra
     mattRak: { f: [[46, 2, 0, 0], F.knuten, F.knuten, F.knuten], t: [40, 78, 0, 0] },
+    // B6/B11 (sprint 78): elva statiska handformer ur handalfabetet som saknades i data/handalfabet.json.
+    // Ligger före B31/B32-blocket eftersom test/handform.test.js kräver att det ligger sist. Formerna är
+    // ogranskade utkast; närbildsgranskningen (M-038) görs av människa. Bokstäver som kräver rörelse (J, Z)
+    // och Å/Ä/Ö är inte gjorda. Formerna H, I, U, X och Y har samma fingervärden som befintliga former
+    // (N, lill, krokfinger, flyg) men egna namn, så att granskningen kan ändra en bokstav utan de andra.
+    // B-handen: fyra raka samlade fingrar, tummen böjd in över handflatan
+    B: { f: [sp(F.rak, 0), F.rak, sp(F.rak, 0), sp(F.rak, 0)], t: [26, 80, 8, 8] },
+    // C-handen: fingrar och tumme jämnt böjda som en öppen båge, tummen mittemot fingrarna
+    C: { f: [[34, 30, 18, 0], [36, 30, 18, 0], [38, 30, 18, 0], [40, 30, 18, 0]], t: [50, 46, 10, 10] },
+    // F-handen: pekfinger och tumme bildar en ring, de andra tre fingrarna raka och lite isär
+    F: { f: [[56, 66, 30, 0], sp(F.rak, 6), sp(F.rak, -2), sp(F.rak, -10)], t: [34, 80, 16, 22] },
+    // G-handen: pekfingret rakt och tummen rak parallellt med det, de andra fingrarna knutna
+    G: { f: [F.rak, F.knuten, F.knuten, F.knuten], t: [38, 60, 4, 4] },
+    // H-handen: pek- och långfinger raka och samlade, de andra knutna, tummen över dem
+    H: { f: [sp(F.rak, 1), sp(F.rak, -1), F.knuten, F.knuten], t: [47, 55, 47, 54] },
+    // I-handen: lillfingret rakt, de andra knutna, tummen över dem
+    I: { f: [F.knuten, F.knuten, F.knuten, sp(F.rak, -6)], t: [47, 55, 47, 54] },
+    // P-handen: som K, pek- och långfinger isär med tummen mellan dem, men långfingret mer böjt (handen pekar nedåt)
+    P: { f: [sp(F.rak, 8), [30, 10, 4, -4], F.knuten, F.knuten], t: [34, 40, 0, 0] },
+    // R-handen: pek- och långfinger raka och korsade (böjda mot varandra), de andra knutna
+    R: { f: [sp(F.rak, -5), sp(F.rak, 7), F.knuten, F.knuten], t: [47, 55, 47, 54] },
+    // U-handen: pek- och långfinger raka och samlade, de andra knutna, tummen över dem
+    U: { f: [sp(F.rak, 1), sp(F.rak, -1), F.knuten, F.knuten], t: [47, 55, 47, 54] },
+    // X-handen: pekfingret krokigt, de andra knutna
+    X: { f: [F.krok, F.knuten, F.knuten, F.knuten], t: [47, 55, 47, 54] },
+    // Y-handen: lillfingret och tummen utsträckta och isär, de andra knutna
+    Y: { f: [F.knuten, F.knuten, F.knuten, sp(F.rak, -14)], t: [74, 4, 0, 0] },
     // Dubbelkroken (U+10C93D, B31): pek- och långfinger i krok och lite isär, ring- och lillfinger knutna, tummen som i V
     dubbelkrok: { f: [sp(F.krok, 9), sp(F.krok, -7), F.knuten, F.knuten], t: [47, 55, 47, 54] },
     // Stora nyphanden (932, B31): pekfingret och tummen bildar en stor öppen nyp med glipa, rundare än nyp, de andra knutna

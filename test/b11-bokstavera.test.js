@@ -19,7 +19,7 @@ test('handalfabetet täcker A–Ö: handform som finns eller listan saknas, aldr
       assert.ok(h.rikt && h.vrid, `${b}: riktning saknas`);
     }
   }
-  assert.deepEqual(Object.keys(alfabet.bokstaver).sort(), ['A', 'D', 'E', 'K', 'L', 'M', 'N', 'O', 'S', 'T', 'V', 'W']);
+  assert.deepEqual(Object.keys(alfabet.bokstaver).sort(), Array.from('ABCDEFGHIKLMNOPRSTUVWXY'));
   assert.equal(alfabet.bokstaver.W.form, 'tre');
 });
 
@@ -59,13 +59,13 @@ test('dubbelbokstav syns som en studs men har samma längd', () => {
 });
 
 test('en okänd bokstav ger ett tydligt fel med fältet saknas', () => {
-  assert.throws(() => bokstavera('BAR', alfabet), (e) => {
-    assert.match(e.message, /saknas för B, R/);
-    assert.deepEqual(e.saknas, ['B', 'R']);
+  assert.throws(() => bokstavera('JAZ', alfabet), (e) => {
+    assert.match(e.message, /saknas för J, Z/);
+    assert.deepEqual(e.saknas, ['J', 'Z']);
     return true;
   });
   assert.throws(() => bokstavsRecept('Åke', alfabet), (e) => e.saknas.includes('Å'));
-  assert.deepEqual(bokstaverSomSaknas('Bobbo', alfabet), ['B']);
+  assert.deepEqual(bokstaverSomSaknas('Jojjo', alfabet), ['J']);
   assert.deepEqual(bokstaverSomSaknas('Malte', alfabet), []);
   assert.throws(() => bokstavsRecept('  ', alfabet), /tomt/);
 });

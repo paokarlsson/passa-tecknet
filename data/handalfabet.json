@@ -2,17 +2,28 @@
   "anmarkning": "Ogranskat utkast (B11). Varje bokstav pekar på en handform som redan finns i HANDFORM i motor/engine.js. Riktningen (rikt = handens längdaxel, vrid = handflatans håll) är ett utkast som döva granskare ska godkänna. Bokstäver utan egen handform står i saknas och är inte gissade.",
   "bokstaver": {
     "A": { "form": "A",   "rikt": "upp", "vrid": "fram" },
+    "B": { "form": "B",   "rikt": "upp", "vrid": "fram" },
+    "C": { "form": "C",   "rikt": "upp", "vrid": "vänster" },
     "D": { "form": "D",   "rikt": "upp", "vrid": "fram" },
     "E": { "form": "E",   "rikt": "upp", "vrid": "fram" },
+    "F": { "form": "F",   "rikt": "upp", "vrid": "fram" },
+    "G": { "form": "G",   "rikt": "vänster", "vrid": "fram" },
+    "H": { "form": "H",   "rikt": "vänster", "vrid": "fram" },
+    "I": { "form": "I",   "rikt": "upp", "vrid": "fram" },
     "K": { "form": "K",   "rikt": "upp", "vrid": "fram" },
     "L": { "form": "L",   "rikt": "upp", "vrid": "fram" },
     "M": { "form": "M",   "rikt": "ned", "vrid": "fram" },
     "N": { "form": "N",   "rikt": "ned", "vrid": "fram" },
     "O": { "form": "O",   "rikt": "upp", "vrid": "fram" },
+    "P": { "form": "P",   "rikt": "ned", "vrid": "fram" },
+    "R": { "form": "R",   "rikt": "upp", "vrid": "fram" },
     "S": { "form": "S",   "rikt": "upp", "vrid": "fram" },
     "T": { "form": "T",   "rikt": "upp", "vrid": "fram" },
+    "U": { "form": "U",   "rikt": "upp", "vrid": "fram" },
     "V": { "form": "V",   "rikt": "upp", "vrid": "fram" },
-    "W": { "form": "tre", "rikt": "upp", "vrid": "fram" }
+    "W": { "form": "tre", "rikt": "upp", "vrid": "fram" },
+    "X": { "form": "X",   "rikt": "upp", "vrid": "fram" },
+    "Y": { "form": "Y",   "rikt": "upp", "vrid": "fram" }
   },
-  "saknas": ["B", "C", "F", "G", "H", "I", "J", "P", "Q", "R", "U", "X", "Y", "Z", "Å", "Ä", "Ö"]
+  "saknas": ["J", "Q", "Z", "Å", "Ä", "Ö"]
 }
