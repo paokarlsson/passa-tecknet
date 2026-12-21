@@ -276,4 +276,12 @@ body[data-vy="spelvy"] .titelblock{position:absolute;width:1px;height:1px;margin
 .topplista li.spelare:nth-child(4n+2){border-left-color:var(--mint)}
 .topplista li.spelare:nth-child(4n+3){border-left-color:var(--lila)}
 .topplista li.spelare:nth-child(4n+4){border-left-color:var(--korall)}
+/* M6: klickytor på minst 24x24 px (WCAG 2.5.8) för väljare, reglage och fristående länkar
+   (sidfotens länkar och lexikonlänkarna i pluggkortets listor). */
+select{min-height:44px;font:inherit}
+input[type=range]{min-height:24px}
+footer nav a,.katrad li a,.utkastrad a{display:inline-flex;align-items:center;min-height:24px}
+label.kryss{display:flex;align-items:center;gap:var(--s-2);min-height:44px}
+/* M6: nivåvalet på spelarraden bryts i 320 px bredd i stället för att ge vågrät scroll (WCAG 1.4.10). */
+#namnlista .spelarniva{max-width:100%;min-width:0;flex-wrap:wrap}
 .topplista li.spelare.forst{border:3px solid var(--accent);border-left-width:.75rem;border-left-color:var(--accent);background:var(--accent-ljus)}
