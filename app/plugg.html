@@ -35,7 +35,20 @@ input[type=checkbox]{accent-color:var(--lila)}
 #borja:disabled{opacity:.55;cursor:not-allowed}
 #ovning{margin-top:var(--s-4)}
 /* R8: under en omgång är ämneslistan dold och övningskortet är en egen vy. */
-main.ovar #ovning{margin-top:var(--s-2)}
+main.ovar #ovning{margin-top:0}
+/* M6: på 390x844 ska rutnätet 2x2, A–D och Bekräfta ryms utan scroll. Under en omgång är rubriken
+   bara för skärmläsare (som i spelvyn), och avstånden kring ordet och knapparna är tätare. */
+main.ovar .titelblock{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+main.ovar{padding-top:var(--s-3);padding-bottom:var(--s-3)}
+main.ovar #sitter-raknare{margin:0 0 var(--s-1)}
+main.ovar .kort{padding-top:var(--s-3);padding-bottom:var(--s-3);margin-bottom:var(--s-2)}
+main.ovar .tecknamn{font-size:var(--t-3);margin:var(--s-2) 0 var(--s-1)}
+main.ovar #kortinfo{margin:0 0 var(--s-1)}
+main.ovar #kortinfo:empty{display:none}
+main.ovar #kortinstruktion{margin-top:0}
+main.ovar #valj,main.ovar #nastakort{margin-top:var(--s-2)}
+main.ovar .knapprad#alternativ{margin:var(--s-2) 0 0}
+main.ovar .pill{margin-top:var(--s-2)}
 #ingress[hidden],#kategoriform[hidden],#plugg-niva[hidden]{display:none}
 .tecknamn{font-size:var(--t-4);font-weight:700;text-align:center;margin:var(--s-3) 0}
 #kortinfo{text-align:center;font-size:var(--t-1);margin:0 0 var(--s-3)}
