@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 79,
+ "nasta_nr": 84,
  "punkter": [
   {
    "id": "K-0001",
@@ -3092,13 +3092,25 @@
    "storlek_min": 8,
    "svar": false,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T11:32:53.750Z",
    "start": "2026-12-21T11:40:09.420Z",
    "spar": 1,
-   "modell": "opus"
+   "modell": "opus",
+   "not": "De tre äldre testerna föll eftersom de letar efter exakt kodtext i app/plugg.html som jag hade skrivit om. Jag skrev tillbaka den texten och lade det nya bredvid: spela(id) har sin gamla början igen, Långsamt sätter farten direkt efter spela, tidssteget dt halveras i stället för tid-raden och prickraden behåller sitt gamla villkor med rutnätet tillagt. Jag ändrade inga andra tester än mitt eget, …",
+   "varv": 44,
+   "usd": 2.1177,
+   "tokens": {
+    "in": 46,
+    "skapad": 67207,
+    "last": 1054345,
+    "ut": 21450
+   },
+   "minuter": 4.7,
+   "commit": "a921aa4",
+   "slut": "2026-12-21T11:44:53.897Z"
   },
   {
    "id": "K-0072",
@@ -3122,13 +3134,25 @@
    "storlek_min": 6,
    "svar": false,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T11:32:53.750Z",
    "start": "2026-12-21T11:42:20.399Z",
    "spar": 2,
-   "modell": "opus"
+   "modell": "opus",
+   "not": "Jag har skapat app/hemligt.js som en ren modul utan DOM, i samma stil som stafett.js. Den har 24 uppdrag som går att lösa utan röst, en dragning som styrs av ett frö och inte upprepar något förrän alla uppdrag dragits, och en turordning där lyckat uppdrag ger agenten poäng och avslöjat ger avslöjaren poäng. Den har också en ställning, och test/g10-hemligt.test.js täcker frö, upprepning, slut på u…",
+   "varv": 8,
+   "usd": 0.2324,
+   "tokens": {
+    "in": 10,
+    "skapad": 10748,
+    "last": 50105,
+    "ut": 6820
+   },
+   "minuter": 1,
+   "commit": "3de2f69",
+   "slut": "2026-12-21T11:43:18.643Z"
   },
   {
    "id": "K-0073",
@@ -3152,10 +3176,25 @@
    "storlek_min": 6,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:32:53.750Z"
+   "skapad": "2026-12-21T11:32:53.750Z",
+   "start": "2026-12-21T11:43:18.647Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Jag skapade app/klassrum.js, en ren modul utan DOM som bygger visningslistan ur valda kategorier, i jämn ordning eller blandad med injicerbar slump, och som har nästa/förra/hoppa till som stannar vid början och slutet. Kategorivalet går till och från ?kat=familj,djur och delaLank() ger en länk att dela. Tester i test/p5-klassrum.test.js (8 st, gröna) täcker tomt val, okänd kategori, bläddring för…",
+   "varv": 17,
+   "usd": 0.3017,
+   "tokens": {
+    "in": 18,
+    "skapad": 14932,
+    "last": 112019,
+    "ut": 7987
+   },
+   "minuter": 1.1,
+   "commit": "a2ce39a",
+   "slut": "2026-12-21T11:44:24.768Z"
   },
   {
    "id": "K-0074",
@@ -3180,10 +3219,25 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:32:53.750Z"
+   "skapad": "2026-12-21T11:32:53.750Z",
+   "start": "2026-12-21T11:44:24.771Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Jag lade till ett test i test/m6-axe.test.js som kör axe på granska.html två gånger: med listan över underkända tecken synlig och efter att ett tecken öppnats från listan med kommentarsfältet. Testet kontrollerar också att Godkänn, Underkänn och kommentarsfältet har tillgängliga namn, att Tab går kommentar → Godkänn → Underkänn och att ett tecken går att underkänna med bara tangentbordet. Axe hit…",
+   "varv": 9,
+   "usd": 0.2374,
+   "tokens": {
+    "in": 8,
+    "skapad": 20223,
+    "last": 62777,
+    "ut": 3153
+   },
+   "minuter": 1.8,
+   "commit": "3036288",
+   "slut": "2026-12-21T11:46:14.893Z"
   },
   {
    "id": "K-0075",
@@ -3211,10 +3265,25 @@
     "K-0066",
     "K-0070"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:32:53.750Z"
+   "skapad": "2026-12-21T11:32:53.750Z",
+   "start": "2026-12-21T11:44:53.901Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Viskleken finns nu i lägesvalet i app/index.html, och en runda går att spela hela vägen till svarsvalet. Första spelaren ser tecknet och lämnar mobilen vidare med en ny knapp, och sista spelaren väljer bland alternativen. Leken spelas utan bomb och sparas inte som pågående match, precis som Stafett, och tillståndet ligger i window.__viskleken. app/viskleken.js laddas i index.html och ligger i FIL…",
+   "varv": 26,
+   "usd": 0.6841,
+   "tokens": {
+    "in": 22,
+    "skapad": 49243,
+    "last": 348584,
+    "ut": 11018
+   },
+   "minuter": 3.5,
+   "commit": "47c9931",
+   "slut": "2026-12-21T11:48:25.623Z"
   },
   {
    "id": "K-0076",
@@ -3242,10 +3311,25 @@
    "efter": [
     "K-0071"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:32:53.750Z"
+   "skapad": "2026-12-21T11:32:53.750Z",
+   "start": "2026-12-21T11:46:14.896Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "I rutnätet markerar nu ett tryck på en ruta både rutan och knappen för samma bokstav. Knappen heter Bekräfta när rutnätet visas, och efter svaret blir rätt ruta grön, en fel vald ruta röd, och kortet flyttas i lådschemat innan Nästa visas. Med prefers-reduced-motion står rutorna stilla och ett tryck spelar tecknet en gång, utan WebGL blir kortet som tidigare tecken till ord, och test/i11-svar.tes…",
+   "varv": 32,
+   "usd": 1.0668,
+   "tokens": {
+    "in": 38,
+    "skapad": 63064,
+    "last": 755429,
+    "ut": 20551
+   },
+   "minuter": 4.4,
+   "commit": "18b3dd7",
+   "slut": "2026-12-21T11:50:37.030Z"
   },
   {
    "id": "K-0077",
@@ -3275,10 +3359,13 @@
     "K-0073",
     "K-0075"
    ],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:32:53.750Z"
+   "skapad": "2026-12-21T11:32:53.750Z",
+   "start": "2026-12-21T11:48:25.626Z",
+   "spar": 1,
+   "modell": "opus"
   },
   {
    "id": "K-0078",
@@ -3311,6 +3398,165 @@
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T11:32:53.750Z"
+  },
+  {
+   "id": "K-0079",
+   "titel": "C6: insugna kinder syns i närbilden",
+   "backlogg": [
+    "C6"
+   ],
+   "beskrivning": "Det här är resten från K-0067. motor/render3d.js ritar kinder bara när p.ki > 0.15 (runt rad 587, uppblåsta kinder). Insugna kinder (negativt ki, eller det värde som munformerna från K-0067 sätter, se test/c6-munformer.test.js och munformerna i motor/engine.js) syns ännu bara som läppform. Rita insugna kinder i närbilden, till exempel som inåtbuktande kindlinjer eller skuggor, och låt dem skala med hur starkt värdet är. Bryt ut ritningen till en liten ren funktion som går att testa i Node, om det behövs.",
+   "klart_nar": [
+    "När ki är negativt (insugna kinder) ritar motor/render3d.js en synlig kindmarkering, och när ki är 0 ritas ingen.",
+    "test/c6-kinder.test.js kontrollerar att insugna och uppblåsta kinder ger olika ritning och att neutral mun inte ger någon."
+   ],
+   "filer": [
+    "motor/render3d.js",
+    "test/c6-kinder.test.js"
+   ],
+   "tester": [
+    "test/c6-kinder.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:46:03.142Z",
+   "start": "2026-12-21T11:50:37.034Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Insugna kinder (ki under -0,1) ritas nu i närbilden som två kindlinjer som buktar inåt mot munnen, och de blir djupare, längre och tjockare ju starkare värdet är. Uppblåsta kinder ritas som förut och ki 0 ger ingen markering. Ritningen ligger i den nya testbara funktionen kindMarkering i motor/render3d.js, som ritaMun använder, och test/c6-kinder.test.js kontrollerar allt detta; testerna jag körd…",
+   "varv": 13,
+   "usd": 0.2573,
+   "tokens": {
+    "in": 18,
+    "skapad": 17067,
+    "last": 127973,
+    "ut": 4755
+   },
+   "minuter": 2.1,
+   "commit": "62b7808",
+   "slut": "2026-12-21T11:52:42.816Z"
+  },
+  {
+   "id": "K-0080",
+   "titel": "K7: logiken för spelarens egen tecknare som en ren modul",
+   "backlogg": [
+    "K7"
+   ],
+   "beskrivning": "Varje spelare ska kunna bygga en egen figur som tecknar när det är spelarens tur (docs/koncept.md). Skapa app/egentecknare.js som en ren modul i samma stil som app/viskleken.js och app/hemligt.js (UMD, testbar i Node). Den ska kunna skapa ett utseende för en spelare från ett litet urval (hudton, hår, tröjfärg, kroppsform), med giltiga värden ur motor/utseende.js. Den ska också validera ett utseende, spara och läsa per spelare i localStorage under en egen nyckel (med injicerbar lagring för test), och välja rätt utseende för den spelare som har turen, med fallback till en av de sex personerna i motor/personer.js när spelaren saknar figur. Använd tröjfärger och hårfärger som klarar kontrasten 3:1 (se R7 och M-001), helst genom att återanvända paletten i motor/utseende.js.",
+   "klart_nar": [
+    "app/egentecknare.js exporterar funktioner för att skapa, validera, spara, läsa och välja en figur för spelaren som har turen.",
+    "Ogiltiga värden avvisas eller ersätts med giltiga ur motor/utseende.js.",
+    "test/k7-egentecknare.test.js täcker sparning, fallback till en av de sex personerna och validering."
+   ],
+   "filer": [
+    "app/egentecknare.js",
+    "test/k7-egentecknare.test.js"
+   ],
+   "tester": [
+    "test/k7-egentecknare.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "pagar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:46:03.142Z",
+   "start": "2026-12-21T11:52:42.824Z",
+   "spar": 2,
+   "modell": "opus"
+  },
+  {
+   "id": "K-0081",
+   "titel": "M6: axe-kontroll för Klassrumsläget",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "Lägg app/klassrum.html (från K-0077) till axe-kontrollen i test/m6-axe.test.js, på samma sätt som de andra sidorna. Kör den både i startläget (val av kategorier) och när tecknen visas på storskärm. Rätta de WCAG 2.2 AA-fel som axe hittar i app/klassrum.html.",
+   "klart_nar": [
+    "test/m6-axe.test.js kör axe på app/klassrum.html i båda lägena utan överträdelser."
+   ],
+   "filer": [
+    "test/m6-axe.test.js",
+    "app/klassrum.html"
+   ],
+   "tester": [
+    "test/m6-axe.test.js"
+   ],
+   "storlek_min": 5,
+   "svar": false,
+   "efter": [
+    "K-0074",
+    "K-0077"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:46:03.142Z"
+  },
+  {
+   "id": "K-0082",
+   "titel": "L6: recepten i en fil per kategori som laddas vid behov",
+   "backlogg": [
+    "L6"
+   ],
+   "beskrivning": "Recepten ska ligga i en fil per kategori och laddas när de behövs. Skriv verktyg/dela-tecken.mjs, som läser data/tecken.json och kategorierna i data/omfang.json (kategorier[].tecken) och skriver data/kategorier/<kategori>.json. Tecken utan kategori hamnar i en fil 'ovrigt'. Kör verktyget och checka in filerna. data/tecken.json får vara kvar som källa, så att andra delar inte går sönder. Lägg till Signs.laddaKategori(namn) i motor/signs.js. Den hämtar bara den kategorins fil (fetch i webbläsaren, require i Node) och lägger in recepten i samma register som i dag. Ändra inte spelets sidor i den här punkten.",
+   "klart_nar": [
+    "data/kategorier/ har en fil per kategori, och tillsammans innehåller filerna exakt samma recept som data/tecken.json.",
+    "motor/signs.js har laddaKategori som bara läser den efterfrågade kategorins fil.",
+    "test/l6-kategorifiler.test.js kontrollerar att filerna stämmer med tecken.json och att laddaKategori fungerar i Node."
+   ],
+   "filer": [
+    "verktyg/dela-tecken.mjs",
+    "data/kategorier/",
+    "motor/signs.js",
+    "test/l6-kategorifiler.test.js"
+   ],
+   "tester": [
+    "test/l6-kategorifiler.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:46:03.142Z"
+  },
+  {
+   "id": "K-0083",
+   "titel": "K7: spelarens egen tecknare går att välja och används i spelet",
+   "backlogg": [
+    "K7"
+   ],
+   "beskrivning": "Koppla in app/egentecknare.js (från punkten K7-logik) i spelet. När spelarna skrivs in i app/index.html ska varje spelare kunna öppna en enkel byggare och välja hudton, hår, tröja och kroppsform. När det är spelarens tur tecknar den spelarens figur, annars en av de sex personerna som i dag. Lägg app/egentecknare.js i cachelistan i app/sw.js. Följ mönstret från hur Viskleken och Hemligt uppdrag kopplades in. Kontrollerna ska ha etiketter och gå att nå med tangentbord.",
+   "klart_nar": [
+    "En spelare kan bygga en figur i app/index.html, och figuren används när det är spelarens tur.",
+    "Valet finns kvar efter omladdning.",
+    "test/k7-spel.test.js (Playwright) bygger en figur, startar en runda och kontrollerar att figuren används, utan konsolfel."
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sw.js",
+    "test/k7-spel.test.js"
+   ],
+   "tester": [
+    "test/k7-spel.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0080",
+    "K-0078"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:46:03.142Z"
   }
  ]
 }

@@ -303,3 +303,91 @@ K-0050 levererade verb som rör sig mellan två platser i meningsformatet.
 Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D3 status Klar --orsak "…"
 
 **Svar:**
+
+## M-030: Förslag: markera R10 som klar
+
+- Från: projektledaren, 2026-12-21 11:46
+- Gäller: R10
+
+Inga textglyfer ✓ ✗ ♥ ★ ⋯ finns kvar i app/. Blixt, pop, skak, lugn rörelse, ikoner och ljud är levererade med test/r10-*.test.js och test/ljud.test.js. Konfetti finns i index.html och design.css.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera R10 status Klar --orsak "…"
+
+**Svar:**
+
+## M-031: Förslag: markera H8 som klar
+
+- Från: projektledaren, 2026-12-21 11:46
+- Gäller: H8
+
+Vad säger tecknaren? finns som logik (app/vadsager.js, test/h8-vadsager.test.js) och i spelet (test/h8-spel.test.js).
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H8 status Klar --orsak "…"
+
+**Svar:**
+
+## M-032: Förslag: markera H9 som klar
+
+- Från: projektledaren, 2026-12-21 11:46
+- Gäller: H9
+
+Fråga eller inte? finns som logik och går att spela i spelet (K-0063).
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H9 status Klar --orsak "…"
+
+**Svar:**
+
+## M-033: Förslag: markera H12 som klar
+
+- Från: projektledaren, 2026-12-21 11:46
+- Gäller: H12
+
+Svara i tecken finns som logik (K-0065) och i spelet (K-0070).
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H12 status Klar --orsak "…"
+
+**Svar:**
+
+## M-034: Förslag: markera H10 som klar
+
+- Från: projektledaren, 2026-12-21 11:46
+- Gäller: H10
+
+Pussla meningen har två klara punkter (app/pussla.js och spelläget).
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H10 status Klar --orsak "…"
+
+**Svar:**
+
+## M-035: Förslag: markera F2 som klar
+
+- Från: projektledaren, 2026-12-21 11:46
+- Gäller: F2
+
+Granskningsläget finns som modul och sida (K-0060, K-0061), med godkänn och underkänn, kommentar, omgranskning och historik, och test/f2-granska*.test.js.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera F2 status Klar --orsak "…"
+
+**Svar:**
+
+## M-036: Förslag: markera B16 som klar
+
+- Från: projektledaren, 2026-12-21 11:46
+- Gäller: B16
+
+K-0068: ett recept kan ärva ett annat och ändra en del.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera B16 status Klar --orsak "…"
+
+**Svar:**
+
+## M-037: Förslag: markera D7 som klar
+
+- Från: projektledaren, 2026-12-21 11:46
+- Gäller: D7
+
+K-0069: rollbyte i meningsformatet med vriden kropp och blick.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D7 status Klar --orsak "…"
+
+**Svar:**
