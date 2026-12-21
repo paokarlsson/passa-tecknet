@@ -17,9 +17,9 @@
  *
  * Övningen (I6, andra halvan):
  * kortForTecken(tecken, lador, nu) -> [{ id, lada, nasta, kategori }] ett kort per tecken.
- *     Tecken utan kort i lådorna får ett nytt kort (låda 0, på tur nu).
+ *     Tecken utan kort i lådorna får ett nytt kort (låda 0, på tur nu) med ny: true.
  * omgang(kortlista, nu, valdaKategorier, max = 20) -> korten som är på tur (Pluggkort.paTur)
- *     i de valda kategorierna, högst max stycken. Kort utan kategori räknas som 'ovrigt'.
+ *     i de valda kategorierna, repetition före nya kort, högst max stycken. Kort utan kategori räknas som 'ovrigt'.
  * svagaste(kortlista, n = 20) -> de n svagaste korten: lägst låda först, sedan äldst övade.
  *     Inom samma låda är intervallet lika, så tidigast nasta = äldst övad. Används av Öva ändå.
  * behoverPaus(antalSvarade) -> sant var 20:e svarade kort (20, 40, ...).
@@ -41,27 +41,18 @@
  *     receptkartan ur data/tecken.json, som då först görs om med teckenMedKategori.
  *     Tomma ämnen tas inte med.
  *
- * Upplåsning (J3):
+ * Tecken som sitter (J3):
  * antalSomSitter(lador, tecken?) -> antal tecken vars grundkort (nyckel id) ligger i låda 2
  *     eller högre; 'id|ord-tecken' räknas inte, så varje tecken räknas en gång. Med tecken
  *     räknas bara kort vars tecken finns kvar (kandaKort).
- * oppnaKategorier(tecken, lador, ordning) -> de öppna kategorierna i ordningen. Den första är
- *     alltid öppen; nästa öppnas när mer än hälften av tecknen i den förra sitter (låda 2+).
- *     Exakt hälften räcker inte. En tom kategori spärrar inte nästa. Tecken med nivå räknas bara
- *     när Pluggkort kan erbjuda dem nu (ovningsTecken: har kort, eller nya på nuvarande nivå),
- *     så att regeln inte kan låsa sig mot nivåregeln (K-0056). Tecken utan nivå räknas alltid.
  *
- * Nivån (I8): pluggläget följer nivån automatiskt med regeln i app/pluggniva.js. Ingen nivåväljare.
+ * Alla ämnen och alla tecken är öppna från början. Nivån styr bara ordningen på nya kort:
  * nivaGrupp(omfang, id) -> 'latt', 'medel' eller 'svar'. Samma härledning som spelet (G12 i
  *     spel.js): tecknets nivå ur omfang.json (PassaSpel.nivaForTecken) läggs i den grupp
  *     (Lätt, Medel, Svår) vars intervall från PassaSpel.nivaForGrupp innehåller den.
  *     Tecken utan nivå hamnar i 'svar' (spelet sorterar dem sist).
  * teckenMedNiva(recept, omfang) -> [{ id, kategori, niva }].
- * valjNya(lador, tecken) -> de tecken utan kort i lådorna som ligger på Pluggniva.nuvarandeNiva.
- *     Nya kort (låda 0) tas bara därifrån. lador: korten [{ id, lada, nasta }] eller karta.
- * ovningsTecken(lador, tecken) -> tecknen som får vara med i övningen: alla som redan har kort
- *     (kort på tur visas oavsett nivå) plus valjNya.
- * nivaRad(lador, tecken) -> 'Nivå: Lätt. 7 tecken kvar till Medel' eller 'Alla nivåer klara'.
+ * lattaForst(tecken) -> samma tecken med de lätta först, annars i oförändrad ordning.
  *
  * Troliga felsvar (I7):
  * spridNya(ko) -> en ny kö där två kort med samma tecken-id inte står i följd. Korten kan vara
@@ -113,7 +104,6 @@
  */
 (function (root) {
   const Pluggkort = root.Pluggkort || (typeof require === 'function' ? require('./kort.js') : null);
-  const Pluggniva = root.Pluggniva || (typeof require === 'function' ? require('./pluggniva.js') : null);
   const PluggRiktning = root.PluggRiktning || (typeof require === 'function' ? require('./pluggriktning.js') : null);
   const NYCKEL = 'pluggkort-v1';
   const OVRIGT = 'ovrigt';
@@ -203,14 +193,17 @@
     const kort = kortKarta(lador);
     return (tecken || []).filter((t) => t && typeof t.id === 'string').map((t) => {
       const k = kort[t.id] || Pluggkort.nyttKort(t.id, nu);
-      return { id: t.id, lada: k.lada, nasta: k.nasta, kategori: t.kategori || OVRIGT };
+      const ut = { id: t.id, lada: k.lada, nasta: k.nasta, kategori: t.kategori || OVRIGT };
+      return kort[t.id] ? ut : { ...ut, ny: true };
     });
   }
 
   function omgang(kortlista, nu, valdaKategorier, max = OMGANG) {
     const valda = new Set(valdaKategorier || []);
     const iValda = (kortlista || []).filter((k) => k && valda.has(k.kategori || OVRIGT));
-    return Pluggkort.paTur(iValda, nu).slice(0, Math.max(0, max));
+    const paTur = Pluggkort.paTur(iValda, nu);
+    // Repetitionen går före nya kort, annars tränger alla nya tecken undan korten som är på tur.
+    return [...paTur.filter((k) => !k.ny), ...paTur.filter((k) => k.ny)].slice(0, Math.max(0, max));
   }
 
   function svagaste(kortlista, n = OMGANG) {
@@ -270,7 +263,7 @@
     return (lador || []).filter((k) => k && typeof k.id === 'string' && !idn.has(tolkaKortnyckel(k.id).id));
   }
 
-  // --- J3: tecken som sitter och upplåsta kategorier (ingen ändring i gränssnittet än). ---
+  // --- J3: tecken som sitter. ---
   const SITTER_FRAN_LADA = 2;
 
   /** Sant när kortet ligger i låda 2 eller högre. */
@@ -278,9 +271,9 @@
     return !!k && Number.isFinite(k.lada) && k.lada >= SITTER_FRAN_LADA;
   }
 
-  /** Antal tecken som sitter: tecknets grundkort (nyckel id) i låda 2 eller högre, samma
-   *  definition som oppnaKategorier och Pluggniva. 'id|ord-tecken' räknas inte, så varje
-   *  tecken räknas en gång. Med tecken räknas bara kort vars tecken finns kvar. */
+  /** Antal tecken som sitter: tecknets grundkort (nyckel id) i låda 2 eller högre.
+   *  'id|ord-tecken' räknas inte, så varje tecken räknas en gång. Med tecken räknas bara
+   *  kort vars tecken finns kvar. */
   function antalSomSitter(lador, tecken) {
     let kort = Object.values(kortKarta(lador));
     if (tecken !== undefined) kort = kandaKort(kort, tecken);
@@ -293,38 +286,7 @@
     return idn.size;
   }
 
-  /** De öppna kategorierna i ordningens ordning. Första är alltid öppen; nästa öppnas när mer än
-   *  hälften av tecknen i den förra sitter (tecknets kort, nyckel id, i låda 2+). En tom kategori
-   *  spärrar inte: är den öppen är nästa också öppen. ordning: id-lista eller [{ id }]. */
-  function oppnaKategorier(tecken, lador, ordning) {
-    const kort = kortKarta(lador);
-    // K-0056: räkna bara tecken som Pluggkort kan erbjuda just nu: de som redan har kort och
-    // de nya på nuvarande nivå (ovningsTecken). Annars kan regeln låsa sig mot nivåregeln:
-    // tecken på högre nivåer eller uncarded tecken på lägre nivåer kommer aldrig att erbjudas.
-    // Tecken utan känd nivå räknas alltid (Pluggniva bortser från dem, så de spärrar inte nivån).
-    const erbjuds = new Set(ovningsTecken(lador, tecken).map((t) => t.id));
-    const per = Object.create(null);
-    for (const t of tecken || []) {
-      if (!t || typeof t.id !== 'string') continue;
-      if (Pluggniva.normalisera(t.niva) && !erbjuds.has(t.id)) continue;
-      const kat = t.kategori || OVRIGT;
-      const r = per[kat] || (per[kat] = { antal: 0, sitter: 0 });
-      r.antal++;
-      if (kortSitter(kort[t.id])) r.sitter++;
-    }
-    const idn = (ordning || []).map((o) => (typeof o === 'string' ? o : o && o.id)).filter((x) => typeof x === 'string');
-    const ut = [];
-    for (let i = 0; i < idn.length; i++) {
-      if (i > 0) {
-        const r = per[idn[i - 1]];
-        if (r && r.antal > 0 && r.sitter * 2 <= r.antal) break;
-      }
-      ut.push(idn[i]);
-    }
-    return ut;
-  }
-
-  // --- I8: nivån följer pluggandet automatiskt. ---
+  // --- Nivån styr ordningen på nya kort. ---
   const NIVANAMN = Object.freeze({ latt: 'Lätt', medel: 'Medel', svar: 'Svår' });
   const GRUPPNYCKEL = Object.freeze({ 'Lätt': 'latt', 'Medel': 'medel', 'Svår': 'svar' });
 
@@ -348,27 +310,9 @@
     return teckenMedKategori(recept, omfang).map((t) => ({ ...t, niva: nivaGrupp(omfang, t.id) }));
   }
 
-  function valjNya(lador, tecken) {
-    const kort = kortKarta(lador);
-    const niva = Pluggniva.nuvarandeNiva(Object.values(kort), tecken);
-    return (tecken || []).filter((t) => t && typeof t.id === 'string' && !kort[t.id]
-      && Pluggniva.normalisera(t.niva) === niva);
-  }
-
-  function ovningsTecken(lador, tecken) {
-    const kort = kortKarta(lador);
-    const nya = new Set(valjNya(lador, tecken).map((t) => t.id));
-    return (tecken || []).filter((t) => t && typeof t.id === 'string' && (kort[t.id] || nya.has(t.id)));
-  }
-
-  function nivaRad(lador, tecken) {
-    const r = Pluggniva.kvarTillNasta(Object.values(kortKarta(lador)), tecken);
-    const finns = new Set((tecken || []).map((t) => t && Pluggniva.normalisera(t.niva)).filter(Boolean));
-    const efter = Pluggniva.NIVAER.slice(Pluggniva.NIVAER.indexOf(r.niva) + 1).find((n) => finns.has(n));
-    if (!r.kvar && !efter) return 'Alla nivåer klara';
-    const namn = NIVANAMN[r.niva];
-    if (!efter) return `Nivå: ${namn}. ${r.kvar} tecken kvar till att alla nivåer är klara`;
-    return `Nivå: ${namn}. ${r.kvar} tecken kvar till ${NIVANAMN[efter]}`;
+  function lattaForst(tecken) {
+    const ordning = Object.keys(NIVANAMN);
+    return (tecken || []).slice().sort((a, b) => ordning.indexOf(a.niva) - ordning.indexOf(b.niva));
   }
 
   // --- I7: samma tecken kommer inte två gånger i rad. ---
@@ -641,14 +585,14 @@
 
   /**
    * starta({ hamta, bas, text }) -> Promise<{ omfang, granskning, recept, tecken, amnen, kategorier,
-   *     sparat, forsta, valda, oppna, laddare, laddad(id), valj(id), laddaAktiva() }>
+   *     sparat, forsta, valda, laddare, laddad(id), valj(id), laddaAktiva() }>
    * Hämtar bara omfang.json och granskning.json, bygger ämneslistan ur omfang.json
-   * (kategorier[].tecken) och hämtar sedan receptfilerna för de valda och öppna ämnena.
+   * (kategorier[].tecken) och hämtar sedan receptfilerna för de valda ämnena.
    * text är det sparade värdet under NYCKEL (null = första besöket: alla ämnen valda).
    * Lådorna rörs inte: sparat.lador är exakt det som lästes, även för tecken i ämnen som
    * inte är laddade (L9). Utan kategorier i omfang.json hämtas data/tecken.json i stället.
-   * valj(id) lägger ämnet bland de valda och hämtar dess recept; laddaAktiva() hämtar de som
-   * är valda och öppna men ännu inte laddade (när ett nytt ämne har öppnats).
+   * valj(id) lägger ämnet bland de valda och hämtar dess recept; laddaAktiva() hämtar de
+   * valda ämnen som ännu inte är laddade.
    */
   async function starta({ hamta, bas = '../data/', text = null } = {}) {
     const lasa = async (fil, reserv) => { try { return await hamta(bas + fil); } catch (e) { return reserv; } };
@@ -671,16 +615,11 @@
     const kategorier = lista.map((a) => a.id);
     const valda = new Set(forsta ? kategorier : sparat.valda);
     sparat.valda = kategorier.filter((k) => valda.has(k));
-    let oppna = new Set(oppnaKategorier(tecken, sparat.lador, kategorier));
 
-    const att = () => kategorier.filter((k) => valda.has(k) && oppna.has(k) && !laddare.laddad(k));
-    const laddaAktiva = () => {
-      oppna = new Set(oppnaKategorier(tecken, sparat.lador, kategorier));
-      return Promise.all(att().map((k) => laddare.laddaKategori(k))).then(() => recept);
-    };
+    const att = () => kategorier.filter((k) => valda.has(k) && !laddare.laddad(k));
+    const laddaAktiva = () => Promise.all(att().map((k) => laddare.laddaKategori(k))).then(() => recept);
     const pl = {
       omfang, granskning, recept, tecken, teckenKarta, amnen: lista, kategorier, sparat, forsta, valda, laddare,
-      get oppna() { return oppna; },
       laddad: (id) => laddare.laddad(id),
       valj: (id) => { valda.add(id); return laddare.laddaKategori(id); },
       laddaAktiva,
@@ -697,10 +636,10 @@
     feedbackIndata, feedbackMal, sparaTeckenFeedback,
     spridNya, receptMedKategori, riktningUtanWebGL,
     arIgnoreradNyckel, kortNyckel, tolkaKortnyckel, riktningIOmgang, ordSvar,
-    NIVANAMN, nivaGrupp, teckenMedNiva, valjNya, ovningsTecken, nivaRad,
+    NIVANAMN, nivaGrupp, teckenMedNiva, lattaForst,
     NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, kategoriEtikett, kategoriChips, kortRaknare, tolkaSparat, sparatTillText,
     kortForTecken, omgang, svagaste, behoverPaus, uppdateraLador, kandaKort, vilandeKort,
-    antalSomSitter, oppnaKategorier,
+    antalSomSitter,
   };
   root.PluggSkarm = PluggSkarm;
   if (typeof module !== 'undefined' && module.exports) module.exports = PluggSkarm;

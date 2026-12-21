@@ -1,5 +1,5 @@
 'use strict';
-// F4: utkastläget. Testar hjälparna i spel.js, erkännandet i sidfoten och att ingen film bäddas in i app/.
+// F4: utkastläget. Testar hjälparna i spel.js, erkännandet på Om-sidan och att ingen film bäddas in i app/.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -8,6 +8,7 @@ const path = require('path');
 const ROT = path.join(__dirname, '..');
 const las = (f) => fs.readFileSync(path.join(ROT, f), 'utf8');
 const html = las('app/index.html');
+const kallor = las('app/om.html').match(/<section id="kallor"[\s\S]*?<\/section>/)[0];
 const S = require('../app/spel.js');
 const V = require('../motor/validera.js');
 
@@ -34,12 +35,12 @@ test('lexikonLank pekar på teckensprakslexikon.su.se/ord/<lex> och godtar bara 
   for (const [id, r] of Object.entries(recept)) assert.ok(S.lexikonLank(r.lex), id + ' saknar giltigt lex');
 });
 
-test('sidfoten visar erkännandet av Stockholms universitet och licenslänken', () => {
-  const om = html.match(/<footer class="sidfot">[\s\S]*?<\/footer>/);
-  assert.ok(om, 'sidfoten saknas');
-  assert.match(om[0], /Svenskt teckenspråkslexikon, Stockholms universitet/);
-  assert.match(om[0], /href="https:\/\/creativecommons\.org\/licenses\/by-nc-sa\/4\.0\/"/);
-  assert.match(om[0], /CC BY-NC-SA 4\.0/);
+test('startskärmens sidfot säger att tecknen är ogranskade och länkar till källorna på Om-sidan', () => {
+  const fot = html.match(/<footer class="sidfot">[\s\S]*?<\/footer>/);
+  assert.ok(fot, 'sidfoten saknas');
+  assert.match(fot[0], /Svenskt teckenspråk \(STS\)/);
+  assert.match(fot[0], /ogranskade utkast/);
+  assert.match(fot[0], /href="\.\/om\.html#kallor"/);
 });
 
 test('inställningen Dölj utkast finns, sparas i localStorage och filtrerar ordlistan', () => {
@@ -93,18 +94,18 @@ test('varje tecken med status utkast i datat får märket och lexikonlänken i s
   }
 });
 
-test('Om-vyn (sidfoten) erkänner Stockholms universitet och CC BY-NC-SA 4.0', () => {
-  const om = html.match(/<footer class="sidfot">[\s\S]*?<\/footer>/)[0];
+test('Om-sidan erkänner Stockholms universitet och CC BY-NC-SA 4.0', () => {
+  const om = kallor;
   assert.match(om, /href="https:\/\/teckensprakslexikon\.su\.se\/"/);
   assert.match(om, /Stockholms universitet/);
   assert.match(om, /CC BY-NC-SA 4\.0/);
   assert.match(om, /ingen kommersiell användning/);
 });
 
-test('sidfoten säger svenskt teckenspråk, inte TAKK, inte granskade och ersätter inte en kurs', () => {
-  const fot = html.match(/<footer class="sidfot">[\s\S]*?<\/footer>/)[0].toLowerCase();
+test('Om-sidan säger svenskt teckenspråk, inte TAKK, inte granskade och ersätter inte en kurs', () => {
+  const om = kallor.toLowerCase();
   for (const s of ['svenskt teckenspråk', 'takk', 'inte granskade', 'ersätter inte']) {
-    assert.ok(fot.includes(s), `sidfoten saknar "${s}"`);
+    assert.ok(om.includes(s), `Om-sidan saknar "${s}"`);
   }
 });
 

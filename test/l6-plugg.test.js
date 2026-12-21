@@ -1,5 +1,5 @@
 'use strict';
-// L6: Pluggkort hämtar bara de valda och öppna ämnenas receptfiler och faller tillbaka på data/tecken.json.
+// L6: Pluggkort hämtar bara de valda ämnenas receptfiler och faller tillbaka på data/tecken.json.
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -45,15 +45,13 @@ test('L6-plugg: ämneslistan byggs ur omfang.json och är samma som ur hela teck
   assert.deepStrictEqual(efterId(pl.tecken), efterId(P.teckenMedNiva(tecken, omfang)));
 });
 
-test('L6-plugg: ett valt men låst ämne hämtas inte vid start, bara valda och öppna', async () => {
+test('L6-plugg: första besöket hämtar alla ämnen, var sin fil', async () => {
   const { hamta, anrop } = falskHamta();
-  // Utan lådor är bara det första ämnet öppet, även om alla är valda (första besöket).
   const pl = await P.starta({ hamta, text: null });
   assert.strictEqual(pl.forsta, true);
-  assert.deepStrictEqual(pl.kategorier.filter((k) => pl.valda.has(k)), pl.kategorier);
-  assert.deepStrictEqual([...pl.oppna], [pl.kategorier[0]]);
-  assert.ok(anrop.includes(`../data/kategorier/${pl.kategorier[0]}.json`));
-  assert.strictEqual(anrop.filter((u) => u.includes('kategorier/')).length, 1);
+  assert.deepStrictEqual([...pl.valda], pl.kategorier);
+  assert.ok(pl.kategorier.every((k) => pl.laddad(k)));
+  assert.strictEqual(anrop.filter((u) => u.includes('kategorier/')).length, pl.kategorier.length);
   assert.ok(!anrop.some((u) => u.endsWith('tecken.json')));
 });
 
@@ -69,13 +67,11 @@ test('L6-plugg: ett nyvalt ämne hämtas när det väljs, en gång', async () =>
   assert.strictEqual(anrop.length, fore + 1, 'hämtas inte igen');
 });
 
-test('L6-plugg: ett ämne som öppnas av lådorna och är valt hämtas av laddaAktiva', async () => {
+test('L6-plugg: ett ämne som väljs efter start hämtas av laddaAktiva', async () => {
   const { hamta, anrop } = falskHamta();
-  const forsta = P.starta({ hamta, text: text([kat.id, kat2.id]) });
-  const pl = await forsta;
-  assert.ok(!pl.laddad(kat2.id), 'andra ämnet är låst');
-  // Fler än hälften av tecknen i första ämnet sitter (låda 2): andra ämnet öppnas.
-  pl.sparat.lador = kat.tecken.map((id) => ({ id, lada: 2, nasta: 1 }));
+  const pl = await P.starta({ hamta, text: text([kat.id]) });
+  assert.ok(!pl.laddad(kat2.id));
+  pl.valda.add(kat2.id);
   await pl.laddaAktiva();
   assert.ok(pl.laddad(kat2.id));
   assert.ok(anrop.includes(katFil(kat2)));

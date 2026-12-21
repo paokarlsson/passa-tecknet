@@ -158,8 +158,8 @@ test('kortForTecken ger nya kort för nya tecken och uppdateraLador sparar utan 
   const kort = P.kortForTecken(TECKEN, [aaa], NU);
   assert.deepStrictEqual(kort, [
     { id: 'aaa', lada: 2, nasta: NU + DAG, kategori: 'djur' },
-    { id: 'bbb', lada: 0, nasta: NU, kategori: 'djur' },
-    { id: 'ccc', lada: 0, nasta: NU, kategori: 'farger' },
+    { id: 'bbb', lada: 0, nasta: NU, kategori: 'djur', ny: true },
+    { id: 'ccc', lada: 0, nasta: NU, kategori: 'farger', ny: true },
   ]);
   const svarat = K.svara(kort[1], true, NU);
   const lador = P.uppdateraLador([aaa], svarat);
