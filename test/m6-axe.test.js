@@ -1,6 +1,7 @@
 'use strict';
 // M6 (första delen): automatisk WCAG-kontroll med axe-core i Playwright.
-// Kör axe (wcag2a, wcag2aa, wcag21aa, wcag22aa) på startskärmen, i spelvyn och på
+// Kör axe (wcag2a, wcag2aa, wcag21aa, wcag22aa) på startskärmen, i spelvyn, på passa- och
+// vinnarskärmen och på
 // plugg.html (listan och ett övningskort med svarsalternativ). Playwright finns inte i CI
 // (npm ci utan webbläsare), så testet hoppar över med ett tydligt skäl där.
 // Kända fel står i KANDA_FEL med regel-id och skäl. Nya fel fäller testet.
@@ -22,6 +23,8 @@ const KANDA_FEL = {
     { regel: 'target-size', skal: 'Åldersväljaren (#spelaralder-N) i spelarlistan är under 24 px. Rättas i R7-spårets design.css, inte här.' },
   ],
   spel: [],
+  passa: [],
+  vinnare: [],
   plugglista: [],
   pluggkort: [],
 };
@@ -108,6 +111,44 @@ test('M6: spelvyn klarar axe', async (t) => {
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
   await sida.waitForTimeout(400);
   await korAxe(sida, 'spel');
+  await sida.context().close();
+});
+
+// Startskärmen har två spelare som förval, så Starta leder till passa-skärmen.
+async function startaMatch(sida) {
+  await sida.goto(bas + '/app/index.html');
+  await sida.waitForSelector('#starta');
+  await sida.waitForTimeout(300);
+  await sida.click('#starta');
+  await sida.waitForSelector('#passa:not([hidden])', { timeout: 5000 });
+}
+
+test('M6: passa-skärmen klarar axe', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida();
+  await startaMatch(sida);
+  await sida.waitForTimeout(300);
+  assert.ok(await sida.isVisible('#redo'), 'passa-skärmen saknar Jag är-knappen');
+  await korAxe(sida, 'passa');
+  await sida.context().close();
+});
+
+test('M6: vinnarskärmen klarar axe', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida();
+  await startaMatch(sida);
+  // Snabbaste vägen: svara på första alternativet, Nästa, och Jag är … tills slutskärmen visas.
+  for (let i = 0; i < 200 && !(await sida.isVisible('#slut')); i++) {
+    if (await sida.isVisible('#redo')) { await sida.click('#redo'); continue; }
+    const knapp = sida.locator('#svar button:not([disabled])').first();
+    if (await knapp.count()) { await knapp.click(); continue; }
+    if (await sida.isVisible('#nasta')) { await sida.click('#nasta'); continue; }
+    await sida.waitForTimeout(50);
+  }
+  await sida.waitForSelector('#slut:not([hidden])', { timeout: 5000 });
+  assert.ok((await sida.locator('#topplista li').count()) >= 2, 'topplistan saknar spelare');
+  await sida.waitForTimeout(2200); // konfettin tas bort efter 2 s
+  await korAxe(sida, 'vinnare');
   await sida.context().close();
 });
 
