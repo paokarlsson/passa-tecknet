@@ -5,6 +5,8 @@
   "scripts": {
     "start": "python3 -m http.server 8000",
     "test": "node --test \"test/**/*.test.js\"",
+    "test:motor": "node --test test/facit-rorelse.test.js test/facit-motor.test.js",
+    "facit": "node verktyg/facit.mjs",
     "bygg": "node verktyg/bygg-sajt.mjs _site",
     "snapshot": "node verktyg/snapshot.mjs",
     "tecken": "node verktyg/tecken.mjs",

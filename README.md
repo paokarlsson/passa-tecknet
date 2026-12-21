@@ -16,7 +16,10 @@ Alla tecken är **ogranskade utkast** tills döva granskare har godkänt dem.
 ```sh
 npm start   # http://localhost:8000/app/ är spelet, http://localhost:8000/motor/ är motorns testsida
 npm test    # hela testsviten med node --test
+npm run test:motor   # bara skyddsnätet för motorn och tecknen, några sekunder
 ```
+
+Motorn (`motor/`) och tecknen (`data/`) är låsta av ett facit: se [Motorfacit](docs/motorfacit.md).
 
 Koden är ren HTML och JavaScript utan byggsteg. Spelet och pluggkorten ligger i `app/`
 (`index.html`, `spel.js`, `plugg.html`, `plugg.js`, `design.css`).
