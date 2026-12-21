@@ -14,6 +14,8 @@
 //   --ingen-push         leverera bara lokalt på grenen
 //   --utan-granskning    hoppa över granskaren i slutet
 //   --modell-pl, --modell-utv, --modell-svar, --modell-granskare   modell per roll
+//   --modell M           samma modell för alla roller (till exempel opus)
+//   --effort N           ansträngning för alla agenter: low, medium, high, xhigh eller max (CLI:ns förval)
 //
 // Så hänger det ihop:
 //   Kön              planering/ko.json. Ordningen är prioriteten. Se verktyg/ko.mjs.
@@ -64,11 +66,16 @@ const K = {
   granska: !flagga('utan-granskning'),
   baraPlanera: flagga('planera'),
   modell: {
-    projektledare: varde('modell-pl', 'opus'),
-    utvecklare: varde('modell-utv', 'sonnet'),
-    svar: varde('modell-svar', 'opus'),
-    granskare: varde('modell-granskare', 'sonnet'),
+    projektledare: varde('modell-pl', varde('modell', 'opus')),
+    utvecklare: varde('modell-utv', varde('modell', 'sonnet')),
+    svar: varde('modell-svar', varde('modell', 'opus')),
+    granskare: varde('modell-granskare', varde('modell', 'sonnet')),
   },
+  effort: (() => {
+    const e = varde('effort');
+    if (e !== undefined && !['low', 'medium', 'high', 'xhigh', 'max'].includes(e)) throw new Error('--effort ska vara low, medium, high, xhigh eller max');
+    return e ?? null;
+  })(),
   claude: process.env.TAG_CLAUDE || 'claude',
   installningar: process.env.TAG_INSTALLNINGAR ?? '',
   // Projektledaren körs högst så här ofta, så att en tom plan inte ger en slinga.
@@ -177,6 +184,7 @@ function lasKo() { try { return KO.lasKo(ROT); } catch { return null; } }
 function korAgent({ etikett, roll, modell, system, prompt, cwd, verktyg, tillat = [], lage = null, schema = null, tidsgransMs, fortsatt = null, punkt = '' }) {
   const args = ['-p', '--model', modell, '--output-format', 'json', '--strict-mcp-config', '--disable-slash-commands',
     '--setting-sources', K.installningar, '--permission-prompts', 'none', '--system-prompt', system];
+  if (K.effort) args.push('--effort', K.effort);
   if (fortsatt) args.push('--resume', fortsatt);
   if (lage) args.push('--permission-mode', lage);
   if (schema) args.push('--json-schema', JSON.stringify(schema));
@@ -810,7 +818,7 @@ function skrivRapport(orsak) {
     korning: T.korning, start: new Date(T.start).toISOString(), slut: new Date().toISOString(),
     minuter: Math.round((Date.now() - T.start) / 6000) / 10, avslutad: orsak, gren: T.bas, start_commit: T.startSha.slice(0, 7),
     slut_commit: git(['rev-parse', '--short', 'HEAD']).ut,
-    installningar: { tag: K.tag, minuter: K.minuter, spar: K.spar, tidsgrans: K.tidsgrans, push: K.push, modell: K.modell },
+    installningar: { tag: K.tag, minuter: K.minuter, spar: K.spar, tidsgrans: K.tidsgrans, push: K.push, modell: K.modell, effort: K.effort },
     punkter: {
       klara: mina.filter((p) => p.status === 'klar').map((p) => ({ id: p.id, titel: p.titel, backlogg: p.backlogg, plan_min: p.storlek_min, minuter: p.minuter, varv: p.varv, usd: p.usd, commit: p.commit })),
       for_stora: T.forStora, misslyckade: T.misslyckade,
@@ -952,7 +960,7 @@ async function main() {
   for (let i = 1; i <= K.spar; i++) T.spar.push({ nr: i, gren: `tag/spar-${i}`, wt: forberedArbetskopia(`spar-${i}`, `tag/spar-${i}`), punkt: null, lofte: null });
   forberedArbetskopia('prov', null);
   logg(`Körning ${T.korning} på ${T.bas}: ${K.tag} tåg med ${K.minuter} minuter emellan, ${K.spar} spår, push ${K.push ? 'på' : 'av'}.`);
-  logg(`Modeller: projektledare ${K.modell.projektledare}, utvecklare ${K.modell.utvecklare} (svåra punkter ${K.modell.svar}), granskare ${K.granska ? K.modell.granskare : 'av'}. Avbryt med Ctrl-C.`);
+  logg(`Modeller: projektledare ${K.modell.projektledare}, utvecklare ${K.modell.utvecklare} (svåra punkter ${K.modell.svar}), granskare ${K.granska ? K.modell.granskare : 'av'}${K.effort ? `, ansträngning ${K.effort}` : ''}. Avbryt med Ctrl-C.`);
   for (let n = 1; n <= K.tag; n++) {
     T.klockor.push(setTimeout(() => {
       T.tagLofte = korTag(n).then(() => { if (n === K.tag) avsluta('sista tåget har gått'); });
