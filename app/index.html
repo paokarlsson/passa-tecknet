@@ -151,6 +151,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <option value="vadsager">Vad säger tecknaren?</option>
         <!-- H10: Pussla meningen (Sorter.RUNDSORTER.pussla) tecknar en mening som spelaren ordnar. -->
         <option value="pussla">Pussla meningen</option>
+        <!-- H9: Fråga eller inte? (Sorter.RUNDSORTER.fragaellerinte) tecknar en mening med eller utan frågeansikte. -->
+        <option value="fragaellerinte">Fråga eller inte?</option>
       </select>
       <p class="hint" id="sort-text"></p>
       <label class="kryss" for="doljUtkast"><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
@@ -296,6 +298,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script src="./statistik.js"></script>
 <script src="./spel.js"></script>
 <script src="./stafett.js"></script>
+<script src="./fragaellerinte.js"></script>
 <script src="./pussla.js"></script>
 <script src="./vadsager.js"></script>
 <script src="./sorter.js"></script>
@@ -442,6 +445,22 @@ function starta() {
     f.pussla = { mening: p.mening.id, blandad: p.blandad.slice() };
     return true;
   }
+  // H9: Fråga eller inte?. Alternativen är 'fraga-ja' och 'fraga-nej'; f.tecken är det rätta så att
+  // S.svara rättar som vanligt (samma utfall som FragaEllerInte.ratta). f.fragaellerinte bär den
+  // spelade meningen (med eller utan frågeansikte), originalets id och om den var en fråga.
+  const FRAGA_JA = 'fraga-ja', FRAGA_NEJ = 'fraga-nej';
+  const FRAGA_TEXT = { [FRAGA_JA]: 'Ja, en fråga', [FRAGA_NEJ]: 'Nej, inte en fråga' };
+  /** Gör om frågan till en Fråga eller inte?-runda. Returnerar false (vanlig runda) när det inte går. */
+  function gorFragaEllerInte(f) {
+    const s = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.fragaellerinte ? Sort.RUNDSORTER.fragaellerinte : null;
+    const r = s && window.Mening && window.FragaEllerInte ? s.valj(meningar, Math.random) : null;
+    if (!r || !r.mening) { delete f.fragaellerinte; return false; }
+    try { meningsTidslinje(r.mening); } catch (e) { delete f.fragaellerinte; return false; }
+    f.alternativ = [FRAGA_JA, FRAGA_NEJ];
+    f.tecken = r.fraga ? FRAGA_JA : FRAGA_NEJ;
+    f.fragaellerinte = { mening: r.mening, original: r.original, fraga: r.fraga };
+    return true;
+  }
   /** Ordet för ett tecken i meningen (receptets ord, annars id). */
   function pusselOrd(x) {
     const id = Sort.teckenId(x);
@@ -551,6 +570,10 @@ function starta() {
   }
   /** Tidslinjen som ritas nu: meningen i en vadsager-runda, annars tecknets. */
   function ritasTidslinje(f) {
+    // H9: Fråga eller inte? spelar sin egen variant av meningen (med eller utan frågeansikte).
+    if (f.fragaellerinte && f.fragaellerinte.mening) {
+      try { return meningsTidslinje(f.fragaellerinte.mening); } catch (e) { /* tecknets tidslinje nedan */ }
+    }
     if (f.vadsager || f.pussla) { // H10: pusselrundan spelar också hela meningen
       const m = meningMedId((f.vadsager || f.pussla).mening);
       if (m) return meningsTidslinje(m);
@@ -912,6 +935,8 @@ function starta() {
     if (sortId === 'vadsager') gorVadSager(f);
     // H10: med Pussla meningen tecknas en mening som spelaren ordnar; utan meningar blir rundan vanlig.
     if (sortId === 'pussla') gorPussla(f);
+    // H9: med Fråga eller inte? tecknas en mening med eller utan frågeansikte; utan meningar blir rundan vanlig.
+    if (sortId === 'fragaellerinte') gorFragaEllerInte(f);
     visaFraga(f);
     spara();
   }
@@ -972,7 +997,7 @@ function starta() {
     // H8: likaså en vadsager-runda som föll tillbaka.
     // H10: och en pusselrunda som föll tillbaka.
     const info = sortId !== 'vanlig' && (sortId !== 'udda' || f.udda) && (sortId !== 'vadsager' || f.vadsager)
-      && (sortId !== 'pussla' || f.pussla) ? sortInfo(sortId) : null;
+      && (sortId !== 'pussla' || f.pussla) && (sortId !== 'fragaellerinte' || f.fragaellerinte) ? sortInfo(sortId) : null;
     const sortNamn = info ? info.namn : '';
     $('poang-sort').textContent = sortNamn ? `Sort: ${sortNamn}` : '';
     $('poang-sort').hidden = !sortNamn;
@@ -981,6 +1006,8 @@ function starta() {
     if (f.udda) visaUddaVisar();
     window.__udda = f.udda ? { tecken: f.alternativ.slice(), udda: f.tecken } : null;
     window.__vadsager = f.vadsager ? { mening: f.vadsager.mening, svenska: f.vadsager.svenska.slice(), ratt: f.vadsager.ratt } : null;
+    window.__fragaellerinte = f.fragaellerinte ? { mening: f.fragaellerinte.mening.id, original: f.fragaellerinte.original,
+      fraga: f.fragaellerinte.fraga, ansikte: JSON.parse(JSON.stringify(f.fragaellerinte.mening.ansikte || [])) } : null;
     fragaKategori = fragansKategori(f); // K8: personen kläs efter frågans kategori
     bytTecknare(); // K3: ny tecknare för varje tecken
     const svar = $('svar');
@@ -993,7 +1020,8 @@ function starta() {
       b.className = 'svarsknapp';
       // H3: i Udda fågeln heter alternativen A–D (orden skulle avslöja tecknen).
       // H8: i Vad säger tecknaren? är alternativen svenska översättningar.
-      b.textContent = f.vadsager ? f.vadsager.svenska[i] : f.udda ? BOKSTAVER[i] : (recept[id].ord || id);
+      // H9: i Fråga eller inte? är alternativen ja och nej.
+      b.textContent = f.fragaellerinte ? FRAGA_TEXT[id] : f.vadsager ? f.vadsager.svenska[i] : f.udda ? BOKSTAVER[i] : (recept[id].ord || id);
       if (f.udda) b.setAttribute('aria-label', `Tecken ${BOKSTAVER[i]}`);
       b.dataset.id = id;
       b.addEventListener('click', () => valt(id, b));
@@ -1115,7 +1143,8 @@ function starta() {
       stafett = St.svara(stafett, res.ratt);
       for (const sp of spel.spelare) sp.poang = stafett.poang[sp.namn] || 0;
       spel.poang = spel.spelare.reduce((s, x) => s + x.poang, 0);
-      const facitText = spel.fraga && spel.fraga.vadsager // H8: meningsrundans rätta översättning
+      const facitText = spel.fraga && spel.fraga.fragaellerinte ? FRAGA_TEXT[res.facit] // H9: ja eller nej
+        : spel.fraga && spel.fraga.vadsager // H8: meningsrundans rätta översättning
         ? spel.fraga.vadsager.svenska[spel.fraga.vadsager.ratt]
         : spel.fraga && spel.fraga.pussla ? pusselFacit(spel.fraga) // H10: rätt ordning
           : recept[res.facit].ord;
@@ -1161,6 +1190,14 @@ function starta() {
       const rattText = f.vadsager.svenska[f.vadsager.ratt];
       a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel, tecknaren sa «${rattText}»`;
     }
+    else if (f && f.fragaellerinte) {
+      // H9: beskedet säger om meningen var en fråga och visar den svenska frågan.
+      const m = meningMedId(f.fragaellerinte.original);
+      const svenska = m && m.svenska ? ` («${m.svenska}»)` : '';
+      const varfor = f.fragaellerinte.fraga ? `Det var en fråga${svenska}: ögonbrynen var lyfta`
+        : `Det var ingen fråga: ansiktet var neutralt. Som fråga blir det${svenska}`;
+      a.textContent = res.ratt ? `Rätt! ${varfor}. +${res.poang} p` : `Fel. ${varfor}.`;
+    }
     else if (f && f.pussla) {
       // H10: beskedet säger den rätta ordningen.
       a.textContent = res.ratt ? `Rätt ordning! +${res.poang} p` : `Fel ordning, rätt är «${pusselFacit(f)}»`;
@@ -1172,7 +1209,7 @@ function starta() {
     visaBlixt(res.ratt); // R10: kort blixt, ingen vid minskad rörelse
     if (!res.ratt) skaka(); // R10: kortet skakar kort vid fel, inte vid minskad rörelse
     // H8: en meningsrunda har ingen nivå eller lexikonlänk för ett enskilt tecken.
-    if (!(f && (f.vadsager || f.pussla))) { // H10: inte heller en pusselrunda
+    if (!(f && (f.vadsager || f.pussla || f.fragaellerinte))) { // H10: inte heller en pusselrunda (H9: eller Fråga eller inte?)
       $('niva-rad').textContent = S.nivaText(omfang, res.facit);
       // F4: länk till lexikonet (ny flik, ingen film bäddas in).
       const lank = S.arUtkast(granskning, res.facit) ? S.lexikonLank(recept[res.facit].lex) : null;
@@ -1372,7 +1409,7 @@ function starta() {
         if (!!sv.spegel !== !!installningar.vansterhant) val.spegel = true;
         window.__visning = { sort: sortId, spegel: !!val.spegel, vy: val.vy, sortVinkel: sv.vinkel, fart: totFart, sortFart: sv.fart, t, slut, varv: sortVarv, vansterhant: !!installningar.vansterhant, installningsFart: installningar.fart };
         if (spel.fraga.udda) window.__visning.udda = { visar: uddaVisar, tecken: ritId };
-        if (spel.fraga.vadsager || spel.fraga.pussla) window.__visning.mening = { id: tl.mening, total: tl.total, t };
+        if (spel.fraga.vadsager || spel.fraga.pussla || spel.fraga.fragaellerinte) window.__visning.mening = { id: tl.mening, total: tl.total, t };
         scen.visa(tl, t, Object.assign(val, undan));
         // H3: när ett av A–C har spelats klart börjar nästa från början.
         if (spel.fraga.udda && t >= slut && uddaVisar < spel.fraga.alternativ.length - 1) {

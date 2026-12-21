@@ -237,6 +237,49 @@
     return { mening, blandad: P.blanda(mening, fro) };
   }
 
+  // ---- H9: Fråga eller inte? ----
+
+  /** FragaEllerInte (app/fragaellerinte.js): root.FragaEllerInte i webbläsaren, require i Node. */
+  function hamtaFragaEllerInte() {
+    if (root.FragaEllerInte) return root.FragaEllerInte;
+    if (typeof require === 'function') {
+      try { return require('./fragaellerinte.js'); } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  /** Ja/nej-frågorna i meningar: meningar med frågeansiktet (lyfta ögonbryn). */
+  function fragemeningar(meningar, lage) {
+    const lista = Array.isArray(meningar) ? meningar : meningar && Array.isArray(meningar.meningar) ? meningar.meningar : [];
+    return lista.filter((m) => m && typeof m.id === 'string' && Array.isArray(m.tecken) && m.tecken.length > 0
+      && Array.isArray(m.ansikte) && m.ansikte.some((s) => s && s.lage === lage));
+  }
+
+  /**
+   * Fråga eller inte?: väljer en ja/nej-fråga ur meningar (data/meningar.json, lista eller
+   * {meningar}) och lottar med FragaEllerInte.skapa om den tecknas som fråga (frågeansiktet kvar)
+   * eller utan frågemarkering (neutralt ansikte, inget frågande huvud). Returnerar
+   * {mening, original, fraga}, där mening har ett eget id per variant och kan ges till
+   * motor/mening.js, eller null när det inte går. Samma slump ger samma val.
+   */
+  function fragaEllerInte(meningar, slump) {
+    const F = hamtaFragaEllerInte();
+    if (!F || !meningar) return null;
+    const lampliga = fragemeningar(meningar, F.FRAGELAGE);
+    if (lampliga.length === 0) return null;
+    const s = standardSlump(slump);
+    const original = lampliga[valjIndex(s, lampliga.length)];
+    let runda;
+    try { runda = F.skapa(original.id, s); } catch (e) { return null; }
+    const mening = JSON.parse(JSON.stringify(original));
+    mening.id = original.id + (runda.fraga ? '--fraga' : '--inte-fraga');
+    if (!runda.fraga) {
+      mening.ansikte = original.ansikte.map((sp) => Object.assign({}, sp, { lage: F.NEUTRALLAGE }));
+      delete mening.huvud;
+    }
+    return { mening, original: original.id, fraga: runda.fraga };
+  }
+
   /**
    * Sorter som väljer rundans tecken i stället för att ändra visningen. Ligger utanför SORTER
    * eftersom de saknar visning(t, slump); visningen i spelet görs separat.
@@ -266,13 +309,21 @@
       beskrivning: 'Tecknaren tecknar en hel mening. Lägg tecknen i rätt ordning.',
       valj: pusslaMeningen,
     }),
+    // H9: app/index.html har 'fragaellerinte' i sortvalet. valj får meningarna; tecknaren spelar
+    // en ja/nej-fråga med eller utan frågeansikte och spelaren svarar ja eller nej.
+    fragaellerinte: Object.freeze({
+      id: 'fragaellerinte',
+      namn: 'Fråga eller inte?',
+      beskrivning: 'Tecknaren tecknar en mening med eller utan frågeansikte. Svara ja om det är en fråga, annars nej.',
+      valj: fragaEllerInte,
+    }),
   });
 
   const Sorter = {
     SORTER, SPEGEL_VYER, START_FART, FORDUBBLING, RUNDSORTER,
     hamtaSort, visningFor, valjSpegelVy, snabbareFart, spelaOm,
     uddaFageln, receptForm, receptLage, vadSagerTecknaren,
-    pusslaMeningen, teckenId,
+    pusslaMeningen, teckenId, fragaEllerInte,
   };
   root.Sorter = Sorter;
   if (typeof module !== 'undefined' && module.exports) module.exports = Sorter;

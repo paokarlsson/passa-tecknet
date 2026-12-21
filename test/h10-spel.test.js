@@ -108,7 +108,7 @@ test('H10: sortvalet har Pussla meningen och spelet använder RUNDSORTER.pussla 
   assert.match(HTML, /<script src="\.\/pussla\.js"><\/script>[\s\S]*<script src="\.\/sorter\.js">/);
   assert.match(HTML, /Pussla\.kontrollera\(/);
   assert.deepStrictEqual(Object.keys(Sorter.SORTER), ['vanlig', 'spegeln', 'snabbare']);
-  assert.deepStrictEqual(Object.keys(Sorter.RUNDSORTER), ['udda', 'vadsager', 'pussla']);
+  assert.deepStrictEqual(Object.keys(Sorter.RUNDSORTER), ['udda', 'vadsager', 'pussla', 'fragaellerinte']);
   const s = Sorter.RUNDSORTER.pussla;
   assert.strictEqual(s.id, 'pussla');
   assert.strictEqual(s.namn, 'Pussla meningen');
