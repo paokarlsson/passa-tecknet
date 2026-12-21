@@ -166,3 +166,35 @@ test('H4: Snabbare och snabbare ökar farten över tid, och Se igen ger fortfara
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
+
+test('K-0059: i Snabbare och snabbare spelas tecknet om tills sortFart når 1, sedan står det still', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await startaMed('snabbare');
+  await sida.waitForFunction(() => window.__visning && window.__visning.sortFart === 1, null, { timeout: 15000 });
+  const a = await lasVisning(sida);
+  assert.strictEqual(a.sortFart, 1);
+  assert.ok(a.varv >= 1, `tecknet har spelats om (${a.varv} varv)`);
+  // Ett helt varv i normal fart, sedan står figuren still i slutläget.
+  await sida.waitForFunction(() => window.__visning.t >= window.__visning.slut, null, { timeout: 15000 });
+  const b = await lasVisning(sida);
+  await sida.waitForTimeout(500);
+  const c = await lasVisning(sida);
+  assert.strictEqual(c.t, c.slut);
+  assert.strictEqual(c.varv, b.varv, 'inga fler omspelningar');
+  assert.deepStrictEqual(sida.konsolfel, []);
+  await sida.context().close();
+});
+
+test('K-0059: med Vanlig och Spegeln spelas tecknet en gång och står sedan still', async (t) => {
+  if (skal) return t.skip(skal);
+  for (const sort of [null, 'spegeln']) {
+    const sida = await startaMed(sort);
+    await sida.waitForFunction(() => window.__visning.t >= window.__visning.slut, null, { timeout: 15000 });
+    await sida.waitForTimeout(500);
+    const v = await lasVisning(sida);
+    assert.strictEqual(v.t, v.slut);
+    assert.strictEqual(v.varv, 0, `${v.sort} spelas inte om`);
+    assert.deepStrictEqual(sida.konsolfel, []);
+    await sida.context().close();
+  }
+});

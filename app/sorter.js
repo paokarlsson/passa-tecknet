@@ -8,7 +8,7 @@
  *   fart   – uppspelningsfart (1 = normal fart).
  * Sorter: 'vanlig' (neutral visning), 'spegeln' (vänsterhänt eller från sidan, lottas en gång per runda)
  * och 'snabbare' (Snabbare och snabbare: farten börjar i kvarts fart och fördubblas var 4:e sekund
- * upp till normal fart).
+ * upp till normal fart; tecknet spelas om tills det har spelats klart en gång i normal fart, se spelaOm).
  * H4: app/index.html har sortvalet (#sort) på startskärmen och använder visningFor i ritslingan:
  * spegel och vinkel går till render-valen och farten multipliceras med nivåns fart.
  * Ren logik utan DOM, så att den går att testa i Node.
@@ -52,6 +52,15 @@
     return Math.min(1, START_FART * Math.pow(2, sek / FORDUBBLING));
   }
 
+  /**
+   * K-0059: ska tecknet spelas om när det har spelats klart? startFart är sortens fart när
+   * uppspelningen började. Snabbare och snabbare spelar om tills en hel uppspelning har gått
+   * i normal fart (startFart >= 1); övriga sorter spelar en gång och står sedan still (L5).
+   */
+  function spelaOm(id, startFart) {
+    return id === 'snabbare' && !(startFart >= 1);
+  }
+
   const SORTER = Object.freeze({
     vanlig: Object.freeze({
       id: 'vanlig',
@@ -73,7 +82,7 @@
     snabbare: Object.freeze({
       id: 'snabbare',
       namn: 'Snabbare och snabbare',
-      beskrivning: 'Tecknet börjar i kvarts fart och blir snabbare tills det går i normal fart efter åtta sekunder.',
+      beskrivning: 'Tecknet spelas om och om igen, först i kvarts fart och sedan allt snabbare. Efter åtta sekunder går det i normal fart, och när det har spelats en gång i normal fart står det still.',
       visning: function (t) {
         return { spegel: false, vinkel: 0, fart: snabbareFart(t) };
       },
@@ -261,7 +270,7 @@
 
   const Sorter = {
     SORTER, SPEGEL_VYER, START_FART, FORDUBBLING, RUNDSORTER,
-    hamtaSort, visningFor, valjSpegelVy, snabbareFart,
+    hamtaSort, visningFor, valjSpegelVy, snabbareFart, spelaOm,
     uddaFageln, receptForm, receptLage, vadSagerTecknaren,
     pusslaMeningen, teckenId,
   };
