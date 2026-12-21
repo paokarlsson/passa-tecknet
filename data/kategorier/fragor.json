@@ -2,6 +2,13 @@
  "var": {
   "ord": "var",
   "lex": "02847",
+  "mun": {
+   "segment": [
+    "labiodental",
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "pek",
   "rikt": "upp",
   "vrid": "fram",
@@ -40,6 +47,14 @@
  "vad": {
   "ord": "vad",
   "lex": "00644",
+  "mun": {
+   "segment": [
+    "labiodental",
+    "öppen",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "flat",
   "rikt": "fram",
   "vrid": "upp",
@@ -87,6 +102,14 @@
  "vem": {
   "ord": "vem",
   "lex": "00123",
+  "mun": {
+   "segment": [
+    "labiodental",
+    "utdragen",
+    "bilabial"
+   ]
+  },
+  "munKalla": "auto",
   "form": "flat",
   "rikt": "upp",
   "vrid": "in",

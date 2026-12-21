@@ -2,6 +2,14 @@
  "barn": {
   "ord": "barn",
   "lex": "00257",
+  "mun": {
+   "segment": [
+    "bilabial",
+    "öppen",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "flat",
   "rikt": "fram",
   "vrid": "ned",
@@ -37,6 +45,13 @@
  "bror": {
   "ord": "bror",
   "lex": "03563",
+  "mun": {
+   "segment": [
+    "bilabial",
+    "rund"
+   ]
+  },
+  "munKalla": "auto",
   "form": "krokfinger",
   "rikt": "vänster",
   "vrid": "ned",
@@ -84,6 +99,14 @@
  "syster": {
   "ord": "syster",
   "lex": "03513",
+  "mun": {
+   "segment": [
+    "luftström",
+    "tunga",
+    "utdragen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "krokfinger",
   "rikt": "vänster",
   "vrid": "ned",
@@ -131,6 +154,13 @@
  "mormor": {
   "ord": "mormor",
   "lex": "01938",
+  "mun": {
+   "segment": [
+    "bilabial",
+    "rund"
+   ]
+  },
+  "munKalla": "auto",
   "form": "knuten",
   "rikt": "vänster",
   "vrid": "in",
@@ -169,6 +199,13 @@
  "farfar": {
   "ord": "farfar",
   "lex": "01939",
+  "mun": {
+   "segment": [
+    "labiodental",
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "pek",
   "rikt": "vänster",
   "vrid": "ned",
@@ -201,6 +238,14 @@
  "familj": {
   "ord": "familj",
   "lex": "20361",
+  "mun": {
+   "segment": [
+    "labiodental",
+    "bilabial",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "krokfinger",
   "rikt": "vänster",
   "vrid": "ned",
@@ -237,6 +282,14 @@
  "farbror": {
   "ord": "farbror",
   "lex": "10020",
+  "mun": {
+   "segment": [
+    "labiodental",
+    "bilabial",
+    "rund"
+   ]
+  },
+  "munKalla": "auto",
   "form": "matt",
   "rikt": "upp",
   "vrid": "vänster",
@@ -279,6 +332,14 @@
  "faster": {
   "ord": "faster",
   "lex": "02091",
+  "mun": {
+   "segment": [
+    "labiodental",
+    "tunga",
+    "utdragen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "knuten",
   "rikt": "fram",
   "vrid": "ned",
@@ -325,6 +386,14 @@
  "barnbarn": {
   "ord": "barnbarn",
   "lex": "04647",
+  "mun": {
+   "segment": [
+    "bilabial",
+    "öppen",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "flat",
   "rikt": "fram",
   "vrid": "ned",
@@ -370,6 +439,13 @@
  "morbror": {
   "ord": "morbror",
   "lex": "00929",
+  "mun": {
+   "segment": [
+    "bilabial",
+    "rund"
+   ]
+  },
+  "munKalla": "auto",
   "form": "klo",
   "rikt": "vänster",
   "vrid": "in",
@@ -408,6 +484,14 @@
  "syskon": {
   "ord": "syskon",
   "lex": "03564",
+  "mun": {
+   "segment": [
+    "luftström",
+    "framskjuten",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "krokfinger",
   "rikt": "vänster",
   "vrid": "in",
@@ -460,6 +544,14 @@
  "bebis": {
   "ord": "bebis",
   "lex": "00573",
+  "mun": {
+   "segment": [
+    "bilabial",
+    "utdragen",
+    "luftström"
+   ]
+  },
+  "munKalla": "auto",
   "form": "flat",
   "rikt": "vänster",
   "vrid": "upp",
@@ -512,6 +604,13 @@
  "fru": {
   "ord": "fru",
   "lex": "04582",
+  "mun": {
+   "segment": [
+    "labiodental",
+    "framskjuten"
+   ]
+  },
+  "munKalla": "auto",
   "form": "storNyp",
   "rikt": "fram",
   "vrid": "ned",
@@ -558,6 +657,14 @@
  "svärfar": {
   "ord": "svärfar",
   "lex": "05350",
+  "mun": {
+   "segment": [
+    "luftström",
+    "labiodental",
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "tum",
   "rikt": "vänster",
   "vrid": "ned",
@@ -605,6 +712,14 @@
  "adoptera": {
   "ord": "adoptera",
   "lex": "01665",
+  "mun": {
+   "segment": [
+    "öppen",
+    "bilabial",
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "spret",
   "rikt": "fram",
   "vrid": "ned",
@@ -650,6 +765,14 @@
  "gravid": {
   "ord": "gravid",
   "lex": "08575",
+  "mun": {
+   "segment": [
+    "öppen",
+    "labiodental",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "spret",
   "rikt": "ned",
   "vrid": "in",
@@ -682,6 +805,14 @@
  "änka": {
   "ord": "änka",
   "lex": "02386",
+  "mun": {
+   "segment": [
+    "halvöppen",
+    "tunga",
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "tum",
   "rikt": "vänster",
   "vrid": "in",
@@ -714,6 +845,14 @@
  "skild": {
   "ord": "skild",
   "lex": "05948",
+  "mun": {
+   "segment": [
+    "luftström",
+    "utdragen",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "tum",
   "rikt": "fram",
   "vrid": "vänster",
@@ -759,6 +898,14 @@
  "morfar": {
   "ord": "morfar",
   "lex": "20229",
+  "mun": {
+   "segment": [
+    "bilabial",
+    "labiodental",
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "L",
   "rikt": "vänster",
   "vrid": "in",
@@ -795,6 +942,14 @@
  "svärson": {
   "ord": "svärson",
   "lex": "12528",
+  "mun": {
+   "segment": [
+    "luftström",
+    "labiodental",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "tum",
   "rikt": "vänster",
   "vrid": "ned",

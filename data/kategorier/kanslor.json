@@ -2,6 +2,12 @@
  "arg": {
   "ord": "arg",
   "lex": "01670",
+  "mun": {
+   "segment": [
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "klo",
   "rikt": "vänster",
   "vrid": "in",
@@ -48,6 +54,13 @@
  "rädd": {
   "ord": "rädd",
   "lex": "03447",
+  "mun": {
+   "segment": [
+    "halvöppen",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "L",
   "rikt": "vänster",
   "vrid": "in",
@@ -91,6 +104,14 @@
  "trött": {
   "ord": "trött",
   "lex": "00966",
+  "mun": {
+   "segment": [
+    "tunga",
+    "rund",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "spret",
   "rikt": "vänster",
   "vrid": "in",
@@ -137,6 +158,14 @@
  "stolt": {
   "ord": "stolt",
   "lex": "02644",
+  "mun": {
+   "segment": [
+    "luftström",
+    "rund",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "pek",
   "rikt": "vänster",
   "vrid": "ned",
@@ -168,6 +197,14 @@
  "nervös": {
   "ord": "nervös",
   "lex": "01072",
+  "mun": {
+   "segment": [
+    "tunga",
+    "labiodental",
+    "luftström"
+   ]
+  },
+  "munKalla": "auto",
   "form": "spret",
   "rikt": "ned",
   "vrid": "in",
@@ -220,6 +257,12 @@
  "kär": {
   "ord": "kär",
   "lex": "00863",
+  "mun": {
+   "segment": [
+    "halvöppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "flat",
   "rikt": "upp",
   "vrid": "in",

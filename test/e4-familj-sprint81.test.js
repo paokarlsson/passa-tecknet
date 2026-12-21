@@ -40,7 +40,7 @@ test('E4 (sprint 81): två nya tecken i Familj och Mat och fika är utkast med r
     assert.equal(gransk[ord].av, null);
     const kat = kategorier.find((k) => k.id === KATEGORI[ord]);
     assert.ok(kat.tecken.includes(ord), ord + ': kategorin ' + KATEGORI[ord]);
-    assert.equal(r.mun, undefined, ord + ': neutralt munspår');
+    assert.ok(r.mun === undefined || r.munKalla === 'auto', ord + ': neutralt munspår eller utkast ur ordet (A11)');
   }
 });
 

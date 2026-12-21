@@ -37,7 +37,7 @@ test('E4 (sprint 76): tre nya tecken i Färger och beskrivande ord är utkast me
     assert.equal(gransk[ord].av, null);
     const kat = kategorier.find((k) => k.id === KAT[ord]);
     assert.ok(kat.tecken.includes(ord), ord + ': kategorin ' + KAT[ord]);
-    assert.equal(r.mun, undefined, ord + ': neutralt munspår');
+    assert.ok(r.mun === undefined || r.munKalla === 'auto', ord + ': neutralt munspår eller utkast ur ordet (A11)');
   }
 });
 

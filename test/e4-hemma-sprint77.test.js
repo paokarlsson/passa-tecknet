@@ -43,7 +43,7 @@ test('E4 (sprint 77): åtta nya tecken i Hemma, skola och jobb är utkast med r�
     assert.equal(gransk[ord].status, 'utkast', ord + ': ogranskat utkast');
     assert.equal(gransk[ord].av, null);
     assert.ok(kat.tecken.includes(ord), ord + ': kategorin ' + KAT);
-    assert.equal(r.mun, undefined, ord + ': neutralt munspår');
+    assert.ok(r.mun === undefined || r.munKalla === 'auto', ord + ': neutralt munspår eller utkast ur ordet (A11)');
   }
 });
 

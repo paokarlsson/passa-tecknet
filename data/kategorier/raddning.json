@@ -109,6 +109,13 @@
  "igen": {
   "ord": "igen",
   "lex": "03176",
+  "mun": {
+   "segment": [
+    "utdragen",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "V",
   "rikt": "fram",
   "vrid": "ned",
@@ -144,6 +151,14 @@
  "långsam": {
   "ord": "långsam",
   "lex": "02842",
+  "mun": {
+   "segment": [
+    "tunga",
+    "rund",
+    "bilabial"
+   ]
+  },
+  "munKalla": "auto",
   "form": "pek",
   "rikt": "upp",
   "vrid": "fram",
@@ -176,6 +191,14 @@
  "varsågod": {
   "ord": "varsågod",
   "lex": "00278",
+  "mun": {
+   "segment": [
+    "labiodental",
+    "luftström",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "flat",
   "rikt": "upp",
   "vrid": "in",
@@ -208,6 +231,14 @@
  "hejdå": {
   "ord": "hejdå",
   "lex": "11736",
+  "mun": {
+   "segment": [
+    "utdragen",
+    "tunga",
+    "rund"
+   ]
+  },
+  "munKalla": "auto",
   "form": "flat",
   "rikt": "upp",
   "vrid": "fram",
@@ -239,6 +270,14 @@
  "hjälp": {
   "ord": "hjälp",
   "lex": "19924",
+  "mun": {
+   "segment": [
+    "halvöppen",
+    "tunga",
+    "bilabial"
+   ]
+  },
+  "munKalla": "auto",
   "form": "flat",
   "rikt": "fram",
   "vrid": "upp",
@@ -274,6 +313,14 @@
  "teckenspråk": {
   "ord": "teckenspråk",
   "lex": "05382",
+  "mun": {
+   "segment": [
+    "tunga",
+    "bilabial",
+    "rund"
+   ]
+  },
+  "munKalla": "auto",
   "form": "spret",
   "rikt": "upp",
   "vrid": "fram",
@@ -331,6 +378,14 @@
  "förstå": {
   "ord": "förstå",
   "lex": "02570",
+  "mun": {
+   "segment": [
+    "labiodental",
+    "tunga",
+    "rund"
+   ]
+  },
+  "munKalla": "auto",
   "form": "pek",
   "rikt": "upp",
   "vrid": "vänster",

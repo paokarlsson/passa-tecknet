@@ -173,6 +173,17 @@ Den äldre formen `kinder` är uppblåsta kinder. `motor/qa.html` visar alla mun
 när `qaMun` anropas utan namn. Insugna kinder ritas ännu inte i närbilden (`render3d.js` ritar
 bara kinder när `ki` är över 0); läpparna gör det.
 
+## Munbild som utkast (A11)
+
+- **`munKalla`** (receptfält, valfritt) är `"auto"` när `mun` är ett utkast som `verktyg/munbild-fyll.mjs`
+  har gjort ur receptets glosa med `Munbild.franOrd` (`motor/munbild.js`). Granskarna ser på fältet att
+  munbilden inte är kontrollerad av döva granskare. När någon sätter en egen `mun` tas `munKalla` bort.
+  Recept med handgjord `mun` har inget `munKalla`.
+- Skriptet ger bara `mun` åt recept som saknar den, och rör aldrig en befintlig `mun`. Det går att köra
+  igen utan att något ändras, och det delar om `data/kategorier/` med `verktyg/dela-tecken.mjs`.
+  Körs med `node verktyg/munbild-fyll.mjs`.
+- `munKalla` är ett tillåtet receptfält i `motor/validera.js` och läses inte av motorn.
+
 ## Tecken i följd (B13)
 
 `Tecken.kedja(recept[], val)` kompilerar flera recept till en tidslinje. Händerna går direkt

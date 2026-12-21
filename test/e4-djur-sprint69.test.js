@@ -27,7 +27,7 @@ test('E4 (sprint 69): minst 10 nya djur är utkast med lexikonlänk, urvalsrad o
     assert.equal(gransk[ord].status, 'utkast', ord + ': ogranskat utkast');
     assert.equal(gransk[ord].av, null);
     assert.ok(djur.tecken.includes(ord), ord + ': kategorin Djur');
-    assert.equal(r.mun, undefined, ord + ': neutralt munspår');
+    assert.ok(r.mun === undefined || r.munKalla === 'auto', ord + ': neutralt munspår eller utkast ur ordet (A11)');
   }
 });
 

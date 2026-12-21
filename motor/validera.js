@@ -79,7 +79,7 @@
   // B18: längsta rimliga tid för ett steg i sekunder (recepten har högst 1 s).
   const MAXTID = 5;
   // B18: tillåtna fält på receptnivå (de fält engine.js läser plus metadata).
-  const RECEPTFALT = new Set(['ord', 'synonymer', 'mun', 'bryn', 'huvud', 'kropp', 'blick', 'ansikte', 'kansla', 'hander', 'bekvam', 'V', 'variant', 'stegV', 'startV', 'lex', 'avvikelse',
+  const RECEPTFALT = new Set(['ord', 'synonymer', 'mun', 'munKalla', 'bryn', 'huvud', 'kropp', 'blick', 'ansikte', 'kansla', 'hander', 'bekvam', 'V', 'variant', 'stegV', 'startV', 'lex', 'avvikelse',
     'form', 'rikt', 'vrid', 'start', 'steg', 'vaxelvis', 'tempo', 'arver']);
   // B15: tillåtna tempon (samma lista som Tecken.TEMPO).
   const TEMPON = T.TEMPO || ['lugn', 'snabb', 'betonad'];

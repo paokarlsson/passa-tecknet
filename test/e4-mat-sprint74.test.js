@@ -29,7 +29,7 @@ test('E4 (sprint 74): sex nya tecken i Mat och fika är utkast med rätt lexikon
     assert.equal(gransk[ord].status, 'utkast', ord + ': ogranskat utkast');
     assert.equal(gransk[ord].av, null);
     assert.ok(djur.tecken.includes(ord), ord + ': kategorin Mat och fika');
-    assert.equal(r.mun, undefined, ord + ': neutralt munspår');
+    assert.ok(r.mun === undefined || r.munKalla === 'auto', ord + ': neutralt munspår eller utkast ur ordet (A11)');
   }
 });
 

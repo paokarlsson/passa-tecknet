@@ -452,7 +452,7 @@ test('E5 (sprint 58): teckenspråk och vem ligger i spelet som ogranskade utkast
     assert.deepStrictEqual(globalThis.TeckenKontroll.kontrolleraTecken(tecken[ord]).fel, []);
     assert.equal(granskning.tecken[ord]?.status, 'utkast', `${ord} är ett ogranskat utkast`);
     assert.ok(kategoriserade.has(ord), `${ord} har en kategori i omfang.json`);
-    assert.equal(tecken[ord].mun, undefined, 'munspåret är neutralt');
+    assert.ok(tecken[ord].mun === undefined || tecken[ord].munKalla === 'auto', 'munspåret är neutralt eller ett utkast ur ordet (A11)');
   }
 });
 
@@ -520,7 +520,7 @@ test('E5 (sprint 59): hörande och förstå ligger i spelet som ogranskade utkas
     assert.deepStrictEqual(globalThis.TeckenKontroll.kontrolleraTecken(tecken[ord]).fel, []);
     assert.equal(granskning.tecken[ord]?.status, 'utkast', `${ord} är ett ogranskat utkast`);
     assert.equal(kat(ord), k, `${ord} har kategorin ${k}`);
-    assert.equal(tecken[ord].mun, undefined, 'munspåret är neutralt');
+    assert.ok(tecken[ord].mun === undefined || tecken[ord].munKalla === 'auto', 'munspåret är neutralt eller ett utkast ur ordet (A11)');
   }
 });
 
@@ -544,7 +544,7 @@ test('E4 (sprint 60): sex pekningar och personer ligger i spelet som ogranskade 
     assert.deepStrictEqual(globalThis.TeckenKontroll.kontrolleraTecken(tecken[ord]).fel, [], ord);
     assert.equal(granskning.tecken[ord]?.status, 'utkast', `${ord} är ett ogranskat utkast`);
     assert.equal(kat(ord), 'pekningar-personer', `${ord} har kategorin pekningar-personer`);
-    assert.equal(tecken[ord].mun, undefined, 'munspåret är neutralt');
+    assert.ok(tecken[ord].mun === undefined || tecken[ord].munKalla === 'auto', 'munspåret är neutralt eller ett utkast ur ordet (A11)');
     assert.ok(urval.includes(`\n${lex};${ord};`), `${ord} har sin lexikonrad i urval.csv`);
   }
   // Sprint 61 (E4): du, din, vi och barn kom in när regelfrågorna avgjordes. Sprint 62: jag kom in
@@ -624,7 +624,7 @@ test('E4 (sprint 61): du, din, vi och barn ligger i spelet och klarar kontroller
       }
       assert.equal(granskning.tecken[ord]?.status, 'utkast', ord);
       assert.equal(kat(ord), k, ord);
-      assert.equal(tecken[ord].mun, undefined, 'munspåret är neutralt');
+      assert.ok(tecken[ord].mun === undefined || tecken[ord].munKalla === 'auto', 'munspåret är neutralt eller ett utkast ur ordet (A11)');
       assert.ok(urval.includes(`\n${lex};${ord};tydlig-3d;`), ord + ' har sin lexikonrad i urval.csv');
     }
   } finally {
@@ -709,7 +709,7 @@ test('E4 (sprint 62): jag och Familj, Mat och fika ligger i spelet som ogranskad
       }
       assert.equal(granskning.tecken[ord]?.status, 'utkast', ord);
       assert.equal(kat(ord), k, ord);
-      assert.equal(tecken[ord].mun, undefined, 'munspåret är neutralt');
+      assert.ok(tecken[ord].mun === undefined || tecken[ord].munKalla === 'auto', 'munspåret är neutralt eller ett utkast ur ordet (A11)');
       assert.ok(urval.includes(`\n${lex};${ord};tydlig-3d;`), ord + ' har sin lexikonrad i urval.csv');
     }
   } finally {

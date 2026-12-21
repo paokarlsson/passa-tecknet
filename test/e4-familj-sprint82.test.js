@@ -38,7 +38,7 @@ test('E4 (sprint 82): svärson är ett utkast i Familj med rätt lexikonlänk oc
   assert.equal(r.variant?.granskad, false, 'variantvalet är ogranskat');
   assert.equal(gransk[ORD].status, 'utkast');
   assert.equal(gransk[ORD].av, null);
-  assert.equal(r.mun, undefined, 'neutralt munspår');
+  assert.ok(r.mun === undefined || r.munKalla === 'auto', 'neutralt munspår eller utkast ur ordet (A11)');
   assert.equal(r.attityd, undefined, 'B24: neutral attityd enligt lexikonets film (teamets val 2026-12-20)');
   assert.ok(kategorier.find((k) => k.id === 'familj').tecken.includes(ORD));
 });

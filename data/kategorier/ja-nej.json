@@ -2,6 +2,12 @@
  "ja": {
   "ord": "ja",
   "lex": "09027",
+  "mun": {
+   "segment": [
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "flattum",
   "rikt": "upp",
   "vrid": "vänster",
@@ -27,6 +33,13 @@
  "nej": {
   "ord": "nej",
   "lex": "00274",
+  "mun": {
+   "segment": [
+    "tunga",
+    "utdragen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "flat",
   "rikt": "upp",
   "vrid": "fram",
@@ -65,6 +78,14 @@
  "inte": {
   "ord": "inte",
   "lex": "00646",
+  "mun": {
+   "segment": [
+    "utdragen",
+    "tunga",
+    "utdragen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "flat",
   "rikt": "fram",
   "vrid": "upp",

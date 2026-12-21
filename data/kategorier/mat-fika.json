@@ -60,6 +60,14 @@
  "bröd": {
   "ord": "bröd",
   "lex": "24114",
+  "mun": {
+   "segment": [
+    "bilabial",
+    "rund",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "matt",
   "rikt": "upp",
   "vrid": "fram",
@@ -118,6 +126,14 @@
  "vatten": {
   "ord": "vatten",
   "lex": "05627",
+  "mun": {
+   "segment": [
+    "labiodental",
+    "utdragen",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "S",
   "rikt": "upp",
   "vrid": "vänster",
@@ -157,6 +173,14 @@
  "fika": {
   "ord": "fika",
   "lex": "04538",
+  "mun": {
+   "segment": [
+    "labiodental",
+    "utdragen",
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "storNyp",
   "rikt": "upp",
   "vrid": "vänster",
@@ -194,6 +218,14 @@
  "glass": {
   "ord": "glass",
   "lex": "19918",
+  "mun": {
+   "segment": [
+    "tunga",
+    "öppen",
+    "luftström"
+   ]
+  },
+  "munKalla": "auto",
   "form": "tum",
   "rikt": "vänster",
   "vrid": "in",
@@ -226,6 +258,13 @@
  "te": {
   "ord": "te",
   "lex": "05376",
+  "mun": {
+   "segment": [
+    "tunga",
+    "utdragen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "storNyp",
   "rikt": "fram",
   "vrid": "ned",
@@ -267,6 +306,14 @@
  "ost": {
   "ord": "ost",
   "lex": "02449",
+  "mun": {
+   "segment": [
+    "rund",
+    "luftström",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "tum",
   "rikt": "fram",
   "vrid": "ned",
@@ -302,6 +349,14 @@
  "socker": {
   "ord": "socker",
   "lex": "03431",
+  "mun": {
+   "segment": [
+    "luftström",
+    "rund",
+    "utdragen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "nyp",
   "rikt": "fram",
   "vrid": "vänster",
@@ -348,6 +403,14 @@
  "godis": {
   "ord": "godis",
   "lex": "02740",
+  "mun": {
+   "segment": [
+    "rund",
+    "tunga",
+    "luftström"
+   ]
+  },
+  "munKalla": "auto",
   "form": "pek",
   "rikt": "fram",
   "vrid": "vänster",
@@ -394,6 +457,14 @@
  "tårta": {
   "ord": "tårta",
   "lex": "03709",
+  "mun": {
+   "segment": [
+    "tunga",
+    "rund",
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "matt",
   "rikt": "upp",
   "vrid": "fram",
@@ -430,6 +501,14 @@
  "fisk": {
   "ord": "fisk",
   "lex": "00234",
+  "mun": {
+   "segment": [
+    "labiodental",
+    "utdragen",
+    "luftström"
+   ]
+  },
+  "munKalla": "auto",
   "form": "flat",
   "rikt": "fram",
   "vrid": "vänster",
@@ -461,6 +540,12 @@
  "ägg": {
   "ord": "ägg",
   "lex": "16382",
+  "mun": {
+   "segment": [
+    "halvöppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "N",
   "rikt": "fram",
   "vrid": "ned",
@@ -512,6 +597,12 @@
  "kaka": {
   "ord": "kaka",
   "lex": "01601",
+  "mun": {
+   "segment": [
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "klo",
   "rikt": "fram",
   "vrid": "ned",
@@ -563,6 +654,14 @@
  "potatis": {
   "ord": "potatis",
   "lex": "05539",
+  "mun": {
+   "segment": [
+    "bilabial",
+    "tunga",
+    "luftström"
+   ]
+  },
+  "munKalla": "auto",
   "form": "L",
   "rikt": "fram",
   "vrid": "vänster",
@@ -614,6 +713,13 @@
  "kött": {
   "ord": "kött",
   "lex": "01913",
+  "mun": {
+   "segment": [
+    "rund",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "knuten",
   "rikt": "upp",
   "vrid": "vänster",
@@ -655,6 +761,14 @@
  "banan": {
   "ord": "banan",
   "lex": "07930",
+  "mun": {
+   "segment": [
+    "bilabial",
+    "öppen",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "L",
   "rikt": "upp",
   "vrid": "fram",
@@ -712,6 +826,14 @@
  "soppa": {
   "ord": "soppa",
   "lex": "05277",
+  "mun": {
+   "segment": [
+    "luftström",
+    "bilabial",
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "flat",
   "rikt": "fram",
   "vrid": "vänster",
@@ -757,6 +879,14 @@
  "bulle": {
   "ord": "bulle",
   "lex": "01133",
+  "mun": {
+   "segment": [
+    "bilabial",
+    "tunga",
+    "utdragen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "vinkel",
   "rikt": "vänster",
   "vrid": "fram",
@@ -808,6 +938,14 @@
  "mat": {
   "ord": "mat",
   "lex": "01266",
+  "mun": {
+   "segment": [
+    "bilabial",
+    "öppen",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "A",
   "rikt": "upp",
   "vrid": "in",
@@ -850,6 +988,14 @@
  "middag": {
   "ord": "middag",
   "lex": "04024",
+  "mun": {
+   "segment": [
+    "bilabial",
+    "tunga",
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "N",
   "rikt": "vänster",
   "vrid": "in",
@@ -890,6 +1036,14 @@
  "saft": {
   "ord": "saft",
   "lex": "01425",
+  "mun": {
+   "segment": [
+    "luftström",
+    "labiodental",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "S",
   "rikt": "fram",
   "vrid": "vänster",
@@ -935,6 +1089,13 @@
  "gröt": {
   "ord": "gröt",
   "lex": "01996",
+  "mun": {
+   "segment": [
+    "rund",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "knuten",
   "rikt": "vänster",
   "vrid": "ned",
@@ -986,6 +1147,14 @@
  "pasta": {
   "ord": "pasta",
   "lex": "04973",
+  "mun": {
+   "segment": [
+    "bilabial",
+    "tunga",
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
   "form": "N",
   "rikt": "vänster",
   "vrid": "ned",
@@ -1027,6 +1196,14 @@
  "mos": {
   "ord": "mos",
   "lex": "02083",
+  "mun": {
+   "segment": [
+    "bilabial",
+    "rund",
+    "luftström"
+   ]
+  },
+  "munKalla": "auto",
   "form": "knuten",
   "rikt": "fram",
   "vrid": "vänster",
@@ -1072,6 +1249,14 @@
  "frukost": {
   "ord": "frukost",
   "lex": "17872",
+  "mun": {
+   "segment": [
+    "labiodental",
+    "framskjuten",
+    "tunga"
+   ]
+  },
+  "munKalla": "auto",
   "form": "pek",
   "rikt": "upp",
   "vrid": "vänster",

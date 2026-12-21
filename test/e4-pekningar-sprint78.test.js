@@ -37,7 +37,7 @@ test('E4 (sprint 78): fem nya tecken i Pekningar och personer är utkast med rä
     assert.equal(gransk[ord].status, 'utkast', ord + ': ogranskat utkast');
     assert.equal(gransk[ord].av, null);
     assert.ok(kat.tecken.includes(ord), ord + ': kategorin ' + KAT);
-    assert.equal(r.mun, undefined, ord + ': neutralt munspår');
+    assert.ok(r.mun === undefined || r.munKalla === 'auto', ord + ': neutralt munspår eller utkast ur ordet (A11)');
   }
 });
 
