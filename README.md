@@ -1,48 +1,67 @@
 # Passa tecknet
 
 Ett sällskapsspel för att lära sig grunderna i svenskt teckenspråk, för en mobil
-och ett helt sällskap. Tecknen ritas av en egen 3D-motor ur korta recept. Inget
-material är filmat eller kopierat.
+och ett helt sällskap. Mobilen går runt i gruppen, en 3D-tecknare visar ett tecken och
+den som håller mobilen gissar. Tecknen ritas av en egen 3D-motor ur korta recept. Inga
+filmer eller foton används.
 
-Projektet är i idéstadiet. Motorn och en testsida finns, spelet är inte byggt än.
+Tesen, spelet, nybörjartrappan och källorna beskrivs i [Konceptet](docs/koncept.md).
+Alla tecken är **ogranskade utkast** tills döva granskare har godkänt dem.
 
-- [Konceptet](docs/koncept.md): tesen, spelet, nybörjartrappan och källor.
-- [Backloggen](docs/backlogg.md): 137 uppgifter i 16 epos, även som [CSV](docs/backlogg.csv).
-- [Arbetssätt](docs/arbetssatt.md): tåget som levererar var tionde minut (`npm run tag`), AI-teamet, deploy till main och tokenprognoser i [planering/](planering/).
+- [Backloggen](docs/backlogg.md), även som [CSV](docs/backlogg.csv).
+- [Arbetssätt](docs/arbetssatt.md): tåget som levererar (`npm run tag`), AI-teamet och tokenprognoserna.
+
+## Starta och testa
+
+```sh
+npm start   # http://localhost:8000/app/ är spelet, http://localhost:8000/motor/ är motorns testsida
+npm test    # hela testsviten med node --test
+```
+
+Koden är ren HTML och JavaScript utan byggsteg. Spelet och pluggkorten ligger i `app/`
+(`index.html`, `spel.js`, `plugg.html`, `plugg.js`, `design.css`).
+
+## Sorter
+
+En sort ändrar hur tecknet visas under en runda. Sorterna finns i
+[app/sorter.js](app/sorter.js) och har var sin `visning(t, slump)` som ger spegling,
+kameravinkel och fart:
+
+- **Vanlig**: tecknet visas framifrån i normal fart.
+- **Spegeln**: tecknet visas vänsterhänt eller från sidan, lottat en gång per runda.
+- **Snabbare och snabbare**: tecknet börjar i kvarts fart och farten fördubblas tills den är normal.
+
+## Trappan och kategorierna
+
+Tecknen lärs ut i en nivåtrappa med tio nivåer. Varje nivå har ett antal tecken och
+meningar och en eller flera kategorier, från Räddning och Pekningar och personer på nivå 1
+till Beskrivande ord på nivå 10. Trappan, kategorierna, räddningspaketet och limpaketet
+står i [data/omfang.json](data/omfang.json), som är ett utkast som produktägaren ska
+bekräfta. Tanken bakom trappan beskrivs i [Konceptet](docs/koncept.md).
 
 ## Motorn
 
+Motorn i `motor/` gör recept till rörelse och ritar en tecknare med three.js.
+
 | Fil | Vad |
 | --- | --- |
-| `motor/engine.js` | Recept till rörelse: handformer, lägen, armar (IK), mun och tidslinje. Global `Tecken`. |
-| `motor/signs.js` | Laddar teckenrecepten ur `data/tecken.json` (fetch i webbläsaren, require i Node). Globala `TeckenRecept` och löftet `TeckenLaddning`. |
-| `motor/utseende.js` | Tecknarens utseende, tio färdiga tecknare och slumpning. Global `TeckenUtseende`. |
-| `motor/render3d.js` | Ritar figuren med three.js (ES-modul). |
-| `motor/index.html` | Testsidan: välj tecken och tecknare, fart, vy och närbild. |
-| `data/tecken.json` | Teckenrecepten (hej, tack, bil, äta, dricka, kaffe) som ren JSON. Enda källan, används på sajten och i Node. |
+| [motor/engine.js](motor/engine.js) | Recept till rörelse: handformer, lägen, armar (IK), mun och tidslinje. Global `Tecken`. |
+| [motor/signs.js](motor/signs.js) | Laddar recepten ur `data/tecken.json`. Globala `TeckenRecept` och löftet `TeckenLaddning`. |
+| [motor/utseende.js](motor/utseende.js) | Tecknarnas utseende och slumpning. Global `TeckenUtseende`. |
+| [motor/render3d.js](motor/render3d.js) | Ritar figuren med three.js (ES-modul). |
+| [motor/validera.js](motor/validera.js) | Kontrollerar att recepten följer formatet. |
+| [motor/index.html](motor/index.html) | Testsidan: välj tecken och tecknare, fart, vy och närbild. |
+| [motor/qa.html](motor/qa.html) | QA-arket för ett tecken: `motor/qa.html?ark=ID`. |
 
-Ett recept är ren data, till exempel:
+## Recepten
 
-```json
-{
-  "ord": "tack",
-  "mun": { "segment": [{ "form": "öppen", "vikt": 1.2 }, { "form": "glipa", "vikt": 1 }], "start": 0, "langd": 0.6 },
-  "form": "T", "rikt": "fram", "vrid": "vänster",
-  "start": { "lage": "neutralhög", "flytt": [-0.03, -0.075, -0.07] },
-  "steg": [
-    { "typ": "håll", "tid": 0.08 },
-    { "typ": "för", "hall": "fram", "langd": 0.13, "tid": 0.34, "mjuk": "ut" },
-    { "typ": "håll", "tid": 0.1 }
-  ]
-}
-```
+Ett tecken är ett recept i ren JSON i [data/tecken.json](data/tecken.json), samma fil på
+sajten och i Node. Fälten (handform, läge, riktning, steg, mun med mera) beskrivs i
+[docs/receptformat.md](docs/receptformat.md). Hur man väljer mellan varianter av ett tecken
+står i [docs/varianter.md](docs/varianter.md).
 
-## Köra lokalt
-
-```sh
-npm start            # öppna http://localhost:8000/motor/
-```
-
+Hur ett nytt tecken tas fram, från lexikonet till recept, QA-ark och granskning, beskrivs
+steg för steg i [docs/arbetsflode.md](docs/arbetsflode.md).
 
 ### QA-verktyg
 
@@ -51,12 +70,18 @@ Kräver Python, Playwright och Chrome.
 ```sh
 npm i                                             # three.js lokalt för verktygen
 python3 verktyg/look.py out/sida.png kaffe 1.0 0  # testsidan i mobilbredd
-python3 verktyg/shoot.py out/ark.jpg samma hej,kaffe 250   # tecken på alla tecknare
 python3 verktyg/shoot.py out/ark-kaffe.jpg ark kaffe       # QA-ark för ett tecken
 ```
 
-QA-arket för ett tecken går också att öppna direkt: `motor/qa.html?ark=ID`.
-Hur ett nytt tecken tas fram steg för steg står i [docs/arbetsflode.md](docs/arbetsflode.md).
+## Granskning
+
+Varje recept renderas som QA-ark och jämförs mot Svenskt teckenspråkslexikon. Döva
+granskare går sedan igenom arket och godkänner tecknet eller skickar tillbaka det med
+kommentarer. Statusen för varje tecken (`utkast`, `granskat` eller `godkant`, med vem och
+när) står i [data/granskning.json](data/granskning.json) och visas som etikett i appen och
+på QA-arket. Ändras ett godkänt recept måste det granskas igen. Steg 6 och 7 i
+[docs/arbetsflode.md](docs/arbetsflode.md) beskriver granskningen. Än så länge är alla
+tecken ogranskade utkast.
 
 ## Om din data
 
