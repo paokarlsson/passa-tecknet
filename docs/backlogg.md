@@ -257,7 +257,7 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 | K4 | Hatt och hår krockar inte med handen | 2 Prototyp | Måste | Klar | S | Tecken vid pannan och huvudet ser rätt ut med hatt, keps, sjal och långt hår. | B14 |
 | K5 | Snabbt byte av tecknare | 2 Prototyp | Måste | Struken | S | Inbakad i L3: Mät på riktiga mobiler: bildfrekvens och byte av tecknare | L3 |
 | K6 | Fler kroppar | 5 Lansering | Bör | Klar | M | Fler åldrar och kroppstyper, och en tecknare i rullstol. | K1 |
-| K7 | Spelarens egen tecknare | 5 Lansering | Kan | Klar | M | Varje spelare kan bygga sin figur, som tecknar när det är deras tur. | K1 |
+| K7 | Spelarens egen tecknare | 5 Lansering | Kan | Struken | M | Borttagen 2026-12-22: spelaren ska inte kunna välja utseende. Varje spelare kunde bygga sin figur, som tecknade när det var deras tur. | K1 |
 | K8 | Sex återkommande personer med namn | 2 Prototyp | Måste | Pågår | M | Tecknarna är sex fasta personer med svenska förnamn, som spelaren lär känna. De skiljer sig tydligt i ålder, hudton, hår, kroppsform och kön, och en av dem sitter i rullstol (bygger på K1, K2 och K6). Varje person har en kort presentation (namn, ålder, vad de gillar) på sajten. Samma person återkommer i olika situationer: kläder, huvudbonad och en enkel bakgrund eller rekvisita följer teckenkategorin (hemma, skola och jobb, mat och fika, ute och väder, resa, djur), så att till exempel samma person syns i köket, på jobbet och ute i snön. I spelet och i Pluggkort byts personen fortfarande mellan tecknen (K3-regeln gäller inom de sex), och den slumpade nya tecknaren (H11) är en av de sex i en ny situation. Namnen används i exempel och meningar (D1–D4) och i kategorin Pekningar och personer. God kontrast mellan händer och kläder i varje situation. Testas i Node. | K1, K2, K3, K6 |
 
 
@@ -272,7 +272,7 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 | L5 | Spara batteri | 2 Prototyp | Bör | Klar | S | Ritningen pausar när inget rör sig och när appen ligger i bakgrunden. | L2 |
 | L6 | Datafiler per kategori | 3 Innehåll | Bör | Pågår | S | Recepten ligger i en fil per kategori och laddas när de behövs. | B3 |
 | L7 | CI | 2 Prototyp | Måste | Klar | S | Tester, receptvalidering och precache kontrolleras vid varje push. | B5, L1 |
-| L8 | Inställningar, med vänsterhänt spegling | 2 Prototyp | Bör | AI klar | M | Fart, vänsterhänt, tecknare och ljud sparas på mobilen. Valet vänsterhänt speglar alla tecken i spelet och i Pluggkort. | L1 |
+| L8 | Inställningar, med vänsterhänt spegling | 2 Prototyp | Bör | AI klar | M | Fart, vänsterhänt, tecknare och ljud sparas på mobilen. I spelet växlar tecknaren mellan höger- och vänsterhänt för varje spelare. I Pluggkort speglar valet vänsterhänt alla tecken. | L1 |
 | L9 | Uppdateringar utan att tappa framsteg | 3 Innehåll | Måste | Klar | S | En ny version av datat behåller pluggkortens lådor, även när tecken byts ut. | I1 |
 
 ## Tillgänglighet

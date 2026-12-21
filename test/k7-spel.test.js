@@ -1,5 +1,5 @@
 'use strict';
-// K7: spelarens egen tecknare (app/egentecknare.js) är inkopplad i spelet (app/index.html).
+// K7 är struken: spelaren kan inte välja tecknarens utseende i spelet (app/index.html).
 // Playwright-delen följer test/g11-spel.test.js och hoppar över med ett tydligt skäl där
 // webbläsaren saknas (CI). Spelvyn lägger tecknaren som ritas i window.__tecknare.
 
@@ -63,101 +63,34 @@ async function oppna(sida, namn) {
   for (const [i, n] of namn.entries()) await falt.nth(i).fill(n);
 }
 
-async function bygg(sida, rad, namn, val) {
-  const li = sida.locator('#namnlista li').nth(rad);
-  const knapp = li.getByRole('button', { name: `Egen figur för ${namn}` });
-  await knapp.focus();
-  await sida.keyboard.press('Enter'); // byggaren går att öppna med tangentbord
-  assert.strictEqual(await knapp.getAttribute('aria-expanded'), 'true');
-  await grupp(li, 'Hudton').getByLabel(`Ton ${val.hud + 1}`, { exact: true }).check();
-  await grupp(li, 'Hår').getByLabel(val.har, { exact: true }).check();
-  await grupp(li, 'Tröja').getByLabel(val.troja, { exact: true }).check();
-  await grupp(li, 'Kroppsform').getByLabel(val.kropp, { exact: true }).check();
-}
-
-// Varje fält är en radiogrupp med legend: fieldset med tillgängligt namn.
-const grupp = (li, namn) => li.getByRole('group', { name: namn, exact: true });
-const vald = async (li, namn) => grupp(li, namn).locator('input:checked').inputValue();
-
 async function startaRunda(sida) {
   await sida.click('#starta');
   await sida.waitForSelector('#redo:visible', { timeout: 5000 });
   await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
   await sida.waitForFunction(() => window.__tecknare, null, { timeout: 5000 });
-  return sida.evaluate(() => ({
-    t: window.__tecknare, tur: window.__spel.spelare[window.__spel.fraga.spelare].namn,
-  }));
+  return sida.evaluate(() => window.__tecknare.id);
 }
 
-const ANNA = { hud: 4, har: 'afro', troja: 'röd', kropp: 'kraftig' };
-const BO = { hud: 0, har: 'snagg', troja: 'grön', kropp: 'smal' };
-
-test('K7: en byggd figur används när det är spelarens tur och finns kvar efter omladdning', async (t) => {
+test('K7: utseendet går inte att välja, och en figur från en äldre version används inte', async (t) => {
   if (skal) return t.skip(skal);
   const ctx = await webblasare.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   const sida = await ctx.newPage();
   const konsolfel = [];
   sida.on('pageerror', (e) => konsolfel.push(String(e)));
   sida.on('console', (m) => { if (m.type() === 'error') konsolfel.push(m.text()); });
+  await sida.addInitScript(() => {
+    const figur = { hud: 4, har: 'afro', harfarg: 'svart', overdelFarg: 'röd', kropp: 'kraftig' };
+    localStorage.setItem('passa-tecknet-egentecknare', JSON.stringify({ Anna: figur, Bo: figur }));
+  });
   await oppna(sida, ['Anna', 'Bo']);
-  await bygg(sida, 0, 'Anna', ANNA);
-  await bygg(sida, 1, 'Bo', BO);
-  const { t: tecknare, tur } = await startaRunda(sida);
-  const mal = tur === 'Anna' ? ANNA : BO;
-  assert.strictEqual(tecknare.egen, true, 'figuren används');
-  assert.strictEqual(tecknare.spelare, tur);
-  assert.strictEqual(tecknare.hud, mal.hud);
-  assert.strictEqual(tecknare.har, mal.har);
-  assert.strictEqual(tecknare.overdelFarg, mal.troja);
-  assert.strictEqual(tecknare.kropp, mal.kropp);
-  assert.strictEqual(await sida.textContent('#personnamn'), tur, 'figurens ägare står vid duken');
-
-  // Omladdning: valet finns kvar och används igen.
-  await oppna(sida, ['Anna', 'Bo']);
-  const li = sida.locator('#namnlista li').nth(0);
-  await li.getByRole('button', { name: 'Egen figur för Anna' }).click();
-  assert.strictEqual(await vald(li, 'Hudton'), String(ANNA.hud));
-  assert.strictEqual(await vald(li, 'Hår'), ANNA.har);
-  assert.strictEqual(await vald(li, 'Tröja'), ANNA.troja);
-  assert.strictEqual(await vald(li, 'Kroppsform'), ANNA.kropp);
-  const igen = await startaRunda(sida);
-  assert.strictEqual(igen.t.egen, true);
-  assert.strictEqual(igen.t.hud, (igen.tur === 'Anna' ? ANNA : BO).hud);
-  assert.deepStrictEqual(konsolfel, []);
-  await ctx.close();
-});
-
-test('K7: spelare utan egen figur tecknas av en av de sex personerna', async (t) => {
-  if (skal) return t.skip(skal);
-  const ctx = await webblasare.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-  const sida = await ctx.newPage();
-  const konsolfel = [];
-  sida.on('pageerror', (e) => konsolfel.push(String(e)));
-  await oppna(sida, ['Anna', 'Bo']);
-  await bygg(sida, 0, 'Anna', ANNA);
-  const { t: tecknare, tur } = await startaRunda(sida);
+  assert.strictEqual(await sida.getByRole('button', { name: /figur/i }).count(), 0);
+  assert.strictEqual(await sida.getByRole('group', { name: /figur|hudton|hår|tröja|kroppsform/i }).count(), 0);
+  assert.strictEqual(await sida.evaluate(() => localStorage.getItem('passa-tecknet-egentecknare')), null, 'den gamla figuren är raderad');
+  const tecknare = await startaRunda(sida);
   const personer = await sida.evaluate(() => TeckenPersoner.NAMN);
-  if (tur === 'Anna') {
-    assert.strictEqual(tecknare.egen, true);
-    assert.strictEqual(tecknare.hud, ANNA.hud);
-  } else {
-    assert.strictEqual(tecknare.egen, false);
-    assert.ok(personer.includes(tecknare.id), tecknare.id);
-  }
+  assert.ok(personer.includes(tecknare), tecknare);
+  assert.strictEqual(await sida.textContent('#personnamn'), tecknare);
   assert.deepStrictEqual(konsolfel, []);
-  await ctx.close();
-});
-
-test('K7: figuren kan tas bort och kontrollerna har etiketter', async (t) => {
-  if (skal) return t.skip(skal);
-  const ctx = await webblasare.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-  const sida = await ctx.newPage();
-  await oppna(sida, ['Anna', 'Bo']);
-  await bygg(sida, 0, 'Anna', ANNA);
-  const li = sida.locator('#namnlista li').nth(0);
-  for (const e of ['Hudton', 'Hår', 'Tröja', 'Kroppsform']) assert.strictEqual(await grupp(li, e).count(), 1, e);
-  await li.getByRole('button', { name: 'Ta bort figuren' }).click();
-  assert.strictEqual(await sida.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('passa-tecknet-egentecknare') || '{}')).length), 0);
   await ctx.close();
 });
