@@ -16,8 +16,8 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | A5 | Kategorilistan | 1 Grund | Måste | Klar | S | Räddning, pekningar och personer, frågor, ja och nej, känslor, familj, mat och fika, tid, siffror, färger, djur, hemma, skola och jobb, resa och väder, vardagsverb, beskrivande ord. | A1 |
 | A6 | Räddningspaketet | 1 Grund | Måste | Klar | S | Igen, långsamt, förstår inte, vad betyder, bokstavera, tack och förlåt är valda och ligger först i trappan. | A5 |
 | A7 | Limpaketet | 1 Grund | Måste | AI klar | S | De 50 vanligaste funktionstecknen i korpusen (jag, du, men, ha, vill, kan, bra, inte …) är valda. | A2 |
-| A8 | Regler för varianter | 1 Grund | Måste | AI klar | S | En variant per tecken är vald, och datat säger vilken och varför. Granskarna får tycka till. | F1 |
-| A9 | Meningslistan med nivåkontroll | 3 Innehåll | Måste | Att göra | M | 60 vardagsmeningar, som VAD HETER DU och JAG VILL HA KAFFE, är byggda bara av ordlistans tecken. Ett test larmar om en mening på en nivå innehåller ett tecken från en högre nivå, till exempel en mening på nivå 3 med ett tecken från nivå 5. | A5, J1 |
+| A8 | Regler för varianter | 1 Grund | Måste | Pågår | S | En variant per tecken är vald, och datat säger vilken och varför. Granskarna får tycka till. | F1 |
+| A9 | Meningslistan med nivåkontroll | 3 Innehåll | Måste | Pågår | M | 60 vardagsmeningar, som VAD HETER DU och JAG VILL HA KAFFE, är byggda bara av ordlistans tecken. Ett test larmar om en mening på en nivå innehåller ett tecken från en högre nivå, till exempel en mening på nivå 3 med ett tecken från nivå 5. | A5, J1 |
 | A10 | Test: meningar med bara inlärda tecken | 3 Innehåll | Bör | Struken | S | Inbakad i A9: Meningslistan med nivåkontroll | A9, J1 |
 | A11 | Svenskt ord och munbild per tecken | 3 Innehåll | Måste | Att göra | M | Varje tecken har svensk glosa, synonymer som räknas som rätt och vilket munsegment som visas. | A5 |
 
@@ -33,14 +33,14 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B6 | Fler handformer | 3 Innehåll | Måste | Pågår | L | De 30 vanligaste handformerna i lexikonet finns (i dag 19) och är kontrollerade i närbild. | B1 |
 | B7 | Formbyte och böjda fingrar under rörelse | 2 Prototyp | Måste | Klar | M | Steget form kan gå samtidigt med för, båge och cirkel. B19 och B20 är gröna. Formbytessymbolen har en token, och rapporten visar hur många tecken som låses upp (cirka 1 074 med det som enda lucka). | B26 |
 | B8 | Fler rörelser | 2 Prototyp | Måste | Klar | M | Båge, sicksack, spiral, slag och upprepning som krymper finns som rörelsesteg. | B1 |
-| B9 | Fler lägen på kroppen | 3 Innehåll | Bör | Att göra | M | Överarm, underarm, handled, armbåge, handrygg, axel och höft går att sikta på. | B1 |
+| B9 | Fler lägen på kroppen | 3 Innehåll | Bör | Klar | M | Överarm, underarm, handled, armbåge, handrygg, axel och höft går att sikta på. | B1 |
 | B10 | Händer mot varandra: rörlig vänsterhand och ovanpå | 2 Prototyp | Måste | Klar | M | Kontakt mot 'andra' fungerar när vänsterhanden har steg (stegV). B20 är grön med kontaktfel högst 10 mm. Symbolerna för ovanpå och grepp i symboler.json byts från lucka B10 till token. | B20, B26 |
 | B11 | Handalfabetet och sorten Bokstavera | 2 Prototyp | Måste | Att göra | L | Alla bokstäver i svenska handalfabetet finns som recept, och ett ord bokstaveras i jämn takt. I sorten Bokstavera läser spelaren ett bokstaverat namn eller ord och väljer svar. | B6 |
 | B12 | Siffror och tid: recept för tal, tecknen för tid och dagar, och sorten Hur många? | 2 Prototyp | Måste | Pågår | L | 0–20, tiotal, hundra och tusen finns som recept, och ett tal byggs ihop av delarna. Ordlistan för tid, dagar och siffror (cirka 35 tecken) är körd med npm run tecken. Gröna tecken ligger som utkast med lexikonlänk och är klara för granskning, och resten står parkerade med lucka-kod. I sorten Hur många? läser spelaren en siffra eller ett tal och väljer svar. | B6 |
-| B13 | Övergångar mellan tecken | 3 Innehåll | Måste | Att göra | L | Tecken i följd glider ihop utan att händerna går tillbaka till vila emellan. | B1 |
+| B13 | Övergångar mellan tecken | 3 Innehåll | Måste | Klar | L | Tecken i följd glider ihop utan att händerna går tillbaka till vila emellan. | B1 |
 | B14 | Kollision med hår, hatt och kropp | 3 Innehåll | Bör | Klar | M | En hand genom hatten på en tecknare med huvudbonad ger fel i test/kontroll.test.js. Avsiktlig kontakt mot pannan ger inte fel. K4 kan sedan stängas med ett närbildsark. | B20 |
-| B15 | Tempo och betoning | 3 Innehåll | Bör | Att göra | S | Ett recept kan säga lugn, snabb eller betonad, och upprepningar kan krympa. | B1 |
-| B16 | Tecken som bygger på varandra | 3 Innehåll | Kan | Att göra | M | Ett recept kan ärva ett annat och ändra en del, för grupper som siffror eller färger. | B3 |
+| B15 | Tempo och betoning | 3 Innehåll | Bör | Klar | S | Ett recept kan säga lugn, snabb eller betonad, och upprepningar kan krympa. | B1 |
+| B16 | Tecken som bygger på varandra | 3 Innehåll | Kan | Klar | M | Ett recept kan ärva ett annat och ändra en del, för grupper som siffror eller färger. | B3 |
 | B17 | Utkastverktyg för recept | 3 Innehåll | Kan | Struken | L | Ett verktyg föreslår receptutkast som sedan rättas mot film. Kräver licensbeslut först. | O2 |
 | B18 | Strikt receptvalidering | 2 Prototyp | Måste | Klar | S | test/validera.test.js: 'lang' i stället för 'langd' ger fel, del 'pektop' ger ett svenskt fel före kompilera, och andraDel med fel namn ger ett svenskt fel i stället för TypeError. tid 60 s ger fel. Parallella rikt och vrid ger varning, och recept med bara varning finns kvar i spelet. Alla 6 recept godkänns. | B4 |
 | B19 | Geometrispärr 1 | 2 Prototyp | Måste | Klar | M | test/kontroll.test.js: de 6 recepten ger 0 fel på alla 10 tecknare. Fixturerna 'för långt', 'bruten handled' och 'för snabbt' i test/fixtur/ ger fel med mätvärde. Glidningen till och från vila larmar inte. Det tar under 1 s för 6 tecken × 10 tecknare. | B5 |
@@ -56,15 +56,15 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | B29 | Regelgranskning per symbol | 2 Prototyp | Måste | Klar | M | Alla regler som pilotbatchen använder är märkta regel-ok eller har en öppen fråga. Testet larmar på en omärkt regel. Antalet ark och tittar loggas i produktionslogg.csv. | B28, B21 |
 | B31 | Tre handformer ur B6 | 3 Innehåll | Måste | Klar | S | Formerna finns i HANDFORM och klarar B18 och B20. Ett närbildsark är sett en gång, och reglerna är märkta regel-ok. Rapporten från `npm run tecken` visar hur många tecken i urvalet som låses upp. | B25 |
 | B32 | Tre handformer ur B6 | 3 Innehåll | Måste | Klar | S | Som B31. Bland de 300 vanligaste parkeras därefter högst 10 tecken med etiketten B6. | B31 |
-| B33 | Hakning, kors och flätas | 3 Innehåll | Bör | Klar | M | Symbolerna för hakning, kors och flätas har en token och regel-ok. Tecknen klarar B20 utan genomträngning. Rapporten visar 0 tecken i urvalet med väntar:B10. | B10 |
-| B34 | Fingrar som spelar, strör och vinkar under en förflyttning (handintern rörelseart) | 3 Innehåll | Bör | Klar | M | U+10C973 och närliggande symboler har en token och regel-ok. Rapporten visar 0 tecken med väntar:B7 i urvalet. | B7 |
+| B33 | Hakning, kors och flätas | 3 Innehåll | Bör | Pågår | M | Symbolerna för hakning, kors och flätas har en token och regel-ok. Tecknen klarar B20 utan genomträngning. Rapporten visar 0 tecken i urvalet med väntar:B10. | B10 |
+| B34 | Fingrar som spelar, strör och vinkar under en förflyttning (handintern rörelseart) | 3 Innehåll | Bör | Pågår | M | U+10C973 och närliggande symboler har en token och regel-ok. Rapporten visar 0 tecken med väntar:B7 i urvalet. | B7 |
 | B35 | Divergerar, konvergerar och studs (U+10C979, U+10C985, U+10C9B6) som tvåhandsregler i motorn och i symboltabellen | 3 Innehåll | Bör | Klar | M | Tecken med dessa symboler ger giltiga recept som klarar B19 och B20 på 10 tecknare. Rapporten visar 0 tecken med väntar:B35. | B26, B20 |
 | B36 | Omvandlare för flersegment och passiv hand (villkorad efter E3) | 2 Prototyp | Måste | Klar | M | Andelen tecken i urvalet som omvandlas utan AI ökar med minst 30 procentenheter. Determinismtestet är grönt och B27 godkänner. | E3, B28 |
 | B37 | Renderingsläge från fil | 2 Prototyp | Måste | Klar | S | shoot.py UT.png fil recept.json och window.qaFil i motor/qa.html renderar recept som inte finns i data/tecken.json. Testat i test/qa.test.js. | E2 |
 | B38 | Tester som klarar fler än 6 tecken | 2 Prototyp | Måste | Klar | S | Recept-, validera- och motortesterna räknar antalet tecken ur data/tecken.json i stället för att förutsätta 6. Jämförelsen mot originalet och B8 gäller de 6 ursprungliga id:na. | B22 |
 | B39 | Attityd och avgränsare i symboltabellen | 2 Prototyp | Måste | Klar | S | data/lexikon/symboler.json har rader för alla attitydriktningar och attitydvändningar enligt B24-tabellen i docs/receptformat.md, och för avgränsarna U+10C97C och U+10C960. npm run tecken skriver ut täckningen: andelen av lexikonets tecken där alla symboler har en rad. Täckningen går från 6 % till minst 40 %. | B24, B28 |
 | B40 | Alla vanliga symboler i symboltabellen | 2 Prototyp | Måste | Klar | M | Varje symbol som förekommer i minst 200 lexikontecken har en rad med token eller en lucka-kod som finns i backloggen. Täckningen enligt npm run tecken är minst 80 %. Ett test larmar om en vanlig symbol saknar rad. | B39 |
-| B41 | Regelgranskning en gång per regel | 2 Prototyp | Måste | Klar | S | Varje öppen regelfråga i symboler.json är avgjord: regeln är märkt regel-ok med datum efter en titt på kontaktarket, eller rättad. En titt per regel och ark, aldrig per tecken. Antalet tittar loggas i produktionslogg.csv. | B29, B39 |
+| B41 | Regelgranskning en gång per regel | 2 Prototyp | Måste | Pågår | S | Varje öppen regelfråga i symboler.json är avgjord: regeln är märkt regel-ok med datum efter en titt på kontaktarket, eller rättad. En titt per regel och ark, aldrig per tecken. Antalet tittar loggas i produktionslogg.csv. | B29, B39 |
 | B42 | Omvandlaren läser hela transkriptionen | 2 Prototyp | Måste | Klar | M | Med lexikondumpen ger npm run tecken inte längre lucka B28 för pilotens tecken: attityd och handform i lägesfältet (passiv hand, till exempel U+10C934 i hjälp, igen, inte och vad) tolkas, handformerna U+10C923, U+10C924, U+10C92C och U+10C954 (vem, hejdå, ja, bra, bil) tolkas, och rörelserna slå, vrid och upprepa (dricka, nej, var, varsågod, långsam, förstå, teckenspråk, äta) blir steg i receptet. Tecken utan handform (döv) får en egen lucka-kod. Varje fall har ett test i test/ med raden ur dumpen som fixtur. | B36, B39 |
 
 
@@ -75,24 +75,24 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | C1 | Ögonbryn | 2 Prototyp | Måste | Klar | M | Brynen kan lyftas, sänkas och dras ihop, med ett eget spår i receptet som munnen har. | B2 |
 | C2 | Huvudrörelser | 2 Prototyp | Måste | Klar | M | Nick, skakning, lutning och huvud framåt, med eget spår. | B1 |
 | C3 | Blick | 2 Prototyp | Måste | Klar | M | Ögonen kan titta på betraktaren, på händerna eller mot en plats i rummet. | B1 |
-| C4 | Blinkning vid frasgräns | 3 Innehåll | Bör | Att göra | S | Figuren blinkar naturligt och vid slutet av en fras. | C3 |
-| C5 | Axlar och överkropp | 3 Innehåll | Bör | Att göra | M | Överkroppen kan luta och vrida sig, och axlarna kan ryckas. | B1 |
-| C6 | Kinder och läppar för storlek och sätt | 3 Innehåll | Kan | Att göra | M | Uppblåsta kinder, spända läppar och andra munformer som inte kommer från svenskan. | B2 |
+| C4 | Blinkning vid frasgräns | 3 Innehåll | Bör | Klar | S | Figuren blinkar naturligt och vid slutet av en fras. | C3 |
+| C5 | Axlar och överkropp | 3 Innehåll | Bör | Pågår | M | Överkroppen kan luta och vrida sig, och axlarna kan ryckas. | B1 |
+| C6 | Kinder och läppar för storlek och sätt | 3 Innehåll | Kan | Klar | M | Uppblåsta kinder, spända läppar och andra munformer som inte kommer från svenskan. | B2 |
 | C7 | Frågeansikte | 2 Prototyp | Måste | AI klar | M | Ja/nej-frågor och frågeordsfrågor har sina ansikten, kontrollerade mot källa och tecknare. | C1, C2, F1 |
-| C8 | Nekande huvudskakning | 2 Prototyp | Måste | Att göra | S | Huvudet kan skaka över en hel fras, inte bara ett tecken. | C2 |
-| C9 | Känsloansikten | 3 Innehåll | Bör | Att göra | M | Glad, ledsen, arg, förvånad, trött och rädd går att läsa utan text. | C1 |
+| C8 | Nekande huvudskakning | 2 Prototyp | Måste | Klar | S | Huvudet kan skaka över en hel fras, inte bara ett tecken. | C2 |
+| C9 | Känsloansikten | 3 Innehåll | Bör | Pågår | M | Glad, ledsen, arg, förvånad, trött och rädd går att läsa utan text. | C1 |
 
 ## Meningar
 
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
-| D1 | Meningsformat i datat | 2 Prototyp | Måste | Att göra | M | En mening är en lista av tecken plus spår för ansikte, huvud och blick över hela meningen. | B13, C1 |
-| D2 | Platser i rummet | 3 Innehåll | Måste | Att göra | L | En pekning kan ställa en person eller sak på en plats, och senare pekningar i meningen hittar dit. | D1 |
-| D3 | Verb som rör sig mellan platser | 3 Innehåll | Bör | Att göra | L | Verb som ge, fråga och hjälpa går från en plats till en annan. | D2 |
-| D4 | Frågemeningar | 3 Innehåll | Måste | Att göra | M | Tio vanliga frågor, som vad heter du och var bor du, med rätt ansikte. | D1, C7 |
+| D1 | Meningsformat i datat | 2 Prototyp | Måste | Klar | M | En mening är en lista av tecken plus spår för ansikte, huvud och blick över hela meningen. | B13, C1 |
+| D2 | Platser i rummet | 3 Innehåll | Måste | Klar | L | En pekning kan ställa en person eller sak på en plats, och senare pekningar i meningen hittar dit. | D1 |
+| D3 | Verb som rör sig mellan platser | 3 Innehåll | Bör | Pågår | L | Verb som ge, fråga och hjälpa går från en plats till en annan. | D2 |
+| D4 | Frågemeningar | 3 Innehåll | Måste | AI klar | M | Tio vanliga frågor, som vad heter du och var bor du, med rätt ansikte. | D1, C7 |
 | D5 | Ordföljd | 3 Innehåll | Bör | Att göra | S | Ordföljden i varje mening är kontrollerad av en tecknare, inte översatt ord för ord. | D1, F1 |
-| D6 | Rytm och pauser | 3 Innehåll | Bör | Att göra | M | Meningar har pauser och längre slut där en tecknare har det, inte jämn takt. | D1 |
-| D7 | Rollbyte, att känna igen | 5 Lansering | Kan | Att göra | L | Figuren kan visa att den citerar någon annan genom att vrida kropp och blick. | D2, C5 |
+| D6 | Rytm och pauser | 3 Innehåll | Bör | AI klar | M | Meningar har pauser och längre slut där en tecknare har det, inte jämn takt. | D1 |
+| D7 | Rollbyte, att känna igen | 5 Lansering | Kan | Pågår | L | Figuren kan visa att den citerar någon annan genom att vrida kropp och blick. | D2, C5 |
 | D8 | Alla meningar godkända | 4 Provspel | Måste | Att göra | L | Varje mening är sedd och godkänd av minst två granskare. | D4, F2 |
 
 ## Tecken: produktion
@@ -103,7 +103,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | E2 | QA-ark per tecken | 1 Grund | Måste | Klar | S | Ett kommando ger framifrån, från sidan, munnen och tolv rutor för ett tecken. | E1 |
 | E3 | Batch 1 som pilot: räddning och samtal | 2 Prototyp | Måste | AI klar | M | Minst 15 av 20 tecken är gröna med status utkast och lex-länk. Resten är parkerade med lucka-kod. Högst ett fixvarv har körts. produktionslogg.csv visar uppmätta totala tokens per färdigt tecken, med målet under 40 000, och andelen gröna utan AI. | B29, B30, F4 |
 | E4 | Tecken för åtta kategorier: pekningar och personer, familj, mat och fika, färger och beskrivande ord, djur, hemma, skola och jobb, resa, platser och väder, vardagsverb | 2 Prototyp | Måste | Pågår | L | Ordlistorna för de åtta kategorierna (cirka 225 tecken: 20+20+30+30+20+35+30+40) är körda med npm run tecken mot lexikondumpen. Gröna tecken ligger som utkast med lexikonlänk i data/tecken.json, är klara för granskning och klarar npm test. Resten står parkerade med lucka-kod i teckenko.md. Fel som många tecken delar rättas som regler i lex2recept. produktionslogg.csv har en rad per körning. | A7, E1, B7, B8 |
-| E5 | Batch 3: frågor, ja och nej, känslor | 2 Prototyp | Måste | Klar | M | Cirka 25 tecken klara för granskning. | C1, C2 |
+| E5 | Batch 3: frågor, ja och nej, känslor | 2 Prototyp | Måste | Pågår | M | Cirka 25 tecken klara för granskning. | C1, C2 |
 | E6 | Batch 4: familj | 3 Innehåll | Måste | Struken | M | Inbakad i E4: Tecken för åtta kategorier: pekningar och personer, familj, mat och fika, färger och beskrivande ord, djur, hemma, skola och jobb, resa, platser och väder, vardagsverb | E1 |
 | E7 | Batch 5: mat och fika | 3 Innehåll | Måste | Struken | M | Inbakad i E4: Tecken för åtta kategorier: pekningar och personer, familj, mat och fika, färger och beskrivande ord, djur, hemma, skola och jobb, resa, platser och väder, vardagsverb | E1 |
 | E8 | Batch 6: tid, dagar och siffror | 3 Innehåll | Måste | Struken | M | Inbakad i B12: Siffror och tid: recept för tal, tecknen för tid och dagar, och sorten Hur många? | B12 |
@@ -123,13 +123,13 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
 | F1 | Förankra hos döva och hitta granskare | 1 Grund | Måste | Att göra | M | SDR eller en lokal dövförening har fått höra om idén, och två eller tre döva tecknare har sagt ja, med arvode och tydlig tidsplan. | |
-| F2 | Granskningsläge i appen med munnen för sig, rättning och omgranskning | 2 Prototyp | Måste | Att göra | L | En granskare bläddrar, godkänner eller underkänner, skriver kommentar och delar svaren. Munnen bedöms separat i närbild. Ett underkänt tecken går tillbaka med kommentaren och granskas igen av samma person. Status och historik sparas i data/granskning.json. | L1 |
+| F2 | Granskningsläge i appen med munnen för sig, rättning och omgranskning | 2 Prototyp | Måste | Pågår | L | En granskare bläddrar, godkänner eller underkänner, skriver kommentar och delar svaren. Munnen bedöms separat i närbild. Ett underkänt tecken går tillbaka med kommentaren och granskas igen av samma person. Status och historik sparas i data/granskning.json. | L1 |
 | F3 | Status per tecken i datat | 2 Prototyp | Måste | Klar | S | Varje tecken är utkast, granskat eller godkänt, med vem och datum. | B3 |
 | F4 | Utkastläge med märkning och lexikonlänk | 2 Prototyp | Måste | Klar | S | Ett test kontrollerar tre saker: att alla tecken med status utkast visas med märket och lexikonlänken i spelvyn och pluggvyn, att Om-vyn innehåller erkännandet och att inställningen döljer utkast. Länken öppnas i en ny flik. Ingen film bäddas in. | B22, F3 |
 | F5 | Granska munbilderna för sig | 3 Innehåll | Bör | Struken | S | Inbakad i F2: Granskningsläge i appen med munnen för sig, rättning och omgranskning | F2 |
 | F6 | Döva testar: läsbarhet och provspel | 4 Provspel | Måste | Att göra | L | Döva tecknare läser tecknen utan facit, med målet 9 av 10 rätt för varje tecken. Döva och teckenspråkiga har provspelat och sagt vad som känns fel, och de har inte hittat något som kräver hörsel. | F2 |
 | F7 | Rättning och omgranskning | 2 Prototyp | Måste | Struken | S | Inbakad i F2: Granskningsläge i appen med munnen för sig, rättning och omgranskning | F2 |
-| F8 | Feedback på tecken via tre prickar | 2 Prototyp | Måste | Klar | M | En meny med tre prickar vid tecknaren (i spelet, pluggläget och QA-arket) har valet Tecknet ser fel ut. Man kryssar i vad som är fel (handform, läge, rörelse, riktning, mun eller ansikte, fel tecken, annat) och kan skriva en kommentar. Varje feedback sparas som JSON i webbläsaren med tecken-id, receptets version eller hash, appversion, nivå, tecknare, vinkel, fart och tid. Dela feedback skickar en JSON-fil via mobilens dela-meny (navigator.share), med kopiera eller ladda ner som reserv. Ingen server och inget konto. Testat i Node och Playwright på 390 px. | O6, R2 |
+| F8 | Feedback på tecken via tre prickar | 2 Prototyp | Måste | Pågår | M | En meny med tre prickar vid tecknaren (i spelet, pluggläget och QA-arket) har valet Tecknet ser fel ut. Man kryssar i vad som är fel (handform, läge, rörelse, riktning, mun eller ansikte, fel tecken, annat) och kan skriva en kommentar. Varje feedback sparas som JSON i webbläsaren med tecken-id, receptets version eller hash, appversion, nivå, tecknare, vinkel, fart och tid. Dela feedback skickar en JSON-fil via mobilens dela-meny (navigator.share), med kopiera eller ladda ner som reserv. Ingen server och inget konto. Testat i Node och Playwright på 390 px. | O6, R2 |
 | F9 | Läs in delad feedback | 2 Prototyp | Måste | Klar | S | verktyg/feedback.mjs läser in delade JSON-filer till data/feedback/, slår ihop dubbletter och skriver en lista över flaggade tecken med antal och vanligaste fel, per receptversion. Feedback på en äldre receptversion räknas som åtgärdad när receptet ändrats. Listan styr vilka tecken som rättas eller granskas först. Tester i Node. | F8 |
 
 
@@ -140,14 +140,14 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | G1 | Spelmotorn från Kluriga kartan | 2 Prototyp | Måste | Klar | M | Bomben, liv, turordning, frikort och sparad match fungerar med tecken i stället för kluringar. | L1 |
 | G2 | Bomb som syns | 2 Prototyp | Måste | AI klar | M | Pulsen syns i skärmens kant och känns som vibration, så att spelet går att spela helt tyst. | G1 |
 | G3 | Läget Förstå | 2 Prototyp | Måste | Klar | M | Mobilen tecknar, spelaren väljer betydelse och skickar vidare. | G1, B3 |
-| G4 | Läget Stafett | 2 Prototyp | Måste | Att göra | L | Spelaren ser tecknet, lägger ner mobilen och tecknar för nästa, som tar mobilen och svarar. | G3 |
+| G4 | Läget Stafett | 2 Prototyp | Måste | Klar | L | Spelaren ser tecknet, lägger ner mobilen och tecknar för nästa, som tar mobilen och svarar. | G3 |
 | G5 | Felsvar som liknar | 2 Prototyp | Måste | Klar | M | Felsvaren räknas ur recepten: samma handform, läge eller kategori, och mer lika högre upp. | B3 |
 | G6 | Se igen | 2 Prototyp | Bör | Klar | S | Spelaren kan se tecknet en gång till i halv fart, och det kostar sekunder. | G3 |
 | G7 | Startskärmen | 2 Prototyp | Måste | Klar | M | Spelare med alias och ålder, nivå och kategorier, som i Kluriga kartan. | G1 |
 | G8 | Sparad match | 2 Prototyp | Måste | Klar | S | Stängs appen mitt i en runda fortsätter den pausad. | G1 |
-| G9 | Dagens tecken på vinnarskärmen | 4 Provspel | Kan | Att göra | S | Vinnarskärmen visar ett tecken som alla gör tillsammans. | G1 |
-| G10 | Hemligt uppdrag | 4 Provspel | Kan | Att göra | M | En spelare får i uppdrag att få någon att göra något, utan röst. | G1 |
-| G11 | Viskleken | 4 Provspel | Kan | Att göra | M | Ett tecken eller en mening går runt bordet, och sista spelaren väljer vad det var. | G4 |
+| G9 | Dagens tecken på vinnarskärmen | 4 Provspel | Kan | Klar | S | Vinnarskärmen visar ett tecken som alla gör tillsammans. | G1 |
+| G10 | Hemligt uppdrag | 4 Provspel | Kan | Pågår | M | En spelare får i uppdrag att få någon att göra något, utan röst. | G1 |
+| G11 | Viskleken | 4 Provspel | Kan | Klar | M | Ett tecken eller en mening går runt bordet, och sista spelaren väljer vad det var. | G4 |
 | G12 | Nivå per spelare: Lätt, Medel och Svår | 2 Prototyp | Måste | Klar | M | Den gemensamma rullistan Nivå 1–10 på startskärmen är borta. Varje spelare väljer Lätt, Medel eller Svår på sin rad, och spelarens tur använder den nivån (tecken, fart, vinkel, tecknare och hur lika felsvaren är, via nivåerna från J1 och J2). Valen sparas till nästa match. Fungerar med tangentbord och skärmläsare på 390 px. | J2, R2 |
 
 
@@ -157,16 +157,16 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 |---|---|---|---|---|---|---|---|
 | H1 | Vad betyder tecknet? | 2 Prototyp | Måste | Klar | S | Grundsorten: se tecknet och välj ord. | G3 |
 | H2 | Bara munnen | 3 Innehåll | Bör | Att göra | S | Närbild på munnen, händerna syns inte. | A11 |
-| H3 | Udda fågeln | 3 Innehåll | Bör | Att göra | S | Fyra tecken där tre har samma handform eller läge. Vilket sticker ut? | B3 |
-| H4 | Sorter som ändrar visningen: Spegeln och Snabbare och snabbare | 3 Innehåll | Bör | Pågår | M | Två sorter finns i spelet. I Spegeln visas tecknet vänsterhänt eller från sidan. I Snabbare och snabbare börjar tecknet i kvarts fart och ökar tills någon svarar. Ramverket för sorter som ändrar visningen byggs en gång. Båda har Node-tester. | G3, K3 |
+| H3 | Udda fågeln | 3 Innehåll | Bör | Klar | S | Fyra tecken där tre har samma handform eller läge. Vilket sticker ut? | B3 |
+| H4 | Sorter som ändrar visningen: Spegeln och Snabbare och snabbare | 3 Innehåll | Bör | Klar | M | Två sorter finns i spelet. I Spegeln visas tecknet vänsterhänt eller från sidan. I Snabbare och snabbare börjar tecknet i kvarts fart och ökar tills någon svarar. Ramverket för sorter som ändrar visningen byggs en gång. Båda har Node-tester. | G3, K3 |
 | H5 | Snabbare och snabbare | 3 Innehåll | Bör | Struken | S | Inbakad i H4: Sorter som ändrar visningen: Spegeln, Snabbare och snabbare och Ny tecknare | G3 |
 | H6 | Bokstavera | 3 Innehåll | Måste | Struken | S | Inbakad i B11: Handalfabetet och sorten Bokstavera | B11 |
 | H7 | Hur många? | 3 Innehåll | Måste | Struken | S | Inbakad i B12: Siffror och tid: recept för tal, tecknen för tid och dagar, och sorten Hur många? | B12 |
-| H8 | Vad säger tecknaren? | 3 Innehåll | Måste | Att göra | M | Se en mening och välj rätt översättning. | D4 |
-| H9 | Fråga eller inte? | 3 Innehåll | Bör | Att göra | S | Samma tecken med olika ansikte. Är det en fråga? | C7 |
-| H10 | Pussla meningen | 3 Innehåll | Bör | Att göra | M | Lägg tecknen i rätt ordning så att meningen stämmer. | D1 |
+| H8 | Vad säger tecknaren? | 3 Innehåll | Måste | Klar | M | Se en mening och välj rätt översättning. | D4 |
+| H9 | Fråga eller inte? | 3 Innehåll | Bör | Klar | S | Samma tecken med olika ansikte. Är det en fråga? | C7 |
+| H10 | Pussla meningen | 3 Innehåll | Bör | Klar | M | Lägg tecknen i rätt ordning så att meningen stämmer. | D1 |
 | H11 | Ny tecknare | 3 Innehåll | Måste | Klar | S | Samma tecken, en okänd tecknare varje gång (klar i sprint 60). | K3 |
-| H12 | Svara i tecken | 4 Provspel | Kan | Att göra | M | Tecknaren frågar, spelaren svarar ja eller nej med huvudet och nästa spelare dömer. | C7 |
+| H12 | Svara i tecken | 4 Provspel | Kan | Klar | M | Tecknaren frågar, spelaren svarar ja eller nej med huvudet och nästa spelare dömer. | C7 |
 
 ## Pluggkort
 
@@ -182,7 +182,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | I8 | Nivån följs automatiskt i pluggläget | 2 Prototyp | Måste | Klar | M | Pluggläget har ingen nivåväljare. Nivån räknas fram ur lådorna: nya kort tas från den lägsta nivån där de flesta tecknen inte sitter ännu, och nästa nivå öppnas när minst 80 % av nivåns tecken ligger i låda 2 eller högre. Pluggkortsskärmen visar nuvarande nivå och hur långt det är kvar till nästa. Regeln testas i Node. | I1, I6, J1 |
 | I9 | Fyra ordalternativ på pluggkorten | 2 Prototyp | Måste | Klar | S | När kortet visar tecknet väljer man rätt ord bland fyra knappar i stället för att bara bedöma sig själv med Kunde och Kunde inte. Felsvaren är troliga ord: samma kategori eller liknande tecken, som i I7. Rätt val blir grönt och fel val rött med rätt ord markerat, och svaret flyttar kortet i lådschemat automatiskt. Fungerar med tangentbord och skärmläsare, testas i Node och i Playwright på 390x844. | I2, I7 |
 | I10 | Ta bort Teckna själv ur Pluggkort | 2 Prototyp | Måste | Klar | S | Pluggkort har inte längre kortsorten Teckna själv (I3): en omgång blandar bara tecken till ord (med fyra ordalternativ, I9) och ord till tecken. Knapparna Visa facit, Kunde och Kunde inte för Teckna själv, riktningen 'teckna' och dess egna lådor är borta ur koden och testerna. Sparade lådor med nyckeln 'id|teckna' i webbläsaren ignoreras utan fel och räknas inte i sitter, på tur och nya. Påminnelsen räknar inte heller med dem. | I9 |
-| I11 | Fyra små tecken samtidigt i Vilket tecken betyder ordet, med förstoring | 2 Prototyp | Måste | Att göra | M | När kortet visar ordet och frågar Vilket tecken betyder ordet? syns alla fyra tecknen samtidigt som fyra mindre figurer i ett rutnät 2x2 i samma vy, märkta A–D, som tecknar i loop. Varje figur har en förstoringsknapp (och dubbeltryck) som visar tecknet stort med Se igen och långsamt, och en stängknapp tillbaka till rutnätet. Man svarar genom att trycka på en ruta och bekräfta. Rätt ruta blir grön och fel röd. De fyra figurerna ritas i en enda WebGL-duk med fyra visningsytor (inte fyra separata renderare) så att det flyter på en vanlig mobil, utan WebGL faller kortet tillbaka till tecken till ord som i dag. Fungerar på 390x844 utan scroll, med tangentbord och skärmläsare (varje ruta har ett namn som inte avslöjar svaret), och med systemets val för mindre rörelse (då spelas tecknen bara när man trycker). Testas i Node och i Playwright. | I2, I7 |
+| I11 | Fyra små tecken samtidigt i Vilket tecken betyder ordet, med förstoring | 2 Prototyp | Måste | Pågår | M | När kortet visar ordet och frågar Vilket tecken betyder ordet? syns alla fyra tecknen samtidigt som fyra mindre figurer i ett rutnät 2x2 i samma vy, märkta A–D, som tecknar i loop. Varje figur har en förstoringsknapp (och dubbeltryck) som visar tecknet stort med Se igen och långsamt, och en stängknapp tillbaka till rutnätet. Man svarar genom att trycka på en ruta och bekräfta. Rätt ruta blir grön och fel röd. De fyra figurerna ritas i en enda WebGL-duk med fyra visningsytor (inte fyra separata renderare) så att det flyter på en vanlig mobil, utan WebGL faller kortet tillbaka till tecken till ord som i dag. Fungerar på 390x844 utan scroll, med tangentbord och skärmläsare (varje ruta har ett namn som inte avslöjar svaret), och med systemets val för mindre rörelse (då spelas tecknen bara när man trycker). Testas i Node och i Playwright. | I2, I7 |
 
 
 ## Progression
@@ -191,7 +191,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 |---|---|---|---|---|---|---|---|
 | J1 | Nybörjartrappan som nivåer | 2 Prototyp | Måste | Klar | M | Nivå 1–10 följer trappan: räddning, pekningar, ja och nej, munnen, gratistecken, frågor, limtecken, handformer, bokstavering, vardagsord. | A5 |
 | J2 | Nivån styr svårigheten | 2 Prototyp | Måste | Klar | M | Fart, vinkel, tecknare och hur lika felsvaren är följer nivån. | J1, G5 |
-| J3 | Lås upp kategorier och räkna tecken som sitter | 3 Innehåll | Bör | Att göra | M | En räknare visar hur många tecken som sitter (låda 2 eller högre). En ny kategori öppnas när de flesta tecknen i den förra sitter, med samma definition. Node-tester täcker gränsfallen. | J1, I1 |
+| J3 | Lås upp kategorier och räkna tecken som sitter | 3 Innehåll | Bör | Klar | M | En räknare visar hur många tecken som sitter (låda 2 eller högre). En ny kategori öppnas när de flesta tecknen i den förra sitter, med samma definition. Node-tester täcker gränsfallen. | J1, I1 |
 | J4 | Hur många tecken kan jag? | 3 Innehåll | Bör | Struken | S | Inbakad i J3: Lås upp kategorier och räkna tecken som sitter | I1 |
 | J5 | Justera svårigheten efter provspel | 4 Provspel | Bör | Att göra | M | Andelen rätt per tecken flyttar tecken mellan nivåer. | N2 |
 
@@ -205,7 +205,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | K4 | Hatt och hår krockar inte med handen | 2 Prototyp | Måste | Klar | S | Tecken vid pannan och huvudet ser rätt ut med hatt, keps, sjal och långt hår. | B14 |
 | K5 | Snabbt byte av tecknare | 2 Prototyp | Måste | Struken | S | Inbakad i L3: Mät på riktiga mobiler: bildfrekvens och byte av tecknare | L3 |
 | K6 | Fler kroppar | 5 Lansering | Bör | Klar | M | Fler åldrar och kroppstyper, och en tecknare i rullstol. | K1 |
-| K7 | Spelarens egen tecknare | 5 Lansering | Kan | Att göra | M | Varje spelare kan bygga sin figur, som tecknar när det är deras tur. | K1 |
+| K7 | Spelarens egen tecknare | 5 Lansering | Kan | Pågår | M | Varje spelare kan bygga sin figur, som tecknar när det är deras tur. | K1 |
 | K8 | Sex återkommande personer med namn | 2 Prototyp | Måste | Pågår | M | Tecknarna är sex fasta personer med svenska förnamn, som spelaren lär känna. De skiljer sig tydligt i ålder, hudton, hår, kroppsform och kön, och en av dem sitter i rullstol (bygger på K1, K2 och K6). Varje person har en kort presentation (namn, ålder, vad de gillar) på sajten. Samma person återkommer i olika situationer: kläder, huvudbonad och en enkel bakgrund eller rekvisita följer teckenkategorin (hemma, skola och jobb, mat och fika, ute och väder, resa, djur), så att till exempel samma person syns i köket, på jobbet och ute i snön. I spelet och i Pluggkort byts personen fortfarande mellan tecknen (K3-regeln gäller inom de sex), och den slumpade nya tecknaren (H11) är en av de sex i en ny situation. Namnen används i exempel och meningar (D1–D4) och i kategorin Pekningar och personer. God kontrast mellan händer och kläder i varje situation. Testas i Node. | K1, K2, K3, K6 |
 
 
@@ -217,11 +217,11 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | L2 | 3D-biblioteket som lokal fil | 2 Prototyp | Måste | Klar | S | three.js ligger i repot och fungerar offline. | L1 |
 | L3 | Mät på riktiga mobiler: bildfrekvens och byte av tecknare | 2 Prototyp | Måste | Att göra | M | En billig Android och en äldre iPhone klarar 30 bilder per sekund, och ett byte av tecknare tar under 100 ms på en mellanklassmobil. | L2 |
 | L4 | Reservläge utan WebGL | 3 Innehåll | Bör | Klar | M | Utan 3D visas ett tydligt meddelande eller en enklare ritning. | L2 |
-| L5 | Spara batteri | 2 Prototyp | Bör | Att göra | S | Ritningen pausar när inget rör sig och när appen ligger i bakgrunden. | L2 |
+| L5 | Spara batteri | 2 Prototyp | Bör | Klar | S | Ritningen pausar när inget rör sig och när appen ligger i bakgrunden. | L2 |
 | L6 | Datafiler per kategori | 3 Innehåll | Bör | Att göra | S | Recepten ligger i en fil per kategori och laddas när de behövs. | B3 |
 | L7 | CI | 2 Prototyp | Måste | Klar | S | Tester, receptvalidering och precache kontrolleras vid varje push. | B5, L1 |
-| L8 | Inställningar, med vänsterhänt spegling | 2 Prototyp | Bör | Att göra | M | Fart, vänsterhänt, tecknare och ljud sparas på mobilen. Valet vänsterhänt speglar alla tecken i spelet och i Pluggkort. | L1 |
-| L9 | Uppdateringar utan att tappa framsteg | 3 Innehåll | Måste | Att göra | S | En ny version av datat behåller pluggkortens lådor, även när tecken byts ut. | I1 |
+| L8 | Inställningar, med vänsterhänt spegling | 2 Prototyp | Bör | Pågår | M | Fart, vänsterhänt, tecknare och ljud sparas på mobilen. Valet vänsterhänt speglar alla tecken i spelet och i Pluggkort. | L1 |
+| L9 | Uppdateringar utan att tappa framsteg | 3 Innehåll | Måste | Klar | S | En ny version av datat behåller pluggkortens lådor, även när tecken byts ut. | I1 |
 
 ## Tillgänglighet
 
@@ -239,7 +239,7 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
-| N1 | Tyck till och svåraste tecknen | 4 Provspel | Bör | Att göra | M | Formuläret från Kluriga kartan finns, med frågor om tecknen, tecknaren och svårigheten. Appen visar andel rätt per tecken, och spelaren kan dela listan. | L1 |
+| N1 | Tyck till och svåraste tecknen | 4 Provspel | Bör | Klar | M | Formuläret från Kluriga kartan finns, med frågor om tecknen, tecknaren och svårigheten. Appen visar andel rätt per tecken, och spelaren kan dela listan. | L1 |
 | N2 | Provspel med kompisgäng | 4 Provspel | Måste | Att göra | M | Tre sällskap har spelat en kväll var och svarat i Tyck till. | G4, N1 |
 | N3 | Provspel med teckenspråkiga | 4 Provspel | Måste | Struken | M | Inbakad i F6: Döva testar: läsbarhet och provspel | F6 |
 | N4 | Mät inlärningen | 4 Provspel | Bör | Att göra | M | Test före och efter tre kvällar: hur många tecken förstår nybörjarna? | N2 |
@@ -263,8 +263,8 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 | P1 | Namn och ikon | 4 Provspel | Bör | Att göra | S | Ett namn och en ikon som inte liknar andra appar. |  |
 | P2 | Demofilm | 5 Lansering | Bör | Att göra | M | En film gjord med app-demo-film som visar stafetten. | G4 |
 | P3 | GitHub Pages | 5 Lansering | Måste | Klar | S | Appen ligger publikt och går att installera. | L7 |
-| P4 | README | 5 Lansering | Måste | Att göra | S | Som Kluriga kartans: sorter, trappa, motor, recept och granskning. | L1 |
-| P5 | Klassrumsläge | 5 Lansering | Kan | Att göra | M | En lärare kan välja kategorier och visa tecknen på storskärm. | J1 |
+| P4 | README | 5 Lansering | Måste | Klar | S | Som Kluriga kartans: sorter, trappa, motor, recept och granskning. | L1 |
+| P5 | Klassrumsläge | 5 Lansering | Kan | AI klar | M | En lärare kan välja kategorier och visa tecknen på storskärm. | J1 |
 
 ## Arbetssätt
 

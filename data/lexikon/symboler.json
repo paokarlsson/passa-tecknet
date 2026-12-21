@@ -2345,15 +2345,17 @@
     },
     {
       "kod": "U+10C912",
-      "grupp": "lägeslucka",
+      "grupp": "läge",
       "namn": "underarmen",
-      "lucka": "B9",
       "regel-ok": "",
       "ark": 0,
       "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): underarmen väntar på B9. Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (209 lexikontecken). Motorn har inget läge på armen (B9: överarm, underarm, handled). Namnet följer tsplex-namnet. Ogranskat utkast.",
-      "forekomst": []
+      "fraga": "Öppen fråga (backloggsavstämningen 2026-12-21): stämmer underarmen som motorns armläge underarm (B9, räknas ur den passiva armens pose)? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "not": "B40 (sprint 48): vanlig symbol (209 lexikontecken). Namnet följer tsplex-namnet. Backloggsavstämningen 2026-12-21: B9 är klar (motor/engine.js ARMLAGEN, test/b9-lagen.test.js), så luckan B9 är ersatt med token start.lage underarm. Ogranskat utkast.",
+      "forekomst": [],
+      "token": {
+        "start.lage": "underarm"
+      }
     }
   ],
   "vanliga": {

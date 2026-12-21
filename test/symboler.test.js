@@ -148,11 +148,11 @@ test('läge, kontakt och relation: grupp stämmer med kodpunkten och token har r
   }
 });
 
-test('varje lage-token finns i Tecken.LAGE', () => {
+test('varje lage-token finns i Tecken.LAGE eller Tecken.ARMLAGEN (B9)', () => {
   const lagen = tabell().rader.filter((r) => r.token && 'start.lage' in r.token);
   assert.ok(lagen.length >= 5, 'tabellen ska ha lägesrader');
   for (const r of lagen) {
-    assert.ok(Object.hasOwn(Tecken.LAGE, r.token['start.lage']), r.kod + ': ' + r.token['start.lage']);
+    assert.ok(Object.hasOwn(Tecken.LAGE, r.token['start.lage']) || Tecken.ARMLAGEN.includes(r.token['start.lage']), r.kod + ': ' + r.token['start.lage']);
   }
 });
 
@@ -200,7 +200,7 @@ test('B25: varje token är ett receptfält som motorn kan läsa (inga beskrivand
     for (const [falt, v] of Object.entries(r.token)) {
       assert.ok(FALT.includes(falt), r.kod + ': okänt fält ' + falt);
       if (falt === 'form') assert.ok(Object.hasOwn(Tecken.HANDFORM, v), r.kod + ': ' + v);
-      if (falt === 'start.lage') assert.ok(Object.hasOwn(Tecken.LAGE, v), r.kod + ': ' + v);
+      if (falt === 'start.lage') assert.ok(Object.hasOwn(Tecken.LAGE, v) || Tecken.ARMLAGEN.includes(v), r.kod + ': ' + v);
       if (falt === 'start.kontakt') {
         assert.ok(v === 'start.lage' || Tecken.kontaktNycklar.includes(v), r.kod + ': ' + v);
       }
