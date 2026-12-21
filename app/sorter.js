@@ -169,6 +169,29 @@
     return null;
   }
 
+  // ---- H8: Vad säger tecknaren? ----
+
+  /** VadSager (app/vadsager.js): root.VadSager i webbläsaren, require i Node. */
+  function hamtaVadSager() {
+    if (root.VadSager) return root.VadSager;
+    if (typeof require === 'function') {
+      try { return require('./vadsager.js'); } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  /**
+   * Vad säger tecknaren?: väljer en mening ur meningar (data/meningar.json, lista eller
+   * {meningar}) och fyra svenska översättningar med VadSager.skapaFraga. Returnerar
+   * {mening, alternativ: [fyra strängar], ratt: index} eller null när det inte går
+   * (för få meningar eller app/vadsager.js saknas).
+   */
+  function vadSagerTecknaren(meningar, slump) {
+    const VS = hamtaVadSager();
+    if (!VS || !meningar) return null;
+    try { return VS.skapaFraga(meningar, standardSlump(slump)); } catch (e) { return null; }
+  }
+
   /**
    * Sorter som väljer rundans tecken i stället för att ändra visningen. Ligger utanför SORTER
    * eftersom de saknar visning(t, slump); visningen i spelet görs separat.
@@ -182,12 +205,20 @@
       beskrivning: 'Fyra tecken visas. Tre har samma handform och ett avviker. Hitta det udda tecknet.',
       valj: uddaFageln,
     }),
+    // H8: app/index.html har 'vadsager' i sortvalet. valj får meningarna (inte recepten);
+    // tecknaren spelar hela meningen (motor/mening.js) och spelaren väljer bland fyra översättningar.
+    vadsager: Object.freeze({
+      id: 'vadsager',
+      namn: 'Vad säger tecknaren?',
+      beskrivning: 'Tecknaren tecknar en hel mening. Välj rätt översättning bland fyra.',
+      valj: vadSagerTecknaren,
+    }),
   });
 
   const Sorter = {
     SORTER, SPEGEL_VYER, START_FART, FORDUBBLING, RUNDSORTER,
     hamtaSort, visningFor, valjSpegelVy, snabbareFart,
-    uddaFageln, receptForm, receptLage,
+    uddaFageln, receptForm, receptLage, vadSagerTecknaren,
   };
   root.Sorter = Sorter;
   if (typeof module !== 'undefined' && module.exports) module.exports = Sorter;

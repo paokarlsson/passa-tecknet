@@ -7,6 +7,7 @@ const FILER = [
   './index.html',
   './spel.js',
   './sorter.js',
+  './vadsager.js',
   './stafett.js',
   './kort.js',
   './ikoner.js',
@@ -41,10 +42,12 @@ const FILER = [
   '../motor/utseende.js',
   '../motor/personer.js',
   '../motor/kontroll.js',
+  '../motor/mening.js',
   '../motor/render3d.js',
   '../motor/vendor/three.module.min.js',
   '../data/tecken.json',
   '../data/omfang.json',
+  '../data/meningar.json',
   '../data/granskning.json',
 ];
 

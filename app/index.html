@@ -147,6 +147,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <option value="snabbare">Snabbare och snabbare</option>
         <!-- H3: Udda fågeln (Sorter.RUNDSORTER.udda) väljer rundans fyra tecken. -->
         <option value="udda">Udda fågeln</option>
+        <!-- H8: Vad säger tecknaren? (Sorter.RUNDSORTER.vadsager) tecknar en hel mening. -->
+        <option value="vadsager">Vad säger tecknaren?</option>
       </select>
       <p class="hint" id="sort-text"></p>
       <label class="kryss" for="doljUtkast"><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
@@ -270,6 +272,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script src="../motor/utseende.js"></script>
 <script src="../motor/personer.js"></script>
 <script src="../motor/kontroll.js"></script>
+<script src="../motor/mening.js"></script>
 <script src="./ikoner.js"></script>
 <script src="./ljud.js"></script>
 <script>
@@ -291,6 +294,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script src="./statistik.js"></script>
 <script src="./spel.js"></script>
 <script src="./stafett.js"></script>
+<script src="./vadsager.js"></script>
 <script src="./sorter.js"></script>
 <script src="./ritpaus.js"></script>
 <script src="./dagens.js"></script>
@@ -337,6 +341,12 @@ try {
   const svar = await fetch('../data/granskning.json');
   if (svar.ok) granskning = await svar.json();
 } catch (e) { granskning = null; }
+// H8: meningarna till Vad säger tecknaren?. Går hämtningen fel blir de rundorna vanliga.
+let meningar = null;
+try {
+  const svar = await fetch('../data/meningar.json');
+  if (svar.ok) meningar = await svar.json();
+} catch (e) { meningar = null; }
 const laddat = !!recept && Object.keys(recept).length >= 2;
 if (!laddat) {
   visaVy(null);
@@ -395,6 +405,38 @@ function starta() {
     f.alternativ = u.tecken.slice();
     f.udda = { egenskap: u.egenskap, varde: u.varde, uddaVarde: u.uddaVarde };
     return true;
+  }
+  // H8: Vad säger tecknaren?. Alternativen får id 'vadsager-0' … 'vadsager-3' så att S.svara
+  // rättar som vanligt (f.tecken är rätt alternativ). Översättningarna ligger i f.vadsager.svenska.
+  const VS_ID = (i) => 'vadsager-' + i;
+  const meningsTidslinjer = {};
+  /** Gör om frågan till en meningsrunda. Returnerar false (vanlig runda) när det inte går. */
+  function gorVadSager(f) {
+    const valj = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.vadsager ? Sort.RUNDSORTER.vadsager.valj : null;
+    const v = valj && window.Mening ? valj(meningar, Math.random) : null;
+    if (!v || !Array.isArray(v.alternativ) || v.alternativ.length !== 4) { delete f.vadsager; return false; }
+    try { meningsTidslinje(v.mening); } catch (e) { delete f.vadsager; return false; }
+    f.alternativ = v.alternativ.map((_, i) => VS_ID(i));
+    f.tecken = VS_ID(v.ratt);
+    f.vadsager = { mening: v.mening.id, svenska: v.alternativ.slice(), ratt: v.ratt };
+    return true;
+  }
+  /** Meningens tidslinje (motor/mening.js), en gång per mening. Hela recepten, även utkast. */
+  function meningsTidslinje(m) {
+    if (!meningsTidslinjer[m.id]) meningsTidslinjer[m.id] = window.Mening.tidslinje(m, { recept });
+    return meningsTidslinjer[m.id];
+  }
+  function meningMedId(id) {
+    const lista = Array.isArray(meningar) ? meningar : (meningar && meningar.meningar) || [];
+    return lista.find((m) => m.id === id) || null;
+  }
+  /** Tidslinjen som ritas nu: meningen i en vadsager-runda, annars tecknets. */
+  function ritasTidslinje(f) {
+    if (f.vadsager) {
+      const m = meningMedId(f.vadsager.mening);
+      if (m) return meningsTidslinje(m);
+    }
+    return tidslinjer[ritasTecken(f)];
   }
   /** Tecknet som ritas nu: i en udda-runda det tecken (A–D) som står på tur. */
   function ritasTecken(f) {
@@ -747,6 +789,8 @@ function starta() {
     if (!f) { visaSlut(); return; }
     // H3: med Udda fågeln väljs rundans fyra tecken; finns inga lämpliga blir rundan vanlig.
     if (sortId === 'udda') gorUdda(f);
+    // H8: med Vad säger tecknaren? tecknas en mening; utan meningar blir rundan vanlig.
+    if (sortId === 'vadsager') gorVadSager(f);
     visaFraga(f);
     spara();
   }
@@ -804,7 +848,9 @@ function starta() {
     t = 0; fart = f.svarighet.fart; vinkel = f.svarighet.vinkel;
     sortT = 0; rundSlump = Math.random(); // H4: Spegelns vy lottas en gång per runda
     // H3: en udda-runda som föll tillbaka till vanlig visar ingen sortrad.
-    const info = sortId !== 'vanlig' && (sortId !== 'udda' || f.udda) ? sortInfo(sortId) : null;
+    // H8: likaså en vadsager-runda som föll tillbaka.
+    const info = sortId !== 'vanlig' && (sortId !== 'udda' || f.udda) && (sortId !== 'vadsager' || f.vadsager)
+      ? sortInfo(sortId) : null;
     const sortNamn = info ? info.namn : '';
     $('poang-sort').textContent = sortNamn ? `Sort: ${sortNamn}` : '';
     $('poang-sort').hidden = !sortNamn;
@@ -812,6 +858,7 @@ function starta() {
     $('udda-rad').hidden = !f.udda;
     if (f.udda) visaUddaVisar();
     window.__udda = f.udda ? { tecken: f.alternativ.slice(), udda: f.tecken } : null;
+    window.__vadsager = f.vadsager ? { mening: f.vadsager.mening, svenska: f.vadsager.svenska.slice(), ratt: f.vadsager.ratt } : null;
     fragaKategori = fragansKategori(f); // K8: personen kläs efter frågans kategori
     bytTecknare(); // K3: ny tecknare för varje tecken
     const svar = $('svar');
@@ -821,7 +868,8 @@ function starta() {
       b.type = 'button';
       b.className = 'svarsknapp';
       // H3: i Udda fågeln heter alternativen A–D (orden skulle avslöja tecknen).
-      b.textContent = f.udda ? BOKSTAVER[i] : (recept[id].ord || id);
+      // H8: i Vad säger tecknaren? är alternativen svenska översättningar.
+      b.textContent = f.vadsager ? f.vadsager.svenska[i] : f.udda ? BOKSTAVER[i] : (recept[id].ord || id);
       if (f.udda) b.setAttribute('aria-label', `Tecken ${BOKSTAVER[i]}`);
       b.dataset.id = id;
       b.addEventListener('click', () => valt(id, b));
@@ -943,7 +991,9 @@ function starta() {
       stafett = St.svara(stafett, res.ratt);
       for (const sp of spel.spelare) sp.poang = stafett.poang[sp.namn] || 0;
       spel.poang = spel.spelare.reduce((s, x) => s + x.poang, 0);
-      stafettText = res.ratt ? `Rätt! +${St.POANG} p till ${vem} och ${till}` : `Fel, det var «${recept[res.facit].ord}»`;
+      const facitText = spel.fraga && spel.fraga.vadsager // H8: meningsrundans rätta översättning
+        ? spel.fraga.vadsager.svenska[spel.fraga.vadsager.ratt] : recept[res.facit].ord;
+      stafettText = res.ratt ? `Rätt! +${St.POANG} p till ${vem} och ${till}` : `Fel, det var «${facitText}»`;
       visaStafettFas();
     }
     spara();
@@ -980,17 +1030,25 @@ function starta() {
         if (ord && i >= 0) b.append(` · ${ord}`);
       }
     } else if (stafettText) a.textContent = stafettText;
+    else if (f && f.vadsager) {
+      // H8: beskedet säger vilken översättning som var rätt.
+      const rattText = f.vadsager.svenska[f.vadsager.ratt];
+      a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel, tecknaren sa «${rattText}»`;
+    }
     else a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel, det var «${recept[res.facit].ord}»`;
     a.prepend(ikonSpan(res.ratt ? 'ratt' : 'fel'));
     a.className = res.ratt ? 'ratt' : 'fel';
     if (window.Ljud) window.Ljud.spela(res.ratt ? 'ratt' : 'fel'); // R10: tyst om ljudet är av
     visaBlixt(res.ratt); // R10: kort blixt, ingen vid minskad rörelse
     if (!res.ratt) skaka(); // R10: kortet skakar kort vid fel, inte vid minskad rörelse
-    $('niva-rad').textContent = S.nivaText(omfang, res.facit);
-    // F4: länk till lexikonet (ny flik, ingen film bäddas in).
-    const lank = S.arUtkast(granskning, res.facit) ? S.lexikonLank(recept[res.facit].lex) : null;
-    if (lank) { $('lexlank').href = lank; $('lexlank').hidden = false; }
-    $('niva-rad').hidden = false;
+    // H8: en meningsrunda har ingen nivå eller lexikonlänk för ett enskilt tecken.
+    if (!(f && f.vadsager)) {
+      $('niva-rad').textContent = S.nivaText(omfang, res.facit);
+      // F4: länk till lexikonet (ny flik, ingen film bäddas in).
+      const lank = S.arUtkast(granskning, res.facit) ? S.lexikonLank(recept[res.facit].lex) : null;
+      if (lank) { $('lexlank').href = lank; $('lexlank').hidden = false; }
+      $('niva-rad').hidden = false;
+    }
     visaPoang();
     $('nasta').textContent = spel.klart ? 'Se resultat' : 'Nästa';
     $('nasta').hidden = false;
@@ -1162,7 +1220,8 @@ function starta() {
       if (spel && spel.fraga && !$('spelvy').hidden) {
         // H3: i en udda-runda spelas A–D i följd med samma figur; nästa börjar när förra är klart.
         const ritId = ritasTecken(spel.fraga);
-        const tl = tidslinjer[ritId];
+        // H8: i en vadsager-runda spelas hela meningen (motor/mening.js) i en tidslinje.
+        const tl = ritasTidslinje(spel.fraga);
         // H4: sortens visning. Farten multipliceras med nivåns fart (och Se igens halva fart).
         sortT += dt;
         const sv = sortVisning();
@@ -1172,13 +1231,14 @@ function starta() {
         slut = tl.total + 0.35;
         t = Math.min(slut, t + dt * totFart);
         // K4: samma undanflyttning som motor/index.html (brätte in, skärm upp, hår bakåt vid huvudet).
-        const undan = window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(recept[ritId]) } : {};
+        const undan = recept[ritId] && window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(recept[ritId]) } : {};
         const val = { zoom: 0.96, vy: vinkel + sv.vinkel }; // vy: vinkel i grader runt y-axeln
         // L8: vänsterhänt speglar med samma val.spegel (Tecken.speglaPose) som Spegeln-sorten.
         // Spegeln speglar i förhållande till den vanliga visningen, så två speglingar tar ut varandra.
         if (!!sv.spegel !== !!installningar.vansterhant) val.spegel = true;
         window.__visning = { sort: sortId, spegel: !!val.spegel, vy: val.vy, sortVinkel: sv.vinkel, fart: totFart, sortFart: sv.fart, vansterhant: !!installningar.vansterhant, installningsFart: installningar.fart };
         if (spel.fraga.udda) window.__visning.udda = { visar: uddaVisar, tecken: ritId };
+        if (spel.fraga.vadsager) window.__visning.mening = { id: tl.mening, total: tl.total, t };
         scen.visa(tl, t, Object.assign(val, undan));
         // H3: när ett av A–C har spelats klart börjar nästa från början.
         if (spel.fraga.udda && t >= slut && uddaVisar < spel.fraga.alternativ.length - 1) {
