@@ -128,6 +128,22 @@
    "paus": [{ "fore": 1, "tid": 0.15 }]
   },
   {
+   "id": "jag-hjalper-dig",
+   "svenska": "Jag hjälper dig.",
+   "niva": 1,
+   "tecken": [
+    "jag", { "id": "hjälp", "fran": "fram-hoger", "till": "fram" }, "du"
+   ]
+  },
+  {
+   "id": "du-hjalper-mig",
+   "svenska": "Du hjälper mig.",
+   "niva": 1,
+   "tecken": [
+    "du", { "id": "hjälp", "fran": "fram", "till": "fram-hoger" }, "jag"
+   ]
+  },
+  {
    "id": "mamma-jag-trott",
    "svenska": "Mamma säger: ”Jag är trött.”",
    "niva": 3,

@@ -20,11 +20,12 @@ const data = require('../data/meningar.json');
 
 // K8: sex meningar med bokstaverade namn (Alma, Samir, Ingrid, Kofi, Tage, Nora) ligger utöver
 // omfångets 60, på nivå 1–4. En bokstaverad del räknas inte i nivån (se a9-niva.test.js).
-const ANTAL = 66;
+// D3: två meningar med riktat verb (hjälpa) ligger utöver, på nivå 1.
+const ANTAL = 68;
 const OMFANG = 60;
 
 // Faktisk fördelning per nivå.
-const FORVANTAT = { 1: 6, 2: 3, 3: 6, 4: 9, 5: 0, 6: 8, 7: 8, 8: 8, 9: 9, 10: 9 };
+const FORVANTAT = { 1: 8, 2: 3, 3: 6, 4: 9, 5: 0, 6: 8, 7: 8, 8: 8, 9: 9, 10: 9 };
 
 function perNiva(meningar) {
   const r = {};
@@ -38,7 +39,7 @@ function kategoriTecken(id) {
   return Object.keys(JSON.parse(fs.readFileSync(fil, 'utf8')));
 }
 
-test('A9: data/meningar.json har 66 meningar (60 + 6 med namn)', () => {
+test('A9: data/meningar.json har 68 meningar (60 + 6 med namn + 2 med riktat verb)', () => {
   assert.equal(data.meningar.length, ANTAL);
 });
 

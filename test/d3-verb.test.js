@@ -63,6 +63,39 @@ test('riktat verb kan inte också ställa eller peka på en referent', () => {
   assert.ok(Mening.valideraMening(m).some((f) => /riktat verb/.test(f)));
 });
 
+// Verb som ska finnas i riktade meningar. Receptet för hjälpa heter "hjälp" i tecken.json;
+// ge och fråga saknar recept ännu och läggs till här när de finns.
+const VERB = ['hjälp'];
+
+test('varje riktat verb i meningar.json går åt två håll och handen följer start- och slutplatsen', () => {
+  for (const id of VERB) {
+    const riktade = [];
+    for (const m of meningar.meningar) {
+      assert.deepEqual(Mening.valideraMening(m), [], m.id);
+      m.tecken.forEach((t, i) => { if (t && t.id === id && t.fran !== undefined) riktade.push({ m, i, t }); });
+    }
+    assert.ok(riktade.length >= 2, `${id}: minst två riktade meningar, fick ${riktade.length}`);
+    const riktningar = new Set(riktade.map(({ t }) => t.fran + '>' + t.till));
+    assert.ok(riktningar.size >= 2, `${id}: minst två olika riktningar, fick ${[...riktningar]}`);
+    assert.ok([...riktningar].some((r) => riktningar.has(r.split('>').reverse().join('>'))), `${id}: någon riktning ska finnas åt båda hållen`);
+    for (const { m, i, t } of riktade) {
+      const tl = Mening.tidslinje(m), del = tl.delar[i];
+      const P1 = T.platsPunkt(Mening.PLATSER[t.fran]), P2 = T.platsPunkt(Mening.PLATSER[t.till]);
+      const start = T.poseVid(tl.H, del.slagStart).W, slut = T.poseVid(tl.H, del.slagSlut).W;
+      assert.ok(avst(start, P1) < 1e-3, `${m.id}: handen ska börja vid ${t.fran}`);
+      assert.ok(avst(slut, P2) < 1e-3, `${m.id}: handen ska sluta vid ${t.till}`);
+      assert.equal(del.riktning.fran, t.fran);
+      assert.equal(del.riktning.till, t.till);
+    }
+  }
+});
+
+test('jag hjälper dig och du hjälper mig har motsatta riktningar', () => {
+  const a = meningar.meningar.find((x) => x.id === 'jag-hjalper-dig').tecken[1];
+  const b = meningar.meningar.find((x) => x.id === 'du-hjalper-mig').tecken[1];
+  assert.deepEqual([a.fran, a.till], [b.till, b.fran]);
+});
+
 test('exempelmeningen i data/meningar.json är giltig och riktad', () => {
   const m = meningar.meningar.find((x) => x.id === 'mamma-komma-hit');
   assert.ok(m, 'mamma-komma-hit saknas');
