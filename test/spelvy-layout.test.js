@@ -1,0 +1,94 @@
+'use strict';
+// Spelvyn ryms utan scroll på vanliga och små mobiler, före och efter svaret, och de svar som
+// varken är valda eller rätt tonas ner. Klassrum förklarar varför det är tomt.
+
+const { test, before, after } = require('node:test');
+const assert = require('node:assert');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execSync } = require('node:child_process');
+const { createRequire } = require('node:module');
+
+const ROT = path.join(__dirname, '..');
+
+function hamtaPlaywright() {
+  try { return require('playwright'); } catch { /* prova global */ }
+  try {
+    const glob = execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return createRequire(path.join(glob, 'noop.js'))('playwright');
+  } catch { return null; }
+}
+
+const TYPER = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.csv': 'text/csv; charset=utf-8',
+};
+
+let server; let webblasare; let bas; let skal = null;
+
+before(async () => {
+  const pw = hamtaPlaywright();
+  if (!pw) { skal = 'Playwright saknas, spelvyn testas lokalt'; return; }
+  try {
+    webblasare = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  } catch (e) { skal = 'Playwright saknas (chromium startar inte: ' + String(e.message).split('\n')[0] + ')'; return; }
+  server = http.createServer((req, res) => {
+    const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const fil = path.normalize(path.join(ROT, url));
+    if (!fil.startsWith(ROT)) { res.writeHead(403); res.end(); return; }
+    fs.readFile(fil, (fel, data) => {
+      if (fel) { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, { 'content-type': TYPER[path.extname(fil)] || 'application/octet-stream' });
+      res.end(data);
+    });
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  bas = `http://127.0.0.1:${server.address().port}`;
+});
+
+after(async () => {
+  if (webblasare) await webblasare.close();
+  if (server) await new Promise((r) => server.close(r));
+});
+
+for (const [bredd, hojd] of [[320, 568], [360, 640], [375, 667], [390, 844]]) {
+  test(`spelvyn ryms utan scroll på ${bredd}x${hojd}, före och efter svaret`, async (t) => {
+    if (skal) return t.skip(skal);
+    const ctx = await webblasare.newContext({ viewport: { width: bredd, height: hojd }, serviceWorkers: 'block' });
+    const sida = await ctx.newPage();
+    await sida.goto(bas + '/app/index.html');
+    await sida.click('#lage-spel');
+    await sida.locator('#namnlista li input').first().fill('Alexandra-Marie');
+    await sida.click('#starta');
+    await sida.click('#redo');
+    await sida.waitForSelector('#svar .svarsknapp');
+    const kant = (val) => sida.$eval(val, (e) => e.getBoundingClientRect().bottom);
+    assert.ok(await kant('#svar .svarsknapp:last-child') <= hojd, 'svaren ligger utanför skärmen');
+    assert.ok(await sida.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'vågrät scroll');
+
+    await sida.locator('#svar .svarsknapp').first().click();
+    await sida.waitForSelector('#nasta:not([hidden])');
+    assert.ok(await kant('#nasta') <= hojd, 'Nästa ligger utanför skärmen');
+    const farger = await sida.$$eval('#svar .svarsknapp:not(.ratt):not(.fel)', async (knappar) => {
+      await Promise.all(knappar.flatMap((k) => k.getAnimations().map((a) => a.finished)));
+      return knappar.map((k) => getComputedStyle(k).backgroundColor);
+    });
+    assert.ok(farger.length >= 2);
+    assert.deepStrictEqual([...new Set(farger)], ['rgb(255, 255, 255)'], 'övriga svar ska vara neutrala');
+    await ctx.close();
+  });
+}
+
+test('Klassrum utan granskade tecken förklarar läget i stället för att be om ett annat ämne', async (t) => {
+  if (skal) return t.skip(skal);
+  const ctx = await webblasare.newContext({ serviceWorkers: 'block' });
+  const sida = await ctx.newPage();
+  await sida.route('**/data/granskning.json', (r) => r.fulfill({ json: { tecken: {} } }));
+  await sida.goto(bas + '/app/klassrum.html');
+  await sida.waitForSelector('body[data-klar="ja"]');
+  assert.ok(await sida.isVisible('#inga-granskade'));
+  for (const val of ['#tomt', '#kategoriform', '#bladdra']) assert.ok(!(await sida.isVisible(val)), val);
+  await ctx.close();
+});

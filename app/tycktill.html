@@ -17,9 +17,10 @@
 #tycktill .alternativ{display:flex;flex-wrap:wrap;gap:var(--s-2)}
 #tycktill .alternativ label{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;min-width:44px;padding:0 .6rem;cursor:pointer}
 #tycktill .alternativ input{width:24px;height:24px;margin:0}
-#tycktill textarea{display:block;width:100%;box-sizing:border-box;min-height:6rem;font:inherit;padding:.5rem}
+#tycktill textarea{display:block;width:100%;box-sizing:border-box;min-height:6rem;font:inherit;padding:var(--s-2) var(--s-3);background:var(--kort);color:var(--text);border:var(--linje);border-radius:var(--rund-liten)}
+#tycktill input[type=radio]{accent-color:var(--accent)}
 .tillbaka{display:inline-flex;align-items:center;min-height:44px}
-#spara,#dela{min-height:44px}
+#dela{width:100%;margin-top:var(--s-3)}
 </style>
 </head>
 <body>
@@ -69,8 +70,8 @@
       <textarea id="kommentar" name="kommentar" maxlength="1000" rows="4"></textarea>
     </p>
     <p>
-      <button type="submit" id="spara">Skicka/spara</button>
-      <button type="button" id="dela">Dela</button>
+      <button type="submit" id="spara" class="knapp knapp-primar">Skicka/spara</button>
+      <button type="button" id="dela" class="knapp">Dela</button>
     </p>
     <p id="status" role="status" aria-live="polite"></p>
   </form>

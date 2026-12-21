@@ -40,11 +40,12 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #namnlista .egenfigur-val input{flex:0 0 auto;width:1.5em;height:1.5em;min-width:24px;min-height:24px;margin:0}
 #namnlista li::before{content:counter(spelare) ".";min-width:1.6em;font-weight:700;color:var(--accent);text-align:right}
 #starta-fot{position:sticky;bottom:0;background:var(--yta);padding:var(--s-3) 0 var(--s-2);margin:0 calc(-1 * var(--s-4));padding-left:var(--s-4);padding-right:var(--s-4);z-index:1}
-#duk{display:block;width:100%;aspect-ratio:1/1;background:var(--duk-yta);border:3px solid var(--duk-kontur);border-radius:var(--rund-liten)}
-#tecknarkort{position:relative;padding:var(--s-2)}
+/* Duken är kvadratisk men krymper på låga skärmar, så att svaren och Nästa ryms utan scroll. */
+#duk{display:block;width:min(100%,max(11rem,calc(100dvh - 24.5rem)));margin:0 auto;aspect-ratio:1/1;background:var(--duk-yta);border:0}
+#tecknarkort{position:relative;padding:var(--s-1);margin-bottom:var(--s-2);background:var(--duk-yta)}
 #tecknarkort .etikett{position:absolute;top:var(--s-3);left:var(--s-3);margin:0;z-index:1}
 /* F8: tre prickar under personnamnet, uppe till höger vid tecknaren. */
-#prickar{z-index:2;position:absolute;top:calc(var(--s-3) + 2.2rem);right:var(--s-3);min-width:44px;min-height:44px;padding:0;line-height:1;border-radius:var(--rund-liten);border:1px solid var(--kant);background:var(--yta);color:var(--text);cursor:pointer}
+#prickar{z-index:2;position:absolute;top:calc(var(--s-3) + 2.2rem);right:var(--s-3);min-width:44px;min-height:44px;padding:0;line-height:1;border-radius:var(--rund-liten);border:2px solid var(--black);background:#ffffff;color:var(--black);--kontur:var(--black);cursor:pointer}
 #prickar svg{width:24px;height:24px;vertical-align:middle}
 #feedbackDialog{max-width:24rem;width:calc(100% - 2rem);border:1px solid var(--kant);border-radius:var(--rund);background:var(--yta);color:var(--text);padding:var(--s-4)}
 #feedbackDialog::backdrop{background:rgba(0,0,0,.45)}
@@ -76,6 +77,21 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #seIgen{display:flex;width:100%;margin-top:var(--s-2)}
 .hjalprad{display:grid;grid-template-columns:1fr auto;gap:var(--s-2);margin-top:var(--s-2)}
 .hjalprad #seIgen{margin-top:0}
+/* Hjälpknapparna är vita så att de inte ser ut som svar. */
+.hjalprad .sekundar{background:var(--kort);color:var(--text)}
+/* Efter svaret: hjälpen göms och de svar som varken är valda eller rätt tonas ner. */
+#spelvy.besvarad > .hjalprad{display:none}
+#spelvy.besvarad .svarsknapp:not(.ratt,.fel){background:var(--kort);color:var(--text-2);border-color:var(--kant);border-width:1px;box-shadow:none;font-weight:600}
+#spelvy.besvarad #aterkoppling{margin:var(--s-1) 0}
+#spelvy.besvarad .svarsknapp{min-height:3rem;padding:0 var(--s-1);gap:0}
+#spelvy.besvarad #svar{margin-top:0}
+/* Utkastmärket ligger i dukens hörn och länken efter svaret under den. Kortet är ljust i båda lägena. */
+#utkast-rad{margin:0}
+#utkast-rad .utkastmarke{position:absolute;top:var(--s-2);left:var(--s-2)}
+#utkast-rad a{color:var(--black)}
+/* Låga skärmar: nivåraden finns kvar för skärmläsare men tar ingen plats. */
+@media (max-height:740px){#spelvy.besvarad #niva-rad{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (max-width:350px){.hjalprad .sekundar{font-size:var(--t-1);padding-left:var(--s-2);padding-right:var(--s-2)}}
 #frikort{white-space:nowrap}
 #frikort:disabled,#seIgen:disabled{opacity:.55;cursor:not-allowed}
 #fortsatt-kort{text-align:center;margin-bottom:var(--s-4)}
@@ -147,7 +163,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <p class="ingress">Ett sällskapsspel med en mobil. En tecknare visar ett tecken, och ni gissar i tur och ordning vad det betyder.</p>
     <section class="kort" aria-labelledby="spelare-rubrik">
       <h2 id="spelare-rubrik" tabindex="-1">Spelare</h2>
-      <p>Skriv in 1–8 spelare. Ni turas om runt bordet.</p>
+      <p>Skriv in 2–8 spelare som turas om runt bordet, eller spela själv.</p>
       <ol id="namnlista"></ol>
       <!-- R6: mall för nivåvalet på varje spelarrad. Knapparna fylls i från S.NIVAGRUPPER. -->
       <template id="nivamall"><div class="nivaval" role="radiogroup"><button type="button" role="radio" aria-checked="false" tabindex="-1">Lätt</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Medel</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Svår</button></div></template>
@@ -219,7 +235,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <span id="poang-liv" class="livtext" hidden></span>
         <!-- R10 (sprint 78): valfritt ljud, avstängt från början. ljud.js sätter ikonen och aria-pressed. -->
         <button id="ljudknapp" class="ljudknapp" type="button" aria-pressed="false" aria-label="Ljud" title="Ljud av"><span aria-hidden="true">♪</span></button>
-        <span id="bomb-rad" class="bombrad" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikon" style="stroke:var(--kontur, #000);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="10.5" cy="14" r="6.5" style="fill:var(--lila, #c3adff)"/><path d="M15 9.5l2.5-2.5" style="fill:none"/><path d="M17.5 7l1-1M19.5 4.5v1.5M21 6.5h-1.5" style="fill:none"/></svg>Bomben tickar</span>
+        <span id="bomb-rad" class="bombrad" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikon" style="stroke:var(--kontur, #000);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="10.5" cy="14" r="6.5" style="fill:var(--black, #111)"/><path d="M15 9.5l2.5-2.5" style="fill:none"/><path d="M17.5 7l1-1M19.5 4.5v1.5M21 6.5h-1.5" style="fill:none"/></svg><span class="sr">Bomben tickar</span></span>
       </div>
       <div class="rad"><span id="poang-fraga" class="fragetext">Fråga 0 av 10</span><span id="poang-niva" class="fragetext"></span><span id="poang-sort" class="fragetext" hidden></span></div>
       <div class="forlopp" aria-hidden="true"><span id="poang-stapel" style="--andel:0"></span></div>
@@ -774,7 +790,7 @@ function starta() {
     if (egen) {
       const sit = Pers.personISituation(Pers.NAMN[0], fragaKategori, fragaTeckenId);
       forraTecknare = Object.assign({}, egen, { situation: sit.situation, bakgrund: sit.bakgrund, rekvisita: sit.rekvisita });
-      duk.style.background = forraTecknare.bakgrund.farg;
+      duk.style.background = $('tecknarkort').style.background = forraTecknare.bakgrund.farg;
       const etikett = $('personnamn');
       etikett.textContent = egen.spelare;
       etikett.hidden = false;
@@ -784,7 +800,7 @@ function starta() {
     } else {
       const namn = Pers.nastaInomSex(forraTecknare ? forraTecknare.id : null, Math.random);
       forraTecknare = Pers.personISituation(namn, fragaKategori, fragaTeckenId);
-      duk.style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
+      duk.style.background = $('tecknarkort').style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
       const etikett = $('personnamn');
       etikett.textContent = namn;
       etikett.hidden = false; // bara när figuren ritas (utan WebGL returnerar vi ovan)
@@ -1327,6 +1343,8 @@ function starta() {
       // H9: i Fråga eller inte? är alternativen ja och nej.
       b.textContent = f.bokstavera || f.hurmanga ? id : f.svaraitecken ? SVARA_TEXT[id] : f.fragaellerinte ? FRAGA_TEXT[id] : f.vadsager ? f.vadsager.svenska[i] : f.udda ? BOKSTAVER[i] : (recept[id].ord || id);
       if (f.udda) b.setAttribute('aria-label', `Tecken ${BOKSTAVER[i]}`);
+      // Långa ord får mindre text så att de inte bryts mitt i.
+      if (Math.max(...b.textContent.split(/\s+/).map((o) => o.length)) > 9) b.classList.add('langt');
       b.dataset.id = id;
       b.addEventListener('click', () => valt(id, b));
       svar.append(b);
@@ -1343,6 +1361,7 @@ function starta() {
     $('niva-rad').hidden = true;
     if (window.Ljud) window.Ljud.spela('kort'); // R10: nytt kort
     $('nasta').hidden = true;
+    $('spelvy').classList.remove('besvarad');
     $('seIgen').disabled = !!f.seIgen;
     visaVy('spelvy');
     visaPoang();
@@ -1501,6 +1520,7 @@ function starta() {
     if (!res) return;
     spara();
     $('seIgen').disabled = true;
+    $('spelvy').classList.add('besvarad');
     // R3/R10: rätt och fel syns med ikon (från ikoner.js) och dold text, inte bara med färg.
     const markera = (b, ratt) => {
       b.classList.add(ratt ? 'ratt' : 'fel');

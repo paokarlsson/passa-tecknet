@@ -140,6 +140,8 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .svarsknapp.ratt{background:var(--ratt-ljus);border-color:var(--ratt);border-style:double;border-width:5px}
 .svarsknapp.fel{background:var(--fel-ljus);border-color:var(--fel);border-style:dashed}
 .svarsknapp:disabled{cursor:default;opacity:1}
+.svarsknapp{overflow-wrap:break-word;hyphens:auto}
+.svarsknapp.langt{font-size:var(--t-1);padding-left:var(--s-1);padding-right:var(--s-1);gap:0}
 .svarsknapp .ikon{font-weight:800}
 .svarsknapp.ratt .ikon{color:var(--ratt)}
 .svarsknapp.fel .ikon{color:var(--fel)}
@@ -250,13 +252,22 @@ span.ikon>svg.ikon{width:1.2em;height:1.2em}
 /* R7 (sprint 75): spelvyn i klistermärkesstil, första halvan. Rubriken göms visuellt under spelet
    (h1 finns kvar för skärmläsare), toppremsan bär pill, liv och bomb, och svaren är fyra stora
    knappar i fyrfärg i ett rutnät 2x2. Skuggorna får plats i #svar:s utfyllnad och klipps inte. */
+body[data-vy="spelvy"] main{padding-top:var(--s-2);padding-bottom:var(--s-2)}
+body[data-vy="spelvy"] .poangkort{padding:var(--s-2) var(--s-3);margin-bottom:var(--s-2)}
+body[data-vy="spelvy"] .poangkort .rad{margin-bottom:var(--s-1)}
 body[data-vy="spelvy"] .titelblock{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.toppremsa{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);margin:0 0 var(--s-2)}
+/* Pill, liv, bomb och ljud på en rad. Ett långt namn kortas med punkter. */
+.toppremsa{display:flex;align-items:center;gap:var(--s-2);margin:0 0 var(--s-1)}
+.toppremsa .pill{min-width:0;margin-right:auto}
+.toppremsa .pill .namn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toppremsa .pill .poangtal,.toppremsa .livtext{white-space:nowrap}
+.toppremsa .ljudknapp{margin-left:0;flex:0 0 auto}
 .pill{display:inline-flex;align-items:baseline;gap:.35em;min-height:40px;padding:var(--s-1) var(--s-3);border-radius:var(--radie-rund);background:var(--sol);color:var(--black);border:var(--linje);border-color:var(--black);box-shadow:2px 2px 0 var(--black);font-weight:800}
 .poangkort .pill .namn,.poangkort .pill .poangtal{color:var(--black);font-size:var(--t-2)}
 .poangkort .toppremsa .livtext{flex:0 0 auto}
 .bombrad{display:inline-flex;align-items:center;gap:var(--s-1);padding:var(--s-1) var(--s-3);border-radius:var(--radie-rund);background:var(--lila);color:var(--black);border:2px solid var(--black);box-shadow:2px 2px 0 var(--black);font-style:normal;font-weight:800;font-size:var(--t-1)}
-.bombrad .ikon{width:1.4em;height:1.4em;flex:0 0 auto}
+.bombrad{position:relative;flex:0 0 auto}
+.bombrad .ikon{width:1.6em;height:1.6em;flex:0 0 auto}
 .bombrad[hidden],.livtext[hidden]{display:none}
 #svar{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);padding:6px;margin-top:var(--s-3);overflow:visible}
 :where(#svar) .svarsknapp{min-height:64px;border-width:3px;border-color:var(--black);box-shadow:4px 4px 0 var(--black);color:var(--black)}
