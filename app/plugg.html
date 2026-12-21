@@ -62,6 +62,9 @@ main.ovar #ovning{margin-top:var(--s-2)}
 .rutmarken{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;pointer-events:none}
 .rutmarke{align-self:start;justify-self:start;margin:var(--s-1);min-width:1.8rem;padding:2px 8px;text-align:center;border-radius:var(--rund-liten);background:#ffffff;color:#1d2430;font-weight:700;border:2px solid #1d2430}
 .rutmarke.vald{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+/* I11: efter Bekräfta blir rätt ruta grön och en fel vald ruta röd. */
+.rutmarke.ratt{background:var(--mint);color:var(--black);border:3px double var(--ratt)}
+.rutmarke.fel{background:var(--korall);color:var(--black);border:3px dashed var(--fel)}
 /* I11: förstoringsknappen nere till höger i varje ruta. Förstoringen visar tecknet i den stora figuren. */
 .rutknappar{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;pointer-events:none}
 .forstora{pointer-events:auto;align-self:end;justify-self:end;margin:var(--s-1);min-width:44px;min-height:44px;padding:0 8px;border-radius:var(--rund-liten);border:2px solid #1d2430;background:#ffffff;color:#1d2430;font-size:1.1rem;font-weight:700;cursor:pointer}
@@ -391,6 +394,10 @@ import { TeckenRutnat } from '../motor/render3d.js';
     // Ruta i visar alternativ i och hör ihop med knappen Tecken 'ABCD'[i]. Alla fyra tecknar i loop.
     const rutnatDuk = $('rutnat-duk');
     let rutnatAlt = null, rutnatTid = 0, rutnatForra = 0, rutnatRitar = false;
+    // I11: med prefers-reduced-motion loopar ingen ruta; bara den tryckta rutan spelas en gång.
+    let rutnatStilla = false, rutnatSpelad = -1;
+    /** Sätter om rutnätets slinga ritar (data-ritar för test och felsökning). */
+    function sattRitar(v) { rutnatRitar = v; $('plugg-rutnat').dataset.ritar = v ? '1' : '0'; }
     function skapaRutnat() {
       if (rutnat || !scen) return rutnat;
       try {
@@ -412,16 +419,20 @@ import { TeckenRutnat } from '../motor/render3d.js';
       return val;
     }
     const rutnatSlinga = (nu) => {
-      if (!rutnat || !rutnatAlt || $('kortvy').hidden || $('plugg-rutnat').hidden || document.hidden) { rutnatRitar = false; return; }
+      if (!rutnat || !rutnatAlt || $('kortvy').hidden || $('plugg-rutnat').hidden || document.hidden) { sattRitar(false); return; }
       const dt = rutnatForra ? Math.min(0.1, (nu - rutnatForra) / 1000) : 0;
       rutnatForra = nu;
       rutnatTid += dt * installningar.fart; // L8: farten gäller även rutnätet
-      rutnat.visa(P.rutnatsLista(rutnatAlt, tidslinje, rutnatTid, rutnatVal));
+      if (rutnatStilla) {
+        rutnat.visa(P.rutnatsListaStilla(rutnatAlt, tidslinje, rutnatSpelad, rutnatTid, rutnatVal));
+        const tl = rutnatSpelad >= 0 ? tidslinje(rutnatAlt[rutnatSpelad]) : null;
+        if (!tl || P.enGangKlar(rutnatTid, tl.total)) { sattRitar(false); return; } // stilla: slingan vilar
+      } else rutnat.visa(P.rutnatsLista(rutnatAlt, tidslinje, rutnatTid, rutnatVal));
       requestAnimationFrame(rutnatSlinga);
     };
     function vackRutnat() {
       if (rutnatRitar || !rutnat || !rutnatAlt || document.hidden) return;
-      rutnatRitar = true;
+      sattRitar(true);
       rutnatForra = 0;
       requestAnimationFrame(rutnatSlinga);
     }
@@ -434,6 +445,11 @@ import { TeckenRutnat } from '../motor/render3d.js';
       $('plugg-rutnat').hidden = !rutnatAlt;
       visaPrickar();
       rutnatTid = 0;
+      rutnatStilla = P.minskadRorelse(window);
+      rutnatSpelad = -1;
+      $('plugg-rutnat').dataset.rorelse = rutnatStilla ? 'stilla' : 'loop';
+      $('plugg-rutnat').dataset.spelad = '-1';
+      for (const m of document.querySelectorAll('#plugg-rutnat .rutmarke')) m.classList.remove('ratt', 'fel');
       markeraRuta(-1);
       vackRutnat();
       return !!rutnatAlt;
@@ -488,6 +504,47 @@ import { TeckenRutnat } from '../motor/render3d.js';
     /** Markerar rutan som hör till den valda knappen (-1: ingen). */
     function markeraRuta(i) {
       for (const m of document.querySelectorAll('#plugg-rutnat .rutmarke')) m.classList.toggle('vald', Number(m.dataset.ruta) === i);
+      if (i >= 0 && rutnatStilla) spelaRuta(i); // minskad rörelse: ett tryck spelar tecknet en gång
+    }
+    /** Minskad rörelse: spelar ruta i en gång från början, övriga står stilla. */
+    function spelaRuta(i) {
+      rutnatSpelad = i;
+      rutnatTid = 0;
+      $('plugg-rutnat').dataset.spelad = String(i);
+      vackRutnat();
+    }
+    // I11: ett tryck på en ruta markerar den (som knappen Tecken A–D). Svaret skickas med Bekräfta.
+    rutnatDuk.addEventListener('click', (e) => {
+      if (!rutnatAlt || bokfort) return;
+      const r = rutnatDuk.getBoundingClientRect();
+      const i = P.rutaVidPunkt(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
+      const knapp = i >= 0 ? $('alternativ').querySelector(`button[data-ruta="${i}"]`) : null;
+      if (knapp && !knapp.disabled) knapp.click();
+    });
+    /** I11: Bekräfta i rutnätet. Rätt ruta blir grön, en fel vald ruta röd, och kortet flyttas i
+     *  lådschemat (bokfor) direkt. Sedan väntar kortet på Nästa. */
+    function bekraftaRuta(valtId) {
+      if (!aktuellt || bokfort || !rutnatAlt) return;
+      const svar = P.ordSvar(valtId, aktuellt.id);
+      const marken = P.svarsMarkering(rutnatAlt, valtId, aktuellt.id);
+      for (const m of document.querySelectorAll('#plugg-rutnat .rutmarke')) {
+        const x = marken[Number(m.dataset.ruta)];
+        m.classList.remove('vald');
+        m.classList.toggle('ratt', !!x && x.markering === 'ratt');
+        m.classList.toggle('fel', !!x && x.markering === 'fel');
+      }
+      for (const k of $('alternativ').querySelectorAll('button')) {
+        k.disabled = true;
+        const x = marken[Number(k.dataset.ruta)];
+        if (x && x.markering === 'ratt') { k.classList.add('ratt'); k.setAttribute('aria-label', k.textContent + ' (rätt svar)'); }
+        else if (x && x.markering === 'fel') { k.classList.add('fel'); k.setAttribute('aria-label', k.textContent + ' (ditt val, fel)'); }
+      }
+      const ratt = marken.find((x) => x.markering === 'ratt');
+      $('kortinstruktion').textContent = svar.ratt ? 'Rätt!' : `Fel, rätt svar är tecken ${ratt ? ratt.bokstav : ''}.`;
+      $('valj').hidden = true;
+      bokfor(svar.bedomning === 'kunde');
+      $('nastakort').hidden = false;
+      $('nastakort').focus();
     }
 
     // I7: recepten får kategorin ur omfang.json, så att felsvaren kan tas ur samma ämne.
@@ -704,7 +761,11 @@ import { TeckenRutnat } from '../motor/render3d.js';
         const alternativ = R.fyraAlternativ(aktuellt.id, Object.keys(recept), Math.random, receptKat);
         // I11: alla fyra tecknar samtidigt i rutnätet i stället för en uppspelning per knapp.
         const iRutnat = visaRutnat(alternativ);
-        if (iRutnat) $('kortinstruktion').textContent = 'Vilken figur, A–D, tecknar ordet? Tryck på den bokstaven och sedan på Välj.';
+        // I11: tryck på en ruta (eller bokstaven) och bekräfta. Knappen heter Bekräfta i rutnätet.
+        $('valj').textContent = iRutnat ? 'Bekräfta' : 'Välj';
+        if (iRutnat) $('kortinstruktion').textContent = rutnatStilla
+          ? 'Vilken figur, A–D, tecknar ordet? Tryck på en ruta för att se tecknet och sedan på Bekräfta.'
+          : 'Vilken figur, A–D, tecknar ordet? Tryck på en ruta eller bokstav och sedan på Bekräfta.';
         alternativ.forEach((id, i) => {
           const b = document.createElement('button');
           b.type = 'button'; b.className = 'sekundar';
@@ -837,7 +898,11 @@ import { TeckenRutnat } from '../motor/render3d.js';
       $('visaord').hidden = true;
       $('kortord').focus();
     });
-    $('valj').addEventListener('click', () => { if (vald) svara(vald === aktuellt.id); });
+    $('valj').addEventListener('click', () => {
+      if (!vald) return;
+      if (rutnatAlt && !$('plugg-rutnat').hidden) bekraftaRuta(vald); // I11: grön och röd, sedan Nästa
+      else svara(vald === aktuellt.id);
+    });
     $('nastakort').addEventListener('click', gaVidare);
     $('avbryt').addEventListener('click', sluta);
     $('fortsatt').addEventListener('click', () => {

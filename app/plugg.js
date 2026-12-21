@@ -103,6 +103,11 @@
  * Förstoring: forstoringsEtikett(bokstav) -> 'Förstora tecken A'; forstoringsKnappar(alternativ);
  * rutaVidPunkt(x, y, bredd, hojd) -> ruta 0–3 för dubbeltryck; prickarSyns({ webgl, visat, rutnat });
  * LANGSAM_FART är farten för Långsamt.
+ * Svar (I11): ett tryck på en ruta markerar den, Bekräfta skickar svaret (ordSvar) och
+ * svarsMarkering(alternativ, valtId, rattId) ger grön ('ratt') och röd ('fel') ruta.
+ * Minskad rörelse: minskadRorelse(window) läser prefers-reduced-motion. Då loopar ingen ruta:
+ * rutnatsListaStilla(alternativ, tidslinje, spelad, t, val) spelar bara den tryckta rutan en gång
+ * och enGangKlar(t, total) säger när slingan kan stanna. Utan WebGL: tecken-ord (riktningUtanWebGL).
  *
  * Sätter globalThis.PluggSkarm (webbläsaren: window.PluggSkarm) och module.exports.
  */
@@ -535,7 +540,51 @@
     return !!x.webgl && (!!x.visat || !!x.rutnat);
   }
 
+  // --- I11: svar med tryck och Bekräfta, och mindre rörelse i rutnätet. ---
+  /** Mediefrågan för minskad rörelse. */
+  const MINSKAD_RORELSE = '(prefers-reduced-motion: reduce)';
+
+  /** minskadRorelse(fonster) -> true när användaren vill ha minskad rörelse (matchMedia). */
+  function minskadRorelse(fonster) {
+    const w = fonster || (typeof window !== 'undefined' ? window : null);
+    try {
+      return !!(w && typeof w.matchMedia === 'function' && w.matchMedia(MINSKAD_RORELSE).matches);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /** rutnatsListaStilla(alternativ, tidslinje, spelad, t, val) -> listan till TeckenRutnat.visa med
+   *  minskad rörelse: ingen ruta loopar. Ruta spelad visar tecknet en gång (t, högst total), övriga står
+   *  stilla i början (t = 0). spelad = -1: alla står stilla. */
+  function rutnatsListaStilla(alternativ, tidslinje, spelad, t, val) {
+    return rutnatsAlternativ(alternativ).map((a) => {
+      const tl = typeof tidslinje === 'function' ? tidslinje(a.id) : null;
+      if (!tl) return null;
+      const v = typeof val === 'function' ? val(a.id) : val;
+      const tot = Number.isFinite(tl.total) && tl.total > 0 ? tl.total : 0;
+      const tid = a.ruta === spelad && Number.isFinite(t) && t > 0 ? Math.min(tot, t) : 0;
+      return { tl, t: tid, val: Object.assign({}, v || {}) };
+    });
+  }
+
+  /** enGangKlar(t, total) -> true när tecknet har spelats färdigt en gång (slingan kan stanna). */
+  function enGangKlar(t, total) {
+    if (!(Number.isFinite(total) && total > 0)) return true;
+    return Number.isFinite(t) && t >= total;
+  }
+
+  /** svarsMarkering(alternativ, valtId, rattId) -> [{ ruta, bokstav, markering }] efter Bekräfta:
+   *  'ratt' (grön) på rätt ruta, 'fel' (röd) på den valda rutan om den var fel, annars null. */
+  function svarsMarkering(alternativ, valtId, rattId) {
+    return rutnatsAlternativ(alternativ).map((a) => ({
+      ruta: a.ruta, bokstav: a.bokstav,
+      markering: a.id === rattId ? 'ratt' : a.id === valtId ? 'fel' : null,
+    }));
+  }
+
   const PluggSkarm = {
+    MINSKAD_RORELSE, minskadRorelse, rutnatsListaStilla, enGangKlar, svarsMarkering,
     LANGSAM_FART, forstoringsEtikett, forstoringsKnappar, rutaVidPunkt, prickarSyns,
     RUTNAT_BOKSTAVER, RUTNAT_PAUS, rutnatsAlternativ, loopTid, rutnatsLista,
     feedbackIndata, feedbackMal, sparaTeckenFeedback,
