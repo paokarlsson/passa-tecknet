@@ -79,3 +79,33 @@ test('lagring som kastar fel kraschar inte', () => {
   assert.doesNotThrow(() => { ny = I.spara(kastar, { fart: 0.5, vansterhant: true, ljud: true }); });
   assert.deepEqual(ny, { fart: 0.5, vansterhant: true, tecknare: null, ljud: true });
 });
+
+// Handen växlar i spelet i stället för att väljas.
+const S = require('../app/spel.js');
+const recept = Object.fromEntries('abcdef'.split('').map((k, i) => [k, { ord: k.toUpperCase(), form: 'f' + i }]));
+function handerPerSpelare(antal, rundor, mellan = (s) => s) {
+  let spel = S.nyttSpel({ recept, slump: S.skapaSlump(1), rundor, spelare: Array.from({ length: antal }, (_, i) => 'S' + i), statistikLagring: null });
+  const ut = Array.from({ length: antal }, () => '');
+  while (S.nastaFraga(spel)) {
+    ut[spel.fraga.spelare] += S.vansterhantFraga(spel) ? 'V' : 'H';
+    S.svara(spel, spel.fraga.tecken);
+    spel = mellan(spel);
+  }
+  return ut;
+}
+
+test('tecknaren växlar hand för varje spelare, oavsett antal spelare', () => {
+  assert.deepEqual(handerPerSpelare(1, 4), ['HVHV']);
+  assert.deepEqual(handerPerSpelare(2, 4), ['HVHV', 'VHVH']);
+  assert.deepEqual(handerPerSpelare(3, 4), ['HVHV', 'VHVH', 'HVHV']);
+});
+
+test('växlingen fortsätter när en sparad match läses in', () => {
+  const omlast = (spel) => S.laddaSpel(JSON.parse(JSON.stringify(S.sparaSpel(spel, 0))), { recept, slump: S.skapaSlump(2) });
+  assert.deepEqual(handerPerSpelare(2, 4, omlast), ['HVHV', 'VHVH']);
+});
+
+test('vansterhantFraga utan fråga ger högerhänt', () => {
+  assert.equal(S.vansterhantFraga(null), false);
+  assert.equal(S.vansterhantFraga({ fraga: null, spelare: [] }), false);
+});

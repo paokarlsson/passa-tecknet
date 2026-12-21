@@ -18,7 +18,7 @@ R10;Mikrointeraktioner, valfritt ljud och ikonerna på plats;Utseende och först
 B6;Fler handformer;Motorn;3 Innehåll;Måste;Pågår;L;De 30 vanligaste handformerna i lexikonet finns (i dag 19) och är kontrollerade i närbild.;B1
 B41;Regelgranskning en gång per regel;Motorn;2 Prototyp;Måste;Pågår;S;Varje öppen regelfråga i symboler.json är avgjord: regeln är märkt regel-ok med datum efter en titt på kontaktarket, eller rättad. En titt per regel och ark, aldrig per tecken. Antalet tittar loggas i produktionslogg.csv.;B29, B39
 P1;Namn och ikon;Lansering;4 Provspel;Bör;Att göra;S;Ett namn och en ikon som inte liknar andra appar.;
-L8;Inställningar, med vänsterhänt spegling;Appen och tekniken;2 Prototyp;Bör;AI klar;M;Fart, vänsterhänt, tecknare och ljud sparas på mobilen. Valet vänsterhänt speglar alla tecken i spelet och i Pluggkort.;L1
+L8;Inställningar, med vänsterhänt spegling;Appen och tekniken;2 Prototyp;Bör;AI klar;M;Fart, vänsterhänt, tecknare och ljud sparas på mobilen. I spelet växlar tecknaren mellan höger- och vänsterhänt för varje spelare. I Pluggkort speglar valet vänsterhänt alla tecken.;L1
 A8;Regler för varianter;Urval och ordlista;1 Grund;Måste;Pågår;S;En variant per tecken är vald, och datat säger vilken och varför. Granskarna får tycka till.;F1
 C7;Frågeansikte;Ansikte och kropp;2 Prototyp;Måste;AI klar;M;Ja/nej-frågor och frågeordsfrågor har sina ansikten, kontrollerade mot källa och tecknare.;C1, C2, F1
 D4;Frågemeningar;Meningar;3 Innehåll;Måste;AI klar;M;Tio vanliga frågor, som vad heter du och var bor du, med rätt ansikte.;D1, C7

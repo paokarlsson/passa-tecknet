@@ -333,7 +333,7 @@
       version: SPARVERSION,
       spelare: spel.spelare.map((s) => ({
         namn: s.namn, poang: s.poang, svit: s.svit, ratt: s.ratt,
-        liv: s.liv === undefined ? null : s.liv, ute: !!s.ute, frikort: s.frikort | 0,
+        liv: s.liv === undefined ? null : s.liv, ute: !!s.ute, frikort: s.frikort | 0, turer: s.turer | 0,
         ...(spel.nivaPerSpelare && s.grupp ? { grupp: s.grupp } : {}),
         ...(tolkaAlder(s.alder) !== null ? { alder: tolkaAlder(s.alder) } : {}),
       })),
@@ -395,6 +395,7 @@
       });
       spel.spelare = sl.map((s) => {
         const sp = { namn: s.namn, poang: s.poang, svit: s.svit, ratt: s.ratt, frikort: Math.floor(s.frikort) };
+        if (Number.isInteger(s.turer) && s.turer > 0) sp.turer = s.turer;
         if (harBomb) { sp.liv = Math.floor(s.liv); sp.ute = !!s.ute || sp.liv === 0; }
         if (spel.nivaPerSpelare) sp.grupp = giltigGrupp(s.grupp);
         if (tolkaAlder(s.alder) !== null) sp.alder = tolkaAlder(s.alder);
@@ -456,7 +457,20 @@
     };
     spel.svit = spel.spelare[spel.tur].svit;
     spel.runda += 1;
+    const sp = spel.spelare[spel.tur];
+    sp.turer = (sp.turer || 0) + 1;
     return spel.fraga;
+  }
+
+  /**
+   * Ska tecknaren vara vänsterhänt i den här frågan? Handen växlar för varje spelare för sig, så att
+   * alla ser båda även när antalet spelare är jämnt. Spelarna börjar på varsin hand: första höger.
+   */
+  function vansterhantFraga(spel) {
+    const f = spel && spel.fraga;
+    const sp = f && spel.spelare[f.spelare];
+    if (!sp) return false;
+    return (Math.max(1, sp.turer || 0) - 1 + f.spelare) % 2 === 1;
   }
 
   /** J2: tecknen som får vara med i leken för spelets nivå. */
@@ -817,7 +831,7 @@
     NIVAGRUPPER, nivaForGrupp, sparaSpelarniva, lasSpelarniva, sparaGrupp, laddaGrupp, NIVANYCKEL, sattNivaForTur,
     arUtkast, lexikonLank, filtreraUtkast, LEXIKON_BAS,
     SVARIGHET, svarighetTabell, svarighetForNiva, lekForNiva, nivaHint,
-    skapaSlump, likhet, kategoriKarta, nivaForTecken, teckenTillNiva, nivaText, sorteraPaNiva, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, seIgen, svara,
+    skapaSlump, likhet, kategoriKarta, nivaForTecken, teckenTillNiva, nivaText, sorteraPaNiva, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, vansterhantFraga, seIgen, svara,
     aktuellSpelare, nastaSpelare, topplista, topplisteRader,
     anvandFrikort, sparaSpel, laddaSpel, SPARVERSION,
     TIDSGRANSER, TIDSGRANS_NYCKEL, tolkaTidsgrans, sparaTidsgrans, laddaTidsgrans,
