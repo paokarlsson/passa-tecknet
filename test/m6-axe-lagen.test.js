@@ -89,6 +89,7 @@ async function korAxe(sida, skarm, vy) {
 /** Öppnar startskärmen, fyller i spelarna och väljer sort. */
 async function oppnaStart(sida, { namn = ['Anna', 'Bo'], sort } = {}) {
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel'); // K-0115: formuläret visas först efter tryck på Passa tecknet
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
   while ((await sida.locator('#namnlista input[type="text"]').count()) < namn.length) await sida.click('#laggTill');

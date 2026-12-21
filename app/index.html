@@ -12,7 +12,8 @@
 <link rel="apple-touch-icon" href="ikoner/ikon-192.png">
 <link rel="stylesheet" href="design.css">
 <style>
-#start > .ingress{text-align:center;margin-top:calc(-1 * var(--s-2))}
+#spelinstallning > .ingress{text-align:center;margin-top:var(--s-2)}
+#tillbaka-start{display:flex;width:100%}
 .kort h2{font-size:var(--t-2);margin:0 0 var(--s-2)}
 #niva-val{text-align:left}
 /* R6 (sprint 72): antal tecken att lära på pluggkortet, under lägestexten. */
@@ -114,12 +115,13 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <button id="laddaOm" class="stor" type="button">Ladda om</button>
   </div>
   <div id="start" hidden>
+    <!-- K-0115: startskärmen visar bara korten. Spelarformuläret ligger i #spelinstallning och visas efter tryck på Passa tecknet. -->
+    <div id="startkort">
     <section id="fortsatt-kort" class="kort" aria-labelledby="fortsatt-rubrik" hidden>
       <h2 id="fortsatt-rubrik">Pausad match</h2>
       <p id="fortsatt-text">En match är sparad i den här mobilen.</p>
       <button id="fortsatt" class="stor" type="button">Fortsätt match</button>
     </section>
-    <p class="ingress">Ett sällskapsspel med en mobil. En tecknare visar ett tecken, och ni gissar i tur och ordning vad det betyder.</p>
     <!-- M6: synlig länk till sidan Om. -->
     <p class="om-lank"><a id="om-lank" href="./om.html">Om Passa tecknet</a></p>
     <!-- R6 (sprint 71): två lägeskort i klistermärkesstil. Spelet först och störst, pluggläget under Plugga själv. -->
@@ -137,8 +139,12 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <span class="lageantal" id="plugg-antal">… tecken att lära</span>
       </a>
     </nav>
+    </div>
+    <div id="spelinstallning" hidden>
+    <button id="tillbaka-start" class="sekundar" type="button">Tillbaka till startskärmen</button>
+    <p class="ingress">Ett sällskapsspel med en mobil. En tecknare visar ett tecken, och ni gissar i tur och ordning vad det betyder.</p>
     <section class="kort" aria-labelledby="spelare-rubrik">
-      <h2 id="spelare-rubrik">Spelare</h2>
+      <h2 id="spelare-rubrik" tabindex="-1">Spelare</h2>
       <p>Skriv in 1–8 spelare. Ni turas om runt bordet.</p>
       <ol id="namnlista"></ol>
       <!-- R6: mall för nivåvalet på varje spelarrad. Knapparna fylls i från S.NIVAGRUPPER. -->
@@ -181,6 +187,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       </fieldset>
     </section>
     <div id="starta-fot"><button id="starta" class="stor" type="button">Starta</button></div>
+    </div>
   </div>
   <div id="passa" hidden>
    <div class="kort">
@@ -1013,13 +1020,21 @@ function starta() {
     $('namnlista').replaceChildren();
     const forval = namn.length ? namn : ['', ''];
     for (const n of forval) laggTillFalt(n);
+    $('spelinstallning').hidden = true; // K-0115: tillbaka till korten
+    $('startkort').hidden = false;
     visaVy('start');
   }
   // R6: spelkortet leder till spelarinställningen.
+  // K-0115: formuläret visas först efter tryck på Passa tecknet; hidden döljer det för skärmläsare.
   $('lage-spel').addEventListener('click', () => {
-    $('spelare-rubrik').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    const forsta = $('namnlista').querySelector('input');
-    if (forsta) forsta.focus({ preventScroll: true });
+    $('startkort').hidden = true;
+    $('spelinstallning').hidden = false;
+    $('spelare-rubrik').focus();
+  });
+  $('tillbaka-start').addEventListener('click', () => {
+    $('spelinstallning').hidden = true;
+    $('startkort').hidden = false;
+    $('lage-spel').focus();
   });
   $('laggTill').addEventListener('click', () => { const i = laggTillFalt(); if (i) i.focus(); });
   $('starta').addEventListener('click', () => {

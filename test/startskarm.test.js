@@ -34,6 +34,40 @@ test('R6: två lägeskort, Passa tecknet gult och först, Pluggkort lila under P
   assert.match(html, /\$\('lage-spel'\)\.addEventListener\('click'[\s\S]{0,200}spelare-rubrik/);
 });
 
+// K-0115: formuläret ligger i en behållare med hidden och visas först efter tryck på Passa tecknet.
+test('K-0115: spelarformuläret ligger i #spelinstallning med hidden, tillbakaknappen överst', () => {
+  const m = /<div id="spelinstallning" hidden>([\s\S]*?)<\/div>\s*<\/div>\s*<div id="passa"/.exec(html);
+  assert.ok(m, '#spelinstallning med hidden ska avsluta #start');
+  const inne = m[1];
+  assert.match(inne.trimStart(), /^<button id="tillbaka-start"[^>]*type="button">Tillbaka till startskärmen<\/button>/);
+  for (const id of ['spelare-rubrik', 'namnlista', 'laggTill', 'niva-val', 'sort', 'doljUtkast', 'installningar', 'starta-fot', 'starta']) {
+    assert.ok(inne.includes(`id="${id}"`), `#${id} ska ligga i behållaren`);
+  }
+  assert.match(inne, /<h2 id="spelare-rubrik" tabindex="-1">/);
+  assert.match(inne, /class="ingress"/, 'ingressen döljs tillsammans med formuläret');
+  // Korten ligger utanför behållaren och är inte dolda från början (Pausad match undantaget).
+  const utanfor = start.slice(0, start.indexOf('<div id="spelinstallning"'));
+  for (const id of ['lage-spel', 'om-lank', 'plugg-antal']) assert.ok(utanfor.includes(`id="${id}"`), `#${id} ska ligga utanför behållaren`);
+  assert.match(utanfor, /<section id="fortsatt-kort"[^>]*hidden>/);
+  assert.match(utanfor, /<div id="startkort">/);
+  assert.doesNotMatch(utanfor, /id="startkort"[^>]*hidden/);
+});
+
+test('K-0115: Passa tecknet visar formuläret och flyttar fokus; Tillbaka döljer det och fokuserar Passa tecknet', () => {
+  const till = /\$\('lage-spel'\)\.addEventListener\('click', \(\) => \{([\s\S]*?)\n  \}\);/.exec(html);
+  assert.ok(till, 'lyssnare på #lage-spel saknas');
+  assert.match(till[1], /\$\('spelinstallning'\)\.hidden = false/);
+  assert.match(till[1], /\$\('startkort'\)\.hidden = true/);
+  assert.match(till[1], /\$\('spelare-rubrik'\)\.focus\(\)/);
+  const tillbaka = /\$\('tillbaka-start'\)\.addEventListener\('click', \(\) => \{([\s\S]*?)\n  \}\);/.exec(html);
+  assert.ok(tillbaka, 'lyssnare på #tillbaka-start saknas');
+  assert.match(tillbaka[1], /\$\('spelinstallning'\)\.hidden = true/);
+  assert.match(tillbaka[1], /\$\('startkort'\)\.hidden = false/);
+  assert.match(tillbaka[1], /\$\('lage-spel'\)\.focus\(\)/);
+  // Nya spelare går tillbaka till korten.
+  assert.match(html, /\$\('spelinstallning'\)\.hidden = true; \/\/ K-0115/);
+});
+
 test('R6: spelarraderna är vita kort i fyrfärgsrytm', () => {
   assert.match(html, /li\.className = 'spelare'/);
   for (const [n, farg] of [[1, 'sol'], [2, 'mint'], [3, 'lila'], [4, 'korall']]) {
