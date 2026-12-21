@@ -107,7 +107,7 @@ const SKYDDADE = [...BOKFORING, 'planering/prognos.csv', 'planering/prognoslogg.
 const LANKAR = ['node_modules', 'lexicon-data.csv'];
 const UTV_VERKTYG = ['Read', 'Edit', 'Write', 'Bash', 'Glob', 'Grep'];
 const UTV_TILLAT = ['Bash(node:*)', 'Bash(npm run:*)', 'Bash(npm test:*)', 'Bash(python3 verktyg/:*)',
-  'Bash(git status:*)', 'Bash(git diff:*)', 'Bash(git log:*)'];
+  'Bash(git status:*)', 'Bash(git diff:*)', 'Bash(git log:*)', 'Bash(git rm:*)'];
 const TAGLOGG = 'planering/taglogg.csv';
 const TAGLOGG_FALT = ['korning', 'tag', 'tid', 'nya_punkter', 'commit', 'tester', 'push', 'ci_forra', 'tokens', 'usd'];
 
@@ -255,7 +255,7 @@ Regler
 - Skriv eller uppdatera tester så att varje kriterium under Klart när kontrolleras.
 - Kör tester så här: node verktyg/testa.mjs test/<fil>.test.js. Flera filer går att ange. Utskriften visar bara det som faller.
 - Kör inte hela sviten. Det gör tåget efter dig. Ett kriterium om att hela sviten eller npm test ska vara grön räknas som uppfyllt när dina egna tester är gröna.
-- Bash tar ett kommando per anrop. Pipes, &&, semikolon och omdirigeringar nekas. Tillåtet är node, npm run, npm test, python3 verktyg/, git status, git diff och git log. Läs och sök med Read, Grep och Glob.
+- Bash tar ett kommando per anrop. Pipes, &&, semikolon och omdirigeringar nekas. Tillåtet är node, npm run, npm test, python3 verktyg/, git status, git diff, git log och git rm. Radera filer med git rm <fil>. Läs och sök med Read, Grep och Glob.
 - Committa och pusha inte. Det gör tåget när testerna är gröna.
 - Ändra inte planering/ko.json, planering/taglogg.csv, planering/manniska.md, planering/prognos.csv, planering/prognoslogg.csv eller docs/backlogg.csv och docs/backlogg.md. Sådana ändringar tas bort.
 - Arbeta i få och stora steg: läs det du behöver, gör ändringarna och kör testerna. Läs inte filer som punkten inte rör.

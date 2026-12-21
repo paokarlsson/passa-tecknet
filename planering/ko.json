@@ -4680,6 +4680,88 @@
    "slut": "2026-12-21T14:07:20.034Z"
   },
   {
+   "id": "K-0114",
+   "titel": "Ta bort Hemligt uppdrag och lägesvalet, så att bara Passa tecknet finns kvar",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "Produktägaren (planering/onskemal.md, 13:45): spelet ska bara ha läget Passa tecknet. Stafett och Viskleken är redan borttagna (K-0107). Kvar är Hemligt uppdrag. Ett tidigare försök (K-0108) kunde inte radera filerna. Nu står de i filer: radera dem med git rm.\n\n1. app/index.html: ta bort lägesvalet <label for=\"lage\">, <select id=\"lage\"> och hinten #lage-text i #niva-val (runt rad 152–159). Ta bort vyn <div id=\"hemligt\"> (rad ~260–283), <script src=\"./hemligt.js\">, 'hemligt' i VYER (rad ~400), hela G10-blocket (Hm, startaHemligt, hemligtPassa och så vidare, rad ~1223–1335) och grenen arHemligt i Starta (rad ~1738–1745). Ta också bort nollställningen av hemligt vid Fortsätt match (rad ~1760). Starta ska alltid starta Passa tecknet.\n2. app/sw.js: ta bort './hemligt.js' ur cachelistan.\n3. Radera app/hemligt.js, test/g10-hemligt.test.js och test/g10-spel.test.js.\n4. Sparade matcher: en sparad match med lage 'hemligt', 'stafett' eller 'viskleken' öppnas som Passa tecknet utan fel. Se app/spel.js rad ~50 (sa.lage) och var index.html läser den sparade matchen. Okända lägen ignoreras eller sätts till passa.\n5. Rätta test/m6-axe-lagen.test.js (ta bort delarna för Hemligt uppdrag; finns inget läge kvar att testa kan filen raderas) och test/startskarm.test.js (rad 51–56 tillåter <select id=\"lage\">; nu ska bara sort finnas). Skriv test/ett-lage.test.js som text- och modultest. Radera app/hemligt.js, test/g10-hemligt.test.js och test/g10-spel.test.js med git rm <fil> (tillåtet nu).",
+   "klart_nar": [
+    "app/hemligt.js, test/g10-hemligt.test.js och test/g10-spel.test.js finns inte, och varken app/index.html eller app/sw.js nämner hemligt.js, Hm. eller id=\"lage\"",
+    "test/ett-lage.test.js kontrollerar att index.html saknar lägesval och vyn #hemligt och att sw.js saknar de borttagna modulerna",
+    "test/ett-lage.test.js visar att en sparad match med lage 'hemligt' eller 'stafett' tolkas som Passa tecknet utan undantag"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sw.js",
+    "app/spel.js",
+    "app/hemligt.js",
+    "test/g10-hemligt.test.js",
+    "test/g10-spel.test.js",
+    "test/m6-axe-lagen.test.js",
+    "test/startskarm.test.js",
+    "test/ett-lage.test.js"
+   ],
+   "tester": [
+    "test/ett-lage.test.js",
+    "test/startskarm.test.js",
+    "test/m6-axe-lagen.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:59:49.627Z",
+   "modell": "sonnet",
+   "varv": 95,
+   "usd": 0.8639,
+   "tokens": {
+    "in": 78,
+    "skapad": 102118,
+    "last": 1449854,
+    "ut": 31030
+   },
+   "start": "2026-12-21T14:09:01.380Z",
+   "spar": 1,
+   "slut": "2026-12-21T14:10:54.315Z"
+  },
+  {
+   "id": "K-0115",
+   "titel": "Startskärm del 2: spelarformuläret syns först efter tryck på Passa tecknet",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "Produktägaren (planering/onskemal.md, 13:47): startskärmen i app/index.html ska bara visa rubriken, länken Om (#om-lank), kortet Passa tecknet (#lage-spel) och kortet Pluggkort. Kortet Pausad match (#fortsatt-kort) får stå kvar som i dag, alltså bara när en match är sparad. Ingressen döljs tillsammans med formuläret.\n\nLägg sektionen Spelare, #niva-val (sort, Dölj utkast, inställningar) och #starta-fot i en gemensam behållare med hidden, till exempel <div id=\"spelinstallning\" hidden>. Klicklyssnaren på #lage-spel (den som test/startskarm.test.js rad 34 kräver ska nå spelare-rubrik) visar behållaren, döljer korten och flyttar fokus till #spelare-rubrik (ge den tabindex=\"-1\"). Lägg överst i behållaren en knapp Tillbaka till startskärmen. Den döljer formuläret, visar korten igen och flyttar fokus till #lage-spel. Använd hidden, inte bara CSS, så att skärmläsare inte når det dolda.\n\nSpelets Playwright-tester trycker redan på #lage-spel (K-0111). Kontrollera att test/m6-axe.test.js fortfarande fungerar, och rätta den om den förutsätter att formuläret syns direkt.",
+   "klart_nar": [
+    "När index.html laddas är #spelare-rubrik, #sort och #starta dolda (hidden), och #lage-spel, #om-lank och Pluggkortet syns",
+    "Klick på #lage-spel visar formuläret och ger #spelare-rubrik fokus",
+    "Knappen Tillbaka till startskärmen döljer formuläret igen och ger #lage-spel fokus",
+    "test/startskarm.test.js har textkontroller för behållaren och tillbakaknappen, och test/startskarm-spel.test.js kör flödet i Playwright (hoppas över som de andra Playwright-testerna när Playwright saknas)"
+   ],
+   "filer": [
+    "app/index.html",
+    "test/startskarm.test.js",
+    "test/startskarm-spel.test.js",
+    "test/m6-axe.test.js"
+   ],
+   "tester": [
+    "test/startskarm.test.js",
+    "test/startskarm-spel.test.js",
+    "test/m6-axe.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [
+    "K-0114"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:59:49.627Z"
+  },
+  {
    "id": "K-0119",
    "titel": "G8: en sparad match med Bokstavera eller en annan rundsort raderas vid omladdning",
    "backlogg": [
@@ -4771,89 +4853,6 @@
    "skapad": "2026-12-21T14:15:19.420Z"
   },
   {
-   "id": "K-0115",
-   "titel": "Startskärm del 2: spelarformuläret syns först efter tryck på Passa tecknet",
-   "backlogg": [
-    "M6"
-   ],
-   "beskrivning": "Produktägaren (planering/onskemal.md, 13:47): startskärmen i app/index.html ska bara visa rubriken, länken Om (#om-lank), kortet Passa tecknet (#lage-spel) och kortet Pluggkort. Kortet Pausad match (#fortsatt-kort) får stå kvar som i dag, alltså bara när en match är sparad. Ingressen döljs tillsammans med formuläret.\n\nLägg sektionen Spelare, #niva-val (sort, Dölj utkast, inställningar) och #starta-fot i en gemensam behållare med hidden, till exempel <div id=\"spelinstallning\" hidden>. Klicklyssnaren på #lage-spel (den som test/startskarm.test.js rad 34 kräver ska nå spelare-rubrik) visar behållaren, döljer korten och flyttar fokus till #spelare-rubrik (ge den tabindex=\"-1\"). Lägg överst i behållaren en knapp Tillbaka till startskärmen. Den döljer formuläret, visar korten igen och flyttar fokus till #lage-spel. Använd hidden, inte bara CSS, så att skärmläsare inte når det dolda.\n\nSpelets Playwright-tester trycker redan på #lage-spel (K-0111). Kontrollera att test/m6-axe.test.js fortfarande fungerar, och rätta den om den förutsätter att formuläret syns direkt.",
-   "klart_nar": [
-    "När index.html laddas är #spelare-rubrik, #sort och #starta dolda (hidden), och #lage-spel, #om-lank och Pluggkortet syns",
-    "Klick på #lage-spel visar formuläret och ger #spelare-rubrik fokus",
-    "Knappen Tillbaka till startskärmen döljer formuläret igen och ger #lage-spel fokus",
-    "test/startskarm.test.js har textkontroller för behållaren och tillbakaknappen, och test/startskarm-spel.test.js kör flödet i Playwright (hoppas över som de andra Playwright-testerna när Playwright saknas)"
-   ],
-   "filer": [
-    "app/index.html",
-    "test/startskarm.test.js",
-    "test/startskarm-spel.test.js",
-    "test/m6-axe.test.js"
-   ],
-   "tester": [
-    "test/startskarm.test.js",
-    "test/startskarm-spel.test.js",
-    "test/m6-axe.test.js"
-   ],
-   "storlek_min": 7,
-   "svar": false,
-   "efter": [
-    "K-0114"
-   ],
-   "status": "redo",
-   "forsok": 0,
-   "kalla": "projektledare",
-   "skapad": "2026-12-21T13:59:49.627Z"
-  },
-  {
-   "id": "K-0114",
-   "titel": "Ta bort Hemligt uppdrag och lägesvalet, så att bara Passa tecknet finns kvar",
-   "backlogg": [
-    "M6"
-   ],
-   "beskrivning": "Produktägaren (planering/onskemal.md, 13:45): spelet ska bara ha läget Passa tecknet. Stafett och Viskleken är redan borttagna (K-0107). Kvar är Hemligt uppdrag. Ett tidigare försök (K-0108) kunde inte radera filerna. Nu står de i filer: radera dem med git rm.\n\n1. app/index.html: ta bort lägesvalet <label for=\"lage\">, <select id=\"lage\"> och hinten #lage-text i #niva-val (runt rad 152–159). Ta bort vyn <div id=\"hemligt\"> (rad ~260–283), <script src=\"./hemligt.js\">, 'hemligt' i VYER (rad ~400), hela G10-blocket (Hm, startaHemligt, hemligtPassa och så vidare, rad ~1223–1335) och grenen arHemligt i Starta (rad ~1738–1745). Ta också bort nollställningen av hemligt vid Fortsätt match (rad ~1760). Starta ska alltid starta Passa tecknet.\n2. app/sw.js: ta bort './hemligt.js' ur cachelistan.\n3. Radera app/hemligt.js, test/g10-hemligt.test.js och test/g10-spel.test.js.\n4. Sparade matcher: en sparad match med lage 'hemligt', 'stafett' eller 'viskleken' öppnas som Passa tecknet utan fel. Se app/spel.js rad ~50 (sa.lage) och var index.html läser den sparade matchen. Okända lägen ignoreras eller sätts till passa.\n5. Rätta test/m6-axe-lagen.test.js (ta bort delarna för Hemligt uppdrag; finns inget läge kvar att testa kan filen raderas) och test/startskarm.test.js (rad 51–56 tillåter <select id=\"lage\">; nu ska bara sort finnas). Skriv test/ett-lage.test.js som text- och modultest.",
-   "klart_nar": [
-    "app/hemligt.js, test/g10-hemligt.test.js och test/g10-spel.test.js finns inte, och varken app/index.html eller app/sw.js nämner hemligt.js, Hm. eller id=\"lage\"",
-    "test/ett-lage.test.js kontrollerar att index.html saknar lägesval och vyn #hemligt och att sw.js saknar de borttagna modulerna",
-    "test/ett-lage.test.js visar att en sparad match med lage 'hemligt' eller 'stafett' tolkas som Passa tecknet utan undantag"
-   ],
-   "filer": [
-    "app/index.html",
-    "app/sw.js",
-    "app/spel.js",
-    "app/hemligt.js",
-    "test/g10-hemligt.test.js",
-    "test/g10-spel.test.js",
-    "test/m6-axe-lagen.test.js",
-    "test/startskarm.test.js",
-    "test/ett-lage.test.js"
-   ],
-   "tester": [
-    "test/ett-lage.test.js",
-    "test/startskarm.test.js",
-    "test/m6-axe-lagen.test.js"
-   ],
-   "storlek_min": 8,
-   "svar": false,
-   "efter": [],
-   "status": "misslyckad",
-   "forsok": 2,
-   "kalla": "projektledare",
-   "skapad": "2026-12-21T13:59:49.627Z",
-   "modell": "sonnet",
-   "not": "Utvecklaren hade inget att leverera: Jag tog bort lägesvalet, vyn #hemligt, G10-blocket, arHemligt-grenen och nollställningen vid Fortsätt match ur index.html, och './hemligt.js' ur sw.js. Jag rättade startskarm.test.js och m6-axe-lagen.test.js och skrev test/ett-lage.test.js. Där tolkas sparade matcher med lage 'hemligt', 'stafett', 'viskleken' eller okänt värde som Passa tecknet utan fel; 26 av 27 test är gröna. Det som faller är testet \"modulfilen och dess tester är raderade\", eftersom `git rm` nekades i den här sessionen. Tre filer är inte raderade: app/hemligt.js, test/g10-hemligt.test.js och test/g10-spel.test.js. Kör `git…",
-   "varv": 95,
-   "usd": 0.8639,
-   "tokens": {
-    "in": 78,
-    "skapad": 102118,
-    "last": 1449854,
-    "ut": 31030
-   },
-   "start": "2026-12-21T14:09:01.380Z",
-   "spar": 1,
-   "slut": "2026-12-21T14:10:54.315Z"
-  },
-  {
    "id": "K-0112",
    "titel": "Startskärm del 2: Spelare, inställningar och Starta syns först efter att man har tryckt på Passa tecknet",
    "backlogg": [
@@ -4883,10 +4882,11 @@
     "K-0108",
     "K-0111"
    ],
-   "status": "redo",
+   "status": "struken",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:53:55.131Z"
+   "skapad": "2026-12-21T13:53:55.131Z",
+   "not": "Dubblett av K-0115 (Claude 2026-12-21)."
   },
   {
    "id": "K-0111",
