@@ -62,7 +62,7 @@ test('D1: saknade fält och okända fält ger fel', () => {
 });
 
 test('D1: tidslinjen kedjar tecknen och huvudspåret täcker spannet', () => {
-  const m = giltig();
+  const m = Object.assign(giltig(), { paus: [], slut: 0 });   // D6: utan rytm är det ren kedja
   const tl = Mening.tidslinje(m);
   const k = Tecken.kedja(m.tecken.map((id) => recept[id]));
   // Samma tecken glider ihop som i kedja: samma delar och total, mindre än summan av kompilera.

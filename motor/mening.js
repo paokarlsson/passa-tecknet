@@ -8,8 +8,10 @@
  * D2: ett tecken kan också vara { id, stall, plats } (ställer referenten stall på platsen) eller
  * { id, referent } (pekar på en referent som ställts tidigare). Platserna finns i PLATSER.
  * D3: ett riktat verb är { id, fran, till } med två platser; handen går från den ena till den andra.
+ * D6: paus?: [{ fore, tid }] ger en paus före tecknet fore; slut?: sekunder extra håll på sista
+ * tecknet. Utan angivelse gäller PAUS före sista tecknet (minst tre tecken) och SLUT.
  * Kräver motor/engine.js (root.Tecken). Sätter root.Mening = { valideraMening, valideraAlla,
- * tidslinje, SPAR, RAMP, PLATSER } och module.exports i Node.
+ * tidslinje, rytm, SPAR, RAMP, PLATSER, PAUS, SLUT, MAXPAUS, MAXSLUT } och module.exports i Node.
  */
 (function (root) {
   const T = root.Tecken || (typeof require === 'function' ? (require('./engine.js'), root.Tecken) : null);
@@ -28,6 +30,48 @@
   }
   const egen = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const heltal = (x) => typeof x === 'number' && Number.isInteger(x);
+  // D6: rytm. Standard är en kort paus före sista tecknet (sista frasen) när meningen har minst
+  // tre tecken, och ett lite längre håll på sista tecknet.
+  const PAUS = 0.15, SLUT = 0.25, MAXPAUS = 1, MAXSLUT = 1;
+  const giltigTid = (x, max, nollOk) => typeof x === 'number' && Number.isFinite(x) && (nollOk ? x >= 0 : x > 0) && x <= max;
+  /** Pauserna och slutet som gäller för meningen, med standardvärden när inget anges. */
+  function rytm(m) {
+    const n = m.tecken.length;
+    const paus = m.paus !== undefined ? m.paus.map((p) => ({ fore: p.fore, tid: p.tid }))
+      : n >= 3 ? [{ fore: n - 1, tid: PAUS }] : [];
+    return { paus: paus.sort((a, b) => a.fore - b.fore), slut: m.slut !== undefined ? m.slut : SLUT };
+  }
+  // Skjuter allt efter tiden c framåt med d sekunder. Händerna får en extra nyckel så att de
+  // står still i c under hela pausen; övriga spår sträcks ut över pausen.
+  function forskjut(tl, c, d) {
+    if (!(d > 0)) return;
+    const flytta = (t) => (t > c + 1e-9 ? t + d : t);
+    const spar = (arr, hand) => {
+      if (!Array.isArray(arr)) return arr;
+      const ut = arr.map((n) => Object.assign({}, n, { t: flytta(n.t) }));
+      if (hand) {
+        const p = T.poseVid(arr, c);
+        const still = Object.assign({}, p, { t: c, mjuk: 'io' });
+        if (!arr.some((n) => Math.abs(n.t - c) < 1e-9)) ut.push(still);
+        ut.push(Object.assign({}, still, { t: c + d }));
+        ut.sort((x, y) => x.t - y.t);
+      }
+      for (const k of Object.keys(arr)) if (isNaN(k)) ut[k] = arr[k];
+      if (Array.isArray(arr.svang)) ut.svang = arr.svang.map((s) => Object.assign({}, s, { a: flytta(s.a), b: flytta(s.b) }));
+      return ut;
+    };
+    const kropp = Array.isArray(tl.kropp) ? spar(tl.kropp) : null;
+    for (const f of ['H', 'V']) {
+      tl[f] = spar(tl[f], true);
+      if (tl[f].kropp && kropp) tl[f].kropp = kropp;
+    }
+    for (const f of ['mun', 'bryn', 'huvud', 'blick']) tl[f] = spar(tl[f]);
+    if (kropp) tl.kropp = kropp;
+    tl.delar = tl.delar.map((del) => Object.assign({}, del, { start: flytta(del.start), slagStart: flytta(del.slagStart), slagSlut: flytta(del.slagSlut) }));
+    tl.slagStart = flytta(tl.slagStart);
+    tl.slagSlut = flytta(tl.slagSlut);
+    tl.total += d;
+  }
 
   // D2: platser i rummet framför tecknaren, ur TECKNARENS synvinkel som i receptens håll
   // (vänster = +x, fram = +z). Riktningen är en enhetsvektor från bröstet ut mot platsen.
@@ -89,7 +133,27 @@
     }
     const n = Array.isArray(m.tecken) ? m.tecken.length : 0;
     for (const k of Object.keys(m)) {
-      if (!['id', 'svenska', 'tecken', 'ansikte', 'huvud', 'blick'].includes(k)) f(`${k}: okänt fält`);
+      if (!['id', 'svenska', 'tecken', 'ansikte', 'huvud', 'blick', 'paus', 'slut'].includes(k)) f(`${k}: okänt fält`);
+    }
+    // D6: paus = [{ fore: i, tid }] mellan tecken i − 1 och i; slut = extra håll på sista tecknet.
+    if (m.paus !== undefined) {
+      if (!Array.isArray(m.paus)) f('paus: måste vara en lista med { fore, tid }');
+      else {
+        const sedda = new Set();
+        m.paus.forEach((p, i) => {
+          const v = `paus[${i}]`;
+          if (!p || typeof p !== 'object' || Array.isArray(p)) { f(`${v}: måste vara ett objekt { fore, tid }`); return; }
+          for (const k of Object.keys(p)) if (!['fore', 'tid'].includes(k)) f(`${v}.${k}: okänt fält`);
+          if (!heltal(p.fore) || p.fore < 1 || p.fore >= n) {
+            f(`${v}.fore: måste vara ett heltal 1–${n - 1} (pausen ligger före tecknet med det indexet), fick ${p.fore}`);
+          } else if (sedda.has(p.fore)) f(`${v}.fore: det finns redan en paus före tecken ${p.fore}`);
+          else sedda.add(p.fore);
+          if (!giltigTid(p.tid, MAXPAUS, false)) f(`${v}.tid: måste vara ett tal större än 0 och högst ${MAXPAUS} sekunder, fick ${p.tid}`);
+        });
+      }
+    }
+    if (m.slut !== undefined && !giltigTid(m.slut, MAXSLUT, true)) {
+      f(`slut: måste vara ett tal 0–${MAXSLUT} sekunder, fick ${m.slut}`);
     }
     for (const [spar, def] of Object.entries(SPAR)) {
       if (m[spar] === undefined) continue;
@@ -170,6 +234,12 @@
       if (plats) riktningar[i] = PLATSER[plats];
     });
     const tl = T.kedja(lista, Object.assign({}, val, { platser: riktningar }));
+    // D6: pauser läggs i slutet av föregående tecknets håll, innan övergången börjar.
+    // Det förlängda slutet läggs direkt efter sista tecknets slag, så att hållet varar längre.
+    const ry = rytm(m);
+    for (const p of ry.paus.slice().reverse()) forskjut(tl, tl.delar[p.fore].start - tl.overgang, p.tid);
+    forskjut(tl, tl.delar[tl.delar.length - 1].slagSlut, ry.slut);
+    tl.rytm = ry;
     // D3: riktade verb flyttar högerhanden från platsen fran till platsen till under slaget.
     const riktade = [];
     m.tecken.forEach((t, i) => {
@@ -252,7 +322,7 @@
     return H;
   }
 
-  const api = { valideraMening, valideraAlla, tidslinje, SPAR, RAMP, PLATSER };
+  const api = { valideraMening, valideraAlla, tidslinje, rytm, SPAR, RAMP, PLATSER, PAUS, SLUT, MAXPAUS, MAXSLUT };
   root.Mening = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

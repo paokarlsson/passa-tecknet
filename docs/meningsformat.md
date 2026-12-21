@@ -13,6 +13,8 @@ kontrollerar fälten och ger svenska fel med sökväg, till exempel
 | `ansikte` | nej | lista med spann; lägen ur `BRYNLAGE` (`neutral`, `lyft`, `sank`, `ihop`, `lyft+ihop`, `sank+ihop`) |
 | `huvud` | nej | lista med spann; lägen ur `HUVUDLAGE` (`neutral`, `nick`, `skaka`, `luta-vanster`, `luta-hoger`, `fram`, `fram-nick`, `bak`) |
 | `blick` | nej | lista med spann; lägen ur `BLICKLAGE` (`betraktare`, `upp`, `ner`, `vanster`, `hoger`, `fram-vanster`, `fram-hoger`, `hand-hoger`, `hand-vanster`, `hander`) |
+| `paus` | nej | lista med pauser `{ "fore": i, "tid": s }` mellan tecken, se Rytm och pauser (D6) |
+| `slut` | nej | sekunder extra håll på sista tecknet, se Rytm och pauser (D6) |
 
 ## Spann
 
@@ -31,7 +33,7 @@ Ett spann är `{ "lage": namn, "fran": i, "till": j }`. `fran` och `till` är in
 ## Tidslinje
 
 `Mening.tidslinje(mening)` kedjar tecknen med `Tecken.kedja` (B13), så att de glider ihop utan
-vila emellan. Ett spann gäller från tecknet `fran`:s slagstart till tecknet `till`:s slagslut och
+vila emellan (utom pauserna i D6). Ett spann gäller från tecknet `fran`:s slagstart till tecknet `till`:s slagslut och
 tonas in och ut på 0,12 s. Inom spannet ersätter meningens läge tecknens egna lägen; utanför
 behålls tecknens egna spår. Huvudets rörelselägen (`nick`, `skaka`) byggs med `Tecken.frasHuvud`
 (C8) och ligger i `huvud.svang`. Tidslinjen får också `mening` (id) och `spann` med tiderna i sekunder.
@@ -106,5 +108,38 @@ uppgifter ligger i `delar[index].riktning`.
   "id": "mamma-komma-hit",
   "svenska": "Mamma kommer hit.",
   "tecken": ["mamma", { "id": "komma", "fran": "fram-vanster", "till": "fram" }]
+}
+```
+
+## Rytm och pauser (D6)
+
+Utan rytm glider tecknen ihop i jämn takt. Två fält ger meningen en mer naturlig rytm:
+
+| fält | innehåll | tillåtet |
+|---|---|---|
+| `paus` | lista med `{ "fore": i, "tid": s }`: en paus på `tid` sekunder före tecknet med index `fore`, till exempel vid en frasgräns | `fore` heltal 1 till antal tecken − 1, högst en paus per index; `tid` tal större än 0 och högst 1 (`Mening.MAXPAUS`) |
+| `slut` | sekunder som sista tecknet hålls extra länge innan händerna går till vila | tal 0–1 (`Mening.MAXSLUT`) |
+
+Standardvärden när fälten saknas (`Mening.rytm(mening)` ger de värden som gäller):
+
+- `paus`: en paus på 0,15 s (`Mening.PAUS`) före sista tecknet, alltså före sista frasen, när
+  meningen har minst tre tecken. Med två tecken blir det ingen standardpaus. `"paus": []` stänger av den.
+- `slut`: 0,25 s (`Mening.SLUT`). `"slut": 0` stänger av det.
+
+Ogiltiga värden ger fel, till exempel `x: paus[0].tid: måste vara ett tal större än 0 och högst 1 sekunder, fick -0.2`.
+
+I tidslinjen läggs en paus i slutet av föregående tecknets håll, innan övergången till nästa tecken
+börjar: händerna står still i hållet under pausen, och allt efter skjuts fram. Det förlängda slutet
+läggs direkt efter sista tecknets slag, så att hållet varar längre. Ansikts-, mun-, huvud- och
+blickspåren skjuts fram på samma sätt. `delar` och `total` får de nya tiderna, och tidslinjen får
+`rytm = { paus, slut }` med de värden som användes.
+
+```json
+{
+  "id": "jag-dricka-inte-kaffe",
+  "svenska": "Jag dricker inte kaffe.",
+  "tecken": ["jag", "kaffe", "dricka", "inte"],
+  "paus": [{ "fore": 3, "tid": 0.2 }],
+  "slut": 0.35
 }
 ```
