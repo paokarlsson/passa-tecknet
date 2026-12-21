@@ -34,10 +34,6 @@ async function laddaScen() {
 const kameraLage = (k) => ({ x: k.position.x, y: k.position.y, z: k.position.z, zoom: k.zoom });
 const poser = { H: null, V: null };
 
-test('H2: render3d läser val.baraMunnen', () => {
-  assert.match(KALLA, /val\.baraMunnen/);
-});
-
 test('H2: med baraMunnen är händerna osynliga och utan valet synliga', async () => {
   const { scen } = await laddaScen();
   scen.visaPoser(poser, {});

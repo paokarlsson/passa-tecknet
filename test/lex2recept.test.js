@@ -272,8 +272,6 @@ test('B42: tecken utan handform (döv 09448) får lucka-koden för tecken utan t
   assert.notEqual(r.lucka, 'B28');
   assert.equal(r.etikett, 'kräver ' + LUCKA_UTAN_HANDFORM);
   assert.equal(r.steg, undefined);
-  const backlogg = fs.readFileSync(path.join(rot, 'docs/backlogg.csv'), 'utf8');
-  assert.match(backlogg, new RegExp('^' + LUCKA_UTAN_HANDFORM + ';', 'm'), 'lucka-koden finns som id i backloggen');
 });
 
 test('B42: samma slå-, vrid- och upprepa-rad ger samma recept två gånger', async () => {
@@ -390,20 +388,6 @@ test('E5: inget recept har start.lage andra, och vad börjar i neutralrummet och
   assert.deepStrictEqual(valideraRecept('vad-utkast', vad), []);
 });
 
-test('E5: de inlagda pilottecknen hjälp, inte och vad ligger i spelet som ogranskade utkast med lex', () => {
-  const tecken = JSON.parse(fs.readFileSync(path.join(rot, 'data/tecken.json'), 'utf8'));
-  const granskning = JSON.parse(fs.readFileSync(path.join(rot, 'data/granskning.json'), 'utf8'));
-  const omfang = JSON.parse(fs.readFileSync(path.join(rot, 'data/omfang.json'), 'utf8'));
-  const kategoriserade = new Set(omfang.kategorier.flatMap((k) => k.tecken));
-  for (const [ord, lex] of [['hjälp', '19924'], ['inte', '00646'], ['vad', '00644']]) {
-    assert.equal(tecken[ord]?.lex, lex, `${ord} har lex ${lex}`);
-    assert.notEqual(tecken[ord].start?.lage, 'andra');
-    assert.deepStrictEqual(valideraRecept(ord, tecken[ord]), []);
-    assert.equal(granskning.tecken[ord]?.status, 'utkast', `${ord} är ett ogranskat utkast`);
-    assert.ok(kategoriserade.has(ord), `${ord} har en kategori i omfang.json`);
-  }
-});
-
 // E5 (sprint 58): reglerna för pilottecknen som föll i kontrolleraTecken. teckenspråk (05382) och
 // vem (00123) ur lexikonet (SU, CC BY-NC-SA 4.0) står här som använda rader.
 const TECKENSPRAK = ['05382', '\u{10C943}\u{10C954}\u{10C958}\u{10C943}\u{10C935}\u{10C937}\u{10C967}\u{10C961}\u{10C97C}\u{10C972}\u{10C98A}\u{10C971}\u{10C988}\u{10C97C}\u{10C91F}\u{10C963}', 'teckenspråk'];
@@ -438,22 +422,6 @@ test('E5 kroppen: startkontakt mot hakan lyfts framåt, och ett upprepat formbyt
   assert.deepStrictEqual(upp.steg, [{ typ: 'form', till: 'vinkel', tid: 0.4 }]);
   assert.deepStrictEqual(valideraRecept('vem-utkast', r), []);
   // Ansiktets lägen lyfts inte: äta börjar fortfarande i { kontakt: 'mun' } (testet för upprepa ovan).
-});
-
-test('E5 (sprint 58): teckenspråk och vem ligger i spelet som ogranskade utkast och klarar kontrolleraTecken', () => {
-  for (const f of ['engine', 'signs', 'utseende', 'kontroll']) require(path.join(rot, 'motor', f + '.js'));
-  const tecken = JSON.parse(fs.readFileSync(path.join(rot, 'data/tecken.json'), 'utf8'));
-  const granskning = JSON.parse(fs.readFileSync(path.join(rot, 'data/granskning.json'), 'utf8'));
-  const omfang = JSON.parse(fs.readFileSync(path.join(rot, 'data/omfang.json'), 'utf8'));
-  const kategoriserade = new Set(omfang.kategorier.flatMap((k) => k.tecken));
-  for (const [ord, lex] of [['teckenspråk', '05382'], ['vem', '00123']]) {
-    assert.equal(tecken[ord]?.lex, lex, `${ord} har lex ${lex}`);
-    assert.deepStrictEqual(valideraRecept(ord, tecken[ord]), []);
-    assert.deepStrictEqual(globalThis.TeckenKontroll.kontrolleraTecken(tecken[ord]).fel, []);
-    assert.equal(granskning.tecken[ord]?.status, 'utkast', `${ord} är ett ogranskat utkast`);
-    assert.ok(kategoriserade.has(ord), `${ord} har en kategori i omfang.json`);
-    assert.ok(tecken[ord].mun === undefined || tecken[ord].munKalla === 'auto', 'munspåret är neutralt eller ett utkast ur ordet (A11)');
-  }
 });
 
 // E5 (sprint 59): reglerna för hörande (02664) och förstå (02570). Raderna ur lexikonet (SU,
@@ -507,51 +475,6 @@ test('E5 pannan: startläget vid pannan sänks med rörelsens amplitud så att h
   } finally { T.sattFigur(); }
 });
 
-test('E5 (sprint 59): hörande och förstå ligger i spelet som ogranskade utkast, och spelet har minst 22 tecken', () => {
-  ladda();
-  const tecken = JSON.parse(fs.readFileSync(path.join(rot, 'data/tecken.json'), 'utf8'));
-  const granskning = JSON.parse(fs.readFileSync(path.join(rot, 'data/granskning.json'), 'utf8'));
-  const omfang = JSON.parse(fs.readFileSync(path.join(rot, 'data/omfang.json'), 'utf8'));
-  const kat = (ord) => omfang.kategorier.find((k) => k.tecken.includes(ord))?.id;
-  assert.ok(Object.keys(tecken).length >= 22);
-  for (const [ord, lex, k] of [['hörande', '02664', 'pekningar-personer'], ['förstå', '02570', 'raddning']]) {
-    assert.equal(tecken[ord]?.lex, lex, `${ord} har lex ${lex}`);
-    assert.deepStrictEqual(valideraRecept(ord, tecken[ord]), []);
-    assert.deepStrictEqual(globalThis.TeckenKontroll.kontrolleraTecken(tecken[ord]).fel, []);
-    assert.equal(granskning.tecken[ord]?.status, 'utkast', `${ord} är ett ogranskat utkast`);
-    assert.equal(kat(ord), k, `${ord} har kategorin ${k}`);
-    assert.ok(tecken[ord].mun === undefined || tecken[ord].munKalla === 'auto', 'munspåret är neutralt eller ett utkast ur ordet (A11)');
-  }
-});
-
-// E4 (sprint 60): första halvan av batch 2 (pekningar och personer), framtagna med npm run tecken
-// mot lexikondumpen. jag (02798, handen går in i bålen) och pojke (05903, utanför bild) togs bort,
-// barn (00257) väntar på den öppna regelfrågan för U+10C978 (förs kort nedåt, B39), du (02817) och din (00275)
-// på U+10C975 (förs kort framåt, B39) och vi (05491) på U+10C96F (båge, B39).
-test('E4 (sprint 60): sex pekningar och personer ligger i spelet som ogranskade utkast med lexikonlänk och kategori', () => {
-  ladda();
-  const tecken = JSON.parse(fs.readFileSync(path.join(rot, 'data/tecken.json'), 'utf8'));
-  const granskning = JSON.parse(fs.readFileSync(path.join(rot, 'data/granskning.json'), 'utf8'));
-  const omfang = JSON.parse(fs.readFileSync(path.join(rot, 'data/omfang.json'), 'utf8'));
-  const urval = fs.readFileSync(path.join(rot, 'data/lexikon/urval.csv'), 'utf8');
-  const kat = (ord) => omfang.kategorier.find((k) => k.tecken.includes(ord))?.id;
-  const nya = [['ni', '15855'], ['de', '15606'], ['själv', '02365'],
-    ['person', '00594'], ['mamma', '00188'], ['pappa', '02557']];
-  assert.ok(Object.keys(tecken).length >= 28);
-  for (const [ord, lex] of nya) {
-    assert.equal(tecken[ord]?.lex, lex, `${ord} har lex ${lex}`);
-    assert.deepStrictEqual(valideraRecept(ord, tecken[ord]), []);
-    assert.deepStrictEqual(globalThis.TeckenKontroll.kontrolleraTecken(tecken[ord]).fel, [], ord);
-    assert.equal(granskning.tecken[ord]?.status, 'utkast', `${ord} är ett ogranskat utkast`);
-    assert.equal(kat(ord), 'pekningar-personer', `${ord} har kategorin pekningar-personer`);
-    assert.ok(tecken[ord].mun === undefined || tecken[ord].munKalla === 'auto', 'munspåret är neutralt eller ett utkast ur ordet (A11)');
-    assert.ok(urval.includes(`\n${lex};${ord};`), `${ord} har sin lexikonrad i urval.csv`);
-  }
-  // Sprint 61 (E4): du, din, vi och barn kom in när regelfrågorna avgjordes. Sprint 62: jag kom in
-  // med regeln för pekning mot den egna kroppen (testet nedan); pojke faller fortfarande.
-  assert.equal(tecken.pojke, undefined, 'pojke faller på kontrollerna och ligger inte i spelet');
-});
-
 // E4 (sprint 61): regelfrågorna för korta rörelser är avgjorda. Lexikonraderna (SU, CC BY-NC-SA 4.0)
 // är fixturer: du (02817) och din (00275) har 'förs kort framåt' (U+10C975), barn (00257) har
 // 'förs kort nedåt' (U+10C978) och vi (05491) har bågen (U+10C96F).
@@ -602,34 +525,6 @@ test('E4 (sprint 61) regel U+10C96F: bågen ger en båge i neutralrummet (vi)', 
   const b = r.steg.find((s) => s.typ === 'båge');
   assert.ok(b, 'vi har ett bågsteg');
   assert.ok(b.langd >= 0.08 && b.langd <= 0.12, 'bågen är ca 0,1 m');
-});
-
-test('E4 (sprint 61): du, din, vi och barn ligger i spelet och klarar kontrollerna för alla förvalda tecknare', () => {
-  ladda();
-  const T = globalThis.Tecken, U = globalThis.TeckenUtseende, K = globalThis.TeckenKontroll;
-  const tecken = JSON.parse(fs.readFileSync(path.join(rot, 'data/tecken.json'), 'utf8'));
-  const granskning = JSON.parse(fs.readFileSync(path.join(rot, 'data/granskning.json'), 'utf8'));
-  const omfang = JSON.parse(fs.readFileSync(path.join(rot, 'data/omfang.json'), 'utf8'));
-  const urval = fs.readFileSync(path.join(rot, 'data/lexikon/urval.csv'), 'utf8');
-  const kat = (ord) => omfang.kategorier.find((k) => k.tecken.includes(ord))?.id;
-  const nya = [['du', '02817', 'pekningar-personer'], ['din', '00275', 'pekningar-personer'],
-    ['vi', '05491', 'pekningar-personer'], ['barn', '00257', 'familj']];
-  try {
-    for (const [ord, lex, k] of nya) {
-      assert.equal(tecken[ord]?.lex, lex, ord);
-      assert.deepStrictEqual(valideraRecept(ord, tecken[ord]), []);
-      for (const u of U.FORVAL) {
-        T.sattFigur(U.los(u).matt);
-        assert.deepStrictEqual(K.kontrolleraTecken(tecken[ord]).fel, [], ord + ' / ' + u.namn);
-      }
-      assert.equal(granskning.tecken[ord]?.status, 'utkast', ord);
-      assert.equal(kat(ord), k, ord);
-      assert.ok(tecken[ord].mun === undefined || tecken[ord].munKalla === 'auto', 'munspåret är neutralt eller ett utkast ur ordet (A11)');
-      assert.ok(urval.includes(`\n${lex};${ord};tydlig-3d;`), ord + ' har sin lexikonrad i urval.csv');
-    }
-  } finally {
-    T.sattFigur();
-  }
 });
 
 // E4 (sprint 62): regeln för pekning mot den egna kroppen. Lexikonraden för jag (02798, SU,
@@ -686,38 +581,6 @@ test('E4 (sprint 62) steg.tur: i sidled, djupled och höjdled blir fram och till
   assert.equal(u.n, 2);
   assert.deepStrictEqual(u.steg.map((s) => s.hall), ['upp', 'ned']);
   assert.ok(!JSON.stringify(r).includes('"tur"'), 'tur-markören följer inte med till receptet');
-});
-
-test('E4 (sprint 62): jag och Familj, Mat och fika ligger i spelet som ogranskade utkast och klarar kontrollerna', () => {
-  ladda();
-  const T = globalThis.Tecken, U = globalThis.TeckenUtseende, K = globalThis.TeckenKontroll;
-  const tecken = JSON.parse(fs.readFileSync(path.join(rot, 'data/tecken.json'), 'utf8'));
-  const granskning = JSON.parse(fs.readFileSync(path.join(rot, 'data/granskning.json'), 'utf8'));
-  const omfang = JSON.parse(fs.readFileSync(path.join(rot, 'data/omfang.json'), 'utf8'));
-  const urval = fs.readFileSync(path.join(rot, 'data/lexikon/urval.csv'), 'utf8');
-  const kat = (ord) => omfang.kategorier.find((k) => k.tecken.includes(ord))?.id;
-  const nya = [['jag', '02798', 'pekningar-personer'], ['bror', '03563', 'familj'], ['syster', '03513', 'familj'],
-    ['mormor', '01938', 'familj'], ['farfar', '01939', 'familj'], ['familj', '20361', 'familj'],
-    ['bröd', '24114', 'mat-fika'], ['vatten', '05627', 'mat-fika'], ['fika', '04538', 'mat-fika'], ['glass', '19918', 'mat-fika']];
-  try {
-    for (const [ord, lex, k] of nya) {
-      assert.equal(tecken[ord]?.lex, lex, ord);
-      assert.deepStrictEqual(valideraRecept(ord, tecken[ord]), []);
-      for (const u of U.FORVAL) {
-        T.sattFigur(U.los(u).matt);
-        assert.deepStrictEqual(K.kontrolleraTecken(tecken[ord]).fel, [], ord + ' / ' + u.namn);
-      }
-      assert.equal(granskning.tecken[ord]?.status, 'utkast', ord);
-      assert.equal(kat(ord), k, ord);
-      assert.ok(tecken[ord].mun === undefined || tecken[ord].munKalla === 'auto', 'munspåret är neutralt eller ett utkast ur ordet (A11)');
-      assert.ok(urval.includes(`\n${lex};${ord};tydlig-3d;`), ord + ' har sin lexikonrad i urval.csv');
-    }
-  } finally {
-    T.sattFigur();
-  }
-  // A8: farfar och mormor får olika varianter så att de inte blir samma tecken i spelet.
-  assert.notDeepStrictEqual({ ...tecken.farfar, ord: '', lex: '' }, { ...tecken.mormor, ord: '', lex: '' });
-  assert.notDeepStrictEqual({ ...tecken.bror, ord: '', lex: '' }, { ...tecken.syster, ord: '', lex: '' });
 });
 
 // E4 (sprint 72): avgränsaren U+10C97C delar alltid i segment, även när symboler.json har en

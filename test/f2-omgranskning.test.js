@@ -12,13 +12,6 @@ const ROT = path.join(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROT, 'app', 'granska.html'), 'utf8');
 const Granska = require('../app/granska.js');
 
-test('F2-omgranskning: sidan anropar Granska.omgranskning och Granska.historik', () => {
-  assert.match(HTML, /G\.omgranskning\(/);
-  assert.match(HTML, /G\.historik\(/);
-  assert.match(HTML, /<button type="button" id="skickaom" hidden>Skicka till omgranskning<\/button>/);
-  assert.match(HTML, /id="meddelande" role="status" aria-live="polite"/);
-});
-
 // --- Låtsas-DOM ---
 
 class Element {

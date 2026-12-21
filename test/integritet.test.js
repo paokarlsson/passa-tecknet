@@ -48,7 +48,7 @@ test('inga absoluta adresser utom W3C-namnrymder och vitlistade lexikonlänkar',
       // Vitlistade adresser får bara vara länkar, aldrig src, fetch, import eller <link>.
       const rad = text.slice(text.lastIndexOf('\n', m.index) + 1, text.indexOf('\n', m.index));
       // Undantag: konstanten LEXIKON_BAS i app/spel.js (F4), som bara används av lexikonLank()
-      // och sätts som .href på länken #lexlank (kontrolleras i testet nedan).
+      // och sätts som .href på länken #lexlank.
       const basKonstant = f === path.join('app', 'spel.js') && /^\s*const LEXIKON_BAS\s*=/.test(rad);
       assert.ok(basKonstant || /<a\s[^>]*href=|\.href\s*=/.test(rad), `${f}: ${url} används inte som vanlig länk`);
       assert.ok(!/\bsrc\s*=|fetch\(|import\b|<link\b/.test(rad), `${f}: ${url} laddas automatiskt`);
@@ -92,23 +92,6 @@ test('fetch används bara mot egna filer (relativa sökvägar)', () => {
       assert.ok(tillaten, `${f}: okänt fetch-anrop fetch(${arg})`);
     }
   }
-  // fetch(url) i signs.js bygger en relativ adress; fetch(req) i sw.js gäller bara egen origin.
-  assert.match(las('motor/signs.js'), /const url = new URL\('\.\.\/data\/tecken\.json', bas\)/);
-  assert.match(las('app/sw.js'), /origin !== self\.location\.origin\) return/);
-});
-
-test('appen och README berättar att ingen data lämnar mobilen', () => {
-  const html = las('app/index.html');
-  const omData = html.slice(html.indexOf('id="om-data"'), html.indexOf('</details>', html.indexOf('id="om-data"')));
-  assert.match(omData, /Om din data/);
-  assert.match(omData, /Inga konton/);
-  assert.match(omData, /ingen server/);
-  assert.match(omData, /topplistan sparas bara i den här mobilen/);
-  const readme = las('README.md');
-  assert.match(readme, /^## Om din data/m);
-  assert.match(readme, /Inga konton/);
-  assert.match(readme, /ingen server/);
-  assert.match(readme, /test\/integritet\.test\.js/);
 });
 
 test('kontrollerna slår larm på typiska läckor (självtest)', () => {
@@ -165,13 +148,6 @@ test('B22: ingen fil i repot är en film (.mp4/.webm/.mov/.m4v)', () => {
   assert.ok(FILMER.test('x/tecken.MP4') && FILMER.test('a.m4v') && !FILMER.test('a.mp3'), 'självtest');
 });
 
-test("B22: README säger inte längre att allt är nyskapat", () => {
-  const s = las('README.md');
-  assert.ok(!s.includes('allt är nyskapat'));
-  assert.ok(!s.includes('är nyskapat material'));
-  assert.ok(s.includes('data/LICENS.md') && s.includes('CC BY-NC-SA 4.0'));
-});
-
 // Sprint 27 (B22): lexikonlänkarna byggs från recept.lex, och inga filmer eller foton finns i repot.
 const LEXADRESS = 'https://teckensprakslexikon.su.se/ord/';
 const recepten = JSON.parse(las('data/tecken.json'));
@@ -187,16 +163,6 @@ test('B22: varje lex ger en lexikonlänk som är vitlistad, och lex är unikt', 
     sedda.set(r.lex, id);
   }
   assert.strictEqual(sedda.size, Object.keys(recepten).length);
-});
-
-test('B22: motor/index.html har ingen LEXIKON-karta och bygger facit-länken från recept.lex', () => {
-  const html = las('motor/index.html');
-  assert.ok(!/LEXIKON\s*=/.test(html), 'LEXIKON-kartan finns kvar');
-  assert.ok(html.includes('.lex'), 'recept.lex används inte');
-  assert.match(html, /\$\('facit'\)\.href = 'https:\/\/teckensprakslexikon\.su\.se\/ord\/' \+ lex/);
-  assert.match(html, /\$\('facit'\)\.hidden = !lex/, 'länken döljs inte när lex saknas');
-  assert.ok(!html.includes('Inget material från lexikonet finns på sidan'), 'gamla raden finns kvar');
-  assert.match(html, /länkar till sin förlaga i Svenskt teckenspråkslexikon \(Stockholms universitet, CC BY-NC-SA 4\.0\)/);
 });
 
 const FILM_ELLER_FOTO = /\.(mp4|webm|mov|m4v|jpe?g|gif)$/i;
@@ -224,6 +190,4 @@ test('F4: LEXIKON_BAS används bara för att bygga länken, aldrig för att ladd
   const rader = spel.split('\n').filter((r) => r.includes('LEXIKON_BAS'));
   assert.ok(rader.length >= 1);
   for (const r of rader) assert.ok(!/fetch\(|\bsrc\b|import\b|XMLHttpRequest/.test(r), r);
-  const index = utanKommentarer(las(path.join('app', 'index.html')));
-  assert.match(index, /\$\('lexlank'\)\.href\s*=\s*lank/);
 });

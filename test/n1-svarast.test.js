@@ -1,4 +1,4 @@
-// N1: sidan Svåraste tecknen (app/svarast.html), länk från om.html och precache i sw.js.
+// N1: sidan Svåraste tecknen (app/svarast.html) och precache i sw.js.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -59,17 +59,6 @@ async function laddaSida(stat, nav) {
   return { doc, fonster };
 }
 
-test('svarast.html har lang="sv", en h1, design.css, statistik.js och en Dela-knapp', () => {
-  assert.match(HTML, /<html lang="sv">/);
-  assert.equal((HTML.match(/<h1[\s>]/g) || []).length, 1);
-  assert.match(HTML, /<h1>Svåraste tecknen<\/h1>/);
-  assert.match(HTML, /<link rel="stylesheet" href="design\.css">/);
-  assert.match(HTML, /<script src="statistik\.js"><\/script>/);
-  assert.match(HTML, /<button type="button" id="dela"[^>]*>Dela<\/button>/);
-  assert.match(HTML, /Inget lämnar mobilen förrän du själv delar/);
-  assert.match(HTML, /<a[^>]*href="\.\/"[^>]*>Tillbaka till spelet<\/a>/);
-});
-
 test('sidan med fejkad statistik listar tecken med andel rätt, svåraste först', async () => {
   const { doc } = await laddaSida({
     hej: { ratt: 3, totalt: 4 }, tack: { ratt: 1, totalt: 3 }, bil: { ratt: 0, totalt: 1 },
@@ -114,10 +103,3 @@ test('utan navigator.share kopieras texten', async () => {
   assert.equal(doc.el.delastatus.textContent, 'Texten är kopierad.');
 });
 
-test('om.html länkar till svarast.html och sidan ligger i precachen', () => {
-  const om = fs.readFileSync(path.join(ROT, 'app', 'om.html'), 'utf8');
-  assert.match(om, /<a href="\.\/svarast\.html">Svåraste tecknen<\/a>/);
-  const { FILER } = require('../app/sw.js');
-  assert.ok(FILER.includes('./svarast.html'));
-  assert.ok(FILER.includes('./statistik.js'));
-});

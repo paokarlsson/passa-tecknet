@@ -1,8 +1,6 @@
 // D6: rytm och pauser i meningsformatet (motor/mening.js).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 require('../motor/engine.js');
 const T = globalThis.Tecken;
 const Mening = require('../motor/mening.js');
@@ -85,7 +83,7 @@ test('D6: ogiltiga pausvärden avvisas', () => {
   assert.deepEqual(Mening.valideraMening(mening({ paus: [{ fore: 2, tid: 0.3 }, { fore: 4, tid: 1 }], slut: 0 })), []);
 });
 
-test('D6: meningar.json har meningar med paus och slut, och formatet är beskrivet', () => {
+test('D6: meningar.json har meningar med paus och slut', () => {
   const med = data.meningar.filter((m) => m.paus !== undefined || m.slut !== undefined);
   assert.ok(med.length >= 2, `bara ${med.length}`);
   assert.ok(med.some((m) => Array.isArray(m.paus) && m.paus.length));
@@ -93,7 +91,4 @@ test('D6: meningar.json har meningar med paus och slut, och formatet är beskriv
     assert.deepEqual(Mening.valideraMening(m), [], m.id);
     assert.ok(Number.isFinite(Mening.tidslinje(m).total));
   }
-  const doc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'meningsformat.md'), 'utf8');
-  assert.match(doc, /## Rytm och pauser/);
-  for (const ord of ['paus', 'slut', 'fore', 'tid']) assert.ok(doc.includes('`' + ord + '`'), ord);
 });

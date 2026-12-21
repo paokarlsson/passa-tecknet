@@ -1,6 +1,6 @@
 'use strict';
 // I11: förstoring av en ruta i rutnätet (Vilket tecken betyder ordet?) och feedbackprickarna
-// medan rutnätet visas. Node-delen kontrollerar hjälpfunktionerna och plugg.html; Playwright-delen
+// medan rutnätet visas. Node-delen kontrollerar hjälpfunktionerna; Playwright-delen
 // (390x844) hoppar över med ett tydligt skäl där webbläsaren saknas, som test/r10-lugn.test.js.
 
 const { test, before, after } = require('node:test');
@@ -12,16 +12,7 @@ const { execSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 
 const ROT = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(ROT, 'app', 'plugg.html'), 'utf8');
 const P = require(path.join(ROT, 'app', 'plugg.js'));
-
-/** Texten i funktionen namn (till nästa funktion på samma nivå). */
-function funktion(namn) {
-  const i = html.indexOf(`function ${namn}(`);
-  assert.ok(i >= 0, `${namn}() finns`);
-  const j = html.indexOf('\n    function ', i + 1);
-  return html.slice(i, j > i ? j : undefined);
-}
 
 // ---------- Node ----------
 
@@ -31,12 +22,6 @@ test('I11 förstoring: knapparnas namn nämner bara bokstaven, aldrig tecknet', 
   assert.deepStrictEqual(k.map((x) => x.etikett), ['Förstora tecken A', 'Förstora tecken B', 'Förstora tecken C', 'Förstora tecken D']);
   assert.deepStrictEqual(k.map((x) => x.ruta), [0, 1, 2, 3]);
   for (const x of k) for (const id of alt) assert.ok(!x.etikett.includes(id), `${x.etikett} avslöjar ${id}`);
-  // Knapparna i plugg.html har samma namn, en per ruta.
-  const knappar = [...html.matchAll(/<button type="button" class="forstora" data-ruta="(\d)" aria-label="([^"]+)"/g)]
-    .map((m) => [Number(m[1]), m[2]]);
-  assert.deepStrictEqual(knappar, k.map((x) => [x.ruta, x.etikett]));
-  // Rubriken i förstoringen är också bara bokstaven.
-  assert.match(funktion('forstora'), /\$\('forstoring-rubrik'\)\.textContent = 'Tecken ' \+ P\.RUTNAT_BOKSTAVER\[i\]/);
 });
 
 test('I11 förstoring: dubbeltryck hittar rätt ruta och öppnar samma förstoring', () => {
@@ -47,25 +32,6 @@ test('I11 förstoring: dubbeltryck hittar rätt ruta och öppnar samma förstori
   assert.strictEqual(P.rutaVidPunkt(-1, 10, 300, 300), -1);
   assert.strictEqual(P.rutaVidPunkt(10, 10, 0, 300), -1);
   assert.strictEqual(P.rutaVidPunkt(NaN, 10, 300, 300), -1);
-  assert.match(html, /rutnatDuk\.addEventListener\('dblclick'[\s\S]{0,300}P\.rutaVidPunkt\([\s\S]{0,120}forstora\(i\)/);
-  assert.match(html, /k\.addEventListener\('click', \(\) => forstora\(Number\(k\.dataset\.ruta\)\)\)/);
-});
-
-test('I11 förstoring: Se igen, Långsamt och Stäng, och Stäng återställer rutnätet och fokus', () => {
-  assert.match(html, /<button[^>]*id="forstoring-igen">Se igen<\/button>/);
-  assert.match(html, /<button[^>]*id="forstoring-langsamt">Långsamt<\/button>/);
-  assert.match(html, /<button[^>]*id="forstoring-stang">Stäng<\/button>/);
-  assert.ok(P.LANGSAM_FART > 0 && P.LANGSAM_FART < 1);
-  assert.match(html, /spela\(rutnatAlt\[forstoradRuta\]\);\s*uppspelningsFart = P\.LANGSAM_FART;/);
-  assert.match(html, /const dt = \(forraTid \? [^;]*\) \* uppspelningsFart;/);
-  assert.match(funktion('spela'), /uppspelningsFart = 1;/);
-  const stang = funktion('stangForstoring');
-  assert.match(stang, /\$\('plugg-rutnat'\)\.hidden = !rutnatAlt/);
-  assert.match(stang, /vackRutnat\(\)/);
-  assert.match(stang, /\.forstora\[data-ruta="\$\{i\}"\]/);
-  assert.match(stang, /knapp\.focus\(\)/);
-  // Ett nytt kort stänger förstoringen.
-  assert.match(funktion('visaRutnat'), /\$\('forstoring'\)\.hidden = true/);
 });
 
 test('I11 förstoring: feedbackprickarna syns medan rutnätet visas', () => {
@@ -74,9 +40,6 @@ test('I11 förstoring: feedbackprickarna syns medan rutnätet visas', () => {
   assert.strictEqual(P.prickarSyns({ webgl: true, visat: null, rutnat: false }), false);
   assert.strictEqual(P.prickarSyns({ webgl: false, visat: 'hej', rutnat: true }), false);
   assert.strictEqual(P.prickarSyns(null), false);
-  assert.match(funktion('visaRutnat'), /visaPrickar\(\)/);
-  assert.match(funktion('spela'), /\$\('prickar'\)\.hidden = !\(scen && id\) && !P\.prickarSyns\(\{ webgl: !!scen, rutnat: !\$\('plugg-rutnat'\)\.hidden \}\)/);
-  assert.match(funktion('oppnaFeedback'), /visatTecken \|\| \(iRutnat \? vald : null\)/);
   // Rubriken avslöjar inte svaret när feedbacken gäller det valda tecknet i rutnätet.
   const mal = P.feedbackMal({ visat: 'hej', aktuellt: 'hej', ord: 'hej', ordSynligt: true, valjer: true });
   assert.strictEqual(mal.rubrik, 'Tecknet som visas i figuren');

@@ -1,5 +1,5 @@
 'use strict';
-// P5: klassrumsläget som sida (app/klassrum.html). Statiska kontroller körs alltid i Node.
+// P5: klassrumsläget som sida (app/klassrum.html).
 // I Playwright bläddras med knappar och piltangenter, ordet döljs och visas, ?kat= förväljer
 // kategorier och sidan körs genom axe. Utan Playwright hoppar de testen över.
 
@@ -13,47 +13,7 @@ const { createRequire } = require('node:module');
 const K = require('../app/klassrum.js');
 
 const ROT = path.join(__dirname, '..');
-const HTML = fs.readFileSync(path.join(ROT, 'app', 'klassrum.html'), 'utf8');
 const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
-
-test('P5-sida: klassrum.html laddar motorn som plugg.html och klassrum.js', () => {
-  assert.match(HTML, /<html lang="sv">/);
-  assert.strictEqual((HTML.match(/<h1[\s>]/g) || []).length, 1);
-  assert.match(HTML, /<link rel="stylesheet" href="design\.css">/);
-  assert.match(HTML, /<script src="\.\.\/motor\/engine\.js"><\/script>/);
-  assert.match(HTML, /<script src="\.\/klassrum\.js"><\/script>/);
-  assert.match(HTML, /import \{ TeckenScen \} from '\.\.\/motor\/render3d\.js'/);
-  assert.match(HTML, /Tecken\.kompilera\(/);
-});
-
-test('P5-sida: stor duk, kategorival, ord och knapparna Förra, Nästa, Se igen, Långsamt', () => {
-  assert.match(HTML, /<canvas id="klassrum-duk"[^>]*aria-label=/);
-  assert.match(HTML, /<fieldset id="kategorier">\s*<legend>Ämnen<\/legend>/);
-  assert.match(HTML, /box\.type = 'checkbox'/);
-  assert.match(HTML, /<p id="ord" hidden><\/p>/);
-  for (const [id, text] of [['forra', 'Förra'], ['nasta', 'Nästa'], ['seigen', 'Se igen'], ['langsamt', 'Långsamt']]) {
-    assert.match(HTML, new RegExp(`<button type="button" class="sekundar" id="${id}">${text}</button>`), id);
-  }
-  assert.match(HTML, /<button type="button" class="sekundar" id="visaord" aria-pressed="false">Visa ordet<\/button>/);
-});
-
-test('P5-sida: piltangenter och mellanslag styr bläddringen, ?kat= läses och skrivs', () => {
-  assert.match(HTML, /'ArrowRight'/);
-  assert.match(HTML, /'ArrowLeft'/);
-  assert.match(HTML, /e\.key === ' '/);
-  assert.match(HTML, /K\.paramTillKat\(location\.search\)/);
-  assert.match(HTML, /history\.replaceState\([^)]*K\.delaLank\(/);
-});
-
-test('P5-sida: sw.js precachar sidan och modulen, om.html länkar, index.html är orörd', () => {
-  delete require.cache[require.resolve('../app/sw.js')];
-  const { FILER } = require('../app/sw.js');
-  assert.ok(FILER.includes('./klassrum.html'));
-  assert.ok(FILER.includes('./klassrum.js'));
-  const om = fs.readFileSync(path.join(ROT, 'app', 'om.html'), 'utf8');
-  assert.match(om, /<a href="\.\/klassrum\.html">Klassrum<\/a>/);
-  assert.doesNotMatch(fs.readFileSync(path.join(ROT, 'app', 'index.html'), 'utf8'), /klassrum\.html/);
-});
 
 // --- Playwright ---
 

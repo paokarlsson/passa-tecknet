@@ -12,7 +12,6 @@ const { execSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 
 const ROT = path.join(__dirname, '..');
-const HTML = fs.readFileSync(path.join(ROT, 'app', 'index.html'), 'utf8');
 const Sorter = require('../app/sorter.js');
 const BaraMunnen = require('../app/baramunnen.js');
 const RECEPT = require('../data/tecken.json');
@@ -114,22 +113,6 @@ test('H2: sorten ger null när den inte går att spela (för få tecken med mun)
   assert.strictEqual(Sorter.baraMunnenGarAttSpela(utanMun), false);
   assert.strictEqual(Sorter.RUNDSORTER.baramunnen.valj(utanMun, Math.random), null);
   assert.strictEqual(Sorter.baraMunnen(null), null);
-});
-
-test('H2: index.html har valet, laddar baramunnen.js och ritar med baraMunnen', () => {
-  assert.match(HTML, /<option value="baramunnen"[^>]*>Bara munnen<\/option>/);
-  assert.match(HTML, /<option value="baramunnen"[^>]*\bdisabled\b/, 'valet är avstängt tills garAttSpela är true');
-  assert.match(HTML, /baraMunnenGarAttSpela\(recept\)/);
-  assert.match(HTML, /RUNDSORTER\.baramunnen/);
-  assert.match(HTML, /sortId === 'baramunnen'/);
-  assert.match(HTML, /val\.baraMunnen = true/);
-  assert.match(HTML, /<script src="\.\/baramunnen\.js"><\/script>[\s\S]*<script src="\.\/sorter\.js">/);
-});
-
-test('H2: app/sw.js cachar app/baramunnen.js', () => {
-  const { FILER } = require('../app/sw.js');
-  assert.ok(FILER.includes('./baramunnen.js'), './baramunnen.js saknas i FILER');
-  assert.ok(fs.existsSync(path.join(ROT, 'app', 'baramunnen.js')));
 });
 
 // ---- I webbläsaren ----

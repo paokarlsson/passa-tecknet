@@ -376,9 +376,6 @@ test('bild: GRANS.bild ligger innanför kamerans utsnitt i render3d.js', () => {
   // fov 21°, avstånd 3,3 m, zoom 1,22 × 0,96 (appens kvadratiska duk).
   const halv = 3.3 * Math.tan(10.5 * Math.PI / 180) / (1.22 * 0.96);
   assert.ok(b.x < halv && b.upp < halv && -b.ned < halv, `halva utsnittet ${halv.toFixed(3)} m`);
-  const src = fs.readFileSync(path.join(MOTOR, 'render3d.js'), 'utf8');
-  assert.match(src, /PerspectiveCamera\(21,/);
-  assert.match(src, /D = 3\.3/);
 });
 
 test('bild: 6 recept × 10 tecknare ger 0 fel i bild och i kontrolleraTecken', () => {

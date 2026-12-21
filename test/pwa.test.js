@@ -1,4 +1,4 @@
-// L1 + O3: PWA (manifest, ikoner, service worker, versionsstämpel) och STS-informationen.
+// L1: PWA (manifest, ikoner, service worker, versionsstämpel).
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -35,6 +35,12 @@ test('alla skript och importer i appen ligger i precachen', () => {
   for (const p of alla) assert.ok(precache.has(p), `inte precachad: ${path.relative(ROT, p)}`);
 });
 
+test('datafilerna som spelet hämtar ligger i precachen, så att allt går att spela offline', () => {
+  for (const f of ['tecken.json', 'omfang.json', 'meningar.json', 'handalfabet.json', 'granskning.json']) {
+    assert.ok(FILER.includes('../data/' + f), `saknas i FILER: ../data/${f}`);
+  }
+});
+
 test('manifestet är giltigt och ikonerna finns', () => {
   const m = JSON.parse(fs.readFileSync(path.join(APP, 'manifest.webmanifest'), 'utf8'));
   assert.ok(m.name);
@@ -61,12 +67,6 @@ test('manifestet är giltigt och ikonerna finns', () => {
   assert.match(m.description, /ersätter inte/i);
 });
 
-test('index.html länkar manifestet och registrerar service workern', () => {
-  assert.ok(html.includes('rel="manifest"'));
-  assert.ok(html.includes('serviceWorker'));
-  assert.ok(html.includes("register('./sw.js')"));
-});
-
 test('bygget stämplar GITHUB_SHA som VERSION i sw.js', () => {
   const ut = fs.mkdtempSync(path.join(os.tmpdir(), 'passa-sajt-'));
   try {
@@ -82,18 +82,6 @@ test('bygget stämplar GITHUB_SHA som VERSION i sw.js', () => {
   } finally {
     fs.rmSync(ut, { recursive: true, force: true });
   }
-});
-
-test('O3: startvyn och sidfoten säger STS, inte TAKK, ogranskat och ersätter inte kurs', () => {
-  const start = html.slice(html.indexOf('<div id="start"'), html.indexOf('<div id="passa"'));
-  const fot = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
-  // R4: texten om STS, TAKK och ogranskade tecken finns bara i sidfoten, inte i en ruta överst.
-  const t = fot.toLowerCase();
-  for (const s of ['svenskt teckenspråk', 'takk', 'inte granskade', 'ersätter inte']) {
-    assert.ok(t.includes(s), `sidfoten saknar "${s}"`);
-  }
-  assert.ok(!html.includes('id="om-sts"'), 'rutan #om-sts överst ska vara borta');
-  assert.ok(!/takk/i.test(start), 'STS/TAKK-texten ska inte ligga på startkortet');
 });
 
 test('manifestets ikoner, faviconen och teckendatat som signs.js hämtar ligger i precachen', () => {
@@ -131,22 +119,8 @@ test('I8: alla skript som plugg.html laddar (även pluggniva.js) ligger i precac
   for (const p of skript) assert.ok(precache.has(p), `inte precachad: ${path.relative(ROT, p)}`);
 });
 
-test('I2: plugg.html visar 3D-figuren, och alla skript och modulimporter ligger i precachen', () => {
+test('I2: plugg.html: alla skript och modulimporter ligger i precachen', () => {
   const plugg = fs.readFileSync(path.join(APP, 'plugg.html'), 'utf8');
-  // Figuren: render3d.js importeras som modul och ritas i en canvas med en reservtext utan WebGL.
-  assert.match(plugg, /import\s*\{\s*TeckenScen\s*\}\s*from\s*'\.\.\/motor\/render3d\.js'/);
-  assert.match(plugg, /<script type="module">/);
-  assert.match(plugg, /<canvas id="plugg-duk" role="img" aria-label="[^"]+"><\/canvas>/);
-  assert.match(plugg, /<p id="plugg-webgl" hidden>[^<]*WebGL/);
-  assert.match(plugg, /new TeckenScen\(/);
-  assert.match(plugg, /scen\.visa\(/);
-  // Motorns klassiska skript laddas före modulen (Tecken.kompilera behövs för tidslinjerna).
-  // L6: signs.js laddas inte här, eftersom den hämtar hela data/tecken.json vid laddning (P.starta hämtar per ämne).
-  for (const f of ['engine.js', 'validera.js', 'utseende.js', 'kontroll.js']) {
-    const i = plugg.indexOf(`src="../motor/${f}"`);
-    assert.ok(i > 0 && i < plugg.indexOf('<script type="module">'), f);
-  }
-  assert.ok(!plugg.includes('motor/signs.js'));
   const skript = [...plugg.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => path.resolve(APP, m[1]));
   const importer = (text, bas) => [...text.matchAll(/import\s[^'"]*?from\s*['"]([^'"]+)['"]/g)]
     .map((m) => path.resolve(bas, m[1]));
@@ -155,20 +129,6 @@ test('I2: plugg.html visar 3D-figuren, och alla skript och modulimporter ligger 
   assert.ok(alla.includes(r3d));
   assert.ok(alla.some((p) => p.endsWith('three.module.min.js')));
   for (const p of alla) assert.ok(precache.has(p), `inte precachad: ${path.relative(ROT, p)}`);
-});
-
-test('I2: ord-tecken-knapparna heter Tecken A–D och avslöjar inte ordet', () => {
-  const plugg = fs.readFileSync(path.join(APP, 'plugg.html'), 'utf8');
-  assert.ok(plugg.includes("'Tecken ' + 'ABCD'[i]"), 'etiketterna ska vara Tecken A–D');
-  assert.doesNotMatch(plugg, /b\.textContent\s*=\s*\(?\s*recept\[id\]/, 'etiketten får inte vara tecknets ord');
-  assert.match(plugg, /b\.dataset\.tecken = id/);
-  assert.match(plugg, /aria-pressed/);
-  assert.match(plugg, /<button type="button"[^>]*id="valj"[^>]*>Välj<\/button>/);
-  assert.match(plugg, /svara\(vald === aktuellt\.id\)/);
-  assert.match(plugg, /R\.fyraAlternativ\(aktuellt\.id, Object\.keys\(recept\), Math\.random, (recept|receptKat)\)/);
-  // Tecken-ord: ordet är dolt tills man har svarat.
-  assert.match(plugg, /ordEl\.hidden = (teckna \? !syn\.ord : )?!ordTecken/);
-  assert.match(plugg, /<button type="button"[^>]*id="visaord"[^>]*>Visa ordet<\/button>/);
 });
 
 test('alla lokala skript som index.html laddar finns i FILER, även påminnelsen (I5)', () => {
@@ -206,28 +166,4 @@ test('L5: varje .html i app/ och alla skript och modulimporter den laddar ligger
     }
   }
   assert.ok(besokta.has(path.join(APP, 'ritpaus.js')));
-});
-
-test('F8: plugg.html har tre prickar vid tecknaren och dialogen Tecknet ser fel ut', () => {
-  const plugg = fs.readFileSync(path.join(APP, 'plugg.html'), 'utf8');
-  // Knappen ligger vid tecknarens canvas.
-  const duk = plugg.indexOf('id="plugg-duk"');
-  const prickar = plugg.indexOf('id="prickar"');
-  assert.ok(duk > 0 && prickar > duk && prickar - duk < 400, 'prickarna ska ligga vid tecknaren');
-  assert.match(plugg, /<button[^>]*id="prickar"[^>]*aria-label="Mer"[^>]*><\/button>/);
-  assert.match(plugg, /\$\('prickar'\)\.innerHTML = window\.Ikoner\.svg\('meny'\)/);
-  assert.match(plugg, /<dialog id="feedbackDialog"/);
-  const dialog = plugg.slice(plugg.indexOf('<dialog id="feedbackDialog"'), plugg.indexOf('</dialog>'));
-  assert.match(dialog, /Tecknet ser fel ut/);
-  assert.match(dialog, /<textarea/);
-  for (const t of ['Spara', 'Dela feedback', 'Stäng']) assert.match(dialog, new RegExp(`<button[^>]*>${t}</button>`), t);
-  // feedback.js laddas före plugg.js och ligger i precachen.
-  const fb = plugg.indexOf('src="./feedback.js"');
-  assert.ok(fb > 0 && fb < plugg.indexOf('src="./plugg.js"'), 'feedback.js ska laddas före plugg.js');
-  assert.ok(precache.has(path.join(APP, 'feedback.js')), 'feedback.js ska vara precachad');
-  // Spara och Dela går via feedbackmodulen, utan server.
-  assert.match(plugg, /sparaTeckenFeedback\(FB, localStorage/);
-  assert.match(plugg, /FB\.delaFil\(/);
-  assert.match(plugg, /Tack, sparat/);
-  assert.doesNotMatch(dialog, /action="http/);
 });

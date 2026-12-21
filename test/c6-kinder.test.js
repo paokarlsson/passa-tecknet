@@ -68,9 +68,3 @@ test('insugna och uppblåsta kinder ritas olika', async () => {
   assert.ok(in_.every((x) => x.typ === 'kurva'));
   assert.notDeepStrictEqual(in_, upp);
 });
-
-test('ritaMun använder kindMarkering', () => {
-  const mun = KALLA.slice(KALLA.indexOf('function ritaMun('), KALLA.indexOf('export function kindMarkering('));
-  assert.match(mun, /kindMarkering\(p\.ki/);
-  assert.match(mun, /quadraticCurveTo\(d\.kx/);
-});

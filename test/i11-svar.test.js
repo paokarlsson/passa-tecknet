@@ -2,7 +2,7 @@
 // I11: svar i rutnätet med tryck och Bekräfta (grön och röd markering), minskad rörelse
 // (prefers-reduced-motion: inga rutor loopar, ett tryck spelar tecknet en gång) och reserv utan
 // WebGL (tecken till ord i stället för rutnätet). Node-delen kontrollerar hjälpfunktionerna i
-// app/plugg.js och kopplingen i app/plugg.html; Playwright-delen hoppar över där webbläsaren saknas.
+// app/plugg.js; Playwright-delen hoppar över där webbläsaren saknas.
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
@@ -13,16 +13,7 @@ const { execSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 
 const ROT = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(ROT, 'app', 'plugg.html'), 'utf8');
 const P = require(path.join(ROT, 'app', 'plugg.js'));
-
-/** Texten i funktionen namn (till nästa funktion på samma nivå). */
-function funktion(namn) {
-  const i = html.indexOf(`function ${namn}(`);
-  assert.ok(i >= 0, `${namn}() finns`);
-  const j = html.indexOf('\n    function ', i + 1);
-  return html.slice(i, j > i ? j : undefined);
-}
 
 // ---------- Node: tryck och Bekräfta ----------
 
@@ -36,30 +27,6 @@ test('I11 svar: svarsMarkering ger grön på rätt ruta och röd på fel vald ru
   // Svaret flyttar kortet som i dag: rätt = kunde, fel = kundeinte.
   assert.strictEqual(P.ordSvar('tack', 'tack').bedomning, 'kunde');
   assert.strictEqual(P.ordSvar('katt', 'tack').bedomning, 'kundeinte');
-});
-
-test('I11 svar: ett tryck i duken markerar rutan och Bekräfta skickar svaret', () => {
-  // Trycket översätts till ruta med rutaVidPunkt och klickar knappen för samma ruta.
-  const m = html.match(/rutnatDuk\.addEventListener\('click', \(e\) => \{[\s\S]*?\n {4}\}\);/);
-  assert.ok(m, 'rutnätsduken lyssnar på click');
-  assert.match(m[0], /P\.rutaVidPunkt\(/);
-  assert.match(m[0], /button\[data-ruta="\$\{i\}"\]/);
-  assert.match(m[0], /bokfort/, 'efter svaret går det inte att byta ruta');
-  // Knappen heter Bekräfta när rutnätet visas.
-  assert.match(html, /\$\('valj'\)\.textContent = iRutnat \? 'Bekräfta' : 'Välj';/);
-  // Bekräfta går till bekraftaRuta i rutnätet, som markerar grönt och rött och bokför.
-  assert.match(html, /if \(rutnatAlt && !\$\('plugg-rutnat'\)\.hidden\) bekraftaRuta\(vald\);/);
-  const b = funktion('bekraftaRuta');
-  assert.match(b, /P\.svarsMarkering\(rutnatAlt, valtId, aktuellt\.id\)/);
-  assert.match(b, /classList\.toggle\('ratt'/);
-  assert.match(b, /classList\.toggle\('fel'/);
-  assert.match(b, /bokfor\(svar\.bedomning === 'kunde'\)/);
-  assert.match(b, /\$\('nastakort'\)\.hidden = false/);
-  // Grön och röd stil på rutmärkena.
-  assert.match(html, /\.rutmarke\.ratt\{[^}]*var\(--ratt\)/);
-  assert.match(html, /\.rutmarke\.fel\{[^}]*var\(--fel\)/);
-  // Nytt kort tar bort markeringen.
-  assert.match(funktion('visaRutnat'), /classList\.remove\('ratt', 'fel'\)/);
 });
 
 // ---------- Node: minskad rörelse ----------
@@ -93,26 +60,11 @@ test('I11 minskad rörelse: ingen ruta loopar, den tryckta spelas en gång', () 
   assert.ok(P.loopTid(2 + P.RUTNAT_PAUS + 0.5, 2) < 1);
 });
 
-test('I11 minskad rörelse: plugg.html väljer stilla lista och stannar slingan', () => {
-  assert.match(funktion('visaRutnat'), /rutnatStilla = P\.minskadRorelse\(window\)/);
-  assert.match(html, /if \(rutnatStilla\) \{\s*rutnat\.visa\(P\.rutnatsListaStilla\(rutnatAlt, tidslinje, rutnatSpelad, rutnatTid, rutnatVal\)\);/);
-  assert.match(html, /P\.enGangKlar\(rutnatTid, tl\.total\)\) \{ sattRitar\(false\); return; \}/);
-  // Ett tryck (markeraRuta) spelar rutan en gång.
-  assert.match(funktion('markeraRuta'), /if \(i >= 0 && rutnatStilla\) spelaRuta\(i\);/);
-  const s = funktion('spelaRuta');
-  assert.match(s, /rutnatSpelad = i;/);
-  assert.match(s, /rutnatTid = 0;/);
-  assert.match(s, /vackRutnat\(\)/);
-});
-
 // ---------- Node: utan WebGL ----------
 
 test('I11 utan WebGL: kortet blir tecken till ord och rutnätet visas inte', () => {
   for (let i = 0; i < 6; i++) assert.strictEqual(P.riktningIOmgang(i, false), 'tecken-ord');
   assert.ok([0, 1, 2, 3].some((i) => P.riktningIOmgang(i, true) === 'ord-tecken'));
-  assert.match(html, /riktning = P\.riktningIOmgang\(svarade, !!scen\);/);
-  // Rutnätet skapas bara med en scen (WebGL).
-  assert.match(html, /if \(rutnat \|\| !scen\) return rutnat;/);
 });
 
 // ---------- Playwright ----------

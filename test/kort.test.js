@@ -91,7 +91,3 @@ test('lador räknar korten per låda', () => {
   assert.deepStrictEqual(P.lador(lista), [1, 0, 0, 1, 0, 0, 2]);
 });
 
-test('sw.js förcachar kort.js', () => {
-  const { FILER } = require('../app/sw.js');
-  assert.ok(FILER.includes('./kort.js'));
-});

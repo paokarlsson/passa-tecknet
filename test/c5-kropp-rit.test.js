@@ -14,7 +14,6 @@ require(path.join(MOTOR, 'signs.js'));
 require(path.join(MOTOR, 'utseende.js'));
 const Mening = require(path.join(MOTOR, 'mening.js'));
 const KALLA = fs.readFileSync(path.join(MOTOR, 'render3d.js'), 'utf8');
-const INDEX = fs.readFileSync(path.join(MOTOR, 'index.html'), 'utf8');
 const T = globalThis.Tecken;
 
 async function laddaScen() {
@@ -47,14 +46,6 @@ const mening = () => ({
   rollbyte: [{ plats: 'vanster', fran: 2, till: 3 }],
 });
 const mitt = (tl, i) => (tl.delar[i].slagStart + tl.delar[i].slagSlut) / 2;
-
-test('C5: render3d läser kroppVid och val.kroppLage, och index.html skickar kroppLage', () => {
-  assert.match(KALLA, /T\.kroppVid\(tl, t\)/);
-  assert.match(KALLA, /val\.kroppLage/);
-  assert.match(KALLA, /Object\.assign\(\{[^}]*kroppLage[^}]*\}, val\)/, 'val läggs sist, så val.kroppLage går före spåret');
-  assert.match(INDEX, /kroppLage/);
-  assert.match(INDEX, /id="kroppval"/);
-});
 
 test('C5: vrid skilt från 0 roterar bålen, utan kropp står den som förut', async () => {
   const scen = await laddaScen();

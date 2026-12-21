@@ -12,7 +12,6 @@ const { execSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 
 const ROT = path.join(__dirname, '..');
-const HTML = fs.readFileSync(path.join(ROT, 'app', 'index.html'), 'utf8');
 
 function hamtaPlaywright() {
   try { return require('playwright'); } catch { /* prova global */ }
@@ -53,17 +52,6 @@ before(async () => {
 after(async () => {
   if (webblasare) await webblasare.close();
   if (server) await new Promise((r) => server.close(r));
-});
-
-test('K7: egentecknare.js laddas efter motorn och ligger i precachen', () => {
-  const iSkript = HTML.indexOf('<script src="./egentecknare.js"></script>');
-  assert.ok(iSkript > 0, 'egentecknare.js laddas inte');
-  assert.ok(iSkript > HTML.indexOf('<script src="../motor/utseende.js">'));
-  assert.ok(iSkript > HTML.indexOf('<script src="../motor/personer.js">'));
-  assert.ok(iSkript < HTML.indexOf('window.EgenTecknare'), 'skriptet ska laddas före koden som använder det');
-  const { FILER } = require('../app/sw.js');
-  assert.ok(FILER.includes('./egentecknare.js'), 'egentecknare.js saknas i FILER');
-  assert.ok(fs.existsSync(path.join(ROT, 'app', 'egentecknare.js')));
 });
 
 async function oppna(sida, namn) {

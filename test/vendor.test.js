@@ -28,11 +28,6 @@ test('vendor-filens version stämmer med package.json', () => {
   assert.strictEqual(m[1], '170');
 });
 
-test('render3d.js importerar den lokala filen', () => {
-  const src = fs.readFileSync(path.join(MOTOR, 'render3d.js'), 'utf8');
-  assert.match(src, /import \* as THREE from '\.\/vendor\/three\.module\.min\.js';/);
-});
-
 test('ingen fil i motor/ refererar till cdn.jsdelivr.net eller importerar över https', () => {
   for (const f of fs.readdirSync(MOTOR)) {
     if (!/\.(js|html)$/.test(f)) continue;

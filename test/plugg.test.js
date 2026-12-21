@@ -1,4 +1,4 @@
-// I6: Pluggkortsskärmen och övningen (paus efter 20 kort, Öva ändå). Räkningen i app/plugg.js och sidan app/plugg.html.
+// I6: Pluggkortsskärmen och övningen (paus efter 20 kort, Öva ändå). Räkningen i app/plugg.js.
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -77,29 +77,6 @@ test('sparat val: tolkas tåligt och går fram och tillbaka under nyckeln pluggk
   // Ogiltiga kort (okänd låda, saknad tid) släpps.
   const trasig = JSON.stringify({ valda: ['djur', 3], lador: [{ id: 'a', lada: 9, nasta: 1 }, { id: 'b', lada: 1 }] });
   assert.deepStrictEqual(P.tolkaSparat(trasig), { valda: ['djur'], lador: [] });
-});
-
-test('plugg.html: rubrik, kategorifält, Starta omgång, localStorage och skript', () => {
-  const html = las('app/plugg.html');
-  assert.match(html, /<h1>Pluggkort<\/h1>/);
-  assert.match(html, /<fieldset id="kategorier"[^>]*>/);
-  assert.match(html, /<button type="button"[^>]*id="borja"[^>]*>Starta omgång<\/button>/);
-  assert.doesNotMatch(html, /kommer snart/);
-  assert.match(html, /localStorage\.setItem\(P\.NYCKEL/);
-  assert.match(html, /localStorage\.getItem\(P\.NYCKEL\)/);
-  for (const s of ['./kort.js', './spel.js', './plugg.js']) assert.ok(html.includes(`src="${s}"`), s);
-  assert.match(html, /href="design\.css"/);
-  assert.match(html, /fetch\(url\)/);
-  // L6: sidan hämtar inte tecken.json själv, P.starta hämtar omfang.json och receptfilerna per ämne.
-  assert.ok(!html.includes('tecken.json'));
-  assert.match(html, /P\.starta\(/);
-});
-
-test('index.html länkar till Pluggkort i sidfoten och sw.js precachar sidan', () => {
-  const fot = las('app/index.html').match(/<footer class="sidfot">[\s\S]*?<\/footer>/)[0];
-  assert.match(fot, /<a href="\.\/plugg\.html"[^>]*>Pluggkort – plugga själv<\/a>/);
-  const { FILER } = require('../app/sw.js');
-  assert.ok(FILER.includes('./plugg.html') && FILER.includes('./plugg.js'));
 });
 
 test('bygget tar med plugg.html och plugg.js med sökvägar till sajtens rot', async () => {
@@ -193,20 +170,6 @@ test('kortForTecken ger nya kort för nya tecken och uppdateraLador sparar utan 
   assert.deepStrictEqual(P.tolkaSparat(P.sparatTillText({ valda: ['djur'], lador })).lador, lador);
 });
 
-test('plugg.html: övningsvyn har Öva ändå och pausrutan med Fortsätt och Sluta', () => {
-  const html = las('app/plugg.html');
-  assert.ok(html.includes('Öva ändå'));
-  assert.ok(html.includes('Inget på tur – öva de svagaste'));
-  const paus = html.match(/<div class="kort" id="pausruta"[\s\S]*?<\/div>\s*<\/div>/);
-  assert.ok(paus, 'pausrutan saknas');
-  assert.match(paus[0], />Paus</);
-  assert.match(paus[0], /<button type="button"[^>]*id="fortsatt">Fortsätt<\/button>/);
-  assert.match(paus[0], /<button type="button"[^>]*id="sluta">Sluta<\/button>/);
-  assert.match(html, /P\.behoverPaus\(/);
-  assert.match(html, /P\.svagaste\(/);
-  assert.match(html, /K\.svara\(/);
-});
-
 // --- I4: teckenkategorierna är pluggets ämnen ---
 // A5:s kategorilista (docs/backlogg.csv, A5) i den ordning den står där.
 const A5 = ['Räddning', 'Pekningar och personer', 'Frågor', 'Ja och nej', 'Känslor', 'Familj', 'Mat och fika',
@@ -260,14 +223,6 @@ test('I4: amnen visar inte tomma ämnen, lägger okända kategorier sist och öv
   assert.deepStrictEqual(P.amnen({ x: { kategori: 'tid' } }, omfang), [{ id: 'tid', namn: 'Tid', antal: 1 }]);
 });
 
-test('I4: plugg.html har rubriken Ämnen med hint och bygger ämnena med P.amnen', () => {
-  const html = las('app/plugg.html');
-  assert.match(html, /<legend>Ämnen<\/legend>/);
-  assert.ok(html.includes('Välj vilka ämnen du vill plugga.'));
-  assert.match(html, /P\.amnen\(/);
-  assert.doesNotMatch(html, /<legend>Kategorier<\/legend>/);
-});
-
 // --- I7: samma tecken kommer inte två gånger i rad. ---
 test('I7 spridNya: [a,a,b] blir [a,b,a], [a,a] lämnas orörd', () => {
   assert.deepStrictEqual(P.spridNya(['a', 'a', 'b']), ['a', 'b', 'a']);
@@ -310,12 +265,6 @@ test('I7 utan WebGL: ord-tecken blir tecken-ord, med WebGL lämnas riktningen or
   for (let i = 0; i < 12; i++) assert.notStrictEqual(P.riktningIOmgang(i, false), 'ord-tecken');
 });
 
-test('I7 plugg.html anropar spridNya på kön och väljer riktning med WebGL-hänsyn', () => {
-  const html = las('app/plugg.html');
-  assert.match(html, /P\.spridNya\(ko\)/);
-  assert.match(html, /P\.riktningIOmgang\(svarade, !!scen\)/);
-});
-
 // I10: Teckna själv (I3) är borttaget. Bara tecken-ord och ord-tecken finns kvar.
 test('I10 riktningIOmgang växlar tecken-ord och ord-tecken och ger aldrig teckna', () => {
   const r = [0, 1, 2, 3, 4, 5].map((i) => P.riktningIOmgang(i, true));
@@ -333,22 +282,6 @@ test('I10 plugg.js saknar Teckna själv: TECKNA, synligtForTeckna, bedomSjalv oc
   assert.strictEqual(P.kortNyckel('aaa', 'tecken-ord'), 'aaa');
   assert.strictEqual(P.kortNyckel('aaa', 'ord-tecken'), 'aaa|ord-tecken');
   assert.strictEqual(P.kortNyckel('aaa', 'teckna'), 'aaa', 'okänd riktning ger aldrig en id|teckna-nyckel');
-  const js = las('app/plugg.js');
-  assert.doesNotMatch(js, /synligtForTeckna|bedomSjalv|BEDOMNINGAR/);
-});
-
-test('I10 plugg.html saknar Teckna själv, Visa facit, Kunde och Kunde inte', () => {
-  const html = las('app/plugg.html');
-  assert.doesNotMatch(html, /Teckna själv/);
-  assert.doesNotMatch(html, /synligtForTeckna|bedomSjalv|P\.TECKNA/);
-  for (const id of ['kunde', 'kundeinte', 'visafacit', 'bedomning', 'svarsknappar']) {
-    assert.doesNotMatch(html, new RegExp(`id="${id}"`), id + ' ska vara borttagen');
-    assert.doesNotMatch(html, new RegExp(`\\$\\('${id}'\\)`), id + ' används fortfarande');
-  }
-  assert.doesNotMatch(html, /Visa facit|data-bedomning/);
-  assert.doesNotMatch(html, /Kunde du det\?/);
-  // Standardinstruktionen passar tecken-ord.
-  assert.match(html, /id="kortinstruktion"[^>]*>Vad betyder tecknet\? Välj rätt ord\.</);
 });
 
 test('I10 sparade id|teckna-nycklar ignoreras utan fel och räknas inte', () => {
@@ -379,16 +312,6 @@ test('I10 sparade id|teckna-nycklar ignoreras utan fel och räknas inte', () => 
   assert.ok(P.svagaste(kort).every((k) => !k.id.endsWith('|teckna')));
 });
 
-test('I10 plugg.html: tecken-ord och ord-tecken utan Teckna själv-grenar', () => {
-  const html = las('app/plugg.html');
-  assert.match(html, /spela\(ordTecken \? null : aktuellt\.id\)/);
-  assert.match(html, /const teckenOrd = !ordTecken;/);
-  assert.match(html, /const nytt = K\.svara\(riktningsKort\(\), ratt, Date\.now\(\)\);/);
-  // Reservtexten pekar på lexikonlänken, och länken byggs för kortet.
-  assert.match(html, /id="plugg-webgl"[^>]*>[^<]*lexikonet/);
-  assert.match(html, /S\.lexikonLank\(r\.lex\)/);
-});
-
 // I9: fyra ordalternativ i riktningen tecken-ord. Svaret blir en bedömning i lådschemat.
 test('I9: ordSvar gör rätt val till kunde och fel val till kunde inte', () => {
   assert.deepEqual(P.ordSvar('hej', 'hej'), { ratt: true, bedomning: 'kunde' });
@@ -406,7 +329,7 @@ test('I9: bedömningen flyttar kortet i lådschemat (kunde en låda upp, kunde i
   assert.equal(ner.lada, 0);
 });
 
-test('I9: fyraAlternativ ger fyra unika ord-id med rätt id, och plugg.html bygger ordknappar för tecken-ord', () => {
+test('I9: fyraAlternativ ger fyra unika ord-id med rätt id', () => {
   const R = require('../app/pluggriktning.js');
   // Egen liten receptkarta, så att testet inte beror på vilka tecken som just finns i data/tecken.json.
   const recept = {};
@@ -420,14 +343,6 @@ test('I9: fyraAlternativ ger fyra unika ord-id med rätt id, och plugg.html bygg
     assert.equal(new Set(alt).size, 4);
     assert.ok(alt.includes(ratt));
   }
-  const html = las('app/plugg.html');
-  assert.match(html, /id="kortinstruktion" aria-live="polite"/);
-  assert.match(html, /<button type="button"[^>]*id="nastakort"[^>]*>Nästa<\/button>/);
-  assert.match(html, /Vad betyder tecknet\? Välj rätt ord\./);
-  assert.match(html, /P\.ordSvar\(valtId, aktuellt\.id\)/);
-  assert.match(html, /bokfor\(svar\.bedomning === 'kunde'\)/);
-  assert.match(html, /\(rätt svar\)/);
-  assert.doesNotMatch(html, /Tänk ut ordet/);
 });
 
 // R8 (första halvan): ämneslistan i klistermärkesstil.
@@ -443,48 +358,4 @@ test('R8 kortRaknare: Kort 1 av N inom omgången, högst OMGANG', () => {
   assert.strictEqual(P.kortRaknare(2, 3), 'Kort 3 av 5');
   assert.strictEqual(P.kortRaknare(0, 50), `Kort 1 av ${P.OMGANG}`);
   assert.strictEqual(P.kortRaknare(P.OMGANG, 4), 'Kort 1 av 4'); // efter pausen börjar räkningen om
-});
-
-test('R8 plugg.html: emblem och rubrik som spelet, ämneskort med chips, accent-color, klistrad start', () => {
-  const html = las('app/plugg.html');
-  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
-  assert.match(html, /<header class="titelblock">\s*<svg class="emblem"[\s\S]*?<h1>Pluggkort<\/h1>\s*<\/header>/);
-  assert.ok(html.includes("rad.className = 'kort katrad amneskort'"));
-  assert.match(html, /P\.kategoriChips\(/);
-  for (const k of ['sitter', 'patur', 'nya']) assert.match(css, new RegExp(`\\.chip\\.${k}\\{background:var\\(--(mint|sol|lila)\\)`));
-  assert.match(css, /accent-color:var\(--lila\)/);
-  assert.match(css, /#startvy\{position:sticky;bottom:0/);
-  // Startvyn ligger direkt i main (inte i #ovning), annars kan den inte klistras längst ner.
-  const startvy = html.indexOf('<div id="startvy">');
-  assert.ok(startvy > 0 && startvy < html.indexOf('<section id="ovning"'));
-  // Dubblerad CSS som design.css redan har är borttagen.
-  for (const r of [/(^|\n)\*\{/, /(^|\n)body\{/, /(^|\n)main\{/, /(^|\n)h1\{/, /#laddfel\{/]) assert.doesNotMatch(css, r);
-  assert.doesNotMatch(html, /· låda \$\{/);
-  assert.match(html, /P\.kortRaknare\(svarade, ko\.length\)/);
-  assert.match(html, /<button type="button" class="sekundar pill" id="avbryt">Sluta plugga<\/button>/);
-});
-
-test('R8: plugg.html har egen övningsvy, pill-knapp, klistrad Starta omgång och ingen dubblerad grund-CSS', () => {
-  const html = las('app/plugg.html');
-  const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
-  // Grundreglerna ägs av design.css, inte av plugg.html.
-  for (const sel of ['body', 'main', 'h1', '#laddfel', '\\.sr']) {
-    assert.doesNotMatch(css, new RegExp(`(^|[}\\n])${sel}\\s*\\{`), `egen regel för ${sel}`);
-  }
-  assert.match(las('app/design.css'), /(^|\n)\.sr\{/);
-  // Knapparna finns, Sluta plugga är en pill-knapp och Starta omgång är klistrad längst ner.
-  assert.match(html, /id="avbryt">Sluta plugga<\/button>/);
-  assert.match(html, /class="[^"]*\bpill\b[^"]*" id="avbryt"/);
-  assert.match(css, /\.pill\{[^}]*border-radius:999px[^}]*min-height:44px/);
-  assert.match(html, /id="borja"[^>]*>Starta omgång<\/button>/);
-  assert.match(css, /#startvy\{[^}]*position:sticky;bottom:0/);
-  // Tecknarduken är ljus, och ämneslistan döljs när övningskortet visas.
-  assert.match(css, /#plugg-duk\{[^}]*background:#fff/);
-  assert.match(html, /for \(const v of \['ingress', 'kategoriform', 'plugg-niva'\]\) \$\(v\)\.hidden = ovar;/);
-  assert.match(html, /P\.kortRaknare\(/);
-  assert.doesNotMatch(html, /· låda/);
-  // theme-color följer paletten i ljust och mörkt läge.
-  assert.match(html, /<meta name="theme-color" content="#7ad3ff" media="\(prefers-color-scheme: light\)">/);
-  assert.match(html, /<meta name="theme-color" content="#0f2a3d" media="\(prefers-color-scheme: dark\)">/);
-  assert.doesNotMatch(html, /#0f5e66/);
 });

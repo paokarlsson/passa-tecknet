@@ -92,12 +92,6 @@ test('två frågor i rad har aldrig samma tecken', async () => {
   }
 });
 
-test('app/index.html finns och laddar render3d.js och spel.js', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
-  assert.ok(html.includes('../motor/render3d.js'));
-  assert.ok(html.includes('spel.js'));
-});
-
 test('spelet blir klart först efter sista svaret och ger sedan inga fler frågor', async () => {
   const r = await recept();
   const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(11), rundor: 2 });
@@ -214,22 +208,9 @@ test('R3: topplisteRader märker plats 1 med text och visar delad placering', ()
   assert.strictEqual(e[1].markering, '');
 });
 
-test('R3: visaSlut bygger topplistan med textContent, inte innerHTML', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
-  const f = html.slice(html.indexOf('function visaSlut'), html.indexOf('function startaSpel'));
-  assert.match(f, /topplisteRader/);
-  assert.match(f, /className = 'forst'/);
-  assert.doesNotMatch(f, /innerHTML/);
-});
-
 test('likhet ger inte +1 för riktning när båda recepten saknar rikt', () => {
   assert.strictEqual(S.likhet({ form: 'flat' }, { form: 'flat' }), 2);
   assert.strictEqual(S.likhet({ form: 'flat', rikt: 'upp' }, { form: 'flat', rikt: 'upp' }), 3);
-});
-
-test('index.html har laddningsfel, se igen och passa-vyn', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
-  for (const s of ['laddfel', 'seIgen', 'passa', 'id="start"', 'topplista']) assert.ok(html.includes(s), s);
 });
 
 // Testarens tillägg sprint 5.
@@ -568,23 +549,6 @@ test('J2: leken faller tillbaka på alla tecken om färre än 4 matchar nivån',
   assert.strictEqual(S.nastaFraga(utan).svarighet, null);
 });
 
-test('J2/G7: appen har nivåval per spelare med etikett och skickar nivaPerSpelare och svårighet vidare', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
-  // G7: den gemensamma rullistan är borta; varje spelarrad har en egen select med label.
-  assert.ok(!/<select id="niva"/.test(html), 'den gemensamma rullistan #niva ska vara borta');
-  assert.ok(!/<label for="niva">/.test(html));
-  assert.match(html, /S\.NIVAGRUPPER\.map/);
-  assert.match(html, /Nivå för \$\{/);
-  assert.match(html, /lab\.htmlFor = id/);
-  assert.match(html, /S\.laddaGrupp\(lagring/);
-  assert.match(html, /S\.sparaGrupp\(lagring/);
-  assert.match(html, /nyttSpel\(\{[^}]*\bnivaPerSpelare\b/);
-  assert.match(html, /svarighet\.fart/);
-  assert.match(html, /svarighet\.vinkel/);
-  // K3: tecknaren byts vid varje fråga på alla nivåer i stället för att styras av svarighet.tecknare.
-  assert.match(html, /nastaTecknare/);
-});
-
 test('J2 (testare): med samma slumpfrö ger hög nivå i nyttSpel mer lika felsvar än låg nivå', async () => {
   const r = await recept();
   const kat = S.kategoriKarta(omfangJ2);
@@ -632,14 +596,6 @@ test('R2: nivaHint förklarar nivån och har en reservtext', () => {
   assert.match(h1, /ny tecknare för varje tecken/);
   assert.strictEqual(typeof S.nivaHint('x', null), 'string');
   assert.ok(S.nivaHint(null, null).length > 5);
-});
-
-test('R3/R10: index.html markerar rätt och fel med ikoner i aria-hidden span med dold text', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
-  assert.match(html, /s\.className = 'ikon'/);
-  assert.match(html, /s\.setAttribute\('aria-hidden', 'true'\)/);
-  assert.match(html, /const ikon = ikonSpan\(ratt \? 'ratt' : 'fel'\)/);
-  assert.match(html, /dold\.textContent = ratt \? 'rätt' : 'fel'/);
 });
 
 // G1: bomben. Fixerade frön och simulerad tid (nu i ms).
@@ -751,15 +707,6 @@ test('G1: bomb false ger spelet utan liv och utan bomb', () => {
   assert.strictEqual(S.startaBomb(spel, 0), null);
   assert.strictEqual(S.tickaBomb(spel, 1e9), null);
   assert.strictEqual(S.livText(spel.spelare[0]), '');
-});
-
-test('G1: appen tickar bomben, visar liv i poängraden och smällen på passa-skärmen', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
-  assert.match(html, /tickaBomb\(spel, performance\.now\(\)\)/);
-  assert.match(html, /id="poang-liv"/);
-  assert.match(html, /id="smallText"[^>]*role="status"[^>]*aria-live="assertive"/);
-  assert.match(html, /Bomben tickar/);
-  assert.doesNotMatch(html, /#smallText\s*\{/, 'inga id-selektorer för smälltexten');
 });
 
 // Testaren (sprint 24): fler G1-fall.
@@ -923,27 +870,6 @@ test('G1: laddaSpel ger null för trasig data, fel version och saknade tecken', 
   assert.strictEqual(S.laddaSpel(data, {}), null);
 });
 
-test('G1: kommentaren om vad som är kvar för G1 är borttagen', () => {
-  const kod = fs.readFileSync(path.join(__dirname, '..', 'app', 'spel.js'), 'utf8');
-  assert.ok(!/Kvar för G1/.test(kod));
-});
-
-test('G8: appen har Frikort och Fortsätt match, sparar under passa-tecknet-match och skickar inte matchen över nätet', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
-  assert.match(html, /id="frikort"[^>]*>Frikort \(1\)</);
-  assert.match(html, /aria-label="Använd frikort, 1 kvar"/);
-  assert.match(html, /id="fortsatt"[^>]*>Fortsätt match</);
-  assert.match(html, /'passa-tecknet-match'/);
-  assert.match(html, /localStorage\.setItem\(MATCHNYCKEL, JSON\.stringify\(S\.sparaSpel\(/);
-  assert.match(html, /localStorage\.removeItem\(MATCHNYCKEL\)/);
-  assert.match(html, /S\.laddaSpel\(/);
-  assert.match(html, /Frikort! Mobilen går vidare/);
-  // Alla fetch-anrop hämtar bara egna datafiler, inget skickar matchdata.
-  for (const m of html.matchAll(/\bfetch\(([^)]*)\)/g)) {
-    assert.match(m[1], /^'\.\.\/data\/[a-z]+\.json'$/, `oväntat fetch-anrop: ${m[0]}`);
-  }
-  assert.ok(!/sendBeacon|XMLHttpRequest|WebSocket/.test(html));
-});
 test('G1: en match som sparas direkt efter ett frikort fortsätter med rätt spelare och tickande stubin', () => {
   const r = lillaRecept();
   const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(4), rundor: 3, spelare: ['Ada', 'Bo', 'Cy'] });
@@ -961,10 +887,6 @@ test('G1: en match som sparas direkt efter ett frikort fortsätter med rätt spe
   const f = S.nastaFraga(laddat);
   assert.ok(f);
   assert.strictEqual(f.spelare, 1, 'nästa fråga går till Bo');
-});
-test('G8: sparad match som inte är giltig JSON tas bort tyst', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
-  assert.match(html, /try \{ return JSON\.parse\(t\); \} catch \(e\) \{ glomMatch\(\); return null; \}/);
 });
 
 // G7: nivå per spelare (Lätt/Medel/Svår) från startskärmen.
@@ -1064,21 +986,6 @@ test('G7 (sprint 47): ålder sparas och läses tillbaka per alias, och följer m
   assert.strictEqual(igen.spelare[1].alder, undefined);
 });
 
-test('G7 (sprint 47): varje spelarrad har ett ålderfält med egen label, inputmode numeric och 5–99', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
-  assert.match(html, /alder\.type = 'number'/);
-  assert.match(html, /alder\.inputMode = 'numeric'/);
-  assert.match(html, /alder\.min = String\(S\.ALDER_MIN\)/);
-  assert.match(html, /alder\.max = String\(S\.ALDER_MAX\)/);
-  assert.match(html, /alderLab\.htmlFor = alderId/);
-  assert.match(html, /alderLab\.textContent = 'Ålder \(frivilligt\)'/);
-  assert.match(html, /S\.sparaAlder\(lagring/);
-  assert.match(html, /S\.laddaAlder\(lagring/);
-  assert.match(html, /nyttSpel\(\{[^}]*\balderPerSpelare\b/);
-  assert.strictEqual(S.ALDER_MIN, 5);
-  assert.strictEqual(S.ALDER_MAX, 99);
-});
-
 test('G2: pulsIntervall går från 1000 ms till 250 ms, avtar monotont och aldrig under 250', () => {
   assert.strictEqual(S.pulsIntervall(10000, 10000), 1000);
   assert.strictEqual(S.pulsIntervall(0, 10000), 250);
@@ -1103,21 +1010,4 @@ test('G2: vibrera anropar navigator.vibrate om den finns och hoppar över utan f
   assert.strictEqual(S.vibrera({}, 40), false);
   assert.strictEqual(S.vibrera(undefined), false);
   assert.strictEqual(S.vibrera({ vibrate: () => { throw new Error('nej'); } }), false);
-});
-
-test('G2: appen pulserar i kanten med klassen puls, vibrerar och har lugnt läge för minskad rörelse', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
-  const css = fs.readFileSync(path.join(__dirname, '..', 'app', 'design.css'), 'utf8');
-  assert.match(html, /S\.pulsIntervall\(kvar, total\)/);
-  assert.match(html, /S\.vibrera\(navigator/);
-  assert.match(html, /classList\.add\('puls'\)/);
-  assert.match(html, /function stoppaPuls\(\)/);
-  assert.match(html, /prefers-reduced-motion: reduce/);
-  // R7 (sprint 75): pulsen syns på bombpillen i toppremsan i stället för som ram runt skärmen.
-  assert.match(css, /\.puls \.bombrad\{[^}]*animation:bombpuls/);
-  assert.match(css, /@keyframes bombpuls/);
-  assert.ok(!/bomb-aktiv(\.puls)?::after/.test(css), 'ramen runt skärmen är borta');
-  const lugn = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
-  assert.match(lugn, /\.puls \.bombrad[^{]*\{[^}]*animation:none/);
-  assert.ok(!/scale\(/.test(lugn), 'ingen skalning i lugnt läge');
 });

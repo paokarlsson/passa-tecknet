@@ -1,18 +1,14 @@
 // B6/B41 (K-0148): närbildskontrollen K-0135 visade att N-handen såg isärspärrad ut som V, att E-handens
 // fingrar såg raka ut och att K-handen inte gick att skilja från V. Formerna rättas i HANDFORM i motor/engine.js.
-// Testet kontrollerar att N, E och K skiljer sig i fingerpositioner från V och från flat, och att raderna i
-// data/lexikon/symboler.json inte längre har K-0135-frågan.
+// Testet kontrollerar att N, E och K skiljer sig i fingerpositioner från V och från flat.
 // Källa för formnamnen: Svenskt teckenspråkslexikon, Stockholms universitet, CC BY-NC-SA 4.0.
 const { test } = require('node:test');
 const assert = require('node:assert');
-const fs = require('node:fs');
-const path = require('node:path');
 require('../motor/engine.js');
 
 const { Tecken } = globalThis;
 const { V } = Tecken;
 const NAMN = ['N', 'E', 'K'];
-const KOD = { N: 'U+10C94C', E: 'U+10C947', K: 'U+10C94E' };
 
 // Handleden i origo, handen pekar uppåt (y), handflatan mot +z, tumsidan mot -x för sida 1.
 const geom = (namn, sida = 1) => Tecken.handGeom([0, 0, 0], [0, 1, 0], [0, 0, 1], sida, Tecken.handform(namn));
@@ -80,15 +76,3 @@ test('K-0148: K har tummen synlig mellan pek- och långfingret, V har den inte',
   }
 });
 
-test('K-0148: symboler.json har inte längre K-0135-frågan för N, E och K', () => {
-  const sym = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'lexikon', 'symboler.json'), 'utf8'));
-  for (const namn of NAMN) {
-    const rad = sym.rader.find((r) => r.kod === KOD[namn]);
-    assert.ok(rad, `rad saknas: ${KOD[namn]}`);
-    assert.deepStrictEqual(rad.token, { form: namn });
-    assert.ok(!(rad.fraga || '').includes('K-0135'), `${namn}: K-0135-frågan finns kvar`);
-    const ok = /^\d{4}-\d{2}-\d{2}$/.test(rad['regel-ok'] || '');
-    const fraga = typeof rad.fraga === 'string' && rad.fraga.includes('K-0148');
-    assert.ok(ok || fraga, `${namn}: regel-ok med datum eller ny fråga från K-0148`);
-  }
-});

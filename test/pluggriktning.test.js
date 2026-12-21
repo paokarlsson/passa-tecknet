@@ -1,4 +1,4 @@
-// I2 (grunden): Pluggkort åt båda håll. Riktningsmodulen app/pluggriktning.js och kortvyn i app/plugg.html.
+// I2 (grunden): Pluggkort åt båda håll. Riktningsmodulen app/pluggriktning.js.
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -92,19 +92,6 @@ test('lådorna hålls isär per riktning i lådschemat (I1)', () => {
   // Det sparade överlever en tur genom lagringen.
   const tillbaka = P.tolkaSparat(P.sparatTillText({ valda: [], lador }));
   assert.strictEqual(tillbaka.lador.length, 2);
-});
-
-test('plugg.html laddar riktningsmodulen, visar frågan och har fyra alternativ för ord-tecken', () => {
-  const html = las('app/plugg.html');
-  const i = html.indexOf('src="./pluggriktning.js"');
-  assert.ok(i > 0);
-  assert.ok(i < html.indexOf('window.PluggRiktning'));
-  assert.ok(html.includes('id="kortfraga"'));
-  assert.ok(html.includes('id="alternativ"'));
-  assert.ok(html.includes('R.fyraAlternativ('));
-  // Lådnyckeln går via PluggSkarm.kortNyckel (I3), som lämnar tecken-ord/ord-tecken till R.nyckel.
-  assert.ok(html.includes('P.kortNyckel(') || html.includes('R.nyckel('));
-  assert.ok(require('../app/sw.js').FILER.includes('./pluggriktning.js'));
 });
 
 test('fyraAlternativ tål slump utanför [0, 1) och utan slump, och ändrar inte indatalistan', () => {

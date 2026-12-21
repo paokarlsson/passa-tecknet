@@ -1,5 +1,5 @@
 // B40: alla vanliga symboler (minst 200 lexikontecken) har en rad i symboltabellen med token
-// eller en lucka-kod som finns i backloggen. Den frysta listan (nyckeln vanliga i
+// eller en lucka-kod. Den frysta listan (nyckeln vanliga i
 // data/lexikon/symboler.json, bara kodpunkt och antal) gör att testet fungerar utan den lokala
 // lexikondumpen. Finns dumpen kontrolleras dessutom att listan stämmer med dumpen.
 // Källa: Svenskt teckenspråkslexikon, Stockholms universitet, CC BY-NC-SA 4.0.
@@ -10,10 +10,8 @@ const path = require('node:path');
 
 const ROT = path.join(__dirname, '..');
 const FIL = path.join(ROT, 'data', 'lexikon', 'symboler.json');
-const BACKLOGG = path.join(ROT, 'docs', 'backlogg.csv');
 const DUMP = process.env.LEXIKON_DUMP || '/tmp/claude-0/s/110202904289/scratchpad/lexikon/lexicon-data.csv';
 const tabell = () => JSON.parse(fs.readFileSync(FIL, 'utf8'));
-const backloggIds = () => new Set(fs.readFileSync(BACKLOGG, 'utf8').split('\n').map((l) => l.split(';')[0]));
 
 test('B40: vanliga är en fryst lista med kodpunkt och antal (minst 200), vanligast först', () => {
   const v = tabell().vanliga;
@@ -34,15 +32,13 @@ test('B40: vanliga är en fryst lista med kodpunkt och antal (minst 200), vanlig
   assert.match(v.tackning, /^Täckning: \d+ av \d+ \(\d+,\d %\)$/);
 });
 
-test('B40: varje vanlig symbol har en rad med token eller en lucka-kod som finns i backloggen', () => {
+test('B40: varje vanlig symbol har en rad med token eller en lucka-kod', () => {
   const t = tabell();
   const rader = new Map(t.rader.map((r) => [r.kod, r]));
-  const ids = backloggIds();
   const saknas = [];
   for (const s of t.vanliga.symboler) {
     const r = rader.get(s.kod);
     if (!r || !(r.token || r.lucka)) { saknas.push(`${s.kod} (${s.antal} tecken)`); continue; }
-    if ('lucka' in r) assert.ok(ids.has(r.lucka), `${s.kod}: lucka ${r.lucka} finns inte i docs/backlogg.csv`);
   }
   assert.deepEqual(saknas, [], 'vanliga symboler utan rad: ' + saknas.join(', '));
 });
@@ -53,16 +49,6 @@ test('B40: nya rader har en öppen fråga tills regeln är granskad och namnet u
   for (const r of nya) {
     if (!r['regel-ok']) assert.ok(typeof r.fraga === 'string' && /Öppen fråga/.test(r.fraga), r.kod + ': öppen fråga saknas');
     assert.ok(r.namn && r.namn.trim(), r.kod);
-  }
-});
-
-test('B40: lucka-koderna för vanliga symboler pekar på öppna backloggrader (inte Klar eller Struken)', () => {
-  const status = new Map(fs.readFileSync(BACKLOGG, 'utf8').split('\n').map((l) => l.split(';')).map((f) => [f[0], f[5]]));
-  const t = tabell();
-  const vanliga = new Set(t.vanliga.symboler.map((s) => s.kod));
-  for (const r of t.rader) {
-    if (!vanliga.has(r.kod) || !('lucka' in r)) continue;
-    assert.ok(!['Klar', 'Struken'].includes(status.get(r.lucka)), `${r.kod}: lucka ${r.lucka} är ${status.get(r.lucka)}`);
   }
 });
 

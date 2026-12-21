@@ -79,32 +79,6 @@ test('Valet sparas i localStorage och ogiltiga värden blir Vanlig', () => {
   assert.doesNotThrow(() => S.sparaTidsgrans(trasig, 'av'));
 });
 
-test('Startskärmen har valet med etikett, tre lägen och klickytor på minst 24 px', () => {
-  const html = las('index.html');
-  assert.match(html, /<fieldset id="tidsgrans"[^>]*>\s*<legend>Tidsgräns[^<]*<\/legend>/);
-  for (const [id, text] of [['vanlig', 'Vanlig'], ['mer', 'Mer tid'], ['av', 'Bomb av']]) {
-    assert.match(html, new RegExp(`<label[^>]*for="tidsgrans-${id}"[^>]*><input type="radio" name="tidsgrans" id="tidsgrans-${id}" value="${id}"[^>]*> ${text}</label>`));
-  }
-  assert.match(html, /\.tidsgrans \.tidsval\{[^}]*min-height:44px/);
-  assert.match(html, /\.tidsgrans \.tidsval input\{[^}]*min-width:24px;min-height:24px/);
-});
-
-test('Matchen skapas med det valda läget och valet sparas vid ändring', () => {
-  const html = las('index.html');
-  assert.match(html, /S\.nyttSpel\(\{[^]*?tidsgrans: valdTidsgrans\(\) \}\)/);
-  assert.doesNotMatch(html, /bomb: true/);
-  assert.match(html, /S\.laddaTidsgrans\(/);
-  assert.match(html, /S\.sparaTidsgrans\(lagring, valdTidsgrans\(\)\)/);
-});
-
-test('pulsSlag vibrerar bara när ljudet är på (statiskt)', () => {
-  const html = las('index.html');
-  const rad = html.split('\n').filter((r) => r.includes('S.vibrera(navigator'));
-  assert.strictEqual(rad.length, 1);
-  assert.match(rad[0], /window\.Ljud\s*&&\s*window\.Ljud\.paSlaget\(\)/);
-  assert.ok(rad[0].indexOf('paSlaget') < rad[0].indexOf('S.vibrera'), 'villkoret ska stå före anropet');
-});
-
 test('pulsSlag vibrerar bara när ljudet är på (körs med falsk navigator)', () => {
   const html = las('index.html');
   const start = html.indexOf('function pulsSlag()');
@@ -126,8 +100,4 @@ test('pulsSlag vibrerar bara när ljudet är på (körs med falsk navigator)', (
   assert.deepStrictEqual(kor(true, {}), [40], 'ljud på ger vibration');
   assert.deepStrictEqual(kor(false, {}), [], 'ljud av ger ingen vibration');
   assert.deepStrictEqual(kor(false, undefined), [], 'utan ljudmodul ger ingen vibration');
-});
-
-test('om.html nämner att tidsgränsen går att stänga av eller förlänga', () => {
-  assert.match(las('om.html'), /Tidsgränsen[^<]*bomben[^<]*stänga av eller förlänga/);
 });

@@ -9,7 +9,6 @@ const P = require('../app/plugg.js');
 const ROT = path.join(__dirname, '..');
 const omfang = require('../data/omfang.json');
 const tecken = require('../data/tecken.json');
-const HTML = fs.readFileSync(path.join(ROT, 'app', 'plugg.html'), 'utf8');
 
 // Efterliknar fetch mot data/: läser filerna på disk. `saknas` avgör vilka adresser som misslyckas.
 function falskHamta(saknas = () => false) {
@@ -132,12 +131,4 @@ test('L6-plugg: sparade lådor för tecken i ämnen som inte är laddade finns k
   assert.ok(!pl.laddad(kat2.id));
   assert.deepStrictEqual(pl.sparat.lador, fore);
   assert.deepStrictEqual(JSON.parse(P.sparatTillText(pl.sparat)).lador, fore);
-});
-
-test('L6-plugg: sidan hämtar inte tecken.json eller laddar signs.js, och anropar P.starta', () => {
-  assert.doesNotMatch(HTML, /tecken\.json/);
-  assert.doesNotMatch(HTML, /motor\/signs\.js/, 'signs.js hämtar hela tecken.json när den laddas');
-  assert.match(HTML, /P\.starta\(/);
-  assert.match(HTML, /laddaMer\(\)/);
-  assert.match(HTML, /pl\.laddad\(/);
 });

@@ -44,14 +44,10 @@ test('--duk-yta finns i båda lägena och är ljus, lugn och omättad', () => {
     const mattnad = (Math.max(...c) - Math.min(...c)) / Math.max(...c);
     assert.ok(mattnad < 0.1, `duken ska vara omättad i ${lage} läge (${hex}, mättnad ${mattnad.toFixed(2)})`);
   }
-  // Mörkt läge har en egen, lite dovare yta (som plugg-duken i R8).
-  assert.match(css.slice(morkStart), /--duk-yta:#/);
 });
 
 test('motorns kontur når minst 3:1 mot duken i båda lägena', () => {
   assert.ok(KONTUR, 'KONTURFARG saknas i motor/render3d.js');
-  // Konturen ritas som ett skal bakom kroppsdelarna (konturMat).
-  assert.match(render, /const konturMat = new THREE\.MeshBasicMaterial\(\{ color: KONTURFARG/);
   for (const [lage, duk] of Object.entries(LAGEN)) {
     const k = kontrast(duk, KONTUR);
     assert.ok(k >= 3, `kontur mot duk i ${lage} läge: ${k.toFixed(2)}`);

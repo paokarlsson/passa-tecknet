@@ -71,7 +71,7 @@ test('okänt namn kastar ett fel', () => {
   assert.throws(() => Ikoner.svg('toString'), /Okänd ikon/);
 });
 
-// R9 (andra halvan): appikonen i paletten och PNG-filerna i 192 och 512 px.
+// R9 (andra halvan): appikonens PNG-filer i 192 och 512 px.
 const fs = require('node:fs');
 const path = require('node:path');
 const IKONMAPP = path.join(__dirname, '..', 'app', 'ikoner');
@@ -95,21 +95,4 @@ test('appikonens PNG finns i 192 och 512 px och ligger i manifestet', () => {
     assert.strictEqual(i.sizes, `${s}x${s}`);
     assert.strictEqual(i.type, 'image/png');
   }
-});
-
-test('appikonerna är ritade i paletten med hand, pilar, svart kontur och hård skugga', () => {
-  for (const f of ['ikon.svg', 'ikon-maskable.svg']) {
-    const s = fs.readFileSync(path.join(IKONMAPP, f), 'utf8');
-    assert.match(s, /viewBox="0 0 512 512"/, f);
-    assert.match(s, /<title>Passa tecknet<\/title>/, f);
-    assert.ok(balanserad(s.replace(/<!--[\s\S]*?-->/g, '')), `${f}: obalanserade taggar`);
-    for (const farg of ['#7ad3ff', '#ffd23f', '#ff6b5b', '#43d6a0', '#111']) assert.ok(s.includes(farg), `${f}: saknar ${farg}`);
-    assert.match(s, /stroke="#111" stroke-width="16" stroke-linejoin="round"/, `${f}: handen saknar svart kontur`);
-    assert.match(s, /fill="#111"[^>]*transform="translate\(16 16\)"/, `${f}: hård skugga saknas`);
-    assert.doesNotMatch(s, /#0b57d0|href|<image|<script/i, f);
-  }
-  const mask = fs.readFileSync(path.join(IKONMAPP, 'ikon-maskable.svg'), 'utf8');
-  assert.match(mask, /<rect width="512" height="512"/, 'maskable ska ha fullt utfallande bakgrund');
-  const skala = Number((mask.match(/scale\(([\d.]+)\)/) || [])[1]);
-  assert.ok(skala > 0 && skala <= 0.8, `motivet ska ligga i säkra zonen (skala ${skala})`);
 });

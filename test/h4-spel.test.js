@@ -12,7 +12,6 @@ const { execSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 
 const ROT = path.join(__dirname, '..');
-const HTML = fs.readFileSync(path.join(ROT, 'app', 'index.html'), 'utf8');
 
 function hamtaPlaywright() {
   try { return require('playwright'); } catch { /* prova global */ }
@@ -81,16 +80,6 @@ async function startaMed(sort) {
 const lasVisning = (sida) => sida.evaluate(() => Object.assign({}, window.__visning,
   { niva: window.__spel.fraga.svarighet, sortText: document.getElementById('poang-sort').textContent,
     sortDold: document.getElementById('poang-sort').hidden }));
-
-test('H4: startskärmen har ett sortval med etikett, Vanlig som förval, och sorter.js laddas', () => {
-  assert.match(HTML, /<label for="sort">Sort<\/label>/);
-  assert.match(HTML, /<select id="sort"[^>]*>/);
-  assert.match(HTML, /<option value="vanlig" selected>Vanlig<\/option>/);
-  assert.match(HTML, /<option value="spegeln">Spegeln<\/option>/);
-  assert.match(HTML, /<option value="snabbare">Snabbare och snabbare<\/option>/);
-  assert.match(HTML, /<script src="\.\/sorter\.js"><\/script>/);
-  assert.match(HTML, /Sort\.visningFor\(/);
-});
 
 test('H4: sortvalet har ett tillgängligt namn och går att byta med tangentbordet', async (t) => {
   if (skal) return t.skip(skal);

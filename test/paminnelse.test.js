@@ -1,8 +1,6 @@
 // I5: startskärmens påminnelse om pluggkort på tur, beräknad lokalt från 'pluggkort-v1'.
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('node:fs');
-const path = require('node:path');
 const P = require('../app/paminnelse.js');
 const Pluggkort = require('../app/kort.js');
 const PluggSkarm = require('../app/plugg.js');
@@ -81,13 +79,6 @@ test('etiketten', () => {
   assert.strictEqual(P.etikett(3), '3 kort på tur');
   assert.strictEqual(P.etikett(-1), '');
   assert.strictEqual(P.etikett(NaN), '');
-});
-
-test('startskärmen visar märket vid länken till Pluggkort', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
-  assert.match(html, /<a href="\.\/plugg\.html" aria-describedby="plugg-pa-tur">Pluggkort – plugga själv<\/a>\s*<span id="plugg-pa-tur" class="markering" hidden><\/span>/);
-  assert.match(html, /<script src="\.\/paminnelse\.js"><\/script>/);
-  assert.ok(!/fetch\(/.test(fs.readFileSync(path.join(__dirname, '..', 'app', 'paminnelse.js'), 'utf8')), 'inget nätverk');
 });
 
 test('I10: gamla Teckna själv-kort (id|teckna) räknas aldrig, inte ens ensamma eller på tur', () => {

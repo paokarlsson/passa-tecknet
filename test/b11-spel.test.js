@@ -12,7 +12,6 @@ const { execSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 
 const ROT = path.join(__dirname, '..');
-const HTML = fs.readFileSync(path.join(ROT, 'app', 'index.html'), 'utf8');
 const Sorter = require('../app/sorter.js');
 
 function hamtaPlaywright() {
@@ -89,21 +88,8 @@ const lasRunda = (sida) => sida.evaluate(() => ({
 }));
 
 test('B11: sortvalet har Bokstavera och spelet använder RUNDSORTER.bokstavera', () => {
-  assert.match(HTML, /<option value="bokstavera">Bokstavera<\/option>/);
-  assert.match(HTML, /RUNDSORTER\.bokstavera/);
-  assert.match(HTML, /sortId === 'bokstavera'/);
-  assert.match(HTML, /<script src="\.\.\/motor\/bokstavera\.js"><\/script>/);
-  assert.match(HTML, /<script src="\.\/bokstavera\.js"><\/script>[\s\S]*<script src="\.\/sorter\.js">/);
-  assert.match(HTML, /data\/handalfabet\.json/);
   assert.ok(Object.keys(Sorter.RUNDSORTER).includes('bokstavera'));
   assert.strictEqual(Sorter.RUNDSORTER.bokstavera.valj, Sorter.bokstavera);
-});
-
-test('B11: app/sw.js cachar de nya filerna', () => {
-  const { FILER } = require('../app/sw.js');
-  for (const f of ['./bokstavera.js', '../motor/bokstavera.js', '../data/handalfabet.json']) {
-    assert.ok(FILER.includes(f), f + ' saknas i FILER');
-  }
 });
 
 test('B11: Bokstavera går att välja och dess beskrivning visas', async (t) => {

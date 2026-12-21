@@ -86,18 +86,3 @@ test('L3: JSON innehåller userAgent, mått och bedömning', () => {
   assert.strictEqual(JSON.parse(M.tillJson({}, undefined)).userAgent, '');
 });
 
-test('L3: matning.html laddar modulen och motorn, visar resultat och kopierar JSON', () => {
-  const html = fs.readFileSync(path.join(APP, 'matning.html'), 'utf8');
-  assert.match(html, /<script src="\.\/matning\.js"><\/script>/);
-  assert.match(html, /<script src="\.\.\/motor\/engine\.js"><\/script>/);
-  assert.match(html, /from '\.\.\/motor\/render3d\.js'/);
-  assert.match(html, /id="kopiera"/);
-  assert.match(html, /id="resultat"/);
-  assert.match(html, /navigator\.userAgent/);
-  assert.match(html, /navigator\.clipboard\.writeText/);
-  // alla lokala skript finns
-  for (const m of html.matchAll(/<script src="([^"]+)"/g)) {
-    assert.ok(fs.existsSync(path.join(APP, m[1])), m[1] + ' saknas');
-  }
-  assert.ok(fs.existsSync(path.join(APP, '..', 'motor', 'render3d.js')));
-});

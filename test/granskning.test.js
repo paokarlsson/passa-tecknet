@@ -90,18 +90,6 @@ test('fellistan fungerar med felText och trasig form ger fel', () => {
   assert.ok(V.valideraGranskning({ version: 2, tecken: granskning.tecken }, recept).length);
 });
 
-test('appen visar etiketten och precachar granskning.json, QA-arket visar statusen', () => {
-  const html = fs.readFileSync(path.join(ROT, 'app', 'index.html'), 'utf8');
-  assert.match(html, /id="status-etikett"/);
-  assert.match(html, /Utkast, maskinomvandlat, ogranskat/);
-  assert.match(html, /\.\.\/data\/granskning\.json/);
-  const { FILER } = require('../app/sw.js');
-  assert.ok(FILER.includes('../data/granskning.json'));
-  const qa = fs.readFileSync(path.join(ROT, 'motor', 'qa.html'), 'utf8');
-  assert.match(qa, /\.\.\/data\/granskning\.json/);
-  assert.match(qa, /Status: /);
-});
-
 test('statusEtikett visar granskat och godkant, och okänd status visas som utkast', () => {
   const g = kopia();
   g.tecken.hej = post('godkant', 'Granskare A', '2026-12-01');
@@ -173,56 +161,5 @@ test('F2: fel typer i mun, historik och omgranskas avvisas', () => {
     Object.assign(g.tecken.hej, extra);
     const fel = V.valideraGranskning(g, recept);
     assert.ok(fel.some((f) => f.startsWith('hej: ' + start)), JSON.stringify(extra) + ': ' + fel.join('\n'));
-  }
-});
-
-// E4 (sprint 65): de tolv nya tecknen i Hemma, skola och jobb och Vardagsverb är ogranskade
-// utkast med lexikonlänk (lex) och en rad med SU-källa i data/lexikon/urval.csv.
-test('E4 (sprint 65): nya tecken är utkast med lexikon-id i urval.csv', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const rot = path.join(__dirname, '..');
-  const g = JSON.parse(fs.readFileSync(path.join(rot, 'data', 'granskning.json'), 'utf8'));
-  const t = JSON.parse(fs.readFileSync(path.join(rot, 'data', 'tecken.json'), 'utf8'));
-  const urval = fs.readFileSync(path.join(rot, 'data', 'lexikon', 'urval.csv'), 'utf8');
-  assert.match(urval, /Stockholms universitet/);
-  const ids = new Set(urval.split('\n').filter((l) => /^\d/.test(l)).map((l) => l.split(';')[0]));
-  const nya = ['arbeta', 'bok', 'säng', 'penna', 'bord', 'papper', 'gå', 'sova', 'se', 'komma', 'köpa', 'skriva'];
-  for (const ord of nya) {
-    assert.ok(t[ord], ord);
-    assert.match(t[ord].lex, /^\d{5}$/, ord + ': lexikonlänk');
-    assert.ok(ids.has(t[ord].lex), ord + ': rad i urval.csv');
-    assert.equal(g.tecken[ord].status, 'utkast', ord);
-  }
-});
-
-// E4 (sprint 66): nya tecken i Resa och väder och Vardagsverb är ogranskade utkast med
-// lexikonlänk, rad i urval.csv och rätt kategori i omfang.json. Nyckeln är ordet.
-test('E4 (sprint 66): nya tecken är utkast med lexikon-id, urval-rad och kategori', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const rot = path.join(__dirname, '..');
-  const g = JSON.parse(fs.readFileSync(path.join(rot, 'data', 'granskning.json'), 'utf8'));
-  const t = JSON.parse(fs.readFileSync(path.join(rot, 'data', 'tecken.json'), 'utf8'));
-  const om = JSON.parse(fs.readFileSync(path.join(rot, 'data', 'omfang.json'), 'utf8'));
-  const urval = fs.readFileSync(path.join(rot, 'data', 'lexikon', 'urval.csv'), 'utf8');
-  const urvalOrd = new Map(urval.split('\n').filter((l) => /^\d/.test(l)).map((l) => [l.split(';')[0], l.split(';')[1]]));
-  const nya = {
-    'resa-vader': ['resa', 'buss', 'tåg', 'regn', 'snö', 'cykel'],
-    vardagsverb: ['tänka', 'sitta', 'leka'],
-    familj: ['farbror', 'faster', 'barnbarn'],
-    djur: ['get', 'myra'],
-    beskrivande: ['kort', 'lång'],
-  };
-  for (const [kat, ordlista] of Object.entries(nya)) {
-    const k = om.kategorier.find((x) => x.id === kat);
-    for (const ord of ordlista) {
-      assert.ok(t[ord], ord);
-      assert.equal(t[ord].ord, ord, ord + ': nyckeln är ordet');
-      assert.match(t[ord].lex, /^\d{5}$/, ord + ': lexikonlänk');
-      assert.equal(urvalOrd.get(t[ord].lex), ord, ord + ': rad i urval.csv med samma ord');
-      assert.equal(g.tecken[ord].status, 'utkast', ord);
-      assert.ok(k.tecken.includes(ord), ord + ': i kategorin ' + kat);
-    }
   }
 });

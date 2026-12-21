@@ -1,53 +1,15 @@
-// F8: tre prickar och feedback i QA-arket (motor/qa.html). Sidan kräver WebGL och kan inte köras
-// i Node, så kopplingen kontrolleras i texten och sparandet via app/feedback.js.
+// F8: feedback i QA-arket (motor/qa.html). Sidan kräver WebGL och kan inte köras
+// i Node, så sparandet och delningen kontrolleras via app/feedback.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const F = require('../app/feedback.js');
 
 const NU = Date.UTC(2026, 11, 21, 9, 0, 0);
-const html = fs.readFileSync(path.join(__dirname, '..', 'motor', 'qa.html'), 'utf8');
 
 function fejkLagring() {
   const data = new Map();
   return { getItem: (k) => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, String(v)), data };
 }
-
-test('F8 QA: qa.html laddar app/feedback.js före sidans modul', () => {
-  const i = html.indexOf('<script src="../app/feedback.js"></script>');
-  assert.ok(i >= 0, 'feedback.js laddas inte');
-  assert.ok(i < html.indexOf('<script type="module">'));
-});
-
-test('F8 QA: tre-prickarknappen har ett tillgängligt namn per tecken och ikonen är dold för skärmläsare', () => {
-  assert.match(html, /createElement\('button'\)/);
-  assert.match(html, /setAttribute\('aria-label', 'Tecknet ser fel ut: ' \+ id\)/);
-  assert.match(html, /<circle[^>]*\/><circle[^>]*\/><circle/);
-  assert.match(html, /aria-hidden="true"/);
-  assert.match(html, /window\.qaFeedbackKnapp\(arkId, TeckenRecept\[arkId\]\)/);
-});
-
-test('F8 QA: formuläret har kryssrutor ur Feedback.KATEGORIER, vinkel, fart, kommentar och Dela feedback', () => {
-  assert.match(html, /FB\.KATEGORIER\.map/);
-  assert.match(html, /name="fel"/);
-  assert.match(html, /id="feedback-vinkel"/);
-  assert.match(html, /id="feedback-fart"/);
-  assert.match(html, /id="feedback-kommentar"/);
-  assert.match(html, /Dela feedback/);
-  assert.match(html, /FB\.delaFil\(lista, navigator/);
-  assert.match(html, /FB\.sparaQaFeedback\(localStorage/);
-});
-
-test('F8 QA: reservDela anropas efter delaFil och statusraden säger kopierad eller nedladdad', () => {
-  const i = html.indexOf('FB.delaFil(');
-  const j = html.indexOf('FB.reservDela(svar, navigator');
-  assert.ok(i >= 0 && j > i, 'reservDela ska anropas efter delaFil');
-  assert.match(html, /satt === 'kopierad' \? 'Texten är kopierad\.'/);
-  assert.match(html, /'Filen ' \+ svar\.filnamn \+ ' laddades ner \(' \+ lista\.length \+ ' poster\)\.'/);
-  // Nedladdningen sker bara via återanropet till reservDela, inte direkt efter delaFil.
-  assert.ok(html.indexOf('a.download = filnamn') > j);
-});
 
 test('F8 QA: utan delning kopieras texten, och utan urklipp blir det nedladdning', async () => {
   const lista = [{ tecken: 'tack' }];

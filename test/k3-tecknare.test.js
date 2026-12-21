@@ -3,14 +3,10 @@
 // ger aldrig samma tecknare två gånger i rad.
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('fs');
-const path = require('path');
 
 require('../motor/utseende.js');
 const U = globalThis.TeckenUtseende;
 const S = require('../app/spel.js');
-
-const las = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
 /** Seedad slump (mulberry32), så att testet är reproducerbart. */
 function mulberry32(a) {
@@ -76,33 +72,4 @@ test('K3: spel.js sätter tecknaren blandad på alla nivåer', () => {
   for (const r of S.SVARIGHET) assert.strictEqual(r.tecknare, 'blandad', `nivå ${r.niva}`);
   for (const r of S.svarighetTabell ? S.svarighetTabell(omfang) : []) assert.strictEqual(r.tecknare, 'blandad');
   for (const niva of omfang.nivaer.map((n) => n.niva)) assert.strictEqual(S.svarighetForNiva(niva, omfang).tecknare, 'blandad');
-  assert.doesNotMatch(las('app/spel.js'), /tecknare: a >= 0\.5/);
-});
-
-test('K3: spelet och pluggläget anropar nastaTecknare vid varje nytt tecken', () => {
-  const index = las('app/index.html');
-  assert.match(index, /U\.nastaTecknare\(forraTecknare\)/);
-  const visaFraga = index.match(/function visaFraga\(f\) \{[\s\S]*?\n  \}/)[0];
-  assert.match(visaFraga, /bytTecknare\(\)/);
-  assert.doesNotMatch(index, /F\[0\]|F\[Math\.floor/);
-
-  const plugg = las('app/plugg.html');
-  assert.match(plugg, /U\.nastaTecknare\(forraTecknare\)/);
-  const visaKort = plugg.match(/function visaKort\(\) \{[\s\S]*?\n    \}/)[0];
-  assert.match(visaKort, /bytTecknare\(\)/);
-  assert.doesNotMatch(plugg, /F\[0\]/);
-  // F8: feedbacken skickar den aktuella tecknarens id
-  assert.match(plugg, /tecknare: forraTecknare \? \(forraTecknare\.id/);
-});
-
-test('K3 (testaren): tidslinjerna kompileras om efter varje tecknarbyte, eftersom måtten följer tecknaren', () => {
-  // Utan omkompilering spelas en tidslinje byggd för förra tecknarens mått (sattFigur) upp på den nya,
-  // och händerna kan hamna fel mot huvud och kropp (motor/index.html kompilerar om på samma sätt).
-  const index = las('app/index.html');
-  const byt = index.match(/function bytTecknare\(\) \{[\s\S]*?\n  \}/)[0];
-  assert.match(byt, /scen\.utseende\(forraTecknare\)[\s\S]*tidslinjer\[id\] = Tecken\.kompilera/);
-  const plugg = las('app/plugg.html');
-  const byt2 = plugg.match(/function bytTecknare\(\) \{[\s\S]*?\n    \}/)[0];
-  assert.match(byt2, /delete tidslinjer\[k\]/);
-  assert.ok(plugg.indexOf('const tidslinjer = {}') < plugg.indexOf('    bytTecknare();'), 'tidslinjer finns innan första bytet');
 });

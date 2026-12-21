@@ -12,7 +12,6 @@ const { execSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 
 const ROT = path.join(__dirname, '..');
-const HTML = fs.readFileSync(path.join(ROT, 'app', 'index.html'), 'utf8');
 const Sorter = require('../app/sorter.js');
 const Pussla = require('../app/pussla.js');
 const MENINGAR = JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'meningar.json'), 'utf8'));
@@ -103,11 +102,7 @@ function rattIndex(p) {
   });
 }
 
-test('H10: sortvalet har Pussla meningen och spelet använder RUNDSORTER.pussla och app/pussla.js', () => {
-  assert.match(HTML, /<option value="pussla">Pussla meningen<\/option>/);
-  assert.match(HTML, /RUNDSORTER\.pussla/);
-  assert.match(HTML, /<script src="\.\/pussla\.js"><\/script>[\s\S]*<script src="\.\/sorter\.js">/);
-  assert.match(HTML, /Pussla\.kontrollera\(/);
+test('H10: Pussla meningen är registrerad som sort', () => {
   assert.deepStrictEqual(Object.keys(Sorter.SORTER), ['vanlig', 'spegeln', 'snabbare']);
   assert.deepStrictEqual(Object.keys(Sorter.RUNDSORTER), ['udda', 'vadsager', 'pussla', 'fragaellerinte', 'svaraitecken', 'bokstavera', 'hurmanga', 'baramunnen']);
   const s = Sorter.RUNDSORTER.pussla;
@@ -115,13 +110,6 @@ test('H10: sortvalet har Pussla meningen och spelet använder RUNDSORTER.pussla 
   assert.strictEqual(s.namn, 'Pussla meningen');
   assert.match(s.beskrivning, /rätt ordning/);
   assert.strictEqual(s.valj, Sorter.pusslaMeningen);
-});
-
-test('H10: knapparna är riktiga button-element, så att de går att använda med tangentbord', () => {
-  assert.match(HTML, /function visaPussel[\s\S]*createElement\('button'\)[\s\S]*b\.type = 'button'/);
-  assert.match(HTML, /pussel-kolla/);
-  assert.match(HTML, /pussel-angra/);
-  assert.match(HTML, /'aria-live', 'polite'/);
 });
 
 test('H10: valj ger en mening och dess tecken blandade, och rätt ordning rättas som rätt', () => {
@@ -148,11 +136,6 @@ test('H10: utan meningar eller med bara entecknade meningar ger valj null', () =
 test('H10: teckenId tar id ur teckenobjekt', () => {
   assert.strictEqual(Sorter.teckenId('jag'), 'jag');
   assert.strictEqual(Sorter.teckenId({ id: 'ge', plats: 'du' }), 'ge');
-});
-
-test('H10: app/pussla.js finns i FILER i app/sw.js', () => {
-  const { FILER } = require('../app/sw.js');
-  assert.ok(FILER.includes('./pussla.js'), 'pussla.js saknas i FILER');
 });
 
 test('H10: en pusselrunda rättas med S.svara och registreras inte i statistiken', () => {

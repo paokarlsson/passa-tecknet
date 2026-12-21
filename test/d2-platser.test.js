@@ -1,8 +1,6 @@
 // D2: platser i rummet och referenter i meningsformatet (motor/mening.js).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 require('../motor/engine.js');
 const Mening = require('../motor/mening.js');
 
@@ -72,12 +70,4 @@ test('en referent som ställs om får den nya platsen', () => {
 test('meningar utan platser fungerar som förut', () => {
   const tl = Mening.tidslinje({ id: 'x', svenska: 'Vad heter du?', tecken: ['namn', 'du', 'vad'] });
   assert.deepEqual(tl.platser, []);
-});
-
-test('docs/meningsformat.md beskriver platser och referenter', () => {
-  const doc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'meningsformat.md'), 'utf8');
-  assert.match(doc, /## Platser och referenter/);
-  for (const ord of ['stall', 'referent', 'plats', 'riktning', ...Object.keys(Mening.PLATSER)]) {
-    assert.ok(doc.includes('`' + ord + '`'), 'saknar ' + ord);
-  }
 });

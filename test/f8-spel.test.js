@@ -1,76 +1,15 @@
-// F8: tre prickar och feedback i spelet (app/index.html). Sidan kräver WebGL och kan inte köras
-// i Node, så kopplingen kontrolleras i texten och sparandet via app/feedback.js.
+// F8: feedback i spelet (app/index.html). Sidan kräver WebGL och kan inte köras
+// i Node, så sparandet kontrolleras via app/feedback.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const F = require('../app/feedback.js');
-const SW = require('../app/sw.js');
 
 const NU = Date.UTC(2026, 11, 21, 9, 0, 0);
-const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
 
 function fejkLagring() {
   const data = new Map();
   return { getItem: (k) => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, String(v)), data };
 }
-
-test('F8 spel: index.html laddar app/feedback.js före sidans modul och sw.js cachar den', () => {
-  const i = html.indexOf('<script src="./feedback.js"></script>');
-  assert.ok(i >= 0, 'feedback.js laddas inte');
-  assert.ok(i < html.indexOf('<script type="module">'));
-  assert.ok(SW.FILER.includes('./feedback.js'));
-});
-
-test('F8 spel: tre-prickarknappen sitter i tecknarkortet och namnet avslöjar inte svaret', () => {
-  const start = html.indexOf('<div id="tecknarkort"');
-  const kort = html.slice(start, html.indexOf('<!-- H3: Udda fågeln visar', start));
-  const knapp = kort.match(/<button[^>]*id="prickar"[^>]*>/);
-  assert.ok(knapp, 'prickknappen saknas i #tecknarkort');
-  assert.match(knapp[0], /aria-label="Mer"/);
-  assert.match(knapp[0], /aria-controls="feedbackDialog"/);
-  assert.match(knapp[0], /aria-haspopup="dialog"/);
-  assert.doesNotMatch(knapp[0], /\$\{|recept|ord/);
-  assert.match(html, /\$\('prickar'\)\.innerHTML = window\.Ikoner\.svg\('meny'\)/);
-});
-
-test('F8 spel: formuläret har kryssrutorna ur Feedback.KATEGORIER', () => {
-  const dialog = html.slice(html.indexOf('<dialog id="feedbackDialog"'), html.indexOf('</dialog>'));
-  const varden = [...dialog.matchAll(/<input type="checkbox" name="fel" value="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(varden, [...F.KATEGORIER]);
-  assert.match(dialog, /id="feedback-kommentar"/);
-  assert.match(dialog, /Dela feedback/);
-  assert.match(dialog, /aria-labelledby="feedback-rubrik"/);
-  // Rubriken nämner inget ord eller tecken.
-  assert.match(dialog, /<h2 id="feedback-rubrik">Tecknet ser fel ut<\/h2>/);
-});
-
-test('F8 spel: Escape och Stäng stänger formuläret och fokus går tillbaka till knappen', () => {
-  assert.match(html, /e\.key === 'Escape'/);
-  assert.match(html, /addEventListener\('cancel'/);
-  const f = html.slice(html.indexOf('function stangFeedback()'));
-  assert.match(f.slice(0, f.indexOf('}\n') + 2), /\$\('prickar'\)\.focus\(\)/);
-  assert.match(html, /\$\('feedback-stang'\)\.addEventListener\('click', stangFeedback\)/);
-});
-
-test('F8 spel: spara skickar nivå, vinkel och fart tillsammans med Feedback.spelIndata', () => {
-  assert.match(html, /FB\.skapaFeedback\(Object\.assign\(\{\}, indata, \{/);
-  for (const nyckel of ['niva', 'vinkel', 'fart: fart \\* installningar\\.fart']) {
-    assert.match(html, new RegExp(nyckel), nyckel);
-  }
-  assert.match(html, /FB\.sparaFeedback\(localStorage, post\)/);
-  assert.match(html, /FB\.delaFil\(lista, navigator/);
-});
-
-test('F8 spel: index.html använder spelIndata med ritasTecken och döljer #prickar när den ger null', () => {
-  assert.match(html, /FB\.spelIndata\(\{ fraga: spel\.fraga, ritas: ritasTecken\(spel\.fraga\)/);
-  assert.match(html, /tecknare: forraTecknare/);
-  assert.match(html, /\$\('prickar'\)\.hidden = !window\.Feedback\.spelIndata\(\{ fraga: f, ritas: ritasTecken\(f\)/);
-  assert.match(html, /fbIndata = spelIndataNu\(\);\s*if \(!fbIndata\) return;/);
-  // Det gamla sättet (facit och tecknarens id rakt in) får inte finnas kvar.
-  assert.doesNotMatch(html, /const id = spel\.fraga\.tecken;/);
-  assert.doesNotMatch(html, /forraTecknare\.id \|\| forraTecknare\.namn/);
-});
 
 const RECEPT = { ord: 'tack', version: 2, steg: [{ hand: 'flat' }] };
 

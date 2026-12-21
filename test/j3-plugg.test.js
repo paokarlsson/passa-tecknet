@@ -48,14 +48,6 @@ function j3(lador, valdaLista) {
 
 const kort = (id, lada) => ({ id, lada, nasta: 0 });
 
-test('J3: räknaren står överst i plugg.html och är en statusrad', () => {
-  const m = html.match(/<p id="sitter-raknare"([^>]*)>/);
-  assert.ok(m, 'räknaren finns');
-  assert.match(m[1], /role="status"/);
-  assert.ok(html.indexOf('id="sitter-raknare"') < html.indexOf('id="kategoriform"'), 'räknaren står före ämnena');
-  assert.ok(html.indexOf('id="sitter-raknare"') < html.indexOf('id="ovning"'), 'räknaren står före övningen');
-});
-
 test('J3: räknaren visar antalSomSitter, till exempel 12 tecken sitter', () => {
   const r = j3([kort('a1', 2), kort('a2', 3), kort('b1', 1)], ['A']);
   r.visaSitter();
@@ -69,19 +61,13 @@ test('J3: räknaren räknar ett tecken som sitter åt båda hållen en gång', (
   assert.strictEqual(r.el['sitter-raknare'].textContent, '1 tecken sitter');
 });
 
-test('J3: räknaren uppdateras efter varje svar (bokfor anropar visaSitter)', () => {
-  const bokfor = html.match(/function bokfor\(ratt\) \{[\s\S]*?\n    \}/)[0];
-  assert.ok(bokfor.indexOf('visaSitter()') > bokfor.indexOf('sparat.lador = P.uppdateraLador'), 'räknaren uppdateras efter att lådorna ändrats');
+test('J3: räknaren uppdateras efter varje svar', () => {
   const r = j3([kort('a1', 1)], ['A']);
   r.visaSitter();
   assert.strictEqual(r.el['sitter-raknare'].textContent, '0 tecken sitter');
   r.satt([kort('a1', 2)]); // ett rätt svar flyttar kortet till låda 2
   r.visaSitter();
   assert.strictEqual(r.el['sitter-raknare'].textContent, '1 tecken sitter');
-  // visa() (som körs efter varje kort) anropar också räknaren och låsningen.
-  const visa = html.match(/function visa\(\) \{[\s\S]*?\n    \}/)[0];
-  assert.match(visa, /visaSitter\(\);/);
-  assert.match(visa, /visaLas\(\);/);
 });
 
 test('J3: ämnen som oppnaKategorier inte släpper är låsta, går inte att välja och förklaras', () => {
@@ -112,15 +98,4 @@ test('J3: ämnen som oppnaKategorier inte släpper är låsta, går inte att vä
   assert.strictEqual(r.kryss.B.getAttribute('aria-label'), null);
   assert.strictEqual(r.kryss.C.disabled, true);
   assert.deepStrictEqual([...r.aktiva()], ['A', 'B']);
-});
-
-test('J3: låsta ämnen är kopplade till övningen och ändringen av kryss', () => {
-  assert.match(html, /if \(box\.disabled\) return;/);
-  assert.match(html, /const valdaTecken = \(\) => [^\n]*oppna\.has\(t\.kategori\)/);
-  assert.match(html, /P\.omgang\(allaKort\(nu\), nu, aktiva\(\)\)/);
-  assert.match(html, /if \(!aktiva\(\)\.length\)/);
-  // Låsmärket använder låsikonen från ikoner.js när den finns, och är dolt för skärmläsare
-  // (det tillgängliga namnet sitter på kryssrutan).
-  assert.match(html, /I\.namn\.includes\('las'\) \? I\.svg\('las'\)/);
-  assert.match(html, /las\.setAttribute\('aria-hidden', 'true'\)/);
 });

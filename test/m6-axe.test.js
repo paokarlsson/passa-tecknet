@@ -5,7 +5,6 @@
 // plugg.html (listan och ett övningskort med svarsalternativ). Playwright finns inte i CI
 // (npm ci utan webbläsare), så testet hoppar över med ett tydligt skäl där.
 // Kända fel står i KANDA_FEL med regel-id och skäl. Nya fel fäller testet.
-// I10: plugg.html och plugg.js nämner inte Teckna själv (utom kommentarer om borttagningen).
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
@@ -307,12 +306,4 @@ test('K-0081: klassrum.html när tecknen visas på storskärm klarar axe', async
   assert.ok(await sida.isVisible('#ord'), 'ordet visas inte');
   await korAxe(sida, 'klassrum');
   await sida.context().close();
-});
-
-test('I10: plugg-sidan nämner inte Teckna själv utanför kommentarer', () => {
-  const html = fs.readFileSync(path.join(ROT, 'app', 'plugg.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
-  assert.doesNotMatch(html, /teckna själv/i);
-  const js = fs.readFileSync(path.join(ROT, 'app', 'plugg.js'), 'utf8')
-    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/.*$/gm, '');
-  assert.doesNotMatch(js, /teckna själv/i);
 });

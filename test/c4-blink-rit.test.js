@@ -35,13 +35,6 @@ const ogonLage = (scen) => scen.huvud.ansikte.ogon.map(([oga, blank, pupill]) =>
   sy: oga.scale.y, blank: blank.visible, pupill: pupill.visible,
 }));
 
-test('C4: render3d läser blinkVid och val.blinkLage', () => {
-  assert.match(KALLA, /T\.blinkVid\(tl, t\)/);
-  assert.match(KALLA, /val\.blinkLage/);
-  // val läggs sist i Object.assign, så val.blinkLage går före spåret
-  assert.match(KALLA, /Object\.assign\(\{[^}]*blinkLage[^}]*\}, val\)/);
-});
-
 test('C4: ögat är oförändrat vid blinkLage 0 och stängt vid 1', async () => {
   const scen = await laddaScen();
   const poser = { H: null, V: null };

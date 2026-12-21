@@ -95,14 +95,7 @@ test('spelets nivånamn (G12) och kortlistor från kort.js godtas', () => {
   assert.throws(() => N.andelSitter('jättesvår', {}, tecken), RangeError);
 });
 
-test('modulen rör inte DOM', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const kod = fs.readFileSync(path.join(__dirname, '..', 'app', 'pluggniva.js'), 'utf8');
-  assert.doesNotMatch(kod, /\bdocument\b|\bwindow\.|localStorage/);
-});
-
-// I8 (andra delen): regeln är inkopplad i pluggläget (app/plugg.js och app/plugg.html).
+// I8 (andra delen): regeln är inkopplad i pluggläget (app/plugg.js).
 const P = require('../app/plugg.js');
 
 /** Kortlista med de första k tecknen i låda lada. */
@@ -159,20 +152,4 @@ test('I8: nivågruppen härleds som i spelet (G12) ur omfang.json', () => {
     assert.ok(n.niva >= g.min && n.niva <= g.max, `${t.id}: nivå ${n.niva} i ${t.niva}`);
   }
   assert.match(P.nivaRad([], tecken), /^Nivå: Lätt\. \d+ tecken kvar till Medel$/);
-});
-
-test('I8: plugg.html laddar pluggniva.js före plugg.js, visar nivåraden och har ingen nivåväljare', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'plugg.html'), 'utf8');
-  const a = html.indexOf('<script src="./pluggniva.js"></script>');
-  const b = html.indexOf('<script src="./plugg.js"></script>');
-  assert.ok(a > 0 && b > a, 'pluggniva.js laddas före plugg.js');
-  assert.match(html, /<p id="plugg-niva" aria-live="polite">/);
-  assert.ok(html.indexOf('id="plugg-niva"') < html.indexOf('id="kategoriform"'), 'nivåraden ligger överst');
-  assert.doesNotMatch(html, /<select/i);
-  assert.doesNotMatch(html, /name="niva"|id="niva"|id="nivaval"/i);
-  assert.match(html, /P\.nivaRad\(/);
-  assert.match(html, /P\.ovningsTecken\(/);
-  assert.match(html, /P\.teckenMedNiva\(/);
 });

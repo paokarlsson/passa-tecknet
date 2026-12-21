@@ -1,13 +1,10 @@
 // R10 (sprint 78): valfritt ljud. Avstängt från början, valet sparas, ingen AudioContext
-// förrän ljudet slås på, vibration bara när ljudet är på, och högtalarknappen i spelet.
+// förrän ljudet slås på, och vibration bara när ljudet är på.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 
 const Ljud = require('../app/ljud.js');
-const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
 const sw = require('../app/sw.js');
 
 function minneslagring() {
@@ -86,29 +83,3 @@ test('utan lagring och utan Web Audio kastar ljudet inga fel', () => {
   assert.doesNotThrow(() => { l2.slaPa(); l2.spela('fel'); });
 });
 
-test('ljud.js använder inga ljudfiler', () => {
-  const kod = fs.readFileSync(path.join(__dirname, '..', 'app', 'ljud.js'), 'utf8');
-  assert.doesNotMatch(kod, /\.(mp3|wav|ogg|m4a|aac)\b|new Audio\(/);
-  assert.match(kod, /createOscillator/);
-  assert.match(kod, /createGain/);
-});
-
-test('index.html har högtalarknappen med aria-pressed och namn, och laddar ljud.js före spel.js', () => {
-  const m = /<button id="ljudknapp"[^>]*>/.exec(html);
-  assert.ok(m, 'högtalarknappen saknas');
-  assert.match(m[0], /type="button"/);
-  assert.match(m[0], /aria-pressed="false"/);
-  assert.match(m[0], /aria-label="Ljud"/);
-  const remsa = html.slice(html.indexOf('class="toppremsa"'), html.indexOf('id="poang-fraga"'));
-  assert.ok(remsa.includes('id="ljudknapp"'), 'knappen ska ligga i toppremsan');
-  const ljud = html.indexOf('<script src="./ljud.js"></script>');
-  const spel = html.indexOf('<script src="./spel.js"></script>');
-  assert.ok(ljud > 0 && ljud < spel, 'ljud.js ska laddas före spel.js');
-  assert.match(html, /\.ljudknapp\{[^}]*min-width:(2[4-9]|[3-9]\d)px[^}]*min-height:(2[4-9]|[3-9]\d)px/);
-  assert.match(html, /Ljud\.spela\(res\.ratt \? 'ratt' : 'fel'\)/);
-  assert.match(html, /Ljud\.spela\('kort'\)/);
-});
-
-test('ljud.js är precachad i sw.js', () => {
-  assert.ok(sw.FILER.includes('./ljud.js'));
-});

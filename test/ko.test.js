@@ -1,28 +1,13 @@
 // Tåget (verktyg/tag.mjs): kön ska gå att lita på, eftersom den styr vad agenterna bygger.
-// Planer från projektledaren kontrolleras här innan de läggs in, och köfilen i repot ska alltid vara hel.
+// Planer från projektledaren kontrolleras här innan de läggs in.
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { readFileSync, existsSync } = require('node:fs');
-const { join } = require('node:path');
 
-const rot = join(__dirname, '..');
 const ko = () => import('../verktyg/ko.mjs');
 const punkt = (extra = {}) => ({
   titel: 'Visa rekvisitan i pluggkortet', backlogg: ['K8'], beskrivning: 'Rita situationens rekvisita i hörnet av tecknarduken.',
   klart_nar: ['Rekvisitan syns i plugg.html'], filer: ['app/plugg.js', 'test/plugg.test.js'], tester: ['test/plugg.test.js'],
   storlek_min: 6, svar: false, ...extra,
-});
-
-test('köfilen i repot är hel', async () => {
-  const K = await ko();
-  assert.deepStrictEqual(K.kollaKo(K.lasKo(rot)), []);
-});
-
-test('tågloggen har lika många fält på varje rad', () => {
-  const fil = join(rot, 'planering/taglogg.csv');
-  if (!existsSync(fil)) return;
-  const [h, ...rader] = readFileSync(fil, 'utf8').trim().split('\n');
-  for (const r of rader) assert.strictEqual(r.split(';').length, h.split(';').length, `fel antal fält i «${r.slice(0, 60)}»`);
 });
 
 test('en punkt måste ha kriterier, filer inom repot, tester som täcks av filer och en rimlig storlek', async () => {

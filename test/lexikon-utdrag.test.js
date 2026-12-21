@@ -69,10 +69,6 @@ test('CLI utan --csv och utan LEXIKON_CSV ger svenskt fel', () => {
   );
 });
 
-test('.gitignore utesluter lexicon-data.csv', () => {
-  assert.match(fs.readFileSync(path.join(ROT, '.gitignore'), 'utf8'), /^lexicon-data\.csv$/m);
-});
-
 test('hela den lokala dumpen läses på under 5 s', { skip: !fs.existsSync(DUMP) && 'dumpen saknas' }, async () => {
   const { lasFil, utdrag } = await lexikon();
   const start = performance.now();

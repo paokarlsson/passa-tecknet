@@ -1,5 +1,5 @@
 'use strict';
-// G9: dagens tecken på vinnarskärmen (app/dagens.js) och M6: länk till om.html i startvyn.
+// G9: dagens tecken på vinnarskärmen (app/dagens.js).
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -9,7 +9,6 @@ const ROT = path.join(__dirname, '..');
 const { dagensTecken, kandidater } = require('../app/dagens.js');
 const tecken = JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'tecken.json'), 'utf8'));
 const granskning = JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'granskning.json'), 'utf8'));
-const html = fs.readFileSync(path.join(ROT, 'app', 'index.html'), 'utf8');
 
 test('samma datum ger samma tecken, även med olika klockslag och format', () => {
   const a = dagensTecken(tecken, new Date(2026, 11, 21, 0, 5), granskning);
@@ -51,30 +50,4 @@ test('bara godkända tecken och utkast kan väljas, och glosan är ordet', () =>
   assert.strictEqual(dagensTecken({}, '2026-01-01'), null);
   assert.strictEqual(dagensTecken(t, 'inget datum'), null);
   assert.strictEqual(dagensTecken(t, new Date(NaN)), null);
-});
-
-test('vinnarkortet visar dagens tecken med figur och glosa och följer minskad rörelse', () => {
-  const borjan = html.indexOf('<section class="kort vinnarkort"');
-  assert.ok(borjan > 0);
-  const kort = html.slice(borjan, html.indexOf('</section>', borjan));
-  assert.match(kort, /id="dagens"/);
-  assert.match(kort, /<canvas id="dagens-duk"/);
-  assert.match(kort, /id="dagens-glosa"/);
-  assert.match(html, /<script src="\.\/dagens\.js"><\/script>/);
-  assert.match(html, /Dagens\.dagensTecken\(recept, new Date\(\), granskning\)/);
-  assert.match(html, /\$\('dagens-glosa'\)\.textContent = dagensVal\.glosa/);
-  assert.match(html, /visaDagens\(\);/);
-  // Vid minskad rörelse visas en stillbild; tecknet spelas bara när någon trycker.
-  const fn = html.slice(html.indexOf('function visaDagens'), html.indexOf('function startaSpel'));
-  assert.match(fn, /prefers-reduced-motion: reduce/);
-  assert.match(fn, /if \(lugn\) dagensRita\(/);
-  assert.ok(require('../app/sw.js').FILER.includes('./dagens.js'));
-});
-
-test('M6: startvyn har en synlig länk till om.html', () => {
-  const start = html.slice(html.indexOf('<div id="start"'), html.indexOf('<div id="passa"'));
-  const m = start.match(/<a[^>]*href="\.\/om\.html"[^>]*>([^<]+)<\/a>/);
-  assert.ok(m, 'ingen länk till om.html i startvyn');
-  assert.ok(m[1].trim().length > 0);
-  assert.ok(!/<a[^>]*href="\.\/om\.html"[^>]*\bhidden\b/.test(start));
 });

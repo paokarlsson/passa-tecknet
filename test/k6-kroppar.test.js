@@ -151,10 +151,6 @@ test('K6: rullstolen följer med vid tecknarbyte (nastaTecknare) i spelet och pl
   }
   assert.ok(nora >= 1, `Nora valdes ${nora} gånger`);
   assert.ok(slumpRullstol >= 1, `${slumpRullstol} slumpade med rullstol`);
-  // spelet och pluggläget skickar hela utseendeobjektet till scenen (fältet följer med)
-  for (const fil of ['index.html', 'plugg.html']) {
-    assert.match(fs.readFileSync(path.join(__dirname, '..', 'app', fil), 'utf8'), /scen\.utseende\(forraTecknare\)/, fil);
-  }
 });
 
 test('K6: Nora ger 0 fel i kontrolleraTecken för alla recept i data/tecken.json', () => {

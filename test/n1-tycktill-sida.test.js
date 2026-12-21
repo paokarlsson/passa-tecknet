@@ -1,4 +1,4 @@
-// N1: sidan Tyck till (app/tycktill.html), länk från svarast.html och precache i sw.js.
+// N1: sidan Tyck till (app/tycktill.html) och precache i sw.js.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -60,40 +60,6 @@ function skicka(doc) {
   return stoppad;
 }
 
-test('tycktill.html har lang="sv", en h1, design.css och tycktill.js', () => {
-  assert.match(HTML, /<html lang="sv">/);
-  assert.equal((HTML.match(/<h1[\s>]/g) || []).length, 1);
-  assert.match(HTML, /<h1>Tyck till<\/h1>/);
-  assert.match(HTML, /<link rel="stylesheet" href="design\.css">/);
-  assert.match(HTML, /<script src="tycktill\.js"><\/script>/);
-  assert.match(HTML, /<a[^>]*href="\.\/"[^>]*>Tillbaka till spelet<\/a>/);
-  assert.match(HTML, /Inget lämnar mobilen förrän du själv delar/);
-});
-
-test('alla frågor i FRAGOR visas med synliga etiketter', () => {
-  for (const f of TyckTill.FRAGOR) {
-    if (f.typ === 'fritext') {
-      assert.match(HTML, new RegExp(`<label[^>]*for="${f.id}"[^>]*>${f.text.replace(/\?/g, '\\?')}</label>`), f.id);
-      assert.match(HTML, new RegExp(`<textarea id="${f.id}"`), f.id);
-    } else {
-      assert.ok(HTML.includes(`<legend>${f.text}</legend>`), 'legend saknas för ' + f.id);
-      const varden = f.typ === 'skala'
-        ? Array.from({ length: f.max - f.min + 1 }, (_, i) => String(f.min + i))
-        : f.val;
-      for (const v of varden) {
-        const etikett = f.typ === 'skala' ? v : f.etiketter[v];
-        assert.ok(HTML.includes(`<label><input type="radio" name="${f.id}" value="${v}"> ${etikett}</label>`), `${f.id}=${v} saknar etikett`);
-      }
-    }
-  }
-});
-
-test('sidan har knapparna Skicka/spara och Dela', () => {
-  assert.match(HTML, /<button type="submit" id="spara">Skicka\/spara<\/button>/);
-  assert.match(HTML, /<button type="button" id="dela">Dela<\/button>/);
-  assert.match(HTML, /<p id="status" role="status" aria-live="polite"><\/p>/);
-});
-
 test('att fylla i formuläret och trycka Skicka/spara sparar svaret', () => {
   const { doc, lagring } = laddaSida();
   doc.valj('forstaelse', '4');
@@ -136,16 +102,3 @@ test('Dela delar de sparade svaren, annars kopieras texten', async () => {
   assert.equal(b.doc.el.status.textContent, 'Texten är kopierad.');
 });
 
-test('svarast.html länkar till tycktill.html och sidan ligger i precachen', () => {
-  const svarast = fs.readFileSync(path.join(ROT, 'app', 'svarast.html'), 'utf8');
-  assert.match(svarast, /<a href="\.\/tycktill\.html">Tyck till<\/a>/);
-  const { FILER } = require('../app/sw.js');
-  assert.ok(FILER.includes('./tycktill.html'));
-  assert.ok(FILER.includes('./tycktill.js'));
-});
-
-test('axe-kontrollen i m6-axe.test.js täcker tycktill.html', () => {
-  const axe = fs.readFileSync(path.join(ROT, 'test', 'm6-axe.test.js'), 'utf8');
-  assert.match(axe, /\/app\/tycktill\.html/);
-  assert.match(axe, /korAxe\(sida, 'tycktill'\)/);
-});

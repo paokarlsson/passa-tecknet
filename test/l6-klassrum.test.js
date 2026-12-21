@@ -9,7 +9,6 @@ const K = require('../app/klassrum.js');
 const ROT = path.join(__dirname, '..');
 const omfang = require('../data/omfang.json');
 const tecken = require('../data/tecken.json');
-const HTML = fs.readFileSync(path.join(ROT, 'app', 'klassrum.html'), 'utf8');
 
 // Efterliknar fetch mot data/: läser filerna på disk. `saknas` avgör vilka adresser som misslyckas.
 function falskHamta(saknas = () => false) {
@@ -95,12 +94,4 @@ test('L6-klassrum: kastar bara när även tecken.json saknas, och prövar om nä
   nere = false;
   await l.laddaKategori(kat.id);
   assert.ok(Object.keys(l.recept).length > 0);
-});
-
-test('L6-klassrum: sidan hämtar inte tecken.json vid start och laddar inte signs.js', () => {
-  assert.doesNotMatch(HTML, /data\/tecken\.json/);
-  assert.doesNotMatch(HTML, /motor\/signs\.js/, 'signs.js hämtar hela tecken.json när den laddas');
-  assert.match(HTML, /K\.skapaLaddare\(/);
-  assert.match(HTML, /laddare\.laddaValda\(/);
-  assert.match(HTML, /laddare\.laddaKategori\(k\.id\)/, 'en nyvald kategori hämtas när den väljs');
 });

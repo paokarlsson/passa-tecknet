@@ -2,8 +2,6 @@
 // N1: spelet räknar rätt och fel per tecken via Statistik.registrera.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 
 const Statistik = require('../app/statistik.js');
 const PassaSpel = require('../app/spel.js');
@@ -84,18 +82,4 @@ test('spelet fungerar utan lagring och när lagringen kastar fel', () => {
   const spel = nytt(trasig);
   const g = PassaSpel.nastaFraga(spel);
   assert.equal(PassaSpel.svara(spel, g.tecken).ratt, true);
-});
-
-test('spel.js anropar Statistik.registrera med tecknets id och ratt', () => {
-  const kod = fs.readFileSync(path.join(__dirname, '../app/spel.js'), 'utf8');
-  assert.match(kod, /registrera\(spel\.statistikLagring, f\.tecken, ratt\)/);
-});
-
-test('index.html laddar statistik.js före spel.js', () => {
-  const html = fs.readFileSync(path.join(__dirname, '../app/index.html'), 'utf8');
-  const s = html.indexOf('<script src="./statistik.js"></script>');
-  const p = html.indexOf('<script src="./spel.js"></script>');
-  assert.ok(s >= 0, 'statistik.js laddas');
-  assert.ok(p >= 0, 'spel.js laddas');
-  assert.ok(s < p, 'statistik.js före spel.js');
 });

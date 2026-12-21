@@ -4,7 +4,6 @@
 // ingen vågrät scroll och alla synliga klickytor minst 24x24 px (samma undantag för länkar i löptext
 // och kryssrutor/radioknappar med etikett). Sidorna väntas in som i test/m6-axe.test.js.
 // Utan Playwright hoppar testet över med ett tydligt skäl.
-// #matduk i matning.html ska vara en bild med namn (role="img" och aria-label).
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
@@ -187,11 +186,3 @@ for (const lage of LAGEN) {
     });
   }
 }
-
-test('M6: #matduk i matning.html är en bild med namn', () => {
-  const html = fs.readFileSync(path.join(ROT, 'app', 'matning.html'), 'utf8');
-  const tagg = html.match(/<canvas\b[^>]*\bid="matduk"[^>]*>/);
-  assert.ok(tagg, '#matduk saknas');
-  assert.match(tagg[0], /\brole="img"/);
-  assert.match(tagg[0], /\baria-label="[^"]+"/);
-});

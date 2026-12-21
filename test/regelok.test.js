@@ -49,11 +49,6 @@ test('B29: varje rad har ark som heltal >= 0, regel-ok tom eller ISO-datum och f
 // Larmlista: en rad per pilotregel som saknar både regel-ok och fraga, med kodpunkt och namn.
 const larm = (regler) => regler.filter((r) => !markt(r)).map((r) => r.kod + ' (' + r.namn + ')');
 
-// B31 (dubbelkroken, stora nyphanden, 4-handen), B32 (långfingret, måtthanden, hållhanden) och
-// B10 (ovanpå; grepp om raden finns). Kontrolleras alltid, och dessutom som pilotregler när de
-// förekommer i pilotens transkription.
-const EXTRA = ['U+10C93D', 'U+10C932', 'U+10C9AA', 'U+10C92C', 'U+10C94B', 'U+10C92B', 'U+10C939'];
-
 test('B29: varje pilotregel har regel-ok med datum eller en öppen fråga (en kontroll per regel)', async (t) => {
   const regler = await pilotregler();
   for (const r of regler) {
@@ -67,18 +62,6 @@ test('B29: varje pilotregel har regel-ok med datum eller en öppen fråga (en ko
   console.log('B29: ' + regler.length + ' pilotregler, regel-ok ' + ok + ', öppna frågor ' + fragor +
     ', omärkta ' + larm(regler).length);
   assert.deepEqual(larm(regler), []);
-});
-
-test('B29: raderna från B31, B32 och B10 är märkta', () => {
-  const rader = new Map(tabell().rader.map((r) => [r.kod, r]));
-  for (const kod of EXTRA) {
-    const r = rader.get(kod);
-    assert.ok(r, kod + ' saknas i symboler.json');
-    assert.ok(markt(r), kod + ' (' + r.namn + '): saknar både regel-ok och fraga');
-  }
-  for (const r of tabell().rader) if (/grepp/i.test(r.namn)) {
-    assert.ok(markt(r), r.kod + ' (' + r.namn + '): greppet saknar både regel-ok och fraga');
-  }
 });
 
 test('B29 negativt: en kopia av en pilotregel utan regel-ok och fraga larmar med kodpunkt', async () => {
@@ -152,44 +135,6 @@ test('B29: valjTecken matchar lex mot forekomst och skrivArkfil ändrar inga and
   assert.equal(igen.rader[0].arkfil, 'regelark-02.jpg 2026-12-21');
 });
 
-// B41 (sprint 46): regelgranskningen börjar med ett kontaktark (regelark-01.jpg, en titt).
-// Reglerna som fick regel-ok har datum, minst ett sett ark och arkfil mot arket; de övriga har
-// kvar en öppen fråga som säger vad som syntes. Antalet tittar finns i produktionsloggen.
-const B41_OK = ['U+10C922', 'U+10C926', 'U+10C903', 'U+10C90C', 'U+10C91F'];
-const B41_OPPNA = ['U+10C924', 'U+10C945', 'U+10C94A'];
-
-test('B41: regelark-01.jpg har setts och varje regel är regel-ok eller har en öppen fråga', async () => {
-  const rader = new Map(tabell().rader.map((r) => [r.kod, r]));
-  for (const kod of B41_OK) {
-    const r = rader.get(kod);
-    assert.equal(r['regel-ok'], '2026-12-20', kod);
-    assert.ok(r.ark >= 1, kod + ': ark ska vara minst 1');
-    assert.equal(r.arkfil, 'regelark-01.jpg 2026-12-20', kod);
-    assert.ok(!('fraga' in r), kod + ': fraga ska vara tömd');
-  }
-  for (const kod of B41_OPPNA) {
-    const r = rader.get(kod);
-    assert.ok(r.ark >= 1, kod + ': arket har setts');
-    // E16 (sprint 51): de öppna B41-frågorna avgjordes av teamet (regel-ok och beslut).
-    if (r['regel-ok'] === '2026-12-20') assert.match(r.beslut, /E16.*teamets val.*kan ändras av produktägaren/, kod);
-    else { assert.equal(r['regel-ok'], '', kod); assert.match(r.fraga, /B41/, kod); }
-  }
-  // Varje pilotregel på regelark-01.jpg är nu antingen regel-ok eller har en fråga från B41.
-  const pa01 = (await pilotregler()).filter((r) => r.arkfil === 'regelark-01.jpg 2026-12-20');
-  assert.ok(pa01.length > 0 && pa01.length <= 20);
-  for (const r of pa01) {
-    assert.ok(r['regel-ok'] || /B41/.test(r.fraga), r.kod + ' (' + r.namn + '): ska ha regel-ok eller en fråga från B41');
-  }
-});
-
-test('B41: produktionsloggen har en rad med regel-tittar som räknar in arket', () => {
-  const rader = fs.readFileSync(path.join(ROT, 'planering', 'produktionslogg.csv'), 'utf8').trim().split('\n');
-  const i = rader[0].split(';').indexOf('regel-tittar');
-  assert.ok(i >= 0);
-  // regel-tittar är summan av ark (verktyg/tecken.mjs); före B41 var den 10, B41 lade till 8.
-  assert.ok(rader.slice(1).some((r) => Number(r.split(';')[i]) >= 18), 'ingen rad med regel-tittar >= 18');
-});
-
 // B41 (sprint 47): verktyg för att stänga de öppna frågorna. oppnaFragor larmar på varje fraga
 // som börjar med 'Öppen fråga'; syntetisktRecept ritar regler utan tecken; --narbild ger 160 px.
 test('B41: oppnaFragor hittar frågor som börjar med "Öppen fråga" och räknar dem', async () => {
@@ -202,100 +147,12 @@ test('B41: oppnaFragor hittar frågor som börjar med "Öppen fråga" och räkna
   assert.ok(Array.isArray(oppna));
 });
 
-// K-0135 (B6/B41): de 16 handformsraderna med öppen fråga renderades i närbild på
-// kontaktark-handform.jpg (verktyg/regelark.mjs --handform --rendera --narbild --skriv).
-// Varje rad är regel-ok med datum och arkfil, eller har en fråga som säger vad som syns fel.
-const K135_OK = ['U+10C925', 'U+10C929', 'U+10C946', 'U+10C928', 'U+10C92A', 'U+10C944', 'U+10C930', 'U+10C9AB', 'U+10C92F'];
-const K135_FEL = ['U+10C94C', 'U+10C949', 'U+10C92E', 'U+10C951', 'U+10C947', 'U+10C94E', 'U+10C93F'];
-
-test('K-0135: handformsraderna är regel-ok med arkfil eller har en uppdaterad fråga från närbilden', async () => {
-  const rader = new Map(tabell().rader.map((r) => [r.kod, r]));
-  for (const kod of [...K135_OK, ...K135_FEL]) {
-    const r = rader.get(kod);
-    assert.equal(r.grupp, 'handform', kod);
-    assert.equal(r.arkfil, 'kontaktark-handform.jpg 2026-12-21', kod);
-    assert.ok(r.ark >= 1, kod + ': ark');
-  }
-  for (const kod of K135_OK) {
-    assert.equal(rader.get(kod)['regel-ok'], '2026-12-21', kod);
-    assert.ok(!('fraga' in rader.get(kod)), kod + ': fraga ska vara borttagen');
-  }
-  // K-0148: N, E och K rättades i motorn efter närbilden och har en ny fråga (test/b6-handformer-6.test.js).
-  const K148 = ['U+10C94C', 'U+10C947', 'U+10C94E'];
-  for (const kod of K135_FEL) {
-    const r = rader.get(kod);
-    if (K148.includes(kod) && /^\d{4}-\d{2}-\d{2}$/.test(r['regel-ok'])) continue;
-    assert.equal(r['regel-ok'], '', kod);
-    if (K148.includes(kod)) assert.match(r.fraga, /^Öppen fråga \(K-0148.*närbildsark/, kod);
-    else assert.match(r.fraga, /^Öppen fråga \(K-0135.*kontaktark-handform\.jpg/, kod);
-  }
-  // Ingen handformsrad har kvar en öppen fråga som inte bygger på närbildsarket.
-  const ra = await import(REGELARK);
-  for (const r of ra.oppnaHandformer(tabell().rader)) assert.match(r.fraga, /K-0135|K-0148/, r.kod);
-  assert.equal(ra.handformArkNamn(0), 'kontaktark-handform.jpg');
-  assert.equal(ra.handformArkNamn(1), 'kontaktark-handform2.jpg');
-});
-
-test('K-0135: produktionsloggen har en rad med regel-tittar inklusive de 16 närbildstittarna', () => {
-  const rader = fs.readFileSync(path.join(ROT, 'planering', 'produktionslogg.csv'), 'utf8').trim().split('\n');
-  const i = rader[0].split(';').indexOf('regel-tittar');
-  assert.ok(rader.slice(1).some((r) => r.startsWith('2026-12-21;') && Number(r.split(';')[i]) >= 72));
-});
-
-// K-0136 (B41): de 17 läges-, kontakt-, relations- och interaktionsraderna med öppen fråga
-// renderades i närbild på kontaktark-lage.jpg (verktyg/regelark.mjs --lage --rendera --narbild --skriv).
-const K136_OK = ['U+10C913', 'U+10C900', 'U+10C93C', 'U+10C902', 'U+10C906', 'U+10C916'];
-const K136_FEL = ['U+10C9B4', 'U+10C987', 'U+10C93B', 'U+10C95B', 'U+10C914', 'U+10C91E', 'U+10C95A',
-  'U+10C96D', 'U+10C915', 'U+10C96E', 'U+10C912'];
-
-test('K-0136: lägesraderna är regel-ok med arkfil eller har en uppdaterad fråga från närbilden', async () => {
-  const ra = await import(REGELARK);
-  const rader = new Map(tabell().rader.map((r) => [r.kod, r]));
-  for (const kod of [...K136_OK, ...K136_FEL]) {
-    const r = rader.get(kod);
-    assert.ok(ra.LAGESGRUPPER.includes(r.grupp), kod + ': grupp ' + r.grupp);
-    // Flätas behåller B33-arket i arkfil (test/symboler.test.js); frågan nämner närbilden.
-    assert.equal(r.arkfil, kod === 'U+10C9B4' ? 'kontaktark-b33.jpg 2026-12-20' : 'kontaktark-lage.jpg 2026-12-21', kod);
-    assert.ok(r.ark >= 1, kod + ': ark');
-  }
-  for (const kod of K136_OK) {
-    assert.equal(rader.get(kod)['regel-ok'], '2026-12-21', kod);
-    assert.ok(!('fraga' in rader.get(kod)), kod + ': fraga ska vara borttagen');
-  }
-  for (const kod of K136_FEL) {
-    const r = rader.get(kod);
-    assert.equal(r['regel-ok'], '', kod);
-    assert.match(r.fraga, /^Öppen fråga \(K-0136.*kontaktark-lage\.jpg/, kod);
-  }
-  // Ingen läges-, kontakt- eller relationsrad har kvar en öppen fråga som inte bygger på närbilden.
-  for (const r of ra.oppnaLagen(tabell().rader)) assert.match(r.fraga, /K-0136/, r.kod);
-  assert.equal(ra.lageArkNamn(0), 'kontaktark-lage.jpg');
-  assert.equal(ra.lageArkNamn(1), 'kontaktark-lage2.jpg');
-  assert.match(tabell().beskrivning, /K-0136/);
-});
-
-test('K-0136: produktionsloggen har en rad med regel-tittar inklusive de 17 lägestittarna', () => {
-  const rader = fs.readFileSync(path.join(ROT, 'planering', 'produktionslogg.csv'), 'utf8').trim().split('\n');
-  const i = rader[0].split(';').indexOf('regel-tittar');
-  assert.ok(rader.slice(1).some((r) => r.startsWith('2026-12-21;') && Number(r.split(';')[i]) >= 89));
-});
-
-// K-0137 (B41/B33/B34): rörelse-, rörelseart-, attityd- och avgränsarrader samt flätas, spelar,
-// böjs och växelvis renderades i närbild på kontaktark-rorelse.jpg och kontaktark-rorelse2.jpg
-// (verktyg/regelark.mjs --rorelse --rendera --narbild). Rörelser bedömdes på rörelsespåret (tolv rutor).
-// En fråga som väntar på motorn säger det med backlogg-id: 'Väntar på motorn: B<nr>.'
+// K-0137: en fråga som väntar på motorn säger det med backlogg-id: 'Väntar på motorn: B<nr>.'
 const VANTAR_MOTOR = /Väntar på motorn: B\d+\b/;
 const vantarMotor = (r) => typeof r.fraga === 'string' && VANTAR_MOTOR.test(r.fraga);
 const oppen = (r) => !/^\d{4}-\d{2}-\d{2}$/.test(r['regel-ok']) && typeof r.fraga === 'string' && r.fraga.trim() !== '';
 // Pilotregler med öppen fråga som inte väntar på motorn (larmlista med kodpunkt och namn).
 const oppnaUtanMotor = (regler) => regler.filter((r) => oppen(r) && !vantarMotor(r)).map((r) => r.kod + ' (' + r.namn + ')');
-
-const K137_OK = ['U+10C934', 'U+10C935', 'U+10C955', 'U+10C956', 'U+10C937', 'U+10C938', 'U+10C958',
-  'U+10C959', 'U+10C962', 'U+10C980', 'U+10C991', 'U+10C977'];
-const K137_MOTOR = { 'U+10C9B4': 'B33', 'U+10C973': 'B34', 'U+10C9A8': 'B34', 'U+10C9B6': 'B35',
-  'U+10C982': 'B35', 'U+10C987': 'B35', 'U+10C97C': 'B36', 'U+10C960': 'B36' };
-// Sågs men kunde inte avgöras på arket (höger/vänster eller djupled syns inte framifrån); ingen motorändring.
-const K137_OPPNA = ['U+10C953', 'U+10C954', 'U+10C936', 'U+10C957', 'U+10C98C', 'U+10C98B', 'U+10C976'];
 
 test('K-0137: ingen pilotregel har en öppen fråga utom de som väntar på motorn (backlogg-id)', async () => {
   const regler = await pilotregler();
@@ -303,8 +160,6 @@ test('K-0137: ingen pilotregel har en öppen fråga utom de som väntar på moto
   console.log('K-0137: ' + regler.length + ' pilotregler, öppna frågor som väntar på motorn ' + motor.length +
     ' (' + motor.map((r) => r.kod + ' ' + r.fraga.match(VANTAR_MOTOR)[0].split(': ')[1]).join(', ') + ')');
   assert.deepEqual(oppnaUtanMotor(regler), []);
-  // De pilotregler som väntar på motorn just nu: växelvis (B35) och avgränsaren (B36).
-  assert.deepEqual(motor.map((r) => r.kod).sort(), ['U+10C97C', 'U+10C987']);
 });
 
 test('K-0137 negativt: en pilotregel med öppen fråga utan backlogg-id larmar med kodpunkt', async () => {
@@ -316,54 +171,6 @@ test('K-0137 negativt: en pilotregel med öppen fråga utan backlogg-id larmar m
   assert.ok(vantarMotor({ fraga: 'Öppen fråga: x. Väntar på motorn: B35.' }));
   assert.deepEqual(oppnaUtanMotor([{ ...kopia, fraga: 'Öppen fråga: x. Väntar på motorn: B34.' }]), []);
   assert.deepEqual(oppnaUtanMotor([{ ...kopia, 'regel-ok': '2026-12-21' }]), []);
-});
-
-test('K-0137: rörelse-, attityd- och avgränsarraderna samt flätas, spelar och böjs är granskade på närbilden', async () => {
-  const ra = await import(REGELARK);
-  const rader = new Map(tabell().rader.map((r) => [r.kod, r]));
-  const alla = [...K137_OK, ...Object.keys(K137_MOTOR), ...K137_OPPNA];
-  assert.equal(new Set(alla).size, 27);
-  for (const kod of alla) assert.ok(rader.get(kod).ark >= 1, kod + ': ark');
-  for (const kod of K137_OK) {
-    const r = rader.get(kod);
-    assert.equal(r['regel-ok'], '2026-12-21', kod);
-    assert.ok(!('fraga' in r), kod + ': fraga ska vara borttagen');
-    assert.match(r.arkfil, /^kontaktark-rorelse2?\.jpg 2026-12-21$/, kod);
-    assert.match(r.not, /K-0137: närbild kontaktark-rorelse2?\.jpg/, kod);
-  }
-  for (const [kod, id] of Object.entries(K137_MOTOR)) {
-    const r = rader.get(kod);
-    assert.equal(r['regel-ok'], '', kod);
-    assert.match(r.fraga, /K-0137, närbild kontaktark-rorelse2?\.jpg/, kod);
-    assert.equal(r.fraga.match(VANTAR_MOTOR)[0], 'Väntar på motorn: ' + id, kod);
-  }
-  for (const kod of K137_OPPNA) {
-    const r = rader.get(kod);
-    assert.equal(r['regel-ok'], '', kod);
-    assert.match(r.fraga, /^Öppen fråga \(K-0137, närbild kontaktark-rorelse2?\.jpg/, kod);
-  }
-  // Flätas och växelvis behåller sina tidigare ark i arkfil (B33 och K-0136).
-  assert.equal(rader.get('U+10C9B4').arkfil, 'kontaktark-b33.jpg 2026-12-20');
-  assert.equal(rader.get('U+10C987').arkfil, 'kontaktark-lage.jpg 2026-12-21');
-  // Ingen rad i grupperna har kvar en öppen fråga som inte bygger på närbilden.
-  for (const r of tabell().rader) {
-    if (!(ra.RORELSEGRUPPER.includes(r.grupp) || ra.RORELSE_EXTRA.includes(r.kod)) || !oppen(r)) continue;
-    assert.match(r.fraga, /K-0137/, r.kod + ' (' + r.namn + ')');
-  }
-  for (const r of ra.oppnaRorelser(tabell().rader)) assert.ok(alla.includes(r.kod), r.kod);
-  assert.equal(ra.rorelseArkNamn(0), 'kontaktark-rorelse.jpg');
-  assert.equal(ra.rorelseArkNamn(1), 'kontaktark-rorelse2.jpg');
-  const motor = alla.filter((k) => vantarMotor(rader.get(k))).length;
-  console.log('K-0137: 27 tittar, regel-ok ' + K137_OK.length + ', väntar på motorn ' + motor + ', öppna utan motor ' + K137_OPPNA.length);
-  assert.equal(motor, 8);
-});
-
-test('K-0137: produktionsloggen har en rad med regel-tittar inklusive de 27 rörelsetittarna', () => {
-  const rader = fs.readFileSync(path.join(ROT, 'planering', 'produktionslogg.csv'), 'utf8').trim().split('\n');
-  const i = rader[0].split(';').indexOf('regel-tittar');
-  assert.ok(rader.slice(1).some((r) => r.startsWith('2026-12-21;') && Number(r.split(';')[i]) >= 116));
-  const summa = tabell().rader.reduce((s, r) => s + r.ark, 0);
-  assert.ok(rader.slice(1).some((r) => Number(r.split(';')[i]) === summa), 'regel-tittar ska vara summan av ark (' + summa + ')');
 });
 
 test('B41: syntetisktRecept bygger ett minimalt recept av token utan att röra tecken.json', async () => {

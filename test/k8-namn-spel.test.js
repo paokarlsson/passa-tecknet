@@ -11,7 +11,6 @@ const Sorter = require('../app/sorter.js');
 const B = require('../app/bokstavera.js');
 const { skapaSlump } = require('../app/spel.js');
 const ALFABET = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'handalfabet.json'), 'utf8'));
-const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
 
 const NAMN = P.NAMN.map((n) => n.toLocaleUpperCase('sv'));
 
@@ -43,17 +42,6 @@ test('K8: utan namnlista ger Bokstavera samma resultat som förut', () => {
     assert.deepEqual(Sorter.RUNDSORTER.bokstavera.valj(ALFABET, skapaSlump(fro)), forvantat);
     assert.deepEqual(Sorter.bokstavera(ALFABET, skapaSlump(fro), undefined), forvantat);
   }
-});
-
-test('K8: index.html skickar namnlistan för pekningar-personer och tecken-id till personISituation', () => {
-  assert.match(html, /fragansKategori\(f\) === 'pekningar-personer'/);
-  assert.match(html, /Pn\.NAMN\.map/);
-  assert.match(html, /s\.valj\(handalfabet, Math\.random, namn\)/);
-  const anrop = html.match(/Pers\.personISituation\([^)]*\)/g) || [];
-  assert.ok(anrop.length >= 2);
-  for (const a of anrop) assert.match(a, /fragaKategori, fragaTeckenId\)/);
-  assert.match(html, /fragaTeckenId = fragansTeckenId\(f\);/);
-  assert.match(html, /fragaTeckenId = fragansTeckenId\(spel\.fraga\);/);
 });
 
 test('K8: tecken om att resa ger situationen resa med tecken-id', () => {

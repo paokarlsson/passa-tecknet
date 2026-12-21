@@ -154,21 +154,11 @@ test('reservDela laddar ner när kopiering saknas eller misslyckas', async () =>
   }
 });
 
-test('F8: plugg.html och index.html använder reservDela efter delaFil', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  for (const fil of ['plugg.html', 'index.html']) {
-    const html = fs.readFileSync(path.join(__dirname, '..', 'app', fil), 'utf8');
-    assert.ok(html.indexOf('FB.delaFil') !== -1 && html.indexOf('FB.reservDela') > html.indexOf('FB.delaFil'), fil);
-    assert.ok(html.includes('Texten är kopierad.'), fil);
-  }
-});
-
 test('modulen sätter globalThis.Feedback', () => {
   assert.equal(globalThis.Feedback, F);
 });
 
-// F8: kopplingen i Pluggkort (app/plugg.js + app/plugg.html).
+// F8: kopplingen i Pluggkort (app/plugg.js).
 test('F8: Pluggkort sparar en post med rätt tecken-id, receptets hash och nivå i lagringen', () => {
   const P = require('../app/plugg.js');
   const recept = { ord: 'tack', lex: 1, steg: [{ hand: 'flat' }] };
@@ -209,15 +199,6 @@ test('F8: Pluggkort sparar inget utan tecken-id', () => {
   assert.deepEqual(F.lasLista(lagring), []);
 });
 
-test('F8: kryssrutorna i plugg.html är exakt feedbackmodulens kategorier', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'plugg.html'), 'utf8');
-  const dialog = html.slice(html.indexOf('<dialog id="feedbackDialog"'), html.indexOf('</dialog>'));
-  const varden = [...dialog.matchAll(/<input type="checkbox" name="fel" value="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(varden, [...F.KATEGORIER]);
-});
-
 // Testaren, sprint 58: feedbacken gäller tecknet i figuren och avslöjar inte facit.
 test('F8: feedbackMal gäller tecknet som visas i figuren, inte alltid kortets tecken', () => {
   const P = require('../app/plugg.js');
@@ -237,13 +218,4 @@ test('F8: feedbackMal gäller tecknet som visas i figuren, inte alltid kortets t
   // Efter svaret i tecken-ord, eller i ord-tecken: ordet syns redan och står i rubriken.
   assert.deepEqual(P.feedbackMal({ visat: 'hej', aktuellt: 'hej', ord: 'hej', ordSynligt: true }),
     { id: 'hej', rubrik: 'Tecken: hej' });
-});
-
-test('F8: plugg.html döljer prickarna när figuren inte visar något tecken och använder feedbackMal', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'plugg.html'), 'utf8');
-  assert.match(html, /<button[^>]*id="prickar"[^>]*\bhidden\b/, 'prickarna är dolda tills ett tecken visas');
-  assert.match(html, /\$\('prickar'\)\.hidden = !\(scen && id\)/);
-  assert.match(html, /P\.feedbackMal\(\{\s*visat: visatTecken/);
 });

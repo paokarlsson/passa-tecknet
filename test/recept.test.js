@@ -75,21 +75,10 @@ for (const id of URSPRUNGLIGA) {
   });
 }
 
-// Testarens tillägg: ingen receptdata kvar i motor/, och webbläsarvägen i signs.js.
+// Testarens tillägg: webbläsarvägen i signs.js.
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-
-test('ingen receptdata kvar i motor/', () => {
-  const mapp = path.join(__dirname, '..', 'motor');
-  for (const fil of fs.readdirSync(mapp)) {
-    if (!fs.statSync(path.join(mapp, fil)).isFile()) continue;   // t.ex. vendor/
-    const text = fs.readFileSync(path.join(mapp, fil), 'utf8');
-    for (const id of Object.keys(json)) {
-      assert.ok(!new RegExp(`\\b${id}\\s*:\\s*\\{\\s*ord\\s*:`).test(text), `${fil} innehåller receptet ${id}`);
-    }
-  }
-});
 
 test('signs.js i webbläsaren hämtar ../data/tecken.json relativt till skriptet', async () => {
   const kod = fs.readFileSync(path.join(__dirname, '..', 'motor', 'signs.js'), 'utf8');

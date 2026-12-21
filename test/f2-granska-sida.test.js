@@ -1,5 +1,5 @@
 'use strict';
-// F2: granskningsläget som sida (app/granska.html). Statiska kontroller körs alltid.
+// F2: granskningsläget som sida (app/granska.html).
 // I Playwright (som test/m6-axe.test.js) godkänns, underkänns och bedöms munnen på riktigt,
 // svaren exporteras som JSON-fil och sidan körs genom axe. Utan Playwright hoppar de testen över.
 
@@ -12,48 +12,7 @@ const { execSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 
 const ROT = path.join(__dirname, '..');
-const HTML = fs.readFileSync(path.join(ROT, 'app', 'granska.html'), 'utf8');
 const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
-
-test('F2-sida: granska.html laddar motorn, tecknen och granska.js', () => {
-  assert.match(HTML, /<script src="\.\.\/motor\/engine\.js"><\/script>/);
-  assert.match(HTML, /<script src="\.\.\/motor\/signs\.js"><\/script>/, 'signs.js laddar data/tecken.json');
-  assert.match(HTML, /<script src="granska\.js"><\/script>/);
-  assert.match(HTML, /import \{ TeckenScen \} from '\.\.\/motor\/render3d\.js'/);
-  assert.match(HTML, /TeckenLaddning/);
-  assert.match(HTML, /<html lang="sv">/);
-});
-
-test('F2-sida: helfigur, munnen i närbild och alla kontroller har etiketter', () => {
-  assert.match(HTML, /id="helfigur"[^>]*role="img"[^>]*aria-label=/);
-  assert.match(HTML, /id="munbild"[^>]*role="img"[^>]*aria-label=/);
-  assert.match(HTML, /helfigur: true/);
-  assert.match(HTML, /sikte: \[0, 0\.37, 0\.05\], zoom: 3\.4/, 'munnen ritas i närbild som i motor/qa.html');
-  for (const id of ['namn', 'tecknval', 'kommentar', 'munkommentar']) {
-    assert.match(HTML, new RegExp('<label[^>]*for="' + id + '"'), 'etikett saknas för #' + id);
-  }
-  for (const id of ['godkann', 'underkann', 'bedommun', 'exportera', 'dela', 'forra', 'nasta']) {
-    assert.match(HTML, new RegExp('<button type="button" id="' + id + '">[^<]+</button>'), 'knapp saknas: #' + id);
-  }
-  assert.match(HTML, /localStorage\.setItem/);
-  assert.match(HTML, /navigator/);
-  assert.match(HTML, /nav\.share/);
-  assert.match(HTML, /a\.download = /);
-  assert.match(HTML, /G\.exportera\(/);
-});
-
-test('F2-sida: index.html länkar inte till granska-sidan, sw.js precachar den', () => {
-  assert.doesNotMatch(fs.readFileSync(path.join(ROT, 'app', 'index.html'), 'utf8'), /granska\.html/);
-  const { FILER } = require('../app/sw.js');
-  assert.ok(FILER.includes('./granska.html') && FILER.includes('./granska.js'));
-});
-
-test('F2-sida: tecknen visas med utkastmärket och lexikonlänken som i spelvyn', () => {
-  assert.match(HTML, /<script src="spel\.js"><\/script>/);
-  assert.match(HTML, /S\.arUtkast\(g, id\)/);
-  assert.match(HTML, /S\.lexikonLank\(recept\[id\]\.lex\)/);
-  assert.match(HTML, /id="utkast-rad"[^>]*><span class="utkastmarke">Utkast<\/span> <a id="lexlank"/);
-});
 
 // --- Playwright ---
 

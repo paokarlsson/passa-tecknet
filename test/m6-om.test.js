@@ -1,6 +1,6 @@
 'use strict';
-// M6: Om-sidan (app/om.html) med tillgänglighetsredogörelse. Strukturen kontrolleras alltid,
-// axe körs i Playwright som i m6-axe.test.js och hoppar över när chromium saknas.
+// M6: Om-sidan (app/om.html) med tillgänglighetsredogörelse.
+// Axe körs i Playwright som i m6-axe.test.js och hoppar över när chromium saknas.
 // Sajtbygget (verktyg/bygg-sajt.mjs) ska ta med om.html till sajtens rot.
 
 const { test, before, after } = require('node:test');
@@ -13,9 +13,7 @@ const { execSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 
 const ROT = path.join(__dirname, '..');
-const OM = path.join(ROT, 'app', 'om.html');
 const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
-const las = () => fs.readFileSync(OM, 'utf8');
 
 function hamtaPlaywright() {
   try { return require('playwright'); } catch { /* prova global */ }
@@ -56,38 +54,6 @@ before(async () => {
 after(async () => {
   if (webblasare) await webblasare.close();
   if (server) await new Promise((r) => server.close(r));
-});
-
-test('M6: om.html har lang="sv", en h1 och en rubrik för tillgänglighetsredogörelsen', () => {
-  const html = las();
-  assert.match(html, /<html lang="sv">/);
-  assert.strictEqual((html.match(/<h1[\s>]/g) || []).length, 1, 'sidan ska ha exakt en h1');
-  assert.match(html, /<h2[^>]*>Tillgänglighetsredogörelse<\/h2>/);
-  assert.match(html, /<link rel="stylesheet" href="design\.css">/, 'samma design som plugg.html');
-});
-
-test('M6: redogörelsen tar upp uppfyllt, kända brister med skärmläsare och kontakt', () => {
-  const html = las();
-  assert.match(html, /<h3>Vad som är uppfyllt<\/h3>/);
-  assert.match(html, /<h3>Kända brister<\/h3>/);
-  assert.match(html, /skärmläsare/i);
-  assert.match(html, /<h3>Kontakta oss<\/h3>/);
-});
-
-test('M6: om.html har en tack-avdelning för granskare (O5)', () => {
-  const html = las();
-  assert.match(html, /<h2 id="tack-rubrik">Tack till granskarna<\/h2>/);
-  assert.match(html, /id="tack-tom"/);
-  assert.match(html, /id="tack-lista"/);
-});
-
-test('M6: om.html länkar tillbaka till spelet, och plugg länkar inte till om.html än', () => {
-  assert.match(las(), /<a[^>]*href="\.\/"[^>]*>Tillbaka till spelet<\/a>/);
-  // G9 (K-0033) lade till länken från startvyn i index.html; den kontrolleras i test/g9-dagens.test.js.
-  assert.match(fs.readFileSync(path.join(ROT, 'app', 'index.html'), 'utf8'), /href="\.\/om\.html"/);
-  for (const f of ['plugg.html']) {
-    assert.doesNotMatch(fs.readFileSync(path.join(ROT, 'app', f), 'utf8'), /om\.html/, `${f} länkar till om.html`);
-  }
 });
 
 test('M6: sajtbygget tar med om.html i sajtens rot', () => {

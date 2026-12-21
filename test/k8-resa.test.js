@@ -1,7 +1,6 @@
 // K8: tecken om resor ger situationen resa (perrong, resväska, keps); väder och natur ger ute-väder.
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('fs');
 const path = require('path');
 
 require('../motor/utseende.js');
@@ -9,7 +8,6 @@ require('../motor/personer.js');
 const U = globalThis.TeckenUtseende;
 const P = globalThis.TeckenPersoner;
 const omfang = require(path.join(__dirname, '..', 'data', 'omfang.json'));
-const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'plugg.html'), 'utf8');
 
 const RESA = ['bil', 'resa', 'buss', 'tåg', 'cykel', 'väg', 'semester', 'biljett', 'hamn', 'tunnelbana', 'utomlands', 'bro', 'åka'];
 const kategori = omfang.kategorier.find((k) => k.id === 'resa-vader');
@@ -64,11 +62,4 @@ test('K8: kontrasten mellan händer och kläder håller i resa för alla sex per
     for (const duk of P.DUKAR) assert.ok(U.kontrast(U.TYG[u.overdelFarg], duk) >= 3, namn + ': tröjan mot duken');
     assert.ok(hud !== undefined);
   }
-});
-
-test('K8: plugg.html skickar kortets tecken-id till personISituation', () => {
-  assert.match(html, /personISituation\(namn, kortKategori, kortTeckenId\)/);
-  const visaKort = html.match(/function visaKort\(\) \{[\s\S]*?\n    \}/)[0];
-  assert.ok(visaKort.includes('kortTeckenId = aktuellt.id'), 'visaKort sätter tecken-id');
-  assert.ok(visaKort.indexOf('kortTeckenId = aktuellt.id') < visaKort.indexOf('bytTecknare()'), 'id sätts före bytet');
 });

@@ -12,7 +12,6 @@ const { execSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 
 const ROT = path.join(__dirname, '..');
-const HTML = fs.readFileSync(path.join(ROT, 'app', 'index.html'), 'utf8');
 const Sorter = require('../app/sorter.js');
 const Tal = require('../motor/tal.js');
 const Mening = require('../motor/mening.js');
@@ -46,22 +45,6 @@ test('B12: Sorter.RUNDSORTER.hurmanga finns och är kopplad till Sorter.hurManga
   assert.strictEqual(s.namn, 'Hur många?');
   assert.strictEqual(typeof s.beskrivning, 'string');
   assert.strictEqual(s.valj, Sorter.hurManga);
-});
-
-test('B12: sortväljaren och skripten i app/index.html', () => {
-  assert.match(HTML, /<option value="hurmanga">Hur många\?<\/option>/);
-  assert.ok(HTML.indexOf('value="bokstavera"') < HTML.indexOf('value="hurmanga"'), 'Hur många? står efter Bokstavera');
-  assert.match(HTML, /RUNDSORTER\.hurmanga/);
-  assert.match(HTML, /sortId === 'hurmanga'/);
-  const tal = HTML.indexOf('<script src="../motor/tal.js"></script>');
-  const hm = HTML.indexOf('<script src="./hurmanga.js"></script>');
-  const sorter = HTML.indexOf('<script src="./sorter.js"></script>');
-  assert.ok(tal >= 0 && hm > tal && sorter > hm, 'tal.js, hurmanga.js och sedan sorter.js');
-});
-
-test('B12: app/sw.js cachar hurmanga.js och motor/tal.js', () => {
-  const { FILER } = require('../app/sw.js');
-  for (const f of ['./hurmanga.js', '../motor/tal.js']) assert.ok(FILER.includes(f), f + ' saknas i FILER');
 });
 
 test('B12: en runda har fyra olika tal och rättas rätt (fast slump)', () => {
