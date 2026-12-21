@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 114,
+ "nasta_nr": 117,
  "punkter": [
   {
    "id": "K-0001",
@@ -4476,12 +4476,12 @@
    "efter": [
     "K-0107"
    ],
-   "status": "misslyckad",
+   "status": "struken",
    "forsok": 2,
    "kalla": "projektledare",
    "skapad": "2026-12-21T13:43:59.720Z",
    "modell": "sonnet",
-   "not": "Utvecklaren hade inget att leverera: Jag tog bort lägesvalet och all Hemligt uppdrag-kod ur app/index.html och app/sw.js, rättade test/m6-axe-lagen.test.js och test/startskarm.test.js och skrev test/ett-lage.test.js. Raderingen av app/hemligt.js, test/g10-hemligt.test.js och test/g10-spel.test.js blockerades av behörighetssystemet, och g10-testerna faller nu eftersom lägesvalet är borta. De tre testfilerna har 21 av 22 tester gröna, och det som faller är kontrollen att hemligt.js är raderad. Radera app/hemligt.js, test/g10-hemligt.test.js och test/g10-spel.test.js (git rm nekades, så de ligger kvar). Därefter bör test/ett-lage.t…",
+   "not": "Struken av projektledare: Misslyckades: raderingen av app/hemligt.js och G10-testerna gick inte. Ersätts av en ny punkt där de filerna står i filer, och där även app/spel.js finns med för sparade matcher.",
    "varv": 86,
    "usd": 1.162,
    "tokens": {
@@ -4492,7 +4492,7 @@
    },
    "start": "2026-12-21T13:56:51.092Z",
    "spar": 1,
-   "slut": "2026-12-21T13:58:26.956Z"
+   "slut": "2026-12-21T13:59:49.627Z"
   },
   {
    "id": "K-0107",
@@ -4637,6 +4637,131 @@
    "slut": "2026-12-21T13:55:43.953Z"
   },
   {
+   "id": "K-0116",
+   "titel": "Rätta röda tester efter tåg 5",
+   "backlogg": [],
+   "beskrivning": "Hela sviten är röd på grenen, så ingenting kan levereras förrän det är rättat. Var och en av de senaste punkterna var grön för sig, så felet ligger troligen i hur de samverkar. Se git log för de senaste ändringarna. Utskrift från tåget:\n\nRÖTT: 1 av 1672 föll (162 s) - nuvarande nycklar är lika med snapshoten (test/snapshot.test.js:38:1): kör npm run snapshot om ändringen är avsedd + actual - expected + [ + 'adoptera', + 'alla', + 'apa', + 'arbeta', + 'arg', + 'banan', + 'barn', + 'barnbarn', + 'bebis', + 'berg', + 'betyg', + 'biljett', + 'blå', + 'bok', + 'bord', + 'bra', + 'bro', + 'bror', + 'brun', + 'bröd', + 'bulle', + 'buss', + 'butik', + 'börja', + 'chef', + 'cykel', + '…",
+   "klart_nar": [
+    "De tester som föll är gröna",
+    "Inget test är borttaget eller avstängt för att bli grönt"
+   ],
+   "filer": [
+    "app/",
+    "motor/",
+    "data/",
+    "test/",
+    "verktyg/",
+    "docs/"
+   ],
+   "tester": [
+    "test/snapshot.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": true,
+   "efter": [],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "taget",
+   "skapad": "2026-12-21T14:02:00.985Z",
+   "start": "2026-12-21T14:04:48.478Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Snapshottestet föll för att K-0103 (A11) gav många recept i data/tecken.json en munbild som utkast, men test/fixtur/tecken-snapshot.json skrevs inte om efteråt. Ändringen var avsedd, så jag körde npm run snapshot: diffen innehåller bara tillagda rader och nu har alla 215 tecken munbild i snapshoten. test/snapshot.test.js och test/a11-munbild-data.test.js är gröna, och inget test är borttaget elle…",
+   "varv": 12,
+   "usd": 0.1799,
+   "tokens": {
+    "in": 14,
+    "skapad": 15576,
+    "last": 105885,
+    "ut": 1704
+   },
+   "minuter": 2.5,
+   "commit": "813ea41",
+   "slut": "2026-12-21T14:07:20.034Z"
+  },
+  {
+   "id": "K-0115",
+   "titel": "Startskärm del 2: spelarformuläret syns först efter tryck på Passa tecknet",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "Produktägaren (planering/onskemal.md, 13:47): startskärmen i app/index.html ska bara visa rubriken, länken Om (#om-lank), kortet Passa tecknet (#lage-spel) och kortet Pluggkort. Kortet Pausad match (#fortsatt-kort) får stå kvar som i dag, alltså bara när en match är sparad. Ingressen döljs tillsammans med formuläret.\n\nLägg sektionen Spelare, #niva-val (sort, Dölj utkast, inställningar) och #starta-fot i en gemensam behållare med hidden, till exempel <div id=\"spelinstallning\" hidden>. Klicklyssnaren på #lage-spel (den som test/startskarm.test.js rad 34 kräver ska nå spelare-rubrik) visar behållaren, döljer korten och flyttar fokus till #spelare-rubrik (ge den tabindex=\"-1\"). Lägg överst i behållaren en knapp Tillbaka till startskärmen. Den döljer formuläret, visar korten igen och flyttar fokus till #lage-spel. Använd hidden, inte bara CSS, så att skärmläsare inte når det dolda.\n\nSpelets Playwright-tester trycker redan på #lage-spel (K-0111). Kontrollera att test/m6-axe.test.js fortfarande fungerar, och rätta den om den förutsätter att formuläret syns direkt.",
+   "klart_nar": [
+    "När index.html laddas är #spelare-rubrik, #sort och #starta dolda (hidden), och #lage-spel, #om-lank och Pluggkortet syns",
+    "Klick på #lage-spel visar formuläret och ger #spelare-rubrik fokus",
+    "Knappen Tillbaka till startskärmen döljer formuläret igen och ger #lage-spel fokus",
+    "test/startskarm.test.js har textkontroller för behållaren och tillbakaknappen, och test/startskarm-spel.test.js kör flödet i Playwright (hoppas över som de andra Playwright-testerna när Playwright saknas)"
+   ],
+   "filer": [
+    "app/index.html",
+    "test/startskarm.test.js",
+    "test/startskarm-spel.test.js",
+    "test/m6-axe.test.js"
+   ],
+   "tester": [
+    "test/startskarm.test.js",
+    "test/startskarm-spel.test.js",
+    "test/m6-axe.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [
+    "K-0114"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:59:49.627Z"
+  },
+  {
+   "id": "K-0114",
+   "titel": "Ta bort Hemligt uppdrag och lägesvalet, så att bara Passa tecknet finns kvar",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "Produktägaren (planering/onskemal.md, 13:45): spelet ska bara ha läget Passa tecknet. Stafett och Viskleken är redan borttagna (K-0107). Kvar är Hemligt uppdrag. Ett tidigare försök (K-0108) kunde inte radera filerna. Nu står de i filer: radera dem med git rm.\n\n1. app/index.html: ta bort lägesvalet <label for=\"lage\">, <select id=\"lage\"> och hinten #lage-text i #niva-val (runt rad 152–159). Ta bort vyn <div id=\"hemligt\"> (rad ~260–283), <script src=\"./hemligt.js\">, 'hemligt' i VYER (rad ~400), hela G10-blocket (Hm, startaHemligt, hemligtPassa och så vidare, rad ~1223–1335) och grenen arHemligt i Starta (rad ~1738–1745). Ta också bort nollställningen av hemligt vid Fortsätt match (rad ~1760). Starta ska alltid starta Passa tecknet.\n2. app/sw.js: ta bort './hemligt.js' ur cachelistan.\n3. Radera app/hemligt.js, test/g10-hemligt.test.js och test/g10-spel.test.js.\n4. Sparade matcher: en sparad match med lage 'hemligt', 'stafett' eller 'viskleken' öppnas som Passa tecknet utan fel. Se app/spel.js rad ~50 (sa.lage) och var index.html läser den sparade matchen. Okända lägen ignoreras eller sätts till passa.\n5. Rätta test/m6-axe-lagen.test.js (ta bort delarna för Hemligt uppdrag; finns inget läge kvar att testa kan filen raderas) och test/startskarm.test.js (rad 51–56 tillåter <select id=\"lage\">; nu ska bara sort finnas). Skriv test/ett-lage.test.js som text- och modultest.",
+   "klart_nar": [
+    "app/hemligt.js, test/g10-hemligt.test.js och test/g10-spel.test.js finns inte, och varken app/index.html eller app/sw.js nämner hemligt.js, Hm. eller id=\"lage\"",
+    "test/ett-lage.test.js kontrollerar att index.html saknar lägesval och vyn #hemligt och att sw.js saknar de borttagna modulerna",
+    "test/ett-lage.test.js visar att en sparad match med lage 'hemligt' eller 'stafett' tolkas som Passa tecknet utan undantag"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sw.js",
+    "app/spel.js",
+    "app/hemligt.js",
+    "test/g10-hemligt.test.js",
+    "test/g10-spel.test.js",
+    "test/m6-axe-lagen.test.js",
+    "test/startskarm.test.js",
+    "test/ett-lage.test.js"
+   ],
+   "tester": [
+    "test/ett-lage.test.js",
+    "test/startskarm.test.js",
+    "test/m6-axe-lagen.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [],
+   "status": "pagar",
+   "forsok": 1,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:59:49.627Z",
+   "modell": "sonnet",
+   "not": "Utvecklaren hade inget att leverera: Jag tog bort lägesvalet, vyn #hemligt, G10-blocket, arHemligt-grenen och nollställningen vid Fortsätt match ur index.html, och './hemligt.js' ur sw.js. Jag rättade startskarm.test.js och m6-axe-lagen.test.js och skrev test/ett-lage.test.js. Jag kunde inte radera app/hemligt.js, test/g10-hemligt.test.js och test/g10-spel.test.js, eftersom `git rm` nekades i den här miljön, så ett av mina 20 test är rött. Tre filer finns kvar och ska raderas med `git rm app/hemligt.js test/g10-hemligt.test.js test/g10-spel.test.js`. Det gör testet \"modulfilen och dess tester är raderade\" i ett-lage.test.js rött…",
+   "varv": 45,
+   "usd": 0.4202,
+   "tokens": {
+    "in": 36,
+    "skapad": 50075,
+    "last": 688193,
+    "ut": 15099
+   },
+   "start": "2026-12-21T14:09:01.380Z",
+   "spar": 1
+  },
+  {
    "id": "K-0112",
    "titel": "Startskärm del 2: Spelare, inställningar och Starta syns först efter att man har tryckt på Passa tecknet",
    "backlogg": [
@@ -4763,13 +4888,25 @@
    "storlek_min": 8,
    "svar": true,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T13:34:48.171Z",
    "start": "2026-12-21T13:58:24.646Z",
    "spar": 2,
-   "modell": "opus"
+   "modell": "opus",
+   "not": "I motor/mening.js kan ett element i tecken nu vara { bokstavera: \"ALMA\" }. Det valideras mot data/handalfabet.json och byggs med Bokstavera.bokstavsRecept till en del per element, med bokstaver och bokstavDelar i ordning. Delen är beskriven i docs/meningsformat.md. Jag lade till sex namnmeningar på nivå 1–4, en per person, och skrev test/k8-meningar.test.js; a9-testerna godtar namnen och a9-menin…",
+   "varv": 47,
+   "usd": 1.143,
+   "tokens": {
+    "in": 48,
+    "skapad": 66885,
+    "last": 1163170,
+    "ut": 18753
+   },
+   "minuter": 6.4,
+   "commit": "96def6b",
+   "slut": "2026-12-21T14:04:48.474Z"
   },
   {
    "id": "K-0105",
@@ -4794,13 +4931,25 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T13:34:48.171Z",
    "start": "2026-12-21T13:58:26.966Z",
    "spar": 1,
-   "modell": "sonnet"
+   "modell": "sonnet",
+   "not": "Jag skrev test/i11-mobil.test.js, ett Playwright-test på 390x844 som hoppar över sig själv när Playwright saknas. Testet kontrollerar att rutnätet, A–D och Bekräfta ligger helt inom fönstret utan scroll. Det väljer också Tecken B och bekräftar med enbart Tab och Enter eller mellanslag, med synligt fokus, och ser att rätt eller fel visas. Testet hittade ett fel: Bekräfta låg på 881–929 px. Jag rät…",
+   "varv": 16,
+   "usd": 0.3283,
+   "tokens": {
+    "in": 20,
+    "skapad": 46202,
+    "last": 387145,
+    "ut": 10478
+   },
+   "minuter": 3.9,
+   "commit": "0fb9e7e",
+   "slut": "2026-12-21T14:02:21.998Z"
   },
   {
    "id": "K-0106",
@@ -4863,10 +5012,25 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:43:59.720Z"
+   "skapad": "2026-12-21T13:43:59.720Z",
+   "start": "2026-12-21T14:07:20.053Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "test/b11-sort.test.js använde QUIZ och Åke som exempel på ord som inte går att stava, men de går att stava nu när Q och Å finns. Jag bytte till ord med siffra och bindestreck (K9, A-B) som okända tecken och lät QUIZ, ÅKE och Örjan räknas som stavbara. Den testfilen, b11-spel och mina tre tester är gröna.",
+   "varv": 26,
+   "usd": 0.3919,
+   "tokens": {
+    "in": 28,
+    "skapad": 29894,
+    "last": 326551,
+    "ut": 7317
+   },
+   "minuter": 1,
+   "commit": "28e052e",
+   "slut": "2026-12-21T14:08:23.049Z"
   },
   {
    "id": "K-0110",
@@ -4921,10 +5085,13 @@
    "storlek_min": 6,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:53:55.131Z"
+   "skapad": "2026-12-21T13:53:55.131Z",
+   "start": "2026-12-21T14:08:23.053Z",
+   "spar": 2,
+   "modell": "sonnet"
   }
  ]
 }

@@ -526,3 +526,21 @@ K-0080 levererade app/egentecknare.js (EgenTecknare.forTur ger spelarens egen fi
 Stämmer det ändras statusen med: node verktyg/prognos.mjs justera K7 status Klar --orsak "…"
 
 **Svar:**
+
+## M-051: Ska Pausad match synas på den avskalade startskärmen?
+
+- Från: projektledaren, 2026-12-21 13:59
+- Gäller: M6
+
+Enligt önskemålet 13:47 ska startskärmen bara visa rubriken, Om, Passa tecknet och Pluggkort. Kortet Pausad match syns bara när en match är sparad, och planen låter det stå kvar, för annars går det inte att fortsätta en sparad match. Ska det i stället döljas eller flyttas?
+
+**Svar:**
+
+## M-052: Stryk G4, G10 och G11 ur backloggen
+
+- Från: projektledaren, 2026-12-21 13:59
+- Gäller: G4, G10, G11
+
+Lägena Stafett, Viskleken och Hemligt uppdrag tas bort ur spelet enligt önskemålet 13:45. Ska G4, G10 och G11 få en annan status eller en notering i backloggen (node verktyg/prognos.mjs justera …), så att de inte räknas som levererade funktioner?
+
+**Svar:**
