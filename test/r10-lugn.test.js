@@ -62,6 +62,7 @@ async function starta(reducedMotion) {
   sida.konsolfel = [];
   sida.on('pageerror', (e) => sida.konsolfel.push(String(e)));
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
   await sida.click('#starta');

@@ -75,6 +75,7 @@ async function startaFraga({ utanMeningar = false } = {}) {
   const sida = await nySida();
   if (utanMeningar) await sida.route('**/data/meningar.json', (r) => r.fulfill({ status: 404, body: '' }));
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
   await sida.selectOption('#sort', 'fragaellerinte');
@@ -169,6 +170,7 @@ test('H9: Fråga eller inte? går att välja och dess beskrivning visas', async 
   if (skal) return t.skip(skal);
   const sida = await nySida();
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.selectOption('#sort', 'fragaellerinte');
   assert.strictEqual(await sida.inputValue('#sort'), 'fragaellerinte');

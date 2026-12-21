@@ -93,6 +93,7 @@ async function startaUdda({ utanUdda = false } = {}) {
     await sida.route('**/data/tecken.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: kropp }));
   }
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
   await sida.selectOption('#sort', 'udda');
@@ -129,6 +130,7 @@ test('H3: Udda fågeln går att välja och dess beskrivning visas', async (t) =>
   if (skal) return t.skip(skal);
   const sida = await nySida();
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.selectOption('#sort', 'udda');
   assert.strictEqual(await sida.inputValue('#sort'), 'udda');

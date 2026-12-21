@@ -71,6 +71,7 @@ async function oppna(lage, sidaInfo) {
   const ctx = await webblasare.newContext({ viewport: lage.viewport, deviceScaleFactor: lage.deviceScaleFactor, serviceWorkers: 'block' });
   const sida = await ctx.newPage();
   await sida.goto(bas + sidaInfo.url);
+  if (sidaInfo.url === '/app/index.html') await sida.click('#lage-spel');
   await sida.waitForSelector(sidaInfo.vanta, { timeout: 8000 });
   await sida.waitForTimeout(300);
   return sida;

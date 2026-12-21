@@ -101,6 +101,7 @@ test('M6: startskärmen (index.html) klarar axe', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida();
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await korAxe(sida, 'start');
   await sida.context().close();
@@ -110,6 +111,7 @@ test('M6: spelvyn klarar axe', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida();
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
   await sida.click('#starta');
@@ -123,6 +125,7 @@ test('M6: spelvyn klarar axe', async (t) => {
 // Startskärmen har två spelare som förval, så Starta leder till passa-skärmen.
 async function startaMatch(sida) {
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
   await sida.click('#starta');

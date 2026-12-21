@@ -70,6 +70,7 @@ async function startaBokstavera({ utanAlfabet = false } = {}) {
   const sida = await nySida();
   if (utanAlfabet) await sida.route('**/data/handalfabet.json', (r) => r.fulfill({ status: 404, body: '' }));
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
   await sida.selectOption('#sort', 'bokstavera');
@@ -109,6 +110,7 @@ test('B11: Bokstavera går att välja och dess beskrivning visas', async (t) => 
   if (skal) return t.skip(skal);
   const sida = await nySida();
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.selectOption('#sort', 'bokstavera');
   assert.strictEqual(await sida.inputValue('#sort'), 'bokstavera');

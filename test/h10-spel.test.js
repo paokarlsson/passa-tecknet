@@ -75,6 +75,7 @@ async function startaPussla({ utanMeningar = false } = {}) {
   const sida = await nySida();
   if (utanMeningar) await sida.route('**/data/meningar.json', (r) => r.fulfill({ status: 404, body: '' }));
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
   await sida.selectOption('#sort', 'pussla');
@@ -179,6 +180,7 @@ test('H10: Pussla meningen går att välja och dess beskrivning visas', async (t
   if (skal) return t.skip(skal);
   const sida = await nySida();
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.selectOption('#sort', 'pussla');
   assert.strictEqual(await sida.inputValue('#sort'), 'pussla');

@@ -68,6 +68,7 @@ test('K7: egentecknare.js laddas efter motorn och ligger i precachen', () => {
 
 async function oppna(sida, namn) {
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
   const falt = sida.locator('#namnlista input[type="text"]');

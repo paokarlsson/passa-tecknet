@@ -72,6 +72,7 @@ async function startaVadSager({ utanMeningar = false } = {}) {
   const sida = await nySida();
   if (utanMeningar) await sida.route('**/data/meningar.json', (r) => r.fulfill({ status: 404, body: '' }));
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
   await sida.selectOption('#sort', 'vadsager');
@@ -159,6 +160,7 @@ test('H8: Vad säger tecknaren? går att välja och dess beskrivning visas', asy
   if (skal) return t.skip(skal);
   const sida = await nySida();
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.selectOption('#sort', 'vadsager');
   assert.strictEqual(await sida.inputValue('#sort'), 'vadsager');

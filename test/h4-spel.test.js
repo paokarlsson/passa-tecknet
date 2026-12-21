@@ -67,6 +67,7 @@ async function nySida() {
 async function startaMed(sort) {
   const sida = await nySida();
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
   if (sort !== null) await sida.selectOption('#sort', sort);
@@ -95,6 +96,7 @@ test('H4: sortvalet har ett tillgängligt namn och går att byta med tangentbord
   if (skal) return t.skip(skal);
   const sida = await nySida();
   await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   assert.strictEqual(await sida.inputValue('#sort'), 'vanlig');
   await sida.getByLabel('Sort', { exact: true }).focus();
