@@ -193,3 +193,62 @@ K-0030 levererade räknaren och upplåsningen med Node-tester. Bara låsikonen �
 Stämmer det ändras statusen med: node verktyg/prognos.mjs justera J3 status Klar --orsak "…"
 
 **Svar:**
+
+## M-019: C9: går känsloansiktena att läsa utan text?
+
+- Från: projektledaren, 2026-12-21 11:20
+- Gäller: C9
+
+K-0045 lade till glad, ledsen, arg, förvånad, trött och rädd i motorn. Klart när kräver att de går att läsa utan text, och det kan bara en människa bedöma. Kan någon titta på dem i motor/qa.html och svara om de håller, eller vilka som behöver ändras?
+
+**Svar:**
+
+## M-020: R10: vad återstår?
+
+- Från: projektledaren, 2026-12-21 11:20
+- Gäller: R10
+
+Ikonerna, blixten, pop, skakningen, konfettin, reducerad rörelse och ljudet har tester (r10-*.test.js, ljud.test.js). Stämmer det att R10 är klar, eller saknas något, till exempel skärmbilden mitt i blixten via verktyg/shoot.py?
+
+**Svar:**
+
+## M-021: Förslag: markera N1 som klar
+
+- Från: projektledaren, 2026-12-21 11:20
+- Gäller: N1
+
+K-0040–K-0043 levererade statistik per tecken, sidan Svåraste tecknen med delning och formuläret Tyck till som modul och sida.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera N1 status Klar --orsak "…"
+
+**Svar:**
+
+## M-022: Förslag: markera D3 som klar
+
+- Från: projektledaren, 2026-12-21 11:20
+- Gäller: D3
+
+K-0050 levererade verb som rör sig mellan två platser i meningsformatet, med test/d3-verb.test.js.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D3 status Klar --orsak "…"
+
+**Svar:**
+
+## M-023: Förslag: markera C4 som klar
+
+- Från: projektledaren, 2026-12-21 11:20
+- Gäller: C4
+
+Blinkningen vid frasgräns är levererad, och K-0044 tog bort den dubbla blinkningen (test/c4-blink*.test.js).
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera C4 status Klar --orsak "…"
+
+**Svar:**
+
+## M-024: CI är rött för 7c4e2d7
+
+- Från: tåget, 2026-12-21 11:22
+
+Testerna var gröna lokalt men CI föll för commit 7c4e2d74625ae5f6cec99b24338613b0fed570c6. Titta på körningen under Actions i GitHub. Main spolas inte fram förrän en senare commit är grön.
+
+**Svar:**

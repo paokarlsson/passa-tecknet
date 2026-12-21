@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 60,
+ "nasta_nr": 70,
  "punkter": [
   {
    "id": "K-0001",
@@ -233,7 +233,7 @@
    "id": "K-0055",
    "titel": "Rätta röda tester efter tåg 3",
    "backlogg": [],
-   "beskrivning": "Hela sviten är röd på grenen, så ingenting kan levereras förrän det är rättat. Var och en av de senaste punkterna var grön för sig, så felet ligger troligen i hur de samverkar. Se git log för de senaste ändringarna. Utskrift från tåget:\n\nRÖTT: 4 av 1340 föll (86 s) - M6: om.html länkar tillbaka till spelet, och index/plugg länkar inte till om.html än (test/m6-om.test.js:77:1): index.html länkar till om.html - index.html sätter .pop på turkortet och vinnarkortet (test/r10-pop.test.js:49:1): Expected values to be strictly equal: 3 !== 4 - R6: svårigheten är en radiogrupp med Lätt, Medel och Svår (test/startskarm.test.js:46:1): Expected values to be strictly equal: 2 !== 1 - pluggvyn: finns den använder den samma märke och lexikonlänk som spelvyn (test/utkast.test.js:125:1): app/svarast.html: pluggvyn saknar utkastmärket",
+   "beskrivning": "Hela sviten är röd på grenen, så ingenting kan levereras förrän det är rättat. Var och en av de senaste punkterna var grön för sig, så felet ligger troligen i hur de samverkar. Se git log för de senaste ändringarna. Utskrift från tåget:\n\nRÖTT: 4 av 1341 föll (86 s) - M6: om.html länkar tillbaka till spelet, och index/plugg länkar inte till om.html än (test/m6-om.test.js:77:1): index.html länkar till om.html - index.html sätter .pop på turkortet och vinnarkortet (test/r10-pop.test.js:49:1): Expected values to be strictly equal: 3 !== 4 - R6: svårigheten är en radiogrupp med Lätt, Medel och Svår (test/startskarm.test.js:46:1): Expected values to be strictly equal: 2 !== 1 - pluggvyn: finns den använder den samma märke och lexikonlänk som spelvyn (test/utkast.test.js:125:1): app/svarast.html: pluggvyn saknar utkastmärket",
    "klart_nar": [
     "De tester som föll är gröna",
     "Inget test är borttaget eller avstängt för att bli grönt"
@@ -255,10 +255,25 @@
    "storlek_min": 8,
    "svar": true,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "taget",
-   "skapad": "2026-12-21T10:18:33.349Z"
+   "skapad": "2026-12-21T10:18:33.349Z",
+   "start": "2026-12-21T11:12:42.018Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Alla fyra testerna som föll är gröna nu, och G4-, G9- och N1-testerna är också gröna. I app/index.html ligger popaTurkort() nu direkt efter visaVy('passa') i stafetten, vilket är den enda ändringen i spelkoden. Tre gamla tester var skrivna före andra punkter och är uppdaterade utan att något test har tagits bort: startskarm godtar rullistan för läget som G4 kräver, m6-om kräver att index.html län…",
+   "varv": 23,
+   "usd": 0.32,
+   "tokens": {
+    "in": 18,
+    "skapad": 22763,
+    "last": 153420,
+    "ut": 5359
+   },
+   "minuter": 2.3,
+   "commit": "9e43ebf",
+   "slut": "2026-12-21T11:14:57.618Z"
   },
   {
    "id": "K-0058",
@@ -285,10 +300,25 @@
    "storlek_min": 10,
    "svar": true,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "granskare",
-   "skapad": "2026-12-21T10:48:36.755Z"
+   "skapad": "2026-12-21T10:48:36.755Z",
+   "start": "2026-12-21T11:14:57.621Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Nu anropar svara() i app/spel.js inte Statistik.registrera när spel.fraga.udda är satt, så missade udda-svar sänker inte längre ett tecken på sidan Svåraste tecknen. Vanliga rundor och Stafett räknas som förut, eftersom bara udda-rundor sätter f.udda. Det nya testet i test/n1-spel.test.js spelar en udda-fråga och en vanlig fråga med fejkad lagring och visar att bara den vanliga räknas, och n1-spe…",
+   "varv": 9,
+   "usd": 0.1014,
+   "tokens": {
+    "in": 10,
+    "skapad": 7302,
+    "last": 48221,
+    "ut": 1663
+   },
+   "minuter": 0.3,
+   "commit": "61c9984",
+   "slut": "2026-12-21T11:15:14.690Z"
   },
   {
    "id": "K-0057",
@@ -314,10 +344,25 @@
    "storlek_min": 10,
    "svar": true,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "granskare",
-   "skapad": "2026-12-21T10:48:36.755Z"
+   "skapad": "2026-12-21T10:48:36.755Z",
+   "start": "2026-12-21T11:14:57.636Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Räknaren \"tecken sitter\" räknar nu varje tecken en gång: `antalSomSitter` i app/plugg.js räknar bara grundkortet (nyckeln id) i låda 2 eller högre, som `oppnaKategorier` och Pluggniva gör, och 'id|ord-tecken' tas inte med. De två förväntningarna i test/j3-upplasning.test.js som låste fast dubbelräkningen är ändrade från 3 till 2, och nya fall visar att ett tecken som sitter åt båda hållen ger 1 o…",
+   "varv": 15,
+   "usd": 0.208,
+   "tokens": {
+    "in": 16,
+    "skapad": 13398,
+    "last": 100531,
+    "ut": 4033
+   },
+   "minuter": 2,
+   "commit": "16beeda",
+   "slut": "2026-12-21T11:16:58.932Z"
   },
   {
    "id": "K-0056",
@@ -346,10 +391,25 @@
    "storlek_min": 15,
    "svar": true,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "granskare",
-   "skapad": "2026-12-21T10:48:36.755Z"
+   "skapad": "2026-12-21T10:48:36.755Z",
+   "start": "2026-12-21T11:16:58.934Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Jag ändrade oppnaKategorier i app/plugg.js så att den bara räknar tecken som Pluggkort kan erbjuda just nu, alltså de som ovningsTecken ger: tecken som redan har kort plus nya tecken på nuvarande nivå. Tecken utan känd nivå räknas som förut, så alla befintliga gränsfall i test/j3-upplasning.test.js gäller oförändrade och plugg.html behövde inte ändras. Jag skapade test/j3-las-niva.test.js med enh…",
+   "varv": 14,
+   "usd": 0.4431,
+   "tokens": {
+    "in": 16,
+    "skapad": 30470,
+    "last": 198210,
+    "ut": 7980
+   },
+   "minuter": 1.9,
+   "commit": "74404ca",
+   "slut": "2026-12-21T11:18:54.506Z"
   },
   {
    "id": "K-0003",
@@ -2140,10 +2200,25 @@
    "storlek_min": 5,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:06:15.297Z"
+   "skapad": "2026-12-21T10:06:15.297Z",
+   "start": "2026-12-21T11:15:14.692Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Jag har lagt till app/pussla.js, som följer samma mönster som statistik.js och exporterar blanda(mening, fro) och kontrollera(mening, ordning). blanda blandar tecknen med en fast slumpgenerator, så samma frö alltid ger samma ordning, och den blir aldrig facit när meningen har minst två olika tecken. kontrollera returnerar { ratt, platser, fel } och jämför tecken på värde, även tecken som är objek…",
+   "varv": 15,
+   "usd": 0.2055,
+   "tokens": {
+    "in": 12,
+    "skapad": 10901,
+    "last": 63541,
+    "ut": 5277
+   },
+   "minuter": 0.7,
+   "commit": "048214c",
+   "slut": "2026-12-21T11:15:55.066Z"
   },
   {
    "id": "K-0048",
@@ -2167,10 +2242,25 @@
    "storlek_min": 5,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:18:17.072Z"
+   "skapad": "2026-12-21T10:18:17.072Z",
+   "start": "2026-12-21T11:15:55.068Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Jag har lagt till app/vadsager.js, som följer samma mönster som app/stafett.js. Den bygger en fråga med en mening, fyra unika svenska alternativ i blandad ordning och index för det rätta, och har en rättningsfunktion som tar emot ett index eller en text. Slumpen styrs med ett frö eller en egen slumpfunktion, felaktiga alternativ tas bara från andra meningar med annan text, och de 5 testerna i tes…",
+   "varv": 8,
+   "usd": 0.1696,
+   "tokens": {
+    "in": 10,
+    "skapad": 10030,
+    "last": 53736,
+    "ut": 3929
+   },
+   "minuter": 0.5,
+   "commit": "454ebe5",
+   "slut": "2026-12-21T11:16:27.149Z"
   },
   {
    "id": "K-0049",
@@ -2195,10 +2285,26 @@
    "storlek_min": 8,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:18:17.072Z"
+   "skapad": "2026-12-21T10:18:17.072Z",
+   "start": "2026-12-21T11:18:54.508Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "I läget ord-till-tecken (\"Vilket tecken betyder ordet?\") skapar Pluggkort nu ett enda TeckenRutnat på en egen duk. Där tecknar alla fyra alternativen samtidigt och i loop, i rutor märkta A–D. Ruta i hör ihop med knappen \"Tecken ABCD[i]\" och rutan för den valda knappen markeras, och utan rutnätet faller sidan tillbaka på en figur i taget. Logiken ligger i plugg.js (rutnatsAlternativ, loopTid, rutn…",
+   "varv": 26,
+   "usd": 0.9784,
+   "tokens": {
+    "in": 28,
+    "skapad": 66548,
+    "last": 735788,
+    "ut": 14939
+   },
+   "minuter": 2.5,
+   "commit": "926f074",
+   "kvar": "Förstoringsknappen görs i en senare punkt. Medan rutnätet visas syns inte de tre prickarna för feedback i ord-tecken-läget.",
+   "slut": "2026-12-21T11:21:23.859Z"
   },
   {
    "id": "K-0050",
@@ -2224,10 +2330,25 @@
    "storlek_min": 8,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:18:17.072Z"
+   "skapad": "2026-12-21T10:18:17.072Z",
+   "start": "2026-12-21T11:16:27.151Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Ett verb i en mening kan nu ange två platser, till exempel { id, fran, till }. motor/mening.js kontrollerar att platserna finns och flyttar handen så att den står vid från-platsen när verbets rörelse börjar och vid till-platsen när den slutar, och en okänd plats ger ett tydligt fel. Fälten är beskrivna i docs/meningsformat.md, exempelmeningen mamma-komma-hit använder komma eftersom tecknet GE int…",
+   "varv": 27,
+   "usd": 0.5269,
+   "tokens": {
+    "in": 28,
+    "skapad": 30455,
+    "last": 339284,
+    "ut": 10765
+   },
+   "minuter": 1.5,
+   "commit": "33f9a20",
+   "slut": "2026-12-21T11:17:54.535Z"
   },
   {
    "id": "K-0051",
@@ -2251,10 +2372,25 @@
    "storlek_min": 5,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:18:17.072Z"
+   "skapad": "2026-12-21T10:18:17.072Z",
+   "start": "2026-12-21T11:17:54.537Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Jag har lagt till modulen app/fragaellerinte.js, byggd som app/stafett.js. FragaEllerInte.skapa(tecken, slump?) väljer ett tecken och slumpar om det blir en fråga med lyfta ögonbryn (lyft) eller neutralt ansikte. Den ger ansiktsspåret i meningsformatet och en mening som motor/mening.js godkänner, och ratta(runda, svar) ger rätt för ja vid fråga och nej vid neutralt. test/h9-fraga.test.js styr slu…",
+   "varv": 12,
+   "usd": 0.1875,
+   "tokens": {
+    "in": 16,
+    "skapad": 11278,
+    "last": 97815,
+    "ut": 3883
+   },
+   "minuter": 0.5,
+   "commit": "03dd136",
+   "slut": "2026-12-21T11:18:27.512Z"
   },
   {
    "id": "K-0052",
@@ -2283,10 +2419,25 @@
    "efter": [
     "K-0048"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:18:17.072Z"
+   "skapad": "2026-12-21T10:18:17.072Z",
+   "start": "2026-12-21T11:18:27.515Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Jag har lagt in Vad säger tecknaren? som `RUNDSORTER.vadsager` i `sorter.js` och som val i sortlistan i `index.html`, och lagt `./vadsager.js` i FILER i `sw.js`. I en runda spelar tecknaren hela meningen med `Mening.tidslinje`, spelaren får fyra översättningar som rättas och ger poäng, och utan meningar blir rundan vanlig. De nya testerna i `test/h8-spel.test.js` är gröna, även de fyra som kör sp…",
+   "varv": 47,
+   "usd": 1.1076,
+   "tokens": {
+    "in": 40,
+    "skapad": 70298,
+    "last": 986203,
+    "ut": 17393
+   },
+   "minuter": 4.2,
+   "commit": "9a77480",
+   "slut": "2026-12-21T11:22:39.373Z"
   },
   {
    "id": "K-0053",
@@ -2309,10 +2460,25 @@
    "storlek_min": 3,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:18:17.072Z"
+   "skapad": "2026-12-21T10:18:17.072Z",
+   "start": "2026-12-21T11:21:23.862Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Jag har lagt till låsikonen 'las' i app/ikoner.js i samma stil som de andra ikonerna: en bygel, en kropp fylld med --sol och ett nyckelhål. I test/ikoner.test.js står 'las' nu bland de ikoner som krävs, och ett nytt test kontrollerar att ikonen finns och har bygel och fylld kropp. test/ikoner.test.js är grön med 8 godkända tester.",
+   "varv": 8,
+   "usd": 0.1,
+   "tokens": {
+    "in": 8,
+    "skapad": 8236,
+    "last": 40398,
+    "ut": 1301
+   },
+   "minuter": 0.2,
+   "commit": "a70d054",
+   "slut": "2026-12-21T11:21:35.720Z"
   },
   {
    "id": "K-0054",
@@ -2342,10 +2508,13 @@
     "K-0046",
     "K-0052"
    ],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:18:17.072Z"
+   "skapad": "2026-12-21T10:18:17.072Z",
+   "start": "2026-12-21T11:22:39.375Z",
+   "spar": 1,
+   "modell": "opus"
   },
   {
    "id": "K-0059",
@@ -2378,6 +2547,305 @@
    "forsok": 0,
    "kalla": "granskare",
    "skapad": "2026-12-21T10:48:36.755Z"
+  },
+  {
+   "id": "K-0060",
+   "titel": "F2: logiken för granskningsläget som en ren modul",
+   "backlogg": [
+    "F2"
+   ],
+   "beskrivning": "Granskningsläget (F2) saknas i appen. Bygg en ren modul app/granska.js (UMD som de andra modulerna i app/, till exempel app/stafett.js) som arbetar på formatet i data/granskning.json. Den ska kunna: godkänna ett tecken (status godkant, av, datum), underkänna med obligatorisk kommentar, skicka ett underkänt tecken till omgranskning så att det bara kan granskas igen av samma granskare, bedöma munnen för sig (eget fält för munnen: ok eller kommentar), spara en historik per tecken (lista med händelser: vem, när, beslut, kommentar), slå ihop flera granskares svar och exportera svaren som JSON att dela. Utöka valideraGranskning i motor/validera.js så att den nya statusen underkant och de valfria fälten (mun, historik) godtas och kontrolleras. Befintliga poster utan de nya fälten ska fortfarande vara giltiga. Se docs/arbetsflode.md avsnitt 7.",
+   "klart_nar": [
+    "app/granska.js exporterar funktioner för godkänn, underkänn med kommentar, omgranskning, munbedömning, historik, sammanslagning och export",
+    "Underkänn utan kommentar och omgranskning av en annan granskare avvisas, med test",
+    "motor/validera.js godtar underkant, mun och historik och avvisar fel typer, och test/granskning.test.js är grönt"
+   ],
+   "filer": [
+    "app/granska.js",
+    "motor/validera.js",
+    "test/f2-granska.test.js",
+    "test/granskning.test.js"
+   ],
+   "tester": [
+    "test/f2-granska.test.js",
+    "test/granskning.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "pagar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:20:34.495Z",
+   "start": "2026-12-21T11:21:35.722Z",
+   "spar": 2,
+   "modell": "opus"
+  },
+  {
+   "id": "K-0061",
+   "titel": "F2: granskningsläget som sida i appen",
+   "backlogg": [
+    "F2",
+    "M6"
+   ],
+   "beskrivning": "Bygg sidan app/granska.html som använder app/granska.js. Granskaren anger sitt namn och bläddrar bland tecknen i data/tecken.json med motorn (se hur app/personer.html eller motor/qa.html laddar motorn). Varje tecken visas i helfigur och munnen i närbild för sig, se närbilden i motor/qa.html. Granskaren kan godkänna eller underkänna med kommentar och bedöma munnen separat. Underkända tecken med kommentar visas för omgranskning. Svaren sparas i localStorage och kan delas som en JSON-fil (nedladdning och navigator.share när det finns). Sidan ska klara tangentbord och ha etiketter. Rör inte app/sw.js eller app/index.html.",
+   "klart_nar": [
+    "app/granska.html finns och laddar tecken, motorn och app/granska.js",
+    "Godkänn, underkänn med kommentar, munbedömning och export går att göra på sidan, testat i test/f2-granska-sida.test.js (statiskt eller med Playwright som test/m6-axe.test.js, och hoppar över när Playwright saknas)",
+    "Sidan klarar axe utan fel i samma test"
+   ],
+   "filer": [
+    "app/granska.html",
+    "test/f2-granska-sida.test.js"
+   ],
+   "tester": [
+    "test/f2-granska-sida.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0060"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:20:34.495Z"
+  },
+  {
+   "id": "K-0062",
+   "titel": "M6: axe-kontroll för Om, Svåraste tecknen och Personer",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "test/m6-axe.test.js kör i dag axe på index.html, plugg.html och tycktill.html. Lägg till samma kontroll för app/om.html, app/svarast.html och app/personer.html, och kontrollera också att de fungerar i 320 px bredd utan vågrät rullning (se test/m6-reflow.test.js för mönstret). Rätta de fel som hittas i sidorna. Testerna ska hoppa över som de befintliga när Playwright saknas.",
+   "klart_nar": [
+    "test/m6-axe.test.js kör axe på om.html, svarast.html och personer.html utan fel",
+    "De tre sidorna har ingen vågrät rullning vid 320 px bredd, med test"
+   ],
+   "filer": [
+    "test/m6-axe.test.js",
+    "test/m6-reflow.test.js",
+    "app/om.html",
+    "app/svarast.html",
+    "app/personer.html"
+   ],
+   "tester": [
+    "test/m6-axe.test.js",
+    "test/m6-reflow.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:20:34.495Z"
+  },
+  {
+   "id": "K-0063",
+   "titel": "H9: Fråga eller inte? går att välja och spela i spelet",
+   "backlogg": [
+    "H9"
+   ],
+   "beskrivning": "Logiken finns i app/fragaellerinte.js (K-0051). Koppla in sorten i spelet på samma sätt som Udda fågeln (se test/h3-spel.test.js) och Vad säger tecknaren? (K-0052): registrera den i app/sorter.js, gör så att den går att välja och spela i app/index.html med frågemeningarna i data/meningar.json, och lägg modulen i precachen i app/sw.js.",
+   "klart_nar": [
+    "Sorten Fråga eller inte? är registrerad i app/sorter.js och går att välja i app/index.html",
+    "app/sw.js precachar app/fragaellerinte.js",
+    "test/h9-spel.test.js täcker att sorten väljs, visar en mening och rättar svaret"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sorter.js",
+    "app/sw.js",
+    "test/h9-spel.test.js"
+   ],
+   "tester": [
+    "test/h9-spel.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [
+    "K-0054"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:20:34.495Z"
+  },
+  {
+   "id": "K-0064",
+   "titel": "D6: rytm och pauser i meningsformatet",
+   "backlogg": [
+    "D6"
+   ],
+   "beskrivning": "Meningar spelas i dag i jämn takt. Utöka meningsformatet i motor/mening.js så att en mening kan ange pauser mellan tecken (till exempel vid frasgräns) och ett förlängt sista tecken (längre slut), och så att tidslinjen tar hänsyn till dem. Standardvärden ska ge en naturlig paus före sista frasen och ett lite längre slut även när inget anges. Lägg till fälten i några meningar i data/meningar.json och beskriv dem i docs/meningsformat.md.",
+   "klart_nar": [
+    "En mening med paus får längre tid mellan de två tecknen än utan paus, med test",
+    "Sista tecknet hålls längre än samma tecken mitt i meningen, med test",
+    "Ogiltiga pausvärden avvisas av valideringen i motor/mening.js"
+   ],
+   "filer": [
+    "motor/mening.js",
+    "data/meningar.json",
+    "docs/meningsformat.md",
+    "test/d6-rytm.test.js",
+    "test/d1-mening.test.js"
+   ],
+   "tester": [
+    "test/d6-rytm.test.js",
+    "test/d1-mening.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:20:34.495Z"
+  },
+  {
+   "id": "K-0065",
+   "titel": "H12: logiken för sorten Svara i tecken som en ren modul",
+   "backlogg": [
+    "H12"
+   ],
+   "beskrivning": "Bygg app/svaraitecken.js som en ren modul i samma stil som app/fragaellerinte.js. Tecknaren ställer en ja/nej-fråga ur frågemeningarna i data/meningar.json. Spelaren svarar med huvudet (nick eller skakning), och nästa spelare dömer om svaret var ja eller nej och om det stämde. Modulen väljer frågor, håller turordningen (svarare och domare) och räknar poäng. Koppla inte in den i spelet än.",
+   "klart_nar": [
+    "app/svaraitecken.js exporterar funktioner för ny runda, domarens beslut och poäng",
+    "test/h12-svara.test.js täcker turordningen, poängen och att samma fråga inte kommer två gånger i rad"
+   ],
+   "filer": [
+    "app/svaraitecken.js",
+    "test/h12-svara.test.js"
+   ],
+   "tester": [
+    "test/h12-svara.test.js"
+   ],
+   "storlek_min": 5,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:20:34.495Z"
+  },
+  {
+   "id": "K-0066",
+   "titel": "G11: logiken för läget Viskleken som en ren modul",
+   "backlogg": [
+    "G11"
+   ],
+   "beskrivning": "Bygg app/viskleken.js som en ren modul i samma stil som app/stafett.js. Ett tecken eller en mening väljs och går runt bordet: varje spelare ser föregående spelare teckna (bara första spelaren ser tecknaren i mobilen), och sista spelaren väljer bland fyra alternativ vad det var. Modulen håller ordningen mellan spelarna, väljer alternativ (troliga felsvar ur samma kategori, som i Pluggkort) och avgör om sällskapet lyckades. Koppla inte in den i spelet än.",
+   "klart_nar": [
+    "app/viskleken.js exporterar funktioner för start, nästa spelare, alternativ och slutresultat",
+    "test/g11-viskleken.test.js täcker turordningen för 2–8 spelare, att rätt svar finns bland alternativen och resultatet"
+   ],
+   "filer": [
+    "app/viskleken.js",
+    "test/g11-viskleken.test.js"
+   ],
+   "tester": [
+    "test/g11-viskleken.test.js"
+   ],
+   "storlek_min": 5,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:20:34.495Z"
+  },
+  {
+   "id": "K-0067",
+   "titel": "C6: munformer som inte kommer från svenskan",
+   "backlogg": [
+    "C6"
+   ],
+   "beskrivning": "motor/engine.js har MUNFORM med bland annat uppblåsta kinder (kinder). Lägg till fler munformer som används i teckenspråk men inte kommer från svenska ord: spända läppar, spetsade läppar, sammanpressade läppar, tungspets mellan tänderna, luftpust och insugna kinder. Visa dem i närbilden av alla munformer i motor/qa.html om den listar MUNFORM automatiskt, annars lägg till dem där. Dokumentera namnen i docs/receptformat.md.",
+   "klart_nar": [
+    "De nya munformerna finns i MUNFORM och går att använda i ett recept utan fel",
+    "test/c6-munformer.test.js kontrollerar att varje ny form skiljer sig från vila och från de andra formerna i minst en parameter"
+   ],
+   "filer": [
+    "motor/engine.js",
+    "motor/qa.html",
+    "docs/receptformat.md",
+    "test/c6-munformer.test.js"
+   ],
+   "tester": [
+    "test/c6-munformer.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:20:34.495Z"
+  },
+  {
+   "id": "K-0068",
+   "titel": "B16: ett recept kan ärva ett annat",
+   "backlogg": [
+    "B16"
+   ],
+   "beskrivning": "Ge recepten ett valfritt fält för arv, till exempel arver: \"id\", så att ett recept kan ta ett annat som grund och bara ändra några delar (handform, läge, rörelse). Lös upp arvet där recepten laddas i motor/signs.js, så att resten av motorn bara ser färdiga recept. Godta fältet i valideringen i motor/validera.js, och avvisa okänt grundrecept och cirkulärt arv. Dokumentera fältet i docs/receptformat.md.",
+   "klart_nar": [
+    "Ett ärvt recept blir lika med grunden med ändringarna pålagda, med test",
+    "Okänt grundrecept och cirkulärt arv ger fel i valideringen, med test"
+   ],
+   "filer": [
+    "motor/signs.js",
+    "motor/validera.js",
+    "docs/receptformat.md",
+    "test/b16-arv.test.js",
+    "test/validera.test.js"
+   ],
+   "tester": [
+    "test/b16-arv.test.js",
+    "test/validera.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [
+    "K-0060"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:20:34.495Z"
+  },
+  {
+   "id": "K-0069",
+   "titel": "D7: rollbyte i meningsformatet",
+   "backlogg": [
+    "D7"
+   ],
+   "beskrivning": "Lägg till ett spår för rollbyte i meningsformatet i motor/mening.js. Ett spann i meningen anger en plats i rummet (från D2) som figuren citerar, och då vrids överkroppen och blicken mot den sidan (kroppVid och blickVid i motor/engine.js finns) och tillbaka efteråt. Lägg till en exempelmening i data/meningar.json och beskriv spåret i docs/meningsformat.md. Ändra inte motor/engine.js.",
+   "klart_nar": [
+    "Under ett rollbytesspann är överkropp och blick vridna mot platsens sida, och efter spannet tillbaka, med test",
+    "En okänd plats i rollbytet ger fel i valideringen"
+   ],
+   "filer": [
+    "motor/mening.js",
+    "data/meningar.json",
+    "docs/meningsformat.md",
+    "test/d7-rollbyte.test.js",
+    "test/d1-mening.test.js"
+   ],
+   "tester": [
+    "test/d7-rollbyte.test.js",
+    "test/d1-mening.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [
+    "K-0064"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:20:34.495Z"
   }
  ]
 }
