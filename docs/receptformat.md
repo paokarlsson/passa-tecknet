@@ -172,6 +172,27 @@ Tidslinjen har samma fält som från `kompilera` (`H`, `V`, `mun`, `bryn`, `huvu
 `total`) plus `overgang` och `delar`: en lista med `ord`, `start`, `slagStart` och `slagSlut`
 för varje tecken. Ett enda recept ger samma tidslinje som `kompilera(r)`.
 
+## Arv mellan recept (B16)
+
+Ett recept kan ta ett annat som grund med det valfria fältet `arver` (id för grundreceptet)
+och bara ange det som skiljer, till exempel handform, läge eller rörelse:
+
+```json
+"ja2": { "arver": "ja", "ord": "ja2", "form": "flat", "start": { "lage": "panna" } }
+```
+
+- Det färdiga receptet är grunden med ärvarens fält pålagda. Objekt (`start`, `V`, `mun` ...)
+  slås ihop fält för fält, listor (`steg`, `stegV` ...) och andra värden ersätts helt, och
+  `null` tar bort ett fält ur grunden.
+- Arv i flera led går bra (c ärver b som ärver a).
+- Arvet löses upp när recepten laddas (`TeckenArv.losUppArv` i `motor/signs.js`). Resten av
+  motorn ser bara färdiga recept utan `arver`.
+- Valideringen (`valideraAlla` och `delaUpp`) löser upp arvet och validerar det färdiga
+  receptet. Okänt grundrecept (`x: arver: okänt grundrecept 'y'`) och cirkulärt arv
+  (`p: arver: cirkulärt arv p -> q -> p`) ger fel, och receptet tas bort. Ett recept som ärver
+  ett trasigt recept tas också bort.
+- Tänk på att `ord`, `lex` och `variant` också ärvs om ärvaren inte anger egna.
+
 ## Attityd från lexikonet
 
 ### Teamets val 2026-12-20 (teamets val, kan ändras av produktägaren)

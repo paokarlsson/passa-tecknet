@@ -12,7 +12,9 @@
  * B18: valideraReceptFull(id, r, val) ger { fel, varningar }. Varningar (t.ex. parallella
  * rikt och vrid i ett steg) gör inte receptet ogiltigt; varningText(varningar) ger text.
  * valideraGranskning(granskning, recept) kontrollerar data/granskning.json (F3):
- * en post per recept-id med status utkast|granskat|godkant, av, datum och kommentar. */
+ * en post per recept-id med status utkast|granskat|godkant, av, datum och kommentar.
+ * B16: valideraAlla och delaUpp löser först upp arv (fältet arver) med TeckenArv ur signs.js
+ * och validerar de färdiga recepten. Okänt grundrecept och cirkulärt arv ger fel. */
 (function (root) {
   'use strict';
   const T = root.Tecken || (typeof require === 'function' ? (require('./engine.js'), root.Tecken) : null);
@@ -78,7 +80,7 @@
   const MAXTID = 5;
   // B18: tillåtna fält på receptnivå (de fält engine.js läser plus metadata).
   const RECEPTFALT = new Set(['ord', 'mun', 'bryn', 'huvud', 'kropp', 'blick', 'ansikte', 'kansla', 'hander', 'bekvam', 'V', 'variant', 'stegV', 'startV', 'lex', 'avvikelse',
-    'form', 'rikt', 'vrid', 'start', 'steg', 'vaxelvis', 'tempo']);
+    'form', 'rikt', 'vrid', 'start', 'steg', 'vaxelvis', 'tempo', 'arver']);
   // B15: tillåtna tempon (samma lista som Tecken.TEMPO).
   const TEMPON = T.TEMPO || ['lugn', 'snabb', 'betonad'];
   const LEX = /^\d{5}$/;
@@ -325,7 +327,12 @@
     };
 
     if (!r || typeof r !== 'object' || ARRAYFORM(r)) { f('(recept)', 'måste vara ett objekt'); return { fel, varningar }; }
-    saknas(r, ['form', 'rikt', 'vrid', 'steg'], '');
+    // B16: ett recept som ärver får sina grundfält från grunden. Grunden finns bara i
+    // valideraAlla och delaUpp, som löser upp arvet innan de färdiga recepten valideras.
+    if (r.arver !== undefined) {
+      if (typeof r.arver !== 'string' || !r.arver.trim()) f('arver', 'måste vara id för ett annat recept, fick ' + visa(r.arver));
+      else if (r.arver === id) f('arver', 'cirkulärt arv ' + id + ' -> ' + id);
+    } else saknas(r, ['form', 'rikt', 'vrid', 'steg'], '');
     for (const k of Object.keys(r)) if (!RECEPTFALT.has(k)) f(k, 'okänt fält ' + visa(k));
     if (r.lex !== undefined && !(typeof r.lex === 'string' && LEX.test(r.lex))) f('lex', 'lex ska vara fem siffror (en sträng), fick ' + visa(r.lex));
     if (r.avvikelse !== undefined && !(typeof r.avvikelse === 'string' || (r.avvikelse && typeof r.avvikelse === 'object' && !ARRAYFORM(r.avvikelse)))) f('avvikelse', 'måste vara en sträng eller ett objekt, fick ' + visa(r.avvikelse));
@@ -388,16 +395,31 @@
     return valideraReceptFull(id, r, val).fel;
   }
 
-  function valideraAlla(recept, val) {
-    if (!recept || typeof recept !== 'object') return ['(recept): måste vara ett objekt med recept'];
-    return Object.keys(recept).reduce((alla, id) => alla.concat(valideraRecept(id, recept[id], val)), []);
+  // B16: arvet löses upp med TeckenArv.losUppArv ur signs.js (laddas vid behov i Node).
+  // Ger { recept, fel } där recepten är färdiga och fel gäller okänt grundrecept och cirkulärt arv.
+  function losUppArv(recept) {
+    const harArv = Object.keys(recept).some((id) => recept[id] && typeof recept[id] === 'object' && recept[id].arver !== undefined);
+    if (!harArv) return { recept, fel: [] };
+    let A = root.TeckenArv;
+    if (!A && typeof require === 'function') { try { A = require('./signs.js'); } catch (e) { A = root.TeckenArv; } }
+    if (!A || typeof A.losUppArv !== 'function') throw new Error('validera.js behöver signs.js för att lösa upp arver');
+    return A.losUppArv(recept);
   }
 
-  // Delar upp recepten i giltiga (samma objekt), alla fel och alla varningar.
+  function valideraAlla(recept, val) {
+    if (!recept || typeof recept !== 'object') return ['(recept): måste vara ett objekt med recept'];
+    const upp = losUppArv(recept);
+    const r = upp.recept;
+    return Object.keys(r).reduce((alla, id) => alla.concat(valideraRecept(id, r[id], val)), upp.fel.slice());
+  }
+
+  // Delar upp recepten i giltiga (samma objekt, eller färdiga recept vid arv), alla fel och alla varningar.
   // Ett recept med bara varningar räknas som giltigt.
-  function delaUpp(recept, val) {
-    if (!recept || typeof recept !== 'object' || ARRAYFORM(recept)) return { giltiga: {}, fel: ['(recept): måste vara ett objekt med recept'], varningar: [] };
-    const giltiga = {}, fel = [], varningar = [];
+  function delaUpp(raa, val) {
+    if (!raa || typeof raa !== 'object' || ARRAYFORM(raa)) return { giltiga: {}, fel: ['(recept): måste vara ett objekt med recept'], varningar: [] };
+    const upp = losUppArv(raa);
+    const recept = upp.recept;
+    const giltiga = {}, fel = upp.fel.slice(), varningar = [];
     for (const id of Object.keys(recept)) {
       const r = valideraReceptFull(id, recept[id], val);
       varningar.push(...r.varningar);
@@ -489,7 +511,7 @@
     return p && egen(ETIKETT, p.status) ? ETIKETT[p.status] : ETIKETT.utkast;
   }
 
-  const api = { valideraGranskning, statusEtikett, STATUSAR, BESLUT, valideraRecept, valideraReceptFull, valideraAlla, delaUpp, felText, varningText, STEGTYPER: Object.keys(STEGTYPER), DELAR: DELAR.slice(), MAXTID, RECEPTFALT: [...RECEPTFALT] };
+  const api = { losUppArv, valideraGranskning, statusEtikett, STATUSAR, BESLUT, valideraRecept, valideraReceptFull, valideraAlla, delaUpp, felText, varningText, STEGTYPER: Object.keys(STEGTYPER), DELAR: DELAR.slice(), MAXTID, RECEPTFALT: [...RECEPTFALT] };
   root.ReceptValidering = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -682,6 +682,18 @@ test('B35: tvahand som krockar med ett eget steg i stegV ger fel', () => {
   assert.ok(fel.some((f) => f.includes('steg[0].tvahand') && f.includes('krockar med ett eget steg i stegV')), fel.join('\n'));
 });
 
+// B16: arver godtas, men okänt grundrecept och cirkulärt arv ger fel.
+test('B16: arver godtas och okänt grundrecept och cirkulärt arv ger fel', () => {
+  const med = Object.assign({}, recept, { tack2: { arver: 'tack', form: 'flat' } });
+  const u = delaUpp(med);
+  assert.deepStrictEqual(u.fel, []);
+  assert.strictEqual(u.giltiga.tack2.form, 'flat');
+  assert.deepStrictEqual(u.giltiga.tack2.steg, recept.tack.steg);
+  const fel = valideraAlla(Object.assign({}, recept, { x: { arver: 'finnsinte' }, p: { arver: 'q' }, q: { arver: 'p' } }));
+  assert.ok(fel.includes("x: arver: okänt grundrecept 'finnsinte'"), fel.join('\n'));
+  assert.ok(fel.some((f) => /^[pq]: arver: cirkulärt arv (p -> q -> p|q -> p -> q)$/.test(f)), fel.join('\n'));
+});
+
 test('B35: tvahand gäller bara högerhandens steg', () => {
   const r = tvaBada('konvergera', [tvaFor('konvergera')]);
   r.steg = [{ typ: 'håll', tid: 0.4 }];
