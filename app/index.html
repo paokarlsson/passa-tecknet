@@ -31,6 +31,12 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #namnlista li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);counter-increment:spelare}
 #namnlista li input{flex:1 1 8em;min-width:0}
 #namnlista .spelarniva{display:flex;align-items:center;gap:var(--s-1);flex:0 0 auto}
+#namnlista .egenfigur{flex:1 1 100%;display:flex;flex-direction:column;gap:var(--s-2)}
+#namnlista .egenfigur-panel{display:flex;flex-direction:column;gap:var(--s-2);margin:0;padding:var(--s-2) var(--s-3);border:var(--linje);border-radius:var(--rund)}
+#namnlista .egenfigur-panel[hidden]{display:none}
+#namnlista .egenfigur-rad{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1) var(--s-3);margin:0;padding:0;border:0}
+#namnlista .egenfigur-val{display:inline-flex;align-items:center;gap:var(--s-1);min-height:44px}
+#namnlista .egenfigur-val input{flex:0 0 auto;width:1.25em;height:1.25em}
 #namnlista li::before{content:counter(spelare) ".";min-width:1.6em;font-weight:700;color:var(--accent);text-align:right}
 #starta-fot{position:sticky;bottom:0;background:var(--yta);padding:var(--s-3) 0 var(--s-2);margin:0 calc(-1 * var(--s-4));padding-left:var(--s-4);padding-right:var(--s-4);z-index:1}
 #duk{display:block;width:100%;aspect-ratio:1/1;background:var(--duk-yta);border:3px solid var(--duk-kontur);border-radius:var(--rund-liten)}
@@ -335,6 +341,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script src="./stafett.js"></script>
 <script src="./viskleken.js"></script>
 <script src="./hemligt.js"></script>
+<script src="./egentecknare.js"></script>
 <script src="./fragaellerinte.js"></script>
 <script src="./svaraitecken.js"></script>
 <script src="./pussla.js"></script>
@@ -661,9 +668,31 @@ function starta() {
     const id = f && f.tecken;
     return kategorier && id && Object.prototype.hasOwnProperty.call(kategorier, id) ? kategorier[id] : undefined;
   }
+  // K7: spelarens egen figur (app/egentecknare.js) tecknar när det är spelarens tur.
+  const Eg = window.EgenTecknare;
+  function egenForTur() {
+    if (!Eg || !spel || !spel.fraga) return null;
+    const lista = spel.spelare.map((s) => s.namn);
+    const i = spel.fraga.spelare;
+    if (!(i >= 0 && i < lista.length)) return null;
+    let sparadFigur = null;
+    try { sparadFigur = Eg.las(lista[i], lagring || undefined); } catch (e) { sparadFigur = null; }
+    return sparadFigur ? Eg.forTur(lista, i, { lagring: lagring || undefined, kategori: fragaKategori }) : null;
+  }
   function bytTecknare() {
     if (!scen) return;
-    if (Pers && Pers.nastaInomSex && Pers.personISituation) {
+    const egen = Pers && Pers.personISituation && typeof egenForTur === 'function' ? egenForTur() : null;
+    if (egen) {
+      const sit = Pers.personISituation(Pers.NAMN[0], fragaKategori);
+      forraTecknare = Object.assign({}, egen, { situation: sit.situation, bakgrund: sit.bakgrund, rekvisita: sit.rekvisita });
+      duk.style.background = forraTecknare.bakgrund.farg;
+      const etikett = $('personnamn');
+      etikett.textContent = egen.spelare;
+      etikett.hidden = false;
+      const rekv = $('rekvisita');
+      const svg = Pers.rekvisitaSvg ? Pers.rekvisitaSvg(forraTecknare.rekvisita && forraTecknare.rekvisita.namn) : '';
+      if (rekv) { rekv.innerHTML = svg; rekv.hidden = !svg; }
+    } else if (Pers && Pers.nastaInomSex && Pers.personISituation) {
       const namn = Pers.nastaInomSex(forraTecknare ? forraTecknare.id : null, Math.random);
       forraTecknare = Pers.personISituation(namn, fragaKategori);
       duk.style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
@@ -679,6 +708,8 @@ function starta() {
       forraTecknare = U.nastaTecknare(forraTecknare);
     }
     scen.utseende(forraTecknare);
+    if (typeof window !== 'undefined') window.__tecknare = { id: forraTecknare.id, egen: !!forraTecknare.egen, spelare: forraTecknare.spelare || null,
+      hud: forraTecknare.hud, har: forraTecknare.har, overdelFarg: forraTecknare.overdelFarg, kropp: forraTecknare.kropp };
     // Måtten följer tecknaren (sattFigur), så tidslinjerna kompileras om efter bytet (som motor/index.html).
     for (const id of Object.keys(recept)) tidslinjer[id] = Tecken.kompilera(recept[id]);
   }
@@ -716,6 +747,127 @@ function starta() {
     visaFart();
     vackRitning();
   });
+
+  // K7: enkel byggare per spelare: hudton, hår, tröja och kroppsform. Valet sparas med spelarens namn
+  // (EgenTecknare.spara, localStorage) så det finns kvar efter omladdning.
+  function byggEgenFigur(inp, vemHeter, nr) {
+    const rot = document.createElement('div');
+    rot.className = 'egenfigur';
+    const panelId = `egenfigur-${nr}`;
+    const knapp = document.createElement('button');
+    knapp.type = 'button';
+    knapp.className = 'knapp knapp-spoke';
+    knapp.setAttribute('aria-expanded', 'false');
+    knapp.setAttribute('aria-controls', panelId);
+    const knappText = document.createElement('span');
+    knappText.textContent = 'Egen figur';
+    const knappDold = document.createElement('span');
+    knappDold.className = 'dold';
+    knapp.append(knappText, knappDold);
+    const panel = document.createElement('fieldset');
+    panel.id = panelId;
+    panel.className = 'egenfigur-panel';
+    panel.hidden = true;
+    const legend = document.createElement('legend');
+    panel.append(legend);
+    const FALT = [
+      { falt: 'hud', etikett: 'Hudton', text: (v) => `Ton ${Number(v) + 1}`, tal: true },
+      { falt: 'har', etikett: 'Hår', text: (v) => v },
+      { falt: 'overdelFarg', etikett: 'Tröja', text: (v) => v },
+      { falt: 'kropp', etikett: 'Kroppsform', text: (v) => v },
+    ];
+    // Varje fält är en grupp inbyggda radioknappar (egen fieldset och legend): tangentbord och
+    // skärmläsare fungerar utan extra kod, och startskärmen får ingen rullista.
+    const val = {};
+    for (const d of FALT) {
+      const grupp = document.createElement('fieldset');
+      grupp.className = 'egenfigur-rad';
+      const gl = document.createElement('legend');
+      gl.textContent = d.etikett;
+      grupp.append(gl);
+      const radioer = [];
+      for (const v of Eg.URVAL[d.falt]) {
+        const lab = document.createElement('label');
+        lab.className = 'egenfigur-val';
+        const r = document.createElement('input');
+        r.type = 'radio';
+        r.name = `${panelId}-${d.falt}`;
+        r.value = String(v);
+        radioer.push(r);
+        lab.append(r, ' ' + d.text(v));
+        grupp.append(lab);
+      }
+      val[d.falt] = {
+        get value() { const r = radioer.find((x) => x.checked); return r ? r.value : radioer[0].value; },
+        set value(s) { for (const r of radioer) r.checked = r.value === s; },
+        focus() { (radioer.find((x) => x.checked) || radioer[0]).focus(); },
+      };
+      panel.append(grupp);
+    }
+    const ta = document.createElement('button');
+    ta.type = 'button';
+    ta.className = 'knapp knapp-spoke';
+    ta.textContent = 'Ta bort figuren';
+    const status = document.createElement('p');
+    status.className = 'hint';
+    status.setAttribute('role', 'status');
+    panel.append(ta, status);
+    let sparatNamn = null; // namnet figuren ligger under just nu
+    const lagr = lagring || undefined;
+    const fyll = (u) => { for (const d of FALT) val[d.falt].value = String(u[d.falt]); };
+    const lasUt = () => {
+      const o = {};
+      for (const d of FALT) o[d.falt] = d.tal ? Number(val[d.falt].value) : val[d.falt].value;
+      return o;
+    };
+    const etiketter = () => {
+      const n = vemHeter();
+      knappDold.textContent = ` för ${n}`;
+      legend.textContent = `Figur för ${n}`;
+    };
+    const hamta = () => {
+      let u = null;
+      try { u = Eg.las(vemHeter(), lagr); } catch (e) { u = null; }
+      sparatNamn = u ? vemHeter() : null;
+      fyll(u || Eg.skapa({}));
+      knapp.dataset.finns = u ? '1' : '0';
+      status.textContent = u ? 'Egen figur sparad.' : 'Ingen egen figur: en av personerna tecknar.';
+    };
+    etiketter();
+    hamta();
+    let andrad = false;
+    knapp.addEventListener('click', () => {
+      panel.hidden = !panel.hidden;
+      knapp.setAttribute('aria-expanded', String(!panel.hidden));
+      if (!panel.hidden) val.hud.focus();
+    });
+    const spara = () => {
+      andrad = true;
+      const n = vemHeter();
+      try {
+        if (sparatNamn && sparatNamn !== n) Eg.radera(sparatNamn, lagr);
+        const u = Eg.spara(n, Object.assign(Eg.skapa({}), lasUt()), lagr);
+        sparatNamn = n;
+        knapp.dataset.finns = '1';
+        status.textContent = `Figuren sparad för ${n}.`;
+        return u;
+      } catch (e) { status.textContent = 'Figuren kunde inte sparas i den här mobilen.'; return null; }
+    };
+    panel.addEventListener('change', (e) => { if (e.target.matches('input[type="radio"]')) spara(); });
+    ta.addEventListener('click', () => {
+      try { Eg.radera(vemHeter(), lagr); } catch (e) { /* ingen lagring */ }
+      andrad = false;
+      hamta();
+      status.textContent = 'Figuren är borttagen. En av personerna tecknar.';
+      knapp.focus();
+    });
+    inp.addEventListener('input', () => {
+      etiketter();
+      if (sparatNamn !== null && andrad) spara(); else if (!andrad) hamta();
+    });
+    rot.append(knapp, panel);
+    return rot;
+  }
 
   // Startskärm med namnfält.
   let radNr = 0;
@@ -809,6 +961,7 @@ function starta() {
     inp.addEventListener('input', () => { if (!alderAndrad) hamtaAlder(); });
     alderFalt.append(alderLab, alder);
     li.append(inp, falt, alderFalt);
+    if (Eg) li.append(byggEgenFigur(inp, vemHeter, ++radNr));
     lista.append(li);
     $('laggTill').disabled = lista.children.length >= 8;
     return inp;

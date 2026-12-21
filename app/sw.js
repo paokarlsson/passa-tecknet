@@ -14,6 +14,7 @@ const FILER = [
   './stafett.js',
   './viskleken.js',
   './hemligt.js',
+  './egentecknare.js',
   './kort.js',
   './ikoner.js',
   './plugg.html',
