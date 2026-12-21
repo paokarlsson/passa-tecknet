@@ -37,3 +37,47 @@ behålls tecknens egna spår. Huvudets rörelselägen (`nick`, `skaka`) byggs me
 (C8) och ligger i `huvud.svang`. Tidslinjen får också `mening` (id) och `spann` med tiderna i sekunder.
 
 Ansiktsspåret skrivs till tidslinjens `bryn`, huvudspåret till `huvud` och blickspåret till `blick`.
+
+## Platser och referenter (D2)
+
+En pekning kan ställa en person eller sak, en *referent*, på en plats i rummet. Senare pekningar
+i samma mening anger referenten i stället för platsen och hamnar då på samma ställe.
+Ett element i `tecken` är antingen ett tecken-id (text) eller ett objekt:
+
+| form | betydelse |
+|---|---|
+| `"du"` | vanligt tecken |
+| `{ "id": "du", "stall": "kalle", "plats": "vanster" }` | tecknet ställer referenten `kalle` på platsen `vanster` |
+| `{ "id": "du", "referent": "kalle" }` | tecknet pekar på referenten `kalle`, alltså på hans plats |
+
+Platser anges ur tecknarens synvinkel, som håll i recepten (`Mening.PLATSER`):
+
+| plats | riktning [x, y, z] |
+|---|---|
+| `vanster` | [1, 0, 0] |
+| `hoger` | [−1, 0, 0] |
+| `fram` | [0, 0, 1] |
+| `fram-vanster` | [0,71, 0, 0,71] |
+| `fram-hoger` | [−0,71, 0, 0,71] |
+
+Regler som valideringen kontrollerar:
+
+- `stall` och `plats` anges tillsammans; `plats` måste finnas i tabellen ovan.
+- `referent` måste ha ställts med `stall` i ett tidigare tecken i samma mening, annars blir
+  det fel, till exempel `x: tecken[2].referent: okänd referent "lisa" (har inte ställts på någon plats tidigare i meningen)`.
+- Ett tecken har antingen `stall` + `plats` eller `referent`, inte båda. Andra fält är okända.
+- En referent kan ställas om; senare pekningar får då den nya platsen.
+
+```json
+{
+  "id": "kaffet-dar",
+  "svenska": "Kaffet där, det dricker jag inte.",
+  "tecken": [{ "id": "du", "stall": "kaffet", "plats": "fram-hoger" }, "kaffe", "jag", "dricka",
+             { "id": "du", "referent": "kaffet" }, "inte"]
+}
+```
+
+`tidslinje` lägger listan `platser` på tidslinjen, en post per tecken som ställer eller pekar:
+`{ index, id, referent, plats, riktning }`. Samma uppgifter (`referent`, `plats`, `riktning`)
+läggs också på tecknets del i `delar[index].plats`. En senare pekning får alltså samma plats och
+riktning som tecknet som ställde referenten.

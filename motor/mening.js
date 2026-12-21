@@ -5,8 +5,10 @@
  *   spann = { lage, fran, till }   (fran och till är index i tecken, till ingår)
  *
  * ansikte tar lägen ur Tecken.BRYNLAGE, huvud ur Tecken.HUVUDLAGE och blick ur Tecken.BLICKLAGE.
+ * D2: ett tecken kan också vara { id, stall, plats } (ställer referenten stall på platsen) eller
+ * { id, referent } (pekar på en referent som ställts tidigare). Platserna finns i PLATSER.
  * Kräver motor/engine.js (root.Tecken). Sätter root.Mening = { valideraMening, valideraAlla,
- * tidslinje, SPAR, RAMP } och module.exports i Node.
+ * tidslinje, SPAR, RAMP, PLATSER } och module.exports i Node.
  */
 (function (root) {
   const T = root.Tecken || (typeof require === 'function' ? (require('./engine.js'), root.Tecken) : null);
@@ -26,6 +28,19 @@
   const egen = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const heltal = (x) => typeof x === 'number' && Number.isInteger(x);
 
+  // D2: platser i rummet framför tecknaren, ur TECKNARENS synvinkel som i receptens håll
+  // (vänster = +x, fram = +z). Riktningen är en enhetsvektor från bröstet ut mot platsen.
+  const r2 = Math.SQRT1_2;
+  const PLATSER = {
+    vanster: [1, 0, 0],
+    hoger: [-1, 0, 0],
+    fram: [0, 0, 1],
+    'fram-vanster': [r2, 0, r2],
+    'fram-hoger': [-r2, 0, r2],
+  };
+  // Ett tecken i listan är ett id eller { id, stall?, plats?, referent? }.
+  const teckenId = (t) => (t && typeof t === 'object' && !Array.isArray(t) ? t.id : t);
+
   /** Returnerar en lista med fel (tom när meningen är giltig). */
   function valideraMening(m, val) {
     const recept = standardRecept(val), fel = [];
@@ -37,8 +52,26 @@
     if (!Array.isArray(m.tecken) || !m.tecken.length) {
       f('tecken: måste vara en lista med minst ett tecken-id');
     } else {
-      m.tecken.forEach((id, i) => {
+      const placerade = new Set();
+      m.tecken.forEach((t, i) => {
+        const id = teckenId(t);
         if (typeof id !== 'string' || !egen(recept, id)) f(`tecken[${i}]: okänt tecken-id "${id}" (finns inte i tecken.json)`);
+        if (!t || typeof t !== 'object' || Array.isArray(t)) return;
+        const v = `tecken[${i}]`;
+        for (const k of Object.keys(t)) {
+          if (!['id', 'stall', 'plats', 'referent'].includes(k)) f(`${v}.${k}: okänt fält`);
+        }
+        if (t.stall !== undefined || t.plats !== undefined) {
+          if (typeof t.stall !== 'string' || !t.stall) f(`${v}.stall: måste vara ett icke-tomt referentnamn när plats anges`);
+          if (typeof t.plats !== 'string' || !egen(PLATSER, t.plats)) {
+            f(`${v}.plats: okänd plats "${t.plats}", tillåtna är ${Object.keys(PLATSER).join(', ')}`);
+          }
+          if (t.referent !== undefined) f(`${v}: ange antingen stall och plats eller referent, inte båda`);
+          if (typeof t.stall === 'string' && t.stall) placerade.add(t.stall);
+        } else if (t.referent !== undefined) {
+          if (typeof t.referent !== 'string' || !t.referent) f(`${v}.referent: måste vara ett icke-tomt referentnamn`);
+          else if (!placerade.has(t.referent)) f(`${v}.referent: okänd referent "${t.referent}" (har inte ställts på någon plats tidigare i meningen)`);
+        }
       });
     }
     const n = Array.isArray(m.tecken) ? m.tecken.length : 0;
@@ -114,8 +147,20 @@
     const fel = valideraMening(m, val);
     if (fel.length) throw new Error('Ogiltig mening:\n' + fel.join('\n'));
     const recept = standardRecept(val);
-    const lista = m.tecken.map((id) => recept[id]);
+    const lista = m.tecken.map((t) => recept[teckenId(t)]);
     const tl = T.kedja(lista, val);
+    // D2: varje tecken som ställer eller pekar på en referent får platsens namn och riktning.
+    const karta = {}, platser = [];
+    m.tecken.forEach((t, i) => {
+      if (!t || typeof t !== 'object') return;
+      let ref, plats;
+      if (t.stall !== undefined) { ref = t.stall; plats = t.plats; karta[ref] = plats; }
+      else if (t.referent !== undefined) { ref = t.referent; plats = karta[ref]; }
+      else return;
+      const p = { index: i, id: t.id, referent: ref, plats, riktning: PLATSER[plats].slice() };
+      platser.push(p);
+      if (tl.delar && tl.delar[i]) tl.delar[i].plats = { referent: ref, plats, riktning: p.riktning.slice() };
+    });
     const spann = { ansikte: [], huvud: [], blick: [] };
     for (const [spar, def] of Object.entries(SPAR)) {
       const tabell = T[def.tabell], neutral = tabell[def.neutral];
@@ -143,10 +188,11 @@
     }
     tl.mening = m.id;
     tl.spann = spann;
+    tl.platser = platser;
     return tl;
   }
 
-  const api = { valideraMening, valideraAlla, tidslinje, SPAR, RAMP };
+  const api = { valideraMening, valideraAlla, tidslinje, SPAR, RAMP, PLATSER };
   root.Mening = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
