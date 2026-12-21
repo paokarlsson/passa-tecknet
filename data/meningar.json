@@ -114,6 +114,12 @@
    "paus": [{ "fore": 1, "tid": 0.15 }]
   },
   {
+   "id": "mamma-jag-trott",
+   "svenska": "Mamma säger: ”Jag är trött.”",
+   "tecken": ["mamma", "jag", "trött"],
+   "rollbyte": [{ "plats": "fram-vanster", "fran": 1, "till": 2 }]
+  },
+  {
    "id": "du-syskon",
    "svenska": "Har du syskon?",
    "tecken": ["du", "syskon"],

@@ -15,6 +15,7 @@ kontrollerar fälten och ger svenska fel med sökväg, till exempel
 | `blick` | nej | lista med spann; lägen ur `BLICKLAGE` (`betraktare`, `upp`, `ner`, `vanster`, `hoger`, `fram-vanster`, `fram-hoger`, `hand-hoger`, `hand-vanster`, `hander`) |
 | `paus` | nej | lista med pauser `{ "fore": i, "tid": s }` mellan tecken, se Rytm och pauser (D6) |
 | `slut` | nej | sekunder extra håll på sista tecknet, se Rytm och pauser (D6) |
+| `rollbyte` | nej | lista med `{ "plats": p, "fran": i, "till": j }`, se Rollbyte (D7) |
 
 ## Spann
 
@@ -141,5 +142,33 @@ blickspåren skjuts fram på samma sätt. `delar` och `total` får de nya tidern
   "tecken": ["jag", "kaffe", "dricka", "inte"],
   "paus": [{ "fore": 3, "tid": 0.2 }],
   "slut": 0.35
+}
+```
+
+## Rollbyte (D7)
+
+Vid rollbyte citerar tecknaren någon som står på en plats i rummet. Spåret `rollbyte` är en lista
+med spann `{ "plats": p, "fran": i, "till": j }`, där `plats` är en plats ur tabellen i D2
+(`Mening.PLATSER`) och `fran`/`till` är tecken-index som i andra spann.
+
+- En okänd plats ger fel, till exempel `x: rollbyte[0].plats: okänd plats "uppe", tillåtna är vanster, hoger, fram, fram-vanster, fram-hoger`.
+- Spannet måste ligga inom meningen, och rollbyten får inte överlappa varandra.
+- Rollbytet styr blicken, så ett `blick`-spann får inte överlappa ett rollbyte.
+- Andra fält i spannet är okända.
+
+I tidslinjen vrids överkroppen (spåret `kropp`, läses med `Tecken.kroppVid`) och blicken (`blick`,
+läses med `Tecken.blickVid`) mot platsens sida från tecknet `fran`:s slagstart till tecknet `till`:s
+slagslut, med samma intoning på 0,12 s som andra spann. Efteråt går de tillbaka till läget före.
+Vridningen är platsens x gånger vridningen i `KROPPLAGE.vrid-vanster` (0,25 rad), och blicken
+får `x` = 0,85 gånger platsens x; positivt är tecknarens vänster i båda (`Mening.rollLage(plats)`).
+`fram` ger alltså ingen vridning. Handspåren får kroppsspåret, så axlarna följer med.
+Tidslinjen får listan `rollbyte` med `{ plats, fran, till, a, b, kropp, blick }`.
+
+```json
+{
+  "id": "mamma-jag-trott",
+  "svenska": "Mamma säger: ”Jag är trött.”",
+  "tecken": ["mamma", "jag", "trött"],
+  "rollbyte": [{ "plats": "fram-vanster", "fran": 1, "till": 2 }]
 }
 ```

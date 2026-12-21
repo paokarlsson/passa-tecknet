@@ -111,6 +111,14 @@ test('D1: statiska spår för ansikte, huvud och blick gäller inom spannet', ()
   }
 });
 
+test('D1/D7: rollbyte är ett känt fält; utan det blir rollbyte tomt och inget kroppsspår läggs till', () => {
+  const m = { id: 'x', svenska: 'Jag är trött.', tecken: ['jag', 'trött'] };
+  assert.deepEqual(Mening.valideraMening(Object.assign({}, m, { rollbyte: [] })), []);
+  const tl = Mening.tidslinje(m);
+  assert.deepEqual(tl.rollbyte, []);
+  assert.equal(tl.kropp, undefined);
+});
+
 test('D1: data/meningar.json har minst 3 meningar som klarar valideringen', () => {
   assert.ok(data.meningar.length >= 3);
   assert.deepEqual(Mening.valideraAlla(data), []);

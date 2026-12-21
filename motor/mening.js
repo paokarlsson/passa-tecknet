@@ -10,6 +10,8 @@
  * D3: ett riktat verb är { id, fran, till } med två platser; handen går från den ena till den andra.
  * D6: paus?: [{ fore, tid }] ger en paus före tecknet fore; slut?: sekunder extra håll på sista
  * tecknet. Utan angivelse gäller PAUS före sista tecknet (minst tre tecken) och SLUT.
+ * D7: rollbyte?: [{ plats, fran, till }] vrider överkroppen (kropp) och blicken mot platsens sida
+ * under spannet och tillbaka efteråt. Tidslinjen får rollbyte = [{ plats, fran, till, a, b, kropp, blick }].
  * Kräver motor/engine.js (root.Tecken). Sätter root.Mening = { valideraMening, valideraAlla,
  * tidslinje, rytm, SPAR, RAMP, PLATSER, PAUS, SLUT, MAXPAUS, MAXSLUT } och module.exports i Node.
  */
@@ -133,7 +135,40 @@
     }
     const n = Array.isArray(m.tecken) ? m.tecken.length : 0;
     for (const k of Object.keys(m)) {
-      if (!['id', 'svenska', 'tecken', 'ansikte', 'huvud', 'blick', 'paus', 'slut'].includes(k)) f(`${k}: okänt fält`);
+      if (!['id', 'svenska', 'tecken', 'ansikte', 'huvud', 'blick', 'paus', 'slut', 'rollbyte'].includes(k)) f(`${k}: okänt fält`);
+    }
+    // D7: rollbyte = [{ plats, fran, till }]: figuren citerar den som står på platsen.
+    if (m.rollbyte !== undefined) {
+      if (!Array.isArray(m.rollbyte)) f('rollbyte: måste vara en lista med { plats, fran, till }');
+      else {
+        const giltiga = [];
+        m.rollbyte.forEach((s, i) => {
+          const v = `rollbyte[${i}]`;
+          if (!s || typeof s !== 'object' || Array.isArray(s)) { f(`${v}: måste vara ett objekt { plats, fran, till }`); return; }
+          for (const k of Object.keys(s)) if (!['plats', 'fran', 'till'].includes(k)) f(`${v}.${k}: okänt fält`);
+          let ok = true;
+          if (typeof s.plats !== 'string' || !egen(PLATSER, s.plats)) {
+            f(`${v}.plats: okänd plats "${s.plats}", tillåtna är ${Object.keys(PLATSER).join(', ')}`); ok = false;
+          }
+          if (!heltal(s.fran) || !heltal(s.till)) {
+            f(`${v}: fran och till måste vara heltal, fick ${s.fran} och ${s.till}`); ok = false;
+          } else if (s.fran < 0 || s.till >= n || s.fran > s.till) {
+            f(`${v}: spannet ${s.fran}–${s.till} ligger utanför meningen (index 0–${n - 1}, fran ≤ till)`); ok = false;
+          }
+          if (ok) giltiga.push({ s, i });
+        });
+        giltiga.sort((a, b) => a.s.fran - b.s.fran);
+        for (let j = 1; j < giltiga.length; j++) {
+          if (giltiga[j].s.fran <= giltiga[j - 1].s.till) f(`rollbyte[${giltiga[j].i}]: överlappar rollbyte[${giltiga[j - 1].i}]`);
+        }
+        if (Array.isArray(m.blick)) {
+          for (const { s, i } of giltiga) {
+            m.blick.forEach((b, j) => {
+              if (b && heltal(b.fran) && heltal(b.till) && b.fran <= s.till && b.till >= s.fran) f(`rollbyte[${i}]: överlappar blick[${j}] (rollbytet styr blicken)`);
+            });
+          }
+        }
+      }
     }
     // D6: paus = [{ fore: i, tid }] mellan tecken i − 1 och i; slut = extra håll på sista tecknet.
     if (m.paus !== undefined) {
@@ -287,6 +322,24 @@
       }
       tl[def.falt] = nytt;
     }
+    // D7: rollbyte. Överkroppen vrids och blicken vänds mot platsens sida under spannet
+    // och går tillbaka efteråt (tonas som övriga spann).
+    const rollbyte = (m.rollbyte || []).map((s) => {
+      const lage = rollLage(s.plats);
+      return { plats: s.plats, fran: s.fran, till: s.till, a: tl.delar[s.fran].slagStart, b: tl.delar[s.till].slagSlut, kropp: lage.kropp, blick: lage.blick };
+    });
+    if (rollbyte.length) {
+      const kn = T.KROPPLAGE.neutral;
+      const kropp = lagg(Array.isArray(tl.kropp) && tl.kropp.length ? tl.kropp : [{ t: 0, p: kn }],
+        rollbyte.map((s) => ({ a: s.a, b: s.b, p: s.kropp })), kn);
+      tl.kropp = kropp;
+      tl.H.kropp = kropp; tl.H.sida = 1;
+      tl.V.kropp = kropp; tl.V.sida = -1;
+      const svang = tl.blick && tl.blick.svang;
+      tl.blick = lagg(tl.blick || [], rollbyte.map((s) => ({ a: s.a, b: s.b, p: s.blick })), T.BLICKLAGE.betraktare);
+      if (svang) tl.blick.svang = svang;
+    }
+    tl.rollbyte = rollbyte;
     tl.mening = m.id;
     tl.spann = spann;
     tl.platser = platser;
@@ -322,7 +375,16 @@
     return H;
   }
 
-  const api = { valideraMening, valideraAlla, tidslinje, rytm, SPAR, RAMP, PLATSER, PAUS, SLUT, MAXPAUS, MAXSLUT };
+  // D7: kropps- och blickläget för ett rollbyte mot platsen. Platsens x (+ = tecknarens vänster)
+  // ger vridningens tecken, med samma storlek som KROPPLAGE vrid-vanster. Blicken anges i
+  // världens x som blickVid (handBlick) räknar, så + är också tecknarens vänster.
+  const ROLL_BLICK = 0.85;
+  function rollLage(plats) {
+    const r = PLATSER[plats], vrid = T.KROPPLAGE['vrid-vanster'].vrid * r[0];
+    return { kropp: { luta: 0, vrid, axlar: 0 }, blick: { x: ROLL_BLICK * r[0], y: 0 } };
+  }
+
+  const api = { valideraMening, valideraAlla, tidslinje, rytm, rollLage, SPAR, RAMP, PLATSER, PAUS, SLUT, MAXPAUS, MAXSLUT };
   root.Mening = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
