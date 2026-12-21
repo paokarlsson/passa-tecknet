@@ -47,7 +47,9 @@
  *     räknas bara kort vars tecken finns kvar (kandaKort).
  * oppnaKategorier(tecken, lador, ordning) -> de öppna kategorierna i ordningen. Den första är
  *     alltid öppen; nästa öppnas när mer än hälften av tecknen i den förra sitter (låda 2+).
- *     Exakt hälften räcker inte. En tom kategori spärrar inte nästa.
+ *     Exakt hälften räcker inte. En tom kategori spärrar inte nästa. Tecken med nivå räknas bara
+ *     när Pluggkort kan erbjuda dem nu (ovningsTecken: har kort, eller nya på nuvarande nivå),
+ *     så att regeln inte kan låsa sig mot nivåregeln (K-0056). Tecken utan nivå räknas alltid.
  *
  * Nivån (I8): pluggläget följer nivån automatiskt med regeln i app/pluggniva.js. Ingen nivåväljare.
  * nivaGrupp(omfang, id) -> 'latt', 'medel' eller 'svar'. Samma härledning som spelet (G12 i
@@ -282,9 +284,15 @@
    *  spärrar inte: är den öppen är nästa också öppen. ordning: id-lista eller [{ id }]. */
   function oppnaKategorier(tecken, lador, ordning) {
     const kort = kortKarta(lador);
+    // K-0056: räkna bara tecken som Pluggkort kan erbjuda just nu: de som redan har kort och
+    // de nya på nuvarande nivå (ovningsTecken). Annars kan regeln låsa sig mot nivåregeln:
+    // tecken på högre nivåer eller uncarded tecken på lägre nivåer kommer aldrig att erbjudas.
+    // Tecken utan känd nivå räknas alltid (Pluggniva bortser från dem, så de spärrar inte nivån).
+    const erbjuds = new Set(ovningsTecken(lador, tecken).map((t) => t.id));
     const per = Object.create(null);
     for (const t of tecken || []) {
       if (!t || typeof t.id !== 'string') continue;
+      if (Pluggniva.normalisera(t.niva) && !erbjuds.has(t.id)) continue;
       const kat = t.kategori || OVRIGT;
       const r = per[kat] || (per[kat] = { antal: 0, sitter: 0 });
       r.antal++;
