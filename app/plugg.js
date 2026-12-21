@@ -95,6 +95,12 @@
  * sparaTeckenFeedback(F, lagring, indata, nu) -> { post, lista }. F är Feedback-modulen
  *     (app/feedback.js); posten sparas i lagring (localStorage) med F.sparaFeedback.
  *
+ * Fyra tecknare i rutnät (I11): i ord-tecken visas alla fyra alternativen samtidigt i en WebGL-duk
+ * (TeckenRutnat i motor/render3d.js), märkta A–D som svarsknapparna Tecken A–D.
+ * rutnatsAlternativ(alternativ) -> [{ id, ruta, bokstav, etikett }]: ruta i = alternativ i = bokstav 'ABCD'[i].
+ * loopTid(t, total, paus) -> tiden i tecknet när det spelas i loop med en kort paus mellan varven.
+ * rutnatsLista(alternativ, tidslinje, t, val) -> listan till TeckenRutnat.visa.
+ *
  * Sätter globalThis.PluggSkarm (webbläsaren: window.PluggSkarm) och module.exports.
  */
 (function (root) {
@@ -466,7 +472,40 @@
     return { post, lista };
   }
 
+  // --- I11: ord-tecken visar alla fyra alternativen samtidigt i ett 2x2-rutnät (TeckenRutnat). ---
+  /** Bokstäverna på rutorna, i rutnatsRutors ordning: A uppe vänster, B uppe höger, C nere vänster, D nere höger. */
+  const RUTNAT_BOKSTAVER = Object.freeze(['A', 'B', 'C', 'D']);
+  /** Paus (s) efter tecknet innan det börjar om i rutan. */
+  const RUTNAT_PAUS = 0.6;
+
+  /** rutnatsAlternativ(alternativ) -> [{ id, ruta, bokstav, etikett }] en post per alternativ (högst fyra).
+   *  Ruta i får bokstaven RUTNAT_BOKSTAVER[i] och svarsknappen 'Tecken ' + bokstaven. */
+  function rutnatsAlternativ(alternativ) {
+    return (Array.isArray(alternativ) ? alternativ : []).slice(0, 4).map((id, i) => ({
+      id, ruta: i, bokstav: RUTNAT_BOKSTAVER[i], etikett: 'Tecken ' + RUTNAT_BOKSTAVER[i],
+    }));
+  }
+
+  /** loopTid(t, total, paus) -> tiden i tecknet när det spelas i loop: 0..total, sedan stilla under paus. */
+  function loopTid(t, total, paus = RUTNAT_PAUS) {
+    const tot = Number.isFinite(total) && total > 0 ? total : 0;
+    const varv = tot + Math.max(0, paus);
+    if (!(varv > 0) || !Number.isFinite(t) || t <= 0) return 0;
+    return Math.min(tot, t % varv);
+  }
+
+  /** rutnatsLista(alternativ, tidslinje, t, val) -> listan till TeckenRutnat.visa: { tl, t, val } per ruta
+   *  (null när tecknet saknar tidslinje). Alla fyra tecknar i loop med loopTid. */
+  function rutnatsLista(alternativ, tidslinje, t, val) {
+    return rutnatsAlternativ(alternativ).map((a) => {
+      const tl = typeof tidslinje === 'function' ? tidslinje(a.id) : null;
+      const v = typeof val === 'function' ? val(a.id) : val;
+      return tl ? { tl, t: loopTid(t, tl.total), val: Object.assign({}, v || {}) } : null;
+    });
+  }
+
   const PluggSkarm = {
+    RUTNAT_BOKSTAVER, RUTNAT_PAUS, rutnatsAlternativ, loopTid, rutnatsLista,
     feedbackIndata, feedbackMal, sparaTeckenFeedback,
     spridNya, receptMedKategori, riktningUtanWebGL,
     arIgnoreradNyckel, kortNyckel, tolkaKortnyckel, riktningIOmgang, ordSvar,

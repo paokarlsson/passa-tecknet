@@ -55,6 +55,13 @@ main.ovar #ovning{margin-top:var(--s-2)}
 /* I9: ordalternativen i tecken-ord. Rätt val grönt, fel val rött, rätt ord markeras. */
 #alternativ button.ratt,#alternativ button.ratt:disabled{background:var(--mint);color:var(--black);border:2px solid var(--ratt);opacity:1}
 #alternativ button.fel,#alternativ button.fel:disabled{background:var(--korall);color:var(--black);border:2px solid var(--fel);opacity:1}
+/* I11: ord-tecken visar fyra tecknare i ett 2x2-rutnät i en duk, märkta A–D som svarsknapparna. */
+#plugg-rutnat{position:relative;margin-top:var(--s-2)}
+#plugg-rutnat[hidden]{display:none}
+#rutnat-duk{display:block;width:100%;aspect-ratio:1/1;background:#fff;border:var(--linje);border-radius:var(--rund);box-sizing:border-box}
+.rutmarken{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;pointer-events:none}
+.rutmarke{align-self:start;justify-self:start;margin:var(--s-1);min-width:1.8rem;padding:2px 8px;text-align:center;border-radius:var(--rund-liten);background:#ffffff;color:#1d2430;font-weight:700;border:2px solid #1d2430}
+.rutmarke.vald{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
 #pausruta h2{margin:0 0 var(--s-2);font-size:var(--t-3)}
 #tecknarram{position:relative}
 #prickar{position:absolute;top:var(--s-1);right:var(--s-1);min-width:44px;min-height:44px;font-size:1.5rem;line-height:1;border-radius:var(--rund-liten);border:1px solid var(--kant);background:var(--yta);color:var(--text);cursor:pointer}
@@ -130,6 +137,16 @@ main.ovar #ovning{margin-top:var(--s-2)}
         <span id="rekvisita" class="rekvisita" aria-hidden="true" hidden></span>
         <button type="button" id="prickar" hidden aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut"></button>
       </div>
+      <!-- I11: Vilket tecken betyder ordet? Alla fyra alternativen tecknar samtidigt, ruta A–D = knapp Tecken A–D. -->
+      <div id="plugg-rutnat" hidden>
+        <canvas id="rutnat-duk" aria-label="Fyra tecknare visar tecken A, B, C och D"></canvas>
+        <div class="rutmarken" aria-hidden="true">
+          <span class="rutmarke" data-ruta="0">A</span>
+          <span class="rutmarke" data-ruta="1">B</span>
+          <span class="rutmarke" data-ruta="2">C</span>
+          <span class="rutmarke" data-ruta="3">D</span>
+        </div>
+      </div>
       <p id="plugg-webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så tecknet kan inte visas här. Använd länken till lexikonet.</p>
       <p class="tecknamn" id="kortord" tabindex="-1"></p>
       <p id="kortinfo"></p>
@@ -202,6 +219,7 @@ main.ovar #ovning{margin-top:var(--s-2)}
 <script type="module">
 // I2: tecknen visas som 3D-figur i kortet (samma motor som spelet i index.html).
 import { TeckenScen } from '../motor/render3d.js';
+import { TeckenRutnat } from '../motor/render3d.js';
 
 (function () {
   const P = window.PluggSkarm, S = window.PassaSpel, K = window.Pluggkort, R = window.PluggRiktning;
@@ -229,6 +247,7 @@ import { TeckenScen } from '../motor/render3d.js';
     // --- 3D-figuren (I2). Utan WebGL visas en text i stället för figuren. ---
     const duk = $('plugg-duk');
     let scen = null;
+    let rutnat = null; // I11: TeckenRutnat för ord-tecken, skapas första gången det behövs
     try { scen = new TeckenScen(duk, {}); } catch (e) { scen = null; duk.hidden = true; $('plugg-webgl').hidden = false; }
     // K3: tecknaren byts vid varje nytt kort, aldrig samma två gånger i rad.
     // K8: tecknaren är en av de sex personerna (TeckenPersoner), klädd efter kortets kategori.
@@ -253,6 +272,9 @@ import { TeckenScen } from '../motor/render3d.js';
         if (!U || !U.nastaTecknare) return;
         forraTecknare = U.nastaTecknare(forraTecknare);
       }
+      if (forraTecknare && forraTecknare.bakgrund) $('rutnat-duk').style.background = forraTecknare.bakgrund.farg;
+      // I11: alla fyra rutorna får kortets tecknare (samma mått, så tidslinjerna delas med figuren).
+      if (rutnat) for (let i = 0; i < 4; i++) rutnat.utseende(i, forraTecknare);
       if (scen) scen.utseende(forraTecknare);
       // Måtten följer tecknaren (sattFigur), så tidslinjerna kompileras om efter bytet.
       for (const k of Object.keys(tidslinjer)) delete tidslinjer[k];
@@ -335,6 +357,59 @@ import { TeckenScen } from '../motor/render3d.js';
       };
       document.addEventListener('visibilitychange', () => { if (!document.hidden) vackRitning(); });
       vackRitning();
+    }
+
+    // --- I11: Vilket tecken betyder ordet? Fyra figurer i en WebGL-duk (TeckenRutnat), märkta A–D. ---
+    // Ruta i visar alternativ i och hör ihop med knappen Tecken 'ABCD'[i]. Alla fyra tecknar i loop.
+    const rutnatDuk = $('rutnat-duk');
+    let rutnatAlt = null, rutnatTid = 0, rutnatForra = 0, rutnatRitar = false;
+    function skapaRutnat() {
+      if (rutnat || !scen) return rutnat;
+      try {
+        const u = forraTecknare || {};
+        rutnat = new TeckenRutnat(rutnatDuk, { utseenden: [u, u, u, u] });
+        new ResizeObserver(([e]) => {
+          const w = Math.round(e.contentRect.width);
+          if (w > 0) { rutnat.storlek(w, w); vackRutnat(); }
+        }).observe(rutnatDuk);
+      } catch (e) { rutnat = null; }
+      return rutnat;
+    }
+    /** Värdena till TeckenScen.visa för ett tecken i rutnätet (samma som den stora figuren). */
+    function rutnatVal(id) {
+      const kontroll = window.TeckenKontroll;
+      const val = { zoom: 0.96 };
+      if (kontroll && kontroll.huvudUndan) val.huvudUndan = kontroll.huvudUndan(recept[id]);
+      if (installningar.vansterhant) val.spegel = true;
+      return val;
+    }
+    const rutnatSlinga = (nu) => {
+      if (!rutnat || !rutnatAlt || $('kortvy').hidden || document.hidden) { rutnatRitar = false; return; }
+      const dt = rutnatForra ? Math.min(0.1, (nu - rutnatForra) / 1000) : 0;
+      rutnatForra = nu;
+      rutnatTid += dt * installningar.fart; // L8: farten gäller även rutnätet
+      rutnat.visa(P.rutnatsLista(rutnatAlt, tidslinje, rutnatTid, rutnatVal));
+      requestAnimationFrame(rutnatSlinga);
+    };
+    function vackRutnat() {
+      if (rutnatRitar || !rutnat || !rutnatAlt || document.hidden) return;
+      rutnatRitar = true;
+      rutnatForra = 0;
+      requestAnimationFrame(rutnatSlinga);
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) vackRutnat(); });
+    /** Visar alternativen i rutnätet (null döljer det). Ger true när rutnätet visas. */
+    function visaRutnat(alternativ) {
+      rutnatAlt = alternativ && skapaRutnat() ? alternativ : null;
+      $('plugg-rutnat').hidden = !rutnatAlt;
+      rutnatTid = 0;
+      markeraRuta(-1);
+      vackRutnat();
+      return !!rutnatAlt;
+    }
+    /** Markerar rutan som hör till den valda knappen (-1: ingen). */
+    function markeraRuta(i) {
+      for (const m of document.querySelectorAll('#plugg-rutnat .rutmarke')) m.classList.toggle('vald', Number(m.dataset.ruta) === i);
     }
 
     // I7: recepten får kategorin ur omfang.json, så att felsvaren kan tas ur samma ämne.
@@ -481,7 +556,7 @@ import { TeckenScen } from '../motor/render3d.js';
 
     function visaVy(id) {
       for (const v of ['startvy', 'kortvy', 'pausruta']) $(v).hidden = v !== id;
-      if (id === 'kortvy') vackRitning(); // L5: kortet syns igen, figuren ritas
+      if (id === 'kortvy') { vackRitning(); vackRutnat(); } // L5: kortet syns igen, figuren ritas
       // R8: övningskortet och pausen är en egen vy: ämneslistan döljs medan man övar.
       const ovar = id !== 'startvy';
       for (const v of ['ingress', 'kategoriform', 'plugg-niva']) $(v).hidden = ovar;
@@ -549,21 +624,26 @@ import { TeckenScen } from '../motor/render3d.js';
       if (ordTecken) {
         // I2: etiketten avslöjar inte svaret. Felsvaren väljs med recepten (I7).
         const alternativ = R.fyraAlternativ(aktuellt.id, Object.keys(recept), Math.random, receptKat);
+        // I11: alla fyra tecknar samtidigt i rutnätet i stället för en uppspelning per knapp.
+        const iRutnat = visaRutnat(alternativ);
+        if (iRutnat) $('kortinstruktion').textContent = 'Vilken figur, A–D, tecknar ordet? Tryck på den bokstaven och sedan på Välj.';
         alternativ.forEach((id, i) => {
           const b = document.createElement('button');
           b.type = 'button'; b.className = 'sekundar';
           b.dataset.tecken = id;
+          b.dataset.ruta = String(i); // I11: knappen hör till ruta i i rutnätet
           b.textContent = 'Tecken ' + 'ABCD'[i];
           b.setAttribute('aria-pressed', 'false');
           b.addEventListener('click', () => {
             vald = id;
             for (const k of alt.querySelectorAll('button')) k.setAttribute('aria-pressed', String(k === b));
             $('valj').disabled = false;
-            spela(id);
+            if (iRutnat) markeraRuta(i); else spela(id); // utan rutnät: som förut, en figur i taget
           });
           alt.append(b);
         });
       } else if (teckenOrd) {
+        visaRutnat(null); // I11: rutnätet hör bara till ord-tecken
         // I9: fyra ordknappar, felsvaren väljs med recepten som i ord-tecken (I7).
         const alternativ = R.fyraAlternativ(aktuellt.id, Object.keys(recept), Math.random, receptKat);
         for (const id of alternativ) {
@@ -624,6 +704,7 @@ import { TeckenScen } from '../motor/render3d.js';
     function sluta() {
       ko = []; svarade = 0; aktuellt = null; ovaAnda = false; vald = null;
       spela(null);
+      visaRutnat(null);
       visaVy('startvy');
       visa();
       $('borja').focus();
