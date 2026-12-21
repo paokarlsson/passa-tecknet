@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 129,
+ "nasta_nr": 130,
  "punkter": [
   {
    "id": "K-0001",
@@ -5136,22 +5136,25 @@
     "K-0096",
     "K-0097"
    ],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 1,
    "kalla": "projektledare",
    "skapad": "2026-12-21T13:34:48.171Z",
    "modell": "sonnet",
-   "not": "Grön för sig men röd ihop med det som levererades under tiden: RÖTT: 1 av 631 föll (73 s) - M6: egen tecknare klarar axe (byggaren öppen och spelvyn med egen figur) (test/m6-axe-lagen.test.js:136:1): Nya axe-fel på egentecknare, byggaren öppen: target-size (serious): All touch targets must be 24px large, or leave sufficient space mål: input[value=\"4\"][name=\"egenfigur-2-hud\"][type=\"radio\"] | input[value=\"5\"][name=\"egenfigur-2-hud\"][type=\"radio\"] + actual - expected + [ + 'target-size' + ] - []",
-   "varv": 48,
-   "usd": 0.9086,
+   "not": "Bara munnen är inkopplad: Sorter.RUNDSORTER.baramunnen (fyra ordalternativ, facit har mun), ett val i sortlistan som bara öppnas när BaraMunnen.garAttSpela är true, och en runda som ritas i närbild utan händer och rättas. app/baramunnen.js ligger i app/sw.js och test/h2-spel.test.js täcker alla kriterier. Jag lade också till 'baramunnen' i listan med RUNDSORTER-nycklar i test/h8-spel.test.js och …",
+   "varv": 102,
+   "usd": 1.4744,
    "tokens": {
-    "in": 38,
-    "skapad": 58578,
-    "last": 801807,
-    "ut": 15575
+    "in": 90,
+    "skapad": 125561,
+    "last": 2095536,
+    "ut": 32411
    },
    "start": "2026-12-21T14:39:43.551Z",
-   "spar": 1
+   "spar": 1,
+   "minuter": 5.2,
+   "commit": "61d8c3c",
+   "slut": "2026-12-21T14:44:56.088Z"
   },
   {
    "id": "K-0109",
@@ -5200,6 +5203,34 @@
    "minuter": 1,
    "commit": "28e052e",
    "slut": "2026-12-21T14:08:23.049Z"
+  },
+  {
+   "id": "K-0129",
+   "titel": "Rätta röda tester efter tåg 2",
+   "backlogg": [],
+   "beskrivning": "Hela sviten är röd på grenen, så ingenting kan levereras förrän det är rättat. Var och en av de senaste punkterna var grön för sig, så felet ligger troligen i hur de samverkar. Se git log för de senaste ändringarna. Utskrift från tåget:\n\nRÖTT: 1 av 1714 föll (147 s) - M6: egen tecknare klarar axe (byggaren öppen och spelvyn med egen figur) (test/m6-axe-lagen.test.js:136:1): Nya axe-fel på egentecknare, byggaren öppen: target-size (serious): All touch targets must be 24px large, or leave sufficient space mål: input[value=\"4\"][name=\"egenfigur-2-hud\"][type=\"radio\"] | input[value=\"5\"][name=\"egenfigur-2-hud\"][type=\"radio\"] + actual - expected + [ + 'target-size' + ] - []",
+   "klart_nar": [
+    "De tester som föll är gröna",
+    "Inget test är borttaget eller avstängt för att bli grönt"
+   ],
+   "filer": [
+    "app/",
+    "motor/",
+    "data/",
+    "test/",
+    "verktyg/",
+    "docs/"
+   ],
+   "tester": [
+    "test/m6-axe-lagen.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": true,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "taget",
+   "skapad": "2026-12-21T14:43:07.070Z"
   },
   {
    "id": "K-0110",
