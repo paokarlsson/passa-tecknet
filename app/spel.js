@@ -130,10 +130,26 @@
     return lista;
   }
 
-  /** Alla felsvar sorterade efter likhet med rätt svar (sjunkande), lika likhet i slumpordning. */
+  /** A11: receptets ord och synonymer i gemener (utan blanksteg i kanterna). Tom lista utan recept. */
+  function ordOchSynonymer(r) {
+    if (!r || typeof r !== 'object') return [];
+    const lista = [r.ord].concat(Array.isArray(r.synonymer) ? r.synonymer : []);
+    return lista.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim().toLowerCase());
+  }
+
+  /** A11: sant när två recept delar ett ord eller en synonym (skiftläge spelar ingen roll). */
+  function delarOrd(a, b) {
+    const m = new Set(ordOchSynonymer(a));
+    return ordOchSynonymer(b).some((x) => m.has(x));
+  }
+
+  /**
+   * Alla felsvar sorterade efter likhet med rätt svar (sjunkande), lika likhet i slumpordning.
+   * A11: ett felsvar som delar ord eller synonym med det rätta svaret tas inte med.
+   */
   function rangordnaFelsvar(recept, ratt, slump, kategorier) {
     const kr = kategoriFor(kategorier, ratt);
-    return Object.keys(recept).filter((id) => id !== ratt)
+    return Object.keys(recept).filter((id) => id !== ratt && !delarOrd(recept[ratt], recept[id]))
       .map((id) => ({ id, l: likhet(recept[ratt], recept[id], kr, kategoriFor(kategorier, id)), r: slump() }))
       .sort((x, y) => y.l - x.l || x.r - y.r);
   }

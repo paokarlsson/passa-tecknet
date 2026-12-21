@@ -141,6 +141,19 @@ Lägena används i `start.lage`, `start.kontakt`, `mot`/`kontakt` i kontaktsteg 
   "start": { "lage": "neutral" }, "steg": [{ "typ": "kontakt", "mot": "underarm", "del": "flata" }] }
 ```
 
+## Synonymer (A11)
+
+Fältet `synonymer` är valfritt. Det är en lista med svenska ord som också räknas som rätt
+svar för tecknet, förutom glosan i `ord`: `"ord": "bil", "synonymer": ["personbil", "automobil"]`.
+
+- Det måste vara en lista med icke-tomma strängar.
+- Ingen synonym får vara samma ord som glosan, och ingen får förekomma två gånger. Jämförelsen
+  struntar i skiftläge och blanksteg i kanterna (`Bil` och `bil` är samma ord).
+- `motor/validera.js` ger fel med sökväg, till exempel `x: synonymer[1]: dubblett 'Bil'`.
+- Svarsalternativen blir inte tvetydiga: i `valjAlternativ` och `rangordnaFelsvar` (`app/spel.js`)
+  och i `fyraAlternativ` (`app/pluggriktning.js`) väljs aldrig ett felsvar vars ord eller
+  synonym är lika med det rätta svarets ord eller synonymer (skiftläge oväsentligt).
+
 ## Munformer som inte kommer från svenskan (C6)
 
 Fältet `mun` tar sex nya namn ur `MUNFORM` i `motor/engine.js`, för munformer som används i

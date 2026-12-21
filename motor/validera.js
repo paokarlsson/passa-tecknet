@@ -79,7 +79,7 @@
   // B18: längsta rimliga tid för ett steg i sekunder (recepten har högst 1 s).
   const MAXTID = 5;
   // B18: tillåtna fält på receptnivå (de fält engine.js läser plus metadata).
-  const RECEPTFALT = new Set(['ord', 'mun', 'bryn', 'huvud', 'kropp', 'blick', 'ansikte', 'kansla', 'hander', 'bekvam', 'V', 'variant', 'stegV', 'startV', 'lex', 'avvikelse',
+  const RECEPTFALT = new Set(['ord', 'synonymer', 'mun', 'bryn', 'huvud', 'kropp', 'blick', 'ansikte', 'kansla', 'hander', 'bekvam', 'V', 'variant', 'stegV', 'startV', 'lex', 'avvikelse',
     'form', 'rikt', 'vrid', 'start', 'steg', 'vaxelvis', 'tempo', 'arver']);
   // B15: tillåtna tempon (samma lista som Tecken.TEMPO).
   const TEMPON = T.TEMPO || ['lugn', 'snabb', 'betonad'];
@@ -352,6 +352,22 @@
       for (const i of krockar) f('steg[' + i + '].tvahand', 'tvahand krockar med ett eget steg i ' + lista + ' under samma tid (bara håll får ligga där)');
     }
     mun('mun', r.mun);
+    // A11: synonymer är en lista med svenska ord som också räknas som rätt svar.
+    if (r.synonymer !== undefined) {
+      if (!ARRAYFORM(r.synonymer)) f('synonymer', 'måste vara en lista med strängar, fick ' + visa(r.synonymer));
+      else {
+        const sett = new Set();
+        const glosa = typeof r.ord === 'string' ? r.ord.trim().toLowerCase() : null;
+        r.synonymer.forEach((x, i) => {
+          const p = 'synonymer[' + i + ']';
+          if (typeof x !== 'string' || !x.trim()) return f(p, 'måste vara en icke-tom sträng, fick ' + visa(x));
+          const k = x.trim().toLowerCase();
+          if (glosa !== null && k === glosa) f(p, 'synonymen ' + visa(x) + ' är samma som glosan');
+          else if (sett.has(k)) f(p, 'dubblett ' + visa(x));
+          sett.add(k);
+        });
+      }
+    }
     bryn('bryn', r.bryn);
     huvud('huvud', r.huvud);
     kropp('kropp', r.kropp);

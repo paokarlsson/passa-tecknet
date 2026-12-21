@@ -119,11 +119,20 @@
     return 3;
   }
 
+  /** A11: receptets ord och synonymer i gemener. Tom lista utan recept. */
+  function ordOchSynonymer(r) {
+    if (!r || typeof r !== 'object') return [];
+    const lista = [r.ord].concat(Array.isArray(r.synonymer) ? r.synonymer : []);
+    return lista.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim().toLowerCase());
+  }
+
   /** 4 unika tecken-id med rätt svar inräknat (färre om listan är kortare). */
   function fyraAlternativ(rattId, allaId, slump = Math.random, recept) {
     const s = typeof slump === 'function' ? slump : Math.random;
     const unika = [...new Set((allaId || []).filter((x) => typeof x === 'string' && x))];
-    const fel = unika.filter((x) => x !== rattId);
+    // A11: ett felsvar får inte dela ord eller synonym (skiftläge oväsentligt) med det rätta svaret.
+    const rattOrd = new Set(ordOchSynonymer(recept && recept[rattId]));
+    const fel = unika.filter((x) => x !== rattId && !ordOchSynonymer(recept && recept[x]).some((o) => rattOrd.has(o)));
     let ut;
     if (recept && typeof recept === 'object') {
       // I7: troliga felsvar. Varje nivå blandas för sig, sedan fylls de i nivåordning.
