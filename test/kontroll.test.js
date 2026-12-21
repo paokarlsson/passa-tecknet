@@ -20,6 +20,10 @@ const K = Object.assign({}, TeckenKontroll);
 for (const k of ['rackvidd', 'handled', 'fart', 'kollision', 'bild', 'kontaktfel', 'kontrolleraTecken']) K[k] = medStandard(TeckenKontroll[k]);
 /** Figuren för en förvald tecknare. */
 const figurFor = (u) => U.los(u).figur;
+// En kopia av ett recept att ändra i, gjord som recepten laddas (ur JSON). structuredClone ger
+// listor som V8 lagrar annorlunda, och efter ett enda sådant recept går vektorräkningen i hela
+// testprocessen ungefär fyra gånger långsammare, vilket tidstestet nedan då mäter.
+const kopia = (r) => JSON.parse(JSON.stringify(r));
 
 // Fixturer: fristående JSON-recept, kopior av hej med ett extra steg.
 const FIXTUR = path.join(__dirname, 'fixtur');
@@ -104,7 +108,7 @@ test('glidningen till och från vila larmar inte', () => {
 
 test('mellanprov: en kort topp mellan nycklarna hittas med standard-dt men missas med glesa prov', () => {
   // Handen förs 0,6 m fram och direkt tillbaka på 0,08 s: bara en kort stund utanför räckvidden.
-  const r = structuredClone(R.hej);
+  const r = kopia(R.hej);
   r.steg.push({ typ: 'för', hall: 'fram', langd: 0.6, tid: 0.04 }, { typ: 'för', hall: 'in', langd: 0.6, tid: 0.04 }, { typ: 'håll', tid: 0.5 });
   const fin = K.rackvidd(r);
   assert.strictEqual(fin.fel.length, 1, 'standard-dt ska hitta toppen');
@@ -113,7 +117,7 @@ test('mellanprov: en kort topp mellan nycklarna hittas med standard-dt men missa
 });
 
 test('vänsterhanden mäts när recept.hander är båda', () => {
-  const r = structuredClone(R.hej);
+  const r = kopia(R.hej);
   r.hander = 'båda';
   r.steg.push({ typ: 'för', hall: 'fram', langd: 0.6, tid: 0.3 });
   const res = K.rackvidd(r);
@@ -187,7 +191,7 @@ test('glidningen till och från vila: vila långt ut och snabb glidning larmar i
   // vilaX i meter: vilan dras så långt ut som armen når (motorn klämmer den till
   // räckvidden), så glidningen till och från vila blir mycket snabb.
   const LANGT_UT = 1.0;
-  const r = structuredClone(R.hej);
+  const r = kopia(R.hej);
   for (const u of U.FORVAL) {
     const FIG = T.skapaFigur(Object.assign({}, U.los(u).matt, { vilaX: LANGT_UT }));
     const tl = T.kompilera(r, { figur: FIG });
@@ -218,7 +222,7 @@ test('glidningen till och från vila: vila långt ut och snabb glidning larmar i
 
 test('glidningen till och från vila: samma avvikelse inne i slaget larmar (testet kan falla)', () => {
   // Handen förs snabbt 0,8 m fram och tillbaka inne i slaget: utom räckhåll och för snabbt.
-  const r = structuredClone(R.hej);
+  const r = kopia(R.hej);
   r.steg.push({ typ: 'för', hall: 'fram', langd: 0.8, tid: 0.15 }, { typ: 'för', hall: 'in', langd: 0.8, tid: 0.15 }, { typ: 'håll', tid: 0.1 });
   const res = K.kontrolleraTecken(r);
   const typer = res.fel.map((f) => f.typ);
@@ -322,12 +326,12 @@ test('kollision: 6 recept × 10 tecknare ger 0 fel', () => {
 
 test('kollision: ett kontaktsteg mot bröstet ger inget fel, men samma steg 10 cm in gör det', () => {
   const steg = { typ: 'kontakt', kontakt: 'bröst', del: 'flata', tid: 1.0, rikt: ['upp', 'vänster'], vrid: 'in' };
-  const r = structuredClone(R.hej);
+  const r = kopia(R.hej);
   r.steg.push(steg, { typ: 'håll', tid: 0.1 });
   const res = K.kollision(r);
   assert.deepStrictEqual(res.fel, []);
   assert.ok(res.kontakt.includes('bålen') && res.kontakt.includes('huvudet'));
-  const inne = structuredClone(R.hej);
+  const inne = kopia(R.hej);
   inne.steg.push(Object.assign({}, steg, { lyft: 0.1, lyftHall: 'in' }), { typ: 'håll', tid: 0.1 });
   assert.deepStrictEqual(K.kollision(inne).fel.map((f) => f.typ), ['genom bålen']);
 });
@@ -445,8 +449,8 @@ test('kontaktfel: exporteras och de 6 recepten × 10 tecknare missar högst GRAN
 
 test('kontaktfel: en hand som inte når målet ger fel «kontaktfel» med mm och svensk text', () => {
   // Tidslinjen kommer från ett recept där starten ligger 3 cm längre fram än receptets mål.
-  const r = structuredClone(R.hej);
-  const flyttad = structuredClone(R.hej);
+  const r = kopia(R.hej);
+  const flyttad = kopia(R.hej);
   flyttad.start.flytt = [flyttad.start.flytt[0], flyttad.start.flytt[1], flyttad.start.flytt[2] + 0.03];
   const res = K.kontaktfel(r, { tl: T.kompilera(flyttad) });
   assert.strictEqual(res.fel.length, 1);
@@ -546,7 +550,7 @@ test('kollision med hatt: kontakt mot pannan ger inga kollisionsfel', () => {
   assert.ok(res.kontakt.includes('huvudet'));
   assert.deepStrictEqual(K.kontrolleraTecken(panna, HATT).fel, []);
   // receptet läses också ur recept.utseende
-  const medUtseende = Object.assign(structuredClone(genom), HATT);
+  const medUtseende = Object.assign(kopia(genom), HATT);
   assert.ok(K.kollision(medUtseende).fel.some((f) => f.typ === 'genom hatten'));
   // kontrollerna ändrar inte fixturen
   const fore = structuredClone(panna);

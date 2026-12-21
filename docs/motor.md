@@ -122,6 +122,10 @@ utan att användas.
 - `GRUNDFIGUR` har bröst och mage längre fram än någon tecknare. Många tester mäter mot den.
   Det vore renare att förvalet var `skapaFigur()`, men det ändrar testernas siffror.
 - `personer.js` är spelinnehåll (namn, situationer, rekvisita) och hör egentligen hemma i `app/`.
+- Vektorräkningen är känslig för hur listorna är lagrade. Frysta listor gör den ungefär fyra
+  gånger långsammare, och ett enda recept kopierat med `structuredClone` gör detsamma för
+  resten av processen. Recept ur JSON och figurer ur `skapaFigur` är snabba. Kärnan kopierar
+  inte vektorerna vid ingången, så den som matar motorn från annat håll får se upp.
 - Blinkningen har två källor: tidslinjens blinkspår och scenens egen tickblinkning.
 - Valideringen släpper igenom några recept som kärnan inte kan kompilera (listan `luckor`
   i facit).
