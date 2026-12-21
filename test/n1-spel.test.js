@@ -55,6 +55,26 @@ test('ett andra svar på samma fråga räknas inte', () => {
   assert.deepEqual(Statistik.las(lagring)[f.tecken], { ratt: 1, totalt: 1 });
 });
 
+test('svar i en udda-runda räknas inte, en vanlig fråga räknas', () => {
+  const lagring = minneslagring();
+  const spel = nytt(lagring);
+
+  // Udda-runda som gorUdda i index.html: f.udda sätts och f.tecken är det udda tecknet.
+  const f1 = PassaSpel.nastaFraga(spel);
+  f1.udda = { egenskap: 'handform', varde: 'x', uddaVarde: 'y' };
+  const fel = f1.alternativ.find((id) => id !== f1.tecken);
+  assert.equal(PassaSpel.svara(spel, fel).ratt, false);
+  assert.deepEqual(Statistik.las(lagring), {});
+
+  const f2 = PassaSpel.nastaFraga(spel);
+  assert.ok(!f2.udda, 'nästa fråga är vanlig');
+  assert.equal(PassaSpel.svara(spel, f2.tecken).ratt, true);
+
+  const stat = Statistik.las(lagring);
+  assert.deepEqual(Object.keys(stat), [f2.tecken]);
+  assert.deepEqual(stat[f2.tecken], { ratt: 1, totalt: 1 });
+});
+
 test('spelet fungerar utan lagring och när lagringen kastar fel', () => {
   const utan = nytt(null);
   const f = PassaSpel.nastaFraga(utan);

@@ -449,8 +449,9 @@
     spel.svit = sp.svit;
     if (spel.runda >= spel.totalt) spel.klart = true;
     // N1: rätt/fel per tecken. Utan spel.statistikLagring används localStorage om den finns.
+    // En udda-runda (f.udda) gäller handform eller läge, inte igenkänning, och räknas inte.
     const St = root.Statistik;
-    if (St && typeof St.registrera === 'function') {
+    if (!f.udda && St && typeof St.registrera === 'function') {
       try { St.registrera(spel.statistikLagring, f.tecken, ratt); } catch (e) { /* statistik är frivillig */ }
     }
     return { ratt, facit: f.tecken, poang };
