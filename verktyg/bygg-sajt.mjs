@@ -53,7 +53,7 @@ export function bygg(UT, sha) {
     if (!/\.(html|js|css|webmanifest)$/.test(f)) continue;
     let text = tillRot(readFileSync(join(APP, f), 'utf8'));
     if (f === 'sw.js') text = text.replace(/const VERSION = '[^']*';/, `const VERSION = '${sha}';`);
-    if (f === 'index.html') text = text.replace('<span id="version">utv</span>', `<span id="version">${sha}</span>`);
+    if (f === 'om.html') text = text.replace('<span id="version">utv</span>', `<span id="version">${sha}</span>`);
     writeFileSync(join(UT, f), text);
   }
   if (existsSync(join(APP, 'ikoner'))) cpSync(join(APP, 'ikoner'), join(UT, 'ikoner'), { recursive: true });
