@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 126,
+ "nasta_nr": 129,
  "punkter": [
   {
    "id": "K-0001",
@@ -4853,13 +4853,25 @@
    "storlek_min": 12,
    "svar": false,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "granskare",
    "skapad": "2026-12-21T14:15:19.420Z",
    "start": "2026-12-21T14:28:44.444Z",
    "spar": 1,
-   "modell": "sonnet"
+   "modell": "sonnet",
+   "not": "Jag la till den rena funktionen `Feedback.spelIndata({ fraga, ritas, recept, tecknare })` i app/feedback.js. Den ger null för meningsrundor och Bokstavera, tecken = ritas annars, och tecknare 'egen' för egna figurer. index.html anropar den med ritasTecken(f), döljer #prickar när den ger null och sparar indata från den när formuläret öppnades. test/f8-spel.test.js prövar vanlig runda, udda-runda, …",
+   "varv": 21,
+   "usd": 0.2055,
+   "tokens": {
+    "in": 20,
+    "skapad": 27287,
+    "last": 217781,
+    "ut": 7449
+   },
+   "minuter": 4.8,
+   "commit": "33b1fd6",
+   "slut": "2026-12-21T14:33:32.407Z"
   },
   {
    "id": "K-0117",
@@ -5124,10 +5136,22 @@
     "K-0096",
     "K-0097"
    ],
-   "status": "redo",
-   "forsok": 0,
+   "status": "pagar",
+   "forsok": 1,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:34:48.171Z"
+   "skapad": "2026-12-21T13:34:48.171Z",
+   "modell": "sonnet",
+   "not": "Grön för sig men röd ihop med det som levererades under tiden: RÖTT: 1 av 631 föll (73 s) - M6: egen tecknare klarar axe (byggaren öppen och spelvyn med egen figur) (test/m6-axe-lagen.test.js:136:1): Nya axe-fel på egentecknare, byggaren öppen: target-size (serious): All touch targets must be 24px large, or leave sufficient space mål: input[value=\"4\"][name=\"egenfigur-2-hud\"][type=\"radio\"] | input[value=\"5\"][name=\"egenfigur-2-hud\"][type=\"radio\"] + actual - expected + [ + 'target-size' + ] - []",
+   "varv": 48,
+   "usd": 0.9086,
+   "tokens": {
+    "in": 38,
+    "skapad": 58578,
+    "last": 801807,
+    "ut": 15575
+   },
+   "start": "2026-12-21T14:39:43.551Z",
+   "spar": 1
   },
   {
    "id": "K-0109",
@@ -5437,13 +5461,26 @@
    "storlek_min": 5,
    "svar": false,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T14:30:33.173Z",
    "start": "2026-12-21T14:30:33.182Z",
    "spar": 2,
-   "modell": "sonnet"
+   "modell": "sonnet",
+   "not": "I app/design.css har åldersfältet och övriga inmatningsfält och knappar i spelarraden fått min-width och min-height på 24 px. I test/m6-axe.test.js är KANDA_FEL.start nu en tom lista. m6-axe och m6-reflow är gröna (25 godkända), och app/index.html är orörd.",
+   "varv": 21,
+   "usd": 0.1368,
+   "tokens": {
+    "in": 32,
+    "skapad": 16809,
+    "last": 266143,
+    "ut": 4286
+   },
+   "minuter": 5.5,
+   "commit": "ca273bb",
+   "kvar": "Inget av punkten återstår. Startskärmen klarade redan axe med tom lista innan jag ändrade i CSS, så 24 px-reglerna gör bara storleken uttrycklig. Jag testade också att låta åldersraden bryta rad, men då föll target-size på nivåknapparna, så det finns inte med.",
+   "slut": "2026-12-21T14:36:00.245Z"
   },
   {
    "id": "K-0125",
@@ -5473,10 +5510,148 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:30:33.173Z",
+   "start": "2026-12-21T14:36:00.253Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "Klassrum hämtar nu bara omfang.json och granskning.json vid start. Kategorins fil (data/kategorier/<id>.json) hämtas för de valda kategorierna, och för en kategori först när den kryssas i. Går kategorifilen inte att hämta används data/tecken.json. Logiken ligger i `Klassrum.skapaLaddare` och `kategoriFil` i app/klassrum.js, med nytt test test/l6-klassrum.test.js. De tre punkt-testerna och test/m6…",
+   "varv": 24,
+   "usd": 0.2611,
+   "tokens": {
+    "in": 22,
+    "skapad": 32384,
+    "last": 303146,
+    "ut": 10120
+   },
+   "minuter": 3.1,
+   "commit": "159eb70",
+   "kvar": "Inget av kriterierna återstår. Två saker att känna till: - Utan ?kat= är alla kategorier förvalda, som förut. Då hämtas alla kategorifiler vid start, men inte data/tecken.json. - Jag tog bort `<script src=\"../motor/signs.js\">` ur klassrum.html. Sidan använde inte filen, och den hämtar hela data/tecken.json så fort den laddas. - Playwright-testerna i p5-klassrum-sida körs bara om Playwright finns. Utskriften visar inte om de hoppades över, så kontrollera det själv.",
+   "slut": "2026-12-21T14:39:04.999Z"
+  },
+  {
+   "id": "K-0126",
+   "titel": "B12: sorten Hur många? går att välja och spela i spelet",
+   "backlogg": [
+    "B12"
+   ],
+   "beskrivning": "Logiken för Hur många? finns i app/hurmanga.js (HurManga.fragaHurManga, med motor/tal.js), men sorten går inte att välja i spelet. Gör som för Bokstavera: lägg en rundsort hurmanga i Sorter.RUNDSORTER i app/sorter.js, ett alternativ Hur många? i sortväljaren i app/index.html (bredvid option value=\"bokstavera\"), ladda ../motor/tal.js och ./hurmanga.js i index.html, och låt tecknaren teckna talets delar i visaFraga. Alternativen är fyra tal och rättningen går via S.svara som för Bokstavera. Saknas recept för någon del (Tal.delarSomSaknas), eller går det inte att skapa en fråga, blir rundan vanlig, precis som när handalfabetet saknas. Lägg till filerna i cachelistan i app/sw.js. Feedback-knappen ska inte visas för de här rundorna: se fraga-kontrollen i app/feedback.js rad cirka 183 och lägg till hurmanga där.",
+   "klart_nar": [
+    "Sorter.RUNDSORTER.hurmanga finns och sortväljaren i app/index.html har Hur många?",
+    "En runda med Hur många? visar fyra tal som alternativ och rättar rätt (testat i Node med fast slump)",
+    "Saknas recept för talets delar faller rundan tillbaka till en vanlig runda utan fel",
+    "app/hurmanga.js och motor/tal.js står i cachelistan i app/sw.js"
+   ],
+   "filer": [
+    "app/sorter.js",
+    "app/index.html",
+    "app/sw.js",
+    "app/feedback.js",
+    "test/b12-spel.test.js"
+   ],
+   "tester": [
+    "test/b12-spel.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0106",
+    "K-0123"
+   ],
    "status": "redo",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T14:30:33.173Z"
+   "skapad": "2026-12-21T14:34:43.495Z"
+  },
+  {
+   "id": "K-0127",
+   "titel": "M6: en hel runda i spelet går att spela bara med tangentbord",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "Pluggkort har ett tangentbordstest (test/m6-tangentbord-plugg.test.js), men spelet saknar ett. Skriv test/m6-tangentbord-spel.test.js i samma stil (Playwright, hoppar över när Playwright saknas): från startskärmen trycker man med Tab och Enter på kortet Passa tecknet, fyller i två spelare, startar, väljer ett svar, passar vidare och når nästa tur, allt med tangentbordet. Kontrollera att fokus syns (outline) och att fokus flyttas till rubriken Spelare efter tryck på kortet. Behöver något rättas för att fokus ska synas, gör det i app/design.css. Kräver rättningen ändringar i app/index.html, skriv det i Kvar i stället.",
+   "klart_nar": [
+    "test/m6-tangentbord-spel.test.js spelar en tur från startskärmen till nästa spelare med bara tangentbordet",
+    "Testet kontrollerar att fokus hamnar på rubriken Spelare efter tryck på kortet Passa tecknet",
+    "Testet kontrollerar att elementet med fokus har en synlig fokusmarkering"
+   ],
+   "filer": [
+    "test/m6-tangentbord-spel.test.js",
+    "app/design.css"
+   ],
+   "tester": [
+    "test/m6-tangentbord-spel.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [
+    "K-0124"
+   ],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:34:43.495Z",
+   "start": "2026-12-21T14:39:05.004Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "Jag skrev test/m6-tangentbord-spel.test.js i samma stil som pluggkortstestet. Det spelar en tur med bara Tab, Shift+Tab, Enter och mellanslag: kortet Passa tecknet, två spelare, Starta, Jag är Anna, ett svar, Nästa och sedan Jag är Bo och Bos tur. Det kontrollerar att fokus hamnar på rubriken Spelare och att varje fokuserat element har synlig outline, inte är dolt och ser annorlunda ut än ofokuse…",
+   "varv": 22,
+   "usd": 0.2684,
+   "tokens": {
+    "in": 26,
+    "skapad": 35013,
+    "last": 387615,
+    "ut": 8952
+   },
+   "minuter": 1.2,
+   "commit": "57f85ed",
+   "slut": "2026-12-21T14:40:14.477Z"
+  },
+  {
+   "id": "K-0128",
+   "titel": "M6: axe-kontroll för Klassrum och Mätning",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "test/m6-axe.test.js kontrollerar index, plugg, tycktill, om, svarast, personer och granska, men inte app/klassrum.html och app/matning.html. Skriv en ny testfil test/m6-axe-sidor.test.js som återanvänder mönstret från m6-axe.test.js (egen statisk server, axe-core, hoppar över när Playwright saknas) och kör axe på de två sidorna efter att de laddat klart. Rätta de fel axe hittar i sidornas HTML (etiketter, rubriknivåer, kontrast via befintliga klasser). Ändra inte m6-axe.test.js.",
+   "klart_nar": [
+    "test/m6-axe-sidor.test.js kör axe på app/klassrum.html och app/matning.html utan överträdelser",
+    "Testet hoppar över, utan att bli rött, när Playwright saknas"
+   ],
+   "filer": [
+    "test/m6-axe-sidor.test.js",
+    "app/klassrum.html",
+    "app/matning.html"
+   ],
+   "tester": [
+    "test/m6-axe-sidor.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [
+    "K-0125"
+   ],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:34:43.495Z",
+   "start": "2026-12-21T14:40:14.481Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "Jag skrev test/m6-axe-sidor.test.js med egen statisk server och axe-core. Det kör axe på klassrum.html (med några granskade tecken) och matning.html efter laddning, och hoppar över när Playwright, axe-core eller Chromium saknas. Båda testerna gick igenom utan skipp och utan axe-fel, så sidornas HTML behövde inte ändras.",
+   "varv": 8,
+   "usd": 0.122,
+   "tokens": {
+    "in": 8,
+    "skapad": 20939,
+    "last": 63913,
+    "ut": 3181
+   },
+   "minuter": 0.4,
+   "commit": "5caba48",
+   "slut": "2026-12-21T14:40:39.668Z"
   }
  ]
 }
