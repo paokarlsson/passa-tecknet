@@ -1,6 +1,6 @@
 'use strict';
 // M6 (läges-delen): axe-kontroll (wcag2a, wcag2aa, wcag21aa, wcag22aa) av de nyare lägena i
-// app/index.html: Hemligt uppdrag, Svara i tecken, Bokstavera, spelarens egen tecknare
+// app/index.html: Svara i tecken, Bokstavera, spelarens egen tecknare
 // (byggaren på startskärmen och spelvyn med egen figur) och feedbackformuläret i spelet.
 // Stilen följer test/m6-axe.test.js. Playwright finns inte i CI (npm ci utan webbläsare), så
 // testet hoppar över med ett tydligt skäl där. Kända fel står i KANDA_FEL med regel-id och skäl.
@@ -17,7 +17,6 @@ const ROT = path.join(__dirname, '..');
 
 /** Kända axe-fel per skärm: { regel, skal }. Rättas i app-filerna, inte här. */
 const KANDA_FEL = {
-  hemligt: [],
   svara: [],
   bokstavera: [],
   egentecknare: [],
@@ -87,15 +86,14 @@ async function korAxe(sida, skarm, vy) {
   assert.deepStrictEqual(sida.konsolfel, [], `Sidfel på ${namn}`);
 }
 
-/** Öppnar startskärmen, fyller i spelarna och väljer läge och/eller sort. */
-async function oppnaStart(sida, { namn = ['Anna', 'Bo'], lage, sort } = {}) {
+/** Öppnar startskärmen, fyller i spelarna och väljer sort. */
+async function oppnaStart(sida, { namn = ['Anna', 'Bo'], sort } = {}) {
   await sida.goto(bas + '/app/index.html');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
   while ((await sida.locator('#namnlista input[type="text"]').count()) < namn.length) await sida.click('#laggTill');
   const falt = sida.locator('#namnlista input[type="text"]');
   for (const [i, n] of namn.entries()) await falt.nth(i).fill(n);
-  if (lage) await sida.selectOption('#lage', lage);
   if (sort) await sida.selectOption('#sort', sort);
 }
 
@@ -107,33 +105,6 @@ async function tillSpelvy(sida) {
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
   await sida.waitForTimeout(400);
 }
-
-test('M6: Hemligt uppdrag klarar axe i alla steg', async (t) => {
-  if (skal) return t.skip(skal);
-  const sida = await nySida();
-  await oppnaStart(sida, { lage: 'hemligt' });
-  await sida.click('#starta');
-  await sida.waitForSelector('#redo:visible', { timeout: 5000 });
-  await korAxe(sida, 'hemligt', 'passa-skärmen');
-  await sida.click('#redo');
-  await sida.waitForSelector('#hemligt:not([hidden])', { timeout: 5000 });
-  await sida.waitForTimeout(300);
-  await korAxe(sida, 'hemligt', 'uppdraget dolt');
-  await sida.click('#hemligtVisa');
-  assert.ok(await sida.isVisible('#hemligt-uppdrag'), 'uppdraget visas efter tryck');
-  await korAxe(sida, 'hemligt', 'uppdraget visas');
-  await sida.click('#hemligtLaggNer');
-  assert.ok(await sida.isVisible('#hemligtAvslojat'), 'utfallsknapparna visas');
-  await korAxe(sida, 'hemligt', 'utfall');
-  await sida.click('#hemligtAvslojat');
-  if (await sida.isVisible('#hemligt-avslojare')) {
-    await korAxe(sida, 'hemligt', 'vem avslöjade');
-    await sida.locator('#hemligt-avslojare-knappar button').first().click();
-  }
-  await sida.waitForSelector('#hemligt-stallning:not([hidden])', { timeout: 5000 });
-  await korAxe(sida, 'hemligt', 'ställning');
-  await sida.context().close();
-});
 
 test('M6: Svara i tecken klarar axe före och efter svar', async (t) => {
   if (skal) return t.skip(skal);
