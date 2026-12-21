@@ -169,7 +169,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <ol id="namnlista"></ol>
       <!-- R6: mall för nivåvalet på varje spelarrad. Knapparna fylls i från S.NIVAGRUPPER. -->
       <template id="nivamall"><div class="nivaval" role="radiogroup"><button type="button" role="radio" aria-checked="false" tabindex="-1">Lätt</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Medel</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Svår</button></div></template>
-      <p class="hint" id="spelare-hint">Varje spelare väljer nivå. Lätt börjar med vanliga tecken i lugn fart, Svår går fortare. Åldern är frivillig och sparas bara i den här mobilen.</p>
+      <p class="hint" id="spelare-hint">Varje spelare väljer nivå. Lätt börjar med vanliga tecken i lugn fart, Svår går fortare.</p>
       <div class="rad">
         <button id="laggTill" class="knapp knapp-spoke" type="button">+ Spelare</button>
       </div>
@@ -455,7 +455,7 @@ function starta() {
   const tidslinjer = {};
   const kompileraAlla = () => { for (const id of Object.keys(recept)) tidslinjer[id] = Tecken.kompilera(recept[id], { figur: figuren() }); };
   kompileraAlla();
-  let spel = null, t = 0, fart = 1, forraTid = 0, namn = [], grupper = [], aldrar = [], vinkel = 0;
+  let spel = null, t = 0, fart = 1, forraTid = 0, namn = [], grupper = [], vinkel = 0;
   // H4: vald sort (app/sorter.js). sortT är sekunder sedan tecknet började visas, rundSlump lottas
   // en gång per runda så att Spegelns vy står still under rundan.
   const Sort = window.Sorter;
@@ -751,6 +751,7 @@ function starta() {
   // G7: nivån väljs per spelare (Lätt/Medel/Svår) i stället för en gemensam rullista.
   let lagring = null;
   try { lagring = window.localStorage; } catch (e) { /* ingen lagring */ }
+  S.rensaAldrar(lagring);
   // K3: tecknaren byts vid varje ny fråga på alla nivåer, aldrig samma två gånger i rad.
   // K8: tecknaren är en av de sex personerna (motor/personer.js), klädd efter frågans kategori.
   const Pers = TeckenPersoner;
@@ -1038,34 +1039,7 @@ function starta() {
     });
     inp.addEventListener('input', () => { uppdateraEtikett(); if (!andrad) hamtaSparad(); });
     falt.append(lab, sel);
-    // G7 (sprint 47): frivillig ålder per spelare, heltal 5–99, sparas med namnet till nästa match.
-    const alderId = `spelaralder-${radNr}`;
-    const alderFalt = document.createElement('span');
-    alderFalt.className = 'spelaralder';
-    const alderLab = document.createElement('label');
-    alderLab.htmlFor = alderId;
-    alderLab.textContent = 'Ålder (frivilligt)';
-    const alder = document.createElement('input');
-    alder.type = 'number';
-    alder.id = alderId;
-    alder.className = 'falt';
-    alder.inputMode = 'numeric';
-    alder.min = String(S.ALDER_MIN);
-    alder.max = String(S.ALDER_MAX);
-    alder.step = '1';
-    alder.setAttribute('aria-describedby', 'spelare-hint');
-    const hamtaAlder = () => { const a = S.laddaAlder(lagring, vemHeter()); alder.value = a === null ? '' : String(a); };
-    hamtaAlder();
-    let alderAndrad = false;
-    alder.addEventListener('input', () => { alderAndrad = true; });
-    alder.addEventListener('change', () => {
-      const a = S.tolkaAlder(alder.value);
-      alder.value = a === null ? '' : String(a);
-      S.sparaAlder(lagring, vemHeter(), a);
-    });
-    inp.addEventListener('input', () => { if (!alderAndrad) hamtaAlder(); });
-    alderFalt.append(alderLab, alder);
-    li.append(inp, falt, alderFalt);
+    li.append(inp, falt);
     if (Eg) li.append(byggEgenFigur(inp, vemHeter, ++radNr));
     lista.append(li);
     $('laggTill').disabled = lista.children.length >= 8;
@@ -1113,13 +1087,11 @@ function starta() {
     const rader = [...$('namnlista').children].map((li) => {
       const i = li.querySelector('input');
       const sel = li.querySelector('[role="radiogroup"]');
-      const a = li.querySelector('input[type="number"]');
-      return { namn: i.value.trim() || i.placeholder, grupp: sel ? sel.dataset.varde : 'Medel', alder: a ? S.tolkaAlder(a.value) : null };
+      return { namn: i.value.trim() || i.placeholder, grupp: sel ? sel.dataset.varde : 'Medel' };
     });
-    for (const r of rader) { S.sparaGrupp(lagring, r.namn, r.grupp); S.sparaAlder(lagring, r.namn, r.alder); }
+    for (const r of rader) S.sparaGrupp(lagring, r.namn, r.grupp);
     namn = rader.map((r) => r.namn);
     grupper = rader.map((r) => r.grupp);
-    aldrar = rader.map((r) => r.alder);
     startaSpel();
   });
 
@@ -1706,7 +1678,7 @@ function starta() {
     $('utkast-notis').hidden = !urval.notis;
     spel = S.nyttSpel({ recept: urval.recept, slump: Math.random, rundor: 10, spelare: namn, kategorier, omfang,
       nivaPerSpelare: grupper.length === namn.length ? grupper : namn.map(() => 'Medel'),
-      alderPerSpelare: aldrar.length === namn.length ? aldrar : null, tidsgrans: valdTidsgrans() });
+      tidsgrans: valdTidsgrans() });
     namn = spel.spelare.map((s) => s.namn);
     window.__spel = spel;
     fragaTeckenId = fragansTeckenId(spel.fraga);

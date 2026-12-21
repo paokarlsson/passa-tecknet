@@ -195,11 +195,7 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .utkastmarke{padding:.05rem .5rem;border-radius:999px;background:var(--sol);color:var(--black);border:2px solid var(--black);font-weight:600}
 .utkastrad a{color:var(--accent)}
 #niva-val .kryss{display:flex;gap:var(--s-2);align-items:center;margin-top:var(--s-3);font-weight:400}
-/* G7 (sprint 47): frivillig ålder per spelare. Raden bryts på smala skärmar (390 px). */
-#namnlista .spelaralder{display:flex;align-items:center;gap:var(--s-2);flex:0 0 auto;margin-left:calc(1.6em + var(--s-2))}
-#namnlista .spelaralder label{font-size:var(--t-1);color:var(--text-2);white-space:nowrap}
-#namnlista .spelaralder input{width:5.5rem;min-width:24px;min-height:24px}
-/* M6: alla kontroller i spelarraden (namn, nivåknappar, ålder) har minst 24x24 px klickyta (WCAG 2.5.8), också när raden är trång. */
+/* M6: alla kontroller i spelarraden (namn, nivåknappar) har minst 24x24 px klickyta (WCAG 2.5.8), också när raden är trång. */
 #namnlista li.spelare input,#namnlista li.spelare button{min-width:24px;min-height:24px}
 /* G2: bombens puls. JS sätter .bomb-aktiv på body under en tur och .puls kort vid varje slag;
    slagen kommer tätare mot slutet (pulsIntervall i spel.js).
