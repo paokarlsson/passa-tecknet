@@ -652,6 +652,10 @@ function spaarBlinkNara(tl, t) {
   return false;
 }
 
+/** H2: zoomen för närbilden på munnen. Vid D = 3,3 och synvinkel 21° rymmer zoom 1 cirka 1,2 m i höjd,
+ *  så 5,5 ger cirka 0,22 m: mun, kinder och haka. */
+const BARA_MUNNEN_ZOOM = 5.5;
+
 export class TeckenScen {
   /** val.renderer (I11): en delad renderare. Då skapas ingen egen WebGL-kontext, duken storleksätts
    *  inte och stang() frigör inte renderaren. Används av TeckenRutnat. Utan val.renderer som förut. */
@@ -725,7 +729,8 @@ export class TeckenScen {
    * Rita poserna {H, V}. val: vy (grader), zoom, sikte [x,y,z], helfigur,
    * bryn (lyft som tal), brynLage ({lyft, ihop} från Tecken.brynVid), brynIhop, mun (munform), blink,
    * huvudLage ({nick, vrid, luta, fram} från Tecken.huvudVid), blickLage ({x, y} från Tecken.blickVid),
-   * blinkLage (0–1 från Tecken.blinkVid), kroppLage ({luta, vrid, axlar} från Tecken.kroppVid).
+   * blinkLage (0–1 från Tecken.blinkVid), kroppLage ({luta, vrid, axlar} från Tecken.kroppVid),
+   * baraMunnen (H2: närbild på munnen, händer och armar dolda).
    */
   visaPoser(poser, val = {}) {
     // C5: kroppLage lutar och vrider bålgruppen kring höften och lyfter axlarna. Utan kroppLage (eller
@@ -783,10 +788,19 @@ export class TeckenScen {
     const mp = val.mun || T.MUNFORM.vila, nyckel = Object.values(mp).map((x) => x.toFixed(2)).join();
     if (nyckel !== a.mun.nyckel) { ritaMun(a.mun.ctx, mp, a.mun.farg); a.mun.tex.needsUpdate = true; a.mun.nyckel = nyckel; }
     const s = this.L.skala, golv = this.kropp.golv * s;
-    const hel = val.helfigur, vy = (val.vy || 0) * Math.PI / 180, D = 3.3;
-    const sikte = val.sikte ? val.sikte.map((x) => x * s) : hel ? [0, (golv + 0.5 * s) / 2 + 0.03, 0] : [0, 0.115, 0];
-    this.kamera.position.set(sikte[0] + Math.sin(vy) * D, sikte[1] + 0.03, sikte[2] + Math.cos(vy) * D);
-    this.kamera.zoom = (val.zoom || 1) * (hel ? 0.6 : 1.22);
+    // H2: val.baraMunnen döljer händer och armar och riktar kameran mot munnen (mun, kinder och haka i bild).
+    // Munnen och ansiktet ritas som vanligt, så att deras rörelser spelas. Utan valet som förut.
+    const bara = !!val.baraMunnen;
+    this.H.grupp.visible = !bara; this.Vh.grupp.visible = !bara;
+    const hel = val.helfigur && !bara, vy = (val.vy || 0) * Math.PI / 180, D = 3.3;
+    let sikte = val.sikte ? val.sikte.map((x) => x * s) : hel ? [0, (golv + 0.5 * s) / 2 + 0.03, 0] : [0, 0.115, 0];
+    if (bara && !val.sikte) {
+      // munnens mitt ligger 0,056 m under huvudets mitt (se byggHuvud), i huvudets egen skala
+      const hs = hv ? hv.scale.x : 1, hp = hv ? hv.position : { x: FIG.huvud[0], y: FIG.huvud[1], z: FIG.huvud[2] };
+      sikte = [hp.x * s, (hp.y - 0.056 * hs) * s, (hp.z + FIG.huvudR[2] * 0.9 * hs) * s];
+    }
+    this.kamera.position.set(sikte[0] + Math.sin(vy) * D, sikte[1] + (bara ? 0 : 0.03), sikte[2] + Math.cos(vy) * D);
+    this.kamera.zoom = (val.zoom || 1) * (bara ? BARA_MUNNEN_ZOOM : hel ? 0.6 : 1.22);
     this.kamera.lookAt(sikte[0], sikte[1], sikte[2]);
     this.kamera.updateProjectionMatrix();
     this.renderer.render(this.scen, this.kamera);
