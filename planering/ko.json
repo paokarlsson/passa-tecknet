@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 144,
+ "nasta_nr": 150,
  "punkter": [
   {
    "id": "K-0001",
@@ -5234,6 +5234,36 @@
    "not": "Rättad för hand av Claude 2026-12-21 (radioknapparna i byggaren 24 px)."
   },
   {
+   "id": "K-0144",
+   "titel": "CI: hitta och rätta varför CI är rött för 1885b6b och 0f01cf3",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "Tåget rapporterar i planering/manniska.md (M-053, M-054) att testerna är gröna lokalt men att CI föll för commit 1885b6b och 0f01cf3. Så länge CI är rött flyttas main inte fram, och då når inget ut. Läs loggen för den senaste röda körningen med gh run list --workflow ci.yml och gh run view <id> --log-failed. Se .github/workflows/ci.yml för stegen: npm test med globalt installerad Playwright och sedan node verktyg/bygg-sajt.mjs _site. Avgör om felet ligger i ett test (till exempel en tidsgräns eller ett beroende av lokal miljö), i byggsteget eller i befordra-jobbet (grenen har gått isär från main). Rätta orsaken, inte symptomet: höj inte tidsgränser i blindo. Om felet ligger i en appfil utanför filer ska du beskriva det under Kvar med fil och rad. Om den senaste körningen redan är grön ska du bara bekräfta det och skriva under Kvar vad som var fel.",
+   "klart_nar": [
+    "Orsaken till de röda körningarna är namngiven under Kvar, med steg och test eller rad i loggen",
+    "Orsaken är rättad inom filer, eller så är det beskrivet vilken fil som behöver ändras",
+    "npm test går igenom lokalt även med CI=true"
+   ],
+   "filer": [
+    "test/",
+    ".github/workflows/ci.yml",
+    "package.json",
+    "verktyg/bygg-sajt.mjs"
+   ],
+   "tester": [],
+   "storlek_min": 8,
+   "svar": true,
+   "efter": [],
+   "status": "pagar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T15:26:33.713Z",
+   "start": "2026-12-21T15:33:52.548Z",
+   "spar": 1,
+   "modell": "opus"
+  },
+  {
    "id": "K-0110",
    "titel": "B12: sorten Hur många? går att välja och spela i spelet",
    "backlogg": [
@@ -6211,13 +6241,20 @@
    "efter": [
     "K-0134"
    ],
-   "status": "pagar",
-   "forsok": 0,
+   "status": "redo",
+   "forsok": 1,
    "kalla": "projektledare",
    "skapad": "2026-12-21T15:12:17.838Z",
-   "start": "2026-12-21T15:23:34.398Z",
-   "spar": 1,
-   "modell": "sonnet"
+   "modell": "sonnet",
+   "not": "Grinden: RÖTT: 1 av 590 föll (105 s) - B22: ingen fil i repot är en film eller ett foto (mp4/webm/mov/m4v/jpg/jpeg/gif) (test/integritet.test.js:204:1): filmer eller foton i repot: out/regelark/del0.jpg, out/regelark/del1.jpg, out/regelark/del2.jpg, out/regelark/del3.jpg, out/regelark/del4.jpg, out/regelark/kontaktark-rorelse.jpg, out/regelark/kontaktark-rorelse2.jpg + actual - expected + [ + 'out/regelark/del0.jpg', + 'out/regelark/del1.jpg', + 'out/regelark/del2.jpg', + 'out/regelark/del3.jpg', + 'out/regelark/del4.jpg', + 'out/rege…",
+   "varv": 31,
+   "usd": 1.1227,
+   "tokens": {
+    "in": 32,
+    "skapad": 86643,
+    "last": 1104166,
+    "ut": 15505
+   }
   },
   {
    "id": "K-0141",
@@ -6247,13 +6284,25 @@
    "efter": [
     "K-0139"
    ],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T15:12:17.838Z",
    "start": "2026-12-21T15:24:52.551Z",
    "spar": 2,
-   "modell": "sonnet"
+   "modell": "sonnet",
+   "not": "Jag skrev test/m6-tangentbord-sidor.test.js, som kör Klassrum, Tyck till, Svåraste tecknen (utan och med statistik) och Personerna i Playwright på 390x844 med bara Tab, Shift+Tab, Enter, mellanslag och pilar i radiogrupper. Alla fyra testerna är gröna och de körs på riktigt, de hoppas inte över. Varje fokussteg kontrolleras för synlighet, namn, synlig fokusmarkering och att Tab och Shift+Tab tar …",
+   "varv": 37,
+   "usd": 0.4461,
+   "tokens": {
+    "in": 38,
+    "skapad": 45994,
+    "last": 689448,
+    "ut": 19313
+   },
+   "minuter": 4.4,
+   "commit": "97c9414",
+   "slut": "2026-12-21T15:29:16.827Z"
   },
   {
    "id": "K-0142",
@@ -6318,6 +6367,156 @@
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T15:12:17.838Z"
+  },
+  {
+   "id": "K-0145",
+   "titel": "M6: de övriga sorterna klarar axe och går att spela bara med tangentbord",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "test/m6-axe-lagen.test.js kör axe bara för Svara i tecken, Bokstavera, egen tecknare och feedbackformuläret. Sorterna i app/sorter.js (RUNDSORTER: Udda fågeln, Vad säger tecknaren?, Pussla meningen, Fråga eller inte?, Hur många? och Bara munnen) saknar både axe-kontroll och tangentbordstest. Lägg till axe före och efter svar för varje sort i test/m6-axe-lagen.test.js. Använd hjälpfunktionen oppnaStart med sort. Skapa också test/m6-tangentbord-sorter.test.js, som spelar en runda per sort med enbart Tab, Enter och mellanslag och kontrollerar att fokus syns. Följ mönstret i test/m6-tangentbord-spel.test.js. Rätta de fel som hittas i sortens modul, i app/index.html eller i app/design.css. Hur många? faller tillbaka till en vanlig runda (det finns inga sifferrecept). Det räcker att den rundan klarar axe.",
+   "klart_nar": [
+    "test/m6-axe-lagen.test.js kör axe före och efter svar för var och en av de sex sorterna och får inga fel",
+    "test/m6-tangentbord-sorter.test.js spelar en runda per sort med enbart tangentbord, med synligt fokus på varje steg"
+   ],
+   "filer": [
+    "test/m6-axe-lagen.test.js",
+    "test/m6-tangentbord-sorter.test.js",
+    "app/index.html",
+    "app/design.css",
+    "app/pussla.js",
+    "app/vadsager.js",
+    "app/fragaellerinte.js",
+    "app/hurmanga.js",
+    "app/baramunnen.js",
+    "app/sorter.js"
+   ],
+   "tester": [
+    "test/m6-axe-lagen.test.js",
+    "test/m6-tangentbord-sorter.test.js"
+   ],
+   "storlek_min": 9,
+   "svar": false,
+   "efter": [
+    "K-0140"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T15:26:33.713Z"
+  },
+  {
+   "id": "K-0146",
+   "titel": "M6: Mätning går att använda bara med tangentbord",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "app/matning.html har axe (test/m6-axe-sidor.test.js) och reflow (test/m6-reflow-sidor.test.js), men inget tangentbordstest. Skapa test/m6-tangentbord-matning.test.js. Testet ska öppna sidan på 390x844, nå startknappen (#start) och alla andra kontroller med Tab i logisk ordning och starta mätningen med Enter eller mellanslag. Det ska också kontrollera att fokus syns (outline eller box-shadow skiljer sig från ofokuserat läge), att ingen fokusfälla finns och att resultatet når skärmläsare via en live-region. Följ mönstret i test/m6-tangentbord-plugg.test.js. Rätta de brister som hittas i app/matning.html eller app/matning.js.",
+   "klart_nar": [
+    "test/m6-tangentbord-matning.test.js startar en mätning och når resultatet med enbart tangentbord",
+    "Fokus syns på varje kontroll, och Tab går runt utan fälla",
+    "Resultatet meddelas i ett element med aria-live"
+   ],
+   "filer": [
+    "app/matning.html",
+    "app/matning.js",
+    "test/m6-tangentbord-matning.test.js"
+   ],
+   "tester": [
+    "test/m6-tangentbord-matning.test.js"
+   ],
+   "storlek_min": 5,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T15:26:33.713Z"
+  },
+  {
+   "id": "K-0147",
+   "titel": "B6: tupphanden, flyghanden och raka måtthanden som egna handformer i motorn",
+   "backlogg": [
+    "B6"
+   ],
+   "beskrivning": "Tre vanliga handformer ritas i dag med en närmaste befintlig form. Det framgår av not och fraga i data/lexikon/symboler.json: tupphanden ritas som nyp (276 lexikontecken), flyghanden som lill (254) och raka måtthanden som matt (388). Närbildskontrollen K-0135 visade att resultatet syns fel. Lägg till tupp, flyg och rakMatt i HANDFORM i motor/engine.js, i samma format som bojdTupp med flera. Tupphanden har alla fingertoppar samlade mot tummen, flyghanden har lillfinger och tumme utsträckta, och raka måtthanden har ett rakt pekfinger med tummen rak och parallell. Låt de tre symbolerna i symboler.json använda de nya formerna, och uppdatera not och fraga. Rendera ett närbildsark en gång med python3 verktyg/shoot.py UT.png former tupp,flyg,rakMatt och märk reglerna regel-ok med datum om de ser rätt ut, enligt docs/arbetsflode.md. Befintliga recept i data/ ska inte ändras. Lexikondumpen behövs inte.",
+   "klart_nar": [
+    "HANDFORM i motor/engine.js har tupp, flyg och rakMatt, och test/b6-handformer-5.test.js kontrollerar att de finns och klarar samma kontroller som formerna i test/b6-handformer-4.test.js",
+    "De tre symbolerna i data/lexikon/symboler.json pekar på de nya formerna och har regel-ok med datum, eller en uppdaterad fråga om närbilden inte räckte"
+   ],
+   "filer": [
+    "motor/engine.js",
+    "data/lexikon/symboler.json",
+    "test/b6-handformer-5.test.js"
+   ],
+   "tester": [
+    "test/b6-handformer-5.test.js"
+   ],
+   "storlek_min": 10,
+   "svar": true,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T15:26:33.713Z"
+  },
+  {
+   "id": "K-0148",
+   "titel": "B6/B41: rätta N-, E- och K-handen som närbilden visade fel",
+   "backlogg": [
+    "B6",
+    "B41"
+   ],
+   "beskrivning": "Närbildskontrollen K-0135 lämnade öppna frågor i data/lexikon/symboler.json (sök på K-0135). N-handen ser isärspärrad ut som en V-hand i stället för samlad. E-handen har raka fingrar i stället för fingrar böjda över tummen. K-handen går inte att skilja från V, eftersom tummen mellan pek- och långfingret inte syns. Rätta formerna i HANDFORM i motor/engine.js. Rendera ett nytt närbildsark en gång med större cell (verktyg/shoot.py former, cell 240 eller mer, eftersom arket var nedskalat förra gången). Märk reglerna regel-ok med datum, eller skriv en ny konkret fråga. Följ docs/arbetsflode.md.",
+   "klart_nar": [
+    "N-, E- och K-handen i motor/engine.js skiljer sig i fingerpositioner från V och från flat, och test/b6-handformer-6.test.js kontrollerar skillnaden",
+    "De tre raderna i symboler.json har inte längre K-0135-frågan, utan regel-ok med datum eller en ny fråga"
+   ],
+   "filer": [
+    "motor/engine.js",
+    "data/lexikon/symboler.json",
+    "test/b6-handformer-6.test.js"
+   ],
+   "tester": [
+    "test/b6-handformer-6.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": true,
+   "efter": [
+    "K-0147"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T15:26:33.713Z"
+  },
+  {
+   "id": "K-0149",
+   "titel": "B41/B33/B34: avgör de sju öppna rörelsefrågorna med närbild i full storlek",
+   "backlogg": [
+    "B41",
+    "B33",
+    "B34"
+   ],
+   "beskrivning": "K-0137 lämnade sju rader i data/lexikon/symboler.json med en öppen fråga utan backlogg-id (bland annat U+10C953, U+10C954 och U+10C936), eftersom kontaktarket var nedskalat. Rendera ett QA-ark per regel med python3 verktyg/shoot.py UT.png ark <id> eller fil, med cell 240 eller större, och titta en gång per regel och ark enligt docs/arbetsflode.md. Märk raden regel-ok med datum, eller rätta den. Om motorn behöver ändras ska du ge frågan backlogg-id i stället. Logga antalet tittar i produktionslogg.csv, i det format som finns.",
+   "klart_nar": [
+    "Ingen rad i symboler.json har en öppen fråga utan backlogg-id",
+    "Antalet tittar är loggat i produktionslogg.csv"
+   ],
+   "filer": [
+    "data/lexikon/symboler.json",
+    "produktionslogg.csv"
+   ],
+   "tester": [],
+   "storlek_min": 8,
+   "svar": true,
+   "efter": [
+    "K-0148"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T15:26:33.713Z"
   }
  ]
 }

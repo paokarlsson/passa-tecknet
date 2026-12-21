@@ -568,3 +568,53 @@ Testerna var gröna lokalt men CI föll för commit 0f01cf382dd7c25d9ab3e3595172
 Testerna var gröna lokalt men CI föll för commit db8f5b411b18d3bcb177d27f03ca52865972f4dc. Titta på körningen under Actions i GitHub. Main spolas inte fram förrän en senare commit är grön.
 
 **Svar:**
+
+## M-056: B12: ska Hur många? synas innan det finns sifferrecept?
+
+- Från: projektledaren, 2026-12-21 15:26
+- Gäller: B12
+
+Sorten Hur många? går att välja i spelet, men data/tecken.json saknar recept för siffror, så varje runda blir en vanlig runda. Sifferrecepten kräver lexikondumpen. Ska sorten döljas eller märkas Kommer snart tills recepten finns, eller ska den stå kvar som i dag?
+
+**Svar:**
+
+## M-057: Förslag: markera R10 som klar
+
+- Från: projektledaren, 2026-12-21 15:26
+- Gäller: R10
+
+Det som avstämningen saknade är nu på plats: test/r10-lugn.test.js fångar console.error utöver pageerror (rad 63–69). Ikoner, blixt, pop, skak, konfetti, reducerad rörelse och ljud har tester (r10-*.test.js och ljud.test.js), och K-0130 kopplade vibrationen till ljudet.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera R10 status Klar --orsak "…"
+
+**Svar:**
+
+## M-058: Förslag: markera A11 som klar
+
+- Från: projektledaren, 2026-12-21 15:26
+- Gäller: A11
+
+Alla recept med ord har mun. test/a11-munbild-data.test.js kontrollerar det, och K-0131 lade till synonymer för de tecken som har sådana (a11-synonymer-data.test.js).
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera A11 status Klar --orsak "…"
+
+**Svar:**
+
+## M-059: Förslag: markera K8 som klar
+
+- Från: projektledaren, 2026-12-21 15:26
+- Gäller: K8
+
+Enligt K-0134 återstår inget av kriterierna. Det finns sex personer med presentation på personer.html, situationerna inklusive resa och kontrasten är testade (k8-*.test.js), och namnen bokstaveras i Pekningar och personer. Tolkningsfrågan M-002 står kvar hos ägaren.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera K8 status Klar --orsak "…"
+
+**Svar:**
+
+## M-060: CI är rött för 3d1f555
+
+- Från: tåget, 2026-12-21 15:36
+
+Testerna var gröna lokalt men CI föll för commit 3d1f5554697df7454f89137dad7888ffe934c158. Titta på körningen under Actions i GitHub. Main spolas inte fram förrän en senare commit är grön.
+
+**Svar:**
