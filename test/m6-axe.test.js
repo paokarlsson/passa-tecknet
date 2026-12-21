@@ -19,9 +19,7 @@ const ROT = path.join(__dirname, '..');
 
 /** Kända axe-fel per skärm: { regel, skal }. Rättas i app-filerna, inte här. */
 const KANDA_FEL = {
-  start: [
-    { regel: 'target-size', skal: 'Åldersväljaren (#spelaralder-N) i spelarlistan är under 24 px. Rättas i R7-spårets design.css, inte här.' },
-  ],
+  start: [],
   spel: [],
   passa: [],
   vinnare: [],
