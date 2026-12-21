@@ -252,3 +252,54 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera C4 status Kl
 Testerna var gröna lokalt men CI föll för commit 7c4e2d74625ae5f6cec99b24338613b0fed570c6. Titta på körningen under Actions i GitHub. Main spolas inte fram förrän en senare commit är grön.
 
 **Svar:**
+
+## M-025: Förslag: markera H8, H10 och D3 som klara
+
+- Från: projektledaren, 2026-12-21 11:32
+- Gäller: H8, H10, D3
+
+H8 (Vad säger tecknaren?, K-0048 och K-0052), H10 (Pussla meningen, K-0046 och K-0054) och D3 (verb som rör sig mellan platser, K-0050) är byggda som logik och går att spela. Stämmer det, så ändras statusen med node verktyg/prognos.mjs justera <id> status Klar --orsak "…".
+
+**Svar:**
+
+## M-026: D6: låter rytmen och pauserna naturligt?
+
+- Från: projektledaren, 2026-12-21 11:32
+- Gäller: D6
+
+K-0064 lade till pauser och längre slut i meningsformatet. Klart när kräver att pauserna ligger där en tecknare har dem, och det kan bara en tecknare bedöma. Kan någon titta på meningarna i motorn och svara?
+
+**Svar:**
+
+## M-027: Förslag: markera H8 som klar
+
+- Från: projektledaren, 2026-12-21 11:32
+- Gäller: H8
+
+Logik (K-0048) och spelbar sort (K-0052) är levererade.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H8 status Klar --orsak "…"
+
+**Svar:**
+
+## M-028: Förslag: markera H10 som klar
+
+- Från: projektledaren, 2026-12-21 11:32
+- Gäller: H10
+
+Logik (K-0046) och spelbar sort (K-0054) är levererade.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H10 status Klar --orsak "…"
+
+**Svar:**
+
+## M-029: Förslag: markera D3 som klar
+
+- Från: projektledaren, 2026-12-21 11:32
+- Gäller: D3
+
+K-0050 levererade verb som rör sig mellan två platser i meningsformatet.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D3 status Klar --orsak "…"
+
+**Svar:**

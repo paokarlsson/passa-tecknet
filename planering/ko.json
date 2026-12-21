@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 70,
+ "nasta_nr": 79,
  "punkter": [
   {
    "id": "K-0001",
@@ -2736,13 +2736,25 @@
    "efter": [
     "K-0054"
    ],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T11:20:34.495Z",
    "start": "2026-12-21T11:30:14.904Z",
    "spar": 1,
-   "modell": "opus"
+   "modell": "opus",
+   "not": "Fråga eller inte? går nu att välja och spela. Sorten finns i RUNDSORTER i app/sorter.js och väljer en ja/nej-fråga ur data/meningar.json, som tecknas med frågeansikte eller med neutralt ansikte och utan frågande huvud. I app/index.html finns valet och knapparna ja och nej med ett besked efter svaret, app/sw.js precachar app/fragaellerinte.js och test/h9-spel.test.js täcker kriterierna, även i web…",
+   "varv": 47,
+   "usd": 1.0279,
+   "tokens": {
+    "in": 36,
+    "skapad": 65427,
+    "last": 786165,
+    "ut": 17355
+   },
+   "minuter": 4.7,
+   "commit": "055fa95",
+   "slut": "2026-12-21T11:34:55.129Z"
   },
   {
    "id": "K-0064",
@@ -2895,13 +2907,26 @@
    "storlek_min": 6,
    "svar": false,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T11:20:34.495Z",
    "start": "2026-12-21T11:32:20.436Z",
    "spar": 2,
-   "modell": "opus"
+   "modell": "opus",
+   "not": "Jag har lagt till sex nya munformer i MUNFORM i motor/engine.js: spända, spetsade, sammanpressade, tungspets, luftpust och insugna (insugna kinder har ki -1). Om qaMun i motor/qa.html anropas utan namn visar den nu alla former i MUNFORM, och namnen står i docs/receptformat.md. Det nya testet test/c6-munformer.test.js är grönt: det kontrollerar att varje ny form skiljer sig från vila och från alla…",
+   "varv": 28,
+   "usd": 0.3699,
+   "tokens": {
+    "in": 30,
+    "skapad": 22049,
+    "last": 282355,
+    "ut": 6844
+   },
+   "minuter": 4.3,
+   "commit": "354fa03",
+   "kvar": "Insugna kinder syns ännu inte som kinder i närbilden, bara läppformen. motor/render3d.js ritar bara kinder när ki är över 0, och filen låg utanför punkten.",
+   "slut": "2026-12-21T11:36:37.605Z"
   },
   {
    "id": "K-0068",
@@ -2930,10 +2955,25 @@
    "efter": [
     "K-0060"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:20:34.495Z"
+   "skapad": "2026-12-21T11:20:34.495Z",
+   "start": "2026-12-21T11:36:37.608Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Recepten kan nu ha det valfria fältet `arver: \"id\"`. Funktionen `TeckenArv.losUppArv` i motor/signs.js lägger ärvarens fält ovanpå grunden: objekt slås ihop fält för fält, listor ersätts och null tar bort ett fält. Den gör det när recepten laddas, så resten av motorn bara ser färdiga recept. motor/validera.js godtar fältet, löser upp arvet i `valideraAlla` och `delaUpp` och avvisar okänt grundrec…",
+   "varv": 26,
+   "usd": 0.7078,
+   "tokens": {
+    "in": 34,
+    "skapad": 43955,
+    "last": 569278,
+    "ut": 12106
+   },
+   "minuter": 5.7,
+   "commit": "0ff272d",
+   "slut": "2026-12-21T11:42:20.395Z"
   },
   {
    "id": "K-0069",
@@ -2962,10 +3002,315 @@
    "efter": [
     "K-0064"
    ],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:20:34.495Z",
+   "start": "2026-12-21T11:34:55.132Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Jag har lagt till spåret `rollbyte: [{ plats, fran, till }]` i motor/mening.js, och motor/engine.js är orörd. Under spannet vrids överkroppen och blicken mot platsens sida och går tillbaka efteråt, och en okänd plats, ett spann utanför meningen, överlapp eller ett okänt fält ger fel i valideringen. Exempelmeningen mamma-jag-trott ligger i data/meningar.json, spåret beskrivs i docs/meningsformat.m…",
+   "varv": 28,
+   "usd": 0.6825,
+   "tokens": {
+    "in": 26,
+    "skapad": 44144,
+    "last": 426204,
+    "ut": 12202
+   },
+   "minuter": 1.9,
+   "commit": "9dedd9b",
+   "slut": "2026-12-21T11:36:47.846Z"
+  },
+  {
+   "id": "K-0070",
+   "titel": "H12: Svara i tecken går att välja och spela i spelet",
+   "backlogg": [
+    "H12"
+   ],
+   "beskrivning": "Logiken finns i app/svaraitecken.js (test/h12-svara.test.js). Koppla in sorten i spelet på samma sätt som Fråga eller inte? (K-0063) och Vad säger tecknaren? (test/h8-spel.test.js): registrera sorten i app/sorter.js, ladda modulen och visa sorten i app/index.html, och lägg filen i precachen i app/sw.js. Tecknaren ställer frågan, spelaren svarar ja eller nej med huvudet och nästa spelare dömer med två knappar (Rätt/Fel). Utfallet ska meddelas via den befintliga live-regionen.",
+   "klart_nar": [
+    "Sorten Svara i tecken går att välja på startskärmen och en runda går att spela till slut med domarknapparna",
+    "app/svaraitecken.js laddas i app/index.html och finns i FILER i app/sw.js",
+    "test/h12-spel.test.js kontrollerar kopplingen i Node, plus en Playwright-del som hoppas över när webbläsaren saknas, som i test/h8-spel.test.js"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sorter.js",
+    "app/sw.js",
+    "test/h12-spel.test.js"
+   ],
+   "tester": [
+    "test/h12-spel.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0063"
+   ],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:32:53.750Z",
+   "start": "2026-12-21T11:36:47.850Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Jag har kopplat in Svara i tecken i spelet. Sorten finns i Sorter.RUNDSORTER.svaraitecken, går att välja på startskärmen och laddas i app/index.html, där tecknaren ställer frågan och nästa spelare dömer svaret med knapparna Rätt och Fel. Utfallet läses upp via #aterkoppling, app/svaraitecken.js finns i FILER i app/sw.js, och test/h12-spel.test.js testar kopplingen i Node och spelar med Playwright…",
+   "varv": 40,
+   "usd": 0.9614,
+   "tokens": {
+    "in": 34,
+    "skapad": 60864,
+    "last": 773806,
+    "ut": 15980
+   },
+   "minuter": 3.4,
+   "commit": "e3bda89",
+   "slut": "2026-12-21T11:40:09.417Z"
+  },
+  {
+   "id": "K-0071",
+   "titel": "I11: förstoring av en ruta i rutnätet i Pluggkort",
+   "backlogg": [
+    "I11"
+   ],
+   "beskrivning": "Rutnätet 2x2 i Vilket tecken betyder ordet? finns i app/plugg.js (rutnatsAlternativ, rutnatsLista, test/i11-rutnat.test.js, test/i11-plugg.test.js). Det som saknas enligt docs/backlogg.csv (rad I11) är förstoring: varje ruta får en förstoringsknapp (och dubbeltryck) som visar tecknet stort med Se igen och Långsamt, och en stängknapp som går tillbaka till rutnätet med fokus på samma ruta. Knappens tillgängliga namn får inte avslöja svaret (t.ex. 'Förstora tecken A'). Lös också resten från K-0049: de tre prickarna för feedback i ord-tecken-läget ska synas även medan rutnätet visas.",
+   "klart_nar": [
+    "Varje ruta har en förstoringsknapp med namn som inte avslöjar svaret, och dubbeltryck öppnar samma förstoring",
+    "Förstoringen har Se igen, Långsamt och Stäng, och Stäng återställer rutnätet och fokus",
+    "Feedbackprickarna syns medan rutnätet visas",
+    "test/i11-forstoring.test.js täcker detta i Node och med Playwright på 390x844 när webbläsaren finns"
+   ],
+   "filer": [
+    "app/plugg.js",
+    "app/plugg.html",
+    "test/i11-forstoring.test.js"
+   ],
+   "tester": [
+    "test/i11-forstoring.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [],
+   "status": "pagar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:32:53.750Z",
+   "start": "2026-12-21T11:40:09.420Z",
+   "spar": 1,
+   "modell": "opus"
+  },
+  {
+   "id": "K-0072",
+   "titel": "G10: logiken för läget Hemligt uppdrag som en ren modul",
+   "backlogg": [
+    "G10"
+   ],
+   "beskrivning": "Skapa app/hemligt.js som en ren modul i samma stil som app/stafett.js och app/viskleken.js: en lista med minst 20 korta uppdrag (t.ex. 'få någon att resa sig', 'få någon att peka på fönstret') som går att lösa utan röst, dragning av uppdrag med injicerbar slump utan upprepning tills listan är slut, turordning mellan spelare, och poäng när uppdraget lyckas eller avslöjas. Inget DOM-beroende.",
+   "klart_nar": [
+    "app/hemligt.js exporterar funktioner för att starta, dra uppdrag, markera lyckat eller avslöjat och läsa ställningen",
+    "Samma frö ger samma ordning och inget uppdrag upprepas förrän alla dragits",
+    "test/g10-hemligt.test.js täcker gränsfallen (en spelare, slut på uppdrag, avslöjat ger poäng till rätt spelare)"
+   ],
+   "filer": [
+    "app/hemligt.js",
+    "test/g10-hemligt.test.js"
+   ],
+   "tester": [
+    "test/g10-hemligt.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [],
+   "status": "pagar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:32:53.750Z",
+   "start": "2026-12-21T11:42:20.399Z",
+   "spar": 2,
+   "modell": "opus"
+  },
+  {
+   "id": "K-0073",
+   "titel": "P5: logiken för Klassrumsläget som en ren modul",
+   "backlogg": [
+    "P5"
+   ],
+   "beskrivning": "Skapa app/klassrum.js, en ren modul utan DOM: läraren väljer en eller flera kategorier ur data/tecken.json (alla kategorier är öppna, ingen upplåsning), modulen bygger en visningslista i jämn ordning eller blandad med injicerbar slump, och har nästa/förra/hoppa till. Valet av kategorier ska kunna serialiseras till en URL-parameter (t.ex. ?kat=familj,djur) och läsas tillbaka, så att läraren kan dela en länk. Bara tecken med status som får visas i spelet ska tas med, se hur app/spel.js eller app/plugg.js filtrerar.",
+   "klart_nar": [
+    "app/klassrum.js bygger visningslistan från valda kategorier och hoppar över tecken som inte får visas",
+    "Kategorivalet går fram och tillbaka mellan URL-parameter och lista utan förlust",
+    "test/p5-klassrum.test.js täcker tomt val, okänd kategori och bläddring förbi början och slutet"
+   ],
+   "filer": [
+    "app/klassrum.js",
+    "test/p5-klassrum.test.js"
+   ],
+   "tester": [
+    "test/p5-klassrum.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [],
    "status": "redo",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:20:34.495Z"
+   "skapad": "2026-12-21T11:32:53.750Z"
+  },
+  {
+   "id": "K-0074",
+   "titel": "M6: axe-kontroll för granskningsläget och spelets skärmar passa och vinnare",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "test/m6-axe.test.js kör axe på index.html, plugg.html, tycktill.html, om, svarast och personer, men inte på app/granska.html. Lägg till granska.html (listan och ett öppet tecken med kommentarsfält) och, om de saknas, skärmarna passa och vinnare i spelet. Rätta de fel axe hittar i app/granska.html och app/granska.js. Kontrollera också att granskningsläget går att använda med bara tangentbord: godkänn, underkänn och kommentar nås med Tab i rimlig ordning.",
+   "klart_nar": [
+    "test/m6-axe.test.js kör axe på granska.html och får inga fel (hoppar över när webbläsaren saknas, som de andra fallen)",
+    "Passa- och vinnarskärmen i spelet täcks av axe-kontrollen",
+    "Knapparna och kommentarsfältet i granska.html har tillgängliga namn"
+   ],
+   "filer": [
+    "test/m6-axe.test.js",
+    "app/granska.html",
+    "app/granska.js"
+   ],
+   "tester": [
+    "test/m6-axe.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:32:53.750Z"
+  },
+  {
+   "id": "K-0075",
+   "titel": "G11: Viskleken går att välja och spela i spelet",
+   "backlogg": [
+    "G11"
+   ],
+   "beskrivning": "Logiken för Viskleken byggs i app/viskleken.js (K-0066, test/g11-viskleken.test.js). Koppla in den som läge i spelet på samma sätt som Stafett (se test/g4-spel.test.js): ett alternativ i lägesvalet i app/index.html, skriptet laddas, och filen ligger i FILER i app/sw.js. Första spelaren ser tecknet eller meningen, varje spelare lämnar mobilen vidare, och sista spelaren väljer bland alternativ vad det var. Lägg tillståndet i window.__viskleken för testet, som stafetten gör.",
+   "klart_nar": [
+    "Lägesvalet har Viskleken och en runda går att spela till svarsvalet",
+    "app/viskleken.js laddas i app/index.html och finns i FILER i app/sw.js",
+    "test/g11-spel.test.js kontrollerar kopplingen i Node, med en Playwright-del som hoppas över när webbläsaren saknas"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sw.js",
+    "test/g11-spel.test.js"
+   ],
+   "tester": [
+    "test/g11-spel.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0066",
+    "K-0070"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:32:53.750Z"
+  },
+  {
+   "id": "K-0076",
+   "titel": "I11: svara med tryck och bekräfta, och mindre rörelse i rutnätet",
+   "backlogg": [
+    "I11"
+   ],
+   "beskrivning": "Fortsättning på rutnätet i app/plugg.js. Enligt docs/backlogg.csv (rad I11) svarar man genom att trycka på en ruta och sedan bekräfta; rätt ruta blir grön och fel röd, och svaret flyttar kortet i lådschemat som i dag. Med prefers-reduced-motion ska rutorna inte loopa, utan tecknet spelas bara när man trycker på rutan. Saknas WebGL ska kortet falla tillbaka till tecken till ord. Kontrollera vad som redan finns innan du bygger, och komplettera bara det som saknas.",
+   "klart_nar": [
+    "Ett tryck markerar en ruta och en Bekräfta-knapp skickar svaret, med grön och röd markering efter svaret",
+    "Med reducedMotion: reduce loopar inga rutor, och ett tryck spelar tecknet en gång",
+    "Utan WebGL visas tecken till ord i stället för rutnätet",
+    "test/i11-svar.test.js täcker detta i Node och med Playwright när webbläsaren finns"
+   ],
+   "filer": [
+    "app/plugg.js",
+    "app/plugg.html",
+    "test/i11-svar.test.js"
+   ],
+   "tester": [
+    "test/i11-svar.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0071"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:32:53.750Z"
+  },
+  {
+   "id": "K-0077",
+   "titel": "P5: Klassrumsläget som sida för storskärm",
+   "backlogg": [
+    "P5"
+   ],
+   "beskrivning": "Skapa app/klassrum.html som använder app/klassrum.js och tecknaren i motorn (se hur app/plugg.html laddar motorn) för att visa tecknen stort på en storskärm: kategorival med kryssrutor, en stor duk, ordet som går att dölja eller visa, och knapparna Förra, Nästa, Se igen och Långsamt. Piltangenter och mellanslag styr bläddringen. Kategorivalet läses från och skrivs till URL-parametern. Lägg sidan och modulen i FILER i app/sw.js och länka sidan från Om-sidan eller startskärmen bara om det går utan att röra app/index.html (använd app/om.html).",
+   "klart_nar": [
+    "app/klassrum.html visar valda kategoriers tecken och går att bläddra med knappar och piltangenter",
+    "Ordet kan döljas och visas, och ?kat= i adressen förväljer kategorier",
+    "app/klassrum.html och app/klassrum.js finns i FILER i app/sw.js",
+    "test/p5-klassrum-sida.test.js kontrollerar sidan i Node och med Playwright och axe när webbläsaren finns"
+   ],
+   "filer": [
+    "app/klassrum.html",
+    "app/om.html",
+    "app/sw.js",
+    "test/p5-klassrum-sida.test.js"
+   ],
+   "tester": [
+    "test/p5-klassrum-sida.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0073",
+    "K-0075"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:32:53.750Z"
+  },
+  {
+   "id": "K-0078",
+   "titel": "G10: Hemligt uppdrag går att välja och spela i spelet",
+   "backlogg": [
+    "G10"
+   ],
+   "beskrivning": "Koppla in app/hemligt.js som läge i spelet på samma sätt som Stafett (test/g4-spel.test.js): ett alternativ i lägesvalet i app/index.html, skriptet laddas och ligger i FILER i app/sw.js. Den som har turen ser sitt uppdrag i hemlighet (en knapp för att visa och dölja), lägger ner mobilen och försöker få någon att göra det utan röst. Därefter markeras Lyckades eller Avslöjat, och ställningen visas. Lägg tillståndet i window.__hemligt för testet.",
+   "klart_nar": [
+    "Lägesvalet har Hemligt uppdrag och en runda går att spela till ställningen",
+    "Uppdraget syns bara efter ett aktivt tryck och döljs igen",
+    "app/hemligt.js laddas i app/index.html och finns i FILER i app/sw.js",
+    "test/g10-spel.test.js kontrollerar kopplingen i Node, med en Playwright-del som hoppas över när webbläsaren saknas"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sw.js",
+    "test/g10-spel.test.js"
+   ],
+   "tester": [
+    "test/g10-spel.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0072",
+    "K-0077"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T11:32:53.750Z"
   }
  ]
 }
