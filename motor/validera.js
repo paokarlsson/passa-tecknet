@@ -76,7 +76,9 @@
   const MAXTID = 5;
   // B18: tillåtna fält på receptnivå (de fält engine.js läser plus metadata).
   const RECEPTFALT = new Set(['ord', 'mun', 'bryn', 'huvud', 'blick', 'ansikte', 'hander', 'bekvam', 'V', 'variant', 'stegV', 'startV', 'lex', 'avvikelse',
-    'form', 'rikt', 'vrid', 'start', 'steg', 'vaxelvis']);
+    'form', 'rikt', 'vrid', 'start', 'steg', 'vaxelvis', 'tempo']);
+  // B15: tillåtna tempon (samma lista som Tecken.TEMPO).
+  const TEMPON = T.TEMPO || ['lugn', 'snabb', 'betonad'];
   const LEX = /^\d{5}$/;
   const ARRAYFORM = (x) => Array.isArray(x);
   const visa = (v) => (typeof v === 'string' ? "'" + v + "'" : JSON.stringify(v));
@@ -323,6 +325,7 @@
     ansikte('ansikte', r.ansikte);
     if (r.hander !== undefined && r.hander !== 'höger' && r.hander !== 'båda') f('hander', "måste vara 'höger' eller 'båda', fick " + visa(r.hander));
     if (r.bekvam !== undefined) ändligt('bekvam', r.bekvam);
+    if (r.tempo !== undefined && TEMPON.indexOf(r.tempo) < 0) f('tempo', 'okänt tempo ' + visa(r.tempo) + ' (tillåtna: ' + TEMPON.join(', ') + ')');
     if (r.V !== undefined) {
       if (!r.V || typeof r.V !== 'object') f('V', 'måste vara ett objekt');
       else {

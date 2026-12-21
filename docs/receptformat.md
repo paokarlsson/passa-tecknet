@@ -89,6 +89,22 @@ Exempel (påhittade rörelser, inget riktigt tecken):
 Inga tecken i `data/` använder de nya stegen än. Tecken som gör det är ogranskade utkast
 tills döva granskare har godkänt dem.
 
+## Tempo och krympande upprepning (B15)
+
+- **`tempo`** (receptfält, valfritt): `"lugn"`, `"snabb"` eller `"betonad"`. Det verkar i
+  `kompilera` på båda händernas nycklar.
+  - `lugn` sträcker ut slagets tider ×1,3.
+  - `snabb` kortar slagets tider ×0,75.
+  - `betonad` behåller tiderna men lägger en kort paus (0,08 s) först i slaget, ger ett hårdare
+    stopp (easing `in`, full fart in i sista nyckeln) och en längre hållning efter slaget (×1,5).
+  Andra värden ger fel i valideringen och i `kompilera`. Utan `tempo` är tidslinjen exakt som förut.
+- **Krympande upprepning** anges med `krymp` på steget `upprepa` (se B8 ovan): varje nytt varv
+  får (1 − krymp) gånger förra varvets utslag, så sista varvet är minst.
+
+```json
+{ "tempo": "lugn", "steg": [{ "typ": "upprepa", "n": 3, "krymp": 0.3, "steg": [{ "typ": "för", "hall": "ned" }] }] }
+```
+
 ## Tecken i följd (B13)
 
 `Tecken.kedja(recept[], val)` kompilerar flera recept till en tidslinje. Händerna går direkt

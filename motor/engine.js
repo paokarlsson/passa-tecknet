@@ -1221,6 +1221,14 @@
   /** B35: receptet med tvåhandsstegen utbyggda (se tvahandAnalys). */
   function expanderaTvahand(r) { return tvahandAnalys(r).recept; }
 
+  // B15: receptets tempo. faktor skalar slagets tider, paus (s) läggs först i slaget,
+  // stopp är easingen in i sista nyckeln ('in' = full fart in i stoppet) och hall skalar hållningen.
+  const TEMPO = {
+    lugn: { faktor: 1.3, paus: 0, stopp: null, hall: 1 },
+    snabb: { faktor: 0.75, paus: 0, stopp: null, hall: 1 },
+    betonad: { faktor: 1, paus: 0.08, stopp: 'in', hall: 1.5 },
+  };
+
   /** Kompilera ett recept till en tidslinje för båda händerna. */
   function kompilera(r) {
     r = expanderaTvahand(medAnsikte(r));
@@ -1258,10 +1266,26 @@
         return Object.assign(kopia(v0), { t: k.t, mjuk: k.mjuk, W: V.add(v0.W, [f[0], -f[1], -f[2]]) });
       });
     }
+    // B15: tempo skalar slagets tid (lugn, snabb) eller betonar det (paus, hårt stopp, längre hållning).
+    let hallTid = TID.hall;
+    if (r.tempo != null) {
+      if (!Object.prototype.hasOwnProperty.call(TEMPO, r.tempo)) throw new Error('Okänt tempo: ' + r.tempo);
+      const tp = TEMPO[r.tempo];
+      const omTempo = (n) => {
+        if (!n) return n;
+        let ut = n.map((k) => Object.assign({}, k, { t: k.t * tp.faktor }));
+        if (tp.paus) ut = [ut[0], Object.assign({}, ut[0], { t: tp.paus, mjuk: 'io' })].concat(ut.slice(1).map((k) => Object.assign(k, { t: k.t + tp.paus })));
+        if (tp.stopp && ut.length > 2) ut[ut.length - 1].mjuk = tp.stopp;
+        return ut;
+      };
+      hogNycklar = omTempo(hogNycklar);
+      vanNycklar = omTempo(vanNycklar);
+      hallTid = TID.hall * tp.hall;
+    }
     const sistaT = (n) => (n && n.length ? n[n.length - 1].t : 0);
     const slag = Math.max(sistaT(hogNycklar), sistaT(vanNycklar));
     const t0 = TID.paus + TID.fore;
-    const total = t0 + slag + TID.hall + TID.efter + TID.paus;
+    const total = t0 + slag + hallTid + TID.efter + TID.paus;
 
     // C2: handmål i ansiktet följer huvudspåret. Utan huvudspår rörs ingenting.
     const huvudSpar = r.huvud ? byggHuvud(r, t0, slag) : null;
@@ -1276,8 +1300,8 @@
       med(vila, 0, 'io', 0); med(vila, TID.paus, 'io', 0);
       if (nycklar) {
         nycklar.forEach((k, i) => med(k, t0 + k.t, i === 0 ? 'io' : k.mjuk, st));
-        med(nycklar[nycklar.length - 1], t0 + slag + TID.hall, 'io', st);
-        med(vila, t0 + slag + TID.hall + TID.efter, 'io', 0);
+        med(nycklar[nycklar.length - 1], t0 + slag + hallTid, 'io', st);
+        med(vila, t0 + slag + hallTid + TID.efter, 'io', 0);
       }
       med(vila, total, 'io', 0);
       return ut;
@@ -1362,5 +1386,5 @@
 
   // B20: lägen som ett steg kan ta kontakt mot (alla LAGE-nycklar plus den andra handen).
   const kontaktNycklar = Object.freeze(Object.keys(LAGE).concat('andra'));
-  root.Tecken = { fingerSving, FINGERARTER, kontaktNycklar, kompilera, kedja, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, blinkVid, BLINK, huvudVid, frasHuvud, HUVUDLAGE, foljHuvud, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
+  root.Tecken = { fingerSving, FINGERARTER, kontaktNycklar, kompilera, TEMPO: Object.keys(TEMPO), kedja, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, blinkVid, BLINK, huvudVid, frasHuvud, HUVUDLAGE, foljHuvud, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
 })(typeof window !== 'undefined' ? window : globalThis);
