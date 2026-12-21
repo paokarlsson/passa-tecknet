@@ -173,6 +173,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <option value="svaraitecken">Svara i tecken</option>
         <!-- B11: Bokstavera (Sorter.RUNDSORTER.bokstavera): tecknaren stavar ett ord med handalfabetet. -->
         <option value="bokstavera">Bokstavera</option>
+        <!-- B12: Hur många? (Sorter.RUNDSORTER.hurmanga): tecknaren tecknar ett tal, spelaren väljer bland fyra. -->
+        <option value="hurmanga">Hur många?</option>
         <!-- H2: Bara munnen (Sorter.RUNDSORTER.baramunnen): munnen i närbild utan händer. Valet öppnas av
              skriptet först när BaraMunnen.garAttSpela(recept) är true. -->
         <option value="baramunnen" id="sort-baramunnen" disabled hidden>Bara munnen</option>
@@ -354,6 +356,8 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script src="./fragaellerinte.js"></script>
 <script src="./svaraitecken.js"></script>
 <script src="./bokstavera.js"></script>
+<script src="../motor/tal.js"></script>
+<script src="./hurmanga.js"></script>
 <script src="./baramunnen.js"></script>
 <script src="./pussla.js"></script>
 <script src="./vadsager.js"></script>
@@ -570,6 +574,24 @@ function starta() {
     f.bokstavera = { ord: r.ord, bokstaver: r.bokstaver.slice() };
     return true;
   }
+  // B12: Hur många? Alternativen är fyra tal (som text) och f.tecken är det rätta talet, så S.svara
+  // rättar som vanligt. Tecknaren tecknar talets delar efter varandra (t.ex. 24 -> «20», «4») som en
+  // mening utan ansikte, med motor/mening.js. Saknas recept för någon del blir rundan vanlig.
+  function hurMangaMening(tal, delar) {
+    return { id: 'hurmanga-' + tal, svenska: String(tal), tecken: delar.slice() };
+  }
+  /** Gör om frågan till en Hur många?-runda. Returnerar false (vanlig runda) när det inte går. */
+  function gorHurManga(f) {
+    delete f.hurmanga;
+    const s = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.hurmanga ? Sort.RUNDSORTER.hurmanga : null;
+    const r = s && window.Mening && window.Tal ? s.valj(recept, Math.random) : null;
+    if (!r || !Array.isArray(r.alternativ) || r.alternativ.length !== 4 || !Array.isArray(r.delar) || !r.delar.length) return false;
+    try { meningsTidslinje(hurMangaMening(r.tal, r.delar)); } catch (e) { return false; }
+    f.alternativ = r.alternativ.map(String);
+    f.tecken = String(r.tal);
+    f.hurmanga = { tal: r.tal, delar: r.delar.slice() };
+    return true;
+  }
   // H2: Bara munnen. Facit är ett vanligt tecken med mun och alternativen är fyra tecken-id:n (knapparna
   // visar orden), så S.svara rättar som vanligt. Rundan ritas i närbild på munnen utan händer.
   /** Gör om frågan till en Bara munnen-runda. Returnerar false (vanlig runda) när det inte går. */
@@ -700,6 +722,9 @@ function starta() {
       if (m) return meningsTidslinje(m);
     }
     if (f.bokstavera && bokstaveraTl) return bokstaveraTl; // B11: ordet stavas med handalfabetet
+    if (f.hurmanga) { // B12: talets delar tecknas efter varandra
+      try { return meningsTidslinje(hurMangaMening(f.hurmanga.tal, f.hurmanga.delar)); } catch (e) { /* tecknets tidslinje nedan */ }
+    }
     return tidslinjer[ritasTecken(f)];
   }
   /** Tecknet som ritas nu: i en udda-runda det tecken (A–D) som står på tur. */
@@ -1217,6 +1242,8 @@ function starta() {
     if (sortId === 'svaraitecken') gorSvaraITecken(f);
     // B11: med Bokstavera stavar tecknaren ett ord; utan handalfabetet blir rundan vanlig.
     if (sortId === 'bokstavera') gorBokstavera(f);
+    // B12: med Hur många? tecknas ett tal; saknas recept för någon del blir rundan vanlig.
+    if (sortId === 'hurmanga') gorHurManga(f);
     // H2: med Bara munnen visas munnen i närbild utan händer; utan tecken med mun blir rundan vanlig.
     if (sortId === 'baramunnen') gorBaraMunnen(f);
     visaFraga(f);
@@ -1237,7 +1264,7 @@ function starta() {
     // H10: och en pusselrunda som föll tillbaka.
     const info = sortId !== 'vanlig' && (sortId !== 'udda' || f.udda) && (sortId !== 'vadsager' || f.vadsager)
       && (sortId !== 'pussla' || f.pussla) && (sortId !== 'fragaellerinte' || f.fragaellerinte)
-      && (sortId !== 'svaraitecken' || f.svaraitecken) && (sortId !== 'bokstavera' || f.bokstavera) && (sortId !== 'baramunnen' || f.baraMunnen) ? sortInfo(sortId) : null;
+      && (sortId !== 'svaraitecken' || f.svaraitecken) && (sortId !== 'bokstavera' || f.bokstavera) && (sortId !== 'hurmanga' || f.hurmanga) && (sortId !== 'baramunnen' || f.baraMunnen) ? sortInfo(sortId) : null;
     const sortNamn = info ? info.namn : '';
     $('poang-sort').textContent = sortNamn ? `Sort: ${sortNamn}` : '';
     $('poang-sort').hidden = !sortNamn;
@@ -1250,6 +1277,7 @@ function starta() {
       fraga: f.fragaellerinte.fraga, ansikte: JSON.parse(JSON.stringify(f.fragaellerinte.mening.ansikte || [])) } : null;
     window.__svaraitecken = f.svaraitecken ? Object.assign({}, f.svaraitecken) : null;
     window.__baramunnen = f.baraMunnen ? { facit: f.baraMunnen.facit, ord: f.baraMunnen.ord, alternativ: f.alternativ.slice() } : null;
+    window.__hurmanga = f.hurmanga ? { tal: f.hurmanga.tal, delar: f.hurmanga.delar.slice(), alternativ: f.alternativ.slice() } : null;
     window.__bokstavera = f.bokstavera ? { ord: f.bokstavera.ord, bokstaver: f.bokstavera.bokstaver.slice(), alternativ: f.alternativ.slice() } : null;
     // F8: prickarna visas bara när ett enskilt recept ritas (inte i meningsrundor eller Bokstavera).
     if (window.Feedback) $('prickar').hidden = !window.Feedback.spelIndata({ fraga: f, ritas: ritasTecken(f), recept: recept[ritasTecken(f)], tecknare: null });
@@ -1278,7 +1306,7 @@ function starta() {
       // H3: i Udda fågeln heter alternativen A–D (orden skulle avslöja tecknen).
       // H8: i Vad säger tecknaren? är alternativen svenska översättningar.
       // H9: i Fråga eller inte? är alternativen ja och nej.
-      b.textContent = f.bokstavera ? id : f.svaraitecken ? SVARA_TEXT[id] : f.fragaellerinte ? FRAGA_TEXT[id] : f.vadsager ? f.vadsager.svenska[i] : f.udda ? BOKSTAVER[i] : (recept[id].ord || id);
+      b.textContent = f.bokstavera || f.hurmanga ? id : f.svaraitecken ? SVARA_TEXT[id] : f.fragaellerinte ? FRAGA_TEXT[id] : f.vadsager ? f.vadsager.svenska[i] : f.udda ? BOKSTAVER[i] : (recept[id].ord || id);
       if (f.udda) b.setAttribute('aria-label', `Tecken ${BOKSTAVER[i]}`);
       b.dataset.id = id;
       b.addEventListener('click', () => valt(id, b));
@@ -1516,6 +1544,10 @@ function starta() {
       // H2: beskedet säger vilket ord munnen sa.
       a.textContent = res.ratt ? `Rätt! Munnen sa «${recept[res.facit].ord || res.facit}». +${res.poang} p` : `Fel, munnen sa «${recept[res.facit].ord || res.facit}»`;
     }
+    else if (f && f.hurmanga) {
+      // B12: beskedet säger vilket tal som tecknades.
+      a.textContent = res.ratt ? `Rätt! Det var ${f.hurmanga.tal}. +${res.poang} p` : `Fel, det var ${f.hurmanga.tal}`;
+    }
     else if (f && f.bokstavera) {
       // B11: beskedet säger vilket ord som stavades.
       a.textContent = res.ratt ? `Rätt! Det stavades «${f.bokstavera.ord}». +${res.poang} p` : `Fel, det stavades «${f.bokstavera.ord}»`;
@@ -1527,7 +1559,7 @@ function starta() {
     visaBlixt(res.ratt); // R10: kort blixt, ingen vid minskad rörelse
     if (!res.ratt) skaka(); // R10: kortet skakar kort vid fel, inte vid minskad rörelse
     // H8: en meningsrunda har ingen nivå eller lexikonlänk för ett enskilt tecken.
-    if (!(f && (f.vadsager || f.pussla || f.fragaellerinte || f.svaraitecken || f.bokstavera))) { // H10: inte heller en pusselrunda (H9: eller Fråga eller inte?)
+    if (!(f && (f.vadsager || f.pussla || f.fragaellerinte || f.svaraitecken || f.bokstavera || f.hurmanga))) { // H10: inte heller en pusselrunda (H9: eller Fråga eller inte?)
       $('niva-rad').textContent = S.nivaText(omfang, res.facit);
       // F4: länk till lexikonet (ny flik, ingen film bäddas in).
       const lank = S.arUtkast(granskning, res.facit) ? S.lexikonLank(recept[res.facit].lex) : null;
@@ -1725,6 +1757,7 @@ function starta() {
         if (spel.fraga.udda) window.__visning.udda = { visar: uddaVisar, tecken: ritId };
         if (spel.fraga.vadsager || spel.fraga.pussla || spel.fraga.fragaellerinte || spel.fraga.svaraitecken) window.__visning.mening = { id: tl.mening, total: tl.total, t };
         if (spel.fraga.baraMunnen) window.__visning.baraMunnen = { facit: spel.fraga.baraMunnen.facit, ritad: !!val.baraMunnen };
+        if (spel.fraga.hurmanga) window.__visning.hurmanga = { tal: spel.fraga.hurmanga.tal, total: tl.total, t };
         if (spel.fraga.bokstavera) window.__visning.bokstavera = { ord: spel.fraga.bokstavera.ord, total: tl.total, t };
         scen.visa(tl, t, Object.assign(val, undan));
         // H3: när ett av A–C har spelats klart börjar nästa från början.

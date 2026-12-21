@@ -182,7 +182,7 @@
     const x = d || {};
     const f = x.fraga;
     if (!f || typeof f !== 'object') return null;
-    if (f.vadsager || f.pussla || f.fragaellerinte || f.svaraitecken || f.bokstavera) return null;
+    if (f.vadsager || f.pussla || f.fragaellerinte || f.svaraitecken || f.bokstavera || f.hurmanga) return null;
     if (typeof x.ritas !== 'string' || x.ritas.trim() === '') return null;
     const t = x.tecknare;
     let tecknare;

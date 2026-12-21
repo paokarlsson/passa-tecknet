@@ -330,6 +330,33 @@
     try { return B.skapaFraga(alfabet, standardSlump(slump)); } catch (e) { return null; }
   }
 
+  // ---- B12: Hur många? ----
+
+  /** HurManga (app/hurmanga.js): root.HurManga i webbläsaren, require i Node. */
+  function hamtaHurManga() {
+    if (root.HurManga) return root.HurManga;
+    if (typeof require === 'function') {
+      try { return require('./hurmanga.js'); } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  /**
+   * Hur många?: lottar ett tal och fyra tal som alternativ med HurManga.fragaHurManga. recept
+   * (objekt glosa -> recept, som data/tecken.json) avgör om talets delar går att teckna.
+   * Returnerar {tal, delar, alternativ: [fyra tal], ratt} eller null när det inte går
+   * (någon del saknar recept, ingen fråga kan skapas eller app/hurmanga.js saknas).
+   */
+  function hurManga(recept, slump) {
+    const H = hamtaHurManga();
+    if (!H || !recept) return null;
+    try {
+      const f = H.fragaHurManga(standardSlump(slump), { recept });
+      if (!f || f.parkerad || !Array.isArray(f.alternativ) || f.alternativ.length !== 4) return null;
+      return f;
+    } catch (e) { return null; }
+  }
+
   // ---- H2: Bara munnen ----
 
   /** BaraMunnen (app/baramunnen.js): root.BaraMunnen i webbläsaren, require i Node. */
@@ -411,6 +438,14 @@
       beskrivning: 'Tecknaren stavar ett ord med handalfabetet. Välj rätt ord bland fyra.',
       valj: bokstavera,
     }),
+    // B12: app/index.html har 'hurmanga' i sortvalet. valj får recepten; tecknaren tecknar talets
+    // delar efter varandra och spelaren väljer bland fyra tal.
+    hurmanga: Object.freeze({
+      id: 'hurmanga',
+      namn: 'Hur många?',
+      beskrivning: 'Tecknaren tecknar ett tal. Välj rätt tal bland fyra.',
+      valj: hurManga,
+    }),
     // H2: app/index.html har 'baramunnen' i sortvalet (bara när BaraMunnen.garAttSpela). valj får recepten;
     // tecknaren visas i närbild på munnen utan händer och spelaren väljer bland fyra ord.
     baramunnen: Object.freeze({
@@ -426,7 +461,7 @@
     hamtaSort, visningFor, valjSpegelVy, snabbareFart, spelaOm,
     uddaFageln, receptForm, receptLage, vadSagerTecknaren,
     pusslaMeningen, teckenId, fragaEllerInte, svaraITecken, bokstavera,
-    baraMunnen, baraMunnenGarAttSpela,
+    baraMunnen, baraMunnenGarAttSpela, hurManga,
   };
   root.Sorter = Sorter;
   if (typeof module !== 'undefined' && module.exports) module.exports = Sorter;

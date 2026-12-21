@@ -55,6 +55,7 @@ const FILER = [
   '../motor/kontroll.js',
   '../motor/mening.js',
   '../motor/bokstavera.js',
+  '../motor/tal.js',
   '../motor/render3d.js',
   '../motor/vendor/three.module.min.js',
   '../data/tecken.json',
