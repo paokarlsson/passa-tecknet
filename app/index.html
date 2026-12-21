@@ -16,9 +16,10 @@
 #tillbaka-start{display:flex;width:100%}
 .kort h2{font-size:var(--t-2);margin:0 0 var(--s-2)}
 #niva-val{text-align:left}
-/* R6 (sprint 72): antal tecken att lära på pluggkortet, under lägestexten. */
+/* R6 (sprint 72): antal tecken att lära och kort på tur på pluggkortet, under lägestexten. */
 .lageskort.plugg{grid-template-areas:"ikon namn" "ikon text" "ikon antal"}
-.lageantal{grid-area:antal;justify-self:start;margin-top:var(--s-1);padding:0 var(--s-2);font-weight:700;font-size:var(--t-1);background:var(--kort);color:var(--text);border:2px solid var(--black);border-radius:var(--rund-liten)}
+.lagemarken{grid-area:antal;display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-2);margin-top:var(--s-1)}
+.lageantal{padding:0 var(--s-2);font-weight:700;font-size:var(--t-1);background:var(--kort);color:var(--text);border:2px solid var(--black);border-radius:var(--rund-liten)}
 .lageantal[hidden]{display:none}
 /* R6: sidfoten syns bara på startskärmen (och vid laddfel), inte under spelets vyer. */
 body[data-skarm="passa"] .sidfot,body[data-skarm="spelvy"] .sidfot,body[data-skarm="slut"] .sidfot{display:none}
@@ -81,13 +82,10 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #fortsatt-kort{text-align:center;margin-bottom:var(--s-4)}
 #fortsatt-kort p{margin:0 0 var(--s-3);color:var(--text-2)}
 #spelvy{text-align:center}
-#om-data{background:var(--kort);color:var(--text);border:1px solid var(--kant);border-radius:var(--rund-liten);padding:var(--s-2) var(--s-4);margin:0 0 var(--s-4);text-align:left;font-size:var(--t-1)}
 #installningar{margin-top:var(--s-4)}
 #installningar summary{cursor:pointer;font-weight:600;min-height:44px;padding:var(--s-2) 0;box-sizing:border-box}
 #installningar summary .hint{display:block;margin:0;font-weight:400}
 #installningar fieldset{margin:var(--s-2) 0 var(--s-4)}
-#om-data summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:44px;display:flex;align-items:center}
-#om-data p{margin:var(--s-1) 0}
 body:not([data-vy="start"]) .titelblock .emblem{display:none}
 /* R10 (sprint 79): kort blixt över hela skärmen vid rätt (mint) och fel (korall). Tar inte emot klick.
    Svart text på mint och korall ger god kontrast. Beskedet läses upp via #aterkoppling (aria-live). */
@@ -142,7 +140,10 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <span class="lageikon" aria-hidden="true">📚</span>
         <span class="lagenamn">Pluggkort</span>
         <span class="lagetext">Lär dig tecknen i egen takt</span>
-        <span class="lageantal" id="plugg-antal">… tecken att lära</span>
+        <span class="lagemarken">
+          <span class="lageantal" id="plugg-antal">… tecken att lära</span>
+          <span class="lageantal" id="plugg-pa-tur" hidden></span>
+        </span>
       </a>
     </nav>
     </div>
@@ -302,21 +303,9 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 </main>
 <!-- R10: blixten vid rätt och fel; texten är dold för skärmläsare (beskedet står i #aterkoppling). -->
 <div id="blixt" class="blixt" aria-hidden="true" hidden></div>
+<!-- Källor, licens, Om din data, testsidan och versionen står på om.html, så att startskärmen hålls kort. -->
 <footer class="sidfot">
-  <p>Svenskt teckenspråk (STS), inte TAKK. Tecknen är inte granskade av döva teckenspråkslärare än. Appen ersätter inte en kurs eller döva lärare.</p>
-  <p>Tecknen är maskinomvandlade utkast med underlag från <a href="https://teckensprakslexikon.su.se/" target="_blank" rel="noopener">Svenskt teckenspråkslexikon, Stockholms universitet</a>. Teckendatat får användas under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (ingen kommersiell användning).</p>
-  <details id="om-data">
-    <summary>Om din data</summary>
-    <p>Inga konton och ingen server. Appen skickar ingenting från mobilen.</p>
-    <p>Namnen och topplistan sparas bara i den här mobilen. En pågående match sparas i mobilens lagring så att ni kan fortsätta den, och den raderas när matchen är slut.</p>
-  </details>
-  <nav aria-label="Mer om projektet">
-    <a href="./plugg.html" aria-describedby="plugg-pa-tur">Pluggkort – plugga själv</a>
-    <span id="plugg-pa-tur" class="markering" hidden></span>
-    <a href="../motor/">Teckenmotorns testsida</a>
-    <span>Utkast – ogranskade tecken</span>
-    <span>Version <span id="version">utv</span></span>
-  </nav>
+  <p>Svenskt teckenspråk (STS). Tecknen är ogranskade utkast. <a href="./om.html#kallor">Källor och din data</a></p>
 </footer>
 <script src="./paminnelse.js"></script>
 <script>

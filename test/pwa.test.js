@@ -95,7 +95,7 @@ test('bygget stämplar GITHUB_SHA som VERSION i sw.js', () => {
     const sw = fs.readFileSync(path.join(ut, 'sw.js'), 'utf8');
     assert.ok(sw.includes("const VERSION = 'abcdef1';"));
     assert.ok(fs.existsSync(path.join(ut, 'manifest.webmanifest')));
-    assert.ok(fs.readFileSync(path.join(ut, 'index.html'), 'utf8').includes('<span id="version">abcdef1</span>'));
+    assert.ok(fs.readFileSync(path.join(ut, 'om.html'), 'utf8').includes('<span id="version">abcdef1</span>'));
     // Källfilen ska vara orörd.
     assert.ok(fs.readFileSync(path.join(APP, 'sw.js'), 'utf8').includes("const VERSION = 'utv';"));
   } finally {
