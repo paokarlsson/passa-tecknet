@@ -192,6 +192,42 @@
     try { return VS.skapaFraga(meningar, standardSlump(slump)); } catch (e) { return null; }
   }
 
+  // ---- H10: Pussla meningen ----
+
+  /** Pussla (app/pussla.js): root.Pussla i webbläsaren, require i Node. */
+  function hamtaPussla() {
+    if (root.Pussla) return root.Pussla;
+    if (typeof require === 'function') {
+      try { return require('./pussla.js'); } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  /** Tecknets id: strängen själv eller fältet id i ett teckenobjekt. */
+  function teckenId(x) {
+    if (typeof x === 'string') return x;
+    return x && typeof x === 'object' && typeof x.id === 'string' ? x.id : String(x);
+  }
+
+  /**
+   * Pussla meningen: väljer en mening ur meningar (data/meningar.json, lista eller {meningar})
+   * med minst två olika tecken och blandar tecknen med Pussla.blanda. Returnerar
+   * {mening, blandad: [tecken i blandad ordning]} eller null när det inte går
+   * (inga lämpliga meningar eller app/pussla.js saknas). Samma slump ger samma val.
+   */
+  function pusslaMeningen(meningar, slump) {
+    const P = hamtaPussla();
+    if (!P || !meningar) return null;
+    const lista = Array.isArray(meningar) ? meningar : Array.isArray(meningar.meningar) ? meningar.meningar : [];
+    const lampliga = lista.filter((m) => m && Array.isArray(m.tecken)
+      && new Set(m.tecken.map((x) => JSON.stringify(x))).size >= 2);
+    if (lampliga.length === 0) return null;
+    const s = standardSlump(slump);
+    const mening = lampliga[valjIndex(s, lampliga.length)];
+    const fro = Math.floor(s() * 4294967296);
+    return { mening, blandad: P.blanda(mening, fro) };
+  }
+
   /**
    * Sorter som väljer rundans tecken i stället för att ändra visningen. Ligger utanför SORTER
    * eftersom de saknar visning(t, slump); visningen i spelet görs separat.
@@ -213,12 +249,21 @@
       beskrivning: 'Tecknaren tecknar en hel mening. Välj rätt översättning bland fyra.',
       valj: vadSagerTecknaren,
     }),
+    // H10: app/index.html har 'pussla' i sortvalet. valj får meningarna; tecknaren spelar hela
+    // meningen och spelaren lägger tecknen i rätt ordning med knappar (rättas med Pussla.kontrollera).
+    pussla: Object.freeze({
+      id: 'pussla',
+      namn: 'Pussla meningen',
+      beskrivning: 'Tecknaren tecknar en hel mening. Lägg tecknen i rätt ordning.',
+      valj: pusslaMeningen,
+    }),
   });
 
   const Sorter = {
     SORTER, SPEGEL_VYER, START_FART, FORDUBBLING, RUNDSORTER,
     hamtaSort, visningFor, valjSpegelVy, snabbareFart,
     uddaFageln, receptForm, receptLage, vadSagerTecknaren,
+    pusslaMeningen, teckenId,
   };
   root.Sorter = Sorter;
   if (typeof module !== 'undefined' && module.exports) module.exports = Sorter;

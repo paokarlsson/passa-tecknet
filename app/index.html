@@ -149,6 +149,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <option value="udda">Udda fågeln</option>
         <!-- H8: Vad säger tecknaren? (Sorter.RUNDSORTER.vadsager) tecknar en hel mening. -->
         <option value="vadsager">Vad säger tecknaren?</option>
+        <!-- H10: Pussla meningen (Sorter.RUNDSORTER.pussla) tecknar en mening som spelaren ordnar. -->
+        <option value="pussla">Pussla meningen</option>
       </select>
       <p class="hint" id="sort-text"></p>
       <label class="kryss" for="doljUtkast"><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
@@ -294,6 +296,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script src="./statistik.js"></script>
 <script src="./spel.js"></script>
 <script src="./stafett.js"></script>
+<script src="./pussla.js"></script>
 <script src="./vadsager.js"></script>
 <script src="./sorter.js"></script>
 <script src="./ritpaus.js"></script>
@@ -421,6 +424,120 @@ function starta() {
     f.vadsager = { mening: v.mening.id, svenska: v.alternativ.slice(), ratt: v.ratt };
     return true;
   }
+  // H10: Pussla meningen. Frågan får ett enda alternativ 'pussla-ratt' (f.tecken) så att S.svara
+  // rättar som vanligt: rätt ordning svarar 'pussla-ratt', fel ordning 'pussla-fel'.
+  // f.pussla = {mening: id, blandad: [tecken]}; pusslaOrdning är index i blandad i lagd ordning.
+  const PUSSLA_RATT = 'pussla-ratt', PUSSLA_FEL = 'pussla-fel';
+  let pusslaOrdning = [];
+  /** Gör om frågan till en pusselrunda. Returnerar false (vanlig runda) när det inte går. */
+  function gorPussla(f) {
+    const valj = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.pussla ? Sort.RUNDSORTER.pussla.valj : null;
+    const p = valj && window.Mening && window.Pussla ? valj(meningar, Math.random) : null;
+    if (!p || !Array.isArray(p.blandad) || p.blandad.length < 2) { delete f.pussla; return false; }
+    try { meningsTidslinje(p.mening); } catch (e) { delete f.pussla; return false; }
+    f.alternativ = [PUSSLA_RATT];
+    f.tecken = PUSSLA_RATT;
+    f.pussla = { mening: p.mening.id, blandad: p.blandad.slice() };
+    return true;
+  }
+  /** Ordet för ett tecken i meningen (receptets ord, annars id). */
+  function pusselOrd(x) {
+    const id = Sort.teckenId(x);
+    return (recept[id] && recept[id].ord) || id;
+  }
+  /** Bygger pusslet i #svar: din ordning, knappar för tecknen, Ångra och Kolla ordningen. */
+  function visaPussel(f) {
+    pusslaOrdning = [];
+    const svar = $('svar');
+    const rubrik = document.createElement('p');
+    rubrik.className = 'fragetext';
+    rubrik.id = 'pussel-fraga';
+    rubrik.textContent = 'Lägg tecknen i den ordning tecknaren gjorde dem.';
+    const lagd = document.createElement('ol');
+    lagd.id = 'pussel-ordning';
+    lagd.className = 'pussel-ordning';
+    lagd.setAttribute('aria-label', 'Din ordning');
+    lagd.setAttribute('aria-live', 'polite');
+    const bitar = document.createElement('div');
+    bitar.id = 'pussel-bitar';
+    bitar.setAttribute('role', 'group');
+    bitar.setAttribute('aria-labelledby', 'pussel-fraga');
+    f.pussla.blandad.forEach((x, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'svarsknapp';
+      b.textContent = pusselOrd(x);
+      b.dataset.pussla = String(i);
+      b.addEventListener('click', () => laggBit(i));
+      bitar.append(b);
+    });
+    const rad = document.createElement('div');
+    rad.className = 'hjalprad';
+    const angra = document.createElement('button');
+    angra.type = 'button'; angra.id = 'pussel-angra'; angra.className = 'sekundar';
+    angra.textContent = 'Ångra';
+    angra.addEventListener('click', angraBit);
+    const kolla = document.createElement('button');
+    kolla.type = 'button'; kolla.id = 'pussel-kolla'; kolla.className = 'stor';
+    kolla.textContent = 'Kolla ordningen';
+    kolla.addEventListener('click', () => kollaPussel(kolla));
+    rad.append(angra, kolla);
+    svar.append(rubrik, lagd, bitar, rad);
+    uppdateraPussel();
+  }
+  function uppdateraPussel() {
+    const f = spel && spel.fraga;
+    if (!f || !f.pussla) return;
+    const besvarad = f.svarat !== null && f.svarat !== undefined;
+    const lagd = $('pussel-ordning');
+    lagd.replaceChildren(...pusslaOrdning.map((i) => {
+      const li = document.createElement('li');
+      li.textContent = pusselOrd(f.pussla.blandad[i]);
+      return li;
+    }));
+    for (const b of $('pussel-bitar').children) b.disabled = besvarad || pusslaOrdning.includes(Number(b.dataset.pussla));
+    $('pussel-angra').disabled = besvarad || pusslaOrdning.length === 0;
+    $('pussel-kolla').disabled = besvarad || pusslaOrdning.length !== f.pussla.blandad.length;
+    window.__pussla = { mening: f.pussla.mening, blandad: f.pussla.blandad.slice(), ordning: pusslaOrdning.slice() };
+  }
+  function laggBit(i) {
+    if (stafett && stafett.fas !== 'svara') return;
+    if (pusslaOrdning.includes(i)) return;
+    pusslaOrdning.push(i);
+    uppdateraPussel();
+    // Fokus till nästa lediga bit, annars till Kolla ordningen.
+    const nasta = [...$('pussel-bitar').children].find((b) => !b.disabled);
+    (nasta || $('pussel-kolla')).focus({ preventScroll: true });
+  }
+  function angraBit() {
+    pusslaOrdning.pop();
+    uppdateraPussel();
+  }
+  function kollaPussel(knapp) {
+    const f = spel.fraga;
+    if (stafett && stafett.fas !== 'svara') return;
+    if (!f || !f.pussla || f.svarat !== null || pusslaOrdning.length !== f.pussla.blandad.length) return;
+    const m = meningMedId(f.pussla.mening);
+    const ordning = pusslaOrdning.map((i) => f.pussla.blandad[i]);
+    const k = window.Pussla.kontrollera(m, ordning);
+    f.pussla.kontroll = k;
+    valt(k.ratt ? PUSSLA_RATT : PUSSLA_FEL, knapp);
+    uppdateraPussel();
+    // Rätt och fel per plats syns i listan med text, inte bara färg.
+    [...$('pussel-ordning').children].forEach((li, i) => {
+      li.className = k.platser[i] ? 'ratt' : 'fel';
+      const dold = document.createElement('span');
+      dold.className = 'dold';
+      dold.textContent = k.platser[i] ? ' rätt plats' : ' fel plats';
+      li.prepend(ikonSpan(k.platser[i] ? 'ratt' : 'fel'));
+      li.append(dold);
+    });
+  }
+  /** Rätt ordning som text, t.ex. «jag · kaffe · dricka · inte». */
+  function pusselFacit(f) {
+    const m = meningMedId(f.pussla.mening);
+    return m ? m.tecken.map(pusselOrd).join(' · ') : '';
+  }
   /** Meningens tidslinje (motor/mening.js), en gång per mening. Hela recepten, även utkast. */
   function meningsTidslinje(m) {
     if (!meningsTidslinjer[m.id]) meningsTidslinjer[m.id] = window.Mening.tidslinje(m, { recept });
@@ -432,8 +549,8 @@ function starta() {
   }
   /** Tidslinjen som ritas nu: meningen i en vadsager-runda, annars tecknets. */
   function ritasTidslinje(f) {
-    if (f.vadsager) {
-      const m = meningMedId(f.vadsager.mening);
+    if (f.vadsager || f.pussla) { // H10: pusselrundan spelar också hela meningen
+      const m = meningMedId((f.vadsager || f.pussla).mening);
       if (m) return meningsTidslinje(m);
     }
     return tidslinjer[ritasTecken(f)];
@@ -791,6 +908,8 @@ function starta() {
     if (sortId === 'udda') gorUdda(f);
     // H8: med Vad säger tecknaren? tecknas en mening; utan meningar blir rundan vanlig.
     if (sortId === 'vadsager') gorVadSager(f);
+    // H10: med Pussla meningen tecknas en mening som spelaren ordnar; utan meningar blir rundan vanlig.
+    if (sortId === 'pussla') gorPussla(f);
     visaFraga(f);
     spara();
   }
@@ -849,8 +968,9 @@ function starta() {
     sortT = 0; rundSlump = Math.random(); // H4: Spegelns vy lottas en gång per runda
     // H3: en udda-runda som föll tillbaka till vanlig visar ingen sortrad.
     // H8: likaså en vadsager-runda som föll tillbaka.
+    // H10: och en pusselrunda som föll tillbaka.
     const info = sortId !== 'vanlig' && (sortId !== 'udda' || f.udda) && (sortId !== 'vadsager' || f.vadsager)
-      ? sortInfo(sortId) : null;
+      && (sortId !== 'pussla' || f.pussla) ? sortInfo(sortId) : null;
     const sortNamn = info ? info.namn : '';
     $('poang-sort').textContent = sortNamn ? `Sort: ${sortNamn}` : '';
     $('poang-sort').hidden = !sortNamn;
@@ -863,7 +983,9 @@ function starta() {
     bytTecknare(); // K3: ny tecknare för varje tecken
     const svar = $('svar');
     svar.replaceChildren();
-    for (const [i, id] of f.alternativ.entries()) {
+    window.__pussla = null;
+    if (f.pussla) visaPussel(f); // H10: knappar för tecknen i stället för svarsalternativ
+    else for (const [i, id] of f.alternativ.entries()) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'svarsknapp';
@@ -992,7 +1114,9 @@ function starta() {
       for (const sp of spel.spelare) sp.poang = stafett.poang[sp.namn] || 0;
       spel.poang = spel.spelare.reduce((s, x) => s + x.poang, 0);
       const facitText = spel.fraga && spel.fraga.vadsager // H8: meningsrundans rätta översättning
-        ? spel.fraga.vadsager.svenska[spel.fraga.vadsager.ratt] : recept[res.facit].ord;
+        ? spel.fraga.vadsager.svenska[spel.fraga.vadsager.ratt]
+        : spel.fraga && spel.fraga.pussla ? pusselFacit(spel.fraga) // H10: rätt ordning
+          : recept[res.facit].ord;
       stafettText = res.ratt ? `Rätt! +${St.POANG} p till ${vem} och ${till}` : `Fel, det var «${facitText}»`;
       visaStafettFas();
     }
@@ -1035,6 +1159,10 @@ function starta() {
       const rattText = f.vadsager.svenska[f.vadsager.ratt];
       a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel, tecknaren sa «${rattText}»`;
     }
+    else if (f && f.pussla) {
+      // H10: beskedet säger den rätta ordningen.
+      a.textContent = res.ratt ? `Rätt ordning! +${res.poang} p` : `Fel ordning, rätt är «${pusselFacit(f)}»`;
+    }
     else a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel, det var «${recept[res.facit].ord}»`;
     a.prepend(ikonSpan(res.ratt ? 'ratt' : 'fel'));
     a.className = res.ratt ? 'ratt' : 'fel';
@@ -1042,7 +1170,7 @@ function starta() {
     visaBlixt(res.ratt); // R10: kort blixt, ingen vid minskad rörelse
     if (!res.ratt) skaka(); // R10: kortet skakar kort vid fel, inte vid minskad rörelse
     // H8: en meningsrunda har ingen nivå eller lexikonlänk för ett enskilt tecken.
-    if (!(f && f.vadsager)) {
+    if (!(f && (f.vadsager || f.pussla))) { // H10: inte heller en pusselrunda
       $('niva-rad').textContent = S.nivaText(omfang, res.facit);
       // F4: länk till lexikonet (ny flik, ingen film bäddas in).
       const lank = S.arUtkast(granskning, res.facit) ? S.lexikonLank(recept[res.facit].lex) : null;
@@ -1238,7 +1366,7 @@ function starta() {
         if (!!sv.spegel !== !!installningar.vansterhant) val.spegel = true;
         window.__visning = { sort: sortId, spegel: !!val.spegel, vy: val.vy, sortVinkel: sv.vinkel, fart: totFart, sortFart: sv.fart, vansterhant: !!installningar.vansterhant, installningsFart: installningar.fart };
         if (spel.fraga.udda) window.__visning.udda = { visar: uddaVisar, tecken: ritId };
-        if (spel.fraga.vadsager) window.__visning.mening = { id: tl.mening, total: tl.total, t };
+        if (spel.fraga.vadsager || spel.fraga.pussla) window.__visning.mening = { id: tl.mening, total: tl.total, t };
         scen.visa(tl, t, Object.assign(val, undan));
         // H3: när ett av A–C har spelats klart börjar nästa från början.
         if (spel.fraga.udda && t >= slut && uddaVisar < spel.fraga.alternativ.length - 1) {

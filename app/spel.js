@@ -452,7 +452,7 @@
     // En udda-runda (f.udda) gäller handform eller läge, inte igenkänning, och räknas inte.
     // H8: inte heller en meningsrunda (f.vadsager), där f.tecken inte är ett tecken-id.
     const St = root.Statistik;
-    if (!f.udda && !f.vadsager && St && typeof St.registrera === 'function') {
+    if (!f.udda && !f.vadsager && !f.pussla && St && typeof St.registrera === 'function') {
       try { St.registrera(spel.statistikLagring, f.tecken, ratt); } catch (e) { /* statistik är frivillig */ }
     }
     return { ratt, facit: f.tecken, poang };
