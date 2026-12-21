@@ -83,10 +83,45 @@
     return root.TeckenRecept;
   }
 
+  // L6: recepten finns också i en fil per kategori (data/kategorier/<namn>.json, gjorda av
+  // verktyg/dela-tecken.mjs). Signs.laddaKategori(namn) hämtar bara den kategorins fil och
+  // lägger recepten i TeckenRecept. Löftet löses med den kategorins giltiga recept.
+  // Recept som ärver från ett recept i en annan kategori löses mot det som redan är laddat.
+  const hamtad = {};
+  function lasKategori(namn, hamta) {
+    if (typeof namn !== 'string' || !/^[a-z0-9-]+$/.test(namn)) {
+      return Promise.reject(new Error('Ogiltigt kategorinamn: ' + JSON.stringify(namn)));
+    }
+    if (hamtad[namn]) return hamtad[namn];
+    hamtad[namn] = Promise.resolve().then(() => hamta(namn)).then((j) => {
+      const egna = Object.keys(j);
+      const V = root.ReceptValidering;
+      const samlat = Object.assign({}, root.TeckenRecept || {}, j);
+      let giltiga, fel, varningar = [];
+      if (V && typeof V.delaUpp === 'function') {
+        ({ giltiga, fel, varningar } = V.delaUpp(samlat));
+        varningar = varningar || [];
+      } else {
+        const r = losUppArv(samlat);
+        giltiga = r.recept; fel = r.fel;
+      }
+      const ar = (rad) => egna.some((id) => rad.indexOf(id + ':') === 0);
+      const nya = {};
+      for (const id of egna) if (Object.prototype.hasOwnProperty.call(giltiga, id)) nya[id] = giltiga[id];
+      root.TeckenRecept = Object.assign(root.TeckenRecept || {}, nya);
+      root.TeckenFel = (root.TeckenFel || []).concat(fel.filter(ar));
+      root.TeckenVarningar = (root.TeckenVarningar || []).concat(varningar.filter(ar));
+      return nya;
+    }).catch((e) => { delete hamtad[namn]; throw e; });
+    return hamtad[namn];
+  }
+
   if (typeof window === 'undefined') {
     // Node: läs filen direkt. validera.js krävs inte här, men används om den är laddad.
     sortera(require('../data/tecken.json'));
     root.TeckenLaddning = Promise.resolve(root.TeckenRecept);
+    // Node: require av just den kategorins fil.
+    root.Signs = { laddaKategori: (namn) => lasKategori(namn, (n) => require('../data/kategorier/' + n + '.json')) };
     return;
   }
 
@@ -116,6 +151,13 @@
   // Webbläsaren: hämta relativt till skriptets egen adress (motor/ och data/ ligger sida vid sida).
   const bas = (document.currentScript && document.currentScript.src) || location.href;
   const url = new URL('../data/tecken.json', bas);
+  root.Signs = {
+    laddaKategori: (namn) => lasKategori(namn, (n) =>
+      fetch(new URL('../data/kategorier/' + n + '.json', bas)).then((r) => {
+        if (!r.ok) throw new Error('Kunde inte läsa kategorin ' + n + ': ' + r.status);
+        return r.json();
+      })),
+  };
   root.TeckenLaddning = fetch(url)
     .then((r) => {
       if (!r.ok) throw new Error('Kunde inte läsa recepten: ' + r.status);

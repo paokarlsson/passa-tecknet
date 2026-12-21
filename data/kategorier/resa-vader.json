@@ -1,0 +1,968 @@
+{
+ "bil": {
+  "ord": "bil",
+  "lex": "02158",
+  "mun": {
+   "segment": [
+    "bilabial",
+    {
+     "form": "utdragen",
+     "styrka": 0.7,
+     "vikt": 1.2
+    },
+    {
+     "form": "glipa",
+     "vikt": 0.8
+    }
+   ],
+   "start": -0.08,
+   "langd": 0.62
+  },
+  "hander": "båda",
+  "vaxelvis": true,
+  "form": "knuten",
+  "rikt": [
+   "vänster",
+   "upp",
+   "upp"
+  ],
+  "vrid": "in",
+  "start": {
+   "lage": "neutral",
+   "flytt": [
+    -0.055,
+    0.03,
+    -0.03
+   ]
+  },
+  "steg": [
+   {
+    "typ": "för",
+    "hall": "upp",
+    "langd": 0.04,
+    "tid": 0.15
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "hall": "ned",
+      "langd": 0.08,
+      "tid": 0.25
+     },
+     {
+      "typ": "för",
+      "hall": "upp",
+      "langd": 0.08,
+      "tid": 0.25
+     }
+    ]
+   },
+   {
+    "typ": "för",
+    "hall": "ned",
+    "langd": 0.04,
+    "tid": 0.15
+   }
+  ]
+ },
+ "resa": {
+  "ord": "resa",
+  "lex": "04403",
+  "form": "dubbelkrok",
+  "rikt": "upp",
+  "vrid": "in",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "fram"
+   },
+   {
+    "typ": "båge",
+    "hall": "upp",
+    "bukt": "upp",
+    "langd": 0.12,
+    "tid": 0.4
+   },
+   {
+    "typ": "slå",
+    "hall": "fram",
+    "grader": 40,
+    "tid": 0.22
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "buss": {
+  "ord": "buss",
+  "lex": "01176",
+  "form": "vinkel",
+  "rikt": "upp",
+  "vrid": "vänster",
+  "V": {
+   "form": "vinkel",
+   "rikt": "upp",
+   "vrid": "vänster",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "kontakt": "andra"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "fram"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "tåg": {
+  "ord": "tåg",
+  "lex": "04408",
+  "form": "dubbelkrok",
+  "rikt": "fram",
+  "vrid": "upp",
+  "V": {
+   "form": "flat",
+   "rikt": "fram",
+   "vrid": "upp",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "kontakt": "andra"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.15,
+      "hall": "fram"
+     },
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.15,
+      "hall": "in"
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "regn": {
+  "ord": "regn",
+  "lex": "01720",
+  "form": "klo",
+  "rikt": "fram",
+  "vrid": "ned",
+  "V": {
+   "form": "klo",
+   "rikt": "fram",
+   "vrid": "ned",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "langd": 0.06,
+      "tid": 0.3,
+      "hall": "ned"
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "snö": {
+  "ord": "snö",
+  "lex": "01930",
+  "form": "knuten",
+  "rikt": "fram",
+  "vrid": "ned",
+  "V": {
+   "form": "knuten",
+   "rikt": "fram",
+   "vrid": "upp",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "kontakt": "andra"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "hall": "fram",
+      "langd": 0.04,
+      "tid": 0.15
+     },
+     {
+      "typ": "kontakt",
+      "kontakt": "andra",
+      "tid": 0.15
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "cykel": {
+  "ord": "cykel",
+  "lex": "11733",
+  "form": "krokfinger",
+  "rikt": "fram",
+  "vrid": "ned",
+  "V": {
+   "form": "krokfinger",
+   "rikt": "fram",
+   "vrid": "ned",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "slå",
+      "hall": "ned",
+      "grader": 40,
+      "tid": 0.22
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "väg": {
+  "ord": "väg",
+  "lex": "00588",
+  "form": "flat",
+  "rikt": "fram",
+  "vrid": "vänster",
+  "V": {
+   "form": "flat",
+   "rikt": "fram",
+   "vrid": "vänster",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "fram"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "semester": {
+  "ord": "semester",
+  "lex": "00676",
+  "form": "flat",
+  "rikt": "fram",
+  "vrid": "ned",
+  "V": {
+   "form": "flat",
+   "rikt": "fram",
+   "vrid": "ned",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "in"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "åska": {
+  "ord": "åska",
+  "lex": "08097",
+  "form": "pek",
+  "rikt": "upp",
+  "vrid": "fram",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": [
+     "ned",
+     "höger"
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "biljett": {
+  "ord": "biljett",
+  "lex": "02404",
+  "form": "tum",
+  "rikt": "vänster",
+  "vrid": "in",
+  "V": {
+   "form": "flat",
+   "rikt": "fram",
+   "vrid": "upp",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "vänster"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "strand": {
+  "ord": "strand",
+  "lex": "00846",
+  "form": "fyra",
+  "rikt": "vänster",
+  "vrid": "ned",
+  "V": {
+   "form": "flat",
+   "rikt": "vänster",
+   "vrid": "in",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "kontakt": "andra"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "höger",
+    "fingrar": "spela"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "berg": {
+  "ord": "berg",
+  "lex": "02089",
+  "form": "knuten",
+  "rikt": "fram",
+  "vrid": "ned",
+  "V": {
+   "form": "knuten",
+   "rikt": "fram",
+   "vrid": "upp",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "höger"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "sjö": {
+  "ord": "sjö",
+  "lex": "00105",
+  "form": "vinkel",
+  "rikt": "upp",
+  "vrid": "vänster",
+  "start": {
+   "kontakt": "haka",
+   "lyft": 0.04
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "fram"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "skog": {
+  "ord": "skog",
+  "lex": "03191",
+  "form": "pek",
+  "rikt": "upp",
+  "vrid": "vänster",
+  "V": {
+   "form": "pek",
+   "rikt": "upp",
+   "vrid": "vänster",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.06,
+    "tid": 0.3,
+    "hall": "upp"
+   },
+   {
+    "typ": "vrid",
+    "till": "fram",
+    "tid": 0.25
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "hamn": {
+  "ord": "hamn",
+  "lex": "00475",
+  "form": "flat",
+  "rikt": "fram",
+  "vrid": "ned",
+  "V": {
+   "form": "flat",
+   "rikt": "fram",
+   "vrid": "vänster",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "vänster"
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "andra",
+    "tid": 0.45
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "måne": {
+  "ord": "måne",
+  "lex": "05667",
+  "form": "flat",
+  "rikt": "upp",
+  "vrid": "vänster",
+  "start": {
+   "lage": "näsa"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "ned"
+   },
+   {
+    "typ": "båge",
+    "hall": "vänster",
+    "bukt": "upp",
+    "langd": 0.12,
+    "tid": 0.4
+   },
+   {
+    "typ": "slå",
+    "hall": "vänster",
+    "grader": 40,
+    "tid": 0.22
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "stjärna": {
+  "ord": "stjärna",
+  "lex": "03195",
+  "form": "pek",
+  "rikt": "upp",
+  "vrid": "vänster",
+  "V": {
+   "form": "pek",
+   "rikt": "upp",
+   "vrid": "vänster",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "tvahand": "divergera"
+   },
+   {
+    "typ": "form",
+    "till": "spret",
+    "tid": 0.2
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
+   "granskad": false
+  }
+ },
+ "land": {
+  "ord": "land",
+  "lex": "00416",
+  "form": "flat",
+  "rikt": "fram",
+  "vrid": "upp",
+  "V": {
+   "form": "flat",
+   "rikt": "vänster",
+   "vrid": "upp",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "vänster"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "tunnelbana": {
+  "ord": "tunnelbana",
+  "lex": "03456",
+  "form": "L",
+  "rikt": "vänster",
+  "vrid": "in",
+  "V": {
+   "form": "flat",
+   "rikt": "vänster",
+   "vrid": "ned",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "fram"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "utomlands": {
+  "ord": "utomlands",
+  "lex": "12118",
+  "form": "krokfinger",
+  "rikt": "fram",
+  "vrid": "ned",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "langd": 0.12,
+      "tid": 0.3,
+      "hall": [
+       "höger",
+       "ned"
+      ]
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "bro": {
+  "ord": "bro",
+  "lex": "03756",
+  "form": "matt",
+  "rikt": "upp",
+  "vrid": "vänster",
+  "V": {
+   "form": "matt",
+   "rikt": "upp",
+   "vrid": "vänster",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "fram"
+   },
+   {
+    "typ": "båge",
+    "hall": "upp",
+    "bukt": "upp",
+    "langd": 0.12,
+    "tid": 0.4
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  }
+ },
+ "åka": {
+  "ord": "åka",
+  "lex": "04036",
+  "form": "N",
+  "rikt": "fram",
+  "vrid": "ned",
+  "V": {
+   "form": "N",
+   "rikt": "fram",
+   "vrid": "ned",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "fram"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
+   "granskad": false
+  }
+ },
+ "kust": {
+  "ord": "kust",
+  "lex": "00272",
+  "form": "flat",
+  "rikt": "vänster",
+  "vrid": "in",
+  "V": {
+   "form": "flat",
+   "rikt": "vänster",
+   "vrid": "in",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "kontakt": "andra"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "hall": "höger"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
+   "granskad": false
+  }
+ }
+}

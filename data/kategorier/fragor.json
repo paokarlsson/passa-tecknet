@@ -1,0 +1,119 @@
+{
+ "var": {
+  "ord": "var",
+  "lex": "02847",
+  "form": "pek",
+  "rikt": "upp",
+  "vrid": "fram",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "slå",
+      "hall": "vänster",
+      "grader": 40,
+      "tid": 0.22
+     },
+     {
+      "typ": "slå",
+      "hall": "höger",
+      "grader": 40,
+      "tid": 0.22
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "vad": {
+  "ord": "vad",
+  "lex": "00644",
+  "form": "flat",
+  "rikt": "fram",
+  "vrid": "upp",
+  "V": {
+   "form": "flat",
+   "rikt": "fram",
+   "vrid": "upp",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "tvahand": "konvergera"
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "tvahand": "divergera"
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "tvahand": "konvergera"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "vem": {
+  "ord": "vem",
+  "lex": "00123",
+  "form": "flat",
+  "rikt": "upp",
+  "vrid": "in",
+  "start": {
+   "kontakt": "haka",
+   "lyft": 0.04
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "form",
+      "till": "vinkel",
+      "tid": 0.4
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ }
+}
