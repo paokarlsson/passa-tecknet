@@ -28,6 +28,9 @@ const KANDA_FEL = {
   plugglista: [],
   pluggkort: [],
   tycktill: [],
+  om: [],
+  svarast: [],
+  personer: [],
 };
 
 const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
@@ -178,6 +181,25 @@ test('N1: tycktill.html (formuläret Tyck till) klarar axe', async (t) => {
   await korAxe(sida, 'tycktill');
   await sida.context().close();
 });
+
+// K-0062: de övriga sidorna Om, Svåraste tecknen och Möt tecknarna.
+const OVRIGA = [
+  { namn: 'om', url: '/app/om.html', vanta: '#om' },
+  { namn: 'svarast', url: '/app/svarast.html', vanta: '#svarast' },
+  { namn: 'personer', url: '/app/personer.html', vanta: '#personlista li, #personfel:not([hidden])' },
+];
+
+for (const s of OVRIGA) {
+  test(`M6: ${s.url.slice(5)} klarar axe`, async (t) => {
+    if (skal) return t.skip(skal);
+    const sida = await nySida();
+    await sida.goto(bas + s.url);
+    await sida.waitForSelector(s.vanta, { timeout: 8000 });
+    await sida.waitForTimeout(400);
+    await korAxe(sida, s.namn);
+    await sida.context().close();
+  });
+}
 
 test('I10: plugg-sidan nämner inte Teckna själv utanför kommentarer', () => {
   const html = fs.readFileSync(path.join(ROT, 'app', 'plugg.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');

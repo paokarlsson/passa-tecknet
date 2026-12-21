@@ -146,6 +146,23 @@ for (const lage of LAGEN) {
   }
 }
 
+// K-0062: Om, Svåraste tecknen och Möt tecknarna har ingen vågrät scroll i 320 px.
+const OVRIGA = [
+  { namn: 'om', url: '/app/om.html', vanta: '#om' },
+  { namn: 'svarast', url: '/app/svarast.html', vanta: '#svarast' },
+  { namn: 'personer', url: '/app/personer.html', vanta: '#personlista li, #personfel:not([hidden])' },
+];
+
+for (const s of OVRIGA) {
+  test(`M6: ${s.namn} i 320x640 har ingen vågrät scroll`, async (t) => {
+    if (skal) return t.skip(skal);
+    const sida = await oppna(LAGEN[0], s);
+    const m = await matScroll(sida);
+    await sida.context().close();
+    assert.ok(m.scrollWidth <= m.clientWidth, `${s.namn}: scrollWidth ${m.scrollWidth} > clientWidth ${m.clientWidth}; utanför: ${m.utanfor.join(', ')}`);
+  });
+}
+
 test('M6: övningskortet i plugg i 320 px har ingen vågrät scroll och stora klickytor', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await oppna(LAGEN[0], SIDOR[1]);
