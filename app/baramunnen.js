@@ -5,8 +5,11 @@
  *
  *   BaraMunnen.ANTAL_ALTERNATIV                -> 4
  *   BaraMunnen.MIN_TECKEN                      -> 4 (tecken med mun som krävs för att sorten ska gå att spela)
- *   BaraMunnen.medMun(tecken)                  -> [{ id, ord, kategori }] bara tecken med mun
- *   BaraMunnen.garAttSpela(tecken)             -> true om minst 4 tecken i urvalet har mun
+ *   BaraMunnen.medMun(tecken)                  -> [{ id, ord, kategori, mun, synonymer }] bara tecken med mun
+ *   BaraMunnen.garAttSpela(tecken)             -> true om minst 4 tecken har mun och minst ett facit har
+ *                                                 3 felsvar med annan mun och annat ord/synonym
+ *                                                 (felsvar med samma mun eller samma ord/synonym, skiftläge
+ *                                                 och blanksteg oviktiga, väljs aldrig)
  *   BaraMunnen.kort(tecken, slump?, facit?)    -> { facit: { id, ord }, alternativ: [{ id, ord }] }
  *                                                 ett rätt och tre felsvar, blandade. Felsvaren har
  *                                                 också mun, helst ur samma kategori som facit.
@@ -32,16 +35,18 @@
     return true;
   }
 
+  function synonymerAv(x) { return Array.isArray(x.synonymer) ? x.synonymer : []; }
+
   function lista(tecken) {
     if (Array.isArray(tecken)) {
       return tecken
         .filter((x) => x && typeof x === 'object' && x.id !== undefined)
-        .map((x) => ({ id: String(x.id), ord: x.ord !== undefined ? String(x.ord) : String(x.id), kategori: x.kategori || null, mun: x.mun }));
+        .map((x) => ({ id: String(x.id), ord: x.ord !== undefined ? String(x.ord) : String(x.id), kategori: x.kategori || null, mun: x.mun, synonymer: synonymerAv(x) }));
     }
     if (tecken && typeof tecken === 'object') {
       return Object.keys(tecken).map((id) => {
         const r = tecken[id] || {};
-        return { id, ord: r.ord !== undefined ? String(r.ord) : id, kategori: r.kategori || null, mun: r.mun };
+        return { id, ord: r.ord !== undefined ? String(r.ord) : id, kategori: r.kategori || null, mun: r.mun, synonymer: synonymerAv(r) };
       });
     }
     return [];
@@ -51,10 +56,44 @@
     const sedda = new Set();
     return lista(tecken)
       .filter((x) => harMun(x.mun) && !sedda.has(x.id) && sedda.add(x.id))
-      .map((x) => ({ id: x.id, ord: x.ord, kategori: x.kategori }));
+      .map((x) => ({ id: x.id, ord: x.ord, kategori: x.kategori, mun: x.mun, synonymer: x.synonymer }));
   }
 
-  function garAttSpela(tecken) { return medMun(tecken).length >= MIN_TECKEN; }
+  // JSON med sorterade nycklar, så att samma mun ger samma text oavsett nyckelordning.
+  function stabil(v) {
+    if (Array.isArray(v)) return '[' + v.map(stabil).join(',') + ']';
+    if (v && typeof v === 'object') {
+      return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + stabil(v[k])).join(',') + '}';
+    }
+    return JSON.stringify(v);
+  }
+
+  function ordSet(x) {
+    return [x.ord].concat(x.synonymer || [])
+      .filter((o) => typeof o === 'string' && o.trim())
+      .map((o) => o.trim().toLowerCase());
+  }
+
+  // Förberäknar munnyckel och ordlista per tecken.
+  function forbered(tecken) {
+    return medMun(tecken).map((x) => Object.assign({}, x, { nyckel: stabil(x.mun), ordlista: ordSet(x) }));
+  }
+
+  // Felsvar som går att skilja från facit: annan mun (annars omöjligt att besvara) och inget delat
+  // ord eller synonym (A11).
+  function skiljbara(ratt, ovriga) {
+    const m = new Set(ratt.ordlista);
+    return ovriga.filter((x) => x.id !== ratt.id && x.nyckel !== ratt.nyckel && !x.ordlista.some((o) => m.has(o)));
+  }
+
+  function spelbara(f) {
+    return f.filter((x) => skiljbara(x, f).length >= ANTAL_ALTERNATIV - 1);
+  }
+
+  function garAttSpela(tecken) {
+    const f = forbered(tecken);
+    return f.length >= MIN_TECKEN && spelbara(f).length > 0;
+  }
 
   function blanda(l, slump) {
     for (let i = l.length - 1; i > 0; i--) {
@@ -66,17 +105,20 @@
 
   function kort(tecken, slump, facit) {
     const s = typeof slump === 'function' ? slump : Math.random;
-    const mun = medMun(tecken);
+    const mun = forbered(tecken);
     if (mun.length < MIN_TECKEN) throw new Error('Bara munnen kräver minst ' + MIN_TECKEN + ' tecken med mun');
     let ratt;
     if (facit === undefined || facit === null) {
-      ratt = mun[Math.min(mun.length - 1, Math.floor(s() * mun.length))];
+      const mojliga = spelbara(mun);
+      if (!mojliga.length) throw new Error('Bara munnen kräver minst ' + (ANTAL_ALTERNATIV - 1) + ' felsvar med annan mun och annat ord');
+      ratt = mojliga[Math.min(mojliga.length - 1, Math.floor(s() * mojliga.length))];
     } else {
       const id = String((typeof facit === 'object') ? facit.id : facit);
       ratt = mun.find((x) => x.id === id);
       if (!ratt) throw new Error('Facit saknar mun: ' + id);
     }
-    const ovriga = mun.filter((x) => x.id !== ratt.id);
+    const ovriga = skiljbara(ratt, mun);
+    if (ovriga.length < ANTAL_ALTERNATIV - 1) throw new Error('Bara munnen kräver minst ' + (ANTAL_ALTERNATIV - 1) + ' felsvar med annan mun och annat ord för ' + ratt.id);
     const samma = blanda(ovriga.filter((x) => ratt.kategori !== null && x.kategori === ratt.kategori), s);
     const andra = blanda(ovriga.filter((x) => !(ratt.kategori !== null && x.kategori === ratt.kategori)), s);
     const fel = samma.concat(andra).slice(0, ANTAL_ALTERNATIV - 1);
