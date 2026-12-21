@@ -130,16 +130,18 @@ test('pluggvyn: finns den använder den samma märke och lexikonlänk som spelvy
     .filter(([, t]) => /Pluggkort|id="plugg/i.test(t) && /document\.|id="/.test(t))
     // Möt tecknarna (K8, app/personer.html) visar inga tecken, bara personerna, och nämner
     // Pluggkort bara i länkar. Märket Utkast i sidfoten kontrolleras där i stället.
-    .filter(([f]) => !/personer\.html$/.test(f));
+    // Om-sidan (M6, app/om.html) är likadan: inga tecken, Pluggkort bara i en länk.
+    .filter(([f]) => !/(personer|om)\.html$/.test(f));
   for (const [f, t] of plugg) {
     assert.match(t, /arUtkast\(/, f + ': pluggvyn saknar utkastmärket');
     assert.match(t, /lexikonLank\(/, f + ': pluggvyn saknar lexikonlänken');
     assert.match(t, /utkastmarke/, f + ': pluggvyn saknar märket Utkast');
   }
-  const personer = appFiler().find(([f]) => /personer\.html$/.test(f));
-  if (personer) {
-    assert.match(personer[1], /class="utkastmarke">Utkast</, 'personer.html: sidfoten saknar märket Utkast');
-    assert.doesNotMatch(personer[1], /tecken\.json/, 'personer.html visar tecken och måste då ha arUtkast och lexikonLank');
+  for (const namn of ['personer.html', 'om.html']) {
+    const sida = appFiler().find(([f]) => path.basename(f) === namn);
+    if (!sida) continue;
+    assert.match(sida[1], /class="utkastmarke">Utkast</, namn + ': sidfoten saknar märket Utkast');
+    assert.doesNotMatch(sida[1], /tecken\.json/, namn + ' visar tecken och måste då ha arUtkast och lexikonLank');
   }
   // Hjälparna som pluggvyn ska använda exporteras från spel.js.
   for (const fn of ['arUtkast', 'lexikonLank', 'filtreraUtkast']) assert.strictEqual(typeof S[fn], 'function', fn);

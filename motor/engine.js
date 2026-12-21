@@ -1415,15 +1415,18 @@
     const kroppSpar = byggKropp(r, t0, slag);
     const H = spar(hogNycklar, 1, styrka), Vs = spar(vanNycklar, -1, vanR && vanR.bekvam != null ? vanR.bekvam : styrka);
     if (r.kropp) { H.kropp = kroppSpar; H.sida = 1; Vs.kropp = kroppSpar; Vs.sida = -1; }
-    return {
+    const tl = {
       ord: r.ord, total, slagStart: t0, slagSlut: t0 + slag,
       H, V: Vs,
       mun: byggMun(r, t0, slag),
       bryn: byggBryn(r, t0, slag),
       huvud: huvudSpar || byggHuvud(r, t0, slag),
       blick: byggBlick(r, t0, slag),
-      kropp: kroppSpar,
     };
+    // Kroppsspåret finns bara när receptet har kropp, så att recept utan kropp ger samma
+    // tidslinje som före C5 (snapshoten och nyckelfixturerna). kroppVid ger neutralt utan spår.
+    if (r.kropp) tl.kropp = kroppSpar;
+    return tl;
   }
 
   const MJUK = {
@@ -1492,9 +1495,10 @@
       delar.push({ ord: k.ord, start: a + forskj, slagStart: k.slagStart + forskj, slagSlut: k.slagSlut + forskj });
       slut = b + forskj;
     });
-    if (lista.some((r) => r.kropp)) { ut.H.kropp = ut.kropp; ut.H.sida = 1; ut.V.kropp = ut.kropp; ut.V.sida = -1; }
+    const medKropp = lista.some((r) => r.kropp);
+    if (medKropp) { ut.H.kropp = ut.kropp; ut.H.sida = 1; ut.V.kropp = ut.kropp; ut.V.sida = -1; }
     return {
-      kropp: ut.kropp,
+      ...(medKropp ? { kropp: ut.kropp } : {}),
       ord: delarK.map((k) => k.ord).join(' '), total: slut,
       slagStart: delar[0].slagStart, slagSlut: delar[sist].slagSlut, overgang: ov, delar,
       H: ut.H, V: ut.V, mun: ut.mun, bryn: ut.bryn, huvud: ut.huvud, blick: ut.blick,
