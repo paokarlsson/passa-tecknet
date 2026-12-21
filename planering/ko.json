@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 150,
+ "nasta_nr": 153,
  "punkter": [
   {
    "id": "K-0001",
@@ -6254,22 +6254,23 @@
    "efter": [
     "K-0134"
    ],
-   "status": "pagar",
-   "forsok": 1,
+   "status": "struken",
+   "forsok": 2,
    "kalla": "projektledare",
    "skapad": "2026-12-21T15:12:17.838Z",
    "modell": "sonnet",
-   "not": "Grinden: RÖTT: 1 av 590 föll (105 s) - B22: ingen fil i repot är en film eller ett foto (mp4/webm/mov/m4v/jpg/jpeg/gif) (test/integritet.test.js:204:1): filmer eller foton i repot: out/regelark/del0.jpg, out/regelark/del1.jpg, out/regelark/del2.jpg, out/regelark/del3.jpg, out/regelark/del4.jpg, out/regelark/kontaktark-rorelse.jpg, out/regelark/kontaktark-rorelse2.jpg + actual - expected + [ + 'out/regelark/del0.jpg', + 'out/regelark/del1.jpg', + 'out/regelark/del2.jpg', + 'out/regelark/del3.jpg', + 'out/regelark/del4.jpg', + 'out/rege…",
-   "varv": 31,
-   "usd": 1.1227,
+   "not": "Struken av projektledare: Misslyckad ihop med annat: delad i spelvy/passa och i vinnarskärm plus feedback med felsökning av klicket som fick timeout.",
+   "varv": 71,
+   "usd": 2.4664,
    "tokens": {
-    "in": 32,
-    "skapad": 86643,
-    "last": 1104166,
-    "ut": 15505
+    "in": 76,
+    "skapad": 182876,
+    "last": 2772871,
+    "ut": 32856
    },
    "start": "2026-12-21T15:37:29.206Z",
-   "spar": 1
+   "spar": 1,
+   "slut": "2026-12-21T15:50:48.444Z"
   },
   {
    "id": "K-0141",
@@ -6500,13 +6501,26 @@
    "storlek_min": 10,
    "svar": true,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T15:26:33.713Z",
    "start": "2026-12-21T15:44:21.675Z",
    "spar": 2,
-   "modell": "opus"
+   "modell": "opus",
+   "not": "tupp och flyg fanns redan i HANDFORM. Jag lade till rakMatt i motor/engine.js som ett eget objekt med samma värden som den befintliga mattRak. De tre symbolerna i data/lexikon/symboler.json pekar nu på tupp, flyg och rakMatt med uppdaterad not och fråga, och de nya testerna i test/b6-handformer-5.test.js gick igenom tillsammans med de befintliga testerna för symbolerna och handformerna.",
+   "varv": 23,
+   "usd": 0.5687,
+   "tokens": {
+    "in": 24,
+    "skapad": 33732,
+    "last": 301293,
+    "ut": 11926
+   },
+   "minuter": 6.6,
+   "commit": "68c3416",
+   "kvar": "Närbildsarket är inte renderat eftersom körningen av python3 verktyg/shoot.py UT.png former tupp,flyg,rakMatt nekades (kräver godkännande, och ingen kunde godkänna i den här körningen). Därför har de tre reglerna en uppdaterad öppen fråga och inget regel-ok. Någon behöver rendera arket, titta på det och sätta regel-ok med datum. mattRak och rakMatt är dubbletter med samma värden, och någon får avgöra om det ena namnet ska tas bort.",
+   "slut": "2026-12-21T15:50:54.947Z"
   },
   {
    "id": "K-0148",
@@ -6533,10 +6547,26 @@
    "efter": [
     "K-0147"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T15:26:33.713Z"
+   "skapad": "2026-12-21T15:26:33.713Z",
+   "start": "2026-12-21T15:50:54.951Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Jag har rättat N, E och K i HANDFORM i motor/engine.js. N har nu pek- och långfinger lutade mot varandra, E har fingrarna böjda ned över en tumme som ligger tvärs framför handflatan, och K har tummen uppåt framför handflatan mellan pek- och långfingret. Den nya test/b6-handformer-6.test.js kontrollerar med geometrin att formerna skiljer sig från V och flat, och de tre raderna i symboler.json har …",
+   "varv": 43,
+   "usd": 0.868,
+   "tokens": {
+    "in": 46,
+    "skapad": 48994,
+    "last": 826919,
+    "ut": 15523
+   },
+   "minuter": 3.8,
+   "commit": "287ce3f",
+   "kvar": "Det nya närbildsarket är inte renderat. Kommandot python3 verktyg/shoot.py /tmp/k0148-former.png former N,E,K,V,flat 280 nekades eftersom det kräver godkännande, så ingen har sett formerna. Någon behöver rendera arket med cell 240 eller mer och sedan märka N-, E- och K-raderna regel-ok med datum eller skriva en ny fråga.",
+   "slut": "2026-12-21T15:54:45.275Z"
   },
   {
    "id": "K-0149",
@@ -6561,10 +6591,119 @@
    "efter": [
     "K-0148"
    ],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T15:26:33.713Z",
+   "start": "2026-12-21T15:54:45.282Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Jag kunde inte avgöra någon av de sju frågorna (U+10C953, U+10C954, U+10C936, U+10C957, U+10C98C, U+10C98B och U+10C976), eftersom körningen av python3 verktyg/shoot.py nekades och inget QA-ark renderades. Därför har ingen titt gjorts. Den enda ändringen är en rad i de sju frågorna i symboler.json om att K-0149 inte kunde rendera arket. Frågorna är fortfarande öppna, och testerna regelok, symbole…",
+   "varv": 21,
+   "usd": 0.369,
+   "tokens": {
+    "in": 28,
+    "skapad": 25763,
+    "last": 303931,
+    "ut": 5100
+   },
+   "minuter": 0.8,
+   "commit": "d6ac1b7",
+   "kvar": "Inget kriterium är uppfyllt. De sju raderna har fortfarande en öppen fråga utan backlogg-id. Jag satte inget id, eftersom motorn inte behöver ändras och ett id bara skulle dölja att ingen har tittat. Ingen titt är loggad i planering/produktionslogg.csv, eftersom antalet är noll. Loggen ligger där, inte i repots rot som punkten anger. För att bli klar behöver någon kunna köra python3 verktyg/shoot.py UT.png ark <id> med cell 240 eller större för varje regel och titta en gång per ark. Sedan ska r…",
+   "slut": "2026-12-21T15:55:35.694Z"
+  },
+  {
+   "id": "K-0150",
+   "titel": "M6: spelvyn och passa-skärmen klarar 320 px och 200 % zoom, och duken i spelet har role=img",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "Första delen av den misslyckade K-0140, utan vinnarskärmen. Gör spelskärmen och passa-skärmen i app/index.html (stilar i app/design.css, logik i app/spel.js) användbara på 320 px bredd och vid 200 % zoom utan vågrät scroll, med klickytor på minst 24x24 px. Ge tecknarens duk i spelet role=img och en aria-label som inte avslöjar svaret. Följ mönstret i test/m6-reflow-sidor.test.js och test/m6-reflow.test.js. Skapa test/m6-reflow-spel.test.js.",
+   "klart_nar": [
+    "test/m6-reflow-spel.test.js kontrollerar att spelskärmen och passa-skärmen i 320 px har scrollWidth <= clientWidth och att alla knappar är minst 24x24 px",
+    "Duken i spelet har role=img och en aria-label utan svarsordet"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/design.css",
+    "app/spel.js",
+    "test/m6-reflow-spel.test.js"
+   ],
+   "tester": [
+    "test/m6-reflow-spel.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "pagar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T15:50:48.444Z",
+   "start": "2026-12-21T15:50:48.454Z",
+   "spar": 1,
+   "modell": "sonnet"
+  },
+  {
+   "id": "K-0151",
+   "titel": "M6/F8: vinnarskärmen klarar 320 px och 640 px med deviceScaleFactor 2, och feedbacken i spelet fungerar på 390 px",
+   "backlogg": [
+    "M6",
+    "F8"
+   ],
+   "beskrivning": "Andra delen av den misslyckade K-0140. Den föll på att ett klick på vinnarskärmen i 640 px med deviceScaleFactor 2 fick timeout, troligen för att ett annat element (blixten från R10, en dialog eller en överlagring) låg över knappen eller att knappen hamnade utanför vyn. Ta reda på vad som täcker knappen innan du ändrar något, och vänta i testet på att animationer är klara i stället för att höja tidsgränsen. Lägg sedan till fall i test/m6-reflow-spel.test.js för vinnarskärmen (320 px och 640 px med deviceScaleFactor 2) och för menyn med tre prickar och feedbackformuläret i spelet (app/feedback.js) på 390 px. Ändra bara stilar och markup som behövs i app/index.html och app/design.css.",
+   "klart_nar": [
+    "Vinnarskärmen i 320 px och i 640 px med deviceScaleFactor 2 har ingen vågrät scroll, och dess knappar är minst 24x24 px och går att klicka utan force",
+    "Feedbackmenyn och formuläret i spelet går att öppna, fylla i och skicka på 390 px i testet"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/design.css",
+    "app/spel.js",
+    "app/feedback.js",
+    "test/m6-reflow-spel.test.js"
+   ],
+   "tester": [
+    "test/m6-reflow-spel.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": true,
+   "efter": [
+    "K-0150"
+   ],
    "status": "redo",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T15:26:33.713Z"
+   "skapad": "2026-12-21T15:50:48.444Z"
+  },
+  {
+   "id": "K-0152",
+   "titel": "D3: ge, fråga och hjälpa går mellan två platser i meningar",
+   "backlogg": [
+    "D3"
+   ],
+   "beskrivning": "D3 är halvvägs. Läs test/d3-verb.test.js och motor/mening.js för att se vad som redan finns. Se till att verben ge, fråga och hjälpa i data/meningar.json har start- och slutplats som motorn följer, med minst en mening per verb där riktningen går åt båda hållen (jag till dig och du till mig). Utöka test/d3-verb.test.js.",
+   "klart_nar": [
+    "Ge, fråga och hjälpa förekommer var och en i minst två meningar i data/meningar.json med olika riktning",
+    "test/d3-verb.test.js kontrollerar att handen börjar vid startplatsen och slutar vid slutplatsen för varje riktning"
+   ],
+   "filer": [
+    "motor/mening.js",
+    "data/meningar.json",
+    "test/d3-verb.test.js"
+   ],
+   "tester": [
+    "test/d3-verb.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "pagar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T15:50:48.444Z",
+   "start": "2026-12-21T15:55:35.700Z",
+   "spar": 2,
+   "modell": "sonnet"
   }
  ]
 }
