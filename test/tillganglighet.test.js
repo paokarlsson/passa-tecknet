@@ -248,11 +248,11 @@ test('R3: spelvyn har poängkort, tecknarkort och svarsknappar med ✓/✗ och d
   assert.match(vy, /id="seIgen" class="sekundar"/);
   assert.match(html, /b\.className = 'svarsknapp'/);
   assert.match(html, /setAttribute\('aria-hidden', 'true'\)/);
-  assert.match(html, /ratt \? '✓' : '✗'/);
+  assert.match(html, /ikonSpan\(ratt \? 'ratt' : 'fel'\)/);
   assert.match(html, /dold\.className = 'dold'/);
   assert.match(html, /ratt \? 'rätt' : 'fel'/);
-  assert.match(html, /`✓ Rätt!/);
-  assert.match(html, /`✗ Fel/);
+  assert.match(html, /`Rätt!/);
+  assert.match(html, /`Fel/);
   assert.match(html, /setProperty\('--andel'/);
 });
 

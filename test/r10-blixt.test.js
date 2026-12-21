@@ -88,7 +88,7 @@ test('svarskoden visar blixten och skriver beskedet i aria-live-området', () =>
   assert.match(html, /<p id="aterkoppling" role="status" aria-live="polite" aria-atomic="true"><\/p>/);
   const i = html.indexOf('function valt(');
   const valt = html.slice(i, html.indexOf('\n  }\n', i));
-  assert.match(valt, /a\.textContent = res\.ratt \? `✓ Rätt! [^`]*` : `✗ Fel, det var «\$\{recept\[res\.facit\]\.ord\}»`/);
+  assert.match(valt, /a\.textContent = res\.ratt \? `Rätt! [^`]*` : `Fel, det var «\$\{recept\[res\.facit\]\.ord\}»`/);
   assert.match(valt, /visaBlixt\(res\.ratt\)/);
   // Blixten kommer efter att beskedet skrivits, i samma svarsflöde som ljudet.
   assert.ok(valt.indexOf('visaBlixt(') > valt.indexOf("a.textContent ="));

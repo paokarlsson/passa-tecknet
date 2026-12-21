@@ -115,7 +115,7 @@ test('tecknarduken har egen ljus yta (--duk-yta) och 3px kontur, utan prickar', 
 
 test('rätt och fel visas med tecken och text och läses upp i en aria-live-region', () => {
   assert.match(vy, /<p id="aterkoppling" role="status" aria-live="polite" aria-atomic="true"><\/p>/);
-  assert.match(html, /a\.textContent = res\.ratt \? `✓ Rätt! \+\$\{res\.poang\} p` : `✗ Fel, det var «\$\{recept\[res\.facit\]\.ord\}»`;/);
+  assert.match(html, /a\.textContent = res\.ratt \? `Rätt! \+\$\{res\.poang\} p` : `Fel, det var «\$\{recept\[res\.facit\]\.ord\}»`;/);
   // Knapparna får också ikon och dold text, inte bara färg.
   assert.match(html, /dold\.textContent = ratt \? 'rätt' : 'fel';/);
 });

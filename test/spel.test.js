@@ -209,7 +209,7 @@ test('R3: topplisteRader märker plats 1 med text och visar delad placering', ()
   const ensam = S.nyttSpel({ recept: minirecept, rundor: 1, spelare: ['A', 'B'] });
   ensam.spelare[0].poang = 3;
   const e = S.topplisteRader(S.topplista(ensam));
-  assert.strictEqual(e[0].markering, '★ Vinnare');
+  assert.strictEqual(e[0].markering, 'Vinnare');
   assert.strictEqual(e[1].forst, false);
   assert.strictEqual(e[1].markering, '');
 });
@@ -634,11 +634,11 @@ test('R2: nivaHint förklarar nivån och har en reservtext', () => {
   assert.ok(S.nivaHint(null, null).length > 5);
 });
 
-test('R3: index.html markerar rätt med ✓ och fel med ✗, i aria-hidden span med dold text', () => {
+test('R3/R10: index.html markerar rätt och fel med ikoner i aria-hidden span med dold text', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
-  assert.match(html, /ikon\.className = 'ikon'/);
-  assert.match(html, /ikon\.setAttribute\('aria-hidden', 'true'\)/);
-  assert.match(html, /ikon\.textContent = ratt \? '✓' : '✗'/);
+  assert.match(html, /s\.className = 'ikon'/);
+  assert.match(html, /s\.setAttribute\('aria-hidden', 'true'\)/);
+  assert.match(html, /const ikon = ikonSpan\(ratt \? 'ratt' : 'fel'\)/);
   assert.match(html, /dold\.textContent = ratt \? 'rätt' : 'fel'/);
 });
 

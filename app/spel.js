@@ -589,7 +589,7 @@
       return {
         placering: s.placering, namn: s.namn, poang: s.poang, ratt: s.ratt, forst, delad,
         liv: s.liv === undefined ? null : s.liv, ute: !!s.ute, livText: livText(s),
-        markering: forst ? (delad ? '★ Vinnare (delad)' : '★ Vinnare') : (delad ? 'Delad placering' : ''),
+        markering: forst ? (delad ? 'Vinnare (delad)' : 'Vinnare') : (delad ? 'Delad placering' : ''),
         platsText: `Plats ${s.placering}${delad ? ' (delad)' : ''}`,
       };
     });

@@ -246,6 +246,14 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 import { TeckenScen } from '../motor/render3d.js';
 
 const $ = (id) => document.getElementById(id);
+// R10: ikon från ikoner.js i en aria-hidden span. Texten bredvid bär betydelsen för skärmläsare.
+const ikonSpan = (namn) => {
+  const s = document.createElement('span');
+  s.className = 'ikon';
+  s.setAttribute('aria-hidden', 'true');
+  if (window.Ikoner) s.innerHTML = window.Ikoner.svg(namn);
+  return s;
+};
 const S = window.PassaSpel;
 const VYER = ['start', 'passa', 'spelvy', 'slut'];
 const visaVy = (vy) => { for (const v of VYER) $(v).hidden = v !== vy; document.body.dataset.vy = vy || ''; document.body.dataset.skarm = vy || ''; };
@@ -387,7 +395,8 @@ function starta() {
     sel.id = id;
     sel.setAttribute('aria-labelledby', lab.id);
     sel.setAttribute('aria-describedby', 'spelare-hint');
-    const knappar = S.NIVAGRUPPER.map((g, i) => { const k = sel.children[i]; k.dataset.grupp = g; k.textContent = g; return k; });
+    // R10: den valda nivån får bock-ikonen (visas bara när aria-checked är true, se design.css).
+    const knappar = S.NIVAGRUPPER.map((g, i) => { const k = sel.children[i]; k.dataset.grupp = g; k.textContent = g; k.prepend(ikonSpan('ratt')); return k; });
     // Samma värde som rullistan gav: sel.dataset.varde är Lätt, Medel eller Svår.
     const valjGrupp = (g) => {
       const vald = knappar.find((k) => k.dataset.grupp === g) || knappar[1];
@@ -508,7 +517,8 @@ function starta() {
     $('bomb-rad').hidden = !spel.bomb;
     visaFrikort();
     if (liv) {
-      $('poang-liv').textContent = sp.ute ? 'Ute' : `♥ ${liv}`;
+      $('poang-liv').textContent = sp.ute ? 'Ute' : liv;
+      if (!sp.ute) $('poang-liv').prepend(ikonSpan('hjarta'));
       $('poang-liv').setAttribute('aria-label', sp.ute ? `${sp.namn} är ute` : liv);
       $('poang-liv').classList.toggle('ute', !!sp.ute);
     }
@@ -736,13 +746,10 @@ function starta() {
     if (!res) return;
     spara();
     $('seIgen').disabled = true;
-    // R3: rätt och fel syns med ✓/✗ och dold text, inte bara med färg.
+    // R3/R10: rätt och fel syns med ikon (från ikoner.js) och dold text, inte bara med färg.
     const markera = (b, ratt) => {
       b.classList.add(ratt ? 'ratt' : 'fel');
-      const ikon = document.createElement('span');
-      ikon.className = 'ikon';
-      ikon.setAttribute('aria-hidden', 'true');
-      ikon.textContent = ratt ? '✓' : '✗';
+      const ikon = ikonSpan(ratt ? 'ratt' : 'fel');
       const dold = document.createElement('span');
       dold.className = 'dold';
       dold.textContent = ratt ? 'rätt' : 'fel';
@@ -755,8 +762,9 @@ function starta() {
     }
     if (!res.ratt) markera(knapp, false);
     const a = $('aterkoppling');
-    // R7: rätt och fel syns med tecken och text (inte bara färg) och läses upp i aria-live-regionen.
-    a.textContent = res.ratt ? `✓ Rätt! +${res.poang} p` : `✗ Fel, det var «${recept[res.facit].ord}»`;
+    // R7/R10: rätt och fel syns med ikon och text (inte bara färg) och läses upp i aria-live-regionen.
+    a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel, det var «${recept[res.facit].ord}»`;
+    a.prepend(ikonSpan(res.ratt ? 'ratt' : 'fel'));
     a.className = res.ratt ? 'ratt' : 'fel';
     if (window.Ljud) window.Ljud.spela(res.ratt ? 'ratt' : 'fel'); // R10: tyst om ljudet är av
     visaBlixt(res.ratt); // R10: kort blixt, ingen vid minskad rörelse
@@ -795,11 +803,19 @@ function starta() {
       const plats = span('placering', String(rad.placering));
       plats.setAttribute('aria-label', rad.platsText);
       const namnDel = span('namn', rad.namn);
-      if (rad.markering) namnDel.append(span('markering', rad.markering));
+      if (rad.markering) {
+        const m = span('markering', rad.markering);
+        if (rad.forst) m.prepend(ikonSpan('stjarna')); // R10: stjärnan är en ikon, texten säger Vinnare
+        namnDel.append(m);
+      }
       const poang = span('poang', `${rad.poang} p`);
       poang.append(span('rattantal', `${rad.ratt} rätt`));
-      // G1: liv eller 'ute' per spelare, som text.
-      if (rad.livText) poang.append(span('livrad', rad.ute ? 'Ute' : `♥ ${rad.livText}`));
+      // G1: liv eller 'ute' per spelare, som text (hjärtat är en ikon, R10).
+      if (rad.livText) {
+        const lr = span('livrad', rad.ute ? 'Ute' : rad.livText);
+        if (!rad.ute) lr.prepend(ikonSpan('hjarta'));
+        poang.append(lr);
+      }
       li.append(plats, namnDel, poang);
       ol.append(li);
     }

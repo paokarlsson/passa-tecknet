@@ -182,7 +182,8 @@ test('F8: plugg.html har tre prickar vid tecknaren och dialogen Tecknet ser fel 
   const duk = plugg.indexOf('id="plugg-duk"');
   const prickar = plugg.indexOf('id="prickar"');
   assert.ok(duk > 0 && prickar > duk && prickar - duk < 400, 'prickarna ska ligga vid tecknaren');
-  assert.match(plugg, /<button[^>]*id="prickar"[^>]*aria-label="Mer"[^>]*>⋯<\/button>/);
+  assert.match(plugg, /<button[^>]*id="prickar"[^>]*aria-label="Mer"[^>]*><\/button>/);
+  assert.match(plugg, /\$\('prickar'\)\.innerHTML = window\.Ikoner\.svg\('meny'\)/);
   assert.match(plugg, /<dialog id="feedbackDialog"/);
   const dialog = plugg.slice(plugg.indexOf('<dialog id="feedbackDialog"'), plugg.indexOf('</dialog>'));
   assert.match(dialog, /Tecknet ser fel ut/);

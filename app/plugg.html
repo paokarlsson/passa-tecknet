@@ -59,6 +59,7 @@ main.ovar #ovning{margin-top:var(--s-2)}
 #tecknarram{position:relative}
 #prickar{position:absolute;top:var(--s-1);right:var(--s-1);min-width:44px;min-height:44px;font-size:1.5rem;line-height:1;border-radius:var(--rund-liten);border:1px solid var(--kant);background:var(--yta);color:var(--text);cursor:pointer}
 #prickar[hidden]{display:none}
+#prickar svg{width:24px;height:24px;vertical-align:middle}
 /* K8: personens namn i hörnet vid figuren. Läses inte upp (aria-hidden), ingår inte i frågan. */
 .personnamn{position:absolute;top:var(--s-1);left:var(--s-1);padding:2px 8px;border-radius:var(--rund-liten);background:#ffffff;color:#1d2430;font-size:.85rem;font-weight:700;border:1px solid #c9d1da;pointer-events:none}
 .personnamn[hidden]{display:none}
@@ -110,7 +111,7 @@ main.ovar #ovning{margin-top:var(--s-2)}
         <canvas id="plugg-duk" aria-label="Tecknaren visar ett tecken"></canvas>
         <span class="personnamn" id="personnamn" aria-hidden="true" hidden></span>
         <span id="rekvisita" class="rekvisita" aria-hidden="true" hidden></span>
-        <button type="button" id="prickar" hidden aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut">⋯</button>
+        <button type="button" id="prickar" hidden aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut"></button>
       </div>
       <p id="plugg-webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så tecknet kan inte visas här. Använd länken till lexikonet.</p>
       <p class="tecknamn" id="kortord" tabindex="-1"></p>
@@ -172,6 +173,7 @@ main.ovar #ovning{margin-top:var(--s-2)}
 <script src="../motor/utseende.js"></script>
 <script src="../motor/personer.js"></script>
 <script src="../motor/kontroll.js"></script>
+<script src="./ikoner.js"></script>
 <script src="./kort.js"></script>
 <script src="./spel.js"></script>
 <script src="./pluggniva.js"></script>
@@ -613,6 +615,8 @@ import { TeckenScen } from '../motor/render3d.js';
       if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open');
       $('prickar').focus();
     }
+    // R10: prickarna är meny-ikonen från ikoner.js (aria-hidden), knappen heter fortfarande Mer.
+    if (window.Ikoner) $('prickar').innerHTML = window.Ikoner.svg('meny');
     $('prickar').addEventListener('click', () => oppnaFeedback(aktuellt));
     $('feedback-spara').addEventListener('click', () => {
       if (!feedbackKort) return;

@@ -232,7 +232,12 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .nivaval{display:inline-flex;gap:var(--s-1);flex-wrap:wrap}
 .nivaval [role="radio"]{min-height:44px;padding:var(--s-1) var(--s-3);font:inherit;font-weight:800;border:2px solid var(--kant);border-radius:var(--radie-rund);background:var(--kort);color:var(--text);cursor:pointer}
 .nivaval [role="radio"][aria-checked="true"]{background:var(--sol);color:var(--black);border-color:var(--black);box-shadow:2px 2px 0 var(--black)}
-.nivaval [role="radio"][aria-checked="true"]::before{content:"✓ "}
+/* R10: den valda nivån visar bock-ikonen från ikoner.js (span.ikon) i stället för en textglyf. */
+.nivaval [role="radio"] .ikon{display:none}
+.nivaval [role="radio"][aria-checked="true"] .ikon{display:inline-flex}
+/* R10: ikoner från ikoner.js inne i text (svar, återkoppling, liv, vinnare). */
+span.ikon{display:inline-flex;vertical-align:-.2em;margin-right:.3em}
+span.ikon>svg.ikon{width:1.2em;height:1.2em}
 /* R8 (sprint 74): skärmläsartext, gemensam för alla sidor (flyttad från plugg.html). */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* R7 (sprint 75): spelvyn i klistermärkesstil, första halvan. Rubriken göms visuellt under spelet
