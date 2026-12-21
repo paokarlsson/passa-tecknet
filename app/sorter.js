@@ -65,7 +65,7 @@
     vanlig: Object.freeze({
       id: 'vanlig',
       namn: 'Vanlig',
-      beskrivning: 'Tecknet visas framifrån i normal fart.',
+      beskrivning: 'Tecknet visas framifrån i normal fart, omväxlande höger- och vänsterhänt.',
       visning: function () {
         return neutral();
       },

@@ -82,6 +82,10 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #fortsatt-kort{text-align:center;margin-bottom:var(--s-4)}
 #fortsatt-kort p{margin:0 0 var(--s-3);color:var(--text-2)}
 #spelvy{text-align:center}
+#installningar{margin-top:var(--s-4)}
+#installningar summary{cursor:pointer;font-weight:600;min-height:44px;padding:var(--s-2) 0;box-sizing:border-box}
+#installningar summary .hint{display:block;margin:0;font-weight:400}
+#installningar fieldset{margin:var(--s-2) 0 var(--s-4)}
 body:not([data-vy="start"]) .titelblock .emblem{display:none}
 /* R10 (sprint 79): kort blixt över hela skärmen vid rätt (mint) och fel (korall). Tar inte emot klick.
    Svart text på mint och korall ger god kontrast. Beskedet läses upp via #aterkoppling (aria-live). */
@@ -183,23 +187,23 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <option value="baramunnen" id="sort-baramunnen" disabled hidden>Bara munnen</option>
       </select>
       <p class="hint" id="sort-text"></p>
-      <label class="kryss" for="doljUtkast"><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
-      <p class="hint" id="utkast-notis" role="status" hidden></p>
-      <!-- M6 (WCAG 2.2.1): bomben kan stängas av eller få dubbel tid. Valet sparas i localStorage. -->
-      <fieldset id="tidsgrans" class="tidsgrans">
-        <legend>Tidsgräns (bomben)</legend>
-        <label class="tidsval" for="tidsgrans-vanlig"><input type="radio" name="tidsgrans" id="tidsgrans-vanlig" value="vanlig" checked> Vanlig</label>
-        <label class="tidsval" for="tidsgrans-mer"><input type="radio" name="tidsgrans" id="tidsgrans-mer" value="mer"> Mer tid</label>
-        <label class="tidsval" for="tidsgrans-av"><input type="radio" name="tidsgrans" id="tidsgrans-av" value="av"> Bomb av</label>
-      </fieldset>
-      <!-- L8: inställningar som sparas med app/installningar.js. -->
-      <fieldset id="installningar">
-        <legend>Inställningar</legend>
-        <label class="kryss" for="vansterhant"><input type="checkbox" id="vansterhant"> Vänsterhänt</label>
+      <!-- Standardvalen räcker för att starta. Resten ligger hopfällt, och raden visar vad som gäller. -->
+      <details id="installningar">
+        <summary><span>Fler inställningar</span> <span class="hint" id="installningar-nu"></span></summary>
+        <!-- M6 (WCAG 2.2.1): bomben kan stängas av eller få dubbel tid. Valet sparas i localStorage. -->
+        <fieldset id="tidsgrans" class="tidsgrans">
+          <legend>Tidsgräns (bomben)</legend>
+          <label class="tidsval" for="tidsgrans-vanlig"><input type="radio" name="tidsgrans" id="tidsgrans-vanlig" value="vanlig" checked> Vanlig</label>
+          <label class="tidsval" for="tidsgrans-mer"><input type="radio" name="tidsgrans" id="tidsgrans-mer" value="mer"> Mer tid</label>
+          <label class="tidsval" for="tidsgrans-av"><input type="radio" name="tidsgrans" id="tidsgrans-av" value="av"> Bomb av</label>
+        </fieldset>
+        <!-- L8: farten sparas med app/installningar.js. -->
         <label for="fartreglage">Fart <output id="fart-varde" for="fartreglage">100 %</output></label>
         <input type="range" id="fartreglage" min="0.5" max="1.5" step="0.25" value="1" aria-describedby="fart-hint">
         <p class="hint" id="fart-hint">Lägre fart visar tecknen långsammare.</p>
-      </fieldset>
+        <label class="kryss" for="doljUtkast"><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
+        <p class="hint" id="utkast-notis" role="status" hidden></p>
+      </details>
     </section>
     <div id="starta-fot"><button id="starta" class="stor" type="button">Starta</button></div>
     </div>
@@ -443,6 +447,8 @@ function starta() {
   // en gång per runda så att Spegelns vy står still under rundan.
   const Sort = window.Sorter;
   let sortId = 'vanlig', sortT = 0, rundSlump = 0;
+  // Vänsterhänt tecknare i den här rundan. Växlar mellan rundorna men står still inom en runda.
+  let rundVanster = false;
   // K-0059: varvFart är sortens fart när tecknets uppspelning började, sortVarv antal omspelningar.
   let varvFart = 1, sortVarv = 0;
   const sortVal = $('sort');
@@ -802,7 +808,7 @@ function starta() {
     const sparad = S.laddaTidsgrans(lagring);
     for (const r of tidsval) {
       r.checked = r.value === sparad;
-      r.addEventListener('change', () => S.sparaTidsgrans(lagring, valdTidsgrans()));
+      r.addEventListener('change', () => { S.sparaTidsgrans(lagring, valdTidsgrans()); visaInstallningarNu(); });
     }
   }
   const doljUtkast = $('doljUtkast');
@@ -810,6 +816,7 @@ function starta() {
   doljUtkast.addEventListener('change', () => {
     try { localStorage.setItem(UTKASTNYCKEL, doljUtkast.checked ? '1' : '0'); } catch (e) { /* ingen lagring */ }
     visaUtkastNotis();
+    visaInstallningarNu();
   });
   function visaUtkastNotis() {
     const n = S.filtreraUtkast(recept, granskning, doljUtkast.checked).notis;
@@ -818,22 +825,26 @@ function starta() {
   }
   visaUtkastNotis();
 
-  // L8: vänsterhänt och fart läses från och sparas med app/installningar.js.
+  // L8: farten läses från och sparas med app/installningar.js. Handen väljs inte i spelet: den växlar
+  // för varje spelare (S.vansterhantFraga). Valet vansterhant gäller Pluggkort och dagens tecken.
   const Inst = window.Installningar;
   let installningar = Inst ? Inst.las() : { fart: 1, vansterhant: false };
-  const vansterhantVal = $('vansterhant'), fartreglage = $('fartreglage');
+  const fartreglage = $('fartreglage');
   const visaFart = () => { $('fart-varde').textContent = Math.round(installningar.fart * 100) + ' %'; };
-  vansterhantVal.checked = installningar.vansterhant;
   fartreglage.value = String(installningar.fart);
   visaFart();
-  vansterhantVal.addEventListener('change', () => {
-    installningar = Inst ? Inst.spara(undefined, { vansterhant: vansterhantVal.checked }) : Object.assign(installningar, { vansterhant: vansterhantVal.checked });
-    vackRitning();
-  });
+  /** Raden vid Fler inställningar: visar vad som gäller även när rutan är hopfälld. */
+  function visaInstallningarNu() {
+    const delar = [{ vanlig: 'Vanlig tid', mer: 'Mer tid', av: 'Bomb av' }[valdTidsgrans()], 'fart ' + $('fart-varde').textContent];
+    if (doljUtkast.checked) delar.push('utkast dolda');
+    $('installningar-nu').textContent = delar.join(' · ');
+  }
+  visaInstallningarNu();
   fartreglage.addEventListener('input', () => {
     const v = Number(fartreglage.value);
     installningar = Inst ? Inst.spara(undefined, { fart: v }) : Object.assign(installningar, { fart: v });
     visaFart();
+    visaInstallningarNu();
     vackRitning();
   });
 
@@ -1238,6 +1249,7 @@ function starta() {
     if (!f.svarighet) f.svarighet = { fart: 1, vinkel: 0, tecknare: 'fast', likhet: 1 };
     t = 0; fart = f.svarighet.fart; vinkel = f.svarighet.vinkel;
     sortT = 0; sortVarv = 0; rundSlump = Math.random(); // H4: Spegelns vy lottas en gång per runda
+    rundVanster = sortId !== 'spegeln' && S.vansterhantFraga(spel); // Spegeln lottar sin egen vy
     // H3: en udda-runda som föll tillbaka till vanlig visar ingen sortrad.
     // H8: likaså en vadsager-runda som föll tillbaka.
     // H10: och en pusselrunda som föll tillbaka.
@@ -1732,10 +1744,9 @@ function starta() {
         const undan = !spel.fraga.bokstavera && recept[ritId] ? { huvudUndan: TeckenKontroll.huvudUndan(recept[ritId]) } : {};
         const val = { zoom: 0.96, vy: vinkel + sv.vinkel }; // vy: vinkel i grader runt y-axeln
         if (spel.fraga.baraMunnen) val.baraMunnen = true; // H2: närbild på munnen, händer och armar dolda
-        // L8: vänsterhänt speglar med samma val.spegel (Tecken.speglaPose) som Spegeln-sorten.
-        // Spegeln speglar i förhållande till den vanliga visningen, så två speglingar tar ut varandra.
-        if (!!sv.spegel !== !!installningar.vansterhant) val.spegel = true;
-        window.__visning = { sort: sortId, spegel: !!val.spegel, vy: val.vy, sortVinkel: sv.vinkel, fart: totFart, sortFart: sv.fart, t, slut, varv: sortVarv, vansterhant: !!installningar.vansterhant, installningsFart: installningar.fart };
+        // Vänsterhänt runda speglar med samma val.spegel (Tecken.speglaPose) som Spegeln-sorten.
+        if (sv.spegel || rundVanster) val.spegel = true;
+        window.__visning = { sort: sortId, spegel: !!val.spegel, vy: val.vy, sortVinkel: sv.vinkel, fart: totFart, sortFart: sv.fart, t, slut, varv: sortVarv, vansterhant: rundVanster, installningsFart: installningar.fart };
         if (spel.fraga.udda) window.__visning.udda = { visar: uddaVisar, tecken: ritId };
         if (spel.fraga.vadsager || spel.fraga.pussla || spel.fraga.fragaellerinte || spel.fraga.svaraitecken) window.__visning.mening = { id: tl.mening, total: tl.total, t };
         if (spel.fraga.baraMunnen) window.__visning.baraMunnen = { facit: spel.fraga.baraMunnen.facit, ritad: !!val.baraMunnen };

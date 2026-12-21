@@ -30,7 +30,7 @@ En sort ändrar hur tecknet visas under en runda. Sorterna finns i
 [app/sorter.js](app/sorter.js) och har var sin `visning(t, slump)` som ger spegling,
 kameravinkel och fart:
 
-- **Vanlig**: tecknet visas framifrån i normal fart.
+- **Vanlig**: tecknet visas framifrån i normal fart, omväxlande höger- och vänsterhänt.
 - **Spegeln**: tecknet visas vänsterhänt eller från sidan, lottat en gång per runda.
 - **Snabbare och snabbare**: tecknet börjar i kvarts fart och farten fördubblas tills den är normal.
 

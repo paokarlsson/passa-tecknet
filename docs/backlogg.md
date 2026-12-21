@@ -272,7 +272,7 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 | L5 | Spara batteri | 2 Prototyp | Bör | Klar | S | Ritningen pausar när inget rör sig och när appen ligger i bakgrunden. | L2 |
 | L6 | Datafiler per kategori | 3 Innehåll | Bör | Pågår | S | Recepten ligger i en fil per kategori och laddas när de behövs. | B3 |
 | L7 | CI | 2 Prototyp | Måste | Klar | S | Tester, receptvalidering och precache kontrolleras vid varje push. | B5, L1 |
-| L8 | Inställningar, med vänsterhänt spegling | 2 Prototyp | Bör | AI klar | M | Fart, vänsterhänt, tecknare och ljud sparas på mobilen. Valet vänsterhänt speglar alla tecken i spelet och i Pluggkort. | L1 |
+| L8 | Inställningar, med vänsterhänt spegling | 2 Prototyp | Bör | AI klar | M | Fart, vänsterhänt, tecknare och ljud sparas på mobilen. I spelet växlar tecknaren mellan höger- och vänsterhänt för varje spelare. I Pluggkort speglar valet vänsterhänt alla tecken. | L1 |
 | L9 | Uppdateringar utan att tappa framsteg | 3 Innehåll | Måste | Klar | S | En ny version av datat behåller pluggkortens lådor, även när tecken byts ut. | I1 |
 
 ## Tillgänglighet
