@@ -5227,10 +5227,11 @@
    "storlek_min": 8,
    "svar": true,
    "efter": [],
-   "status": "redo",
+   "status": "struken",
    "forsok": 0,
    "kalla": "taget",
-   "skapad": "2026-12-21T14:43:07.070Z"
+   "skapad": "2026-12-21T14:43:07.070Z",
+   "not": "Rättad för hand av Claude 2026-12-21 (radioknapparna i byggaren 24 px)."
   },
   {
    "id": "K-0110",
