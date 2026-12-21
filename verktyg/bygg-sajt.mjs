@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 // Bygger det som deployas till GitHub Pages: node verktyg/bygg-sajt.mjs [utkatalog]
-// Spelet ligger i sajtens rot. Motorn, datat, planeringen och dokumenten kopieras bredvid.
+// Spelet ligger i sajtens rot. Motorn, datat och dokumenten kopieras bredvid.
 // Den gamla adressen app/ skickar vidare till roten och avvecklar sin service worker.
 import { cpSync, mkdirSync, rmSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const MAPPAR = ['motor', 'data', 'planering', 'docs'];
+export const MAPPAR = ['motor', 'data', 'docs'];
 export const ROTFILER = ['LICENSE', 'README.md'];
 
 /** Skriver om appens sökvägar ../motor/ osv. till ./motor/ så att filerna fungerar i sajtens rot. */
 export function tillRot(text) {
-  return String(text).replace(/\.\.\/(motor|data|planering|docs)\//g, './$1/');
+  return String(text).replace(/\.\.\/(motor|data|docs)\//g, './$1/');
 }
 
 /** Sidan som ersätter app/index.html: skickar besökaren vidare till roten. */

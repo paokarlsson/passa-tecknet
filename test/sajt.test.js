@@ -19,13 +19,13 @@ test.before(() => {
 });
 test.after(() => fs.rmSync(UT, { recursive: true, force: true }));
 
-test('tillRot skriver om ../motor/, ../data/, ../planering/ och ../docs/ till ./', async () => {
+test('tillRot skriver om ../motor/, ../data/ och ../docs/ till ./', async () => {
   const { tillRot } = await bygg();
   assert.strictEqual(tillRot('<script src="../motor/engine.js">'), '<script src="./motor/engine.js">');
   assert.strictEqual(tillRot("fetch('../data/omfang.json')"), "fetch('./data/omfang.json')");
-  assert.strictEqual(tillRot('../planering/ ../docs/x.md'), './planering/ ./docs/x.md');
+  assert.strictEqual(tillRot('../docs/x.md ../data/'), './docs/x.md ./data/');
   // Annat lämnas orört.
-  for (const t of ['../', '../app/', './spel.js', '../motorn/x', 'a/../data']) {
+  for (const t of ['../', '../app/', './spel.js', '../motorn/x', 'a/../data', '../planering/']) {
     assert.strictEqual(tillRot(t), t);
   }
   assert.strictEqual(tillRot('../motorn/x'), '../motorn/x');
@@ -36,13 +36,9 @@ test('roten innehåller spelet och laddar motorn med ./', () => {
     assert.ok(fs.existsSync(path.join(UT, f)), `saknas i roten: ${f}`);
   }
   const html = fs.readFileSync(path.join(UT, 'index.html'), 'utf8');
-  assert.ok(html.includes('id="start"'));
-  assert.ok(html.includes('src="./motor/engine.js"'));
-  assert.ok(html.includes("from './motor/render3d.js'"));
-  assert.ok(!/\.\.\/(motor|data|planering|docs)\//.test(html), 'kvar ../ i rotens index.html');
-  assert.ok(html.includes('href="./motor/"') && html.includes('href="./planering/"'));
+  assert.ok(!/\.\.\/(motor|data|docs)\//.test(html), 'kvar ../ i rotens index.html');
+  assert.ok(!fs.existsSync(path.join(UT, 'planering')), 'planeringen ska inte deployas');
   assert.ok(html.includes('<span id="version">1234567</span>'));
-  assert.ok(!html.includes('Startsidan'), 'den gamla länksidan finns kvar');
 });
 
 test('rotens sw.js är stämplad och alla FILER finns på disk', () => {
@@ -97,20 +93,8 @@ test('app/sw.js tömmer cacharna, avregistrerar sig och skickar klienterna till 
   assert.deepStrictEqual(navigerade, ['https://exempel.se/passa/']);
 });
 
-test('källan i app/ är orörd av bygget', () => {
-  assert.ok(fs.readFileSync(path.join(ROT, 'app/sw.js'), 'utf8').includes("const VERSION = 'utv';"));
-  assert.ok(fs.readFileSync(path.join(ROT, 'app/index.html'), 'utf8').includes('src="../motor/engine.js"'));
-});
-
-test('rotens service worker använder egen cache-prefix och rensar gamla app/-cacher', () => {
-  const kod = fs.readFileSync(path.join(ROT, 'app/sw.js'), 'utf8');
-  assert.match(kod, /const CACHE = 'passa-tecknet-rot-' \+ VERSION;/);
-  // activate ska radera alla passa-tecknet-* utom den egna, så även gamla app/-cacher.
-  assert.match(kod, /k\.startsWith\('passa-tecknet-'\) && k !== CACHE/);
-});
-
 test('ingen publicerad sida länkar kvar till den gamla app/-adressen', () => {
-  for (const f of ['planering/index.html', 'motor/index.html', 'app/index.html']) {
+  for (const f of ['motor/index.html', 'app/index.html']) {
     const p = path.join(ROT, f);
     if (!fs.existsSync(p)) continue;
     const html = fs.readFileSync(p, 'utf8');

@@ -27,7 +27,7 @@ Sprint 78–83 byggde K8 så att tecknarna är sex fasta personer med namn, och 
 
 K-0007 levererade README med sorter, trappa, motor, recept och granskning.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera P4 status Klar --orsak "…"
+Stämmer det: ändra statusen för P4 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): P4 står nu som Klar.
 
@@ -38,7 +38,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera P4 status Kl
 
 K-0010 levererade nekande huvudskakning över en hel fras, med test/c8-nekande.test.js.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera C8 status Klar --orsak "…"
+Stämmer det: ändra statusen för C8 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): C8 står nu som Klar.
 
@@ -49,7 +49,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera C8 status Kl
 
 K-0011 levererade att pluggkortens lådor överlever en ny version av datat, med test/l9-uppdatering.test.js.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera L9 status Klar --orsak "…"
+Stämmer det: ändra statusen för L9 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): L9 står nu som Klar.
 
@@ -60,7 +60,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera L9 status Kl
 
 K-0013 levererade Motor.kedja, där tecken i följd glider ihop utan vila emellan, med test/b13-overgang.test.js.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera B13 status Klar --orsak "…"
+Stämmer det: ändra statusen för B13 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): B13 står nu som Klar.
 
@@ -80,7 +80,7 @@ Om-sidan (app/om.html, M6) behöver en riktig kontaktadress, till exempel e-post
 
 K-0022 levererade lutning och vridning av överkroppen och axelryck, med test/c5-kropp.test.js.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera C5 status Klar --orsak "…"
+Stämmer det: ändra statusen för C5 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): C5 står nu som Pågår. Kvar: Koppla kroppsspåret till ritningen i render3d (luta/vrid överkroppen, flytta axlarna med pose.S) med test; därefter visuell kontroll.
 
@@ -91,7 +91,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera C5 status Kl
 
 K-0020 levererade tempo (lugn, snabb, betonad) och krympande upprepning i recept, med test/b15-tempo.test.js.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera B15 status Klar --orsak "…"
+Stämmer det: ändra statusen för B15 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): B15 står nu som Klar.
 
@@ -102,7 +102,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera B15 status K
 
 K-0019 levererade app/ritpaus.js: ritningen pausar i bakgrunden och när inget rör sig, med test/l5-batteri.test.js.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera L5 status Klar --orsak "…"
+Stämmer det: ändra statusen för L5 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): L5 står nu som Klar.
 
@@ -113,7 +113,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera L5 status Kl
 
 K-0024 levererade meningsformatet i motor/mening.js och data/meningar.json, med spår för ansikte, huvud och blick, och docs/meningsformat.md.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D1 status Klar --orsak "…"
+Stämmer det: ändra statusen för D1 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): D1 står nu som Klar.
 
@@ -124,7 +124,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D1 status Kl
 
 K-0035 och K-0036 levererade Stafett som modul och som läge i spelet.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera G4 status Klar --orsak "…"
+Stämmer det: ändra statusen för G4 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): G4 står nu som Klar.
 
@@ -135,7 +135,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera G4 status Kl
 
 Udda fågeln finns som logik och går att spela (K-0029, test/h3-spel.test.js).
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H3 status Klar --orsak "…"
+Stämmer det: ändra statusen för H3 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): H3 står nu som Klar.
 
@@ -146,7 +146,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H3 status Kl
 
 K-0037 levererade tio frågemeningar med rätt ansikte (test/d4-fragor.test.js).
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D4 status Klar --orsak "…"
+Stämmer det: ändra statusen för D4 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): D4 står nu som AI klar. Kvar: 'Rätt ansikte' vilar på C7:s frågeansikten som är ogranskade; granskning av döva/tecknare. ('var bor du' saknas, men det är bara ett exempel.).
 
@@ -157,7 +157,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D4 status Kl
 
 K-0038 och K-0039: platser i meningsformatet och pekhanden hittar dit.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D2 status Klar --orsak "…"
+Stämmer det: ändra statusen för D2 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): D2 står nu som Klar.
 
@@ -168,7 +168,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D2 status Kl
 
 K-0032 levererade överarm, underarm, handled, armbåge, handrygg, axel och höft.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera B9 status Klar --orsak "…"
+Stämmer det: ändra statusen för B9 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): B9 står nu som Klar.
 
@@ -179,7 +179,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera B9 status Kl
 
 K-0033 levererade Dagens tecken på vinnarskärmen.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera G9 status Klar --orsak "…"
+Stämmer det: ändra statusen för G9 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): G9 står nu som Klar.
 
@@ -190,7 +190,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera G9 status Kl
 
 K-0030 levererade räknaren och upplåsningen med Node-tester. Bara låsikonen återstår och ligger som egen punkt.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera J3 status Klar --orsak "…"
+Stämmer det: ändra statusen för J3 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): J3 står nu som Klar.
 
@@ -219,7 +219,7 @@ Ikonerna, blixten, pop, skakningen, konfettin, reducerad rörelse och ljudet har
 
 K-0040–K-0043 levererade statistik per tecken, sidan Svåraste tecknen med delning och formuläret Tyck till som modul och sida.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera N1 status Klar --orsak "…"
+Stämmer det: ändra statusen för N1 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): N1 står nu som Klar.
 
@@ -230,7 +230,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera N1 status Kl
 
 K-0050 levererade verb som rör sig mellan två platser i meningsformatet, med test/d3-verb.test.js.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D3 status Klar --orsak "…"
+Stämmer det: ändra statusen för D3 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): D3 står nu som Pågår. Kvar: Lägga in recept för ge, fråga (och hjälpa som riktat verb) och meningar där de går mellan platser, med test.
 
@@ -241,7 +241,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D3 status Kl
 
 Blinkningen vid frasgräns är levererad, och K-0044 tog bort den dubbla blinkningen (test/c4-blink*.test.js).
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera C4 status Klar --orsak "…"
+Stämmer det: ändra statusen för C4 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): C4 står nu som Klar.
 
@@ -258,7 +258,7 @@ Testerna var gröna lokalt men CI föll för commit 7c4e2d74625ae5f6cec99b243386
 - Från: projektledaren, 2026-12-21 11:32
 - Gäller: H8, H10, D3
 
-H8 (Vad säger tecknaren?, K-0048 och K-0052), H10 (Pussla meningen, K-0046 och K-0054) och D3 (verb som rör sig mellan platser, K-0050) är byggda som logik och går att spela. Stämmer det, så ändras statusen med node verktyg/prognos.mjs justera <id> status Klar --orsak "…".
+H8 (Vad säger tecknaren?, K-0048 och K-0052), H10 (Pussla meningen, K-0046 och K-0054) och D3 (verb som rör sig mellan platser, K-0050) är byggda som logik och går att spela. Stämmer det, så ändras statusen till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): H8 står nu som Klar. H10 står nu som Klar. D3 står nu som Pågår. Kvar: Lägga in recept för ge, fråga (och hjälpa som riktat verb) och meningar där de går mellan platser, med test.
 
@@ -278,7 +278,7 @@ K-0064 lade till pauser och längre slut i meningsformatet. Klart när kräver a
 
 Logik (K-0048) och spelbar sort (K-0052) är levererade.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H8 status Klar --orsak "…"
+Stämmer det: ändra statusen för H8 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): H8 står nu som Klar.
 
@@ -289,7 +289,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H8 status Kl
 
 Logik (K-0046) och spelbar sort (K-0054) är levererade.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H10 status Klar --orsak "…"
+Stämmer det: ändra statusen för H10 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): H10 står nu som Klar.
 
@@ -300,7 +300,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H10 status K
 
 K-0050 levererade verb som rör sig mellan två platser i meningsformatet.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D3 status Klar --orsak "…"
+Stämmer det: ändra statusen för D3 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): D3 står nu som Pågår. Kvar: Lägga in recept för ge, fråga (och hjälpa som riktat verb) och meningar där de går mellan platser, med test.
 
@@ -311,7 +311,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D3 status Kl
 
 Inga textglyfer ✓ ✗ ♥ ★ ⋯ finns kvar i app/. Blixt, pop, skak, lugn rörelse, ikoner och ljud är levererade med test/r10-*.test.js och test/ljud.test.js. Konfetti finns i index.html och design.css.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera R10 status Klar --orsak "…"
+Stämmer det: ändra statusen för R10 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): R10 står nu som Pågår. Kvar: Ägaren bekräftar statusen (M-020, M-030). Testet fångar bara pageerror, inte console.error.
 
@@ -322,7 +322,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera R10 status K
 
 Vad säger tecknaren? finns som logik (app/vadsager.js, test/h8-vadsager.test.js) och i spelet (test/h8-spel.test.js).
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H8 status Klar --orsak "…"
+Stämmer det: ändra statusen för H8 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): H8 står nu som Klar.
 
@@ -333,7 +333,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H8 status Kl
 
 Fråga eller inte? finns som logik och går att spela i spelet (K-0063).
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H9 status Klar --orsak "…"
+Stämmer det: ändra statusen för H9 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): H9 står nu som Klar.
 
@@ -344,7 +344,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H9 status Kl
 
 Svara i tecken finns som logik (K-0065) och i spelet (K-0070).
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H12 status Klar --orsak "…"
+Stämmer det: ändra statusen för H12 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): H12 står nu som Klar.
 
@@ -355,7 +355,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H12 status K
 
 Pussla meningen har två klara punkter (app/pussla.js och spelläget).
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H10 status Klar --orsak "…"
+Stämmer det: ändra statusen för H10 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): H10 står nu som Klar.
 
@@ -366,7 +366,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H10 status K
 
 Granskningsläget finns som modul och sida (K-0060, K-0061), med godkänn och underkänn, kommentar, omgranskning och historik, och test/f2-granska*.test.js.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera F2 status Klar --orsak "…"
+Stämmer det: ändra statusen för F2 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): F2 står nu som Pågår. Kvar: Sidan anropar aldrig Granska.omgranskning (bara godkann/underkann/bedomMun/exportera), så ett underkänt tecken kan inte skickas tillbaka till omgranskning i appen. Inget verktyg läser in delade granskningsfiler och skriver status och historik till data/granskning.json (slaIhop används bara i test). Rättningsflödet (underkänt tecken med kommentar till receptarbetet) saknas. Svar på M-035 är inte givet.
 
@@ -377,7 +377,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera F2 status Kl
 
 K-0068: ett recept kan ärva ett annat och ändra en del.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera B16 status Klar --orsak "…"
+Stämmer det: ändra statusen för B16 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): B16 står nu som Klar.
 
@@ -388,7 +388,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera B16 status K
 
 K-0069: rollbyte i meningsformatet med vriden kropp och blick.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D7 status Klar --orsak "…"
+Stämmer det: ändra statusen för D7 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): D7 står nu som Pågår. Kvar: Rita överkroppens vridning i render3d (beror på C5) så att rollbytet syns; sedan visuell kontroll.
 
@@ -408,7 +408,7 @@ När de nya bokstäverna i handalfabetet har levererats (data/handalfabet.json o
 
 K-0067 levererade munformer som inte kommer från svenskan, och K-0079 lade till insugna kinder i närbilden.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera C6 status Klar --orsak "…"
+Stämmer det: ändra statusen för C6 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): C6 står nu som Klar.
 
@@ -419,7 +419,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera C6 status Kl
 
 K-0068 levererade att ett recept kan ärva ett annat och ändra en del (test/b16-arv.test.js).
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera B16 status Klar --orsak "…"
+Stämmer det: ändra statusen för B16 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): B16 står nu som Klar.
 
@@ -430,7 +430,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera B16 status K
 
 K-0069 levererade rollbyte med vridning av kropp och blick i meningsformatet (test/d7-rollbyte.test.js).
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D7 status Klar --orsak "…"
+Stämmer det: ändra statusen för D7 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): D7 står nu som Pågår. Kvar: Rita överkroppens vridning i render3d (beror på C5) så att rollbytet syns; sedan visuell kontroll.
 
@@ -441,7 +441,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D7 status Kl
 
 K-0065 och K-0070 levererade logiken och sorten Svara i tecken i spelet (test/h12-svara.test.js, test/h12-spel.test.js).
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H12 status Klar --orsak "…"
+Stämmer det: ändra statusen för H12 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): H12 står nu som Klar.
 
@@ -452,7 +452,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H12 status K
 
 K-0066 och K-0075 levererade Viskleken som modul och som läge i spelet (test/g11-viskleken.test.js, test/g11-spel.test.js).
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera G11 status Klar --orsak "…"
+Stämmer det: ändra statusen för G11 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): G11 står nu som Klar.
 
@@ -463,7 +463,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera G11 status K
 
 K-0071 och K-0076 levererade rutnätet 2x2 med förstoring, svar med tryck och bekräftelse och mindre rörelse.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera I11 status Klar --orsak "…"
+Stämmer det: ändra statusen för I11 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): I11 står nu som Pågår. Kvar: Inget test kontrollerar att ord-tecken-vyn (rutnät, A-D, Bekräfta) ryms på 390x844 utan scroll (i11-forstoring scrollar till #prickar). Tangentbordsvägen genom rutnätet är inte uttryckligen Playwright-testad. Därefter mätning av flyt på vanlig mobil.
 
@@ -492,7 +492,7 @@ Ska appen heta Passa tecknet även vid lansering, och vem tar fram en ikon som i
 
 K-0072 levererade logiken för Hemligt uppdrag som en ren modul (app/hemligt.js), och K-0078 gjorde läget valbart och spelbart i spelet (test/g10-spel.test.js).
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera G10 status Klar --orsak "…"
+Stämmer det: ändra statusen för G10 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:**
 
@@ -503,7 +503,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera G10 status K
 
 K-0082 levererade recepten i en fil per kategori under data/kategorier/, som laddas vid behov (test/l6-kategorifiler.test.js).
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera L6 status Klar --orsak "…"
+Stämmer det: ändra statusen för L6 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:**
 
@@ -523,7 +523,7 @@ Q, Å, Ä och Ö står kvar i saknas i data/handalfabet.json, eftersom utvecklar
 
 K-0080 levererade app/egentecknare.js (EgenTecknare.forTur ger spelarens egen figur när det är spelarens tur) och K-0083 gjorde den valbar och använd i spelet (test/k7-egentecknare.test.js, test/k7-spel.test.js).
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera K7 status Klar --orsak "…"
+Stämmer det: ändra statusen för K7 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:**
 
@@ -541,7 +541,7 @@ Enligt önskemålet 13:47 ska startskärmen bara visa rubriken, Om, Passa teckne
 - Från: projektledaren, 2026-12-21 13:59
 - Gäller: G4, G10, G11
 
-Lägena Stafett, Viskleken och Hemligt uppdrag tas bort ur spelet enligt önskemålet 13:45. Ska G4, G10 och G11 få en annan status eller en notering i backloggen (node verktyg/prognos.mjs justera …), så att de inte räknas som levererade funktioner?
+Lägena Stafett, Viskleken och Hemligt uppdrag tas bort ur spelet enligt önskemålet 13:45. Ska G4, G10 och G11 få en annan status eller en notering i backloggen, så att de inte räknas som levererade funktioner?
 
 **Svar:**
 
@@ -585,7 +585,7 @@ Sorten Hur många? går att välja i spelet, men data/tecken.json saknar recept 
 
 Det som avstämningen saknade är nu på plats: test/r10-lugn.test.js fångar console.error utöver pageerror (rad 63–69). Ikoner, blixt, pop, skak, konfetti, reducerad rörelse och ljud har tester (r10-*.test.js och ljud.test.js), och K-0130 kopplade vibrationen till ljudet.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera R10 status Klar --orsak "…"
+Stämmer det: ändra statusen för R10 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:**
 
@@ -596,7 +596,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera R10 status K
 
 Alla recept med ord har mun. test/a11-munbild-data.test.js kontrollerar det, och K-0131 lade till synonymer för de tecken som har sådana (a11-synonymer-data.test.js).
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera A11 status Klar --orsak "…"
+Stämmer det: ändra statusen för A11 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:**
 
@@ -607,7 +607,7 @@ Stämmer det ändras statusen med: node verktyg/prognos.mjs justera A11 status K
 
 Enligt K-0134 återstår inget av kriterierna. Det finns sex personer med presentation på personer.html, situationerna inklusive resa och kontrasten är testade (k8-*.test.js), och namnen bokstaveras i Pekningar och personer. Tolkningsfrågan M-002 står kvar hos ägaren.
 
-Stämmer det ändras statusen med: node verktyg/prognos.mjs justera K8 status Klar --orsak "…"
+Stämmer det: ändra statusen för K8 till Klar i docs/backlogg.csv och docs/backlogg.md.
 
 **Svar:**
 

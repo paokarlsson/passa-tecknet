@@ -1,4 +1,4 @@
-# Arbetssätt: tåget, AI-teamet och tokenprognoser
+# Arbetssätt: tåget och AI-teamet
 
 Sedan sprint 83 arbetar teamet enligt **tåget**. Sprintarna 1–83 beskrivs längre ner och finns kvar som historik.
 Varför bytet gjordes står i [lessons learned](../planering/lessons-learned.md).
@@ -50,8 +50,9 @@ sandlåda: en agent som får köra tester kan köra godtycklig kod med din anvä
 | `planering/tagkorningar/` | En fil per körning: inställningar, levererade punkter med plan mot utfall, tokens per roll och per agent. |
 | `.tag/logg/` | Agenternas råa svar och tågets logg. Checkas inte in. |
 
-Prognosen är enkel: levererade punkter per körning, jämfört med det som står kvar i kön och backloggen. Filerna under Tokenprognoser nedan
-ändras inte av tåget. Projektledaren föreslår i `planering/manniska.md` när en backloggsuppgift bör markeras som klar.
+Prognosen är enkel: levererade punkter per körning, jämfört med det som står kvar i kön och backloggen.
+Projektledaren föreslår i `planering/manniska.md` när en backloggsuppgift bör markeras som klar. Statusen ändras då för hand i
+`docs/backlogg.csv` och `docs/backlogg.md`.
 
 # Sprintarna 1–83 (historik)
 
@@ -65,13 +66,13 @@ Teamet är AI-agenter som startas av ett workflow per sprint:
 | Utvecklare | Bygger enligt designen, skriver tester och kör `npm test`. |
 | Testare | Granskar ändringen kritiskt mot klart-när, kör testerna, letar fel och underkänner om något saknas. Hittar testaren fel rättar utvecklaren dem i samma sprint. |
 
-Orkestreraren (huvudsessionen) startar sprinten, committar, pushar, följer CI och uppdaterar prognoserna.
+Orkestreraren (huvudsessionen) startar sprinten, committar, pushar och följer CI.
 
 ## Sprintar
 
 - Max 10 minuter väggklocka från start till levererad commit.
 - Varje sprint ska ge en leverabel: något som går att se eller köra på sajten, eller en testad del av motorn.
-- En sprint som inte hinner klart levererar det som är testat och lämnar resten med `kvar_andel` i prognosen.
+- En sprint som inte hinner klart levererar det som är testat och lämnar resten till nästa sprint.
 
 Nya tecken tas fram enligt [arbetsflödet för nya tecken](arbetsflode.md). När ett tecken har flera varianter väljs en enligt [reglerna för varianter](varianter.md).
 
@@ -87,63 +88,7 @@ push till claude/**  →  CI: npm ci, npm test, bygg sajten
 - `.github/workflows/deploy.yml` bygger `_site` med `verktyg/bygg-sajt.mjs` och deployar till GitHub Pages.
 - Pages måste använda källan GitHub Actions (Settings → Pages → Source).
 
-## Tokenprognoser
+## Tokenprognoser (borttagna)
 
-Före sprint 1 skattade arkitekten och utvecklaren varje uppgift var för sig. Där de skilde sig mer än en
-faktor 2,5, eller var oense om vad AI kan göra, avgjorde testaren. Annars används det geometriska medlet.
-
-| Fil | Innehåll |
-| --- | --- |
-| `planering/prognos.csv` | Gällande prognos per uppgift: output-tokens, totala tokens (input, cache och output), sprintar, AI-genomförbarhet. |
-| `planering/prognoslogg.csv` | Varje ändring av en prognos, med gammalt och nytt värde, faktor, metod och orsak. Raderna läggs bara till. |
-| `planering/sprintar.csv` | En rad per sprint: tider, plan, vad som blev klart, prognos mot faktiskt utfall. |
-| `planering/kalibrering.json` | Kalibreringsfaktorer, globalt och per epos, med historik. |
-| `planering/matningar/` | Uppmätt tokenåtgång per agent och sprint. |
-
-**Mätning.** `verktyg/tokenmatning.mjs` läser Claude Codes transkript och summerar varje API-svar en gång:
-input, cache skapad, cache läst och output. Sprintens agenter räknas, liksom huvudsessionens arbete
-under sprinten (commit, push och CI-koll).
-
-**Uppdatering efter varje sprint.** `verktyg/prognos.mjs sprint` räknar kvoten faktiskt/prognos för det
-arbete som blev klart, uppdaterar faktorerna som ett glidande medel (alfa 0,5) och räknar om alla
-uppgifter som inte är klara: `est = bas × faktor`. Varje ändrat värde loggas, och raden `TOTAL` visar
-hur hela restprognosen rör sig. Teamets egna omvärderingar görs med `prognos.mjs justera`, som kräver en orsak.
-
-**Tid.** `est_sprintar` är teamets skattning i 10-minuterssprintar. Från sprint 2 kalibreras också tiden:
-`kvar_minuter = Σ est_sprintar × kvar_andel × 10 × faktor_tid`, och faktorn uppdateras mot uppmätta minuter per sprint.
-Sprint 1 räknades in i efterhand, och det står i loggen.
-
-**Enheter.** `output` är genererade tokens. `total` är alla bearbetade tokens: input, cache skapad, cache läst och output.
-Total är ofta 30–80 gånger output, eftersom varje agentvarv läser om hela sitt sammanhang.
-
-### Kapacitetsmodellen
-
-Från sprint 6 räknas restprognosen med kapacitetsmodellen (beslutad i retro 1). Kostnaden per sprint styrs
-av tidsrutan, inte av hur stor uppgiften är. Modellen har sex parametrar:
-
-| Parameter | Betydelse |
-| --- | --- |
-| `C_T` | Kostnad per sprint i totala tokens. |
-| `C_O` | Kostnad per sprint i output-tokens. |
-| `V` | Levererad storlek per sprint, i `est_sprintar`. |
-| `D` | Minuter per sprint. |
-| `G` | Glapp i minuter mellan två sprintar (planering, commit, CI). |
-| `B` | Totala tokens per `est_sprint`. Används för uppgifter som saknar `est_sprintar`. |
-
-Efter varje sprint flyttas varje parameter mot sprintens utfall: `X ← X + w × (utfall − X)`, där
-`w = max(1/n, 0,2)` och `n` är antalet sprintar. `B` skattas genom att lägga ihop alla klara uppgifter.
-
-**Restprognos.** `kvar_sprintar = S / V`, där `S` är summan av `est_sprintar × kvar_andel` för de öppna uppgifterna.
-Restprognosen är `kvar_sprintar / V × C_T`, och för output gäller samma sak med `C_O`. Minuterna är `kvar_sprintar × D`, och
-väggklockan är `kvar_sprintar × (D + G)`. Intervallet bygger på spridningen i `C_T` och `V` över de senaste sprintarna.
-Varje sprint loggar raderna `TOTAL` (`kvar_total`, `kvar_output` och `kvar_minuter`, med intervall) och `PARAM` (en rad per parameter)
-i `prognoslogg.csv`. Orsaken på `kvar_total` delar upp förändringen i levererat, kostnad per sprint och hastighet.
-Scope-ändringar som gjorts under sprinten ligger redan i värdet före.
-
-**Kvoter per sprint** i `sprintar.csv`:
-`kostnadskvot_T` och `kostnadskvot_O` är utfallet delat med `C_T` och `C_O` före sprinten.
-`leveranskvot` är `V_utfall / V_fore`, och `tidskvot` är uppmätta minuter delat med `D`.
-En kvot över 1 betyder att sprinten kostade mer, levererade mer eller tog längre tid än modellen trodde.
-
-**Panelen.** [Prognospanelen](../planering/) visar parametrarna per sprint i avsnittet Kapacitetsmodell och
-restprognosen i tokens och minuter, med intervall och väggklocka. Kvoterna visas i sprinttabellen.
+Sprintarna hade en prognosmodell för tokens och tid, med kalibrering, mätfiler per sprint och en panel på sajten.
+Den togs bort efter sprintserien: se lärdom 7 i [lessons learned](../planering/lessons-learned.md). Verktygen och datat finns kvar i git-historiken.

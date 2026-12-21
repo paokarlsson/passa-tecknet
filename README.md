@@ -9,7 +9,7 @@ Tesen, spelet, nybörjartrappan och källorna beskrivs i [Konceptet](docs/koncep
 Alla tecken är **ogranskade utkast** tills döva granskare har godkänt dem.
 
 - [Backloggen](docs/backlogg.md), även som [CSV](docs/backlogg.csv).
-- [Arbetssätt](docs/arbetssatt.md): tåget som levererar (`npm run tag`), AI-teamet och tokenprognoserna.
+- [Arbetssätt](docs/arbetssatt.md): tåget som levererar (`npm run tag`) och AI-teamet.
 
 ## Starta och testa
 

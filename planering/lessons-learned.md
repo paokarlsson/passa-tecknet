@@ -1,6 +1,6 @@
 # Lessons learned: sprintserien för Passa tecknet
 
-Skriven efter sprint 83 (2026-12-21), när serien stoppades. Underlaget finns i `sprintar.csv`, `matningar/` och `sprintloggar/`.
+Skriven efter sprint 83 (2026-12-21), när serien stoppades. Underlaget (`sprintar.csv`, `matningar/` och `sprintloggar/`) togs bort ur repot tillsammans med prognosverktygen och finns kvar i git-historiken.
 
 ## Kort sammanfattning
 

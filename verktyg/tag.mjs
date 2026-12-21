@@ -101,8 +101,7 @@ const K = {
 // Filer som bara tåget skriver i. De committas av tåget och får inte ändras av en utvecklare.
 const BOKFORING = ['planering/ko.json', 'planering/taglogg.csv', 'planering/manniska.md', 'planering/onskemal.md', 'planering/tagkorningar'];
 // Strukturerad planeringsdata som agenter inte ska skriva fritt i (lärdom 4 i planering/lessons-learned.md).
-const SKYDDADE = [...BOKFORING, 'planering/prognos.csv', 'planering/prognoslogg.csv', 'planering/sprintar.csv',
-  'planering/kalibrering.json', 'docs/backlogg.csv', 'docs/backlogg.md'];
+const SKYDDADE = [...BOKFORING, 'docs/backlogg.csv', 'docs/backlogg.md'];
 // Det som är ignorerat i git men behövs för att köra tester och verktyg i en arbetskopia.
 const LANKAR = ['node_modules', 'lexicon-data.csv'];
 const UTV_VERKTYG = ['Read', 'Edit', 'Write', 'Bash', 'Glob', 'Grep'];
@@ -257,7 +256,7 @@ Regler
 - Kör inte hela sviten. Det gör tåget efter dig. Ett kriterium om att hela sviten eller npm test ska vara grön räknas som uppfyllt när dina egna tester är gröna.
 - Bash tar ett kommando per anrop. Pipes, &&, semikolon och omdirigeringar nekas. Tillåtet är node, npm run, npm test, python3 verktyg/, git status, git diff, git log och git rm. Radera filer med git rm <fil>. Läs och sök med Read, Grep och Glob.
 - Committa och pusha inte. Det gör tåget när testerna är gröna.
-- Ändra inte planering/ko.json, planering/taglogg.csv, planering/manniska.md, planering/prognos.csv, planering/prognoslogg.csv eller docs/backlogg.csv och docs/backlogg.md. Sådana ändringar tas bort.
+- Ändra inte planering/ko.json, planering/taglogg.csv, planering/manniska.md eller docs/backlogg.csv och docs/backlogg.md. Sådana ändringar tas bort.
 - Arbeta i få och stora steg: läs det du behöver, gör ändringarna och kör testerna. Läs inte filer som punkten inte rör.
 - data/tecken.json och motor/engine.js är stora. Sök i dem med Grep och läs bara de rader du behöver.
 - Blir punkten tydligt större än den angivna storleken: bygg en del som är hel och grön, och skriv under kvar vad som återstår.
@@ -404,13 +403,9 @@ function lagesbild(ko) {
   if (pagar.length) d.push(`## Byggs just nu\n${pagar.map((p) => `- ${p.id} ${p.storlek_min} min [${p.filer.join(', ')}]: ${p.titel}`).join('\n')}`);
   if (redo.length) d.push(`## Väntar i kön, i prioritetsordning\n${redo.map((p) => `- ${p.id} ${p.storlek_min} min [${p.filer.join(', ')}]: ${p.titel}`).join('\n')}`);
 
-  const prognos = Object.fromEntries(csvRader('planering/prognos.csv').map((r) => [r.id, r]));
   // Ordningen i backlogg.csv är produktägarens prioritet: störst effekt först.
   const oppna = csvRader('docs/backlogg.csv').filter((b) => ['Att göra', 'Pågår'].includes(b.Status));
-  d.push(`## Öppna backloggsuppgifter i prioritetsordning, störst effekt först (${oppna.length})\nID | prio | status | storlek | kvar | AI kan | uppgift | klart när (avkortat) | beror på\n${oppna.map((b) => {
-    const p = prognos[b.ID] ?? {};
-    return `${b.ID} | ${b.Prio} | ${b.Status} | ${b.Storlek} | ${p.kvar_andel ?? '?'} | ${p.ai_genomforbarhet ?? '?'} | ${b.Uppgift} | ${kort(b['Klart när'], 220)} | ${b['Beror på'] || '-'}`;
-  }).join('\n')}`);
+  d.push(`## Öppna backloggsuppgifter i prioritetsordning, störst effekt först (${oppna.length})\nID | prio | status | storlek | uppgift | klart när (avkortat) | beror på\n${oppna.map((b) => `${b.ID} | ${b.Prio} | ${b.Status} | ${b.Storlek} | ${b.Uppgift} | ${kort(b['Klart när'], 220)} | ${b['Beror på'] || '-'}`).join('\n')}`);
 
   const manniska = lasText('planering/manniska.md', 6000);
   if (manniska) d.push(`## Människans kö (planering/manniska.md), med eventuella svar\n${manniska}`);
@@ -469,7 +464,7 @@ function laggInPlan(plan, kalla) {
   let utfall = { tillagda: [], strukna: [], fel: ['kön gick inte att läsa'] };
   medKo((ko) => { utfall = KO.tillampaPlan(ko, plan, { kalla, maxMin: K.maxStorlek }); }, { kravs: false });
   for (const m of plan.manniska ?? []) tillManniska(m.rubrik, m.fraga, { fran: kalla === 'granskare' ? 'granskaren' : 'projektledaren', galler: m.backlogg ?? [] });
-  for (const b of plan.backlogg_klar ?? []) tillManniska(`Förslag: markera ${b.id} som klar`, `${b.orsak}\n\nStämmer det ändras statusen med: node verktyg/prognos.mjs justera ${b.id} status Klar --orsak "…"`, { galler: [b.id] });
+  for (const b of plan.backlogg_klar ?? []) tillManniska(`Förslag: markera ${b.id} som klar`, `${b.orsak}\n\nStämmer det: ändra statusen för ${b.id} till Klar i docs/backlogg.csv och docs/backlogg.md.`, { galler: [b.id] });
   return utfall;
 }
 
@@ -1028,7 +1023,7 @@ async function avsluta(orsak) {
     // Sista bokföringen pushas bara om all kod redan är testad och pushad. Annars ligger den kvar lokalt.
     const bokford = await medLas(() => bokfor(`Tåg ${T.korning}: slutbokföring`));
     if (bokford && K.push && !T.pushStopp && !T.opushat.length && !T.vantarPaPush && T.pushadSha) {
-      const t = await korTester(['test/ko.test.js', 'test/planering.test.js'].filter((f) => existsSync(join(ROT, f))), { cwd: ROT });
+      const t = await korTester(['test/ko.test.js'].filter((f) => existsSync(join(ROT, f))), { cwd: ROT });
       if (t.ok) { const p = await pusha(gitKrav(['rev-parse', 'HEAD'])); logg(p.ok ? 'Slutbokföringen är pushad' : `Slutbokföringen gick inte att pusha: ${kort(p.ut, 160)}`); }
       else logg(`Slutbokföringen pushas inte: ${kort(t.text, 200)}`);
     }
