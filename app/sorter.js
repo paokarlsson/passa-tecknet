@@ -172,6 +172,8 @@
   /**
    * Sorter som väljer rundans tecken i stället för att ändra visningen. Ligger utanför SORTER
    * eftersom de saknar visning(t, slump); visningen i spelet görs separat.
+   * H3: app/index.html har 'udda' i sortvalet och använder valj för rundans fyra tecken (A–D);
+   * ger valj null blir rundan vanlig.
    */
   const RUNDSORTER = Object.freeze({
     udda: Object.freeze({

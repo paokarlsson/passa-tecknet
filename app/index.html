@@ -129,6 +129,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <option value="vanlig" selected>Vanlig</option>
         <option value="spegeln">Spegeln</option>
         <option value="snabbare">Snabbare och snabbare</option>
+        <!-- H3: Udda fågeln (Sorter.RUNDSORTER.udda) väljer rundans fyra tecken. -->
+        <option value="udda">Udda fågeln</option>
       </select>
       <p class="hint" id="sort-text"></p>
       <label class="kryss" for="doljUtkast"><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
@@ -173,6 +175,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL)</p>
       <p id="utkast-rad" class="utkastrad" hidden><span class="utkastmarke">Utkast</span> <a id="lexlank" target="_blank" rel="noopener" hidden>Se tecknet i Svenskt teckenspråkslexikon</a><span class="sr">Maskinomvandlat och ogranskat.</span></p>
     </div>
+    <!-- H3: Udda fågeln visar fyra tecken i följd, märkta A–D. -->
+    <p id="udda-rad" class="fragetext" hidden><span id="udda-fraga">Vilket tecken sticker ut?</span> <span id="udda-visar"></span></p>
     <div class="hjalprad">
       <button id="seIgen" class="sekundar" type="button" aria-label="Se igen i halv fart. Rätt svar ger då 1 poäng." title="Se igen i halv fart. Rätt svar ger då 1 poäng.">Se igen · halv fart</button>
       <button id="frikort" class="sekundar" type="button" aria-label="Använd frikort, 1 kvar">Frikort (1)</button>
@@ -335,15 +339,40 @@ function starta() {
   const Sort = window.Sorter;
   let sortId = 'vanlig', sortT = 0, rundSlump = 0;
   const sortVal = $('sort');
+  // H3: sorten finns i SORTER (ändrar visningen) eller RUNDSORTER (väljer rundans tecken, t.ex. udda).
+  const harEgen = (o, id) => !!o && Object.prototype.hasOwnProperty.call(o, id);
+  const sortInfo = (id) => (!Sort ? null : harEgen(Sort.SORTER, id) ? Sort.SORTER[id]
+    : harEgen(Sort.RUNDSORTER, id) ? Sort.RUNDSORTER[id] : null);
   const visaSortText = () => {
-    if (!Sort || !Object.prototype.hasOwnProperty.call(Sort.SORTER, sortVal.value)) sortVal.value = 'vanlig';
-    $('sort-text').textContent = Sort ? Sort.hamtaSort(sortVal.value).beskrivning : '';
+    if (!sortInfo(sortVal.value)) sortVal.value = 'vanlig';
+    const info = sortInfo(sortVal.value);
+    $('sort-text').textContent = info ? info.beskrivning : '';
   };
   sortVal.addEventListener('change', visaSortText);
   visaSortText();
   function sortVisning() {
-    if (!Sort) return { spegel: false, vinkel: 0, fart: 1 };
+    if (!Sort || !harEgen(Sort.SORTER, sortId)) return { spegel: false, vinkel: 0, fart: 1 };
     return Sort.visningFor(sortId, sortT, () => rundSlump);
+  }
+  // H3: Udda fågeln. uddaVisar är indexet (0–3) för tecknet som spelas just nu.
+  const BOKSTAVER = ['A', 'B', 'C', 'D'];
+  let uddaVisar = 0;
+  /** Gör om frågan till en udda-runda. Returnerar false (vanlig runda) när uddaFageln ger null. */
+  function gorUdda(f) {
+    const valj = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.udda ? Sort.RUNDSORTER.udda.valj : null;
+    const u = valj ? valj(spel.recept, Math.random) : null;
+    if (!u || !Array.isArray(u.tecken) || u.tecken.length !== 4) { delete f.udda; return false; }
+    f.tecken = u.udda;
+    f.alternativ = u.tecken.slice();
+    f.udda = { egenskap: u.egenskap, varde: u.varde, uddaVarde: u.uddaVarde };
+    return true;
+  }
+  /** Tecknet som ritas nu: i en udda-runda det tecken (A–D) som står på tur. */
+  function ritasTecken(f) {
+    return f.udda ? f.alternativ[Math.min(uddaVisar, f.alternativ.length - 1)] : f.tecken;
+  }
+  function visaUddaVisar() {
+    $('udda-visar').textContent = `Nu visas ${BOKSTAVER[uddaVisar]} (${uddaVisar + 1} av 4)`;
   }
 
   // G7: nivån väljs per spelare (Lätt/Medel/Svår) i stället för en gemensam rullista.
@@ -687,6 +716,8 @@ function starta() {
   function nyRunda() {
     const f = S.nastaFraga(spel);
     if (!f) { visaSlut(); return; }
+    // H3: med Udda fågeln väljs rundans fyra tecken; finns inga lämpliga blir rundan vanlig.
+    if (sortId === 'udda') gorUdda(f);
     visaFraga(f);
     spara();
   }
@@ -700,18 +731,26 @@ function starta() {
     if (!f.svarighet) f.svarighet = { fart: 1, vinkel: 0, tecknare: 'fast', likhet: 1 };
     t = 0; fart = f.svarighet.fart; vinkel = f.svarighet.vinkel;
     sortT = 0; rundSlump = Math.random(); // H4: Spegelns vy lottas en gång per runda
-    const sortNamn = sortId !== 'vanlig' && Sort ? Sort.hamtaSort(sortId).namn : '';
+    // H3: en udda-runda som föll tillbaka till vanlig visar ingen sortrad.
+    const info = sortId !== 'vanlig' && (sortId !== 'udda' || f.udda) ? sortInfo(sortId) : null;
+    const sortNamn = info ? info.namn : '';
     $('poang-sort').textContent = sortNamn ? `Sort: ${sortNamn}` : '';
     $('poang-sort').hidden = !sortNamn;
+    uddaVisar = 0;
+    $('udda-rad').hidden = !f.udda;
+    if (f.udda) visaUddaVisar();
+    window.__udda = f.udda ? { tecken: f.alternativ.slice(), udda: f.tecken } : null;
     fragaKategori = fragansKategori(f); // K8: personen kläs efter frågans kategori
     bytTecknare(); // K3: ny tecknare för varje tecken
     const svar = $('svar');
     svar.replaceChildren();
-    for (const id of f.alternativ) {
+    for (const [i, id] of f.alternativ.entries()) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'svarsknapp';
-      b.textContent = recept[id].ord || id;
+      // H3: i Udda fågeln heter alternativen A–D (orden skulle avslöja tecknen).
+      b.textContent = f.udda ? BOKSTAVER[i] : (recept[id].ord || id);
+      if (f.udda) b.setAttribute('aria-label', `Tecken ${BOKSTAVER[i]}`);
       b.dataset.id = id;
       b.addEventListener('click', () => valt(id, b));
       svar.append(b);
@@ -741,6 +780,7 @@ function starta() {
     // Se igen ger halva nivåns fart.
     t = 0; fart = r.fart * (spel.fraga.svarighet ? spel.fraga.svarighet.fart : 1);
     sortT = 0; // H4: sortens fart (Snabbare) börjar om; den multipliceras med den halva farten
+    if (spel.fraga.udda) { uddaVisar = 0; visaUddaVisar(); } // H3: alla fyra spelas igen från A
     vackRitning(); // L5: tecknet spelas igen
   });
 
@@ -841,7 +881,21 @@ function starta() {
     if (!res.ratt) markera(knapp, false);
     const a = $('aterkoppling');
     // R7/R10: rätt och fel syns med ikon och text (inte bara färg) och läses upp i aria-live-regionen.
-    a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel, det var «${recept[res.facit].ord}»`;
+    const f = spel.fraga;
+    if (f && f.udda) {
+      // H3: beskedet säger vilken bokstav som var udda och vad som skilde den från de andra.
+      const bokstav = BOKSTAVER[f.alternativ.indexOf(res.facit)];
+      const varfor = `annan ${f.udda.egenskap} än de andra`;
+      a.textContent = res.ratt ? `Rätt! ${bokstav} har ${varfor}. +${res.poang} p`
+        : `Fel, det udda var ${bokstav} («${recept[res.facit].ord || res.facit}»), som har ${varfor}`;
+      for (const b of $('svar').children) {
+        const i = f.alternativ.indexOf(b.dataset.id);
+        const ord = recept[b.dataset.id] && recept[b.dataset.id].ord;
+        // Efter svaret får knappen sitt namn från innehållet (bokstav, rätt/fel och ordet).
+        b.removeAttribute('aria-label');
+        if (ord && i >= 0) b.append(` · ${ord}`);
+      }
+    } else a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel, det var «${recept[res.facit].ord}»`;
     a.prepend(ikonSpan(res.ratt ? 'ratt' : 'fel'));
     a.className = res.ratt ? 'ratt' : 'fel';
     if (window.Ljud) window.Ljud.spela(res.ratt ? 'ratt' : 'fel'); // R10: tyst om ljudet är av
@@ -963,7 +1017,9 @@ function starta() {
       forraTid = nu;
       let slut = null;
       if (spel && spel.fraga && !$('spelvy').hidden) {
-        const tl = tidslinjer[spel.fraga.tecken];
+        // H3: i en udda-runda spelas A–D i följd med samma figur; nästa börjar när förra är klart.
+        const ritId = ritasTecken(spel.fraga);
+        const tl = tidslinjer[ritId];
         // H4: sortens visning. Farten multipliceras med nivåns fart (och Se igens halva fart).
         sortT += dt;
         const sv = sortVisning();
@@ -973,13 +1029,19 @@ function starta() {
         slut = tl.total + 0.35;
         t = Math.min(slut, t + dt * totFart);
         // K4: samma undanflyttning som motor/index.html (brätte in, skärm upp, hår bakåt vid huvudet).
-        const undan = window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(recept[spel.fraga.tecken]) } : {};
+        const undan = window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(recept[ritId]) } : {};
         const val = { zoom: 0.96, vy: vinkel + sv.vinkel }; // vy: vinkel i grader runt y-axeln
         // L8: vänsterhänt speglar med samma val.spegel (Tecken.speglaPose) som Spegeln-sorten.
         // Spegeln speglar i förhållande till den vanliga visningen, så två speglingar tar ut varandra.
         if (!!sv.spegel !== !!installningar.vansterhant) val.spegel = true;
         window.__visning = { sort: sortId, spegel: !!val.spegel, vy: val.vy, sortVinkel: sv.vinkel, fart: totFart, sortFart: sv.fart, vansterhant: !!installningar.vansterhant, installningsFart: installningar.fart };
+        if (spel.fraga.udda) window.__visning.udda = { visar: uddaVisar, tecken: ritId };
         scen.visa(tl, t, Object.assign(val, undan));
+        // H3: när ett av A–C har spelats klart börjar nästa från början.
+        if (spel.fraga.udda && t >= slut && uddaVisar < spel.fraga.alternativ.length - 1) {
+          uddaVisar += 1; t = 0; sortT = 0;
+          visaUddaVisar();
+        }
       }
       if (RP.behoverRita({ dold: document.hidden, slut, t })) requestAnimationFrame(loop);
       else ritar = false;
