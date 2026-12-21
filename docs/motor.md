@@ -78,8 +78,13 @@ scen.utseende(annanTecknare);                            // ny tecknare: kompile
 tl = Tecken.kompilera(recept.hej, { figur: scen.L.figur });
 ```
 
-Figurer är frysta. Utan `figur` används `GRUNDFIGUR`, måtten utan tecknare. Den finns för
-tester och verktyg; spelet ritar alltid med en figur ur ett utseende.
+Figurer är frysta: mått och lägen går inte att byta ut. Vektorerna i figuren (axelpunkter,
+lägen) är däremot vanliga listor. En fryst lista gör vektorräkningen i V8 ungefär fyra gånger
+långsammare, vilket märks i både kontrollerna och uppspelningen. Att ingen funktion ändrar en
+vektor hålls i stället av `test/figur.test.js`, som kör motorn med helt frysta figurer.
+
+Utan `figur` används `GRUNDFIGUR`, måtten utan tecknare. Den finns för tester och verktyg;
+spelet ritar alltid med en figur ur ett utseende.
 
 I Node läser testerna modulerna med `require` (Node 22.12 eller senare):
 

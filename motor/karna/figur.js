@@ -6,6 +6,11 @@
  *
  * En figur är ett fryst objekt som skickas med till allt som räknar på kroppen. Motorn har
  * inget eget tillstånd: två figurer kan användas samtidigt utan att störa varandra.
+ *
+ * Figurens vektorer (axelpunkter, lägen, huvudets mitt) är vanliga listor och inte frysta.
+ * V8 lagrar en fryst lista på ett sätt som gör vektorräkningen i armlösaren ungefär fyra
+ * gånger långsammare. Ingen funktion i motorn ändrar en vektor den får (se matte.js), och
+ * test/figur.test.js kör motorn med helt frysta figurer för att hålla det så.
  */
 import { V } from './matte.js';
 
@@ -59,8 +64,10 @@ const GRUNDLAGEN = {
 export const kontaktNycklar = Object.freeze(Object.keys(GRUNDLAGEN).concat('andra'));
 
 // ------------------------------------------------------------------ figurer
+/** Fryser objektet och objekten i det, men inte vektorerna (se filens huvud). */
 function frys(o) {
-  for (const v of Object.values(o)) if (v && typeof v === 'object') frys(v);
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
+  for (const v of Object.values(o)) frys(v);
   return Object.freeze(o);
 }
 const ny = (axelbredd, armSkala, huvudSkala, handskala, balBredd, lage) => frys({
