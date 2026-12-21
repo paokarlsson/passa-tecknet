@@ -552,3 +552,11 @@ Lägena Stafett, Viskleken och Hemligt uppdrag tas bort ur spelet enligt önskem
 Testerna var gröna lokalt men CI föll för commit 1885b6bc29722d0ba2958cd8c1a6839be84236f0. Titta på körningen under Actions i GitHub. Main spolas inte fram förrän en senare commit är grön.
 
 **Svar:**
+
+## M-054: CI är rött för 0f01cf3
+
+- Från: tåget, 2026-12-21 15:16
+
+Testerna var gröna lokalt men CI föll för commit 0f01cf382dd7c25d9ab3e3595172fb327f7481f0. Titta på körningen under Actions i GitHub. Main spolas inte fram förrän en senare commit är grön.
+
+**Svar:**

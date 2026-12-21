@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 138,
+ "nasta_nr": 144,
  "punkter": [
   {
    "id": "K-0001",
@@ -5790,12 +5790,21 @@
    "svar": false,
    "efter": [],
    "status": "pagar",
-   "forsok": 0,
+   "forsok": 1,
    "kalla": "projektledare",
    "skapad": "2026-12-21T14:59:49.988Z",
-   "start": "2026-12-21T14:59:49.998Z",
-   "spar": 2,
-   "modell": "sonnet"
+   "modell": "sonnet",
+   "not": "Grön för sig men röd ihop med det som levererades under tiden: RÖTT: 1 av 1011 föll (178 s) - M6: vinnarskärmen klarar axe (test/m6-axe.test.js:143:1): locator.click: Timeout 30000ms exceeded. Call log: \u001b[2m - waiting for locator('#svar button:not([disabled])').first()\u001b[22m \u001b[2m - locator resolved to <button type=\"button\" data-id=\"tack\" class=\"svarsknapp\">tack</button>\u001b[22m \u001b[2m - attempting click action\u001b[22m \u001b[2m - waiting for element to be visible, enabled and stable\u001b[22m \u001b[2m - element is visible, enabled and stable\u001b[22m \u001b[2m - s…",
+   "varv": 28,
+   "usd": 0.3196,
+   "tokens": {
+    "in": 34,
+    "skapad": 19262,
+    "last": 288428,
+    "ut": 8088
+   },
+   "start": "2026-12-21T15:09:29.735Z",
+   "spar": 2
   },
   {
    "id": "K-0132",
@@ -5824,13 +5833,25 @@
    "efter": [
     "K-0123"
    ],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T14:59:49.988Z",
    "start": "2026-12-21T15:06:14.513Z",
    "spar": 1,
-   "modell": "sonnet"
+   "modell": "sonnet",
+   "not": "`situationFor` och `personISituation` i motor/personer.js tar nu ett valfritt tecken-id. Inom resa-vader ger de 13 resetecknen situationen resa och väder och natur ute-väder. Utan tecken-id ger de samma resultat som förut. plugg.html sätter `kortTeckenId` i `visaKort` och skickar det till `personISituation`, och nya test/k8-resa.test.js kontrollerar kriterierna, även kontrasten för alla sex perso…",
+   "varv": 22,
+   "usd": 0.1726,
+   "tokens": {
+    "in": 18,
+    "skapad": 23459,
+    "last": 167162,
+    "ut": 6197
+   },
+   "minuter": 3.1,
+   "commit": "ae834b4",
+   "slut": "2026-12-21T15:09:19.641Z"
   },
   {
    "id": "K-0133",
@@ -5855,10 +5876,25 @@
    "efter": [
     "K-0123"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T14:59:49.988Z"
+   "skapad": "2026-12-21T14:59:49.988Z",
+   "start": "2026-12-21T15:09:19.647Z",
+   "spar": 1,
+   "modell": "sonnet",
+   "not": "QA-arket (motor/qa.html) anropar nu FB.reservDela efter FB.delaFil. Texten kopieras till urklipp om delning saknas, och filen laddas bara ner om kopieringen inte går. Statusraden säger \"Texten är kopierad.\" eller \"Filen … laddades ner (N poster).\", på samma sätt som i plugg.html och index.html. Jag lade till två tester i test/f8-qa.test.js, och alla 8 tester i filen är gröna.",
+   "varv": 14,
+   "usd": 0.1033,
+   "tokens": {
+    "in": 14,
+    "skapad": 16992,
+    "last": 101826,
+    "ut": 2517
+   },
+   "minuter": 0.3,
+   "commit": "18d1713",
+   "slut": "2026-12-21T15:09:39.518Z"
   },
   {
    "id": "K-0134",
@@ -5889,10 +5925,26 @@
     "K-0130",
     "K-0132"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T14:59:49.988Z"
+   "skapad": "2026-12-21T14:59:49.988Z",
+   "start": "2026-12-21T15:09:39.523Z",
+   "spar": 1,
+   "modell": "sonnet",
+   "not": "Sorter.bokstavera tar nu en valfri namnlista som tredje argument och skickar den till Bokstavera.skapaFraga. index.html skickar de sex personernas namn i versaler när frågans kategori är pekningar-personer, och skickar tecken-id:t (fragaTeckenId) till Pers.personISituation i bytTecknare. Jag lade till test/k8-namn-spel.test.js och justerade test/k8-spel.test.js, som inte stod under Filer, till de…",
+   "varv": 46,
+   "usd": 0.3607,
+   "tokens": {
+    "in": 40,
+    "skapad": 43185,
+    "last": 666109,
+    "ut": 12128
+   },
+   "minuter": 3.1,
+   "commit": "601d63a",
+   "kvar": "Inget av kriterierna återstår. Två saker att känna till. Index.html har ingen kategoriväljare, så \"vald kategori\" är tolkad som att frågans eget tecken ligger i pekningar-personer. Befintlig logik kräver minst tre felsvar med samma längd eller första bokstav, så bara de fyra fyrabokstaviga namnen (ALMA, KOFI, TAGE, NORA) kan bli rätt svar. SAMIR och INGRID förekommer bara som felsvar om listan behöver dem, och med dagens namn gör den inte det.",
+   "slut": "2026-12-21T15:12:47.269Z"
   },
   {
    "id": "K-0135",
@@ -5918,10 +5970,26 @@
    "storlek_min": 10,
    "svar": true,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T14:59:49.988Z"
+   "skapad": "2026-12-21T14:59:49.988Z",
+   "start": "2026-12-21T15:12:47.275Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Jag rättade de tre röda testerna. B6-3-testet godtar nu att en granskad rad har fraga-fore i stället för fraga, och B39- och E4-testerna i symboler.test.js godtar en handformsrad som har regel-ok och arkfil från kontaktark-handform.jpg. Granskningen i symboler.json är oförändrad: 9 rader har regel-ok och 7 har en uppdaterad fråga om vad som syns fel. Det är fortfarande den extra flaggan --handfor…",
+   "varv": 45,
+   "usd": 1.9956,
+   "tokens": {
+    "in": 64,
+    "skapad": 65494,
+    "last": 1362394,
+    "ut": 15794
+   },
+   "minuter": 2.8,
+   "commit": "b6bcd7e",
+   "kvar": "Ingen mening i fältet beskrivning: produktionslogg.csv har ingen sådan kolumn och test/tecken.test.js låser kolumnrubriken. Produktägaren får avgöra om kolumnen ska läggas till. A-, S- och T-handen har redan regel-ok från E16 och ritades inte om. Händerna är ungefär 30 px även i närbild, så bedömningen är grov.",
+   "slut": "2026-12-21T15:15:34.113Z"
   },
   {
    "id": "K-0136",
@@ -5948,10 +6016,13 @@
    "efter": [
     "K-0135"
    ],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T14:59:49.988Z"
+   "skapad": "2026-12-21T14:59:49.988Z",
+   "start": "2026-12-21T15:15:34.119Z",
+   "spar": 1,
+   "modell": "opus"
   },
   {
    "id": "K-0137",
@@ -5984,6 +6055,201 @@
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T14:59:49.988Z"
+  },
+  {
+   "id": "K-0138",
+   "titel": "F8/M6: feedback från början till slut på 390 px i Pluggkort och QA-arket, och pluggdukarna får role=img",
+   "backlogg": [
+    "F8",
+    "M6"
+   ],
+   "beskrivning": "F8 kräver att feedbacken är testad i Playwright på 390 px. I dag finns bara statiska tester och Node-tester (test/feedback.test.js, test/f8-qa.test.js). Skriv test/f8-mobil.test.js och följ mönstret i test/m6-tangentbord-plugg.test.js och test/m6-axe.test.js för server, chromium och skip när webbläsaren saknas. Kör i 390x844 och gör följande: (1) I app/plugg.html: öppna ett övningskort, tryck på tre prickar, kryssa i två kategorier, skriv en kommentar och spara. Kontrollera att posten i localStorage har tecken-id, receptets version eller hash, appversion, vinkel, fart och tid. Tryck sedan på Dela feedback utan navigator.share och kontrollera att statusraden säger kopierad eller nedladdad. (2) Gör samma sak i motor/qa.html för ett tecken. Rätta felen som testet hittar i app/feedback.js, app/plugg.html, app/plugg.js eller motor/qa.html. Ändra inte app/index.html, eftersom spelets del görs i en egen punkt. Lägg också till role=\"img\" på #plugg-duk och #rutnat-duk i plugg.html. Behåll deras aria-label, som inte nämner ordet.",
+   "klart_nar": [
+    "test/f8-mobil.test.js sparar en feedback i 390x844 både i plugg.html och i qa.html, och läser tillbaka posten med tecken-id, version eller hash, vinkel och fart ur localStorage",
+    "Dela feedback utan navigator.share ger texten kopierad eller nedladdad i statusraden, i båda vyerna",
+    "#plugg-duk och #rutnat-duk har role=\"img\", och testet kontrollerar att deras aria-label inte innehåller det visade kortets ord"
+   ],
+   "filer": [
+    "test/f8-mobil.test.js",
+    "app/feedback.js",
+    "app/plugg.html",
+    "app/plugg.js",
+    "motor/qa.html",
+    "test/feedback.test.js",
+    "test/f8-qa.test.js"
+   ],
+   "tester": [
+    "test/f8-mobil.test.js",
+    "test/feedback.test.js",
+    "test/f8-qa.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T15:12:17.838Z"
+  },
+  {
+   "id": "K-0139",
+   "titel": "M6: granska, klassrum, mätning och Tyck till klarar 320 px och 200 % zoom med klickytor på minst 24 px",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "test/m6-reflow.test.js kontrollerar vågrät scroll och 24x24 px bara för start, plugg, om, svarast och personer. Skriv test/m6-reflow-sidor.test.js med samma lägen (320x640, och 640 px med deviceScaleFactor 2) och samma kontroller för app/granska.html (med ett tecken öppet), app/klassrum.html (både val av kategorier och storskärmen), app/matning.html och app/tycktill.html. Hämta hjälpfunktionerna i m6-reflow.test.js och vänta på sidorna som m6-axe.test.js gör. Rätta det som faller i sidans egen <style>, inte i app/design.css. Ge också #matduk i matning.html role=\"img\".",
+   "klart_nar": [
+    "test/m6-reflow-sidor.test.js visar ingen vågrät scroll för de fyra sidorna i båda lägena",
+    "Alla synliga klickytor på sidorna är minst 24x24 px eller undantagna enligt samma regel som i m6-reflow.test.js",
+    "#matduk har role=\"img\" och en aria-label"
+   ],
+   "filer": [
+    "test/m6-reflow-sidor.test.js",
+    "app/granska.html",
+    "app/klassrum.html",
+    "app/matning.html",
+    "app/tycktill.html"
+   ],
+   "tester": [
+    "test/m6-reflow-sidor.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T15:12:17.838Z"
+  },
+  {
+   "id": "K-0140",
+   "titel": "M6/F8: spelvyn, passa och vinnaren klarar 320 px och 200 % zoom, duken har role=img och feedbacken i spelet fungerar på 390 px",
+   "backlogg": [
+    "M6",
+    "F8"
+   ],
+   "beskrivning": "Spelets skärmar i app/index.html saknar reflowtest. Bara startskärmen finns i test/m6-reflow.test.js. Skriv test/m6-reflow-spel.test.js som tar sig till spelvyn, passa-skärmen och vinnarskärmen på samma sätt som test/m6-axe.test.js gör. Kontrollera i 320x640 och i 640 px med deviceScaleFactor 2 att ingen vågrät scroll uppstår och att klickytorna är minst 24x24 px. Rätta det som faller i index.html eller app/design.css. Ge #duk och #dagens-duk role=\"img\" och kontrollera att #duk:s aria-label aldrig innehåller rundans ord. Skriv sedan test/f8-mobil-spel.test.js som i 390x844 öppnar tre prickar i en vanlig runda, kryssar i, sparar och läser tillbaka posten i localStorage med tecken-id, nivå, tecknare, vinkel och fart.",
+   "klart_nar": [
+    "test/m6-reflow-spel.test.js visar ingen vågrät scroll och klickytor på minst 24x24 px i spelvyn, passa och vinnaren, i båda lägena",
+    "#duk och #dagens-duk har role=\"img\", och #duk:s namn innehåller inte rundans ord",
+    "test/f8-mobil-spel.test.js sparar en feedback från spelet i 390x844 och hittar den i localStorage med tecken-id, nivå och tecknare"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/design.css",
+    "test/m6-reflow-spel.test.js",
+    "test/f8-mobil-spel.test.js"
+   ],
+   "tester": [
+    "test/m6-reflow-spel.test.js",
+    "test/f8-mobil-spel.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0134"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T15:12:17.838Z"
+  },
+  {
+   "id": "K-0141",
+   "titel": "M6: Klassrum, Tyck till, Svåraste tecknen och Personerna går att använda bara med tangentbord",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "Det finns tangentbordstester för spelet (test/m6-tangentbord-spel.test.js), Pluggkort (test/m6-tangentbord-plugg.test.js) och granska (i test/m6-axe.test.js), men inte för de andra sidorna. Skriv test/m6-tangentbord-sidor.test.js i samma stil, med Tab, Shift+Tab, Enter och mellanslag, synligt fokus och aldrig fokus på dolda element. Testet ska göra följande: i app/klassrum.html välja en kategori och starta visningen. I app/tycktill.html fylla i och skicka formuläret. I app/svarast.html och app/personer.html nå alla länkar och knappar utan fälla. Rätta fokusordning, fokusmarkering eller saknade namn i sidornas egna filer.",
+   "klart_nar": [
+    "test/m6-tangentbord-sidor.test.js tar sig igenom Klassrum (val och start) och Tyck till (skicka) med enbart tangentbord",
+    "Varje fokuserat element på de fyra sidorna är synligt och har en synlig fokusmarkering, och Tab tar sig runt utan fälla"
+   ],
+   "filer": [
+    "test/m6-tangentbord-sidor.test.js",
+    "app/klassrum.html",
+    "app/klassrum.js",
+    "app/tycktill.html",
+    "app/tycktill.js",
+    "app/svarast.html",
+    "app/personer.html"
+   ],
+   "tester": [
+    "test/m6-tangentbord-sidor.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [
+    "K-0139"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T15:12:17.838Z"
+  },
+  {
+   "id": "K-0142",
+   "titel": "L6: Pluggkort hämtar bara de valda ämnenas receptfiler",
+   "backlogg": [
+    "L6"
+   ],
+   "beskrivning": "app/plugg.html hämtar hela data/tecken.json vid start (rad 280), medan Klassrum sedan K-0125 bara hämtar den valda kategorins fil (skapaLaddare i app/klassrum.js, Signs.laddaKategori i motor/signs.js). Gör samma sak i Pluggkort: ämneslistan byggs ur data/omfang.json (kategorier[].tecken), och recepten hämtas ur data/kategorier/<id>.json för de valda och öppna ämnena när de behövs. Om en kategorifil inte går att hämta används data/tecken.json som reserv. Lådor för tecken i ämnen som inte är laddade ska ligga kvar orörda (L9). Lägg logiken i app/plugg.js så att den går att testa i Node, och låt plugg.html bara anropa den.",
+   "klart_nar": [
+    "test/l6-plugg.test.js visar med en falsk fetch att start med ett valt ämne bara hämtar omfang.json, granskning.json och det ämnets kategorifil, inte tecken.json",
+    "Ett nyvalt ämne hämtas när det väljs, och en kategorifil som inte går att hämta ger reserven tecken.json utan fel",
+    "Sparade lådor för tecken i ämnen som inte är laddade finns kvar oförändrade efter start"
+   ],
+   "filer": [
+    "app/plugg.js",
+    "app/plugg.html",
+    "test/l6-plugg.test.js",
+    "test/plugg.test.js",
+    "test/l9-uppdatering.test.js"
+   ],
+   "tester": [
+    "test/l6-plugg.test.js",
+    "test/plugg.test.js",
+    "test/l9-uppdatering.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0138"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T15:12:17.838Z"
+  },
+  {
+   "id": "K-0143",
+   "titel": "M6: tillgänglighetsredogörelsen på Om-sidan beskriver vad som är testat och vilka brister som är kända",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "app/om.html har en tillgänglighetsredogörelse (test/m6-om.test.js). Uppdatera den så att den med vanliga ord säger vad som kontrolleras automatiskt: axe på alla sidor och skärmar, enbart tangentbord, 320 px och 200 % zoom, klickytor på minst 24 px, tidsgränsen som går att stänga av och reducerad rörelse. Den ska också säga vad som inte är testat än: VoiceOver och TalkBack med riktiga användare. Låt kontaktraden stå som den gör, eftersom adressen väntar på människan (M-007). Utöka test/m6-om.test.js med en kontroll av att de punkterna nämns.",
+   "klart_nar": [
+    "om.html nämner tangentbord, 320 px eller zoom, 24 px, tidsgränsen och reducerad rörelse som uppfyllda",
+    "om.html nämner skärmläsartest med VoiceOver och TalkBack som inte gjort än",
+    "test/m6-om.test.js kontrollerar båda delarna, och sidan klarar fortfarande axe"
+   ],
+   "filer": [
+    "app/om.html",
+    "test/m6-om.test.js"
+   ],
+   "tester": [
+    "test/m6-om.test.js"
+   ],
+   "storlek_min": 5,
+   "svar": false,
+   "efter": [
+    "K-0141",
+    "K-0140"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T15:12:17.838Z"
   }
  ]
 }
