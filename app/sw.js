@@ -28,6 +28,8 @@ const FILER = [
   './installningar.js',
   './ritpaus.js',
   './statistik.js',
+  './matning.html',
+  './matning.js',
   './hurmanga.js',
   './dagens.js',
   './om.html',

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mätning av bildfrekvens – Passa tecknet</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design.css">
+<style>
+#matduk{display:block;width:100%;max-width:24rem;aspect-ratio:1/1;background:#fff;border:var(--linje);border-radius:var(--rund);box-sizing:border-box;margin:var(--s-3) auto}
+#matduk[hidden],#matwebgl[hidden],#resultat[hidden]{display:none}
+#matwebgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
+#resultat table{border-collapse:collapse;width:100%;margin:var(--s-2) 0}
+#resultat th,#resultat td{text-align:left;padding:var(--s-1) var(--s-2);border-bottom:1px solid var(--kant)}
+.ok{color:var(--ratt);font-weight:700}
+.inte-ok{color:var(--fel);font-weight:700}
+#json{width:100%;min-height:8rem;font:.8rem monospace;box-sizing:border-box}
+</style>
+</head>
+<body>
+<main id="mat">
+  <h1>Mätning av bildfrekvens</h1>
+  <p class="hint">Kör på en riktig mobil. Sidan ritar en tecknare i 10 sekunder, byter sedan tecknare 10 gånger och tar tiden för varje byte. Målen är minst 30 bilder per sekund och byte under 100 ms.</p>
+  <button type="button" class="knapp ja stor" id="start">Starta mätning</button>
+  <p id="status" role="status" aria-live="polite"></p>
+  <canvas id="matduk" aria-label="Tecknaren som mäts"></canvas>
+  <p id="matwebgl" role="alert" hidden>Webbläsaren kan inte visa 3D (WebGL), så mätningen går inte att göra här.</p>
+  <section id="resultat" aria-labelledby="resultat-rubrik" hidden>
+    <h2 id="resultat-rubrik">Resultat</h2>
+    <p id="dom" role="status"></p>
+    <table>
+      <tbody id="tabell"></tbody>
+    </table>
+    <button type="button" class="sekundar" id="kopiera">Kopiera som JSON</button>
+    <p class="hint" id="kopierat" role="status"></p>
+    <textarea id="json" readonly aria-label="Resultat som JSON"></textarea>
+  </section>
+  <nav aria-label="Mer om projektet"><a href="./">Till spelet Passa tecknet</a></nav>
+</main>
+<script src="../motor/engine.js"></script>
+<script src="../motor/validera.js"></script>
+<script src="../motor/signs.js"></script>
+<script src="../motor/utseende.js"></script>
+<script src="./matning.js"></script>
+<script type="module">
+import { TeckenScen } from '../motor/render3d.js';
+
+(function () {
+  const M = window.Matning;
+  const $ = (id) => document.getElementById(id);
+  const MATTID_MS = 10000;
+  const ANTAL_BYTEN = 10;
+  const nastaBild = () => new Promise((klar) => requestAnimationFrame(klar));
+  const fmt = (v, d) => (v === null || v === undefined ? '–' : v.toFixed(d));
+
+  let resultat = null;
+
+  function visaResultat(res) {
+    resultat = res;
+    const b = M.bedom(res.bildtider, res.byten);
+    const s = M.sammanfatta(res.bildtider);
+    const bm = M.sammanfatta(res.byten);
+    $('dom').textContent = b.godkand ? 'Godkänt: båda målen nås.' : 'Inte godkänt: minst ett mål nås inte.';
+    const rader = [
+      ['Bilder per sekund', fmt(s.fps, 1), 'mål minst ' + b.fps.mal, b.fps.ok],
+      ['Bildtid, median', fmt(s.median, 1) + ' ms'],
+      ['Bildtid, 95:e percentilen', fmt(s.p95, 1) + ' ms'],
+      ['Bilder över 33 ms', fmt(s.andelOver33 === null ? null : s.andelOver33 * 100, 1) + ' %'],
+      ['Antal bilder', String(s.antal)],
+      ['Byte av tecknare, median', fmt(b.byte.varde, 1) + ' ms', 'mål under ' + b.byte.mal + ' ms', b.byte.ok],
+      ['Byte av tecknare, längsta', fmt(bm.max, 1) + ' ms'],
+    ];
+    const tabell = $('tabell');
+    tabell.textContent = '';
+    for (const [namn, varde, mal, ok] of rader) {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th'); th.scope = 'row'; th.textContent = namn;
+      const td = document.createElement('td'); td.textContent = varde;
+      const tm = document.createElement('td');
+      if (mal) {
+        tm.textContent = mal + (ok ? ': klart' : ': klarades inte');
+        tm.className = ok ? 'ok' : 'inte-ok';
+      }
+      tr.append(th, td, tm);
+      tabell.append(tr);
+    }
+    $('json').value = M.tillJson(res, navigator.userAgent);
+    $('resultat').hidden = false;
+  }
+
+  async function mata() {
+    const duk = $('matduk');
+    let scen;
+    try { scen = new TeckenScen(duk, {}); } catch (e) { duk.hidden = true; $('matwebgl').hidden = false; return; }
+    const U = window.TeckenUtseende;
+    const forval = U.FORVAL;
+    const recept = await (await fetch('../data/tecken.json')).json();
+    const tl = Tecken.kompilera(recept.hej || recept[Object.keys(recept)[0]]);
+    const w = Math.max(1, Math.round(duk.getBoundingClientRect().width));
+    scen.storlek(w, w);
+    scen.utseende(forval[0]);
+    const rita = (t) => scen.visa(tl, t % (tl.total + 0.35), { zoom: 0.96 });
+
+    // 1. Tecknaren ritas i loop i 10 sekunder. Bildtiden är tiden mellan två bildrutor.
+    $('status').textContent = 'Mäter bildfrekvens i 10 sekunder …';
+    await nastaBild(); // första bilden räknas inte
+    const bildtider = [];
+    let forra = await nastaBild();
+    const start = forra;
+    while (forra - start < MATTID_MS) {
+      const nu = await nastaBild();
+      bildtider.push(nu - forra);
+      forra = nu;
+      rita((nu - start) / 1000);
+    }
+
+    // 2. Byt tecknare 10 gånger. Varje byte tas med byte och en ritad bild, och en bildruta väntas mellan.
+    const byten = [];
+    for (let i = 0; i < ANTAL_BYTEN; i++) {
+      $('status').textContent = 'Byter tecknare ' + (i + 1) + ' av ' + ANTAL_BYTEN + ' …';
+      await nastaBild();
+      const u = forval[(i + 1) % forval.length];
+      const t0 = performance.now();
+      scen.utseende(u);
+      rita(0);
+      byten.push(performance.now() - t0);
+    }
+    $('status').textContent = 'Klart.';
+    visaResultat({ bildtider, byten });
+  }
+
+  $('start').addEventListener('click', async () => {
+    $('start').disabled = true;
+    $('resultat').hidden = true;
+    try { await mata(); } catch (e) { $('status').textContent = 'Mätningen misslyckades: ' + (e && e.message ? e.message : e); }
+    $('start').disabled = false;
+  });
+
+  $('kopiera').addEventListener('click', async () => {
+    const text = $('json').value;
+    try {
+      await navigator.clipboard.writeText(text);
+      $('kopierat').textContent = 'Kopierat.';
+    } catch (e) {
+      $('json').select();
+      $('kopierat').textContent = 'Markerat. Kopiera texten själv.';
+    }
+  });
+})();
+</script>
+</body>
+</html>
