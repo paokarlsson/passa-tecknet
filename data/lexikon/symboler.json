@@ -1377,7 +1377,7 @@
         "00789",
         "05136"
       ],
-      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): gammal pekar med fingrarna mot betraktarens vänster (tecknarens höger), och glad ser likadan ut på raden för högerriktad. Arket avgör inte om vänster räknas från tecknaren eller betraktaren. Motorn behöver inte ändras; frågan avgörs med en ny titt."
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): gammal pekar med fingrarna mot betraktarens vänster (tecknarens höger), och glad ser likadan ut på raden för högerriktad. Arket avgör inte om vänster räknas från tecknaren eller betraktaren. Motorn behöver inte ändras; frågan avgörs med en ny titt på ett QA-ark med cell 240 eller större. K-0149 2026-12-21: körningen av python3 verktyg/shoot.py nekades, så arket renderades inte och ingen ny titt gjordes."
     },
     {
       "kod": "U+10C954",
@@ -1394,7 +1394,7 @@
         "03390",
         "05136"
       ],
-      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): glad och gul pekar mot betraktarens vänster (tecknarens höger), men glad ser likadan ut på raden för vänsterriktad. Arket avgör inte om höger räknas från tecknaren eller betraktaren. Motorn behöver inte ändras; frågan avgörs med en ny titt."
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): glad och gul pekar mot betraktarens vänster (tecknarens höger), men glad ser likadan ut på raden för vänsterriktad. Arket avgör inte om höger räknas från tecknaren eller betraktaren. Motorn behöver inte ändras; frågan avgörs med en ny titt på ett QA-ark med cell 240 eller större. K-0149 2026-12-21: körningen av python3 verktyg/shoot.py nekades, så arket renderades inte och ingen ny titt gjordes."
     },
     {
       "kod": "U+10C955",
@@ -1441,7 +1441,7 @@
         "00607",
         "00604"
       ],
-      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): blå och elefant visar handen vid ansiktet, men framifrån går det inte att avgöra om handflatan är vänd åt vänster. Motorn behöver inte ändras; frågan avgörs med en ny titt."
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): blå och elefant visar handen vid ansiktet, men framifrån går det inte att avgöra om handflatan är vänd åt vänster. Motorn behöver inte ändras; frågan avgörs med en ny titt på ett QA-ark med cell 240 eller större. K-0149 2026-12-21: körningen av python3 verktyg/shoot.py nekades, så arket renderades inte och ingen ny titt gjordes."
     },
     {
       "kod": "U+10C937",
@@ -1490,7 +1490,7 @@
         "00607",
         "00604"
       ],
-      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): liten och stor visar flatorna vända mot varandra, så det går inte att avgöra vilken hand som är högervänd. Motorn behöver inte ändras; frågan avgörs med en ny titt."
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): liten och stor visar flatorna vända mot varandra, så det går inte att avgöra vilken hand som är högervänd. Motorn behöver inte ändras; frågan avgörs med en ny titt på ett QA-ark med cell 240 eller större. K-0149 2026-12-21: körningen av python3 verktyg/shoot.py nekades, så arket renderades inte och ingen ny titt gjordes."
     },
     {
       "kod": "U+10C958",
@@ -1833,7 +1833,7 @@
       "regel-ok": "",
       "ark": 1,
       "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
-      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): rörelsespåret har bara framifrånrutor; fönsters och kollegas rörelse i djupled syns inte där. Motorn behöver inte ändras; frågan avgörs med en ny titt.",
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): rörelsespåret har bara framifrånrutor; fönsters och kollegas rörelse i djupled syns inte där. Motorn behöver inte ändras; frågan avgörs med en ny titt på ett QA-ark med cell 240 eller större. K-0149 2026-12-21: körningen av python3 verktyg/shoot.py nekades, så arket renderades inte och ingen ny titt gjordes.",
       "forekomst": [
         "01045",
         "03191",
@@ -1887,7 +1887,7 @@
       "regel-ok": "",
       "ark": 1,
       "arkfil": "kontaktark-rorelse2.jpg 2026-12-21",
-      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse2.jpg 2026-12-21, en titt): rörelsespåret för delfin och fisk visar ingen tydlig rörelse upp och ned; handen står kvar i höjd med bröstet. Motorn behöver inte ändras; frågan avgörs med en ny titt.",
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse2.jpg 2026-12-21, en titt): rörelsespåret för delfin och fisk visar ingen tydlig rörelse upp och ned; handen står kvar i höjd med bröstet. Motorn behöver inte ändras; frågan avgörs med en ny titt på ett QA-ark med cell 240 eller större. K-0149 2026-12-21: körningen av python3 verktyg/shoot.py nekades, så arket renderades inte och ingen ny titt gjordes.",
       "not": "B40 (sprint 48): vanlig symbol (587 lexikontecken). Samma mönster som i djupled (U+10C98B, steg.hall fram): höjdled blir håll upp. Namnet följer tsplex-namnet. Ogranskat utkast.",
       "forekomst": [
         "00234",
@@ -2283,7 +2283,7 @@
       "regel-ok": "",
       "ark": 1,
       "arkfil": "kontaktark-rorelse2.jpg 2026-12-21",
-      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse2.jpg 2026-12-21, en titt): rörelsespåret har bara framifrånrutor; det syntetiska testtecknets korta rörelse inåt syns inte där. Motorn behöver inte ändras; frågan avgörs med en ny titt.",
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse2.jpg 2026-12-21, en titt): rörelsespåret har bara framifrånrutor; det syntetiska testtecknets korta rörelse inåt syns inte där. Motorn behöver inte ändras; frågan avgörs med en ny titt på ett QA-ark med cell 240 eller större. K-0149 2026-12-21: körningen av python3 verktyg/shoot.py nekades, så arket renderades inte och ingen ny titt gjordes.",
       "not": "B40 (sprint 48): vanlig symbol (230 lexikontecken). Samma mönster som förs kort nedåt (U+10C978): längden är inte med i token. Namnet följer tsplex-namnet. Ogranskat utkast.",
       "forekomst": []
     },
