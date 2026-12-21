@@ -18,7 +18,7 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
 #kategorier .val{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-3)}
 #kategorier label{display:inline-flex;gap:var(--s-2);align-items:center;min-height:44px;cursor:pointer}
 #kategorier input{width:1.4rem;height:1.4rem;flex:0 0 auto}
-#scen{display:grid;gap:var(--s-3);justify-items:center}
+#scen{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-3);justify-items:center}
 #klassrum-duk{display:block;width:min(100%,70vh);aspect-ratio:1/1;background:#fff;border:var(--linje);border-radius:var(--rund);box-sizing:border-box}
 #klassrum-duk[hidden],#klassrum-webgl[hidden],#tomt[hidden],#ord[hidden]{display:none}
 #klassrum-webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}

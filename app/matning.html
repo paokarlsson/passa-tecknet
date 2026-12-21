@@ -13,6 +13,7 @@
 #matwebgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
 #resultat table{border-collapse:collapse;width:100%;margin:var(--s-2) 0}
 #resultat th,#resultat td{text-align:left;padding:var(--s-1) var(--s-2);border-bottom:1px solid var(--kant)}
+main#mat nav a{display:inline-flex;align-items:center;min-height:44px}
 .ok{color:var(--ratt);font-weight:700}
 .inte-ok{color:var(--fel);font-weight:700}
 #json{width:100%;min-height:8rem;font:.8rem monospace;box-sizing:border-box}
@@ -24,7 +25,7 @@
   <p class="hint">Kör på en riktig mobil. Sidan ritar en tecknare i 10 sekunder, byter sedan tecknare 10 gånger och tar tiden för varje byte. Målen är minst 30 bilder per sekund och byte under 100 ms.</p>
   <button type="button" class="knapp ja stor" id="start">Starta mätning</button>
   <p id="status" role="status" aria-live="polite"></p>
-  <canvas id="matduk" aria-label="Tecknaren som mäts"></canvas>
+  <canvas id="matduk" role="img" aria-label="Tecknaren som mäts"></canvas>
   <p id="matwebgl" role="alert" hidden>Webbläsaren kan inte visa 3D (WebGL), så mätningen går inte att göra här.</p>
   <section id="resultat" aria-labelledby="resultat-rubrik" hidden>
     <h2 id="resultat-rubrik">Resultat</h2>
