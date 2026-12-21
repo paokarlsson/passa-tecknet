@@ -23,6 +23,9 @@ jobs:
       - run: npm ci
       - name: Installera Playwright globalt (så att webbläsartesterna körs i CI)
         run: npm i -g playwright
+      - name: Ta bort trasiga apt-källor på löparen
+        # Microsofts paketkälla på ubuntu-latest svarar 403, och då faller apt-get update i --with-deps.
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/*microsoft*.sources
       - name: Installera Chromium med beroenden
         run: npx playwright install --with-deps chromium
       - run: npm test
