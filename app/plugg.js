@@ -42,8 +42,9 @@
  *     Tomma ämnen tas inte med.
  *
  * Upplåsning (J3):
- * antalSomSitter(lador, tecken?) -> antal kort i låda 2 eller högre. Med tecken räknas bara
- *     kort vars tecken finns kvar (kandaKort).
+ * antalSomSitter(lador, tecken?) -> antal tecken vars grundkort (nyckel id) ligger i låda 2
+ *     eller högre; 'id|ord-tecken' räknas inte, så varje tecken räknas en gång. Med tecken
+ *     räknas bara kort vars tecken finns kvar (kandaKort).
  * oppnaKategorier(tecken, lador, ordning) -> de öppna kategorierna i ordningen. Den första är
  *     alltid öppen; nästa öppnas när mer än hälften av tecknen i den förra sitter (låda 2+).
  *     Exakt hälften räcker inte. En tom kategori spärrar inte nästa.
@@ -261,11 +262,19 @@
     return !!k && Number.isFinite(k.lada) && k.lada >= SITTER_FRAN_LADA;
   }
 
-  /** Antal kort i låda 2 eller högre. Med tecken räknas bara kort vars tecken finns kvar. */
+  /** Antal tecken som sitter: tecknets grundkort (nyckel id) i låda 2 eller högre, samma
+   *  definition som oppnaKategorier och Pluggniva. 'id|ord-tecken' räknas inte, så varje
+   *  tecken räknas en gång. Med tecken räknas bara kort vars tecken finns kvar. */
   function antalSomSitter(lador, tecken) {
     let kort = Object.values(kortKarta(lador));
     if (tecken !== undefined) kort = kandaKort(kort, tecken);
-    return kort.filter(kortSitter).length;
+    const idn = new Set();
+    for (const k of kort) {
+      if (!kortSitter(k) || typeof k.id !== 'string') continue;
+      const n = tolkaKortnyckel(k.id);
+      if (!n.ignorera && n.id === k.id) idn.add(k.id);
+    }
+    return idn.size;
   }
 
   /** De öppna kategorierna i ordningens ordning. Första är alltid öppen; nästa öppnas när mer än

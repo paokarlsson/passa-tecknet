@@ -63,6 +63,12 @@ test('J3: räknaren visar antalSomSitter, till exempel 12 tecken sitter', () => 
   assert.strictEqual(r.sitterText(12), '12 tecken sitter');
 });
 
+test('J3: räknaren räknar ett tecken som sitter åt båda hållen en gång', () => {
+  const r = j3([kort('a1', 2), kort('a1|ord-tecken', 3), kort('a2|ord-tecken', 4)], ['A']);
+  r.visaSitter();
+  assert.strictEqual(r.el['sitter-raknare'].textContent, '1 tecken sitter');
+});
+
 test('J3: räknaren uppdateras efter varje svar (bokfor anropar visaSitter)', () => {
   const bokfor = html.match(/function bokfor\(ratt\) \{[\s\S]*?\n    \}/)[0];
   assert.ok(bokfor.indexOf('visaSitter()') > bokfor.indexOf('sparat.lador = P.uppdateraLador'), 'räknaren uppdateras efter att lådorna ändrats');
