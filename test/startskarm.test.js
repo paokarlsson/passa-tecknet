@@ -48,7 +48,9 @@ test('R6: svårigheten är en radiogrupp med Lätt, Medel och Svår', () => {
   assert.strictEqual(grupper.length, 1);
   const radio = [...grupper[0][1].matchAll(/<button type="button" role="radio" aria-checked="false"[^>]*>([^<]+)<\/button>/g)].map((m) => m[1]);
   assert.deepStrictEqual(radio, ['Lätt', 'Medel', 'Svår']);
-  assert.doesNotMatch(start, /<select/);
+  // H4 (K-0004) kräver en rullista för sorten (test/h4-spel.test.js). Den undantas; nivån och allt annat får ingen rullista.
+  assert.strictEqual((start.match(/<select/g) || []).length, (start.match(/<select id="sort"/g) || []).length);
+  assert.ok((start.match(/<select id="sort"/g) || []).length <= 1);
   assert.doesNotMatch(html, /createElement\('select'\)/);
   // Klick och piltangenter sätter aria-checked och samma värde som rullistan gav.
   assert.match(html, /setAttribute\('aria-checked'/);
