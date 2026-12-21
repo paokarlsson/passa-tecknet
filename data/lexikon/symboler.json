@@ -636,9 +636,9 @@
         "steg.andraDel": "flata"
       },
       "regel-ok": "",
-      "ark": 2,
+      "ark": 3,
       "arkfil": "kontaktark-b33.jpg 2026-12-20",
-      "fraga": "Öppen fråga (K-0136, närbild kontaktark-lage.jpg 2026-12-21, en titt): det syntetiska testtecknet visar en hand vid bröstet; flätade fingrar mellan två händer syns inte i rutorna. Behöver ett tecken eller recept med båda händerna (hander båda) för att avgöras.",
+      "fraga": "Öppen fråga (K-0136, närbild kontaktark-lage.jpg 2026-12-21, en titt; K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): det syntetiska testtecknet ger valideringsfelet \"steg[0].relation: okänt fält 'relation'\" och visar en hand vid bröstet; flätade fingrar syns inte. Väntar på motorn: B33.",
       "not": "B33: kontaktsteg mot andra med relation flatas (flata mot flata, fingrarna korsar i fingerplanet). Ogranskat utkast.",
       "forekomst": []
     },
@@ -1123,8 +1123,9 @@
         "steg.fingrar": "spela"
       },
       "regel-ok": "",
-      "ark": 0,
-      "fraga": "Öppen fråga: stämmer spelar (steg.fingrar spela) mot motorns fingerrörelse från B34? Ingen har granskat regeln mot ett ark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): får och gammal visar en spretande hand som förs, men rörelsespåret visar inga enskilda fingrar som rör sig, så spela (steg.fingrar) syns inte. Väntar på motorn: B34.",
       "not": "Fingrarna spelar under rörelsen läggs som steg.fingrar spela på senaste steget (B7, motorn från B34). Token tillagd 2026-12-20.",
       "forekomst": [
         "00789",
@@ -1234,8 +1235,9 @@
         "steg.tvahand": "studs"
       },
       "regel-ok": "",
-      "ark": 0,
-      "fraga": "Öppen fråga: stämmer studs (steg.tvahand studs) mot motorns tvåhandsregel från B35? Regeln är inte granskad mot ett ark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): det syntetiska testtecknet ger valideringsfelet \"steg[0].tvahand: okänt fält 'tvahand'\" och visar en hand som står still; studsen syns inte. Väntar på motorn: B35.",
       "not": "Studs som tvåhandsregel: steg.tvahand studs på senaste steget (B35). Token tillagd 2026-12-20. Finns inte i urvalet i dag.",
       "forekomst": []
     },
@@ -1324,18 +1326,17 @@
       "token": {
         "rikt": "fram"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan. K-0137: närbild kontaktark-rorelse.jpg 2026-12-21, en titt (gris och gul: från sidan pekar handen framåt i alla rutor); regel-ok.",
       "forekomst": [
         "20225",
         "01149",
         "03390",
         "00607",
         "00604"
-      ],
-      "fraga": "Öppen fråga: stämmer attitydriktning: framåtriktad ({\"rikt\": \"fram\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+      ]
     },
     {
       "kod": "U+10C935",
@@ -1344,10 +1345,10 @@
       "token": {
         "rikt": "upp"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan. K-0137: närbild kontaktark-rorelse.jpg 2026-12-21, en titt (apa och blå: fingrarna (blå: pekfingret) pekar uppåt i alla rutor); regel-ok.",
       "forekomst": [
         "04399",
         "03058",
@@ -1358,8 +1359,7 @@
         "07660",
         "00814",
         "09007"
-      ],
-      "fraga": "Öppen fråga: stämmer attitydriktning: uppåtriktad ({\"rikt\": \"upp\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+      ]
     },
     {
       "kod": "U+10C953",
@@ -1369,15 +1369,15 @@
         "rikt": "vänster"
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
       "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
       "forekomst": [
         "02773",
         "00789",
         "05136"
       ],
-      "fraga": "Öppen fråga: stämmer attitydriktning: vänsterriktad ({\"rikt\": \"vänster\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): gammal pekar med fingrarna mot betraktarens vänster (tecknarens höger), och glad ser likadan ut på raden för högerriktad. Arket avgör inte om vänster räknas från tecknaren eller betraktaren. Motorn behöver inte ändras; frågan avgörs med en ny titt."
     },
     {
       "kod": "U+10C954",
@@ -1387,14 +1387,14 @@
         "rikt": "höger"
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
       "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
       "forekomst": [
         "03390",
         "05136"
       ],
-      "fraga": "Öppen fråga: stämmer attitydriktning: högerriktad ({\"rikt\": \"höger\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): glad och gul pekar mot betraktarens vänster (tecknarens höger), men glad ser likadan ut på raden för vänsterriktad. Arket avgör inte om höger räknas från tecknaren eller betraktaren. Motorn behöver inte ändras; frågan avgörs med en ny titt."
     },
     {
       "kod": "U+10C955",
@@ -1403,12 +1403,11 @@
       "token": {
         "rikt": "in"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
-      "forekomst": [],
-      "fraga": "Öppen fråga: stämmer attitydriktning: inåtriktad/bakåtriktad ({\"rikt\": \"in\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan. K-0137: närbild kontaktark-rorelse.jpg 2026-12-21, en titt (syntetiskt testtecken: fingertopparna pekar in mot bröstet i alla rutor); regel-ok.",
+      "forekomst": []
     },
     {
       "kod": "U+10C956",
@@ -1417,12 +1416,11 @@
       "token": {
         "rikt": "ned"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
-      "forekomst": [],
-      "fraga": "Öppen fråga: stämmer attitydriktning: nedåtriktad ({\"rikt\": \"ned\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan. K-0137: närbild kontaktark-rorelse.jpg 2026-12-21, en titt (syntetiskt testtecken: fingrarna pekar nedåt i alla rutor); regel-ok.",
+      "forekomst": []
     },
     {
       "kod": "U+10C936",
@@ -1432,8 +1430,8 @@
         "vrid": "vänster"
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
       "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
       "forekomst": [
         "00931",
@@ -1443,7 +1441,7 @@
         "00607",
         "00604"
       ],
-      "fraga": "Öppen fråga: stämmer attitydvändning: vänstervänd ({\"vrid\": \"vänster\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): blå och elefant visar handen vid ansiktet, men framifrån går det inte att avgöra om handflatan är vänd åt vänster. Motorn behöver inte ändras; frågan avgörs med en ny titt."
     },
     {
       "kod": "U+10C937",
@@ -1452,15 +1450,14 @@
       "token": {
         "vrid": "fram"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan. K-0137: närbild kontaktark-rorelse.jpg 2026-12-21, en titt (häst och ko: från sidan vänds handflatan framåt); regel-ok.",
       "forekomst": [
         "04399",
         "03058"
-      ],
-      "fraga": "Öppen fråga: stämmer attitydvändning: framåtvänd ({\"vrid\": \"fram\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+      ]
     },
     {
       "kod": "U+10C938",
@@ -1469,14 +1466,13 @@
       "token": {
         "vrid": "upp"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan. K-0137: närbild kontaktark-rorelse.jpg 2026-12-21, en titt (gris: handflatorna vänds uppåt vid midjan i alla rutor); regel-ok.",
       "forekomst": [
         "01149"
-      ],
-      "fraga": "Öppen fråga: stämmer attitydvändning: uppåtvänd ({\"vrid\": \"upp\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+      ]
     },
     {
       "kod": "U+10C957",
@@ -1486,15 +1482,15 @@
         "vrid": "höger"
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
       "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
       "forekomst": [
         "00931",
         "00607",
         "00604"
       ],
-      "fraga": "Öppen fråga: stämmer attitydvändning: högervänd ({\"vrid\": \"höger\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): liten och stor visar flatorna vända mot varandra, så det går inte att avgöra vilken hand som är högervänd. Motorn behöver inte ändras; frågan avgörs med en ny titt."
     },
     {
       "kod": "U+10C958",
@@ -1503,18 +1499,17 @@
       "token": {
         "vrid": "in"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan. K-0137: närbild kontaktark-rorelse.jpg 2026-12-21, en titt (apa: handflatan vänds in mot munnen; glad: flatorna vänds in mot kroppen); regel-ok.",
       "forekomst": [
         "00820",
         "20458",
         "03390",
         "09007",
         "05136"
-      ],
-      "fraga": "Öppen fråga: stämmer attitydvändning: inåtvänd/bakåtvänd ({\"vrid\": \"in\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+      ]
     },
     {
       "kod": "U+10C959",
@@ -1523,18 +1518,17 @@
       "token": {
         "vrid": "ned"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
+      "not": "B39 (sprint 45): attityden följer B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), samma token som ATTITYD i verktyg/transkription.mjs. forekomst lämnas tom med avsikt: attityden har hittills lästs ur ATTITYD-tabellen utan regelkontroll, och pilotens tecken ska inte parkeras på frågan nedan. K-0137: närbild kontaktark-rorelse.jpg 2026-12-21, en titt (gammal och gris: handflatan vänds nedåt i alla rutor); regel-ok.",
       "forekomst": [
         "20225",
         "01149",
         "03390",
         "02773",
         "00789"
-      ],
-      "fraga": "Öppen fråga: stämmer attitydvändning: nedåtvänd ({\"vrid\": \"ned\"}) för alla handformsgrupper i B24-tabellen? Kontrollerad bara mot lexikonets film för kaffe (02042), inte mot ett närbildsark."
+      ]
     },
     {
       "kod": "U+10C97C",
@@ -1544,8 +1538,8 @@
         "avgr": true
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
       "not": "B39 (sprint 45, teamets val 2026-12-20, kan ändras av produktägaren): avgränsaren är en segmentgräns utan egen rörelse; lex2recept hoppar över den (token avgr). forekomst lämnas tom med avsikt så att pilotens tecken inte parkeras på frågan nedan.",
       "forekomst": [
         "20225",
@@ -1593,7 +1587,7 @@
         "04647",
         "10020"
       ],
-      "fraga": "Öppen fråga: ska segmenten på var sida om avgränsaren (separator mellan artikulationsgrupper) bli separata steg i receptet i stället för att avgränsaren hoppas över?"
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): apa och arbeta ritas som ett enda segment; avgränsaren delar inte receptet i steg. Väntar på motorn: B36."
     },
     {
       "kod": "U+10C960",
@@ -1603,11 +1597,11 @@
         "avgr": true
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
       "not": "B39 (sprint 45, teamets val 2026-12-20, kan ändras av produktägaren): avgränsaren är en segmentgräns utan egen rörelse; lex2recept hoppar över den (token avgr). forekomst lämnas tom med avsikt så att pilotens tecken inte parkeras på frågan nedan.",
       "forekomst": [],
-      "fraga": "Öppen fråga: ska segmenten på var sida om avgränsaren (separator mellan segment) bli separata steg i receptet i stället för att avgränsaren hoppas över?"
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): det syntetiska testtecknet ger valideringsfelet \"avgr: okänt fält 'avgr'\"; avgränsaren delar inte receptet i segment. Väntar på motorn: B36."
     },
     {
       "kod": "U+10C925",
@@ -1719,10 +1713,9 @@
         "steg.typ": "för",
         "steg.hall": "vänster"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B39, sprint 45): stämmer förs vänster ({\"steg.typ\":\"för\",\"steg.hall\":\"vänster\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
       "forekomst": [
         "00017",
         "00475",
@@ -1735,7 +1728,8 @@
         "04582",
         "00416",
         "05036"
-      ]
+      ],
+      "not": "K-0137: närbild kontaktark-rorelse.jpg 2026-12-21, en titt (rörelsespåret (tolv rutor): biljetts hand förs från mitten åt tecknarens vänster; delfin likaså); regel-ok."
     },
     {
       "kod": "U+10C978",
@@ -1815,10 +1809,9 @@
       "token": {
         "steg.hall": "ned"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B39, sprint 45): stämmer modifikator: nedåt ({\"steg.hall\":\"ned\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
       "forekomst": [
         "11733",
         "01382",
@@ -1827,7 +1820,8 @@
         "00966",
         "01391",
         "00253"
-      ]
+      ],
+      "not": "K-0137: närbild kontaktark-rorelse.jpg 2026-12-21, en titt (rörelsespåret (tolv rutor): förskolas händer sänks mellan första och sista rutan); regel-ok."
     },
     {
       "kod": "U+10C98B",
@@ -1837,9 +1831,9 @@
         "steg.hall": "fram"
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B39, sprint 45): stämmer modifikator: i djupled ({\"steg.hall\":\"fram\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse.jpg 2026-12-21, en titt): rörelsespåret har bara framifrånrutor; fönsters och kollegas rörelse i djupled syns inte där. Motorn behöver inte ändras; frågan avgörs med en ny titt.",
       "forekomst": [
         "01045",
         "03191",
@@ -1875,9 +1869,9 @@
         "vaxelvis": true
       },
       "regel-ok": "",
-      "ark": 1,
+      "ark": 2,
       "arkfil": "kontaktark-lage.jpg 2026-12-21",
-      "fraga": "Öppen fråga (K-0136, närbild kontaktark-lage.jpg 2026-12-21, en titt): arket visar båda händerna vid axlarna, men om rörelsen går växelvis (motfas) går inte att avgöra på stillbilder. Behöver film eller ett ark med fler tidpunkter.",
+      "fraga": "Öppen fråga (K-0136, närbild kontaktark-lage.jpg 2026-12-21, en titt; K-0137, närbild kontaktark-rorelse2.jpg 2026-12-21, en titt): bil visar båda händerna vid bröstet, och rörelsespåret visar inga förskjutna faser mellan händerna, så växelvis syns inte. Väntar på motorn: B35.",
       "not": "B40 (sprint 48): vanlig symbol (1247 lexikontecken). Sedan B42 (sprint 51) läser motorn vaxelvis (hander båda, vänsterhanden i motfas); sprint 52 blev luckan en token. Namnet följer tsplex-namnet. Ogranskat utkast.",
       "forekomst": [
         "02158"
@@ -1891,9 +1885,9 @@
         "steg.hall": "upp"
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): stämmer modifikator: i höjdled ({\"steg.hall\":\"upp\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse2.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse2.jpg 2026-12-21, en titt): rörelsespåret för delfin och fisk visar ingen tydlig rörelse upp och ned; handen står kvar i höjd med bröstet. Motorn behöver inte ändras; frågan avgörs med en ny titt.",
       "not": "B40 (sprint 48): vanlig symbol (587 lexikontecken). Samma mönster som i djupled (U+10C98B, steg.hall fram): höjdled blir håll upp. Namnet följer tsplex-namnet. Ogranskat utkast.",
       "forekomst": [
         "00234",
@@ -2020,9 +2014,9 @@
         "steg.tvahand": "konvergera"
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): stämmer modifikator: mot varandra ({\"steg.tvahand\":\"konvergera\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse2.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse2.jpg 2026-12-21, en titt): det syntetiska testtecknet ger valideringsfelet \"steg[0].tvahand: okänt fält 'tvahand'\" och visar en hand; händer som förs mot varandra syns inte. Väntar på motorn: B35.",
       "not": "B40 (sprint 48): vanlig symbol (421 lexikontecken). Samma token som konvergerar (U+10C985). Namnet följer tsplex-namnet. Ogranskat utkast.",
       "forekomst": []
     },
@@ -2074,9 +2068,9 @@
       "grupp": "rorelseart",
       "namn": "handintern rörelseart: böjs",
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 49): stämmer böjs: steg.fingrar vinka (fingrarna böjs i lederna), samma mönster som spelar, strör och vinkar (B34)? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse2.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse2.jpg 2026-12-21, en titt): det syntetiska testtecknet ger valideringsfelet \"steg[0].fingrar: fingrar får bara användas på för, båge eller cirkel\" och fingrarna böjs inte i rutorna. Väntar på motorn: B34.",
       "not": "B40 (sprint 48): vanlig symbol (357 lexikontecken). Motorn har formbyte (form) men ingen böjning av fingrarna som egen rörelseart. Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka B42 så att täckningen når 80 %; böjs: steg.fingrar vinka (fingrarna böjs i lederna), samma mönster som spelar, strör och vinkar (B34). Ogranskat utkast.",
       "forekomst": [],
       "token": {
@@ -2090,11 +2084,10 @@
       "token": {
         "steg.typ": "håll"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): stämmer hålls stilla ({\"steg.typ\":\"håll\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (337 lexikontecken). Motorns steg håll. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse2.jpg 2026-12-21",
+      "not": "B40 (sprint 48): vanlig symbol (337 lexikontecken). Motorns steg håll. Namnet följer tsplex-namnet. Ogranskat utkast. K-0137: närbild kontaktark-rorelse2.jpg 2026-12-21, en titt (rörelsespåret (tolv rutor): handen står still i alla rutor); regel-ok.",
       "forekomst": []
     },
     {
@@ -2134,11 +2127,10 @@
         "steg.typ": "för",
         "steg.hall": "upp"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): stämmer förs kort uppåt ({\"steg.typ\":\"för\",\"steg.hall\":\"upp\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
-      "not": "B40 (sprint 48): vanlig symbol (300 lexikontecken). Samma mönster som förs kort nedåt (U+10C978): längden är inte med i token. Namnet följer tsplex-namnet. Ogranskat utkast.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse2.jpg 2026-12-21",
+      "not": "B40 (sprint 48): vanlig symbol (300 lexikontecken). Samma mönster som förs kort nedåt (U+10C978): längden är inte med i token. Namnet följer tsplex-namnet. Ogranskat utkast. K-0137: närbild kontaktark-rorelse2.jpg 2026-12-21, en titt (rörelsespåret (tolv rutor): händerna i kär och handen i stolt förs en kort bit uppåt); regel-ok.",
       "forekomst": [
         "00863",
         "02644"
@@ -2289,9 +2281,9 @@
         "steg.hall": "in"
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): stämmer förs kort inåt/bakåt ({\"steg.typ\":\"för\",\"steg.hall\":\"in\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-rorelse2.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0137, närbild kontaktark-rorelse2.jpg 2026-12-21, en titt): rörelsespåret har bara framifrånrutor; det syntetiska testtecknets korta rörelse inåt syns inte där. Motorn behöver inte ändras; frågan avgörs med en ny titt.",
       "not": "B40 (sprint 48): vanlig symbol (230 lexikontecken). Samma mönster som förs kort nedåt (U+10C978): längden är inte med i token. Namnet följer tsplex-namnet. Ogranskat utkast.",
       "forekomst": []
     },

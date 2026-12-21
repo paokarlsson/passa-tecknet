@@ -276,6 +276,92 @@ test('K-0136: produktionsloggen har en rad med regel-tittar inklusive de 17 läg
   assert.ok(rader.slice(1).some((r) => r.startsWith('2026-12-21;') && Number(r.split(';')[i]) >= 89));
 });
 
+// K-0137 (B41/B33/B34): rörelse-, rörelseart-, attityd- och avgränsarrader samt flätas, spelar,
+// böjs och växelvis renderades i närbild på kontaktark-rorelse.jpg och kontaktark-rorelse2.jpg
+// (verktyg/regelark.mjs --rorelse --rendera --narbild). Rörelser bedömdes på rörelsespåret (tolv rutor).
+// En fråga som väntar på motorn säger det med backlogg-id: 'Väntar på motorn: B<nr>.'
+const VANTAR_MOTOR = /Väntar på motorn: B\d+\b/;
+const vantarMotor = (r) => typeof r.fraga === 'string' && VANTAR_MOTOR.test(r.fraga);
+const oppen = (r) => !/^\d{4}-\d{2}-\d{2}$/.test(r['regel-ok']) && typeof r.fraga === 'string' && r.fraga.trim() !== '';
+// Pilotregler med öppen fråga som inte väntar på motorn (larmlista med kodpunkt och namn).
+const oppnaUtanMotor = (regler) => regler.filter((r) => oppen(r) && !vantarMotor(r)).map((r) => r.kod + ' (' + r.namn + ')');
+
+const K137_OK = ['U+10C934', 'U+10C935', 'U+10C955', 'U+10C956', 'U+10C937', 'U+10C938', 'U+10C958',
+  'U+10C959', 'U+10C962', 'U+10C980', 'U+10C991', 'U+10C977'];
+const K137_MOTOR = { 'U+10C9B4': 'B33', 'U+10C973': 'B34', 'U+10C9A8': 'B34', 'U+10C9B6': 'B35',
+  'U+10C982': 'B35', 'U+10C987': 'B35', 'U+10C97C': 'B36', 'U+10C960': 'B36' };
+// Sågs men kunde inte avgöras på arket (höger/vänster eller djupled syns inte framifrån); ingen motorändring.
+const K137_OPPNA = ['U+10C953', 'U+10C954', 'U+10C936', 'U+10C957', 'U+10C98C', 'U+10C98B', 'U+10C976'];
+
+test('K-0137: ingen pilotregel har en öppen fråga utom de som väntar på motorn (backlogg-id)', async () => {
+  const regler = await pilotregler();
+  const motor = regler.filter((r) => oppen(r) && vantarMotor(r));
+  console.log('K-0137: ' + regler.length + ' pilotregler, öppna frågor som väntar på motorn ' + motor.length +
+    ' (' + motor.map((r) => r.kod + ' ' + r.fraga.match(VANTAR_MOTOR)[0].split(': ')[1]).join(', ') + ')');
+  assert.deepEqual(oppnaUtanMotor(regler), []);
+  // De pilotregler som väntar på motorn just nu: växelvis (B35) och avgränsaren (B36).
+  assert.deepEqual(motor.map((r) => r.kod).sort(), ['U+10C97C', 'U+10C987']);
+});
+
+test('K-0137 negativt: en pilotregel med öppen fråga utan backlogg-id larmar med kodpunkt', async () => {
+  const regler = await pilotregler();
+  const orig = regler[0];
+  const kopia = { ...structuredClone(orig), 'regel-ok': '', fraga: 'Öppen fråga: syns inte på arket.' };
+  assert.deepEqual(oppnaUtanMotor([...regler.slice(1), kopia]), [orig.kod + ' (' + orig.namn + ')']);
+  assert.ok(!vantarMotor({ fraga: 'Öppen fråga (B39, sprint 45): stämmer regeln?' }), 'ett sprint-id räknas inte');
+  assert.ok(vantarMotor({ fraga: 'Öppen fråga: x. Väntar på motorn: B35.' }));
+  assert.deepEqual(oppnaUtanMotor([{ ...kopia, fraga: 'Öppen fråga: x. Väntar på motorn: B34.' }]), []);
+  assert.deepEqual(oppnaUtanMotor([{ ...kopia, 'regel-ok': '2026-12-21' }]), []);
+});
+
+test('K-0137: rörelse-, attityd- och avgränsarraderna samt flätas, spelar och böjs är granskade på närbilden', async () => {
+  const ra = await import(REGELARK);
+  const rader = new Map(tabell().rader.map((r) => [r.kod, r]));
+  const alla = [...K137_OK, ...Object.keys(K137_MOTOR), ...K137_OPPNA];
+  assert.equal(new Set(alla).size, 27);
+  for (const kod of alla) assert.ok(rader.get(kod).ark >= 1, kod + ': ark');
+  for (const kod of K137_OK) {
+    const r = rader.get(kod);
+    assert.equal(r['regel-ok'], '2026-12-21', kod);
+    assert.ok(!('fraga' in r), kod + ': fraga ska vara borttagen');
+    assert.match(r.arkfil, /^kontaktark-rorelse2?\.jpg 2026-12-21$/, kod);
+    assert.match(r.not, /K-0137: närbild kontaktark-rorelse2?\.jpg/, kod);
+  }
+  for (const [kod, id] of Object.entries(K137_MOTOR)) {
+    const r = rader.get(kod);
+    assert.equal(r['regel-ok'], '', kod);
+    assert.match(r.fraga, /K-0137, närbild kontaktark-rorelse2?\.jpg/, kod);
+    assert.equal(r.fraga.match(VANTAR_MOTOR)[0], 'Väntar på motorn: ' + id, kod);
+  }
+  for (const kod of K137_OPPNA) {
+    const r = rader.get(kod);
+    assert.equal(r['regel-ok'], '', kod);
+    assert.match(r.fraga, /^Öppen fråga \(K-0137, närbild kontaktark-rorelse2?\.jpg/, kod);
+  }
+  // Flätas och växelvis behåller sina tidigare ark i arkfil (B33 och K-0136).
+  assert.equal(rader.get('U+10C9B4').arkfil, 'kontaktark-b33.jpg 2026-12-20');
+  assert.equal(rader.get('U+10C987').arkfil, 'kontaktark-lage.jpg 2026-12-21');
+  // Ingen rad i grupperna har kvar en öppen fråga som inte bygger på närbilden.
+  for (const r of tabell().rader) {
+    if (!(ra.RORELSEGRUPPER.includes(r.grupp) || ra.RORELSE_EXTRA.includes(r.kod)) || !oppen(r)) continue;
+    assert.match(r.fraga, /K-0137/, r.kod + ' (' + r.namn + ')');
+  }
+  for (const r of ra.oppnaRorelser(tabell().rader)) assert.ok(alla.includes(r.kod), r.kod);
+  assert.equal(ra.rorelseArkNamn(0), 'kontaktark-rorelse.jpg');
+  assert.equal(ra.rorelseArkNamn(1), 'kontaktark-rorelse2.jpg');
+  const motor = alla.filter((k) => vantarMotor(rader.get(k))).length;
+  console.log('K-0137: 27 tittar, regel-ok ' + K137_OK.length + ', väntar på motorn ' + motor + ', öppna utan motor ' + K137_OPPNA.length);
+  assert.equal(motor, 8);
+});
+
+test('K-0137: produktionsloggen har en rad med regel-tittar inklusive de 27 rörelsetittarna', () => {
+  const rader = fs.readFileSync(path.join(ROT, 'planering', 'produktionslogg.csv'), 'utf8').trim().split('\n');
+  const i = rader[0].split(';').indexOf('regel-tittar');
+  assert.ok(rader.slice(1).some((r) => r.startsWith('2026-12-21;') && Number(r.split(';')[i]) >= 116));
+  const summa = tabell().rader.reduce((s, r) => s + r.ark, 0);
+  assert.ok(rader.slice(1).some((r) => Number(r.split(';')[i]) === summa), 'regel-tittar ska vara summan av ark (' + summa + ')');
+});
+
 test('B41: syntetisktRecept bygger ett minimalt recept av token utan att röra tecken.json', async () => {
   const ra = await import(REGELARK);
   const fore = fs.readFileSync(path.join(ROT, 'data', 'tecken.json'), 'utf8');

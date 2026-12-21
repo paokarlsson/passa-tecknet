@@ -559,6 +559,9 @@ const E4_AVGJORDA = ['U+10C975', 'U+10C978', 'U+10C96F', 'U+10C964', 'U+10C984']
 const narbildOk = (r) => ((r.grupp === 'handform' && /^kontaktark-handform\d*\.jpg /.test(r.arkfil || '')) ||
   (r.grupp === 'läge' && /^kontaktark-lage\d*\.jpg /.test(r.arkfil || ''))) &&
   /^\d{4}-\d{2}-\d{2}$/.test(r['regel-ok']) && !('fraga' in r);
+// K-0137 (B41): rörelserader som stämde på kontaktark-rorelse*.jpg har regel-ok och ingen fråga.
+const rorelseOk = (r) => r.grupp === 'rorelse' && /^kontaktark-rorelse\d*\.jpg /.test(r.arkfil || '') &&
+  /^\d{4}-\d{2}-\d{2}$/.test(r['regel-ok']) && !('fraga' in r);
 
 test('B39: de 14 extra raderna har öppen fråga, tom forekomst och nämns i beskrivningen (B40)', () => {
   const t = tabell();
@@ -570,7 +573,7 @@ test('B39: de 14 extra raderna har öppen fråga, tom forekomst och nämns i bes
     assert.ok(r, 'rad saknas för ' + kod);
     assert.ok(['handform', 'läge', 'rorelse'].includes(r.grupp), kod);
     // K-0135: handformsrader som stämde på närbildsarket kontaktark-handform.jpg har regel-ok i stället för fråga.
-    if (!narbildOk(r)) assert.ok(typeof r.fraga === 'string' && r.fraga.trim(), kod + ': ska ha en öppen fråga');
+    if (!narbildOk(r) && !rorelseOk(r)) assert.ok(typeof r.fraga === 'string' && r.fraga.trim(), kod + ': ska ha en öppen fråga');
     if (narbildOk(r)) {
       assert.deepEqual(r.forekomst, [], kod);
     // E4 (sprint 61): de korta rörelserna och bågen är avgjorda (regel-ok) och används av urvalet.
@@ -578,7 +581,7 @@ test('B39: de 14 extra raderna har öppen fråga, tom forekomst och nämns i bes
       assert.match(r['regel-ok'], /^\d{4}-\d{2}-\d{2}$/, kod);
       assert.deepEqual([...r.forekomst].sort(), URVAL_RORELSE[kod], kod);
     } else {
-      assert.equal(r['regel-ok'], '', kod);
+      if (!rorelseOk(r)) assert.equal(r['regel-ok'], '', kod);
       // Sprint 66 (E4): cykel (11733) i urvalet använder modifikator nedåt (U+10C980), så en
       // rörelserad som urvalet använder har urvalets förekomst; de andra har tom forekomst.
       assert.deepEqual([...r.forekomst].sort(), URVAL_RORELSE[kod] ?? [], kod);
