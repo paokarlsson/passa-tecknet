@@ -24,16 +24,6 @@ test('I11 förstoring: knapparnas namn nämner bara bokstaven, aldrig tecknet', 
   for (const x of k) for (const id of alt) assert.ok(!x.etikett.includes(id), `${x.etikett} avslöjar ${id}`);
 });
 
-test('I11 förstoring: dubbeltryck hittar rätt ruta och öppnar samma förstoring', () => {
-  assert.strictEqual(P.rutaVidPunkt(10, 10, 300, 300), 0);
-  assert.strictEqual(P.rutaVidPunkt(200, 10, 300, 300), 1);
-  assert.strictEqual(P.rutaVidPunkt(10, 200, 300, 300), 2);
-  assert.strictEqual(P.rutaVidPunkt(299, 299, 300, 300), 3);
-  assert.strictEqual(P.rutaVidPunkt(-1, 10, 300, 300), -1);
-  assert.strictEqual(P.rutaVidPunkt(10, 10, 0, 300), -1);
-  assert.strictEqual(P.rutaVidPunkt(NaN, 10, 300, 300), -1);
-});
-
 test('I11 förstoring: feedbackprickarna syns medan rutnätet visas', () => {
   assert.strictEqual(P.prickarSyns({ webgl: true, visat: null, rutnat: true }), true);
   assert.strictEqual(P.prickarSyns({ webgl: true, visat: 'hej', rutnat: false }), true);
@@ -116,7 +106,7 @@ const overst = (sida, sel) => sida.evaluate((sel) => {
   return !!t && (t === el || el.contains(t));
 }, sel);
 
-test('I11 förstoring (390x844): knapp, dubbeltryck, Se igen, Långsamt, Stäng och prickarna', async (t) => {
+test('I11 förstoring (390x844): knapp, Se igen, Långsamt, Stäng, Välj och prickarna', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await tillRutnat();
   if (!(await sida.isVisible('#plugg-rutnat'))) return t.skip('WebGL saknas, rutnätet visas inte');
@@ -159,14 +149,27 @@ test('I11 förstoring (390x844): knapp, dubbeltryck, Se igen, Långsamt, Stäng 
   assert.ok(await sida.isVisible('#prickar'));
   assert.strictEqual(await sida.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Förstora tecken C');
 
-  // Dubbeltryck i ruta B (uppe till höger) öppnar samma förstoring.
-  const ruta = await sida.locator('#rutnat-duk').boundingBox();
-  await sida.mouse.dblclick(ruta.x + ruta.width * 0.6, ruta.y + ruta.height * 0.3);
-  assert.ok(await sida.isVisible('#forstoring'));
-  assert.strictEqual(await sida.textContent('#forstoring-rubrik'), 'Tecken B');
-  await sida.focus('#forstoring-stang'); // Stäng med tangentbordet
+  // Feedback från förstoringen före svaret avslöjar inte om tecknet är det rätta.
+  for (let i = 0; i < 4; i++) {
+    await sida.click(`#plugg-rutnat .forstora[data-ruta="${i}"]`);
+    await sida.click('#prickar');
+    assert.strictEqual(await sida.textContent('#feedback-tecken'), 'Tecknet som visas i figuren');
+    await sida.click('#feedback-stang');
+    await sida.click('#forstoring-stang');
+  }
+
+  // Välj i förstoringen svarar med det förstorade tecknet och visar svaret i rutnätet.
+  await sida.click('#plugg-rutnat .forstora[data-ruta="1"]');
+  assert.strictEqual(await sida.textContent('#forstoring-valj'), 'Välj tecken B');
+  await sida.focus('#forstoring-valj');
   await sida.keyboard.press('Enter');
-  assert.strictEqual(await sida.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Förstora tecken B');
+  assert.ok(await sida.isHidden('#forstoring'));
+  assert.ok(await sida.isVisible('#plugg-rutnat'));
+  assert.ok(await sida.evaluate(() => /ratt|fel/.test(document.querySelector('#alternativ button[data-ruta="1"]').className)), 'B är svaret');
+  assert.strictEqual(await sida.evaluate(() => document.activeElement.id), 'nastakort');
+  // Efter svaret går det att förstora men inte att svara igen.
+  await sida.click('#plugg-rutnat .forstora[data-ruta="0"]');
+  assert.ok(await sida.isHidden('#forstoring-valj'));
 
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();

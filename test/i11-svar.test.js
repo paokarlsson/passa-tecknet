@@ -1,6 +1,6 @@
 'use strict';
-// I11: svar i rutnätet med tryck och Bekräfta (grön och röd markering), minskad rörelse
-// (prefers-reduced-motion: inga rutor loopar, ett tryck spelar tecknet en gång) och reserv utan
+// I11: svar i rutnätet med ett tryck på bilden (grön och röd markering), minskad rörelse
+// (prefers-reduced-motion: inga rutor loopar, ett tryck spelar tecknet en gång och Bekräfta svarar) och reserv utan
 // WebGL (tecken till ord i stället för rutnätet). Node-delen kontrollerar hjälpfunktionerna i
 // app/plugg.js; Playwright-delen hoppar över där webbläsaren saknas.
 
@@ -15,7 +15,7 @@ const { createRequire } = require('node:module');
 const ROT = path.join(__dirname, '..');
 const P = require(path.join(ROT, 'app', 'plugg.js'));
 
-// ---------- Node: tryck och Bekräfta ----------
+// ---------- Node: markeringen ----------
 
 test('I11 svar: svarsMarkering ger grön på rätt ruta och röd på fel vald ruta', () => {
   const alt = ['hej', 'tack', 'katt', 'hund'];
@@ -142,34 +142,38 @@ async function tryckRuta(sida, i) {
 
 const klasser = (sida) => sida.evaluate(() => [...document.querySelectorAll('#plugg-rutnat .rutmarke')].map((m) => m.className));
 
-test('I11 svar (Playwright): tryck markerar, Bekräfta ger grönt och rött och flyttar kortet', async (t) => {
+test('I11 svar (Playwright): ett tryck på en bild svarar direkt, ger grönt och rött och flyttar kortet', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await oppna({});
   if (!(await tillRutnat(sida))) { await sida.context().close(); return t.skip('WebGL saknas, rutnätet visas inte'); }
-  assert.strictEqual((await sida.textContent('#valj')).trim(), 'Bekräfta');
-  assert.ok(await sida.isDisabled('#valj'));
-
-  await tryckRuta(sida, 1);
-  assert.ok((await klasser(sida))[1].includes('vald'), 'ruta B markeras');
-  assert.strictEqual(await sida.getAttribute('#alternativ button[data-ruta="1"]', 'aria-pressed'), 'true');
-  await tryckRuta(sida, 2);
-  const k = await klasser(sida);
-  assert.ok(k[2].includes('vald') && !k[1].includes('vald'), 'trycket flyttar markeringen till C');
-  assert.ok(await sida.isEnabled('#valj'));
+  assert.ok(await sida.isHidden('#valj'), 'ingen Bekräfta-knapp');
+  // Svarsknapparna är bilderna: varje knapp täcker sin ruta och heter Tecken A–D för skärmläsare.
+  const duk = await sida.locator('#rutnat-duk').boundingBox();
+  for (let i = 0; i < 4; i++) {
+    const knapp = sida.getByRole('button', { name: 'Tecken ' + 'ABCD'[i], exact: true });
+    const r = await knapp.boundingBox();
+    assert.ok(Math.abs(r.width - duk.width / 2) < 2 && Math.abs(r.height - duk.height / 2) < 2, 'knappen är lika stor som rutan');
+    assert.ok(Math.abs(r.x - duk.x - (i % 2) * duk.width / 2) < 2 && Math.abs(r.y - duk.y - (i < 2 ? 0 : 1) * duk.height / 2) < 2, 'knappen ligger över rutan');
+  }
 
   const fore = await sida.evaluate(() => localStorage.getItem('pluggkort-v1'));
-  await sida.click('#valj');
+  await tryckRuta(sida, 2);
   const efter = await klasser(sida);
   assert.strictEqual(efter.filter((c) => c.includes('ratt')).length, 1, 'en grön ruta');
   const rattRuta = efter.findIndex((c) => c.includes('ratt'));
   if (rattRuta === 2) assert.ok(!efter.some((c) => c.includes('fel')), 'rätt svar: ingen röd');
   else assert.ok(efter[2].includes('fel'), 'fel svar: vald ruta C blir röd');
   assert.ok(await sida.isVisible('#nastakort'));
-  assert.ok(await sida.isHidden('#valj'));
-  assert.notStrictEqual(await sida.evaluate(() => localStorage.getItem('pluggkort-v1')), fore, 'svaret sparas i lådschemat');
+  const sparat = await sida.evaluate(() => localStorage.getItem('pluggkort-v1'));
+  assert.notStrictEqual(sparat, fore, 'svaret sparas i lådschemat');
   // Efter svaret går det inte att byta ruta.
   await tryckRuta(sida, 0);
-  assert.ok(!(await klasser(sida))[0].includes('vald'));
+  assert.deepStrictEqual(await klasser(sida), efter);
+  assert.strictEqual(await sida.evaluate(() => localStorage.getItem('pluggkort-v1')), sparat);
+  // Nästa kort är tecken till ord: ordknapparna ligger på sin vanliga plats under figuren.
+  await sida.click('#nastakort');
+  assert.ok(await sida.isHidden('#plugg-rutnat'));
+  assert.strictEqual(await sida.locator('#alternativ button.sekundar:visible').count(), 4);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
@@ -190,6 +194,11 @@ test('I11 minskad rörelse (Playwright): inga rutor loopar, ett tryck spelar tec
   await sida.waitForFunction(() => document.getElementById('plugg-rutnat').dataset.ritar === '0', null, { timeout: 15000 });
   await sida.waitForTimeout(300);
   assert.strictEqual(await sida.getAttribute('#plugg-rutnat', 'data-ritar'), '0', 'tecknet loopar inte');
+  // Trycket visar bara tecknet. Svaret skickas med Bekräfta.
+  assert.ok(await sida.isHidden('#nastakort'));
+  assert.strictEqual((await sida.textContent('#valj')).trim(), 'Bekräfta');
+  await sida.click('#valj');
+  assert.ok(await sida.isVisible('#nastakort'));
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
