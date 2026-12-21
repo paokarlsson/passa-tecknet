@@ -21,6 +21,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Installera Playwright globalt (så att webbläsartesterna körs i CI)
+        run: npm i -g playwright
+      - name: Installera Chromium med beroenden
+        run: npx playwright install --with-deps chromium
       - run: npm test
       - name: Bygg sajten (torrkörning)
         run: node verktyg/bygg-sajt.mjs _site

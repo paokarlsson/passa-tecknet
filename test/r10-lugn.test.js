@@ -61,6 +61,13 @@ async function starta(reducedMotion) {
   const sida = await ctx.newPage();
   sida.konsolfel = [];
   sida.on('pageerror', (e) => sida.konsolfel.push(String(e)));
+  sida.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    // Webbläsaren hämtar /favicon.ico av sig själv och testservern svarar 404. Det är brus som
+    // inte kommer från appen. Alla andra console.error (även andra 404) räknas som fel.
+    if (/\/favicon\.ico$/.test(m.location().url || '')) return;
+    sida.konsolfel.push('console.error: ' + m.text());
+  });
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
