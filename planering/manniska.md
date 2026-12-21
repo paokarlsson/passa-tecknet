@@ -560,3 +560,11 @@ Testerna var gröna lokalt men CI föll för commit 1885b6bc29722d0ba2958cd8c1a6
 Testerna var gröna lokalt men CI föll för commit 0f01cf382dd7c25d9ab3e3595172fb327f7481f0. Titta på körningen under Actions i GitHub. Main spolas inte fram förrän en senare commit är grön.
 
 **Svar:**
+
+## M-055: CI är rött för db8f5b4
+
+- Från: tåget, 2026-12-21 15:26
+
+Testerna var gröna lokalt men CI föll för commit db8f5b411b18d3bcb177d27f03ca52865972f4dc. Titta på körningen under Actions i GitHub. Main spolas inte fram förrän en senare commit är grön.
+
+**Svar:**
