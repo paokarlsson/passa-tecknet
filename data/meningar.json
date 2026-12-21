@@ -266,6 +266,222 @@
    "niva": 3,
    "tecken": ["nej", "jag", "trött", "inte"],
    "huvud": [{ "lage": "skaka", "fran": 0, "till": 3 }]
+  },
+  {
+   "id": "jag-kaffe",
+   "svenska": "Jag vill ha kaffe.",
+   "niva": 4,
+   "tecken": ["jag", "kaffe"],
+   "huvud": [{ "lage": "nick", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "jag-ata-banan-gul",
+   "svenska": "Jag äter en gul banan.",
+   "niva": 7,
+   "tecken": ["jag", "banan", "gul", "äta"],
+   "huvud": [{ "lage": "nick", "fran": 3, "till": 3 }]
+  },
+  {
+   "id": "banan-gul",
+   "svenska": "Är bananen gul?",
+   "niva": 7,
+   "tecken": ["banan", "gul"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "mamma-soppa-gron",
+   "svenska": "Mamma äter grön soppa.",
+   "niva": 7,
+   "tecken": ["mamma", "soppa", "grön", "äta"],
+   "huvud": [{ "lage": "nick", "fran": 3, "till": 3 }]
+  },
+  {
+   "id": "du-glass-rosa",
+   "svenska": "Vill du ha rosa glass?",
+   "niva": 7,
+   "tecken": ["du", "glass", "rosa"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 2 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 2 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "pappa-te-svart-inte",
+   "svenska": "Pappa dricker inte svart te.",
+   "niva": 7,
+   "tecken": ["pappa", "te", "svart", "dricka", "inte"],
+   "huvud": [{ "lage": "skaka", "fran": 1, "till": 4 }]
+  },
+  {
+   "id": "jag-kopa-godis-lila",
+   "svenska": "Jag köper lila godis.",
+   "niva": 7,
+   "tecken": ["jag", "godis", "lila", "köpa"],
+   "huvud": [{ "lage": "nick", "fran": 3, "till": 3 }]
+  },
+  {
+   "id": "mormor-ost-vit",
+   "svenska": "Mormor äter vit ost.",
+   "niva": 7,
+   "tecken": ["mormor", "ost", "vit", "äta"],
+   "huvud": [{ "lage": "nick", "fran": 3, "till": 3 }]
+  },
+  {
+   "id": "hund-dricka-vatten",
+   "svenska": "Hunden dricker vatten.",
+   "niva": 8,
+   "tecken": ["hund", "vatten", "dricka"],
+   "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+  },
+  {
+   "id": "jag-se-giraff-gul",
+   "svenska": "Jag ser en gul giraff.",
+   "niva": 8,
+   "tecken": ["jag", "giraff", "gul", "se"],
+   "huvud": [{ "lage": "nick", "fran": 3, "till": 3 }]
+  },
+  {
+   "id": "hund-ata-fisk-inte",
+   "svenska": "Hunden äter inte fisk.",
+   "niva": 8,
+   "tecken": ["hund", "fisk", "äta", "inte"],
+   "huvud": [{ "lage": "skaka", "fran": 1, "till": 3 }]
+  },
+  {
+   "id": "elefant-se-vem",
+   "svenska": "Vem ser elefanten?",
+   "niva": 8,
+   "tecken": ["elefant", "se", "vem"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+   "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+  },
+  {
+   "id": "du-hast",
+   "svenska": "Har du en häst?",
+   "niva": 8,
+   "tecken": ["du", "häst"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "jag-aka-buss",
+   "svenska": "Jag åker buss.",
+   "niva": 9,
+   "tecken": ["jag", "buss", "åka"],
+   "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+  },
+  {
+   "id": "tag-komma-inte",
+   "svenska": "Tåget kommer inte.",
+   "niva": 9,
+   "tecken": ["tåg", "komma", "inte"],
+   "huvud": [{ "lage": "skaka", "fran": 1, "till": 2 }]
+  },
+  {
+   "id": "nyckel-var",
+   "svenska": "Var är nyckeln?",
+   "niva": 9,
+   "tecken": ["nyckel", "var"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 1 }]
+  },
+  {
+   "id": "din-kollega-vem",
+   "svenska": "Vem är din kollega?",
+   "niva": 9,
+   "tecken": ["din", "kollega", "vem"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+   "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+  },
+  {
+   "id": "regn-inte",
+   "svenska": "Det regnar inte.",
+   "niva": 9,
+   "tecken": ["regn", "inte"],
+   "huvud": [{ "lage": "skaka", "fran": 0, "till": 1 }]
+  },
+  {
+   "id": "jag-skriva-papper-penna",
+   "svenska": "Jag skriver med penna på papper.",
+   "niva": 9,
+   "tecken": ["jag", "penna", "papper", "skriva"],
+   "huvud": [{ "lage": "nick", "fran": 3, "till": 3 }]
+  },
+  {
+   "id": "du-aka-bil",
+   "svenska": "Åker du bil?",
+   "niva": 9,
+   "tecken": ["du", "bil", "åka"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 2 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 2 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "hund-sova-sang",
+   "svenska": "Hunden sover i sängen.",
+   "niva": 9,
+   "tecken": ["hund", "säng", "sova"],
+   "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+  },
+  {
+   "id": "kaffe-god",
+   "svenska": "Kaffet är gott.",
+   "niva": 10,
+   "tecken": ["kaffe", "god"],
+   "huvud": [{ "lage": "nick", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "mat-god",
+   "svenska": "Är maten god?",
+   "niva": 10,
+   "tecken": ["mat", "god"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "mormor-gammal",
+   "svenska": "Mormor är gammal.",
+   "niva": 10,
+   "tecken": ["mormor", "gammal"],
+   "huvud": [{ "lage": "nick", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "jag-glad",
+   "svenska": "Jag är glad.",
+   "niva": 10,
+   "tecken": ["jag", "glad"],
+   "ansikte": [{ "lage": "lyft", "fran": 1, "till": 1 }],
+   "huvud": [{ "lage": "nick", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "hund-stor",
+   "svenska": "Hunden är stor.",
+   "niva": 10,
+   "tecken": ["hund", "stor"],
+   "huvud": [{ "lage": "nick", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "lektion-trakig",
+   "svenska": "Lektionen är tråkig.",
+   "niva": 10,
+   "tecken": ["lektion", "tråkig"],
+   "ansikte": [{ "lage": "sank", "fran": 1, "till": 1 }],
+   "huvud": [{ "lage": "nick", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "rolig-vad",
+   "svenska": "Vad är roligt?",
+   "niva": 10,
+   "tecken": ["rolig", "vad"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 1 }]
   }
  ]
 }

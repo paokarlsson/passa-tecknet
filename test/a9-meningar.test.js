@@ -1,0 +1,94 @@
+// A9: meningslistan i data/meningar.json har 60 meningar med unika id, och fördelningen per nivå
+// jämförs med fältet meningar i nivaer i data/omfang.json.
+//
+// Nivåregeln (se a9-niva.test.js): en meningens nivå är den högsta nivån bland dess tecken.
+// Fördelningen kan därför bara följa omfang.json så långt tecknen räcker till:
+// - Nivå 5 (kategorin tid) och nivå 6:s siffror har inga tecken ännu (data/kategorier/tid.json och
+//   siffror.json är tomma). Omfånget vill ha 6 meningar på nivå 5, men det går inte att bygga dem utan
+//   att bryta mot nivåregeln, så nivå 5 är tom. De 6 meningarna ligger i stället på andra nivåer.
+// - Nivå 1–4 har fler meningar än omfånget vill ha (nivå 1: 0, 2: 2, 3: 4), eftersom de äldre
+//   meningarna redan låg där. Nivå 4 har en mening över.
+// När tid fylls på ska FORVANTAT nedan uppdateras och nivå 5 få sina meningar.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+require('../motor/engine.js');
+const Mening = require('../motor/mening.js');
+const omfang = require('../data/omfang.json');
+const data = require('../data/meningar.json');
+
+const ANTAL = 60;
+
+// Faktisk fördelning per nivå.
+const FORVANTAT = { 1: 3, 2: 3, 3: 5, 4: 7, 5: 0, 6: 8, 7: 8, 8: 8, 9: 9, 10: 9 };
+
+function perNiva(meningar) {
+  const r = {};
+  for (let n = 1; n <= 10; n++) r[n] = 0;
+  for (const m of meningar) r[m.niva]++;
+  return r;
+}
+
+function kategoriTecken(id) {
+  const fil = path.join(__dirname, '..', 'data', 'kategorier', `${id}.json`);
+  return Object.keys(JSON.parse(fs.readFileSync(fil, 'utf8')));
+}
+
+test('A9: data/meningar.json har 60 meningar', () => {
+  assert.equal(data.meningar.length, ANTAL);
+});
+
+test('A9: id är unika', () => {
+  const sett = new Set();
+  for (const m of data.meningar) {
+    assert.ok(!sett.has(m.id), `dubblett av id ${m.id}`);
+    sett.add(m.id);
+  }
+  assert.equal(sett.size, ANTAL);
+});
+
+test('A9: alla meningar klarar valideringen', () => {
+  assert.deepEqual(Mening.valideraAlla(data), []);
+});
+
+test('A9: omfang.json vill ha 60 meningar totalt', () => {
+  const summa = omfang.nivaer.reduce((s, n) => s + n.meningar, 0);
+  assert.equal(summa, ANTAL);
+});
+
+test('A9: fördelningen per nivå är den förväntade, jämförd med omfang.json', (t) => {
+  const faktisk = perNiva(data.meningar);
+  for (const n of omfang.nivaer) {
+    t.diagnostic(`nivå ${n.niva}: ${faktisk[n.niva]} meningar, omfang.json vill ha ${n.meningar} (skillnad ${faktisk[n.niva] - n.meningar})`);
+  }
+  assert.deepEqual(faktisk, FORVANTAT);
+});
+
+test('A9: nivåer med tecken når målet, eller ligger över det; bara nivå 5 faller kort', () => {
+  const faktisk = perNiva(data.meningar);
+  const kort = [];
+  for (const n of omfang.nivaer) {
+    if (faktisk[n.niva] < n.meningar) kort.push(n.niva);
+  }
+  assert.deepEqual(kort, [5], `nivåer under omfang.json: ${kort.join(', ')}`);
+});
+
+test('A9: nivå 5 är tom för att kategorin tid saknar tecken', () => {
+  const niva5 = omfang.nivaer.find((n) => n.niva === 5);
+  const antalTecken = niva5.kategorier.reduce((s, k) => s + kategoriTecken(k).length, 0);
+  assert.equal(antalTecken, 0, 'tid har fått tecken: bygg meningar på nivå 5 och uppdatera FORVANTAT');
+  assert.equal(perNiva(data.meningar)[5], 0);
+});
+
+test('A9: nivåer över omfånget är nivåer som äldre meningar redan låg på (1–4)', () => {
+  const faktisk = perNiva(data.meningar);
+  const over = omfang.nivaer.filter((n) => faktisk[n.niva] > n.meningar).map((n) => n.niva);
+  assert.deepEqual(over, [1, 2, 3, 4]);
+});
+
+test('A9: meningarna VAD HETER DU och JAG VILL HA KAFFE finns', () => {
+  const svenska = data.meningar.map((m) => m.svenska);
+  assert.ok(svenska.includes('Vad heter du?'));
+  assert.ok(svenska.includes('Jag vill ha kaffe.'));
+});
