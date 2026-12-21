@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 153,
+ "nasta_nr": 156,
  "punkter": [
   {
    "id": "K-0001",
@@ -5277,6 +5277,94 @@
    "slut": "2026-12-21T15:37:29.199Z"
   },
   {
+   "id": "K-0155",
+   "titel": "D3: meningarna med hjälpa går åt det håll som den svenska texten säger",
+   "backlogg": [
+    "D3"
+   ],
+   "beskrivning": "K-0152 lade till 'Jag hjälper dig.' och 'Du hjälper mig.' i data/meningar.json rad 130–145, med hjälp från fram-hoger till fram och tillbaka. Platserna i motor/mening.js rad 88–94 räknas från tecknaren: fram är den man pratar med, och fram-hoger är en tredje person till höger. Tecknarens egen plats finns inte bland platserna. Riktningen fram-hoger → fram betyder alltså 'hen hjälper dig', inte 'jag hjälper dig', och fram → fram-hoger betyder 'du hjälper hen'. Spelet visar den svenska texten som facit, så facit blir fel. Byt de två meningarna mot meningar som går mellan befintliga platser, med mamma på fram-vanster som i mamma-komma-hit och mamma-jag-trott: 'Mamma hjälper dig.' (\"mamma\", { id: \"hjälp\", fran: \"fram-vanster\", till: \"fram\" }) och 'Du hjälper mamma.' (\"mamma\", { id: \"hjälp\", fran: \"fram\", till: \"fram-vanster\" }), med id mamma-hjalper-dig och du-hjalper-mamma. Uppdatera testet i test/d3-verb.test.js som slår upp id jag-hjalper-dig och du-hjalper-mig. Ändra nivån i test/a9-meningar.test.js (FORVANTAT) om nivån för de nya meningarna blir en annan.",
+   "klart_nar": [
+    "data/meningar.json har inte längre jag-hjalper-dig eller du-hjalper-mig, och ingen mening med hjälp går från eller till fram-hoger",
+    "Mamma hjälper dig. går från fram-vanster till fram och Du hjälper mamma. från fram till fram-vanster, vilket test/d3-verb.test.js kontrollerar tillsammans med att handen börjar och slutar vid platserna",
+    "Testet i test/d3-verb.test.js kontrollerar att mammas plats i de nya meningarna är samma som fran i mamma-komma-hit",
+    "test/a9-meningar.test.js och test/d3-verb.test.js är gröna"
+   ],
+   "filer": [
+    "data/meningar.json",
+    "test/d3-verb.test.js",
+    "test/a9-meningar.test.js"
+   ],
+   "tester": [
+    "test/d3-verb.test.js",
+    "test/a9-meningar.test.js"
+   ],
+   "storlek_min": 10,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "granskare",
+   "skapad": "2026-12-21T16:03:44.523Z"
+  },
+  {
+   "id": "K-0154",
+   "titel": "G2: bombpulsen vibrerar även när ljudet är av",
+   "backlogg": [
+    "G2",
+    "R10"
+   ],
+   "beskrivning": "K-0130 lade till ett villkor på app/index.html rad 1244: pulsSlag vibrerar bara när window.Ljud.paSlaget() är sant. Ljudet är av från början (app/ljud.js rad 7), så bombpulsen vibrerar inte alls som standard och inte heller när man spelar tyst. Det går emot docs/koncept.md rad 55 ('pulsen syns i skärmens kant och vibrerar, så spelet går att spela tyst och tillsammans med döva') och mot G2 i docs/backlogg.md rad 193, som är Måste ('känns som vibration, så att spelet går att spela helt tyst'). R10:s regel om att vibration bara används när ljudet är på gäller mikrointeraktionerna (rätt och fel), och den följs redan i app/ljud.js rad 103. Ta bort villkoret i pulsSlag så att S.vibrera(navigator, 40) anropas vid varje slag oavsett ljud. Med Bomb av finns ingen puls och därmed ingen vibration. Skriv om de två testerna för pulsSlag i test/m6-tidsgrans.test.js (rad 100–129) så att de kräver det nya beteendet.",
+   "klart_nar": [
+    "pulsSlag i app/index.html anropar S.vibrera(navigator, 40) vid varje slag, både när ljudet är på och när det är av",
+    "test/m6-tidsgrans.test.js kör pulsSlag med falsk navigator och visar vibration [40] med ljud på, med ljud av och utan ljudmodul",
+    "Vibrationen i app/ljud.js för rätt och fel är oförändrad och sker fortfarande bara när ljudet är på (test/ljud.test.js är grön)"
+   ],
+   "filer": [
+    "app/index.html",
+    "test/m6-tidsgrans.test.js",
+    "test/ljud.test.js"
+   ],
+   "tester": [
+    "test/m6-tidsgrans.test.js",
+    "test/ljud.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "granskare",
+   "skapad": "2026-12-21T16:03:44.523Z"
+  },
+  {
+   "id": "K-0153",
+   "titel": "Rätta röda tester efter tåg 6",
+   "backlogg": [],
+   "beskrivning": "Hela sviten är röd på grenen, så ingenting kan levereras förrän det är rättat. Var och en av de senaste punkterna var grön för sig, så felet ligger troligen i hur de samverkar. Se git log för de senaste ändringarna. Utskrift från tåget:\n\nRÖTT: 1 av 1819 föll (201 s) - nuvarande nycklar är lika med snapshoten (test/snapshot.test.js:38:1): kör npm run snapshot om ändringen är avsedd + actual - expected + [ + 'hiss', + 'kille', + 'middag', + 'pasta', + 'röd', + 'sax', + 'sitta', + 'ägg', + 'åka' + ] - []",
+   "klart_nar": [
+    "De tester som föll är gröna",
+    "Inget test är borttaget eller avstängt för att bli grönt"
+   ],
+   "filer": [
+    "app/",
+    "motor/",
+    "data/",
+    "test/",
+    "verktyg/",
+    "docs/"
+   ],
+   "tester": [
+    "test/snapshot.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": true,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "taget",
+   "skapad": "2026-12-21T15:59:42.518Z"
+  },
+  {
    "id": "K-0110",
    "titel": "B12: sorten Hur många? går att välja och spela i spelet",
    "backlogg": [
@@ -6635,13 +6723,20 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
-   "status": "pagar",
-   "forsok": 0,
+   "status": "redo",
+   "forsok": 1,
    "kalla": "projektledare",
    "skapad": "2026-12-21T15:50:48.444Z",
-   "start": "2026-12-21T15:50:48.454Z",
-   "spar": 1,
-   "modell": "sonnet"
+   "modell": "sonnet",
+   "not": "Grön för sig men röd ihop med det som levererades under tiden: RÖTT: 1 av 591 föll (142 s) - M6: vinnarskärmen klarar axe (test/m6-axe.test.js:143:1): locator.click: Timeout 30000ms exceeded. Call log: \u001b[2m - waiting for locator('#svar button:not([disabled])').first()\u001b[22m",
+   "varv": 21,
+   "usd": 0.8057,
+   "tokens": {
+    "in": 26,
+    "skapad": 70721,
+    "last": 718050,
+    "ut": 8576
+   }
   },
   {
    "id": "K-0151",
@@ -6697,13 +6792,26 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T15:50:48.444Z",
    "start": "2026-12-21T15:55:35.700Z",
    "spar": 2,
-   "modell": "sonnet"
+   "modell": "sonnet",
+   "not": "Jag kunde inte återskapa felet: test/h12-spel.test.js var grön vid två körningar i rad (9 av 9). Mina meningar slutar inte med frågetecken, så Svara i tecken väljer dem aldrig, och jag hittar ingen väg från ändringen till #nasta-klicket. Därför ändrade jag ingenting. Det mest troliga är en tidsberoende webbläsartest som fick timeout när tåget körde hela sviten (73 s). Det är ett antagande, efters…",
+   "varv": 33,
+   "usd": 0.5794,
+   "tokens": {
+    "in": 36,
+    "skapad": 45580,
+    "last": 590974,
+    "ut": 8199
+   },
+   "minuter": 4.2,
+   "commit": "74ab4bd",
+   "kvar": "Ge och fråga är fortfarande inte gjorda. Recept saknas för dem i data/tecken.json, och nya tecken ingår inte i punktens filer. Om h12-testet faller igen i tågets körning bör det undersökas som en tidsberoende webbläsartest.",
+   "slut": "2026-12-21T15:59:47.496Z"
   }
  ]
 }
