@@ -7,6 +7,7 @@ const FILER = [
   './index.html',
   './spel.js',
   './sorter.js',
+  './stafett.js',
   './kort.js',
   './ikoner.js',
   './plugg.html',

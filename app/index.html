@@ -132,6 +132,13 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       </div>
     </section>
     <section class="kort" id="niva-val">
+      <!-- G4: läget Stafett (app/stafett.js). Passa tecknet är förval. -->
+      <label for="lage">Läge</label>
+      <select id="lage" aria-describedby="lage-text">
+        <option value="passa" selected>Passa tecknet</option>
+        <option value="stafett">Stafett</option>
+      </select>
+      <p class="hint" id="lage-text">Stafett: en spelare ser tecknet, lägger ner mobilen och tecknar för nästa spelare, som svarar. Rätt svar ger poäng till båda.</p>
       <!-- H4: sort som ändrar visningen (app/sorter.js). Vanlig är förval. -->
       <label for="sort">Sort</label>
       <select id="sort" aria-describedby="sort-text">
@@ -190,6 +197,9 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <button id="seIgen" class="sekundar" type="button" aria-label="Se igen i halv fart. Rätt svar ger då 1 poäng." title="Se igen i halv fart. Rätt svar ger då 1 poäng.">Se igen · halv fart</button>
       <button id="frikort" class="sekundar" type="button" aria-label="Använd frikort, 1 kvar">Frikort (1)</button>
     </div>
+    <!-- G4: Stafett visar vem som tecknar och svarar, och knappen Lägg ner mobilen. -->
+    <p id="stafett-rad" class="fragetext" role="status" hidden></p>
+    <button id="laggNer" class="stor" type="button" hidden>Lägg ner mobilen</button>
     <div id="svar"></div>
     <p id="aterkoppling" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="niva-rad" hidden></p>
@@ -279,6 +289,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 </script>
 <script src="./installningar.js"></script>
 <script src="./spel.js"></script>
+<script src="./stafett.js"></script>
 <script src="./sorter.js"></script>
 <script src="./ritpaus.js"></script>
 <script src="./dagens.js"></script>
@@ -571,7 +582,7 @@ function starta() {
     }
   }
   function spara() {
-    if (!spel || spel.klart) return;
+    if (!spel || spel.klart || stafett) return; // G4: en stafettmatch sparas inte
     try { localStorage.setItem(MATCHNYCKEL, JSON.stringify(S.sparaSpel(spel, performance.now()))); } catch (e) { /* full eller avstängd lagring */ }
   }
   function visaStart() {
@@ -742,6 +753,49 @@ function starta() {
   // L5: startar ritslingan igen (sätts när figuren finns, annars gör den inget).
   let vackRitning = () => {};
 
+  // G4: läget Stafett (app/stafett.js). Faserna visa -> lagg-ner -> svara -> resultat styr vad
+  // spelvyn visar. Frågan och svarsknapparna kommer från den vanliga spelvyn (PassaSpel).
+  const St = window.Stafett;
+  let stafett = null;
+  function visaStafettFas() {
+    const fas = stafett ? stafett.fas : null;
+    $('tecknarkort').hidden = fas === 'svara'; // den som svarar ser inte tecknet
+    $('svar').hidden = fas === 'visa';
+    $('laggNer').hidden = fas !== 'visa';
+    $('frikort').hidden = !!stafett;
+    $('seIgen').hidden = fas === 'svara';
+    const rad = $('stafett-rad');
+    rad.hidden = !stafett;
+    if (stafett) {
+      const vem = St.tecknare(stafett), till = St.svarare(stafett);
+      rad.textContent = fas === 'visa' ? `${vem}: titta på tecknet, lägg sedan ner mobilen och teckna för ${till}`
+        : fas === 'svara' ? `${till}: vilket tecken gjorde ${vem}?`
+          : `${vem} tecknade för ${till}`;
+    }
+    window.__stafett = stafett ? { fas, tecknare: St.tecknare(stafett), svarare: St.svarare(stafett),
+      tur: stafett.tur, runda: stafett.runda, poang: Object.assign({}, stafett.poang) } : null;
+  }
+  $('laggNer').addEventListener('click', () => {
+    if (!stafett || stafett.fas !== 'visa') return;
+    stafett = St.nastaFas(stafett); // lagg-ner
+    const till = St.svarare(stafett);
+    $('smallText').textContent = '';
+    $('avatar').textContent = (String(till).trim()[0] || '?').toUpperCase();
+    $('passaText').textContent = `Teckna tecknet för ${till}`;
+    $('redo').textContent = 'Jag svarar';
+    redoAtgard = () => {
+      stafett = St.nastaFas(stafett); // svara
+      visaVy('spelvy');
+      visaStafettFas();
+      const forsta = $('svar').querySelector('button');
+      if (forsta) forsta.focus({ preventScroll: true });
+    };
+    visaVy('passa');
+    visaStafettFas();
+    popaTurkort();
+    $('redo').focus({ preventScroll: true });
+  });
+
   function visaFraga(f) {
     S.startaBomb(spel, performance.now());
     // J2: nivåns svårighet styr fart, vinkel och tecknare.
@@ -786,6 +840,7 @@ function starta() {
     $('nasta').hidden = true;
     $('seIgen').disabled = !!f.seIgen;
     visaVy('spelvy');
+    visaStafettFas(); // G4
     visaPoang();
     vackRitning(); // L5: nytt tecken, slingan ritar igen
   }
@@ -877,8 +932,19 @@ function starta() {
   }
 
   function valt(id, knapp) {
+    if (stafett && stafett.fas !== 'svara') return;
     const res = S.svara(spel, id);
     if (!res) return;
+    let stafettText = null;
+    if (stafett) {
+      // G4: Stafett ger poäng till både den som tecknar och den som svarar.
+      const vem = St.tecknare(stafett), till = St.svarare(stafett);
+      stafett = St.svara(stafett, res.ratt);
+      for (const sp of spel.spelare) sp.poang = stafett.poang[sp.namn] || 0;
+      spel.poang = spel.spelare.reduce((s, x) => s + x.poang, 0);
+      stafettText = res.ratt ? `Rätt! +${St.POANG} p till ${vem} och ${till}` : `Fel, det var «${recept[res.facit].ord}»`;
+      visaStafettFas();
+    }
     spara();
     $('seIgen').disabled = true;
     // R3/R10: rätt och fel syns med ikon (från ikoner.js) och dold text, inte bara med färg.
@@ -912,7 +978,8 @@ function starta() {
         b.removeAttribute('aria-label');
         if (ord && i >= 0) b.append(` · ${ord}`);
       }
-    } else a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel, det var «${recept[res.facit].ord}»`;
+    } else if (stafettText) a.textContent = stafettText;
+    else a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel, det var «${recept[res.facit].ord}»`;
     a.prepend(ikonSpan(res.ratt ? 'ratt' : 'fel'));
     a.className = res.ratt ? 'ratt' : 'fel';
     if (window.Ljud) window.Ljud.spela(res.ratt ? 'ratt' : 'fel'); // R10: tyst om ljudet är av
@@ -1032,10 +1099,14 @@ function starta() {
     const urval = S.filtreraUtkast(recept, granskning, doljUtkast.checked);
     $('utkast-notis').textContent = urval.notis || '';
     $('utkast-notis').hidden = !urval.notis;
+    // G4: Stafett kräver två spelare och spelas utan bomb.
+    const arStafett = !!St && $('lage').value === 'stafett';
+    if (arStafett && namn.length < 2) { namn = namn.concat(['Spelare 2']).slice(0, 2); grupper = []; aldrar = []; }
     spel = S.nyttSpel({ recept: urval.recept, slump: Math.random, rundor: 10, spelare: namn, kategorier, omfang,
       nivaPerSpelare: grupper.length === namn.length ? grupper : namn.map(() => 'Medel'),
-      alderPerSpelare: aldrar.length === namn.length ? aldrar : null });
+      alderPerSpelare: aldrar.length === namn.length ? aldrar : null, bomb: !arStafett });
     namn = spel.spelare.map((s) => s.namn);
+    stafett = arStafett && namn.length >= 2 ? St.skapa(namn) : null;
     window.__spel = spel;
     fragaKategori = fragansKategori(spel.fraga);
     bytTecknare(); // K3: tecknaren byts också vid varje fråga (visaFraga)
@@ -1046,7 +1117,7 @@ function starta() {
   // trycker på knappen. En obesvarad fråga visas igen, annars dras en ny.
   $('fortsatt').addEventListener('click', () => {
     if (!sparad) return;
-    spel = sparad; sparad = null;
+    spel = sparad; sparad = null; stafett = null;
     sortId = sortVal.value || 'vanlig'; // H4: sorten sparas inte i matchen, valet på startskärmen gäller
     namn = spel.spelare.map((s) => s.namn);
     grupper = spel.spelare.map((s) => s.grupp || 'Medel');
@@ -1066,7 +1137,11 @@ function starta() {
     popaTurkort(); // R10: turkortet poppar in
     $('redo').focus({ preventScroll: true });
   });
-  $('nasta').addEventListener('click', () => { if (spel.klart) visaSlut(); else fore(); });
+  $('nasta').addEventListener('click', () => {
+    if (spel.klart) { visaSlut(); return; }
+    if (stafett && stafett.fas === 'resultat') stafett = St.nastaFas(stafett); // G4: nästa spelare tecknar
+    fore();
+  });
   $('igen').addEventListener('click', startaSpel);
   $('nyaSpelare').addEventListener('click', () => { namn = []; grupper = []; visaStart(); });
 
