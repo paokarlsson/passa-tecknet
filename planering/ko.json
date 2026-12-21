@@ -5277,6 +5277,34 @@
    "slut": "2026-12-21T15:37:29.199Z"
   },
   {
+   "id": "K-0153",
+   "titel": "Rätta röda tester efter tåg 6",
+   "backlogg": [],
+   "beskrivning": "Hela sviten är röd på grenen, så ingenting kan levereras förrän det är rättat. Var och en av de senaste punkterna var grön för sig, så felet ligger troligen i hur de samverkar. Se git log för de senaste ändringarna. Utskrift från tåget:\n\nRÖTT: 1 av 1821 föll (137 s) - nuvarande nycklar är lika med snapshoten (test/snapshot.test.js:38:1): kör npm run snapshot om ändringen är avsedd + actual - expected + [ + 'hiss', + 'kille', + 'middag', + 'pasta', + 'röd', + 'sax', + 'sitta', + 'ägg', + 'åka' + ] - []",
+   "klart_nar": [
+    "De tester som föll är gröna",
+    "Inget test är borttaget eller avstängt för att bli grönt"
+   ],
+   "filer": [
+    "app/",
+    "motor/",
+    "data/",
+    "test/",
+    "verktyg/",
+    "docs/"
+   ],
+   "tester": [
+    "test/snapshot.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": true,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "taget",
+   "skapad": "2026-12-21T15:59:42.518Z"
+  },
+  {
    "id": "K-0155",
    "titel": "D3: meningarna med hjälpa går åt det håll som den svenska texten säger",
    "backlogg": [
@@ -5335,34 +5363,6 @@
    "forsok": 0,
    "kalla": "granskare",
    "skapad": "2026-12-21T16:03:44.523Z"
-  },
-  {
-   "id": "K-0153",
-   "titel": "Rätta röda tester efter tåg 6",
-   "backlogg": [],
-   "beskrivning": "Hela sviten är röd på grenen, så ingenting kan levereras förrän det är rättat. Var och en av de senaste punkterna var grön för sig, så felet ligger troligen i hur de samverkar. Se git log för de senaste ändringarna. Utskrift från tåget:\n\nRÖTT: 1 av 1819 föll (201 s) - nuvarande nycklar är lika med snapshoten (test/snapshot.test.js:38:1): kör npm run snapshot om ändringen är avsedd + actual - expected + [ + 'hiss', + 'kille', + 'middag', + 'pasta', + 'röd', + 'sax', + 'sitta', + 'ägg', + 'åka' + ] - []",
-   "klart_nar": [
-    "De tester som föll är gröna",
-    "Inget test är borttaget eller avstängt för att bli grönt"
-   ],
-   "filer": [
-    "app/",
-    "motor/",
-    "data/",
-    "test/",
-    "verktyg/",
-    "docs/"
-   ],
-   "tester": [
-    "test/snapshot.test.js"
-   ],
-   "storlek_min": 8,
-   "svar": true,
-   "efter": [],
-   "status": "redo",
-   "forsok": 0,
-   "kalla": "taget",
-   "skapad": "2026-12-21T15:59:42.518Z"
   },
   {
    "id": "K-0110",
