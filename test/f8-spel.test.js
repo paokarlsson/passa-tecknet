@@ -46,19 +46,6 @@ test('F8 spelIndata: meningsrundor och Bokstavera ger null', () => {
   assert.equal(F.spelIndata(), null);
 });
 
-test('F8 spelIndata: egen figur sparas som egen, utan spelarens namn', () => {
-  const fraga = { tecken: 'tack', alternativ: ['tack', 'hej'] };
-  for (const tecknare of [{ id: 'egen-Alva', spelare: 'Alva', egen: true }, 'egen-Alva']) {
-    const d = F.spelIndata({ fraga, ritas: 'tack', recept: RECEPT, tecknare });
-    assert.equal(d.tecknare, 'egen');
-    const post = F.skapaFeedback(d, NU);
-    assert.equal(post.tecknare, 'egen');
-    assert.doesNotMatch(JSON.stringify(post), /Alva/);
-  }
-  // En spelare med egen figur men som just nu inte använder den (egen: false) får personens id.
-  assert.equal(F.spelIndata({ fraga, ritas: 'tack', recept: RECEPT, tecknare: { id: 'maja', spelare: 'Alva', egen: false } }).tecknare, 'maja');
-});
-
 test('F8 spel: en feedback från spelet sparas med tecken-id, nivå och tecknare', () => {
   const recept = { ord: 'tack', version: 2, steg: [{ hand: 'flat' }] };
   const lagring = fejkLagring();

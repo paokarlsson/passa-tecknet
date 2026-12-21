@@ -97,13 +97,13 @@ const { H, V, mun, huvud } = Tecken.bildruta(tl, 0.4);
 ## Sidorna
 
 Varje sida importerar motorn i sitt modulskript. Appens äldre skript (`app/*.js`) är inga
-moduler och läser sina beroenden från `window`. Två av dem behöver motorns tabeller när de
+moduler och läser sina beroenden från `window`. Ett av dem behöver motorns tabeller när det
 laddas, och får dem av bryggan `motor/global.js`, som är det enda stället där motorn sätter
 globaler:
 
 ```html
 <script type="module">import { installera } from '../motor/global.js'; installera(window);</script>
-<script defer src="./egentecknare.js"></script>
+<script defer src="./hurmanga.js"></script>
 ```
 
 Service workern (`app/sw.js`) listar varje modul för offlinebruk. `test/pwa.test.js` följer
