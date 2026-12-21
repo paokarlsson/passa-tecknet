@@ -5,6 +5,62 @@ Allt som behövs för ett nybörjarspel med några hundra tecken i kategorier oc
 137 uppgifter. Fas: 1 Grund, 2 Prototyp, 3 Innehåll, 4 Provspel, 5 Lansering. Storlek: S ≤ 1 dag, M 2–5 dagar, L 1–2 veckor.
 
 
+
+## Prioritetsordning: störst effekt först
+
+De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna i `backlogg.csv`, och tåget planerar efter den. Föreslagen av Claude 2026-12-21 på produktägarens begäran; flytta en rad här och i backlogg.csv för att ändra prioriteten. Status står i tabellerna per epos nedan.
+
+| # | ID | Uppgift | Varför här |
+|---|---|---|---|
+| 1 | F1 | Förankra hos döva och hitta granskare | Låser upp all granskning: C7, D4, D6, D8, F6, O5 och varianterna väntar på döva granskare |
+| 2 | N2 | Provspel med kompisgäng | Första riktiga beviset att spelet fungerar som partyspel; allt som behövs för en kväll finns |
+| 3 | L3 | Mät på riktiga mobiler: bildfrekvens och byte av tecknare | Risk för hela produkten: 3D-motorn måste klara 30 bilder/s på billiga mobiler |
+| 4 | A1 | Bestäm omfånget per nivå | Snabbt beslut av ägaren som låser omfånget (300 tecken, 60 meningar) |
+| 5 | B11 | Handalfabetet och sorten Bokstavera | Handalfabetet ger en ny Måste-sort och bokstavering av namn; ligger redan i kön |
+| 6 | E4 | Tecken för åtta kategorier: pekningar och personer, familj, mat och fika, färger och beskrivande ord, djur, hemma, skola och jobb, resa, platser och väder, vardagsverb | Fler tecken i åtta kategorier ger mer att spela; cirka 31 tecken kvar (lexikondump) |
+| 7 | A11 | Svenskt ord och munbild per tecken | Synonymer som räknas som rätt svar gör spelet rättvisare (delvis lexikondump) |
+| 8 | A9 | Meningslistan med nivåkontroll | Meningslistan matar fem meningssorter; 44 meningar och nivåkontroll kvar |
+| 9 | B12 | Siffror och tid: recept för tal, tecknen för tid och dagar, och sorten Hur många? | Siffror och tid: vanliga tecken och sorten Hur många? (delvis lexikondump) |
+| 10 | E5 | Batch 3: frågor, ja och nej, känslor | Frågor, ja och nej och känslor: cirka 13 tecken kvar (lexikondump) |
+| 11 | F8 | Feedback på tecken via tre prickar | Felrapport via tre prickar i spelet samlar in fel från provspelen |
+| 12 | F2 | Granskningsläge i appen med munnen för sig, rättning och omgranskning | Granskningsläget behöver omgranskning innan granskarna kommer igång |
+| 13 | M6 | Hela sidan WCAG 2.2 AA-anpassad | Måste: tillgänglighetstesterna körs inte i CI än |
+| 14 | K8 | Sex återkommande personer med namn | Måste: de sex personerna ska användas i meningar och pekningar |
+| 15 | I11 | Fyra små tecken samtidigt i Vilket tecken betyder ordet, med förstoring | Måste: litet test för 390x844 utan scroll |
+| 16 | R10 | Mikrointeraktioner, valfritt ljud och ikonerna på plats | Måste: litet test för konsolfel, plus ditt svar i M-020/M-030 |
+| 17 | B6 | Fler handformer | Fler handformer låser upp fler tecken ur lexikonet |
+| 18 | B41 | Regelgranskning en gång per regel | 58 öppna regelfrågor; påverkar kvaliteten på alla genererade tecken |
+| 19 | P1 | Namn och ikon | Namn och ikon behöver avgöras före lansering |
+| 20 | L8 | Inställningar, med vänsterhänt spegling | Beslut: vad en sparad tecknare ska betyda när tecknaren byts varje fråga |
+| 21 | A8 | Regler för varianter | Varianter för 130 tecken (lexikondump) |
+| 22 | C7 | Frågeansikte | Frågeansiktet: granskning av döva (efter F1) |
+| 23 | D4 | Frågemeningar | Frågemeningarna: granskning av döva (efter F1) |
+| 24 | F6 | Döva testar: läsbarhet och provspel | Döva testar läsbarheten (efter F1) |
+| 25 | D8 | Alla meningar godkända | Alla meningar godkända av två granskare (efter F1) |
+| 26 | C5 | Axlar och överkropp | Överkroppen ritas inte; krävs för att rollbyte ska synas |
+| 27 | D3 | Verb som rör sig mellan platser | Riktade verb mellan platser (lexikondump för ge och fråga) |
+| 28 | D6 | Rytm och pauser | Rytm och pauser: bedömning av tecknare |
+| 29 | D5 | Ordföljd | Ordföljd: kontroll av tecknare, kan göras ihop med D8 |
+| 30 | C9 | Känsloansikten | Känsloansikten finns i motorn men används inte |
+| 31 | G2 | Bomb som syns | Prova vibrationen på en fysisk mobil |
+| 32 | A2 | Frekvenslista ur korpusen | Frekvenslistan: källa och licens behöver kontrolleras av en människa |
+| 33 | A7 | Limpaketet | Limpaketet rangordnas när A2 finns |
+| 34 | E3 | Batch 1 som pilot: räddning och samtal | Piloten är i praktiken ersatt av E16 |
+| 35 | J5 | Justera svårigheten efter provspel | Svårighet efter provspel (efter N2) |
+| 36 | N4 | Mät inlärningen | Mät inlärningen med nybörjare |
+| 37 | H2 | Bara munnen | Sorten Bara munnen; få tecken har munspår än |
+| 38 | B33 | Hakning, kors och flätas | Flätade fingrar: få tecken |
+| 39 | B34 | Fingrar som spelar, strör och vinkar under en förflyttning (handintern rörelseart) | Fingrar som spelar: få tecken |
+| 40 | L6 | Datafiler per kategori | Prestanda: filen är liten nog i dag |
+| 41 | D7 | Rollbyte, att känna igen | Rollbyte, efter C5 |
+| 42 | G10 | Hemligt uppdrag | Hemligt uppdrag, Kan |
+| 43 | K7 | Spelarens egen tecknare | Egen tecknare, Kan |
+| 44 | P5 | Klassrumsläge | Klassrumsläget visar inget förrän tecken är granskade |
+| 45 | P2 | Demofilm | Demofilm inför lansering |
+| 46 | O5 | Tack till granskarna | Tack till granskarna, efter F1 |
+| 47 | A4 | Gissbarhet per tecken | Gissbarhet kräver många provspelare |
+| 48 | A3 | Följ STS-LEX och byt till deras data | Väntar på att SU släpper STS-LEX |
+
 ## Urval och ordlista
 
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |

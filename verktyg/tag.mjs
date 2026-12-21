@@ -299,7 +299,7 @@ En punkt innehåller
 - svar: true bara när punkten kräver svår design eller felsökning. Då används en starkare och dyrare modell.
 
 Prioritering
-- Produktägarens önskemål går först. Följ sedan backloggens prio: Måste, sedan Bör, sedan Kan. Produktens syfte står i docs/koncept.md.
+- Produktägarens önskemål går först. Följ sedan backloggens ordning: listan står i prioritetsordning med störst effekt först. Hoppa över en uppgift bara om den inte går att göra här (kräver en människa, lexikondumpen eller en fysisk mobil) eller väntar på en annan. Produktens syfte står i docs/koncept.md.
 - Planera inte sådant som bara en människa kan göra: granskning av tecken mot lexikonet, test med skärmläsare, användartester och produktbeslut. Lägg det under manniska, en gång. Upprepa inte det som redan står i människans kö.
 - En klar punkt kan ha en rad Kvar enligt utvecklaren. Bedöm om resten behöver en egen punkt.
 - Föreslå en uppgift under backlogg_klar när allt i uppgiftens Klart när är levererat.
@@ -405,10 +405,9 @@ function lagesbild(ko) {
   if (redo.length) d.push(`## Väntar i kön, i prioritetsordning\n${redo.map((p) => `- ${p.id} ${p.storlek_min} min [${p.filer.join(', ')}]: ${p.titel}`).join('\n')}`);
 
   const prognos = Object.fromEntries(csvRader('planering/prognos.csv').map((r) => [r.id, r]));
-  const prio = { Måste: 0, Bör: 1, Kan: 2 };
-  const oppna = csvRader('docs/backlogg.csv').filter((b) => ['Att göra', 'Pågår'].includes(b.Status))
-    .sort((a, b) => (prio[a.Prio] ?? 3) - (prio[b.Prio] ?? 3));
-  d.push(`## Öppna backloggsuppgifter (${oppna.length})\nID | prio | status | storlek | kvar | AI kan | uppgift | klart när (avkortat) | beror på\n${oppna.map((b) => {
+  // Ordningen i backlogg.csv är produktägarens prioritet: störst effekt först.
+  const oppna = csvRader('docs/backlogg.csv').filter((b) => ['Att göra', 'Pågår'].includes(b.Status));
+  d.push(`## Öppna backloggsuppgifter i prioritetsordning, störst effekt först (${oppna.length})\nID | prio | status | storlek | kvar | AI kan | uppgift | klart när (avkortat) | beror på\n${oppna.map((b) => {
     const p = prognos[b.ID] ?? {};
     return `${b.ID} | ${b.Prio} | ${b.Status} | ${b.Storlek} | ${p.kvar_andel ?? '?'} | ${p.ai_genomforbarhet ?? '?'} | ${b.Uppgift} | ${kort(b['Klart när'], 220)} | ${b['Beror på'] || '-'}`;
   }).join('\n')}`);
