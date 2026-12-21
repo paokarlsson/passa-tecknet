@@ -35,7 +35,7 @@ before(async () => {
     webblasare = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   } catch (e) { skal = 'Playwright saknas (chromium startar inte: ' + String(e.message).split('\n')[0] + ')'; return; }
   server = http.createServer((req, res) => {
-    const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const url = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/\/$/, '/index.html');
     const fil = path.normalize(path.join(ROT, url));
     if (!fil.startsWith(ROT)) { res.writeHead(403); res.end(); return; }
     fs.readFile(fil, (fel, data) => {
@@ -102,6 +102,42 @@ test('K-0115: Tillbaka till startskärmen döljer formuläret och ger Passa teck
   await sida.click('#lage-spel');
   assert.ok(await sida.isVisible('#starta'));
   assert.deepStrictEqual(sida.konsolfel, []);
+  await sida.context().close();
+});
+
+test('Tillbakapilen ligger uppe till vänster i båda vyerna och leder till startskärmen', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida();
+  for (const bredd of [320, 390]) {
+    await sida.setViewportSize({ width: bredd, height: 844 });
+    for (const vy of ['spel', 'plugg']) {
+      await sida.goto(bas + '/app/index.html');
+      await sida.click(vy === 'spel' ? '#lage-spel' : '.lageskort.plugg');
+      const pil = sida.getByLabel('Tillbaka till startskärmen');
+      await pil.waitFor({ state: 'visible' });
+      const ruta = await pil.boundingBox();
+      const rubrik = await sida.locator('h1').boundingBox();
+      assert.ok(ruta.x < 32 && ruta.y < 32, `${vy} ${bredd}: pilen ska ligga i vänstra hörnet (${ruta.x}, ${ruta.y})`);
+      assert.ok(ruta.width >= 44 && ruta.height >= 44, `${vy} ${bredd}: pilen ska vara lätt att träffa`);
+      assert.ok(ruta.y + ruta.height <= rubrik.y, `${vy} ${bredd}: pilen ska inte täcka rubriken`);
+      await pil.click();
+      await sida.waitForSelector('#lage-spel:visible');
+    }
+  }
+  assert.deepStrictEqual(sida.konsolfel, []);
+  await sida.context().close();
+});
+
+test('Tillbakapilen är dold under en omgång i Pluggkort', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida();
+  await sida.goto(bas + '/app/plugg.html');
+  await sida.waitForSelector('#borja:not([disabled])');
+  await sida.click('#borja');
+  await sida.waitForSelector('#avbryt:visible');
+  assert.ok(await sida.isHidden('#tillbaka-start'));
+  await sida.click('#avbryt');
+  await sida.waitForSelector('#tillbaka-start:visible');
   await sida.context().close();
 });
 

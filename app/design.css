@@ -91,7 +91,7 @@
 *{box-sizing:border-box}
 body{font:1.0625rem/1.5 var(--typsnitt);margin:0;background:var(--yta);color:var(--text);overflow-wrap:anywhere}
 button,input,select{max-width:100%}
-main{max-width:26.25rem;margin:0 auto;padding:var(--s-4) var(--s-4) var(--s-5)}
+main{position:relative;max-width:26.25rem;margin:0 auto;padding:var(--s-4) var(--s-4) var(--s-5)}
 h1{font-size:var(--t-4);line-height:1.15;margin:0 0 var(--s-2)}
 footer{max-width:26.25rem;margin:0 auto;padding:var(--s-2) var(--s-4) var(--s-5);color:var(--text-2)}
 footer p{margin:var(--s-2) 0}
@@ -108,6 +108,10 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .knapp:active,.stor:active,.sekundar:active,.knapp-primar:active,.svarsknapp:active{transform:translate(4px,4px);box-shadow:var(--skugga-tryckt)}
 .sekundar{background:var(--mint);color:var(--black);border:var(--linje)}
 .sekundar:disabled{opacity:.45;cursor:default}
+/* Tillbakapilen uppe i vänstra hörnet av main, bredvid emblemet. Används med .knapp på spelets
+   förberedelser och på Pluggkort. */
+.tillbakapil{position:absolute;top:var(--s-4);left:var(--s-4);z-index:1;width:48px;height:48px;padding:0;border-radius:var(--radie-rund);box-shadow:3px 3px 0 var(--black);text-decoration:none}
+.tillbakapil svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 /* R5 (sprint 70): spökknapp, genomskinlig med svart kant och utan skugga. Den trycks inte ner. */
 .knapp-spoke{background:transparent;border:var(--linje);box-shadow:none;color:var(--text)}
 .knapp.knapp-spoke:active,.knapp-spoke:active{transform:none;box-shadow:none;background:var(--yta-2)}

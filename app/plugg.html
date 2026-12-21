@@ -39,6 +39,8 @@ main.ovar #ovning{margin-top:0}
 /* M6: på 390x844 ska rutnätet 2x2, A–D och Bekräfta ryms utan scroll. Under en omgång är rubriken
    bara för skärmläsare (som i spelvyn), och avstånden kring ordet och knapparna är tätare. */
 main.ovar .titelblock{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Under en omgång leder Sluta plugga ut, så pilen visas bara på ämnessidan. */
+main.ovar .tillbakapil{display:none}
 main.ovar{padding-top:var(--s-3);padding-bottom:var(--s-3)}
 main.ovar #sitter-raknare{margin:0 0 var(--s-1)}
 main.ovar .kort{padding-top:var(--s-3);padding-bottom:var(--s-3);margin-bottom:var(--s-2)}
@@ -111,6 +113,7 @@ main.ovar .pill{margin-top:var(--s-2)}
 </head>
 <body>
 <main id="plugg">
+  <a id="tillbaka-start" class="knapp tillbakapil" href="./" aria-label="Tillbaka till startskärmen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg></a>
   <header class="titelblock">
     <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
       <rect x="6" y="14" width="34" height="34" rx="12" fill="var(--accent-ljus)" stroke="var(--accent)" stroke-width="2"/>

@@ -13,7 +13,6 @@
 <link rel="stylesheet" href="design.css">
 <style>
 #spelinstallning > .ingress{text-align:center;margin-top:var(--s-2)}
-#tillbaka-start{display:flex;width:100%}
 .kort h2{font-size:var(--t-2);margin:0 0 var(--s-2)}
 #niva-val{text-align:left}
 /* R6 (sprint 72): antal tecken att lära och kort på tur på pluggkortet, under lägestexten. */
@@ -144,7 +143,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     </nav>
     </div>
     <div id="spelinstallning" hidden>
-    <button id="tillbaka-start" class="sekundar" type="button">Tillbaka till startskärmen</button>
+    <button id="tillbaka-start" class="knapp tillbakapil" type="button" aria-label="Tillbaka till startskärmen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg></button>
     <p class="ingress">Ett sällskapsspel med en mobil. En tecknare visar ett tecken, och ni gissar i tur och ordning vad det betyder.</p>
     <section class="kort" aria-labelledby="spelare-rubrik">
       <h2 id="spelare-rubrik" tabindex="-1">Spelare</h2>
