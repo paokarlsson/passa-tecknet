@@ -27,6 +27,7 @@ const KANDA_FEL = {
   vinnare: [],
   plugglista: [],
   pluggkort: [],
+  tycktill: [],
 };
 
 const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
@@ -166,6 +167,15 @@ test('M6: plugg.html (listan och ett övningskort) klarar axe', async (t) => {
   const visaord = await sida.isVisible('#visaord');
   assert.ok(alternativ >= 2 || visaord, `övningskortet saknar svarsalternativ (${alternativ})`);
   await korAxe(sida, 'pluggkort');
+  await sida.context().close();
+});
+
+test('N1: tycktill.html (formuläret Tyck till) klarar axe', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida();
+  await sida.goto(bas + '/app/tycktill.html');
+  await sida.waitForSelector('#formular');
+  await korAxe(sida, 'tycktill');
   await sida.context().close();
 });
 

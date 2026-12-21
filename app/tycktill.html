@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tyck till – Passa tecknet</title>
+<meta name="description" content="Säg vad du tycker om Passa tecknet. Svaren sparas i din webbläsare tills du själv delar dem.">
+<meta name="theme-color" content="#7ad3ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f2a3d" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design.css">
+<style>
+#tycktill form{margin-top:var(--s-4)}
+#tycktill fieldset{border:0;padding:0;margin:0 0 var(--s-4)}
+#tycktill legend,#tycktill .fraga{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
+#tycktill .alternativ{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+#tycktill .alternativ label{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;min-width:44px;padding:0 .6rem;cursor:pointer}
+#tycktill .alternativ input{width:24px;height:24px;margin:0}
+#tycktill textarea{display:block;width:100%;box-sizing:border-box;min-height:6rem;font:inherit;padding:.5rem}
+.tillbaka{display:inline-flex;align-items:center;min-height:44px}
+#spara,#dela{min-height:44px}
+</style>
+</head>
+<body>
+<main id="tycktill">
+  <header class="titelblock">
+    <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <rect x="6" y="14" width="34" height="34" rx="12" fill="var(--accent-ljus)" stroke="var(--accent)" stroke-width="2"/>
+      <rect x="22" y="8" width="36" height="36" rx="14" fill="var(--accent)" opacity=".9" transform="rotate(12 40 26)"/>
+      <circle cx="40" cy="26" r="5" fill="var(--accent-ljus)"/>
+    </svg>
+    <h1>Tyck till</h1>
+  </header>
+  <p><a class="tillbaka" href="./">Tillbaka till spelet</a></p>
+  <p>Svaren sparas bara i din webbläsare. Inget lämnar mobilen förrän du själv delar.</p>
+
+  <form id="formular" novalidate>
+    <fieldset>
+      <legend>Hur lätt var tecknen att förstå?</legend>
+      <div class="alternativ">
+        <label><input type="radio" name="forstaelse" value="1"> 1</label>
+        <label><input type="radio" name="forstaelse" value="2"> 2</label>
+        <label><input type="radio" name="forstaelse" value="3"> 3</label>
+        <label><input type="radio" name="forstaelse" value="4"> 4</label>
+        <label><input type="radio" name="forstaelse" value="5"> 5</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Kändes tecknaren tydlig och trevlig?</legend>
+      <div class="alternativ">
+        <label><input type="radio" name="tecknare" value="1"> 1</label>
+        <label><input type="radio" name="tecknare" value="2"> 2</label>
+        <label><input type="radio" name="tecknare" value="3"> 3</label>
+        <label><input type="radio" name="tecknare" value="4"> 4</label>
+        <label><input type="radio" name="tecknare" value="5"> 5</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Var svårigheten lagom?</legend>
+      <div class="alternativ">
+        <label><input type="radio" name="svarighet" value="for-latt"> För lätt</label>
+        <label><input type="radio" name="svarighet" value="lagom"> Lagom</label>
+        <label><input type="radio" name="svarighet" value="for-svar"> För svår</label>
+      </div>
+    </fieldset>
+    <p>
+      <label class="fraga" for="kommentar">Något mer du vill säga?</label>
+      <textarea id="kommentar" name="kommentar" maxlength="1000" rows="4"></textarea>
+    </p>
+    <p>
+      <button type="submit" id="spara">Skicka/spara</button>
+      <button type="button" id="dela">Dela</button>
+    </p>
+    <p id="status" role="status" aria-live="polite"></p>
+  </form>
+</main>
+<footer class="sidfot">
+  <p>Svenskt teckenspråk (STS), inte TAKK. Alla tecken är <span class="utkastmarke">Utkast</span> tills döva granskare har godkänt dem.</p>
+  <nav aria-label="Mer om projektet">
+    <a href="./">Till spelet Passa tecknet</a> ·
+    <a href="./svarast.html">Svåraste tecknen</a> ·
+    <a href="./om.html">Om Passa tecknet</a>
+  </nav>
+</footer>
+<script src="tycktill.js"></script>
+<script>
+/* N1: sidan Tyck till. TyckTillSida.lasFormular(doc) hämtar svaret ur formuläret,
+   TyckTillSida.dela(nav, text) delar med nav.share, annars kopieras texten med nav.clipboard.
+   Ger 'delad', 'kopierad', 'avbruten' eller 'misslyckad'. */
+(function (root) {
+  'use strict';
+  const T = root.TyckTill;
+
+  function lasFormular(doc) {
+    const svar = {};
+    for (const f of T.FRAGOR) {
+      if (f.typ === 'fritext') {
+        svar[f.id] = doc.getElementById(f.id).value;
+      } else {
+        const vald = doc.querySelector('input[name="' + f.id + '"]:checked');
+        if (vald) svar[f.id] = f.typ === 'skala' ? Number(vald.value) : vald.value;
+      }
+    }
+    return svar;
+  }
+
+  async function dela(nav, text) {
+    if (nav && typeof nav.share === 'function') {
+      try {
+        await nav.share({ title: 'Tyck till – Passa tecknet', text });
+        return 'delad';
+      } catch (e) {
+        if (e && e.name === 'AbortError') return 'avbruten';
+      }
+    }
+    if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
+      try { await nav.clipboard.writeText(text); return 'kopierad'; } catch (e) { /* faller igenom */ }
+    }
+    return 'misslyckad';
+  }
+
+  root.TyckTillSida = { lasFormular, dela };
+
+  const doc = root.document;
+  if (doc && doc.getElementById && doc.getElementById('formular')) {
+    const status = doc.getElementById('status');
+    doc.getElementById('formular').addEventListener('submit', (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      const svar = lasFormular(doc);
+      if (!T.validera(svar).ok) {
+        status.textContent = 'Svara på alla frågor med alternativ innan du sparar.';
+        return;
+      }
+      try {
+        const lista = T.spara(root.localStorage, svar);
+        status.textContent = 'Tack! Svaret är sparat (' + lista.length + ' sparade svar).';
+      } catch (fel) {
+        status.textContent = 'Det gick inte att spara svaret.';
+      }
+    });
+    doc.getElementById('dela').addEventListener('click', async () => {
+      const lista = T.las(root.localStorage);
+      if (!lista.length) { status.textContent = 'Spara ett svar först, så finns det något att dela.'; return; }
+      const satt = await dela(root.navigator, T.delningstext(lista));
+      status.textContent = satt === 'kopierad' ? 'Texten är kopierad.'
+        : satt === 'misslyckad' ? 'Det gick inte att dela eller kopiera.' : '';
+    });
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+</body>
+</html>

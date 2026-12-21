@@ -25,6 +25,8 @@ const FILER = [
   './dagens.js',
   './om.html',
   './svarast.html',
+  './tycktill.html',
+  './tycktill.js',
   './design.css',
   './typsnitt/lilita-one-latin.woff2',
   './typsnitt/nunito-latin.woff2',
