@@ -1,5 +1,868 @@
 {
  "version": 1,
- "nasta_nr": 1,
- "punkter": []
+ "nasta_nr": 23,
+ "punkter": [
+  {
+   "id": "K-0001",
+   "titel": "E4: cirka 6 nya tecken i Vardagsverb (25 → 31)",
+   "backlogg": [
+    "E4"
+   ],
+   "beskrivning": "Vardagsverb har 25 av målet 40 tecken (data/omfang.json, kategori vardagsverb). Ta fram cirka 6 nya vanliga vardagsverb enligt docs/arbetsflode.md (npm run tecken mot lexikondumpen, variantval enligt docs/varianter.md). Gröna tecken läggs in som ogranskade utkast med lexikonlänk i data/tecken.json, med status utkast i data/granskning.json, en rad i data/lexikon/urval.csv och i kategorins lista i data/omfang.json. Tecken som fastnar parkeras med lucka-kod i planering/teckenko.md. Ändra inte i motorn eller i verktyg/lex2recept.mjs, välj hellre andra ord. Följ mönstret i test/e4-familj-sprint82.test.js och skriv bortvalda ord med orsak i testfilens huvudkommentar. Hinner du bara 3 så leverera 3.",
+   "klart_nar": [
+    "Minst 3, helst 6, nya tecken ligger i vardagsverb i data/omfang.json och finns i data/tecken.json med lex, variant.granskad false och status utkast i data/granskning.json",
+    "test/e4-vardagsverb-26.test.js kontrollerar urvalsrad, validering, att receptet inte är en kopia, och kontrolleraTecken och bild för alla tecknare i FORVAL",
+    "planering/produktionslogg.csv har en ny rad för körningen"
+   ],
+   "filer": [
+    "data/tecken.json",
+    "data/omfang.json",
+    "data/granskning.json",
+    "data/lexikon/",
+    "planering/teckenko.md",
+    "planering/produktionslogg.csv",
+    "test/e4-vardagsverb-26.test.js"
+   ],
+   "tester": [
+    "test/e4-vardagsverb-26.test.js"
+   ],
+   "storlek_min": 12,
+   "svar": false,
+   "efter": [],
+   "status": "struken",
+   "forsok": 2,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:49:02.206Z",
+   "modell": "opus",
+   "not": "Struken av projektledare: Kräver lexikondumpen, som saknas i den här miljön (produktägarens önskemål).",
+   "varv": 34,
+   "usd": 0.7445,
+   "tokens": {
+    "in": 46,
+    "skapad": 61460,
+    "last": 612630,
+    "ut": 6505
+   },
+   "start": "2026-12-21T09:49:50.735Z",
+   "spar": 1,
+   "slut": "2026-12-21T09:54:00.910Z"
+  },
+  {
+   "id": "K-0002",
+   "titel": "R10: ersätt de sista textglyferna med ikonerna från app/ikoner.js",
+   "backlogg": [
+    "R10"
+   ],
+   "beskrivning": "R10 kräver att glyferna ✓ ✗ ♥ ★ ⋯ är ersatta med ikonerna från R9 (app/ikoner.js). Kvar finns: app/index.html (♥ i poang-liv och livrad, ✓/✗ i resultatikonen och i svarsraden runt rad 739–759), app/plugg.html (⋯ på knappen #prickar) och app/spel.js (★ i markering för vinnare, rad ~592). Glyferna i app/design.css ska också bort om de är innehåll som visas. Skärmläsartexten ska vara oförändrad (ikonen aria-hidden, texten finns kvar för skärmläsare). Om spel.js-markeringen blir utan ★ i text: uppdatera berörda förväntningar i test/spel.test.js.",
+   "klart_nar": [
+    "Ett nytt test, test/r10-ikoner.test.js, läser app/index.html, app/plugg.html, app/spel.js och app/design.css utan kommentarer och hittar inga av tecknen ✓ ✗ ♥ ★ ⋯",
+    "Ikonerna kommer från app/ikoner.js och är aria-hidden, och synlig eller dold text säger fortfarande Rätt, Fel, liv och Vinnare"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/plugg.html",
+    "app/spel.js",
+    "app/design.css",
+    "app/ikoner.js",
+    "test/r10-ikoner.test.js",
+    "test/spel.test.js"
+   ],
+   "tester": [
+    "test/r10-ikoner.test.js",
+    "test/spel.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:49:02.206Z",
+   "start": "2026-12-21T09:49:06.939Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Tecknen ✓ ✗ ♥ ★ ⋯ är borta ur index.html, plugg.html, spel.js och design.css och ersatta med ikonerna ratt, fel, hjarta, stjarna och meny från app/ikoner.js. I index.html kommer de via en ny hjälpfunktion ikonSpan som lägger ikonen i en aria-hidden span, plugg.html laddar nu ikoner.js och bocken för vald nivå är en ikon i stället för CSS-text, medan texterna Rätt, Fel, liv och Vinnare finns kvar.…",
+   "varv": 44,
+   "usd": 0.7093,
+   "tokens": {
+    "in": 38,
+    "skapad": 43647,
+    "last": 531010,
+    "ut": 12689
+   },
+   "minuter": 1.7,
+   "commit": "d32f89b",
+   "slut": "2026-12-21T09:50:49.218Z"
+  },
+  {
+   "id": "K-0003",
+   "titel": "E4: cirka 5 nya tecken i Hemma, skola och jobb (26 → 31)",
+   "backlogg": [
+    "E4"
+   ],
+   "beskrivning": "Hemma, skola och jobb har 26 av målet 35 tecken (data/omfang.json, kategori hemma-skola-jobb). Ta fram cirka 5 nya vanliga ord enligt docs/arbetsflode.md, på samma sätt som test/e4-familj-sprint82.test.js: ogranskade utkast med lexikonlänk i data/tecken.json, status utkast i data/granskning.json, rad i data/lexikon/urval.csv, ordet i kategorins lista. Tecken som fastnar parkeras med lucka-kod i planering/teckenko.md. Ändra inte motorn eller verktyg/lex2recept.mjs. Skriv bortvalda ord med orsak i testfilens huvudkommentar. Hinner du bara 3 så leverera 3.",
+   "klart_nar": [
+    "Minst 3, helst 5, nya tecken ligger i hemma-skola-jobb och finns i data/tecken.json med lex, variant.granskad false och status utkast",
+    "test/e4-hemma-27.test.js kontrollerar urvalsrad, validering, att receptet inte är en kopia, och kontrolleraTecken och bild för alla tecknare i FORVAL"
+   ],
+   "filer": [
+    "data/tecken.json",
+    "data/omfang.json",
+    "data/granskning.json",
+    "data/lexikon/",
+    "planering/teckenko.md",
+    "planering/produktionslogg.csv",
+    "test/e4-hemma-27.test.js"
+   ],
+   "tester": [
+    "test/e4-hemma-27.test.js"
+   ],
+   "storlek_min": 12,
+   "svar": false,
+   "efter": [
+    "K-0001"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:49:02.206Z"
+  },
+  {
+   "id": "K-0004",
+   "titel": "H4: koppla in Spegeln och Snabbare och snabbare i spelet",
+   "backlogg": [
+    "H4"
+   ],
+   "beskrivning": "Ramverket finns i app/sorter.js (SORTER, hamtaSort, visningFor, valjSpegelVy, snabbareFart) men används inte i app/index.html. Lägg ett val av sort på startskärmen (Vanlig som förval, Spegeln, Snabbare och snabbare) och använd visningFor i ritslingan i app/index.html: spegel och vinkel skickas till render-valen (render3d stöder redan val.spegel), och sortens fart multipliceras med nivåns fart (rad ~633 och ~864). I Spegeln lottas vyn en gång per runda. Se igen i halv fart ska fortsätta fungera. Sortens namn visas i spelvyn så att spelarna vet vad som gäller. Valet ska ha en etikett och gå att nå med tangentbord.",
+   "klart_nar": [
+    "test/h4-spel.test.js (Playwright, som test/m6-axe.test.js) väljer Spegeln och visar att spelvyn ritar med spegel eller vinkel 90, och väljer Snabbare och visar att farten ökar över tid",
+    "Med Vanlig är visningen oförändrad mot i dag"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sorter.js",
+    "test/h4-spel.test.js",
+    "test/sorter.test.js"
+   ],
+   "tester": [
+    "test/h4-spel.test.js",
+    "test/sorter.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0002"
+   ],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:49:02.206Z",
+   "start": "2026-12-21T09:50:49.219Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Startskärmen har nu ett val av sort med etiketten \"Sort\" (Vanlig som förval, Spegeln, Snabbare och snabbare). Valet är en vanlig rullista och går att nå med tangentbordet. I ritslingan används visningFor: spegel och vinkel går till renderaren, sortens fart multipliceras med nivåns fart (och med den halva farten vid Se igen), Spegelns vy lottas en gång per runda och sortens namn visas i spelvyn. U…",
+   "varv": 34,
+   "usd": 0.7158,
+   "tokens": {
+    "in": 32,
+    "skapad": 45262,
+    "last": 597519,
+    "ut": 11704
+   },
+   "minuter": 2,
+   "commit": "2df5863",
+   "slut": "2026-12-21T09:52:46.329Z"
+  },
+  {
+   "id": "K-0005",
+   "titel": "E4: cirka 6 nya tecken i Resa och väder (24 → 30)",
+   "backlogg": [
+    "E4"
+   ],
+   "beskrivning": "Resa och väder har 24 av målet 30 tecken (data/omfang.json, kategori resa-vader). Ta fram cirka 6 nya vanliga ord, gärna väderord, enligt docs/arbetsflode.md, på samma sätt som test/e4-familj-sprint82.test.js: ogranskade utkast med lexikonlänk, status utkast, rad i data/lexikon/urval.csv, ordet i kategorins lista. Tecken som fastnar parkeras med lucka-kod i planering/teckenko.md. Ändra inte motorn eller verktyg/lex2recept.mjs. Hinner du bara 3 så leverera 3.",
+   "klart_nar": [
+    "Minst 3, helst 6, nya tecken ligger i resa-vader och finns i data/tecken.json med lex, variant.granskad false och status utkast",
+    "test/e4-resa-25.test.js kontrollerar urvalsrad, validering, att receptet inte är en kopia, och kontrolleraTecken och bild för alla tecknare i FORVAL"
+   ],
+   "filer": [
+    "data/tecken.json",
+    "data/omfang.json",
+    "data/granskning.json",
+    "data/lexikon/",
+    "planering/teckenko.md",
+    "planering/produktionslogg.csv",
+    "test/e4-resa-25.test.js"
+   ],
+   "tester": [
+    "test/e4-resa-25.test.js"
+   ],
+   "storlek_min": 12,
+   "svar": false,
+   "efter": [
+    "K-0003"
+   ],
+   "status": "struken",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:49:02.206Z",
+   "slut": "2026-12-21T09:54:00.910Z",
+   "not": "Struken av projektledare: Nya tecken kräver lexikondumpen, som saknas i den här miljön."
+  },
+  {
+   "id": "K-0006",
+   "titel": "M6: axe-kontroll även för passa- och vinnarskärmen",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "test/m6-axe.test.js kör axe på start, spel, plugglista och pluggkort, men inte på passa- och vinnarskärmen som M6 kräver. Lägg till två tester i samma fil som spelar fram till passa-skärmen och till vinnarskärmen (snabbaste vägen genom att svara på frågorna) och kör korAxe där. Rätta de axe-fel som dyker upp i app/index.html eller app/design.css. Lägg inte nya regler i KANDA_FEL utan en kommentar om varför.",
+   "klart_nar": [
+    "test/m6-axe.test.js har tester för skärmarna passa och vinnare som kör korAxe utan nya fel och utan konsolfel"
+   ],
+   "filer": [
+    "test/m6-axe.test.js",
+    "app/index.html",
+    "app/design.css"
+   ],
+   "tester": [
+    "test/m6-axe.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [
+    "K-0004"
+   ],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:49:02.206Z",
+   "start": "2026-12-21T09:52:46.330Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Jag har lagt till två tester i test/m6-axe.test.js. Det ena startar en match med de två förvalda spelarna och kör korAxe på passa-skärmen. Det andra svarar på frågorna och klickar Nästa och Jag är … tills vinnarskärmen visas, och kör sedan korAxe där. axe hittade inga fel och inga konsolfel på någon av skärmarna, så app/index.html och app/design.css behövde inte ändras och KANDA_FEL har bara fått…",
+   "varv": 15,
+   "usd": 0.3231,
+   "tokens": {
+    "in": 20,
+    "skapad": 26993,
+    "last": 187881,
+    "ut": 3474
+   },
+   "minuter": 1.2,
+   "commit": "269d096",
+   "slut": "2026-12-21T09:54:00.646Z"
+  },
+  {
+   "id": "K-0007",
+   "titel": "P4: README som beskriver sorter, trappa, motor, recept och granskning",
+   "backlogg": [
+    "P4"
+   ],
+   "beskrivning": "Skriv om README.md så att en ny läsare förstår projektet: vad spelet är (hänvisa till docs/koncept.md), sorterna (app/sorter.js), nivåtrappan och kategorierna (data/omfang.json), motorn (motor/), receptformatet (docs/receptformat.md), hur tecken tas fram (docs/arbetsflode.md) och hur granskningen går till, plus hur man startar och testar (npm start, npm test). Nämn licenserna (data/LICENS.md, LICENSE) och att alla tecken är ogranskade utkast. Hänvisa till dokumenten i stället för att skriva av dem.",
+   "klart_nar": [
+    "test/readme.test.js kontrollerar att README.md har rubriker för sorter, trappa, motor, recept och granskning, och att varje relativ länk i README.md pekar på en fil som finns"
+   ],
+   "filer": [
+    "README.md",
+    "test/readme.test.js"
+   ],
+   "tester": [
+    "test/readme.test.js"
+   ],
+   "storlek_min": 5,
+   "svar": false,
+   "efter": [],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:49:02.206Z",
+   "start": "2026-12-21T09:50:15.821Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Jag har skrivit om README.md så att den har egna avsnitt om hur man startar och testar, sorterna, trappan och kategorierna, motorn, recepten och granskningen. Avsnitten länkar till koncept, sorter.js, omfang.json, receptformat, arbetsflöde, granskning.json och licensfilerna i stället för att skriva av dem, och avsnitten om data, licens och ursprung finns kvar. Det nya testet test/readme.test.js k…",
+   "varv": 15,
+   "usd": 0.3021,
+   "tokens": {
+    "in": 14,
+    "skapad": 20596,
+    "last": 110414,
+    "ut": 5758
+   },
+   "minuter": 0.8,
+   "commit": "46154ca",
+   "slut": "2026-12-21T09:51:02.048Z"
+  },
+  {
+   "id": "K-0008",
+   "titel": "B12: de första cirka 6 tecknen i Tid (veckodagar)",
+   "backlogg": [
+    "B12"
+   ],
+   "beskrivning": "Kategorin tid i data/omfang.json är tom. Ta fram cirka 6 tecken för tid och dagar, i första hand veckodagarna, enligt docs/arbetsflode.md och på samma sätt som test/e4-familj-sprint82.test.js: ogranskade utkast med lexikonlänk, status utkast i data/granskning.json, rad i data/lexikon/urval.csv, ordet i kategorin tid. Tecken som fastnar parkeras med lucka-kod i planering/teckenko.md. Ändra inte motorn eller verktyg/lex2recept.mjs. Hinner du bara 3 så leverera 3.",
+   "klart_nar": [
+    "Minst 3, helst 6, tecken ligger i kategorin tid och finns i data/tecken.json med lex, variant.granskad false och status utkast",
+    "test/b12-tid-1.test.js kontrollerar urvalsrad, validering, att receptet inte är en kopia, och kontrolleraTecken och bild för alla tecknare i FORVAL"
+   ],
+   "filer": [
+    "data/tecken.json",
+    "data/omfang.json",
+    "data/granskning.json",
+    "data/lexikon/",
+    "planering/teckenko.md",
+    "planering/produktionslogg.csv",
+    "test/b12-tid-1.test.js"
+   ],
+   "tester": [
+    "test/b12-tid-1.test.js"
+   ],
+   "storlek_min": 12,
+   "svar": false,
+   "efter": [
+    "K-0005"
+   ],
+   "status": "struken",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:49:02.206Z",
+   "slut": "2026-12-21T09:54:00.910Z",
+   "not": "Struken av projektledare: Nya tecken kräver lexikondumpen, som saknas i den här miljön."
+  },
+  {
+   "id": "K-0009",
+   "titel": "E4: Mat och fika till 30 och Färger och beskrivande till 30",
+   "backlogg": [
+    "E4"
+   ],
+   "beskrivning": "Mat och fika har 25 av 30 tecken (mat-fika) och Färger plus Beskrivande ord har 11 + 17 = 28 av 30 (farger, beskrivande) i data/omfang.json. Ta fram cirka 5 nya i mat-fika och 2 i beskrivande enligt docs/arbetsflode.md, på samma sätt som test/e4-familj-sprint82.test.js. Tecken som fastnar parkeras med lucka-kod i planering/teckenko.md. Ändra inte motorn eller verktyg/lex2recept.mjs. Hinner du inte allt, leverera det som är klart (minst 3).",
+   "klart_nar": [
+    "Minst 3 nya tecken totalt i mat-fika och beskrivande, alla i data/tecken.json med lex, variant.granskad false och status utkast",
+    "test/e4-mat-beskrivande-26.test.js kontrollerar urvalsrad, validering, att receptet inte är en kopia, och kontrolleraTecken och bild för alla tecknare i FORVAL"
+   ],
+   "filer": [
+    "data/tecken.json",
+    "data/omfang.json",
+    "data/granskning.json",
+    "data/lexikon/",
+    "planering/teckenko.md",
+    "planering/produktionslogg.csv",
+    "test/e4-mat-beskrivande-26.test.js"
+   ],
+   "tester": [
+    "test/e4-mat-beskrivande-26.test.js"
+   ],
+   "storlek_min": 12,
+   "svar": false,
+   "efter": [
+    "K-0008"
+   ],
+   "status": "struken",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:49:02.206Z",
+   "slut": "2026-12-21T09:54:00.910Z",
+   "not": "Struken av projektledare: Nya tecken kräver lexikondumpen, som saknas i den här miljön."
+  },
+  {
+   "id": "K-0010",
+   "titel": "C8: nekande huvudskakning över en hel fras",
+   "backlogg": [
+    "C8"
+   ],
+   "beskrivning": "I dag kan huvudet skaka bara inom ett recept (fältet huvud, HUVUD_SVANG och huvudVid i motor/engine.js runt rad 856–930). Lägg till ett sätt att låta skakningen ligga över flera tecken i följd: en funktion i motor/engine.js som tar en lista recept (en fras) plus ett huvudläge som 'skaka' och returnerar ett huvudspår som täcker frasens hela tid, så att huvudVid ger skakning genom alla tecknen och neutralt läge före och efter. Tecknens egna huvudspår ska inte gå förlorade där frasspåret inte gäller. Exportera funktionen på samma sätt som övriga i engine.js. Meningsformatet (D1) finns inte än, så det här är bara motordelen. test/huvud.test.js ska inte behöva ändras.",
+   "klart_nar": [
+    "test/c8-nekande.test.js visar att en fras med tre recept ger skakning (vrid växlar tecken) i början, mitten och slutet av frasen, och neutralt huvud efter frasen",
+    "Ett enskilt recept med huvud: ['skaka'] beter sig som förut, och test/huvud.test.js är grön utan ändrade förväntningar"
+   ],
+   "filer": [
+    "motor/engine.js",
+    "test/c8-nekande.test.js",
+    "test/huvud.test.js"
+   ],
+   "tester": [
+    "test/c8-nekande.test.js",
+    "test/huvud.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:49:12.225Z",
+   "start": "2026-12-21T09:51:02.048Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Jag har lagt till och exporterat frasHuvud(recepter, lage) i motor/engine.js. Den lägger tecknen i följd, med varje tecken under sin kompilerade total, och lägger skakning (eller nick) från första tecknets slagstart till sista tecknets slagslut. Tecknens egna huvudlägen behålls, och deras egna svängningar behålls där frasrörelsen inte gäller. huvudVid fick två valfria fält per svängning (perioder…",
+   "varv": 11,
+   "usd": 0.2722,
+   "tokens": {
+    "in": 12,
+    "skapad": 18040,
+    "last": 92834,
+    "ut": 5461
+   },
+   "minuter": 0.8,
+   "commit": "3507ba6",
+   "slut": "2026-12-21T09:51:49.402Z"
+  },
+  {
+   "id": "K-0011",
+   "titel": "L9: pluggkortens lådor överlever ny version av datat",
+   "backlogg": [
+    "L9"
+   ],
+   "beskrivning": "Lådorna läses i app/plugg.js (runt rad 157, d.lador filtreras). Se till att en ny version av data/tecken.json inte tappar framsteg. Kort vars id finns kvar behåller låda och nästa tid även om receptet har ändrats. Kort vars id saknas i det nya datat räknas inte i sitter, på tur och nya, men de sparas kvar orörda så att de kommer tillbaka om tecknet återkommer. Sparning efter en övning får inte skriva bort dem. Lös det i app/plugg.js med rena funktioner som går att testa i Node. Ändra förväntningar i test/plugg.test.js bara om ett befintligt test uttryckligen förutsätter att okända kort raderas.",
+   "klart_nar": [
+    "test/l9-uppdatering.test.js: ett kort med ändrat recept men samma id behåller låda och nästa tid",
+    "Ett kort vars tecken saknas räknas inte i raknaPerKategori men finns kvar efter uppdateraLador och sparning, och kommer tillbaka med samma låda när tecknet finns igen"
+   ],
+   "filer": [
+    "app/plugg.js",
+    "test/l9-uppdatering.test.js",
+    "test/plugg.test.js"
+   ],
+   "tester": [
+    "test/l9-uppdatering.test.js",
+    "test/plugg.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:49:12.225Z",
+   "start": "2026-12-21T09:51:49.402Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Lådlogiken i app/plugg.js behöll redan okända kort: tolkaSparat, uppdateraLador och sparningen raderar dem inte, och raknaPerKategori räknar bara tecken som finns i datat. Jag lade till de rena funktionerna kandaKort och vilandeKort, som delar lådorna efter vilka tecken-id som finns (en ord-tecken-nyckel räknas till sitt tecken), och skrev ner reglerna i filens kommentar. Det nya test/l9-uppdater…",
+   "varv": 10,
+   "usd": 0.3603,
+   "tokens": {
+    "in": 10,
+    "skapad": 30802,
+    "last": 112975,
+    "ut": 4563
+   },
+   "minuter": 0.6,
+   "commit": "148c43a",
+   "slut": "2026-12-21T09:52:26.408Z"
+  },
+  {
+   "id": "K-0012",
+   "titel": "R10: pop när nytt innehåll dyker upp",
+   "backlogg": [
+    "R10"
+   ],
+   "beskrivning": "Det som fattas i R10 (se raden ^R10; i docs/backlogg.csv) är att nytt innehåll dyker upp med en pop. Lägg till en kort pop-animation (skala ungefär 0,92 → 1 på cirka 200 ms) i app/design.css och sätt den i app/index.html på kortet som visas när en ny tur börjar och på vinnarkortet. Följ mönstret för skak och konfetti i design.css: under prefers-reduced-motion ska popen vara avstängd. Animationen får inte flytta fokus eller påverka aria-live.",
+   "klart_nar": [
+    "app/design.css har en @keyframes för pop som stängs av i blocket för prefers-reduced-motion",
+    "Turkortet och vinnarkortet får pop-klassen när de visas",
+    "test/r10-pop.test.js kontrollerar CSS-regeln, avstängningen vid minskad rörelse och att klassen sätts i index.html"
+   ],
+   "filer": [
+    "app/design.css",
+    "app/index.html",
+    "test/r10-pop.test.js"
+   ],
+   "tester": [
+    "test/r10-pop.test.js"
+   ],
+   "storlek_min": 5,
+   "svar": false,
+   "efter": [],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:54:00.910Z",
+   "start": "2026-12-21T09:54:00.912Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Jag har lagt till en kort pop i app/design.css (`.pop` med `@keyframes pop`, skala från 0,92 till 1 på 200 ms) och stängt av den i blocket för prefers-reduced-motion. I app/index.html finns nu funktionen `popa`, som sätter klassen på turkortet (`#passa .kort`) varje gång passa-vyn visas och på vinnarkortet i `visaSlut`, men inte vid minskad rörelse och utan att flytta fokus eller röra aria-live. …",
+   "varv": 20,
+   "usd": 0.3287,
+   "tokens": {
+    "in": 22,
+    "skapad": 21870,
+    "last": 213322,
+    "ut": 5550
+   },
+   "minuter": 0.8,
+   "commit": "113e5fd",
+   "slut": "2026-12-21T09:54:46.191Z"
+  },
+  {
+   "id": "K-0013",
+   "titel": "B13: tecken i följd glider ihop utan vila emellan (motor)",
+   "backlogg": [
+    "B13"
+   ],
+   "beskrivning": "Tecken som visas i följd ska glida ihop: händerna går direkt från slutposen i ett tecken till startposen i nästa, utan att gå tillbaka till vila. Bygg en funktion i motor/engine.js (till exempel Tecken.kedja(recept[], val)) som kompilerar flera recept till en tidslinje där varje övergång är en kort interpolering (cirka 0,15–0,25 s) mellan föregående tecknets sista pose och nästa tecknets första, och där vila bara finns i början och slutet. Exportera den i root.Tecken. Använd poseVid för att hämta poserna. Beskriv fältet kort i docs/receptformat.md.",
+   "klart_nar": [
+    "Tecken.kedja finns och exporteras",
+    "test/b13-overgang.test.js visar att handledens avstånd till viloläget mitt i en övergång mellan två tecken är tydligt mindre än i vila, och att ingen pose i övergången är NaN",
+    "Ett enskilt recept ger samma pose via kedja([r]) som via kompilera(r) inom små avvikelser"
+   ],
+   "filer": [
+    "motor/engine.js",
+    "docs/receptformat.md",
+    "test/b13-overgang.test.js"
+   ],
+   "tester": [
+    "test/b13-overgang.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": true,
+   "efter": [],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:54:00.910Z",
+   "start": "2026-12-21T09:54:00.925Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Jag har lagt till Tecken.kedja(recept[], val) i motor/engine.js och exporterat den i root.Tecken. Den fogar ihop de kompilerade tidslinjerna för händerna, munnen, ögonbrynen, huvudet och blicken med en övergång på 0,2 s (0,15–0,25 s via val.overgang) och hämtar kanternas poser med poseVid, så att vila bara finns i början och slutet. Funktionen är kort beskriven i docs/receptformat.md, och test/b1…",
+   "varv": 17,
+   "usd": 0.3176,
+   "tokens": {
+    "in": 22,
+    "skapad": 17517,
+    "last": 172853,
+    "ut": 7141
+   },
+   "minuter": 1,
+   "commit": "3946842",
+   "slut": "2026-12-21T09:55:02.955Z"
+  },
+  {
+   "id": "K-0014",
+   "titel": "L8: modul för inställningar som sparas på mobilen",
+   "backlogg": [
+    "L8"
+   ],
+   "beskrivning": "Skapa app/installningar.js (UMD som app/ljud.js, testbar i Node) som läser och skriver inställningarna fart (0,5–1,5, standard 1), vansterhant (bool, standard false) och tecknare (id eller null) i localStorage under en egen nyckel. Ljudet har redan nyckeln 'passa-tecknet:ljud' i app/ljud.js: läs den, men byt den inte. Felaktiga eller saknade värden ger standard, och fel från lagringen (privat läge) ignoreras. Ingen koppling till sidorna än, det görs i en senare punkt.",
+   "klart_nar": [
+    "app/installningar.js exporterar las(lagring) och spara(lagring, andring) med standardvärden",
+    "test/l8-installningar.test.js täcker standardvärden, att ett sparat val läses tillbaka, att trasig JSON ger standard och att lagring som kastar fel inte kraschar"
+   ],
+   "filer": [
+    "app/installningar.js",
+    "test/l8-installningar.test.js"
+   ],
+   "tester": [
+    "test/l8-installningar.test.js"
+   ],
+   "storlek_min": 5,
+   "svar": false,
+   "efter": [],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:54:00.910Z",
+   "start": "2026-12-21T09:54:46.191Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Jag har skapat app/installningar.js som UMD-modul, byggd på samma sätt som app/ljud.js. Den exporterar las(lagring) och spara(lagring, andring) och sparar fart (0,5–1,5, standard 1), vansterhant (standard false) och tecknare (id eller null) som JSON under en egen nyckel, 'passa-tecknet:installningar'. Utöver punkten läser den också ljudvalet från 'passa-tecknet:ljud' och kan skriva det i samma fo…",
+   "varv": 8,
+   "usd": 0.1633,
+   "tokens": {
+    "in": 10,
+    "skapad": 8476,
+    "last": 48402,
+    "ut": 4290
+   },
+   "minuter": 0.5,
+   "commit": "4a2df11",
+   "slut": "2026-12-21T09:55:18.754Z"
+  },
+  {
+   "id": "K-0015",
+   "titel": "J3: räkna tecken som sitter och regel för att låsa upp kategorier",
+   "backlogg": [
+    "J3"
+   ],
+   "beskrivning": "Lägg till rena funktioner i app/plugg.js: antalSomSitter(lador) räknar kort i låda 2 eller högre, och oppnaKategorier(tecken, lador, ordning) returnerar de kategorier som är öppna. Den första kategorin i ordningen är alltid öppen, och nästa öppnas när de flesta (mer än hälften) av tecknen i den förra sitter, med samma definition. Läs hur lådor och kategorier redan hanteras (kortKarta, raknaPerKategori, teckenMedKategori). Ingen ändring i gränssnittet än.",
+   "klart_nar": [
+    "antalSomSitter och oppnaKategorier finns och exporteras från app/plugg.js",
+    "test/j3-upplasning.test.js täcker gränsfallen: tom lagring, exakt hälften (inte öppen), en över hälften (öppen), tom kategori och tecken som inte längre finns"
+   ],
+   "filer": [
+    "app/plugg.js",
+    "test/j3-upplasning.test.js"
+   ],
+   "tester": [
+    "test/j3-upplasning.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [
+    "K-0011"
+   ],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:54:00.910Z",
+   "start": "2026-12-21T09:55:02.956Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Jag har lagt till och exporterat de rena funktionerna antalSomSitter(lador, tecken?) och oppnaKategorier(tecken, lador, ordning) i app/plugg.js, och de har en egen rad i filens beskrivning högst upp. Ett tecken sitter när dess grundkort (nyckel id) ligger i låda 2 eller högre, exakt hälften räcker inte för att öppna nästa kategori, och en tom kategori spärrar inte den efter. Ett eget val: antalSo…",
+   "varv": 12,
+   "usd": 0.2469,
+   "tokens": {
+    "in": 12,
+    "skapad": 15766,
+    "last": 74344,
+    "ut": 5293
+   },
+   "minuter": 0.7,
+   "commit": "4567f7b",
+   "slut": "2026-12-21T09:55:45.354Z"
+  },
+  {
+   "id": "K-0016",
+   "titel": "H3: sorten Udda fågeln",
+   "backlogg": [
+    "H3"
+   ],
+   "beskrivning": "Lägg till sorten Udda fågeln i app/sorter.js: fyra tecken där tre har samma handform (eller samma läge om det inte går) och ett avviker. Skriv en ren funktion (till exempel uddaFageln(recept, slump)) som väljer tre tecken med gemensam handform och ett med en annan, blandar ordningen och returnerar vilket som är udda och efter vilken egenskap. Handform och läge finns i recepten i data/tecken.json, se docs/receptformat.md. Om det inte finns tre tecken med samma handform returnerar funktionen null. Registrera sorten i listan i sorter.js om det går utan att röra app/index.html; själva visningen i spelet görs separat.",
+   "klart_nar": [
+    "uddaFageln finns och exporteras från app/sorter.js",
+    "test/h3-udda.test.js visar att tre av fyra delar handform, att det udda tecknet avviker, att samma slump ger samma val och att för få tecken ger null"
+   ],
+   "filer": [
+    "app/sorter.js",
+    "test/h3-udda.test.js"
+   ],
+   "tester": [
+    "test/h3-udda.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [
+    "K-0004"
+   ],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:54:00.910Z",
+   "start": "2026-12-21T09:55:18.755Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Jag har lagt till och exporterat uddaFageln(recept, slump) i app/sorter.js. Den väljer tre tecken med samma handform och ett med en annan, eller samma läge om handformerna inte räcker, och blandar ordningen. Den returnerar vilket tecken som är udda och efter vilken egenskap, och ger null när det inte finns tillräckligt med tecken. test/h3-udda.test.js kontrollerar alla kriterier mot data/tecken.j…",
+   "varv": 13,
+   "usd": 0.2628,
+   "tokens": {
+    "in": 16,
+    "skapad": 16853,
+    "last": 112736,
+    "ut": 5269
+   },
+   "minuter": 0.7,
+   "commit": "13b6ae1",
+   "kvar": "Sorten ligger inte i listan SORTER. Den registreras i en egen lista, RUNDSORTER, eftersom den saknar funktionen visning och test/sorter.test.js kräver att SORTER bara innehåller vanlig, spegeln och snabbare. Ska den in i SORTER måste den testen ändras. Visningen i spelet görs separat.",
+   "slut": "2026-12-21T09:56:01.197Z"
+  },
+  {
+   "id": "K-0017",
+   "titel": "C4: blinkspår i motorn",
+   "backlogg": [
+    "C4"
+   ],
+   "beskrivning": "Lägg till blinkVid(tidslinje, t) i motor/engine.js som returnerar hur stängda ögonlocken är (0–1). Figuren blinkar naturligt med cirka 3–5 s mellanrum (deterministiskt, inte Math.random, så att snapshot-testerna är stabila), och alltid en gång vid slutet av en fras. En blinkning tar cirka 0,15 s. Följ mönstret för brynVid, huvudVid och blickVid, och exportera i root.Tecken.",
+   "klart_nar": [
+    "Tecken.blinkVid finns och exporteras",
+    "test/c4-blink.test.js visar att värdet ligger i 0–1, att det finns en blinkning nära frasens slut, att det blir minst en naturlig blinkning på 6 s och att samma t alltid ger samma värde"
+   ],
+   "filer": [
+    "motor/engine.js",
+    "test/c4-blink.test.js"
+   ],
+   "tester": [
+    "test/c4-blink.test.js"
+   ],
+   "storlek_min": 5,
+   "svar": false,
+   "efter": [
+    "K-0013"
+   ],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:54:00.910Z",
+   "start": "2026-12-21T09:55:45.355Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Jag har lagt till blinkVid(tidslinje, t) i motor/engine.js och exporterat den, tillsammans med konstanten BLINK, i root.Tecken. Den returnerar hur stängda ögonlocken är (0–1), med blinkningar på 0,15 s som följer en fast lista med 3–5 s mellanrum i stället för Math.random, plus en sista blinkning precis före frasens slut (tidslinje.total). I test/c4-blink.test.js kontrolleras alla kriterierna, oc…",
+   "varv": 11,
+   "usd": 0.1662,
+   "tokens": {
+    "in": 10,
+    "skapad": 10224,
+    "last": 45481,
+    "ut": 3763
+   },
+   "minuter": 0.5,
+   "commit": "f0c3788",
+   "slut": "2026-12-21T09:56:16.370Z"
+  },
+  {
+   "id": "K-0018",
+   "titel": "C4: ögonlocken stängs i ritningen",
+   "backlogg": [
+    "C4"
+   ],
+   "beskrivning": "Rita blinkningen i motor/render3d.js. Ögonen ligger i ansikte.ogon (cirka rad 337–350), och blicken sätts i visa (cirka rad 690–752). Läs Tecken.blinkVid(tl, t) där blickLage läses, och låt val.blinkLage gå före spåret, som för blickLage. Vid 1 ska ögat vara stängt, till exempel genom att ögat skalas ihop på höjden eller med ett ögonlock i hudfärg. Vid 0 ska ingenting ändras, så att de befintliga snapshot-testerna håller.",
+   "klart_nar": [
+    "render3d använder blinkVid och val.blinkLage",
+    "test/c4-blink-rit.test.js kontrollerar i koden eller med en låtsasscen att ögat ändras vid blinkLage 1 och är oförändrat vid 0"
+   ],
+   "filer": [
+    "motor/render3d.js",
+    "test/c4-blink-rit.test.js"
+   ],
+   "tester": [
+    "test/c4-blink-rit.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [
+    "K-0017"
+   ],
+   "status": "pagar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:54:00.910Z",
+   "start": "2026-12-21T09:56:16.371Z",
+   "spar": 2,
+   "modell": "opus"
+  },
+  {
+   "id": "K-0019",
+   "titel": "L5: ritningen pausar i bakgrunden och när inget rör sig",
+   "backlogg": [
+    "L5"
+   ],
+   "beskrivning": "Spara batteri. Ritslingorna i app/index.html (requestAnimationFrame runt rad 884) och app/plugg.html (cirka rad 278) ska inte begära nya bildrutor när document.hidden är sant, och de ska starta igen vid visibilitychange (index.html har redan en lyssnare runt rad 626). När tecknet har spelats klart och figuren står still ska slingan heller inte rita om varje bildruta. Den startar igen när något nytt ska visas. Bryt ut beslutet till en liten ren funktion (till exempel behoverRita({dold, slut, t})) som går att testa i Node, och lägg den i app/sorter.js eller i en ny fil app/ritpaus.js.",
+   "klart_nar": [
+    "Båda slingorna slutar begära bildrutor när sidan är dold och startar igen när den syns",
+    "Slingan står still efter tecknets slut tills nytt innehåll visas",
+    "test/l5-batteri.test.js testar beslutsfunktionen och kontrollerar i HTML-koden att båda sidorna använder den"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/plugg.html",
+    "app/ritpaus.js",
+    "test/l5-batteri.test.js"
+   ],
+   "tester": [
+    "test/l5-batteri.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [
+    "K-0012"
+   ],
+   "status": "pagar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:54:00.910Z",
+   "start": "2026-12-21T09:56:01.198Z",
+   "spar": 1,
+   "modell": "opus"
+  },
+  {
+   "id": "K-0020",
+   "titel": "B15: tempo, betoning och krympande upprepning i recept",
+   "backlogg": [
+    "B15"
+   ],
+   "beskrivning": "Ett recept ska kunna ange tempo: 'lugn' | 'snabb' | 'betonad'. Lugn sträcker ut tiden (cirka ×1,3) och snabb kortar den (cirka ×0,75). Betonad ger en kort paus i början, större utslag eller ett hårdare stopp och en något längre hållning. Lägg också till ett fält som gör att upprepningar krymper, där varje nytt varv får mindre utslag. Gör det i kompilera i motor/engine.js, tillåt fälten i motor/validera.js och beskriv dem i docs/receptformat.md. Recept utan fälten ska ge exakt samma tidslinje som i dag.",
+   "klart_nar": [
+    "Tecken med tempo 'lugn' blir längre och med 'snabb' kortare än samma recept utan tempo",
+    "Med krympande upprepning har sista varvet mindre utslag än första",
+    "validera godkänner de nya fälten och underkänner okända tempovärden",
+    "test/b15-tempo.test.js täcker ovanstående och att recept utan fälten är oförändrade"
+   ],
+   "filer": [
+    "motor/engine.js",
+    "motor/validera.js",
+    "docs/receptformat.md",
+    "test/b15-tempo.test.js"
+   ],
+   "tester": [
+    "test/b15-tempo.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0017"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:54:00.910Z"
+  },
+  {
+   "id": "K-0021",
+   "titel": "L8: vänsterhänt och fart från inställningarna i spelet och Pluggkort",
+   "backlogg": [
+    "L8"
+   ],
+   "beskrivning": "Koppla app/installningar.js till sidorna. Lägg en Inställningar-sektion (eller använd den befintliga där Dölj utkast ligger, runt rad 375 i app/index.html) med kryssrutan Vänsterhänt och ett fartreglage, och spara valen med installningar.js. Vänsterhänt speglar alla tecken i spelet och i app/plugg.html. Använd den spegling som Spegeln-sorten redan använder (se app/sorter.js och Tecken.speglaPose), i stället för att skriva en ny. Fart multiplicerar uppspelningstiden. Kontrollerna ska ha etiketter och gå att använda med tangentbord.",
+   "klart_nar": [
+    "Vänsterhänt och fart läses från installningar.js i både index.html och plugg.html",
+    "Valet vänsterhänt speglar tecknen, och fart ändrar uppspelningstakten",
+    "test/l8-koppling.test.js kontrollerar kopplingen i båda sidorna och att kontrollerna har label"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/plugg.html",
+    "test/l8-koppling.test.js"
+   ],
+   "tester": [
+    "test/l8-koppling.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0014",
+    "K-0004",
+    "K-0019"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:54:00.910Z"
+  },
+  {
+   "id": "K-0022",
+   "titel": "C5: överkroppen kan luta och vrida sig, och axlarna kan ryckas (motor)",
+   "backlogg": [
+    "C5"
+   ],
+   "beskrivning": "Lägg till receptfältet kropp med förlopp för luta, vrid och axlar (ryck), på samma sätt som huvud och bryn byggs i motor/engine.js (se huvudVid och frasHuvud). Skriv kroppVid(tl, t) som ger { luta, vrid, axlar }, och låt poseVid flytta axelpunkterna (FIG.axel) efter kroppens läge så att armarna följer med. Tillåt fältet i motor/validera.js och beskriv det i docs/receptformat.md. Ritningen i render3d görs i en senare punkt.",
+   "klart_nar": [
+    "Tecken.kroppVid finns och exporteras, och recept utan kropp ger oförändrade poser",
+    "Vid axelryck ligger axelpunkterna högre, och vid vridning flyttas de åt motsatta håll i djupled",
+    "test/c5-kropp.test.js täcker ovanstående och valideringen"
+   ],
+   "filer": [
+    "motor/engine.js",
+    "motor/validera.js",
+    "docs/receptformat.md",
+    "test/c5-kropp.test.js"
+   ],
+   "tester": [
+    "test/c5-kropp.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0020"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T09:54:00.910Z"
+  }
+ ]
 }
