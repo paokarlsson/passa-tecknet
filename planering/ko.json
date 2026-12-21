@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 130,
+ "nasta_nr": 138,
  "punkter": [
   {
    "id": "K-0001",
@@ -5464,10 +5464,25 @@
     "K-0106",
     "K-0122"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T14:26:13.171Z"
+   "skapad": "2026-12-21T14:26:13.171Z",
+   "start": "2026-12-21T14:56:20.940Z",
+   "spar": 1,
+   "modell": "sonnet",
+   "not": "Jag lade till och exporterade `reservDela(svar, nav, ladda)` i app/feedback.js. Den försöker först kopiera med `nav.clipboard.writeText` och ger 'kopierad', annars anropar den `ladda(filnamn, text)` och ger 'nedladdad'. plugg.html och index.html använder den efter `FB.delaFil` och visar 'Texten är kopierad.' eller meddelandet om nedladdning. test/feedback.test.js har nya tester med falska nav-obj…",
+   "varv": 16,
+   "usd": 0.1132,
+   "tokens": {
+    "in": 10,
+    "skapad": 16674,
+    "last": 72165,
+    "ut": 3929
+   },
+   "minuter": 1.7,
+   "commit": "9b81d67",
+   "slut": "2026-12-21T14:58:03.339Z"
   },
   {
    "id": "K-0124",
@@ -5592,10 +5607,26 @@
     "K-0106",
     "K-0123"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T14:34:43.495Z"
+   "skapad": "2026-12-21T14:34:43.495Z",
+   "start": "2026-12-21T14:58:03.344Z",
+   "spar": 1,
+   "modell": "sonnet",
+   "not": "De två röda testerna (h8 och h10) jämförde hela listan över nycklar i Sorter.RUNDSORTER och saknade hurmanga. Jag lade till 'hurmanga' i den förväntade listan i test/h8-spel.test.js och test/h10-spel.test.js, i samma ordning som i sorter.js. h8, h10 och b12 är gröna, och inga andra tester jämför hela nyckellistan.",
+   "varv": 54,
+   "usd": 1.0111,
+   "tokens": {
+    "in": 40,
+    "skapad": 66950,
+    "last": 989887,
+    "ut": 16606
+   },
+   "minuter": 4.7,
+   "commit": "779cf4e",
+   "kvar": "Inget av kriterierna återstår. Spelet kan ännu inte teckna något tal i praktiken, eftersom data/tecken.json saknar sifferrecept. Därför faller varje Hur många?-runda tillbaka till en vanlig runda tills receptet för talets delar finns. Jag ändrade app/spel.js, som inte stod under Filer: en rad så att Hur många?-rundor inte räknas i teckenstatistiken. Jag ändrade också de två h-testerna ovan, som inte heller stod under Filer.",
+   "slut": "2026-12-21T15:02:47.109Z"
   },
   {
    "id": "K-0127",
@@ -5684,6 +5715,275 @@
    "minuter": 0.4,
    "commit": "5caba48",
    "slut": "2026-12-21T14:40:39.668Z"
+  },
+  {
+   "id": "K-0130",
+   "titel": "M6/R10: bomben går att stänga av eller få längre tid, och pulsen vibrerar bara när ljudet är på",
+   "backlogg": [
+    "M6",
+    "R10"
+   ],
+   "beskrivning": "WCAG 2.2.1 kräver att man kan stänga av eller förlänga tidsgränser. I dag är bomben alltid på (bomb: true när matchen skapas i app/index.html, runt rad 1645). Lägg till ett val på startskärmen med tre lägen: Bomb av, Vanlig och Mer tid. Mer tid ger dubbelt så lång stubin. Bygg logiken i app/spel.js: nyttSpel tar emot valet, och lottaStubin använder SVARIGHET.stubinMin/Max gånger 2 för Mer tid. Bomb av ger bomb: null, vilket spara/läs redan klarar. Valet sparas i localStorage på samma sätt som den valda sorten (G8). Valet behöver ett tillgängligt namn och klickytor på minst 24 px. R10: pulsSlag i app/index.html (cirka rad 1192) anropar S.vibrera(navigator, 40) oavsett ljud. Villkora anropet på att ljudet är på, med ljudmodulens funktion i app/ljud.js. Lägg till en mening i tillgänglighetsredogörelsen i app/om.html om att bomben går att stänga av eller förlänga.",
+   "klart_nar": [
+    "test/m6-tidsgrans.test.js visar i Node att Bomb av ger ett spel utan bomb, och att Mer tid ger en stubin inom dubbla intervallet (fast slump)",
+    "Valet finns på startskärmen med etikett, sparas i localStorage och används när matchen skapas i app/index.html",
+    "pulsSlag vibrerar bara när ljudet är på, vilket kontrolleras i testet (statiskt eller med falsk navigator)",
+    "app/om.html nämner att tidsgränsen går att stänga av eller förlänga"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/spel.js",
+    "app/om.html",
+    "test/m6-tidsgrans.test.js"
+   ],
+   "tester": [
+    "test/m6-tidsgrans.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0126"
+   ],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:59:49.988Z",
+   "start": "2026-12-21T15:02:47.114Z",
+   "spar": 1,
+   "modell": "sonnet",
+   "not": "Startskärmen har fått valet Vanlig/Mer tid/Bomb av (radiogrupp med etikett, 44 px höga rader, sparas i localStorage) och matchen skapas med valet. I spel.js ger nyttSpel bomb: null för \"Bomb av\" och lottaStubin dubblar intervallet för \"Mer tid\"; läget följer med i spara/läs. pulsSlag vibrerar bara när Ljud.paSlaget() är sant, och om.html nämner att tidsgränsen går att stänga av eller förlänga.",
+   "varv": 44,
+   "usd": 0.3463,
+   "tokens": {
+    "in": 28,
+    "skapad": 44196,
+    "last": 406991,
+    "ut": 12872
+   },
+   "minuter": 3.5,
+   "commit": "8c185fc",
+   "slut": "2026-12-21T15:06:14.507Z"
+  },
+  {
+   "id": "K-0131",
+   "titel": "A11: synonymer som räknas som rätt för tecknen som har sådana",
+   "backlogg": [
+    "A11"
+   ],
+   "beskrivning": "Formatet för fältet synonymer finns i docs/receptformat.md (A11), och spel.js räknar redan med det. Inget recept har synonymer i dag. Gå igenom recepten i data/tecken.json och lägg till synonymer där det finns vanliga svenska ord med samma betydelse som tecknet, till exempel mamma: mor, pappa: far och glad: lycklig. Var försiktig: lägg bara till ord som en svensk spelare rimligen skriver för samma tecken. Ta inte med ord som är glosan för ett annat tecken i datat, så att felsvaren inte blir rätt. Uppdatera sedan data/kategorier/ med node verktyg/dela-tecken.mjs, så att kategorifilerna stämmer med tecken.json. Inga nya tecken och inga ändringar av rörelser. Lexikondumpen behövs inte.",
+   "klart_nar": [
+    "Minst 30 recept i data/tecken.json har synonymer, och de godkänns av motor/validera.js",
+    "Ingen synonym är lika med ord eller synonym i något annat recept, vilket kontrolleras i test/a11-synonymer-data.test.js",
+    "data/kategorier/*.json stämmer med data/tecken.json, så att L6-testerna är gröna"
+   ],
+   "filer": [
+    "data/tecken.json",
+    "data/kategorier/",
+    "test/a11-synonymer-data.test.js",
+    "test/a11-synonymer.test.js"
+   ],
+   "tester": [
+    "test/a11-synonymer-data.test.js",
+    "test/a11-synonymer.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [],
+   "status": "pagar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:59:49.988Z",
+   "start": "2026-12-21T14:59:49.998Z",
+   "spar": 2,
+   "modell": "sonnet"
+  },
+  {
+   "id": "K-0132",
+   "titel": "K8: tecken om resor ger situationen resa, inte ute och väder",
+   "backlogg": [
+    "K8"
+   ],
+   "beskrivning": "Situationen resa i motor/personer.js (perrong, resväska och keps) används aldrig, eftersom KATEGORI_SITUATION mappar resa-vader till ute-väder. Låt personISituation(namn, kategoriId, teckenId) och situationFor ta ett valfritt tecken-id. Inom resa-vader ska tecknen om att resa ge situationen resa, och vädret och naturen ska ge ute-väder. Tecknen om att resa är bil, resa, buss, tåg, cykel, väg, semester, biljett, hamn, tunnelbana, utomlands, bro och åka (listan i data/omfang.json). Utan tecken-id fungerar allt som förut. Koppla in tecken-id:t i bytTecknare i app/plugg.html (cirka rad 296). Kontrasten mellan händer och kläder ska hålla i situationen resa för alla sex personer (godFarg).",
+   "klart_nar": [
+    "personISituation(namn, 'resa-vader', 'tåg') ger situationen resa och personISituation(namn, 'resa-vader', 'snö') ger ute-väder, vilket kontrolleras i test/k8-resa.test.js",
+    "Anrop utan tecken-id ger samma resultat som före ändringen",
+    "app/plugg.html skickar kortets tecken-id till personISituation"
+   ],
+   "filer": [
+    "motor/personer.js",
+    "app/plugg.html",
+    "test/k8-resa.test.js",
+    "test/k8-personer.test.js"
+   ],
+   "tester": [
+    "test/k8-resa.test.js",
+    "test/k8-personer.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [
+    "K-0123"
+   ],
+   "status": "pagar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:59:49.988Z",
+   "start": "2026-12-21T15:06:14.513Z",
+   "spar": 1,
+   "modell": "sonnet"
+  },
+  {
+   "id": "K-0133",
+   "titel": "F8: QA-arket kopierar feedback när delning saknas och laddar ner som sista utväg",
+   "backlogg": [
+    "F8"
+   ],
+   "beskrivning": "K-0123 lägger reservfunktionen för Dela feedback i app/feedback.js och kopplar in den i spelet och Pluggkort. QA-arket (motor/qa.html, runt rad 250–261) laddar fortfarande bara ner filen när navigator.share saknas. Använd samma reservfunktion där: först delning, sedan kopiering till urklipp, och nedladdning som sista utväg. Statusraden ska säga vilken väg som användes. Läs app/feedback.js för att se exakt vad funktionen heter.",
+   "klart_nar": [
+    "motor/qa.html anropar reservfunktionen i app/feedback.js efter delaFil i stället för att bara ladda ner",
+    "test/f8-qa.test.js kontrollerar kopplingen och statustexten för kopiering och nedladdning"
+   ],
+   "filer": [
+    "motor/qa.html",
+    "test/f8-qa.test.js"
+   ],
+   "tester": [
+    "test/f8-qa.test.js"
+   ],
+   "storlek_min": 5,
+   "svar": false,
+   "efter": [
+    "K-0123"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:59:49.988Z"
+  },
+  {
+   "id": "K-0134",
+   "titel": "K8: de sex namnen bokstaveras i kategorin Pekningar och personer, och spelet visar situationen resa",
+   "backlogg": [
+    "K8"
+   ],
+   "beskrivning": "K8 kräver att personernas namn används i kategorin Pekningar och personer. Sorten Bokstavera (app/sorter.js bokstavera, app/bokstavera.js skapaFraga(alfabet, slump, lista)) tar i dag orden ur Bokstavera.ORD. När Pekningar och personer är en av de valda kategorierna ska Bokstavera ta orden ur de sex personernas namn (TeckenPersoner i motor/personer.js), i versaler och bara namn som går att stava. Felsvaren ska då också vara namn. Skicka listan från app/index.html. Utan den kategorin fungerar allt som förut. Skicka även tecknets id till Pers.personISituation i bytTecknare i app/index.html (runt rad 740–753), så att tecken om att resa får situationen resa även i spelet.",
+   "klart_nar": [
+    "Sorter.RUNDSORTER.bokstavera med namnlistan ger bara de sex namnen som rätt svar och alternativ (fast slump), vilket kontrolleras i test/k8-namn-spel.test.js",
+    "app/index.html skickar namnlistan när pekningar-personer är vald, och tecken-id:t till personISituation",
+    "Bokstavera utan namnlista ger samma resultat som före ändringen"
+   ],
+   "filer": [
+    "app/sorter.js",
+    "app/bokstavera.js",
+    "app/index.html",
+    "test/k8-namn-spel.test.js",
+    "test/b11-sort.test.js"
+   ],
+   "tester": [
+    "test/k8-namn-spel.test.js",
+    "test/b11-sort.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0130",
+    "K-0132"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:59:49.988Z"
+  },
+  {
+   "id": "K-0135",
+   "titel": "B6/B41: närbildskontroll av handformsraderna som saknar regel-ok",
+   "backlogg": [
+    "B6",
+    "B41"
+   ],
+   "beskrivning": "Ungefär 16 rader i gruppen handform i data/lexikon/symboler.json har en öppen fråga (fraga) men saknar regel-ok. Det gäller bland annat A-, S- och T-handen, som inte syntes i 40 px-rutor, samt W, D, böjda tupphanden, E, K, M, klohanden, N, nyphanden och O. Rendera dem i närbild med node verktyg/regelark.mjs --rendera --narbild --skriv. Rader utan tecken ritas med ett syntetiskt testtecken. Titta en gång per regel, aldrig per tecken, och bara på arket, inte på lexikonfilmer. Sätt regel-ok med dagens datum när formen på arket stämmer med symbolens namn, öka ark och ta bort fraga. Stämmer formen inte, behåll fraga och skriv vad som är fel. Rätta inte motorn i den här punkten. Logga antalet tittar som en rad i planering/produktionslogg.csv, i samma format som tidigare rader. Lägg till en mening om körningen i fältet beskrivning (teamets val, kan ändras av produktägaren).",
+   "klart_nar": [
+    "Varje handformsrad som hade en öppen fråga har nu regel-ok med datum och arkfil, eller en uppdaterad fråga som säger vad som syns fel",
+    "planering/produktionslogg.csv har en ny rad med antalet tittar",
+    "test/regelok.test.js är grön"
+   ],
+   "filer": [
+    "data/lexikon/symboler.json",
+    "planering/produktionslogg.csv",
+    "test/regelok.test.js"
+   ],
+   "tester": [
+    "test/regelok.test.js"
+   ],
+   "storlek_min": 10,
+   "svar": true,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:59:49.988Z"
+  },
+  {
+   "id": "K-0136",
+   "titel": "B41: närbildskontroll av lägen, kontakter och relationer som har en öppen fråga",
+   "backlogg": [
+    "B41"
+   ],
+   "beskrivning": "Fortsättning på närbildskontrollen i data/lexikon/symboler.json, nu för grupperna läge, lägeslucka, kontakt, relation och interaktion som har fraga men saknar regel-ok, bland annat bröstet, hjässan och raderna från B40 sprint 49 (innanför/bakom, framför, nedanför, bredvid, ansiktets delar). Gör som för handformerna: node verktyg/regelark.mjs --rendera --narbild --skriv, en titt per regel och ark, regel-ok med datum när läget eller kontakten på arket stämmer med symbolens namn, och annars en uppdaterad fraga. Rätta inte motorn. Logga tittarna i planering/produktionslogg.csv och lägg till en mening i beskrivning.",
+   "klart_nar": [
+    "Varje läges-, kontakt- och relationsrad som hade en öppen fråga har regel-ok med datum och arkfil, eller en uppdaterad fråga",
+    "planering/produktionslogg.csv har en ny rad med antalet tittar",
+    "test/regelok.test.js är grön"
+   ],
+   "filer": [
+    "data/lexikon/symboler.json",
+    "planering/produktionslogg.csv",
+    "test/regelok.test.js"
+   ],
+   "tester": [
+    "test/regelok.test.js"
+   ],
+   "storlek_min": 10,
+   "svar": true,
+   "efter": [
+    "K-0135"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:59:49.988Z"
+  },
+  {
+   "id": "K-0137",
+   "titel": "B41/B33/B34: närbildskontroll av rörelserna, flätas och spelar, och testet kräver noll öppna frågor",
+   "backlogg": [
+    "B41",
+    "B33",
+    "B34"
+   ],
+   "beskrivning": "Sista delen av regelgranskningen i data/lexikon/symboler.json. Den gäller de rader i grupperna rorelse, rorelseart, attityd och avgransare som har fraga men saknar regel-ok. Ta också med B33 (flätas, kontaktarket kontaktark-b33) och B34 (U+10C973 spelar, böjs och närliggande strör och vinkar), som ritas med syntetiskt recept. Arbetssättet är detsamma: node verktyg/regelark.mjs --rendera --narbild --skriv, en titt per regel, och regel-ok med datum eller en uppdaterad fraga. En rörelse som inte syns på en stillbild bedöms utifrån arkets rörelsespår, om regelark visar det. Annars blir det en uppdaterad fraga. När alla regler har setts ska test/regelok.test.js skärpas så att ingen pilotregel har en öppen fråga, utom de som uttryckligen väntar på ändringar i motorn. Märk dem med backlogg-id i fraga och räkna dem i testet. Logga tittarna i planering/produktionslogg.csv.",
+   "klart_nar": [
+    "Varje rörelse-, attityd- och avgränsarrad samt flätas, spelar och böjs har regel-ok med datum, eller en fråga som anger ett backlogg-id för motorn",
+    "test/regelok.test.js underkänner en pilotregel med öppen fråga utan backlogg-id",
+    "planering/produktionslogg.csv har en ny rad med antalet tittar"
+   ],
+   "filer": [
+    "data/lexikon/symboler.json",
+    "planering/produktionslogg.csv",
+    "test/regelok.test.js"
+   ],
+   "tester": [
+    "test/regelok.test.js"
+   ],
+   "storlek_min": 12,
+   "svar": true,
+   "efter": [
+    "K-0136"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:59:49.988Z"
   }
  ]
 }
