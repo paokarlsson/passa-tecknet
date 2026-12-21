@@ -34,6 +34,8 @@ const FILER = [
   './tycktill.js',
   './granska.html',
   './granska.js',
+  './klassrum.html',
+  './klassrum.js',
   './design.css',
   './typsnitt/lilita-one-latin.woff2',
   './typsnitt/nunito-latin.woff2',

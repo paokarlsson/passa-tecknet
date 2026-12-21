@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klassrum – Passa tecknet</title>
+<meta name="description" content="Klassrumsläget: visa tecken i svenskt teckenspråk (STS) stort på en storskärm.">
+<meta name="theme-color" content="#7ad3ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f2a3d" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design.css">
+<style>
+/* P5: storskärm – sidan får bli bred, duken är så stor som fönstret tillåter. */
+main#klassrum{max-width:72rem}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
+#kategorier .val{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-3)}
+#kategorier label{display:inline-flex;gap:var(--s-2);align-items:center;min-height:44px;cursor:pointer}
+#kategorier input{width:1.4rem;height:1.4rem;flex:0 0 auto}
+#scen{display:grid;gap:var(--s-3);justify-items:center}
+#klassrum-duk{display:block;width:min(100%,70vh);aspect-ratio:1/1;background:#fff;border:var(--linje);border-radius:var(--rund);box-sizing:border-box}
+#klassrum-duk[hidden],#klassrum-webgl[hidden],#tomt[hidden],#ord[hidden]{display:none}
+#klassrum-webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
+#ord{font-size:clamp(2.5rem,2rem + 4vw,5rem);font-weight:800;margin:0;text-align:center;line-height:1.1}
+#position{text-align:center;font-weight:700;margin:0}
+.knapprad{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:var(--s-2);width:100%;max-width:48rem}
+.knapprad button{font-size:var(--t-3)}
+</style>
+</head>
+<body>
+<main id="klassrum">
+  <header class="titelblock">
+    <h1>Klassrum</h1>
+  </header>
+  <p class="ingress">Visa tecknen stort på en storskärm. Välj ämnen och bläddra med knapparna, piltangenterna eller mellanslag.</p>
+  <p id="laddfel" role="alert" hidden>Tecknen gick inte att läsa in. Ladda om sidan.</p>
+  <form id="kategoriform" onsubmit="return false">
+    <fieldset id="kategorier">
+      <legend>Ämnen</legend>
+      <div class="val" id="kategorival"></div>
+    </fieldset>
+  </form>
+  <section id="scen" aria-labelledby="scen-rubrik">
+    <h2 id="scen-rubrik" class="sr">Tecknet</h2>
+    <p id="position" role="status" aria-live="polite"></p>
+    <canvas id="klassrum-duk" role="img" aria-label="Tecknaren visar ett tecken"></canvas>
+    <p id="klassrum-webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så tecknet kan inte visas här.</p>
+    <p id="tomt" hidden>Inga tecken att visa. Välj ett annat ämne. Bara granskade tecken visas i klassrumsläget.</p>
+    <p id="ord" hidden></p>
+    <div class="knapprad">
+      <button type="button" class="sekundar" id="forra">Förra</button>
+      <button type="button" class="sekundar" id="nasta">Nästa</button>
+      <button type="button" class="sekundar" id="seigen">Se igen</button>
+      <button type="button" class="sekundar" id="langsamt">Långsamt</button>
+      <button type="button" class="sekundar" id="visaord" aria-pressed="false">Visa ordet</button>
+    </div>
+  </section>
+</main>
+<footer class="sidfot">
+  <p>Svenskt teckenspråk (STS), inte TAKK. Klassrumsläget visar bara tecken som döva granskare har granskat.</p>
+  <p>Tecknen bygger på underlag från <a href="https://teckensprakslexikon.su.se/" target="_blank" rel="noopener">Svenskt teckenspråkslexikon, Stockholms universitet</a>. Teckendatat får användas under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (ingen kommersiell användning).</p>
+  <nav aria-label="Mer om projektet">
+    <a href="./">Till spelet Passa tecknet</a> ·
+    <a href="./om.html">Om Passa tecknet</a>
+  </nav>
+</footer>
+<script src="../motor/engine.js"></script>
+<script src="../motor/validera.js"></script>
+<script src="../motor/signs.js"></script>
+<script src="../motor/utseende.js"></script>
+<script src="../motor/kontroll.js"></script>
+<script src="./klassrum.js"></script>
+<script type="module">
+// P5: tecknen visas med samma 3D-motor (TeckenScen) som övriga vyer. Bara granskade tecken visas,
+// så sidan har inget utkastmärke (se Klassrum.farVisas).
+import { TeckenScen } from '../motor/render3d.js';
+
+(function () {
+  const K = window.Klassrum;
+  const $ = (id) => document.getElementById(id);
+  const LANGSAM = 0.5;
+
+  async function hamta(url, reserv) {
+    try { const r = await fetch(url); if (!r.ok) throw new Error(url); return await r.json(); }
+    catch (e) { if (reserv !== undefined) return reserv; throw e; }
+  }
+
+  async function start() {
+    let recept, omfang, granskning;
+    try {
+      recept = await hamta('../data/tecken.json');
+      omfang = await hamta('../data/omfang.json', {});
+      granskning = await hamta('../data/granskning.json', null);
+    } catch (e) { $('laddfel').hidden = false; return; }
+
+    // --- Figuren. Utan WebGL visas en text i stället. ---
+    const duk = $('klassrum-duk');
+    let scen = null;
+    try { scen = new TeckenScen(duk, {}); } catch (e) { scen = null; }
+    const tidslinjer = {};
+    function tidslinje(id) {
+      if (!(id in tidslinjer)) {
+        try { tidslinjer[id] = recept[id] ? Tecken.kompilera(recept[id]) : null; } catch (e) { tidslinjer[id] = null; }
+      }
+      return tidslinjer[id];
+    }
+    let visat = null, tid = 0, forraTid = 0, fart = 1, ritar = false;
+    const slinga = (nu) => {
+      const dt = (forraTid ? Math.min(0.1, (nu - forraTid) / 1000) : 0) * fart;
+      forraTid = nu;
+      const tl = visat ? tidslinje(visat) : null;
+      if (!tl || document.hidden) { ritar = false; return; }
+      const slut = tl.total + 0.35;
+      tid = Math.min(slut, tid + dt);
+      const kontroll = window.TeckenKontroll;
+      const val = { zoom: 0.96 };
+      if (kontroll && kontroll.huvudUndan) val.huvudUndan = kontroll.huvudUndan(recept[visat]);
+      scen.visa(tl, tid, val);
+      if (tid < slut) requestAnimationFrame(slinga); else ritar = false;
+    };
+    function vack() {
+      if (!scen || ritar || document.hidden) return;
+      ritar = true; forraTid = 0;
+      requestAnimationFrame(slinga);
+    }
+    if (scen) {
+      new ResizeObserver(([e]) => {
+        const w = Math.round(e.contentRect.width);
+        if (w > 0) { scen.storlek(w, w); if (visat) { ritar = false; vack(); } }
+      }).observe(duk);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) vack(); });
+    }
+    /** Spelar tecknet från början med given fart (1 eller LANGSAM). */
+    function spela(id, f) {
+      visat = id; tid = 0; fart = f || 1;
+      duk.dataset.fart = String(fart);
+      duk.dataset.tecken = id || '';
+      vack();
+    }
+
+    // --- Kategorival, läses från och skrivs till ?kat=. ---
+    const kategorier = K.kategorier(omfang);
+    const fran = K.paramTillKat(location.search).filter((k) => kategorier.some((x) => x.id === k));
+    const valda = new Set(fran.length ? fran : kategorier.map((k) => k.id));
+    const ruta = $('kategorival');
+    for (const k of kategorier) {
+      const lab = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox'; box.name = 'kategori'; box.value = k.id; box.checked = valda.has(k.id);
+      box.addEventListener('change', () => {
+        if (box.checked) valda.add(k.id); else valda.delete(k.id);
+        const lista = kategorier.map((x) => x.id).filter((id) => valda.has(id));
+        try { history.replaceState(null, '', K.delaLank(location.pathname, lista)); } catch (e) { /* file:// m.m. */ }
+        bygg();
+      });
+      lab.append(box, ' ', k.namn);
+      ruta.append(lab);
+    }
+
+    // --- Bläddring ---
+    let visning = K.skapaVisning([]);
+    let ordSyns = false;
+    function bygg() {
+      const lista = K.byggLista({ recept, omfang, granskning, valda: kategorier.map((x) => x.id).filter((id) => valda.has(id)) });
+      visning = K.skapaVisning(lista);
+      visa();
+    }
+    function visa() {
+      const id = K.aktuellt(visning);
+      const n = visning.lista.length;
+      $('tomt').hidden = !!id;
+      duk.hidden = !id || !scen;
+      $('klassrum-webgl').hidden = !id || !!scen;
+      $('position').textContent = id ? `Tecken ${visning.index + 1} av ${n}` : '';
+      $('ord').textContent = id ? ((recept[id] && recept[id].ord) || id) : '';
+      $('ord').hidden = !id || !ordSyns;
+      $('visaord').textContent = ordSyns ? 'Dölj ordet' : 'Visa ordet';
+      $('visaord').setAttribute('aria-pressed', String(ordSyns));
+      $('forra').disabled = !id || K.iBorjan(visning);
+      $('nasta').disabled = !id || K.iSlutet(visning);
+      for (const b of ['seigen', 'langsamt', 'visaord']) $(b).disabled = !id;
+      spela(id, 1);
+    }
+    const nasta = () => { if (!K.iSlutet(visning)) { visning = K.nasta(visning); visa(); } };
+    const forra = () => { if (!K.iBorjan(visning)) { visning = K.forra(visning); visa(); } };
+    $('nasta').addEventListener('click', nasta);
+    $('forra').addEventListener('click', forra);
+    $('seigen').addEventListener('click', () => spela(K.aktuellt(visning), 1));
+    $('langsamt').addEventListener('click', () => spela(K.aktuellt(visning), LANGSAM));
+    $('visaord').addEventListener('click', () => { ordSyns = !ordSyns; visa(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target;
+      const tag = t && t.tagName;
+      if (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && t.type !== 'checkbox')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); nasta(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); forra(); }
+      else if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'INPUT' && tag !== 'A') { e.preventDefault(); nasta(); }
+    });
+
+    bygg();
+    document.body.dataset.klar = 'ja';
+  }
+  start();
+})();
+</script>
+</body>
+</html>
