@@ -75,6 +75,13 @@ main.ovar #ovning{margin-top:var(--s-2)}
 #feedbackDialog textarea{width:100%;min-height:5rem;font:inherit;margin-top:var(--s-1)}
 #feedbackDialog .knapprad{grid-template-columns:1fr 1fr}
 #feedback-stang{grid-column:1/-1}
+/* J3: räknaren överst och låsta ämneskort. */
+#sitter-raknare{font-weight:700;font-size:var(--t-2);margin:0 0 var(--s-2)}
+.amneskort.last{opacity:.7}
+.amneskort.last label{cursor:not-allowed}
+.lasmarke{display:inline-flex;align-items:center;gap:var(--s-1);font-size:var(--t-1);font-weight:700;color:var(--text-2)}
+.lasmarke[hidden]{display:none}
+.lasmarke svg{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -87,6 +94,8 @@ main.ovar #ovning{margin-top:var(--s-2)}
     </svg>
     <h1>Pluggkort</h1>
   </header>
+  <!-- J3: räknaren för tecken som sitter (låda 2+). Uppdateras efter varje svar. -->
+  <p id="sitter-raknare" role="status" aria-live="polite"></p>
   <p id="plugg-niva" aria-live="polite"></p>
   <p class="ingress" id="ingress">Plugga tecken på egen hand. Välj ämnen, se hur många tecken som sitter, är på tur och är nya, och öva 20 kort i taget.</p>
   <p id="laddfel" role="alert" hidden>Tecknen gick inte att läsa in. Ladda om sidan.</p>
@@ -347,6 +356,34 @@ import { TeckenScen } from '../motor/render3d.js';
 
     const falt = $('kategorier');
     const rader = {};
+    // J3: låsta ämnen. oppna är kategorierna som oppnaKategorier släpper (uppdateras i visa()).
+    const kortRad = {}, kryss = {}, lasMarken = {};
+    let oppna = new Set(P.oppnaKategorier(tecken, sparat.lador, kategorier));
+    /** J3: valda ämnen som också är upplåsta. Låsta ämnen övas aldrig. */
+    const aktiva = () => kategorier.filter((k) => valda.has(k) && oppna.has(k));
+    /** J3: texten i räknaren, till exempel '12 tecken sitter'. */
+    const sitterText = (n) => `${n} tecken sitter`;
+    function visaSitter() {
+      $('sitter-raknare').textContent = sitterText(P.antalSomSitter(sparat.lador, tecken));
+    }
+    /** J3: låser eller låser upp ämneskorten efter oppnaKategorier. */
+    function visaLas() {
+      oppna = new Set(P.oppnaKategorier(tecken, sparat.lador, kategorier));
+      kategorier.forEach((kat, i) => {
+        const last = !oppna.has(kat);
+        const box = kryss[kat];
+        box.disabled = last;
+        box.checked = !last && valda.has(kat);
+        kortRad[kat].classList.toggle('last', last);
+        lasMarken[kat].hidden = !last;
+        if (last) {
+          const forra = namn[kategorier[i - 1]] || kategorier[i - 1];
+          box.setAttribute('aria-label', `${namn[kat] || kat}, låst. Öppnas när mer än hälften av tecknen i ${forra} sitter.`);
+        } else {
+          box.removeAttribute('aria-label');
+        }
+      });
+    }
     for (const kat of kategorier) {
       // R8: varje ämne är ett vitt kort med kontur och tre chips (sitter, på tur, nya).
       const rad = document.createElement('div');
@@ -355,7 +392,14 @@ import { TeckenScen } from '../motor/render3d.js';
       const box = document.createElement('input');
       box.type = 'checkbox'; box.name = 'kategori'; box.value = kat; box.checked = valda.has(kat);
       const text = document.createElement('span');
-      lab.append(box, text);
+      // J3: låsmärket syns bara på låsta kort. Låsikonen från ikoner.js används om den finns.
+      const las = document.createElement('span');
+      las.className = 'lasmarke'; las.hidden = true; las.setAttribute('aria-hidden', 'true');
+      const I = window.Ikoner;
+      las.innerHTML = I && I.namn && I.namn.includes('las') ? I.svg('las') : '';
+      las.append('Låst');
+      lab.append(box, text, las);
+      kortRad[kat] = rad; kryss[kat] = box; lasMarken[kat] = las;
       // F4: varje tecken som är utkast får märket och lexikonlänken.
       const det = document.createElement('details');
       const sum = document.createElement('summary');
@@ -390,6 +434,7 @@ import { TeckenScen } from '../motor/render3d.js';
       text.textContent = namn[kat] || kat;
       rader[kat] = chips;
       box.addEventListener('change', () => {
+        if (box.disabled) return; // J3: låsta ämnen går inte att välja
         if (box.checked) valda.add(kat); else valda.delete(kat);
         sparat.valda = kategorier.filter((k) => valda.has(k));
         spara(sparat);
@@ -399,6 +444,8 @@ import { TeckenScen } from '../motor/render3d.js';
 
     function visa() {
       $('plugg-niva').textContent = P.nivaRad(sparat.lador, tecken);
+      visaSitter();
+      visaLas();
       // Nya kort tas bara från nuvarande nivå; kort som redan finns räknas oavsett nivå.
       const r = P.raknaPerKategori(P.ovningsTecken(sparat.lador, tecken), sparat.lador, Date.now());
       let paTur = 0, nya = 0;
@@ -412,9 +459,9 @@ import { TeckenScen } from '../motor/render3d.js';
           el.textContent = c.text;
           chips.append(el, ' ');
         }
-        if (valda.has(kat)) { paTur += r[kat].paTur; nya += r[kat].nya; }
+        if (valda.has(kat) && oppna.has(kat)) { paTur += r[kat].paTur; nya += r[kat].nya; }
       }
-      $('summa').textContent = valda.size
+      $('summa').textContent = aktiva().length
         ? `Valt: ${paTur} på tur och ${nya} nya.`
         : 'Kryssa i minst ett ämne.';
       visaStart();
@@ -428,9 +475,9 @@ import { TeckenScen } from '../motor/render3d.js';
     let vald = null; // ord-tecken: tecknet man har tryckt på
     let bokfort = false; // I9: svaret på aktuellt kort är redan inlagt i lådschemat
     let riktning = R.TECKEN_ORD; // I2: varannat kort åt vardera hållet
-    const valdaTecken = () => P.ovningsTecken(sparat.lador, tecken).filter((t) => valda.has(t.kategori));
+    const valdaTecken = () => P.ovningsTecken(sparat.lador, tecken).filter((t) => valda.has(t.kategori) && oppna.has(t.kategori));
     const allaKort = (nu) => P.kortForTecken(valdaTecken(), sparat.lador, nu);
-    const paTurNu = (nu) => P.omgang(allaKort(nu), nu, [...valda]);
+    const paTurNu = (nu) => P.omgang(allaKort(nu), nu, aktiva());
 
     function visaVy(id) {
       for (const v of ['startvy', 'kortvy', 'pausruta']) $(v).hidden = v !== id;
@@ -444,7 +491,7 @@ import { TeckenScen } from '../motor/render3d.js';
 
     function visaStart() {
       const knapp = $('borja'), hint = $('borja-hint');
-      if (!valda.size) {
+      if (!aktiva().length) {
         knapp.disabled = true; knapp.textContent = 'Starta omgång';
         hint.textContent = 'Kryssa i minst ett ämne för att öva.';
         return;
@@ -602,6 +649,7 @@ import { TeckenScen } from '../motor/render3d.js';
       const nytt = K.svara(riktningsKort(), ratt, Date.now());
       sparat.lador = P.uppdateraLador(sparat.lador, nytt);
       spara(sparat);
+      visaSitter(); // J3: räknaren uppdateras efter varje svar
     }
 
     function gaVidare() {
