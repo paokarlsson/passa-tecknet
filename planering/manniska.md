@@ -466,3 +466,43 @@ K-0071 och K-0076 levererade rutnätet 2x2 med förstoring, svar med tryck och b
 Stämmer det ändras statusen med: node verktyg/prognos.mjs justera I11 status Klar --orsak "…"
 
 **Svar:** Avgjort av backloggsavstämningen 2026-12-21 (Claude, kontrollerat mot koden och motgranskat, inte ägarens svar): I11 står nu som Pågår. Kvar: Inget test kontrollerar att ord-tecken-vyn (rutnät, A-D, Bekräfta) ryms på 390x844 utan scroll (i11-forstoring scrollar till #prickar). Tangentbordsvägen genom rutnätet är inte uttryckligen Playwright-testad. Därefter mätning av flyt på vanlig mobil.
+
+## M-045: L3: mät på riktiga mobiler
+
+- Från: projektledaren, 2026-12-21 13:17
+- Gäller: L3
+
+När app/matning.html är levererad: kör sidan på en billig Android, en äldre iPhone och en mellanklassmobil, och klistra in JSON-resultaten här. Klarar de 30 bilder per sekund, och tar ett byte av tecknare under 100 ms?
+
+**Svar:**
+
+## M-046: P1: namn och ikon
+
+- Från: projektledaren, 2026-12-21 13:17
+- Gäller: P1
+
+Ska appen heta Passa tecknet även vid lansering, och vem tar fram en ikon som inte liknar andra appar? Det är ett produktbeslut som tåget inte kan fatta.
+
+**Svar:**
+
+## M-047: Förslag: markera G10 som klar
+
+- Från: projektledaren, 2026-12-21 13:17
+- Gäller: G10
+
+K-0072 levererade logiken för Hemligt uppdrag som en ren modul (app/hemligt.js), och K-0078 gjorde läget valbart och spelbart i spelet (test/g10-spel.test.js).
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera G10 status Klar --orsak "…"
+
+**Svar:**
+
+## M-048: Förslag: markera L6 som klar
+
+- Från: projektledaren, 2026-12-21 13:17
+- Gäller: L6
+
+K-0082 levererade recepten i en fil per kategori under data/kategorier/, som laddas vid behov (test/l6-kategorifiler.test.js).
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera L6 status Klar --orsak "…"
+
+**Svar:**

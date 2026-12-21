@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 88,
+ "nasta_nr": 99,
  "punkter": [
   {
    "id": "K-0001",
@@ -3406,20 +3406,25 @@
     "K-0072",
     "K-0077"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T11:32:53.750Z",
-   "modell": "opus",
-   "not": "Agenten gick inte att köra: kod 143",
-   "varv": 0,
-   "usd": 0,
+   "modell": "sonnet",
+   "not": "Hemligt uppdrag finns nu i lägesvalet i app/index.html. Skriptet app/hemligt.js laddas där och ligger i FILER i app/sw.js. En runda går att spela: Anna får mobilen, trycker Visa uppdraget (Dölj uppdraget döljer det igen), lägger ner mobilen och markeras som Lyckades eller Avslöjat, och därefter visas ställningen. Tillståndet ligger i window.__hemligt. test/g10-spel.test.js kontrollerar kopplingen…",
+   "varv": 27,
+   "usd": 0.4046,
    "tokens": {
-    "in": 0,
-    "skapad": 0,
-    "last": 0,
-    "ut": 0
-   }
+    "in": 24,
+    "skapad": 54847,
+    "last": 417889,
+    "ut": 14342
+   },
+   "start": "2026-12-21T13:09:17.939Z",
+   "spar": 1,
+   "minuter": 3.8,
+   "commit": "ad241ca",
+   "slut": "2026-12-21T13:13:06.074Z"
   },
   {
    "id": "K-0079",
@@ -3527,10 +3532,25 @@
     "K-0074",
     "K-0077"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:46:03.142Z"
+   "skapad": "2026-12-21T11:46:03.142Z",
+   "start": "2026-12-21T13:09:17.999Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "Jag lade till två axe-tester för app/klassrum.html i test/m6-axe.test.js, ett för startläget med kategorival och ett för när tecknen visas på storskärm. Testet för tecknen visas lägger om svaret på data/granskning.json med tre granskade tecken, eftersom inget tecken är granskat i den riktiga filen. Båda körs på riktigt utan överträdelser, och eftersom axe inte hittade några fel behövde klassrum.h…",
+   "varv": 14,
+   "usd": 0.1406,
+   "tokens": {
+    "in": 16,
+    "skapad": 24023,
+    "last": 132628,
+    "ut": 3117
+   },
+   "minuter": 1.9,
+   "commit": "cefc4bb",
+   "slut": "2026-12-21T13:11:13.028Z"
   },
   {
    "id": "K-0082",
@@ -3556,11 +3576,25 @@
    "storlek_min": 8,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T11:46:03.142Z",
-   "modell": "opus"
+   "modell": "sonnet",
+   "start": "2026-12-21T13:11:13.031Z",
+   "spar": 2,
+   "not": "Jag skrev verktyg/dela-tecken.mjs och körde det. Det gav 16 filer i data/kategorier/: de 15 kategorierna och en tom 'ovrigt', eftersom alla tecken har en kategori. Signs.laddaKategori(namn) i motor/signs.js hämtar bara den kategorins fil (fetch i webbläsaren, require i Node) och lägger recepten i TeckenRecept. test/l6-kategorifiler.test.js och test/laddare.test.js är gröna.",
+   "varv": 18,
+   "usd": 0.1583,
+   "tokens": {
+    "in": 18,
+    "skapad": 16994,
+    "last": 142111,
+    "ut": 7605
+   },
+   "minuter": 3.5,
+   "commit": "33a9295",
+   "slut": "2026-12-21T13:14:45.538Z"
   },
   {
    "id": "K-0083",
@@ -3588,10 +3622,13 @@
     "K-0080",
     "K-0078"
    ],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:46:03.142Z"
+   "skapad": "2026-12-21T11:46:03.142Z",
+   "start": "2026-12-21T13:13:06.077Z",
+   "spar": 1,
+   "modell": "sonnet"
   },
   {
    "id": "K-0084",
@@ -3616,10 +3653,25 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:55:02.417Z"
+   "skapad": "2026-12-21T11:55:02.417Z",
+   "start": "2026-12-21T13:14:45.541Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "Jag skapade data/handalfabet.json, där A, D, E, K, L, M, N, O, S, T, V och W (formen 'tre') har varsin handform och riktning. De övriga 17 bokstäverna (B, C, F, G, H, I, J, P, Q, R, U, X, Y, Z, Å, Ä, Ö) står i listan saknas. motor/bokstavera.js bygger ett recept per bokstav, alla lika långa (0,5 s som standard, val.tid ändrar det), och skickar dem till Tecken.kedja. En upprepad bokstav får en stu…",
+   "varv": 22,
+   "usd": 0.2805,
+   "tokens": {
+    "in": 24,
+    "skapad": 37763,
+    "last": 323697,
+    "ut": 9699
+   },
+   "minuter": 1.1,
+   "commit": "f1600fd",
+   "slut": "2026-12-21T13:15:53.779Z"
   },
   {
    "id": "K-0085",
@@ -3647,10 +3699,25 @@
    "efter": [
     "K-0084"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:55:02.417Z"
+   "skapad": "2026-12-21T11:55:02.417Z",
+   "start": "2026-12-21T13:15:53.782Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "Jag skapade app/bokstavera.js som en ren modul. Den har en ordlista i modulen och funktioner för att välja ord, ta fram tre felsvar med samma längd eller första bokstav, bygga fyra seedat blandade alternativ och rätta. Sorten ligger i RUNDSORTER i app/sorter.js men är inte inkopplad i index.html. test/b11-sort.test.js täcker valet, felsvaren och rättningen med fast frö. Testerna jag körde är grön…",
+   "varv": 23,
+   "usd": 0.2618,
+   "tokens": {
+    "in": 20,
+    "skapad": 31136,
+    "last": 240673,
+    "ut": 11313
+   },
+   "minuter": 2.3,
+   "commit": "9ca3400",
+   "slut": "2026-12-21T13:18:09.837Z"
   },
   {
    "id": "K-0086",
@@ -3678,10 +3745,13 @@
    "efter": [
     "K-0085"
    ],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:55:02.417Z"
+   "skapad": "2026-12-21T11:55:02.417Z",
+   "start": "2026-12-21T13:18:09.842Z",
+   "spar": 2,
+   "modell": "sonnet"
   },
   {
    "id": "K-0087",
@@ -3713,6 +3783,326 @@
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T11:55:02.417Z"
+  },
+  {
+   "id": "K-0088",
+   "titel": "L3: mätsida för bildfrekvens och byte av tecknare",
+   "backlogg": [
+    "L3"
+   ],
+   "beskrivning": "L3 kräver mätningar på riktiga mobiler, och det kan bara en människa göra. Bygg verktyget som människan sedan kör. Skapa en ren modul app/matning.js (samma UMD-stil som app/statistik.js) med funktioner som tar en lista med bildtider i ms och ger bilder per sekund, median, 95:e percentilen och andelen bilder över 33 ms. En funktion bedömer resultatet mot målen i L3 (minst 30 bilder per sekund och byte av tecknare under 100 ms). Skapa app/matning.html som ritar en tecknare i loop i 10 sekunder med motorn (se hur app/plugg.html laddar motor/render3d.js), sedan byter tecknare 10 gånger och tar tiden för varje byte (se test/k5-byte.test.js för hur ett byte går till). Sidan visar resultatet och har en knapp som kopierar det som JSON med enhetens userAgent.",
+   "klart_nar": [
+    "app/matning.js räknar bilder per sekund, median och 95:e percentilen rätt för kända listor, och bedömer mot 30 bilder per sekund och 100 ms (test/l3-matning.test.js)",
+    "app/matning.html laddar modulen och motorn, visar resultatet och har en knapp för att kopiera JSON"
+   ],
+   "filer": [
+    "app/matning.js",
+    "app/matning.html",
+    "test/l3-matning.test.js"
+   ],
+   "tester": [
+    "test/l3-matning.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:17:59.344Z"
+  },
+  {
+   "id": "K-0089",
+   "titel": "A11: synonymer per tecken som räknas som rätt",
+   "backlogg": [
+    "A11"
+   ],
+   "beskrivning": "Recepten i data/kategorier/*.json har fältet ord (glosan) och ibland mun. Inför ett valfritt fält synonymer: en lista med svenska ord som också räknas som rätt. Dokumentera fältet i docs/receptformat.md och validera det i motor/validera.js: det ska vara en lista med strängar, utan dubbletter och utan glosan själv. Svarsalternativen ska inte kunna bli tvetydiga. I app/spel.js (valjAlternativ, rangordnaFelsvar) och app/pluggriktning.js (fyraAlternativ) får ett felsvar inte ha ett ord eller en synonym som är lika med det rätta svarets ord eller synonymer, och jämförelsen ska strunta i skiftläge. Lägg inte till synonymer i datat i den här punkten.",
+   "klart_nar": [
+    "validera.js ger fel för synonymer som inte är en lista med strängar, eller som har dubbletter eller glosan själv",
+    "valjAlternativ och fyraAlternativ väljer aldrig ett felsvar som delar ord eller synonym med det rätta svaret (test/a11-synonymer.test.js)",
+    "docs/receptformat.md beskriver fältet synonymer"
+   ],
+   "filer": [
+    "motor/validera.js",
+    "docs/receptformat.md",
+    "app/spel.js",
+    "app/pluggriktning.js",
+    "test/a11-synonymer.test.js"
+   ],
+   "tester": [
+    "test/a11-synonymer.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:17:59.344Z"
+  },
+  {
+   "id": "K-0090",
+   "titel": "A9: nivå per mening, ett test som larmar och 12 nya meningar",
+   "backlogg": [
+    "A9"
+   ],
+   "beskrivning": "data/meningar.json har cirka 20 meningar utan nivå. En tecknens nivå följer av kategorin: tecknet ligger i data/kategorier/<kategori>.json, och nivaer i data/omfang.json säger vilken nivå kategorin hör till. Lägg till fältet niva (1–10) på varje mening och tillåt det i valideringen i motor/mening.js (listan med kända fält). Skriv test/a9-niva.test.js. Testet larmar om en mening innehåller ett tecken som inte finns i någon kategori, eller ett tecken vars nivå är högre än meningens. Felet ska namnge meningen, tecknet och nivåerna. Om befintliga meningar använder tecken i ovrigt ska testet ha en kort, kommenterad lista med undantag. Ändra inte de meningarna. Lägg sedan till 12 nya vardagsmeningar som bara är byggda av befintliga tecken, med ansikte och huvud enligt docs/meningsformat.md. Prioritera de lägre nivåerna enligt fältet meningar i omfang.json.",
+   "klart_nar": [
+    "Varje mening i data/meningar.json har ett niva, och mening.js godtar fältet",
+    "test/a9-niva.test.js larmar för en konstruerad mening med ett tecken från en högre nivå och är grönt för datat",
+    "data/meningar.json har minst 32 meningar, och alla klarar Mening.valideraMening"
+   ],
+   "filer": [
+    "data/meningar.json",
+    "motor/mening.js",
+    "test/a9-niva.test.js",
+    "test/d1-mening.test.js"
+   ],
+   "tester": [
+    "test/a9-niva.test.js",
+    "test/d1-mening.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:17:59.344Z"
+  },
+  {
+   "id": "K-0091",
+   "titel": "F8: tre prickar med Tecknet ser fel ut i QA-arket",
+   "backlogg": [
+    "F8"
+   ],
+   "beskrivning": "Feedback via tre prickar finns i Pluggkort (app/plugg.html, med app/feedback.js och P.sparaTeckenFeedback i app/plugg.js). QA-arket motor/qa.html saknar den. Lägg till en knapp med tre prickar vid varje tecken i QA-arket. Den öppnar samma formulär, med kryssrutor för vad som är fel och en kommentar, och sparar via window.Feedback (ladda ../app/feedback.js). Ange tecken-id, receptets hash eller version, vinkel och fart som i Pluggkort. Det ska också finnas en knapp Dela feedback, som i Pluggkort. Om något i feedback.js behöver göras allmännare för QA-arket, gör det där utan att ändra beteendet i Pluggkort.",
+   "klart_nar": [
+    "motor/qa.html laddar app/feedback.js och har en tre-prickarknapp med ett tillgängligt namn per tecken",
+    "En feedback från QA-arket sparas med tecken-id, receptets version eller hash, vinkel och fart (test/f8-qa.test.js)",
+    "test/feedback.test.js är fortfarande grönt"
+   ],
+   "filer": [
+    "motor/qa.html",
+    "app/feedback.js",
+    "test/f8-qa.test.js",
+    "test/feedback.test.js"
+   ],
+   "tester": [
+    "test/f8-qa.test.js",
+    "test/feedback.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:17:59.344Z"
+  },
+  {
+   "id": "K-0092",
+   "titel": "C5/D7: överkroppen lutar, vrids och rycker på axlarna i ritningen",
+   "backlogg": [
+    "C5",
+    "D7"
+   ],
+   "beskrivning": "Motorn har Tecken.kroppVid(tl, t) och kroppAxel (motor/engine.js), och D7 lägger ett kroppsspår på meningens tidslinje vid rollbyte (motor/mening.js). Men motor/render3d.js läser inte kroppen, så figuren står still. Gör som för blinkVid och huvudLage (se test/c4-blink-rit.test.js): render3d läser kroppVid och ett valfritt val.kroppLage, lutar och vrider bålgruppen kring höften och lyfter axlarna vid axelryck, utan att händernas positioner går sönder. Låt motor/index.html skicka ett valt kroppsläge på samma sätt som huvudLage.",
+   "klart_nar": [
+    "render3d använder kroppVid och val.kroppLage. Med vrid skilt från 0 roteras bålen, och utan kroppsspår är ritningen oförändrad (test/c5-kropp-rit.test.js)",
+    "En meningstidslinje med rollbyte ger en vriden bål mitt i spannet och en neutral bål efteråt (samma test)",
+    "Snapshot-testerna är oförändrade"
+   ],
+   "filer": [
+    "motor/render3d.js",
+    "motor/index.html",
+    "test/c5-kropp-rit.test.js",
+    "test/c4-blink-rit.test.js"
+   ],
+   "tester": [
+    "test/c5-kropp-rit.test.js",
+    "test/c4-blink-rit.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:17:59.344Z"
+  },
+  {
+   "id": "K-0093",
+   "titel": "H2: logiken för sorten Bara munnen som en ren modul",
+   "backlogg": [
+    "H2"
+   ],
+   "beskrivning": "Sorten Bara munnen visar munnen i närbild, utan händer, och spelaren väljer vilket ord det är. Skapa app/baramunnen.js i samma stil som app/hemligt.js och app/viskleken.js (ren UMD-modul, slump som argument). Modulen väljer bara tecken vars recept har fältet mun (cirka 22 tecken i data/kategorier). Den bygger ett kort med det rätta ordet och tre felsvar, helst felsvar som också har mun. Den rättar ett svar, och den säger om sorten går att spela, vilket kräver minst 4 tecken med mun i urvalet.",
+   "klart_nar": [
+    "app/baramunnen.js väljer bara tecken med mun och ger 4 olika alternativ där ett är rätt (test/h2-baramunnen.test.js)",
+    "Ett urval med färre än 4 tecken med mun ger att sorten inte går att spela"
+   ],
+   "filer": [
+    "app/baramunnen.js",
+    "test/h2-baramunnen.test.js"
+   ],
+   "tester": [
+    "test/h2-baramunnen.test.js"
+   ],
+   "storlek_min": 5,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:17:59.344Z"
+  },
+  {
+   "id": "K-0094",
+   "titel": "A9: meningslistan fylls till 60",
+   "backlogg": [
+    "A9"
+   ],
+   "beskrivning": "Fortsätt efter punkten som lade nivå på meningarna i data/meningar.json. Lägg till nya vardagsmeningar tills det finns 60, som VAD HETER DU och JAG VILL HA KAFFE. De ska bara byggas av befintliga tecken i data/kategorier och fördelas på nivåerna så nära fältet meningar i nivaer i data/omfang.json som tecknen räcker till. Använd ansikte, huvud och blick enligt docs/meningsformat.md. Om en nivå inte har tecken nog, skriv det i en kommentar i testet i stället för att bryta mot nivåregeln. Skriv test/a9-meningar.test.js som kontrollerar antalet, att id är unika och fördelningen per nivå jämfört med omfang.json.",
+   "klart_nar": [
+    "data/meningar.json har 60 meningar med unika id, och alla klarar valideringen och nivåtestet",
+    "test/a9-meningar.test.js kontrollerar antalet och visar fördelningen per nivå mot omfang.json"
+   ],
+   "filer": [
+    "data/meningar.json",
+    "test/a9-meningar.test.js",
+    "test/a9-niva.test.js"
+   ],
+   "tester": [
+    "test/a9-meningar.test.js",
+    "test/a9-niva.test.js"
+   ],
+   "storlek_min": 9,
+   "svar": false,
+   "efter": [
+    "K-0090"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:17:59.344Z"
+  },
+  {
+   "id": "K-0095",
+   "titel": "F8: tre prickar med Tecknet ser fel ut i spelet",
+   "backlogg": [
+    "F8"
+   ],
+   "beskrivning": "Pluggkort (app/plugg.html) och, efter punkten om QA-arket, motor/qa.html har feedback via tre prickar med app/feedback.js. Spelet app/index.html saknar den. Lägg till en knapp med tre prickar vid tecknaren i spelvyn och samma formulär som i Pluggkort. Spara via window.Feedback med tecken-id, receptets hash eller version, nivå, tecknare, vinkel och fart. Knappen får inte avslöja svaret. Formuläret ska gå att stänga med Escape och lämna tillbaka fokus. Om index.html inte redan laddar app/feedback.js ska filen läggas till i app/sw.js.",
+   "klart_nar": [
+    "app/index.html har en tre-prickarknapp med tillgängligt namn i spelvyn, och den öppnar formuläret med kryssrutorna från F8",
+    "En feedback från spelet sparas med tecken-id, nivå och tecknare (test/f8-spel.test.js)"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sw.js",
+    "test/f8-spel.test.js"
+   ],
+   "tester": [
+    "test/f8-spel.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [
+    "K-0087",
+    "K-0091"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:17:59.344Z"
+  },
+  {
+   "id": "K-0096",
+   "titel": "M6: axe-kontroll för de nya spellägena",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "test/m6-axe.test.js kontrollerar start, spel, passa, vinnare, plugg, granska, om och klassrum. De nya lägena i app/index.html saknar kontroll: Hemligt uppdrag, Viskleken, Svara i tecken, egen tecknare och Bokstavera (om det finns), samt feedbackformuläret i spelet. Skriv test/m6-axe-lagen.test.js i samma stil, så att testet hoppas över när Playwright saknas. Kör axe på varje lägesskärm och på det öppna formuläret. Rätta de fel som axe hittar i app/index.html eller app/design.css.",
+   "klart_nar": [
+    "test/m6-axe-lagen.test.js kör axe i varje nytt läge och i feedbackformuläret, utan fel",
+    "Rättelserna ändrar inte vad testerna för lägena kontrollerar (g10-spel, g11-spel, h12-spel, k7-spel)"
+   ],
+   "filer": [
+    "test/m6-axe-lagen.test.js",
+    "app/index.html",
+    "app/design.css"
+   ],
+   "tester": [
+    "test/m6-axe-lagen.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [
+    "K-0095"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:17:59.344Z"
+  },
+  {
+   "id": "K-0097",
+   "titel": "H2: närbild på munnen utan händer i ritningen",
+   "backlogg": [
+    "H2"
+   ],
+   "beskrivning": "Sorten Bara munnen kräver att tecknaren kan visas med bara munnen i bild. Lägg till ett val i motor/render3d.js, till exempel val.baraMunnen. Kameran riktas då mot munnen med en zoom som visar mun, kinder och haka (jämför C6-närbilden och kamerans sikte runt rad 770), och händer och armar döljs, så att munnens och ansiktets rörelser fortfarande spelas. Utan valet ska ritningen vara oförändrad.",
+   "klart_nar": [
+    "Med val.baraMunnen är händerna osynliga och kameran siktar på munnen. Utan valet är allt som förut (test/h2-munnen-rit.test.js)",
+    "Snapshot-testerna är oförändrade"
+   ],
+   "filer": [
+    "motor/render3d.js",
+    "test/h2-munnen-rit.test.js"
+   ],
+   "tester": [
+    "test/h2-munnen-rit.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [
+    "K-0092"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:17:59.344Z"
+  },
+  {
+   "id": "K-0098",
+   "titel": "O5: tack till granskarna på Om-sidan, styrt av data",
+   "backlogg": [
+    "O5"
+   ],
+   "beskrivning": "Granskarna ska stå med namn i appen om de vill. Ingen granskare finns än (F1), så bygg strukturen. Skapa data/granskare.json med en tom lista och ett dokumenterat format: namn, roll och visa (true eller false). Låt app/om.html visa en avdelning med tack som bara listar granskare med visa: true. Med en tom lista ska avdelningen visa en neutral text i stället för en tom lista. Namnen ska läggas in som text, inte som HTML.",
+   "klart_nar": [
+    "om.html listar bara granskare med visa: true ur data/granskare.json, och med en tom lista syns en neutral text (test/o5-tack.test.js)",
+    "Namnen läggs in med textContent"
+   ],
+   "filer": [
+    "data/granskare.json",
+    "app/om.html",
+    "test/o5-tack.test.js",
+    "test/m6-om.test.js"
+   ],
+   "tester": [
+    "test/o5-tack.test.js",
+    "test/m6-om.test.js"
+   ],
+   "storlek_min": 5,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:17:59.344Z"
   }
  ]
 }
