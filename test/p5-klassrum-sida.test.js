@@ -172,7 +172,10 @@ test('P5-sida: ordet döljs och visas, kategorivalet skrivs till adressen', asyn
 
   await sida.check('#kategorival input[value="familj"]');
   assert.strictEqual(new URL(sida.url()).searchParams.get('kat'), 'familj,djur');
-  assert.strictEqual(await sida.textContent('#position'), `Tecken 1 av ${lista(['familj', 'djur']).length}`);
+  // L6: kategorifilen hämtas vid behov, så vänta tills listan är omräknad.
+  const vantad = `Tecken 1 av ${lista(['familj', 'djur']).length}`;
+  await sida.waitForFunction((t) => document.querySelector('#position')?.textContent === t, vantad, { timeout: 10000 }).catch(() => {});
+  assert.strictEqual(await sida.textContent('#position'), vantad);
   await sida.uncheck('#kategorival input[value="djur"]');
   assert.strictEqual(new URL(sida.url()).searchParams.get('kat'), 'familj');
 
