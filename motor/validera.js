@@ -64,6 +64,8 @@
   const RELATIONER = ['kors', 'hakning', 'flatas'];
   // B35: tvåhandsstegen (samma lista som Tecken.TVAHAND).
   const TVAHAND = T.TVAHAND || ['divergera', 'konvergera', 'studs'];
+  // B9: lägen på den andra armen, räknade ur armens pose (samma lista som Tecken.ARMLAGEN).
+  const ARMLAGEN = T.ARMLAGEN || ['överarm', 'armbåge', 'underarm', 'handled', 'handrygg'];
   const STEGFALT = {};
   for (const typ of Object.keys(STEGTYPER)) {
     STEGFALT[typ] = new Set(STEGFALT_GEMENSAMMA.concat(STEGTYPER[typ], STEGFALT_EGNA[typ] || []));
@@ -140,6 +142,7 @@
     };
     const lage = (sokvag, v) => {
       if (v === 'andra') return;
+      if (typeof v === 'string' && ARMLAGEN.indexOf(v) >= 0) return;   // B9: läge på den andra armen
       if (typeof v !== 'string' || !Object.prototype.hasOwnProperty.call(T.LAGE, v)) f(sokvag, 'okänt läge ' + visa(v));
     };
     const positivt = (sokvag, v) => {

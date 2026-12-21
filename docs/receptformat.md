@@ -115,6 +115,32 @@ tills döva granskare har godkänt dem.
 { "tempo": "lugn", "steg": [{ "typ": "upprepa", "n": 3, "krymp": 0.3, "steg": [{ "typ": "för", "hall": "ned" }] }] }
 ```
 
+## Lägen på kroppen och den andra armen (B9)
+
+Lägena används i `start.lage`, `start.kontakt`, `mot`/`kontakt` i kontaktsteg och `till` i `båge`.
+
+- **Fasta kroppslägen**: `axel` (axelns framsida) och `höft` (höftens framsida). Båda ligger på
+  samma sida som handen och speglas för vänsterhanden, som `kind` och `bröstsida`. De följer
+  figurens mått (`sattFigur`: axelbredd, bålbredd och magdjup).
+- **Lägen på den andra (passiva) armen**: `överarm`, `armbåge`, `underarm`, `handled` och
+  `handrygg`. De är inga fasta punkter utan räknas ur den andra armens pose
+  (`Tecken.armLage(namn, pose, sida)`, listan i `Tecken.ARMLAGEN`):
+  - `överarm`: mitt mellan axel och armbåge, 4 cm ut från armens axel åt det håll som ligger närmast framåt.
+  - `underarm`: mitt mellan armbåge och handled, 3,2 cm ut på samma sätt.
+  - `armbåge`: armbågsspetsen, 3 cm utanför leden på böjens utsida.
+  - `handled`: handleden (`handled` i `handGeom`).
+  - `handrygg`: handryggen (`rygg` i `handGeom`).
+
+  Högerhanden siktar på vänsterarmen. Har receptet en vänsterhand (`V` eller `hander: "båda"`)
+  används dess pose, och med egna steg (`stegV`) vid nyckelns tid, så att läget följer armen när den
+  rör sig. Utan vänsterhand ligger vänsterarmen i vila. Vänsterhandens egna lägen räknas mot
+  högerarmen i vila.
+
+```json
+{ "form": "flat", "rikt": "upp", "vrid": "in", "V": { "form": "flat", "rikt": "höger", "vrid": "ned" },
+  "start": { "lage": "neutral" }, "steg": [{ "typ": "kontakt", "mot": "underarm", "del": "flata" }] }
+```
+
 ## Tecken i följd (B13)
 
 `Tecken.kedja(recept[], val)` kompilerar flera recept till en tidslinje. Händerna går direkt

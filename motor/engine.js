@@ -94,6 +94,7 @@
     bröst: [0, 0.06, 0.105],
     bröstsida: [-0.09, 0.07, 0.1],
     mage: [0, -0.16, 0.11],
+    höft: [-0.17, -0.3, 0.06],         // B9: höftens framsida, samma sida som handen
     neutral: [-0.1, -0.02, 0.27],
     neutralmitt: [0, -0.02, 0.27],
     neutralhög: [-0.1, 0.12, 0.27],
@@ -114,6 +115,7 @@
     for (const k of ANSIKTSLAGEN) LAGE[k] = V.add(FIG.huvud, V.mul(V.sub(LAGE0[k], FIG.huvud), m.huvudSkala));
     LAGE.bröst = [0, 0.06, m.brostZ]; LAGE.bröstsida = [-0.09, 0.07, m.brostZ - 0.004]; LAGE.mage = [0, -0.16, m.mageZ];
     LAGE.axel = [-(m.axelbredd - 0.025), 0.19, 0.06];
+    LAGE.höft = [-(m.balBredd - 0.03), -0.3, m.mageZ - 0.004];
     LAGE.vila = [-m.vilaX, -0.37 * (0.4 + 0.6 * m.armSkala), 0.07];
   }
 
@@ -433,6 +435,32 @@
     if (!p) throw new Error('Okänt läge: ' + namn);
     return sida < 0 ? spegla(p) : p;
   }
+  /**
+   * B9: lägen på den andra (passiva) armen. De är inga fasta punkter utan räknas ur armens
+   * pose { W, d, n, form, phi } (som i spåren) och följer armen när den rör sig.
+   * sida är den passiva armens sida (-1 vänster, 1 höger). Ger en punkt i världen.
+   */
+  const ARMLAGEN = ['överarm', 'armbåge', 'underarm', 'handled', 'handrygg'];
+  function armLage(namn, pose, sida) {
+    if (ARMLAGEN.indexOf(namn) < 0) throw new Error('Okänt armläge: ' + namn);
+    const Sx = FIG.axel[sida > 0 ? 'H' : 'V'];
+    const { E, W } = armbage(Sx, pose.W, sida, pose.phi || 0);
+    // Punkt på armens yta mitt på ett segment, åt det håll som ligger närmast framåt.
+    const yta = (A, B, r) => {
+      const ax = V.norm(V.sub(B, A));
+      let ut = V.sub([0, 0, 1], V.mul(ax, ax[2]));
+      if (V.len(ut) < 1e-4) ut = V.sub([0, 1, 0], V.mul(ax, ax[1]));
+      return V.mad(V.lerp(A, B, 0.5), V.norm(ut), r);
+    };
+    if (namn === 'överarm') return yta(Sx, E, 0.04);
+    if (namn === 'underarm') return yta(E, W, 0.032);
+    if (namn === 'armbåge') {
+      const inat = V.add(V.norm(V.sub(Sx, E)), V.norm(V.sub(W, E)));
+      return V.len(inat) < 1e-4 ? E : V.mad(E, V.norm(inat), -0.03);   // armbågsspetsen
+    }
+    const g = handGeom(W, pose.d, pose.n, sida, pose.form || handform('flat')).delar;
+    return namn === 'handled' ? g.handled : g.rygg;
+  }
   const vek = (h, sida) => { const v = hall(h); return sida < 0 ? spegla(v) : v; };
   const sidoFlytt = (f, sida) => (sida < 0 ? spegla(f) : f);
   const kopia = (p) => {
@@ -443,7 +471,13 @@
   const iAnsiktet = (namn) => ANSIKTSLAGEN.includes(namn);
 
   /** Nyckelposer för en hand: [{t, W, d, n, form, los, mjuk}]. */
-  function byggHand(r, sida, andra) {
+  function byggHand(r, sida, andra, passiv) {
+    // B9: passiv(namn, tid) ger ett armläge (ARMLAGEN) på den andra armen vid tiden tid.
+    const punkt = (namn, tid) => {
+      if (ARMLAGEN.indexOf(namn) < 0) return lage(namn, sida);
+      if (typeof passiv !== 'function') throw new Error('Armläget ' + namn + ' kräver den andra armen');
+      return passiv(namn, tid || 0);
+    };
     // tid: nyckelns tid (sekunder efter slagets start), så att kontakt mot 'andra'
     // kan följa en rörlig vänsterhand (B10).
     const malpunkt = (s, tid) => {
@@ -455,7 +489,7 @@
         if (typeof andra !== 'function') throw new Error("Kontakt mot 'andra' kräver två händer (V eller hander: 'båda')");
         m = andra(s.andraDel || 'rygg', tid);
         if (!m) throw new Error('Okänd handdel på andra handen: ' + s.andraDel);
-      } else m = lage(s.kontakt || s.mot, sida);
+      } else m = punkt(s.kontakt || s.mot, tid);
       if (s.flytt) m = V.add(m, sidoFlytt(s.flytt, sida));
       if (s.lyft) m = V.mad(m, vek(s.lyftHall || 'fram', sida), s.lyft);
       return m;
@@ -537,7 +571,7 @@
     let nu = { W: [0, 0, 0], d: dn0[0], n: dn0[1], form: handform(r.form), los: null };
     const s0 = r.start || { lage: 'neutral' };
     if (s0.kontakt) medKontakt(nu, s0);
-    else { nu.W = lage(s0.lage || 'neutral', sida); if (s0.flytt) nu.W = V.add(nu.W, sidoFlytt(s0.flytt, sida)); if (iAnsiktet(s0.lage)) nu.ans = true; }
+    else { nu.W = punkt(s0.lage || 'neutral', 0); if (s0.flytt) nu.W = V.add(nu.W, sidoFlytt(s0.flytt, sida)); if (iAnsiktet(s0.lage)) nu.ans = true; }
 
     const nycklar = [];
     let t = 0;
@@ -689,7 +723,7 @@
           case 'båge': {           // båge: från där handen står till ett mål, buktar åt bukt
             const sb = medStandard(s, 1);
             const W0 = nu.W, bas = sb.till == null ? nu.los : null;
-            const mal = sb.till != null ? lage(sb.till, sida) : V.add(W0, V.mul(vek(sb.hall, sida), sb.langd));
+            const mal = sb.till != null ? punkt(sb.till, t + (sb.tid || 0)) : V.add(W0, V.mul(vek(sb.hall, sida), sb.langd));
             const malAns = sb.till != null ? iAnsiktet(sb.till) : !!nu.ans;
             const korda = V.sub(mal, W0), kl = V.len(korda);
             // Buktens riktning görs vinkelrät mot kordan, så att hojd blir avståndet från den raka linjen.
@@ -1304,8 +1338,12 @@
 
     // Den stilla handen byggs först, så att den rörliga kan ta kontakt med den.
     let vanNycklar = null, andra = null;
+    // B9: armlägen räknas på den andra armen. Vänsterhanden siktar på högerarmen i vila;
+    // högerhanden på vänsterarmens pose vid nyckelns tid (vila om vänsterhanden saknas).
+    const iVila = (sida) => { const v = vilaPose(sida); return Object.assign({}, v, bekvam(v, sida, 0)); };
+    let passiv = (namn) => armLage(namn, iVila(-1), -1);
     if (vanR) {
-      vanNycklar = byggHand(vanR, -1, null);
+      vanNycklar = byggHand(vanR, -1, null, (namn) => armLage(namn, iVila(1), 1));
       const vStyrka = vanR.bekvam == null ? styrka : vanR.bekvam;
       const v0 = Object.assign({}, vanNycklar[0], bekvam(vanNycklar[0], -1, vStyrka));
       if (r.hander === 'båda' && Array.isArray(r.stegV) && !r.vaxelvis) {
@@ -1317,12 +1355,14 @@
         });
         andra = (del, tid) => { const p = poseVid(vSpar, tid || 0); return handGeom(p.W, p.d, p.n, -1, p.form).delar[del]; };
         andra.pose = (tid) => poseVid(vSpar, tid || 0);     // B33: vänsterhandens riktning för relation
+        passiv = (namn, tid) => armLage(namn, poseVid(vSpar, tid || 0), -1);
       } else {
         andra = (del) => handGeom(v0.W, v0.d, v0.n, -1, v0.form).delar[del];
         andra.pose = () => v0;
+        passiv = (namn) => armLage(namn, v0, -1);
       }
     }
-    let hogNycklar = byggHand(r, 1, andra);
+    let hogNycklar = byggHand(r, 1, andra, passiv);
 
     if (r.hander === 'båda' && r.vaxelvis) {          // vänsterhanden i motfas
       const h0 = hogNycklar[0], v0 = vanNycklar[0];
@@ -1469,5 +1509,5 @@
 
   // B20: lägen som ett steg kan ta kontakt mot (alla LAGE-nycklar plus den andra handen).
   const kontaktNycklar = Object.freeze(Object.keys(LAGE).concat('andra'));
-  root.Tecken = { fingerSving, FINGERARTER, kontaktNycklar, kompilera, TEMPO: Object.keys(TEMPO), kedja, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, blinkVid, BLINK, huvudVid, frasHuvud, HUVUDLAGE, foljHuvud, kroppVid, KROPPLAGE, kroppAxel, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
+  root.Tecken = { ARMLAGEN, armLage, fingerSving, FINGERARTER, kontaktNycklar, kompilera, TEMPO: Object.keys(TEMPO), kedja, expanderaTvahand, tvahandAnalys, TVAHAND, sattFigur, poseVid, speglaPose, munVid, munform, brynVid, BRYNLAGE, blinkVid, BLINK, huvudVid, frasHuvud, HUVUDLAGE, foljHuvud, kroppVid, KROPPLAGE, kroppAxel, blickVid, BLICKLAGE, ANSIKTE, handGeom, handform, armbage, HANDFORM, MUNFORM, HAND, LAGE, FIG, V, ortho, hall };
 })(typeof window !== 'undefined' ? window : globalThis);
