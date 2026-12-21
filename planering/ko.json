@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 48,
+ "nasta_nr": 56,
  "punkter": [
   {
    "id": "K-0001",
@@ -228,6 +228,36 @@
    "commit": "697fd8a",
    "kvar": "PWA-felen om app/ritpaus.js gick inte att återskapa: filen finns redan i sw.js, och pwa.test.js är grön i den här arbetskopian. Felet kom troligen från hur spåren slogs ihop på tåget, så det bör bevakas i nästa hela körning.",
    "slut": "2026-12-21T10:13:23.972Z"
+  },
+  {
+   "id": "K-0055",
+   "titel": "Rätta röda tester efter tåg 3",
+   "backlogg": [],
+   "beskrivning": "Hela sviten är röd på grenen, så ingenting kan levereras förrän det är rättat. Var och en av de senaste punkterna var grön för sig, så felet ligger troligen i hur de samverkar. Se git log för de senaste ändringarna. Utskrift från tåget:\n\nRÖTT: 3 av 1306 föll (86 s) - M6: om.html länkar tillbaka till spelet, och index/plugg länkar inte till om.html än (test/m6-om.test.js:77:1): index.html länkar till om.html - index.html sätter .pop på turkortet och vinnarkortet (test/r10-pop.test.js:49:1): Expected values to be strictly equal: 3 !== 4 - R6: svårigheten är en radiogrupp med Lätt, Medel och Svår (test/startskarm.test.js:46:1): Expected values to be strictly equal: 2 !== 1",
+   "klart_nar": [
+    "De tester som föll är gröna",
+    "Inget test är borttaget eller avstängt för att bli grönt"
+   ],
+   "filer": [
+    "app/",
+    "motor/",
+    "data/",
+    "test/",
+    "verktyg/",
+    "docs/"
+   ],
+   "tester": [
+    "test/m6-om.test.js",
+    "test/r10-pop.test.js",
+    "test/startskarm.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": true,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "taget",
+   "skapad": "2026-12-21T10:18:33.349Z"
   },
   {
    "id": "K-0003",
@@ -1799,13 +1829,26 @@
    "efter": [
     "K-0034"
    ],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T10:06:15.297Z",
    "start": "2026-12-21T10:16:22.103Z",
    "spar": 1,
-   "modell": "opus"
+   "modell": "opus",
+   "not": "Jag har lagt till sidan app/svarast.html i samma stil som om.html. Den listar andel rätt per tecken med det svåraste först via Statistik.svarast, visar en vänlig text när statistik saknas och har en Dela-knapp som använder navigator.share med Statistik.delningstext och kopierar texten om share saknas. om.html länkar till sidan och den ligger i FILER i sw.js. test/n1-svarast.test.js laddar sidan m…",
+   "varv": 21,
+   "usd": 0.494,
+   "tokens": {
+    "in": 28,
+    "skapad": 26360,
+    "last": 301446,
+    "ut": 11135
+   },
+   "minuter": 1.4,
+   "commit": "4b5fe06",
+   "kvar": "Inget av punkten återstår. Ett test i test/m6-om.test.js faller redan innan min ändring, eftersom app/index.html länkar till om.html. Den filen har jag inte rört.",
+   "slut": "2026-12-21T10:17:48.644Z"
   },
   {
    "id": "K-0042",
@@ -1828,13 +1871,25 @@
    "storlek_min": 5,
    "svar": false,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T10:06:15.297Z",
    "start": "2026-12-21T10:16:41.676Z",
    "spar": 2,
-   "modell": "opus"
+   "modell": "opus",
+   "not": "Jag har skapat app/tycktill.js, en modul utan DOM som är byggd som feedback.js. Den exporterar FRAGOR (förståelse 1–5, tecknaren 1–5, svårighet för lätt/lagom/för svår och en fri kommentar) samt validera, spara, las och delningstext, och svaren sparas bara i mobilens localStorage. Det nya testet test/n1-tycktill.test.js täcker giltiga och ogiltiga svar, att sparade svar går att läsa och att de ko…",
+   "varv": 8,
+   "usd": 0.2053,
+   "tokens": {
+    "in": 10,
+    "skapad": 11073,
+    "last": 53828,
+    "ut": 5295
+   },
+   "minuter": 0.7,
+   "commit": "eea02cd",
+   "slut": "2026-12-21T10:17:21.692Z"
   },
   {
    "id": "K-0043",
@@ -1864,10 +1919,25 @@
     "K-0042",
     "K-0041"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:06:15.297Z"
+   "skapad": "2026-12-21T10:06:15.297Z",
+   "start": "2026-12-21T10:17:48.651Z",
+   "spar": 1,
+   "modell": "opus",
+   "not": "Jag har byggt app/tycktill.html, som visar alla frågor i FRAGOR med synliga etiketter och har knapparna Skicka/spara (sparar via tycktill.js) och Dela (delar eller kopierar svaren). Sidan är länkad från svarast.html, ligger i precachen i sw.js och har en egen axe-kontroll i m6-axe.test.js, men jag vet inte om axe-kontrollerna körde eller hoppades över för att Playwright saknas. Det nya testet n1-…",
+   "varv": 18,
+   "usd": 0.4177,
+   "tokens": {
+    "in": 16,
+    "skapad": 24203,
+    "last": 147838,
+    "ut": 9723
+   },
+   "minuter": 2,
+   "commit": "7fabcc5",
+   "slut": "2026-12-21T10:19:46.180Z"
   },
   {
    "id": "K-0044",
@@ -1891,10 +1961,25 @@
    "storlek_min": 5,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:06:15.297Z"
+   "skapad": "2026-12-21T10:06:15.297Z",
+   "start": "2026-12-21T10:17:21.694Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Figuren blinkar inte längre två gånger tätt efter varandra: i visa i motor/render3d.js står den tidsstyrda blinkningen över när spåret (Tecken.blinkVid) blinkar inom ±0,5 s, vilket kontrolleras av den nya hjälpfunktionen spaarBlinkNara. Fönstret gäller åt båda hållen, alltså också strax före en blinkning i spåret, och om val.blinkLage är satt styr den ögat och den tidsstyrda blinkningen ligger kv…",
+   "varv": 14,
+   "usd": 0.2204,
+   "tokens": {
+    "in": 18,
+    "skapad": 12330,
+    "last": 109318,
+    "ut": 4991
+   },
+   "minuter": 0.7,
+   "commit": "7921208",
+   "slut": "2026-12-21T10:18:04.552Z"
   },
   {
    "id": "K-0045",
@@ -1919,10 +2004,25 @@
    "storlek_min": 8,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T10:06:15.297Z"
+   "skapad": "2026-12-21T10:06:15.297Z",
+   "start": "2026-12-21T10:18:04.553Z",
+   "spar": 2,
+   "modell": "opus",
+   "not": "Tabellen KANSLA ligger nu i motor/engine.js och exporteras i Tecken. Den har glad, ledsen, arg, förvånad, trött och rädd, och varje känsla är en egen kombination av bryn ur BRYNLAGE, munform ur MUNFORM och huvudläge ur HUVUDLAGE; trött får halvstängda ögon (0,5) via blinkVid utan någon ny renderingskanal. Ett recept kan ange kansla och en mening kan ange den via kedja(recept, { kansla }), där rec…",
+   "varv": 28,
+   "usd": 0.6903,
+   "tokens": {
+    "in": 34,
+    "skapad": 46613,
+    "last": 622304,
+    "ut": 9642
+   },
+   "minuter": 1.3,
+   "commit": "5434e24",
+   "slut": "2026-12-21T10:19:22.487Z"
   },
   {
    "id": "K-0046",
@@ -1950,6 +2050,208 @@
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T10:06:15.297Z"
+  },
+  {
+   "id": "K-0048",
+   "titel": "H8: logiken för sorten Vad säger tecknaren? som en ren modul",
+   "backlogg": [
+    "H8"
+   ],
+   "beskrivning": "Ny modul app/vadsager.js som följer appens mönster (globalThis.VadSager och module.exports, se t.ex. app/stafett.js). Den bygger en fråga ur en mening i data/meningar.json (format i docs/meningsformat.md, frågorna från D4 finns där): rätt svenska översättning plus tre felaktiga alternativ från andra meningar, blandade, och en funktion som rättar ett svar. Slumpen ska gå att styra med ett frö eller en slumpfunktion så att testerna blir stabila. Ingen koppling till spelet i den här punkten.",
+   "klart_nar": [
+    "app/vadsager.js exporterar en funktion som ger en mening, fyra unika översättningar varav en rätt, och en rättningsfunktion",
+    "Felaktiga alternativ kommer aldrig från samma mening som den rätta",
+    "test/h8-vadsager.test.js täcker urval, unika alternativ och rättning"
+   ],
+   "filer": [
+    "app/vadsager.js",
+    "test/h8-vadsager.test.js"
+   ],
+   "tester": [
+    "test/h8-vadsager.test.js"
+   ],
+   "storlek_min": 5,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T10:18:17.072Z"
+  },
+  {
+   "id": "K-0049",
+   "titel": "I11: fyra små tecknare i rutnät 2x2 i Vilket tecken betyder ordet? i Pluggkort",
+   "backlogg": [
+    "I11"
+   ],
+   "beskrivning": "Motorn har TeckenRutnat och rutnatsRutor i motor/render3d.js (en WebGL-duk, fyra ytor). Koppla in det i Pluggkort: när riktningen är ord-till-tecken (app/pluggriktning.js, 'Vilket tecken betyder ordet?') ska app/plugg.js visa alla fyra alternativen samtidigt som fyra figurer i ett 2x2-rutnät, märkta A–D, som tecknar i loop. Svarsknapparna A–D hör ihop med rutorna. Förstoringsknappen görs i en senare punkt. Ändra inte motor/render3d.js.",
+   "klart_nar": [
+    "I ord-till-tecken-läget skapar plugg.js ett TeckenRutnat med fyra figurer i stället för fyra separata uppspelningar",
+    "Rutorna är märkta A–D och märkningen matchar svarsknapparna",
+    "test/i11-plugg.test.js kontrollerar kopplingen"
+   ],
+   "filer": [
+    "app/plugg.js",
+    "app/plugg.html",
+    "test/i11-plugg.test.js"
+   ],
+   "tester": [
+    "test/i11-plugg.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T10:18:17.072Z"
+  },
+  {
+   "id": "K-0050",
+   "titel": "D3: verb som rör sig mellan två platser i meningsformatet",
+   "backlogg": [
+    "D3"
+   ],
+   "beskrivning": "Platser i rummet finns sedan D2 i motor/mening.js (PLATSER) och pekhanden siktar på platsen. Lägg till att ett riktat verb i en mening kan ange från-plats och till-plats, så att verbets rörelse börjar vid den ena platsen och slutar vid den andra. Beskriv fälten i docs/meningsformat.md. Lägg till en exempelmening med GE i data/meningar.json om tecknet GE finns i data/tecken.json, annars ett annat befintligt verb. Ändra inte motor/engine.js.",
+   "klart_nar": [
+    "En mening kan ange från- och till-plats för ett verb, och tidslinjen i motor/mening.js flyttar handen från den ena platsen till den andra",
+    "Okänd plats ger ett tydligt fel",
+    "test/d3-verb.test.js täcker riktning och felfallet"
+   ],
+   "filer": [
+    "motor/mening.js",
+    "docs/meningsformat.md",
+    "data/meningar.json",
+    "test/d3-verb.test.js"
+   ],
+   "tester": [
+    "test/d3-verb.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T10:18:17.072Z"
+  },
+  {
+   "id": "K-0051",
+   "titel": "H9: logiken för sorten Fråga eller inte? som en ren modul",
+   "backlogg": [
+    "H9"
+   ],
+   "beskrivning": "Ny modul app/fragaellerinte.js (appens mönster, som app/stafett.js). Den väljer ett tecken och slumpar om det visas med frågeansikte eller neutralt ansikte, och ger det spår för ansikte som motor/mening.js använder (se docs/meningsformat.md), samt rättar svaret ja/nej. Slumpen ska gå att styra i tester. Ingen koppling till spelet i den här punkten.",
+   "klart_nar": [
+    "Modulen ger ett tecken, om det är en fråga, och ett ansiktsspår i meningsformatet",
+    "Rättningen ger rätt för ja vid frågeansikte och nej vid neutralt",
+    "test/h9-fraga.test.js täcker båda fallen"
+   ],
+   "filer": [
+    "app/fragaellerinte.js",
+    "test/h9-fraga.test.js"
+   ],
+   "tester": [
+    "test/h9-fraga.test.js"
+   ],
+   "storlek_min": 5,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T10:18:17.072Z"
+  },
+  {
+   "id": "K-0052",
+   "titel": "H8: Vad säger tecknaren? går att välja och spela i spelet",
+   "backlogg": [
+    "H8"
+   ],
+   "beskrivning": "Koppla in app/vadsager.js i spelet på samma sätt som Udda fågeln och Stafett kopplades in (se app/sorter.js och app/index.html, test/h3-spel.test.js som förebild). Tecknaren spelar upp hela meningen med motor/mening.js och spelaren väljer bland fyra översättningar. Lägg till app/vadsager.js i app/sw.js.",
+   "klart_nar": [
+    "Sorten Vad säger tecknaren? finns i sorter.js och går att välja i index.html",
+    "En runda spelar upp en mening och visar fyra översättningar som rättas",
+    "app/vadsager.js finns i FILER i app/sw.js",
+    "test/h8-spel.test.js täcker kopplingen"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sorter.js",
+    "app/sw.js",
+    "test/h8-spel.test.js"
+   ],
+   "tester": [
+    "test/h8-spel.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0048"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T10:18:17.072Z"
+  },
+  {
+   "id": "K-0053",
+   "titel": "J3: låsikon för låsta kategorier",
+   "backlogg": [
+    "J3"
+   ],
+   "beskrivning": "Pluggkort visar ikonen automatiskt om app/ikoner.js har en ikon som heter 'las', men den saknas, så låsta kort visar bara texten Låst. Lägg till en låsikon i samma stil som de andra ikonerna i app/ikoner.js och täck den i test/ikoner.test.js.",
+   "klart_nar": [
+    "app/ikoner.js har ikonen 'las' i samma format som övriga ikoner",
+    "test/ikoner.test.js kontrollerar att ikonen finns"
+   ],
+   "filer": [
+    "app/ikoner.js",
+    "test/ikoner.test.js"
+   ],
+   "tester": [
+    "test/ikoner.test.js"
+   ],
+   "storlek_min": 3,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T10:18:17.072Z"
+  },
+  {
+   "id": "K-0054",
+   "titel": "H10: Pussla meningen går att välja och spela i spelet",
+   "backlogg": [
+    "H10"
+   ],
+   "beskrivning": "Koppla in app/pussla.js (från K-0046) i spelet på samma sätt som andra sorter i app/sorter.js och app/index.html. Spelaren ser meningen tecknas och lägger tecknen i rätt ordning med knappar som går att använda med tangentbord. Lägg till app/pussla.js i app/sw.js.",
+   "klart_nar": [
+    "Sorten Pussla meningen går att välja i index.html",
+    "Spelaren kan ordna tecknen och få rätt eller fel",
+    "app/pussla.js finns i FILER i app/sw.js",
+    "test/h10-spel.test.js täcker kopplingen"
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sorter.js",
+    "app/sw.js",
+    "test/h10-spel.test.js"
+   ],
+   "tester": [
+    "test/h10-spel.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0046",
+    "K-0052"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T10:18:17.072Z"
   }
  ]
 }

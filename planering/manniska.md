@@ -116,3 +116,80 @@ K-0024 levererade meningsformatet i motor/mening.js och data/meningar.json, med 
 Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D1 status Klar --orsak "…"
 
 **Svar:**
+
+## M-012: Förslag: markera G4 som klar
+
+- Från: projektledaren, 2026-12-21 10:18
+- Gäller: G4
+
+K-0035 och K-0036 levererade Stafett som modul och som läge i spelet.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera G4 status Klar --orsak "…"
+
+**Svar:**
+
+## M-013: Förslag: markera H3 som klar
+
+- Från: projektledaren, 2026-12-21 10:18
+- Gäller: H3
+
+Udda fågeln finns som logik och går att spela (K-0029, test/h3-spel.test.js).
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera H3 status Klar --orsak "…"
+
+**Svar:**
+
+## M-014: Förslag: markera D4 som klar
+
+- Från: projektledaren, 2026-12-21 10:18
+- Gäller: D4
+
+K-0037 levererade tio frågemeningar med rätt ansikte (test/d4-fragor.test.js).
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D4 status Klar --orsak "…"
+
+**Svar:**
+
+## M-015: Förslag: markera D2 som klar
+
+- Från: projektledaren, 2026-12-21 10:18
+- Gäller: D2
+
+K-0038 och K-0039: platser i meningsformatet och pekhanden hittar dit.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera D2 status Klar --orsak "…"
+
+**Svar:**
+
+## M-016: Förslag: markera B9 som klar
+
+- Från: projektledaren, 2026-12-21 10:18
+- Gäller: B9
+
+K-0032 levererade överarm, underarm, handled, armbåge, handrygg, axel och höft.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera B9 status Klar --orsak "…"
+
+**Svar:**
+
+## M-017: Förslag: markera G9 som klar
+
+- Från: projektledaren, 2026-12-21 10:18
+- Gäller: G9
+
+K-0033 levererade Dagens tecken på vinnarskärmen.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera G9 status Klar --orsak "…"
+
+**Svar:**
+
+## M-018: Förslag: markera J3 som klar
+
+- Från: projektledaren, 2026-12-21 10:18
+- Gäller: J3
+
+K-0030 levererade räknaren och upplåsningen med Node-tester. Bara låsikonen återstår och ligger som egen punkt.
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera J3 status Klar --orsak "…"
+
+**Svar:**
