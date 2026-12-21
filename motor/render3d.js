@@ -687,7 +687,8 @@ export class TeckenScen {
   /**
    * Rita poserna {H, V}. val: vy (grader), zoom, sikte [x,y,z], helfigur,
    * bryn (lyft som tal), brynLage ({lyft, ihop} från Tecken.brynVid), brynIhop, mun (munform), blink,
-   * huvudLage ({nick, vrid, luta, fram} från Tecken.huvudVid), blickLage ({x, y} från Tecken.blickVid).
+   * huvudLage ({nick, vrid, luta, fram} från Tecken.huvudVid), blickLage ({x, y} från Tecken.blickVid),
+   * blinkLage (0–1 från Tecken.blinkVid).
    */
   visaPoser(poser, val = {}) {
     this._hand(this.H, poser.H, 1);
@@ -696,8 +697,11 @@ export class TeckenScen {
     // C3: blicken flyttar pupill och blänk inom ögonvitan, högst cirka 0,004 m.
     const bk = val.blickLage || { x: 0, y: 0 }, steg = 0.004 * (this.L.ansikte.oga || 1);
     const bx = Math.max(-1, Math.min(1, bk.x || 0)) * (val.spegel ? -1 : 1), by = Math.max(-1, Math.min(1, bk.y || 0));
+    // C4: blinkLage (0 öppet, 1 stängt) från Tecken.blinkVid eller val. Vid 0 ändras ingenting.
+    const st = Math.max(0, Math.min(1, val.blinkLage || 0));
     a.ogon.forEach(([oga, blank, pupill]) => {
-      oga.scale.y = 1 - 0.88 * blink; blank.visible = blink < 0.5;
+      oga.scale.y = (1 - 0.88 * blink) * (1 - 0.95 * st); blank.visible = blink < 0.5 && st < 0.5;
+      if (pupill) pupill.visible = st < 0.9;
       for (const m of [pupill, blank]) {
         if (!m || !m.userData.bas) continue;
         m.position.x = m.userData.bas.x + bx * steg;
@@ -751,7 +755,9 @@ export class TeckenScen {
     // C3: val.blickLage går före spåret, som brynLage. Speglingen vänds i visaPoser.
     if (huvudLage) blickPose.huvud = tl.huvud ? T.huvudVid(tl.huvud, t) : null;
     const blickLage = tl.blick && T.blickVid ? T.blickVid(tl.blick, t, blickPose) : null;
-    this.visaPoser({ H, V: Vp }, Object.assign({ blink, mun, brynLage, huvudLage, blickLage }, val));
+    // C4: val.blinkLage går före spåret, som blickLage.
+    const blinkLage = T.blinkVid ? T.blinkVid(tl, t) : 0;
+    this.visaPoser({ H, V: Vp }, Object.assign({ blink, mun, brynLage, huvudLage, blickLage, blinkLage }, val));
   }
   /** Figuren i vila, för porträtt och provning av kläder. */
   visaVila(val = {}) {
