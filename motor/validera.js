@@ -419,7 +419,9 @@
   }
 
   // F3: granskningsstatus per tecken. Status hålls skild från receptet och sätts av granskare.
-  const STATUSAR = ['utkast', 'granskat', 'godkant'];
+  const STATUSAR = ['utkast', 'granskat', 'godkant', 'underkant'];
+  // F2: besluten som kan stå i historiken för ett tecken.
+  const BESLUT = ['godkant', 'underkant', 'omgranskning', 'mun-ok', 'mun-underkant'];
   const ISODATUM = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
   const egen = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const ejTom = (x) => typeof x === 'string' && x.trim().length > 0;
@@ -451,18 +453,43 @@
         if (!giltigtDatum(p.datum)) f('datum', 'måste vara ett datum ÅÅÅÅ-MM-DD för ' + p.status + ', fick ' + visa(p.datum));
       }
       if (egen(p, 'kommentar') && typeof p.kommentar !== 'string') f('kommentar', 'måste vara en sträng, fick ' + visa(p.kommentar));
+      else if (p.status === 'underkant' && !ejTom(p.kommentar)) f('kommentar', 'måste anges för underkant');
+      // F2: valfria fält. Poster utan dem är fortfarande giltiga.
+      if (egen(p, 'omgranskas') && !ejTom(p.omgranskas)) f('omgranskas', 'måste vara granskarens namn, fick ' + visa(p.omgranskas));
+      if (egen(p, 'mun')) {
+        const m = p.mun;
+        if (!m || typeof m !== 'object' || ARRAYFORM(m)) f('mun', 'måste vara ett objekt { ok, kommentar }, fick ' + visa(m));
+        else {
+          if (typeof m.ok !== 'boolean') f('mun.ok', 'måste vara true eller false, fick ' + visa(m.ok));
+          if (egen(m, 'kommentar') && typeof m.kommentar !== 'string') f('mun.kommentar', 'måste vara en sträng, fick ' + visa(m.kommentar));
+          else if (m.ok === false && !ejTom(m.kommentar)) f('mun.kommentar', 'måste anges när munnen inte är ok');
+          if (egen(m, 'av') && !ejTom(m.av)) f('mun.av', 'måste vara ett namn, fick ' + visa(m.av));
+          if (egen(m, 'datum') && !giltigtDatum(m.datum)) f('mun.datum', 'måste vara ett datum ÅÅÅÅ-MM-DD, fick ' + visa(m.datum));
+        }
+      }
+      if (egen(p, 'historik')) {
+        if (!ARRAYFORM(p.historik)) f('historik', 'måste vara en lista, fick ' + visa(p.historik));
+        else p.historik.forEach((h, i) => {
+          const hf = (falt, text) => f('historik[' + i + ']' + (falt ? '.' + falt : ''), text);
+          if (!h || typeof h !== 'object' || ARRAYFORM(h)) return hf('', 'måste vara ett objekt');
+          if (!ejTom(h.vem)) hf('vem', 'måste anges, fick ' + visa(h.vem));
+          if (!giltigtDatum(h.nar)) hf('nar', 'måste vara ett datum ÅÅÅÅ-MM-DD, fick ' + visa(h.nar));
+          if (typeof h.beslut !== 'string' || BESLUT.indexOf(h.beslut) < 0) hf('beslut', 'okänt beslut ' + visa(h.beslut) + ' (tillåtna: ' + BESLUT.join(', ') + ')');
+          if (egen(h, 'kommentar') && typeof h.kommentar !== 'string') hf('kommentar', 'måste vara en sträng, fick ' + visa(h.kommentar));
+        });
+      }
     }
     return fel;
   }
 
   // Etiketten som visas på tecknet, t.ex. 'Utkast, maskinomvandlat, ogranskat'.
-  const ETIKETT = { utkast: 'Utkast, maskinomvandlat, ogranskat', granskat: 'Granskat – inte godkänt än', godkant: 'Godkänt' };
+  const ETIKETT = { utkast: 'Utkast, maskinomvandlat, ogranskat', granskat: 'Granskat – inte godkänt än', godkant: 'Godkänt', underkant: 'Underkänt – behöver ändras' };
   function statusEtikett(granskning, id) {
     const p = granskning && granskning.tecken && egen(granskning.tecken, id) ? granskning.tecken[id] : null;
     return p && egen(ETIKETT, p.status) ? ETIKETT[p.status] : ETIKETT.utkast;
   }
 
-  const api = { valideraGranskning, statusEtikett, STATUSAR, valideraRecept, valideraReceptFull, valideraAlla, delaUpp, felText, varningText, STEGTYPER: Object.keys(STEGTYPER), DELAR: DELAR.slice(), MAXTID, RECEPTFALT: [...RECEPTFALT] };
+  const api = { valideraGranskning, statusEtikett, STATUSAR, BESLUT, valideraRecept, valideraReceptFull, valideraAlla, delaUpp, felText, varningText, STEGTYPER: Object.keys(STEGTYPER), DELAR: DELAR.slice(), MAXTID, RECEPTFALT: [...RECEPTFALT] };
   root.ReceptValidering = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

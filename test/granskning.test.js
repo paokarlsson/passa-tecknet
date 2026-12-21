@@ -122,6 +122,60 @@ test('utkast kräver inte av eller datum, men kommentar måste vara text', () =>
   assert.match(fel[0], /^hej: granskning\.kommentar: måste vara en sträng/);
 });
 
+// F2: status underkant och de valfria fälten mun, historik och omgranskas.
+test('F2: underkant kräver av, datum och kommentar', () => {
+  const g = kopia();
+  g.tecken.hej = { status: 'underkant', av: 'Granskare A', datum: '2026-12-01', kommentar: 'Fel handform' };
+  assert.deepStrictEqual(V.valideraGranskning(g, recept), []);
+  g.tecken.hej = { status: 'underkant', av: 'Granskare A', datum: '2026-12-01', kommentar: '' };
+  g.tecken.tack = { status: 'underkant', av: null, datum: null, kommentar: 'x' };
+  const fel = V.valideraGranskning(g, recept);
+  assert.ok(fel.some((f) => f.startsWith('hej: granskning.kommentar')), fel.join('\n'));
+  assert.ok(fel.some((f) => f.startsWith('tack: granskning.av')), fel.join('\n'));
+  assert.ok(fel.some((f) => f.startsWith('tack: granskning.datum')), fel.join('\n'));
+});
+
+test('F2: mun, historik och omgranskas godtas, poster utan dem är fortfarande giltiga', () => {
+  const g = kopia();
+  g.tecken.hej = {
+    status: 'granskat', av: 'A', datum: '2026-12-02', kommentar: 'Fel handform', omgranskas: 'A',
+    mun: { ok: false, kommentar: 'Rundad mun', av: 'A', datum: '2026-12-01' },
+    historik: [
+      { vem: 'A', nar: '2026-12-01', beslut: 'underkant', kommentar: 'Fel handform' },
+      { vem: 'B', nar: '2026-12-02', beslut: 'omgranskning' },
+    ],
+  };
+  g.tecken.tack.mun = { ok: true };
+  g.tecken.bil.historik = [];
+  assert.deepStrictEqual(V.valideraGranskning(g, recept), []);
+  assert.deepStrictEqual(V.valideraGranskning(granskning, recept), []);
+});
+
+test('F2: fel typer i mun, historik och omgranskas avvisas', () => {
+  const fall = [
+    [{ mun: 'ok' }, 'granskning.mun:'],
+    [{ mun: [] }, 'granskning.mun:'],
+    [{ mun: { ok: 'ja' } }, 'granskning.mun.ok'],
+    [{ mun: { ok: false } }, 'granskning.mun.kommentar'],
+    [{ mun: { ok: true, kommentar: 3 } }, 'granskning.mun.kommentar'],
+    [{ mun: { ok: true, datum: '2026-1-1' } }, 'granskning.mun.datum'],
+    [{ mun: { ok: true, av: '' } }, 'granskning.mun.av'],
+    [{ historik: {} }, 'granskning.historik:'],
+    [{ historik: [null] }, 'granskning.historik[0]:'],
+    [{ historik: [{ vem: '', nar: '2026-12-01', beslut: 'godkant' }] }, 'granskning.historik[0].vem'],
+    [{ historik: [{ vem: 'A', nar: 'igår', beslut: 'godkant' }] }, 'granskning.historik[0].nar'],
+    [{ historik: [{ vem: 'A', nar: '2026-12-01', beslut: 'klar' }] }, 'granskning.historik[0].beslut'],
+    [{ historik: [{ vem: 'A', nar: '2026-12-01', beslut: 'godkant', kommentar: 1 }] }, 'granskning.historik[0].kommentar'],
+    [{ omgranskas: '' }, 'granskning.omgranskas'],
+  ];
+  for (const [extra, start] of fall) {
+    const g = kopia();
+    Object.assign(g.tecken.hej, extra);
+    const fel = V.valideraGranskning(g, recept);
+    assert.ok(fel.some((f) => f.startsWith('hej: ' + start)), JSON.stringify(extra) + ': ' + fel.join('\n'));
+  }
+});
+
 // E4 (sprint 65): de tolv nya tecknen i Hemma, skola och jobb och Vardagsverb är ogranskade
 // utkast med lexikonlänk (lex) och en rad med SU-källa i data/lexikon/urval.csv.
 test('E4 (sprint 65): nya tecken är utkast med lexikon-id i urval.csv', () => {
