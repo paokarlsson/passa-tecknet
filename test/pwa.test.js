@@ -95,7 +95,7 @@ test('bygget stämplar GITHUB_SHA som VERSION i sw.js', () => {
     const sw = fs.readFileSync(path.join(ut, 'sw.js'), 'utf8');
     assert.ok(sw.includes("const VERSION = 'abcdef1';"));
     assert.ok(fs.existsSync(path.join(ut, 'manifest.webmanifest')));
-    assert.ok(fs.readFileSync(path.join(ut, 'index.html'), 'utf8').includes('<span id="version">abcdef1</span>'));
+    assert.ok(fs.readFileSync(path.join(ut, 'om.html'), 'utf8').includes('<span id="version">abcdef1</span>'));
     // Källfilen ska vara orörd.
     assert.ok(fs.readFileSync(path.join(APP, 'sw.js'), 'utf8').includes("const VERSION = 'utv';"));
   } finally {
@@ -131,9 +131,9 @@ test('bygget utan GITHUB_SHA ger en annan versionsnyckel än källfilens', () =>
   }
 });
 
-test('I8: alla skript som plugg.html laddar (även pluggniva.js) ligger i precachen', () => {
+test('I8: alla skript som plugg.html laddar ligger i precachen', () => {
   const skript = skriptI(fs.readFileSync(path.join(APP, 'plugg.html'), 'utf8'));
-  assert.ok(skript.some((p) => p.endsWith('pluggniva.js')));
+  assert.ok(skript.some((p) => p.endsWith('plugg.js')));
   for (const p of skript) assert.ok(precache.has(p), `inte precachad: ${path.relative(ROT, p)}`);
 });
 

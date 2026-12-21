@@ -38,7 +38,8 @@ test('roten innehåller spelet och laddar motorn med ./', () => {
   const html = fs.readFileSync(path.join(UT, 'index.html'), 'utf8');
   assert.ok(!/\.\.\/(motor|data|docs)\//.test(html), 'kvar ../ i rotens index.html');
   assert.ok(!fs.existsSync(path.join(UT, 'planering')), 'planeringen ska inte deployas');
-  assert.ok(html.includes('<span id="version">1234567</span>'));
+  const om = fs.readFileSync(path.join(UT, 'om.html'), 'utf8');
+  assert.ok(om.includes('<span id="version">1234567</span>'));
 });
 
 test('rotens sw.js är stämplad och alla FILER finns på disk', () => {

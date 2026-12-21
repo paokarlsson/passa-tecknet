@@ -49,7 +49,7 @@ main.ovar #kortinstruktion{margin-top:0}
 main.ovar #valj,main.ovar #nastakort{margin-top:var(--s-2)}
 main.ovar .knapprad#alternativ{margin:var(--s-2) 0 0}
 main.ovar .pill{margin-top:var(--s-2)}
-#ingress[hidden],#kategoriform[hidden],#plugg-niva[hidden]{display:none}
+#ingress[hidden],#kategoriform[hidden]{display:none}
 .tecknamn{font-size:var(--t-4);font-weight:700;text-align:center;margin:var(--s-3) 0}
 #kortinfo{text-align:center;font-size:var(--t-1);margin:0 0 var(--s-3)}
 .knapprad{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:var(--s-3) 0}
@@ -105,13 +105,8 @@ main.ovar .pill{margin-top:var(--s-2)}
 #feedbackDialog textarea{width:100%;min-height:5rem;font:inherit;margin-top:var(--s-1)}
 #feedbackDialog .knapprad{grid-template-columns:1fr 1fr}
 #feedback-stang{grid-column:1/-1}
-/* J3: räknaren överst och låsta ämneskort. */
+/* J3: räknaren överst. */
 #sitter-raknare{font-weight:700;font-size:var(--t-2);margin:0 0 var(--s-2)}
-.amneskort.last{opacity:.7}
-.amneskort.last label{cursor:not-allowed}
-.lasmarke{display:inline-flex;align-items:center;gap:var(--s-1);font-size:var(--t-1);font-weight:700;color:var(--text-2)}
-.lasmarke[hidden]{display:none}
-.lasmarke svg{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -126,7 +121,6 @@ main.ovar .pill{margin-top:var(--s-2)}
   </header>
   <!-- J3: räknaren för tecken som sitter (låda 2+). Uppdateras efter varje svar. -->
   <p id="sitter-raknare" role="status" aria-live="polite"></p>
-  <p id="plugg-niva" aria-live="polite"></p>
   <p class="ingress" id="ingress">Plugga tecken på egen hand. Välj ämnen, se hur många tecken som sitter, är på tur och är nya, och öva 20 kort i taget.</p>
   <p id="laddfel" role="alert" hidden>Tecknen gick inte att läsa in. Ladda om sidan.</p>
   <form id="kategoriform" onsubmit="return false">
@@ -243,7 +237,6 @@ main.ovar .pill{margin-top:var(--s-2)}
 <script src="./installningar.js"></script>
 <script src="./kort.js"></script>
 <script src="./spel.js"></script>
-<script src="./pluggniva.js"></script>
 <script src="./pluggriktning.js"></script>
 <script src="./feedback.js"></script>
 <script src="./plugg.js"></script>
@@ -550,7 +543,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     // Räknas om när fler ämnen har hämtats (recept fylls på).
     let receptKat = P.receptMedKategori(recept, omfang);
     const sparat = pl.sparat;
-    // I8: varje tecken får nivågrupp (Lätt, Medel, Svår) som i spelet (G12). Ingen nivåväljare.
+    // Varje tecken får nivågrupp (Lätt, Medel, Svår) som i spelet (G12). Den styr bara ordningen.
     // L6: ämneslistan och tecknen byggs ur omfang.json, så recepten behövs inte för att räkna.
     const tecken = P.teckenMedNiva(pl.teckenKarta, omfang);
     /** K8: kortets kategori (id i omfang.json), för personens situation. */
@@ -562,7 +555,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     const kategorier = pl.kategorier;
     // Första besöket: alla ämnen är ikryssade tills man ändrar något (P.starta).
     const valda = pl.valda; // sparat.valda följer med när korten sparas
-    /** L6: hämtar recepten för valda och öppna ämnen som ännu inte är laddade, och ritar om. */
+    /** L6: hämtar recepten för valda ämnen som ännu inte är laddade, och ritar om. */
     function laddaMer() {
       if (!aktiva().some((k) => !pl.laddad(k))) return Promise.resolve();
       return pl.laddaAktiva().then(() => { receptKat = P.receptMedKategori(recept, omfang); visa(); }, () => {
@@ -572,33 +565,11 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
 
     const falt = $('kategorier');
     const rader = {};
-    // J3: låsta ämnen. oppna är kategorierna som oppnaKategorier släpper (uppdateras i visa()).
-    const kortRad = {}, kryss = {}, lasMarken = {};
-    let oppna = new Set(P.oppnaKategorier(tecken, sparat.lador, kategorier));
-    /** J3: valda ämnen som också är upplåsta. Låsta ämnen övas aldrig. */
-    const aktiva = () => kategorier.filter((k) => valda.has(k) && oppna.has(k));
+    const aktiva = () => kategorier.filter((k) => valda.has(k));
     /** J3: texten i räknaren, till exempel '12 tecken sitter'. */
     const sitterText = (n) => `${n} tecken sitter`;
     function visaSitter() {
       $('sitter-raknare').textContent = sitterText(P.antalSomSitter(sparat.lador, tecken));
-    }
-    /** J3: låser eller låser upp ämneskorten efter oppnaKategorier. */
-    function visaLas() {
-      oppna = new Set(P.oppnaKategorier(tecken, sparat.lador, kategorier));
-      kategorier.forEach((kat, i) => {
-        const last = !oppna.has(kat);
-        const box = kryss[kat];
-        box.disabled = last;
-        box.checked = !last && valda.has(kat);
-        kortRad[kat].classList.toggle('last', last);
-        lasMarken[kat].hidden = !last;
-        if (last) {
-          const forra = namn[kategorier[i - 1]] || kategorier[i - 1];
-          box.setAttribute('aria-label', `${namn[kat] || kat}, låst. Öppnas när mer än hälften av tecknen i ${forra} sitter.`);
-        } else {
-          box.removeAttribute('aria-label');
-        }
-      });
     }
     for (const kat of kategorier) {
       // R8: varje ämne är ett vitt kort med kontur och tre chips (sitter, på tur, nya).
@@ -608,14 +579,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       const box = document.createElement('input');
       box.type = 'checkbox'; box.name = 'kategori'; box.value = kat; box.checked = valda.has(kat);
       const text = document.createElement('span');
-      // J3: låsmärket syns bara på låsta kort. Låsikonen från ikoner.js används om den finns.
-      const las = document.createElement('span');
-      las.className = 'lasmarke'; las.hidden = true; las.setAttribute('aria-hidden', 'true');
-      const I = window.Ikoner;
-      las.innerHTML = I && I.namn && I.namn.includes('las') ? I.svg('las') : '';
-      las.append('Låst');
-      lab.append(box, text, las);
-      kortRad[kat] = rad; kryss[kat] = box; lasMarken[kat] = las;
+      lab.append(box, text);
       // F4: varje tecken som är utkast får märket och lexikonlänken.
       const det = document.createElement('details');
       const sum = document.createElement('summary');
@@ -659,7 +623,6 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       text.textContent = namn[kat] || kat;
       rader[kat] = chips;
       box.addEventListener('change', () => {
-        if (box.disabled) return; // J3: låsta ämnen går inte att välja
         if (box.checked) valda.add(kat); else valda.delete(kat);
         sparat.valda = kategorier.filter((k) => valda.has(k));
         spara(sparat);
@@ -669,11 +632,8 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     }
 
     function visa() {
-      $('plugg-niva').textContent = P.nivaRad(sparat.lador, tecken);
       visaSitter();
-      visaLas();
-      // Nya kort tas bara från nuvarande nivå; kort som redan finns räknas oavsett nivå.
-      const r = P.raknaPerKategori(P.ovningsTecken(sparat.lador, tecken), sparat.lador, Date.now());
+      const r = P.raknaPerKategori(tecken, sparat.lador, Date.now());
       let paTur = 0, nya = 0;
       for (const kat of kategorier) {
         r[kat] = r[kat] || { sitter: 0, paTur: 0, nya: 0 };
@@ -685,13 +645,12 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
           el.textContent = c.text;
           chips.append(el, ' ');
         }
-        if (valda.has(kat) && oppna.has(kat)) { paTur += r[kat].paTur; nya += r[kat].nya; }
+        if (valda.has(kat)) { paTur += r[kat].paTur; nya += r[kat].nya; }
       }
       $('summa').textContent = aktiva().length
         ? `Valt: ${paTur} på tur och ${nya} nya.`
         : 'Kryssa i minst ett ämne.';
       visaStart();
-      laddaMer(); // L6: ett ämne som just öppnats och är valt hämtas
     }
 
     // --- Övningen (I6): omgång om högst 20 kort, paus efter 20, Öva ändå när inget är på tur. ---
@@ -703,7 +662,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     let bokfort = false; // I9: svaret på aktuellt kort är redan inlagt i lådschemat
     let riktning = R.TECKEN_ORD; // I2: varannat kort åt vardera hållet
     // L6: bara tecken i ämnen vars recept är hämtade kan övas.
-    const valdaTecken = () => P.ovningsTecken(sparat.lador, tecken).filter((t) => valda.has(t.kategori) && oppna.has(t.kategori) && pl.laddad(t.kategori));
+    const valdaTecken = () => P.lattaForst(tecken).filter((t) => valda.has(t.kategori) && pl.laddad(t.kategori));
     const allaKort = (nu) => P.kortForTecken(valdaTecken(), sparat.lador, nu);
     const paTurNu = (nu) => P.omgang(allaKort(nu), nu, aktiva());
 
@@ -712,7 +671,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       if (id === 'kortvy') { vackRitning(); vackRutnat(); } // L5: kortet syns igen, figuren ritas
       // R8: övningskortet och pausen är en egen vy: ämneslistan döljs medan man övar.
       const ovar = id !== 'startvy';
-      for (const v of ['ingress', 'kategoriform', 'plugg-niva']) $(v).hidden = ovar;
+      for (const v of ['ingress', 'kategoriform']) $(v).hidden = ovar;
       $('plugg').classList.toggle('ovar', ovar);
       if (ovar && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
     }
