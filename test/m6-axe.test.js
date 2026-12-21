@@ -31,6 +31,7 @@ const KANDA_FEL = {
   om: [],
   svarast: [],
   personer: [],
+  granska: [],
 };
 
 const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
@@ -200,6 +201,72 @@ for (const s of OVRIGA) {
     await sida.context().close();
   });
 }
+
+// K-0074: granskningsläget. Ett underkänt tecken läggs i localStorage så att listan
+// "Underkända tecken att granska om" har en knapp, som sedan öppnar tecknet med kommentarsfältet.
+test('M6: granska.html (listan och ett öppet tecken) klarar axe och går att använda med tangentbord', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida();
+  const recept = JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'tecken.json'), 'utf8'));
+  const tecken = recept.tecken && typeof recept.tecken === 'object' && !Array.isArray(recept.tecken) ? recept.tecken : recept;
+  const forsta = Object.keys(tecken).find((k) => !k.startsWith('_') && !k.startsWith('$'));
+  await sida.addInitScript((id) => {
+    const g = { version: 1, tecken: {} };
+    g.tecken[id] = { status: 'underkant', av: 'Testgranskare', datum: '2026-01-01', kommentar: 'Handformen ser fel ut' };
+    localStorage.setItem('passa-tecknet-granskning', JSON.stringify(g));
+    localStorage.setItem('passa-tecknet-granskare', 'Testgranskare');
+  }, forsta);
+  await sida.goto(bas + '/app/granska.html');
+  await sida.waitForSelector('body[data-klar="ja"]', { timeout: 8000 });
+  await sida.waitForTimeout(400);
+
+  // Knapparna och kommentarsfältet har tillgängliga namn.
+  for (const [roll, namn] of [['button', 'Godkänn'], ['button', 'Underkänn'], ['textbox', /Kommentar \(krävs/]]) {
+    assert.strictEqual(await sida.getByRole(roll, { name: namn, exact: typeof namn === 'string' }).count(), 1, `saknar ${roll} med namnet ${namn}`);
+  }
+  const knappar = await sida.locator('#granska button').all();
+  for (const k of knappar) {
+    const namn = (await k.evaluate((el) => (el.getAttribute('aria-label') || el.textContent || '').trim()));
+    assert.ok(namn, 'en knapp i granska.html saknar namn');
+  }
+
+  // Listan med underkända tecken visas.
+  assert.ok((await sida.locator('#omgranskning button').count()) >= 1, 'listan över underkända tecken är tom');
+  await korAxe(sida, 'granska');
+
+  // Öppna tecknet från listan: fokus hamnar i kommentarsfältet.
+  await sida.locator('#omgranskning button').first().click();
+  await sida.waitForTimeout(300);
+  assert.strictEqual(await sida.evaluate(() => document.activeElement.id), 'kommentar');
+  await korAxe(sida, 'granska');
+
+  // Tangentbord: från kommentaren når Tab Godkänn och sedan Underkänn.
+  const ordning = [];
+  for (let i = 0; i < 2; i++) {
+    await sida.keyboard.press('Tab');
+    ordning.push(await sida.evaluate(() => document.activeElement.id));
+  }
+  assert.deepStrictEqual(ordning, ['godkann', 'underkann'], 'Tab-ordningen kommentar → Godkänn → Underkänn');
+  // Från början av sidan nås kommentarsfältet med Tab, före besluten.
+  await sida.evaluate(() => document.activeElement.blur());
+  await sida.locator('#namn').focus();
+  const sett = [];
+  for (let i = 0; i < 20 && !sett.includes('underkann'); i++) {
+    await sida.keyboard.press('Tab');
+    sett.push(await sida.evaluate(() => document.activeElement.id));
+  }
+  const iK = sett.indexOf('kommentar'), iG = sett.indexOf('godkann'), iU = sett.indexOf('underkann');
+  assert.ok(iK >= 0 && iK < iG && iG < iU, `Tab-ordningen från namnet: ${sett.join(', ')}`);
+  // Underkänn med kommentar via tangentbord fungerar.
+  await sida.locator('#kommentar').focus();
+  await sida.keyboard.type('Testkommentar');
+  await sida.keyboard.press('Tab');
+  await sida.keyboard.press('Tab');
+  await sida.keyboard.press('Enter');
+  await sida.waitForTimeout(200);
+  assert.match(await sida.textContent('#meddelande'), /underkänt/);
+  await sida.context().close();
+});
 
 test('I10: plugg-sidan nämner inte Teckna själv utanför kommentarer', () => {
   const html = fs.readFileSync(path.join(ROT, 'app', 'plugg.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
