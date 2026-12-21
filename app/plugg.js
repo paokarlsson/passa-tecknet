@@ -24,6 +24,14 @@
  *     Inom samma låda är intervallet lika, så tidigast nasta = äldst övad. Används av Öva ändå.
  * behoverPaus(antalSvarade) -> sant var 20:e svarade kort (20, 40, ...).
  * uppdateraLador(lador, kort) -> lådorna med kortet (utan kategori) insatt eller ersatt.
+ *     Övriga kort följer med orörda, även de vars tecken saknas i datat (L9).
+ *
+ * Ny version av datat (L9): lådorna knyts bara till tecken-id, inte till receptet. Ett kort
+ * vars id finns kvar behåller låda och nästa tid även om receptet ändrats. Ett kort vars tecken
+ * saknas räknas inte (sitter, på tur, nya, övningen) men tolkaSparat, uppdateraLador och
+ * sparatTillText behåller det, så att det kommer tillbaka med samma låda om tecknet återkommer.
+ * kandaKort(lador, tecken) / vilandeKort(lador, tecken) -> korten vars tecken finns / saknas.
+ *     tecken: [{ id }], id-lista eller receptkarta. 'id|ord-tecken' hör till tecknet id.
  *
  * Ämnen (I4): pluggets ämnen är teckenkategorierna, inga egna ämnen.
  * amnen(tecken, omfang) -> [{ id, namn, antal }] de kategorier som har minst ett tecken,
@@ -213,9 +221,29 @@
 
   function uppdateraLador(lador, kort) {
     const ren = { id: kort.id, lada: kort.lada, nasta: kort.nasta };
-    const ut = (lador || []).filter((k) => k.id !== kort.id);
+    // L9: alla andra kort följer med orörda, även kort vars tecken saknas i datat just nu.
+    const ut = (lador || []).filter((k) => k && k.id !== kort.id);
     ut.push(ren);
     return ut;
+  }
+
+  // --- L9: lådorna överlever en ny version av data/tecken.json. ---
+  /** Mängden tecken-id i tecken ([{ id }], id-lista eller receptkarta). */
+  function teckenIdn(tecken) {
+    if (Array.isArray(tecken)) return new Set(tecken.map((t) => (typeof t === 'string' ? t : t && t.id)).filter((x) => typeof x === 'string'));
+    return new Set(Object.keys(tecken || {}));
+  }
+
+  /** Korten vars tecken finns i datat. Nyckeln 'id|ord-tecken' hör till tecknet id. */
+  function kandaKort(lador, tecken) {
+    const idn = teckenIdn(tecken);
+    return (lador || []).filter((k) => k && typeof k.id === 'string' && idn.has(tolkaKortnyckel(k.id).id));
+  }
+
+  /** Korten vars tecken saknas i datat. De räknas inte men sparas kvar orörda. */
+  function vilandeKort(lador, tecken) {
+    const idn = teckenIdn(tecken);
+    return (lador || []).filter((k) => k && typeof k.id === 'string' && !idn.has(tolkaKortnyckel(k.id).id));
   }
 
   // --- I8: nivån följer pluggandet automatiskt. ---
@@ -380,7 +408,7 @@
     arIgnoreradNyckel, kortNyckel, tolkaKortnyckel, riktningIOmgang, ordSvar,
     NIVANAMN, nivaGrupp, teckenMedNiva, valjNya, ovningsTecken, nivaRad,
     NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, kategoriEtikett, kategoriChips, kortRaknare, tolkaSparat, sparatTillText,
-    kortForTecken, omgang, svagaste, behoverPaus, uppdateraLador,
+    kortForTecken, omgang, svagaste, behoverPaus, uppdateraLador, kandaKort, vilandeKort,
   };
   root.PluggSkarm = PluggSkarm;
   if (typeof module !== 'undefined' && module.exports) module.exports = PluggSkarm;
