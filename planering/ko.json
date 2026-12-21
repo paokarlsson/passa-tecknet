@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 117,
+ "nasta_nr": 120,
  "punkter": [
   {
    "id": "K-0001",
@@ -4680,6 +4680,97 @@
    "slut": "2026-12-21T14:07:20.034Z"
   },
   {
+   "id": "K-0119",
+   "titel": "G8: en sparad match med Bokstavera eller en annan rundsort raderas vid omladdning",
+   "backlogg": [
+    "G8",
+    "B11"
+   ],
+   "beskrivning": "I Bokstavera (K-0087) är f.tecken och f.alternativ ord ('ALMA'), inte tecken-id. I Vad säger, Pussla, Fråga eller inte och Svara i tecken är de påhittade id:n. fore() sparar matchen efter varje fråga (app/index.html, spara()). Vid omladdning returnerar S.laddaSpel i app/spel.js (rad ~356–361) null, eftersom har(f.tecken) och f.alternativ.every(har) misslyckas, och provaSparad i app/index.html (rad ~1034–1035) anropar då glomMatch(). Hela matchen med allas poäng försvinner tyst, och med en rundsort vald går en match aldrig att fortsätta. Rätta laddaSpel så att en fråga vars tecken eller alternativ inte finns i recepten släpps (fraga = null) i stället för att hela matchen förkastas. Sorten sparas inte, och Fortsätt drar redan en ny fråga när ingen fråga är öppen (rad ~1769–1776). Övrig validering (spelare, tur, bomb) ska vara oförändrad.",
+   "klart_nar": [
+    "S.laddaSpel(S.sparaSpel(spel)) för ett spel vars fråga har tecken 'ALMA' och alternativ med ord ger ett spel med fraga null och samma spelare och poäng, inte null",
+    "Detsamma gäller för en fråga med tecken 'pussla-ratt'",
+    "Ett sparat spel med trasiga spelardata ger fortfarande null",
+    "Ett nytt eller utökat test under test/ täcker fallen ovan i Node, och befintliga G8-tester är gröna"
+   ],
+   "filer": [
+    "app/spel.js",
+    "test/g8-sort-sparad.test.js"
+   ],
+   "tester": [
+    "test/g8-sort-sparad.test.js"
+   ],
+   "storlek_min": 10,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "granskare",
+   "skapad": "2026-12-21T14:15:19.420Z"
+  },
+  {
+   "id": "K-0118",
+   "titel": "F8: feedback i spelet sparar fel tecken-id och spelarens namn",
+   "backlogg": [
+    "F8"
+   ],
+   "beskrivning": "Spara-knappens hanterare i app/index.html (rad ~1430–1445) använder spel.fraga.tecken som tecken-id. I Udda fågeln är det u.udda (rad ~498), alltså facit och inte det tecken (A–D) som figuren visar just nu. Det tecknet ges av ritasTecken(f) (rad ~711). I meningsrundorna (Vad säger, Pussla, Fråga eller inte, Svara i tecken) är f.tecken ett påhittat id som 'pussla-ratt' eller 'fraga-ja', och i Bokstavera är det ordet, t.ex. 'ALMA'. Feedbacken går då inte att koppla till något recept. När spelarens egen figur tecknar blir dessutom tecknare forraTecknare.id = 'egen-<spelarens namn>' (app/egentecknare.js rad 112). Spelarens namn hamnar då i filen som delas med Dela feedback. test/f8-spel.test.js prövar bara Feedback.skapaFeedback med hårdkodade värden och regex på texten, aldrig vad spelet skickar in. Lägg en ren funktion i app/feedback.js, t.ex. Feedback.spelIndata({ fraga, ritas, recept, tecknare }). Den ska ge null när inget enskilt recept visas (meningsrunda eller Bokstavera), annars tecken = ritas, och tecknare = 'egen' för egna figurer. Låt index.html anropa den med ritasTecken(f), dölja #prickar när den ger null och använda dess indata till skapaFeedback.",
+   "klart_nar": [
+    "I Udda fågeln sparas id:t för det tecken som visas (ritasTecken), inte facit",
+    "I meningsrundor och Bokstavera är #prickar dold, eller så sparas ingen post med ett påhittat id",
+    "En egen figur sparas som tecknare 'egen', utan spelarens namn",
+    "test/f8-spel.test.js prövar Feedback.spelIndata för en vanlig runda, en udda-runda, en meningsrunda, Bokstavera och en egen figur, och kontrollerar att index.html använder funktionen"
+   ],
+   "filer": [
+    "app/feedback.js",
+    "app/index.html",
+    "test/f8-spel.test.js",
+    "test/feedback.test.js",
+    "test/m6-axe-lagen.test.js"
+   ],
+   "tester": [
+    "test/f8-spel.test.js",
+    "test/feedback.test.js",
+    "test/m6-axe-lagen.test.js"
+   ],
+   "storlek_min": 12,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "granskare",
+   "skapad": "2026-12-21T14:15:19.420Z"
+  },
+  {
+   "id": "K-0117",
+   "titel": "H2: Bara munnen ger felsvar med exakt samma munbild som det rätta svaret",
+   "backlogg": [
+    "H2",
+    "A11"
+   ],
+   "beskrivning": "K-0103 gav 209 recept en munbild som räknas fram ur glosan (motor/munbild.js). Därför har många tecken identiska mun-segment, t.ex. mamma och pappa (båda {segment:['bilabial','öppen']}, data/tecken.json rad ~1198 och ~1236), och båda ligger i kategorin familj. BaraMunnen.kort i app/baramunnen.js (rad 79–82) väljer felsvar helst ur samma kategori, men kontrollerar aldrig att felsvarets munbild skiljer sig från facit. Kortet blir då omöjligt att besvara, eftersom spelaren bara ser munnen. Det saknas också A11-regeln från app/spel.js (delarOrd): felsvar som delar ord eller synonym med facit ska uteslutas. Rätta kort() så att felsvar med samma mun (jämför JSON.stringify(mun) eller segmentlistan) eller med samma ord eller synonym (gemener, trim) som facit filtreras bort innan urvalet. garAttSpela ska bara vara true om det finns minst tre felsvar som går att skilja från något facit. Om medMun-listan behöver mun och synonymer, låt lista() ta med dem.",
+   "klart_nar": [
+    "BaraMunnen.kort ger aldrig ett felsvar vars mun är lika med facits mun, med data/tecken.json och för varje facit i familj (mamma och pappa kommer aldrig på samma kort)",
+    "Felsvar som delar ord eller synonym med facit (skiftläget spelar ingen roll) väljs inte",
+    "Ett urval där alla tecken har samma munbild ger garAttSpela false och kort kastar ett fel",
+    "test/h2-baramunnen.test.js täcker fallen ovan, och de befintliga testerna i filen är gröna"
+   ],
+   "filer": [
+    "app/baramunnen.js",
+    "test/h2-baramunnen.test.js"
+   ],
+   "tester": [
+    "test/h2-baramunnen.test.js"
+   ],
+   "storlek_min": 10,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "granskare",
+   "skapad": "2026-12-21T14:15:19.420Z"
+  },
+  {
    "id": "K-0115",
    "titel": "Startskärm del 2: spelarformuläret syns först efter tryck på Passa tecknet",
    "backlogg": [
@@ -4744,22 +4835,23 @@
    "storlek_min": 8,
    "svar": false,
    "efter": [],
-   "status": "pagar",
-   "forsok": 1,
+   "status": "misslyckad",
+   "forsok": 2,
    "kalla": "projektledare",
    "skapad": "2026-12-21T13:59:49.627Z",
    "modell": "sonnet",
-   "not": "Utvecklaren hade inget att leverera: Jag tog bort lägesvalet, vyn #hemligt, G10-blocket, arHemligt-grenen och nollställningen vid Fortsätt match ur index.html, och './hemligt.js' ur sw.js. Jag rättade startskarm.test.js och m6-axe-lagen.test.js och skrev test/ett-lage.test.js. Jag kunde inte radera app/hemligt.js, test/g10-hemligt.test.js och test/g10-spel.test.js, eftersom `git rm` nekades i den här miljön, så ett av mina 20 test är rött. Tre filer finns kvar och ska raderas med `git rm app/hemligt.js test/g10-hemligt.test.js test/g10-spel.test.js`. Det gör testet \"modulfilen och dess tester är raderade\" i ett-lage.test.js rött…",
-   "varv": 45,
-   "usd": 0.4202,
+   "not": "Utvecklaren hade inget att leverera: Jag tog bort lägesvalet, vyn #hemligt, G10-blocket, arHemligt-grenen och nollställningen vid Fortsätt match ur index.html, och './hemligt.js' ur sw.js. Jag rättade startskarm.test.js och m6-axe-lagen.test.js och skrev test/ett-lage.test.js. Där tolkas sparade matcher med lage 'hemligt', 'stafett', 'viskleken' eller okänt värde som Passa tecknet utan fel; 26 av 27 test är gröna. Det som faller är testet \"modulfilen och dess tester är raderade\", eftersom `git rm` nekades i den här sessionen. Tre filer är inte raderade: app/hemligt.js, test/g10-hemligt.test.js och test/g10-spel.test.js. Kör `git…",
+   "varv": 95,
+   "usd": 0.8639,
    "tokens": {
-    "in": 36,
-    "skapad": 50075,
-    "last": 688193,
-    "ut": 15099
+    "in": 78,
+    "skapad": 102118,
+    "last": 1449854,
+    "ut": 31030
    },
    "start": "2026-12-21T14:09:01.380Z",
-   "spar": 1
+   "spar": 1,
+   "slut": "2026-12-21T14:10:54.315Z"
   },
   {
    "id": "K-0112",
@@ -5085,13 +5177,25 @@
    "storlek_min": 6,
    "svar": false,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T13:53:55.131Z",
    "start": "2026-12-21T14:08:23.053Z",
    "spar": 2,
-   "modell": "sonnet"
+   "modell": "sonnet",
+   "not": "Huvudgruppen sitter nu under ett fäste (`huvud.fast`) i motor/render3d.js. Fästet får samma lutning och vridning kring höften som bålgruppen, så huvudet följer med halsen, och huvudets egen nick och skakning ligger kvar ovanpå. Jag lade till två tester i test/c5-kropp-rit.test.js: huvudets fäste ligger kvar på halsen vid 15° lutning, och nick och skakning fungerar med lutad bål. Båda testfilerna …",
+   "varv": 14,
+   "usd": 0.1506,
+   "tokens": {
+    "in": 16,
+    "skapad": 21714,
+    "last": 144995,
+    "ut": 4920
+   },
+   "minuter": 3.3,
+   "commit": "64ff1f7",
+   "slut": "2026-12-21T14:11:41.823Z"
   }
  ]
 }
