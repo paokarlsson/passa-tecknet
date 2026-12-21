@@ -506,3 +506,23 @@ K-0082 levererade recepten i en fil per kategori under data/kategorier/, som lad
 Stämmer det ändras statusen med: node verktyg/prognos.mjs justera L6 status Klar --orsak "…"
 
 **Svar:**
+
+## M-049: B11: hur tecknas Q, Å, Ä och Ö i svenska handalfabetet?
+
+- Från: projektledaren, 2026-12-21 13:34
+- Gäller: B11
+
+Q, Å, Ä och Ö står kvar i saknas i data/handalfabet.json, eftersom utvecklarna inte vill gissa och lexikondumpen inte finns här. Kan någon som kan svenska handalfabetet beskriva handform, riktning och eventuell rörelse för de fyra bokstäverna, eller länka till en källa? Då kan tåget lägga in dem som utkast.
+
+**Svar:**
+
+## M-050: Förslag: markera K7 som klar
+
+- Från: projektledaren, 2026-12-21 13:34
+- Gäller: K7
+
+K-0080 levererade app/egentecknare.js (EgenTecknare.forTur ger spelarens egen figur när det är spelarens tur) och K-0083 gjorde den valbar och använd i spelet (test/k7-egentecknare.test.js, test/k7-spel.test.js).
+
+Stämmer det ändras statusen med: node verktyg/prognos.mjs justera K7 status Klar --orsak "…"
+
+**Svar:**

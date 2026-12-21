@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 99,
+ "nasta_nr": 107,
  "punkter": [
   {
    "id": "K-0001",
@@ -4029,13 +4029,26 @@
    "storlek_min": 8,
    "svar": false,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T13:17:59.344Z",
    "start": "2026-12-21T13:28:44.831Z",
    "spar": 2,
-   "modell": "sonnet"
+   "modell": "sonnet",
+   "not": "render3d läser nu kroppsspåret (T.kroppVid(tl, t)) och val.kroppLage. Bålen ligger i en egen grupp (kropp.ov) som lutas och vrids kring höften, och axelpunkterna flyttas med T.kroppAxel, så axlarna lyfts vid axelryck. motor/index.html har en ny kroppsväljare (kroppval) som skickar kroppLage, och nya test/c5-kropp-rit.test.js är grön tillsammans med c4-blink-rit, snapshot.test.js, d7-rollbyte, c5-…",
+   "varv": 60,
+   "usd": 0.5899,
+   "tokens": {
+    "in": 58,
+    "skapad": 62200,
+    "last": 1503690,
+    "ut": 19059
+   },
+   "minuter": 8.2,
+   "commit": "01430b2",
+   "kvar": "Huvudet följer inte med när bålen lutas eller vrids, eftersom punkten bara rörde bålgruppen och axlarna. Vid stor lutning syns därför en glipa mellan hals och huvud. Händerna står kvar vid sina poser, men armbage drar dem upp till några centimeter när armen är nästan sträckt och axeln flyttas, till exempel i vilopose med vrid 0,25 eller axelryck.",
+   "slut": "2026-12-21T13:36:59.410Z"
   },
   {
    "id": "K-0093",
@@ -4058,13 +4071,25 @@
    "storlek_min": 5,
    "svar": false,
    "efter": [],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T13:17:59.344Z",
    "start": "2026-12-21T13:29:02.929Z",
    "spar": 1,
-   "modell": "sonnet"
+   "modell": "sonnet",
+   "not": "Jag skapade app/baramunnen.js, en ren UMD-modul med medMun, garAttSpela, kort (ett rätt och tre felsvar med mun, helst ur samma kategori) och ratta. Slumpen skickas in som argument. Jag skrev test/h2-baramunnen.test.js med 9 tester och de är gröna. Kravet på minst 4 tecken med mun testas, och kort kastar ett fel om det inte uppfylls.",
+   "varv": 13,
+   "usd": 0.138,
+   "tokens": {
+    "in": 12,
+    "skapad": 16979,
+    "last": 79775,
+    "ut": 6213
+   },
+   "minuter": 0.7,
+   "commit": "9c1a06b",
+   "slut": "2026-12-21T13:29:43.809Z"
   },
   {
    "id": "K-0094",
@@ -4091,10 +4116,26 @@
    "efter": [
     "K-0090"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:17:59.344Z"
+   "skapad": "2026-12-21T13:17:59.344Z",
+   "start": "2026-12-21T13:29:43.814Z",
+   "spar": 1,
+   "modell": "sonnet",
+   "not": "Jag la till 28 vardagsmeningar i data/meningar.json, så att listan nu har 60 meningar med unika id. Alla är byggda av befintliga tecken, har rätt nivå och använder ansikte, huvud och blick. Jag skrev test/a9-meningar.test.js, som kontrollerar antal, unika id och fördelning per nivå mot omfang.json. Både det och a9-niva.test.js är gröna (18 godkända).",
+   "varv": 13,
+   "usd": 0.2834,
+   "tokens": {
+    "in": 14,
+    "skapad": 33440,
+    "last": 167514,
+    "ut": 13283
+   },
+   "minuter": 1.9,
+   "commit": "54f5608",
+   "kvar": "Nivå 5 (tid) har 0 meningar mot omfångets 6, eftersom kategorin tid saknar tecken. Det står som kommentar och som test i a9-meningar.test.js. Nivå 1–4 ligger över omfånget (nivå 1: 3 mot 0, nivå 2: 3 mot 2, nivå 3: 5 mot 4, nivå 4: 7 mot 6), eftersom de äldre meningarna redan låg där. Nivå 6–10 stämmer med omfånget: 8, 8, 8, 9 och 9. När tid får tecken ska meningarna på nivå 5 byggas och FORVANTAT i testet uppdateras.",
+   "slut": "2026-12-21T13:31:39.119Z"
   },
   {
    "id": "K-0095",
@@ -4121,10 +4162,26 @@
     "K-0087",
     "K-0091"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:17:59.344Z"
+   "skapad": "2026-12-21T13:17:59.344Z",
+   "start": "2026-12-21T13:31:39.123Z",
+   "spar": 1,
+   "modell": "sonnet",
+   "not": "Spelvyn i app/index.html har nu en tre-prickarknapp med namnet \"Mer\" vid tecknaren, och den öppnar samma formulär som Pluggkort. Formuläret har kryssrutorna från F8, kommentar och Dela feedback. Det går att stänga med Escape och Stäng, och fokus går då tillbaka till knappen. Spara skriver via window.Feedback tecken-id, receptets hash och version, nivå, tecknare, vinkel och fart. test/f8-spel.test…",
+   "varv": 30,
+   "usd": 0.3534,
+   "tokens": {
+    "in": 26,
+    "skapad": 49095,
+    "last": 473771,
+    "ut": 10955
+   },
+   "minuter": 2.6,
+   "commit": "dd3632e",
+   "kvar": "Inget av kriterierna återstår. Sidan kräver WebGL och kan inte köras i Node, så testet kontrollerar kopplingen i index.html som text och sparandet via app/feedback.js. Jag har inte provat knappen i en riktig webbläsare, och inte heller hur den ligger mot personnamnet i hörnet.",
+   "slut": "2026-12-21T13:34:17.854Z"
   },
   {
    "id": "K-0096",
@@ -4150,10 +4207,25 @@
    "efter": [
     "K-0095"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:17:59.344Z"
+   "skapad": "2026-12-21T13:17:59.344Z",
+   "start": "2026-12-21T13:34:17.857Z",
+   "spar": 1,
+   "modell": "sonnet",
+   "not": "Jag skrev test/m6-axe-lagen.test.js i samma stil som m6-axe.test.js. Det hoppas över när Playwright saknas och kör axe (wcag2a, wcag2aa, wcag21aa, wcag22aa) på Hemligt uppdrag, Viskleken, Svara i tecken, Bokstavera, egen tecknare och det öppna feedbackformuläret. Axe hittade inga fel, så app/index.html och app/design.css är oförändrade och testerna för g10, g11, h12 och k7 påverkas inte.",
+   "varv": 26,
+   "usd": 0.3364,
+   "tokens": {
+    "in": 26,
+    "skapad": 47499,
+    "last": 457761,
+    "ut": 10056
+   },
+   "minuter": 4,
+   "commit": "eb38823",
+   "slut": "2026-12-21T13:38:19.717Z"
   },
   {
    "id": "K-0097",
@@ -4178,10 +4250,13 @@
    "efter": [
     "K-0092"
    ],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:17:59.344Z"
+   "skapad": "2026-12-21T13:17:59.344Z",
+   "start": "2026-12-21T13:36:59.413Z",
+   "spar": 2,
+   "modell": "sonnet"
   },
   {
    "id": "K-0098",
@@ -4207,10 +4282,253 @@
    "storlek_min": 5,
    "svar": false,
    "efter": [],
+   "status": "pagar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:17:59.344Z",
+   "start": "2026-12-21T13:38:19.721Z",
+   "spar": 1,
+   "modell": "sonnet"
+  },
+  {
+   "id": "K-0099",
+   "titel": "B11: J och Z med rörelse i handalfabetet",
+   "backlogg": [
+    "B11"
+   ],
+   "beskrivning": "J och Z står kvar i saknas i data/handalfabet.json, eftersom de kräver rörelse. Lägg till ett valfritt rörelsefält per bokstav i data/handalfabet.json, till exempel en bana i luften. Z ritar ett Z med pekfingret och J drar en krok nedåt med I-handen. Låt motor/bokstavera.js bygga stegen för en sådan bokstav av rörelsen i stället för att hålla handen still. Bokstaven ska ändå ta lika lång tid som de andra, så att takten blir jämn. Läs stegformatet i docs/receptformat.md. Markera de nya bokstäverna som ogranskade utkast i anmarkning. Q, Å, Ä och Ö står kvar i saknas.",
+   "klart_nar": [
+    "J och Z finns i bokstaver och inte i saknas i data/handalfabet.json.",
+    "Bokstavera('JAZZ') ger en tidslinje utan fel, där J och Z har en rörelse som inte är noll och samma längd som A.",
+    "test/b11-rorelse.test.js kontrollerar båda sakerna, och de befintliga B11-testerna är oförändrade."
+   ],
+   "filer": [
+    "data/handalfabet.json",
+    "motor/bokstavera.js",
+    "test/b11-rorelse.test.js"
+   ],
+   "tester": [
+    "test/b11-rorelse.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
    "status": "redo",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:17:59.344Z"
+   "skapad": "2026-12-21T13:34:48.171Z"
+  },
+  {
+   "id": "K-0100",
+   "titel": "A11: munbild ur det svenska ordet som en ren modul",
+   "backlogg": [
+    "A11",
+    "H2"
+   ],
+   "beskrivning": "Bara ett fåtal recept i data/tecken.json har fältet mun. A11 kräver ett munsegment per tecken, och sorten Bara munnen (app/baramunnen.js) behöver fler tecken med mun. Skapa motor/munbild.js med Munbild.franOrd(ord). Funktionen gör om ett svenskt ord till 1–3 munsegment med namnen i MUNFORM i motor/engine.js (se kommentaren vid rad 800 och docs/receptformat.md). p, b och m blir bilabial, f och v labiodental, o, u och å rund eller framskjuten, a öppen, i och e utdragen, och så vidare. Utdata har samma form som receptfältet mun, alltså { segment: [...] }. Följ mönstret med module.exports i Node och globalThis.Munbild i webbläsaren. Ändra ingen data.",
+   "klart_nar": [
+    "Munbild.franOrd ger 1–3 segment och bara namn som finns i Tecken.MUNFORM, för alla ord i data/tecken.json.",
+    "Kompilera av ett recept med mun = franOrd(ord) går utan fel.",
+    "test/a11-munbild.test.js prövar minst sex ord, bland annat MAMMA (bilabial först) och FIKA (labiodental först)."
+   ],
+   "filer": [
+    "motor/munbild.js",
+    "test/a11-munbild.test.js"
+   ],
+   "tester": [
+    "test/a11-munbild.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:34:48.171Z"
+  },
+  {
+   "id": "K-0101",
+   "titel": "F2: underkända tecken går att skicka till omgranskning i granskningsläget",
+   "backlogg": [
+    "F2"
+   ],
+   "beskrivning": "Enligt svaret på M-035 i planering/manniska.md anropar app/granska.html aldrig Granska.omgranskning i app/granska.js. Lägg till knappen Skicka till omgranskning för ett underkänt tecken. Efter omgranskningen får bara den som underkände tecknet godkänna eller underkänna det igen. Visa i så fall vem som ska granska och stäng av besluten för andra. Visa också tecknets historik (Granska.historik) som en enkel lista. Meddelanden går via den befintliga live-regionen #meddelande.",
+   "klart_nar": [
+    "granska.html anropar Granska.omgranskning, och knappen syns bara för underkända tecken.",
+    "Ett omgranskat tecken kan inte godkännas av en annan granskare än den som underkände det, och sidan säger varför.",
+    "test/f2-omgranskning.test.js kontrollerar flödet, i Node med sidans skript eller i Playwright om det finns."
+   ],
+   "filer": [
+    "app/granska.html",
+    "test/f2-omgranskning.test.js"
+   ],
+   "tester": [
+    "test/f2-omgranskning.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:34:48.171Z"
+  },
+  {
+   "id": "K-0102",
+   "titel": "F2: verktyg som läser in delade granskningsfiler i data/granskning.json",
+   "backlogg": [
+    "F2"
+   ],
+   "beskrivning": "Granskarna delar sina svar som JSON-filer (Granska.exportera i app/granska.js), men inget läser in dem. Skapa verktyget verktyg/granskning-in.mjs. Kör man node verktyg/granskning-in.mjs fil1.json fil2.json slår verktyget ihop filerna med data/granskning.json via Granska.slaIhop. Ange en annan målfil med --mal, som testet använder. Verktyget skriver tillbaka status och historik. Med --rattning skriver det i stället ut en lista över underkända tecken med kommentarer, både för handen och för munnen, som underlag för rättningen av recepten. Ogiltiga filer ger ett tydligt fel och skriver ingenting.",
+   "klart_nar": [
+    "Två delade filer från olika granskare blir en målfil där båda granskarnas beslut och historik finns.",
+    "--rattning listar underkända tecken med id, granskare och kommentar.",
+    "En trasig indatafil ger exit-kod som inte är 0 och lämnar målfilen orörd.",
+    "test/f2-granskning-in.test.js testar allt mot tillfälliga filer och rör inte data/granskning.json."
+   ],
+   "filer": [
+    "verktyg/granskning-in.mjs",
+    "test/f2-granskning-in.test.js"
+   ],
+   "tester": [
+    "test/f2-granskning-in.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:34:48.171Z"
+  },
+  {
+   "id": "K-0103",
+   "titel": "A11: munbild som utkast för tecken som saknar mun",
+   "backlogg": [
+    "A11",
+    "H2"
+   ],
+   "beskrivning": "Använd Munbild.franOrd i motor/munbild.js för att ge varje recept i data/tecken.json som saknar fältet mun en munbild ur ordet. Ord är receptets svenska glosa. Recept som redan har mun ska inte röras. Markera de genererade munbilderna som utkast, till exempel med \"munKalla\": \"auto\", så att granskarna ser dem. Lägg till fältet i docs/receptformat.md. Gör om data/kategorier/ med verktyg/dela-tecken.mjs, så att kategorifilerna stämmer med tecken.json. Gör ändringen med ett litet skript, verktyg/munbild-fyll.mjs, som går att köra igen.",
+   "klart_nar": [
+    "Varje recept med ord i data/tecken.json har mun, och de genererade har munKalla auto.",
+    "Recept som hade mun innan är oförändrade.",
+    "BaraMunnen.garAttSpela(recept) är true, och data/kategorier/ stämmer med tecken.json.",
+    "test/a11-munbild-data.test.js kontrollerar punkterna ovan."
+   ],
+   "filer": [
+    "verktyg/munbild-fyll.mjs",
+    "data/tecken.json",
+    "data/kategorier/",
+    "docs/receptformat.md",
+    "test/a11-munbild-data.test.js"
+   ],
+   "tester": [
+    "test/a11-munbild-data.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0100"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:34:48.171Z"
+  },
+  {
+   "id": "K-0104",
+   "titel": "K8: personernas namn bokstaveras i meningar",
+   "backlogg": [
+    "K8",
+    "D1"
+   ],
+   "beskrivning": "K8 kräver att de sex personernas namn (motor/personer.js: Alma, Samir, Ingrid, Kofi, Tage och Nora) används i meningarna. Ingen mening i data/meningar.json har ett namn i dag. Låt meningsformatet i motor/mening.js ta en del som bokstaveras, till exempel { \"bokstavera\": \"ALMA\" }, och bygga den med motor/bokstavera.js och data/handalfabet.json. Beskriv delen i docs/meningsformat.md. Lägg till 4–6 meningar med namnen, byggda av tecken som redan finns, till exempel JAG HETER ALMA och VAD HETER DU, på rätt nivå. Uppdatera a9-testerna så att en bokstaverad del räknas som tillåten, och inte som ett tecken som saknas.",
+   "klart_nar": [
+    "mening.js kompilerar en mening med en bokstaverad del utan fel, och delen ger handalfabetets bokstäver i ordning.",
+    "Minst fyra meningar i data/meningar.json har ett av de sex namnen.",
+    "test/k8-meningar.test.js kontrollerar båda delarna, och a9-testerna godtar namnen."
+   ],
+   "filer": [
+    "motor/mening.js",
+    "data/meningar.json",
+    "docs/meningsformat.md",
+    "test/k8-meningar.test.js",
+    "test/a9-niva.test.js",
+    "test/a9-meningar.test.js"
+   ],
+   "tester": [
+    "test/k8-meningar.test.js",
+    "test/a9-niva.test.js",
+    "test/a9-meningar.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": true,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:34:48.171Z"
+  },
+  {
+   "id": "K-0105",
+   "titel": "I11: rutnätet ryms på 390x844 och går att använda med tangentbord",
+   "backlogg": [
+    "I11",
+    "M6"
+   ],
+   "beskrivning": "Enligt svaret på M-044 i planering/manniska.md kontrollerar inget test att vyn Vilket tecken betyder ordet? i app/plugg.html ryms på 390x844 utan scroll. Det gäller rutnätet 2x2, märkningen A–D och Bekräfta. Tangentbordsvägen genom rutnätet är inte heller testad. Skriv ett Playwright-test på samma sätt som test/i11-forstoring.test.js, som hoppar över testet när Playwright saknas. Testet ska öppna ett sådant kort på 390x844 och kontrollera att rutnätet och Bekräfta ligger helt inom fönstret utan scroll. Det ska också välja en ruta och bekräfta med enbart Tab och Enter eller mellanslag, med synligt fokus. Rätta app/plugg.html om testet hittar fel.",
+   "klart_nar": [
+    "test/i11-mobil.test.js kontrollerar att rutnätet och Bekräfta syns utan scroll på 390x844.",
+    "Samma test väljer och bekräftar ett svar med enbart tangentbord och ser att rätt eller fel visas."
+   ],
+   "filer": [
+    "test/i11-mobil.test.js",
+    "app/plugg.html",
+    "app/plugg.js"
+   ],
+   "tester": [
+    "test/i11-mobil.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:34:48.171Z"
+  },
+  {
+   "id": "K-0106",
+   "titel": "H2: Bara munnen går att välja och spela i spelet",
+   "backlogg": [
+    "H2"
+   ],
+   "beskrivning": "Logiken finns i app/baramunnen.js, och K-0097 gör närbilden på munnen utan händer i motor/render3d.js. Koppla in sorten i spelet på samma sätt som Bokstavera: ett val i sortlistan i app/index.html och en post i Sorter.RUNDSORTER i app/sorter.js. Tecknaren visas i närbild på munnen, och svarsalternativen är ord. Sorten ska bara gå att välja när BaraMunnen.garAttSpela är true. Lägg app/baramunnen.js i app/sw.js.",
+   "klart_nar": [
+    "Sorter.RUNDSORTER har baramunnen, och en runda ger fyra ordalternativ där facit har mun.",
+    "index.html ritar munnen i närbild utan händer under en sådan runda och rättar svaret.",
+    "test/h2-spel.test.js kontrollerar det, och app/sw.js cachar app/baramunnen.js."
+   ],
+   "filer": [
+    "app/index.html",
+    "app/sorter.js",
+    "app/sw.js",
+    "test/h2-spel.test.js"
+   ],
+   "tester": [
+    "test/h2-spel.test.js"
+   ],
+   "storlek_min": 8,
+   "svar": false,
+   "efter": [
+    "K-0095",
+    "K-0096",
+    "K-0097"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T13:34:48.171Z"
   }
  ]
 }
