@@ -11,6 +11,7 @@ const FILER = [
   './pussla.js',
   './fragaellerinte.js',
   './svaraitecken.js',
+  './bokstavera.js',
   './stafett.js',
   './viskleken.js',
   './hemligt.js',
@@ -55,11 +56,13 @@ const FILER = [
   '../motor/personer.js',
   '../motor/kontroll.js',
   '../motor/mening.js',
+  '../motor/bokstavera.js',
   '../motor/render3d.js',
   '../motor/vendor/three.module.min.js',
   '../data/tecken.json',
   '../data/omfang.json',
   '../data/meningar.json',
+  '../data/handalfabet.json',
   '../data/granskning.json',
 ];
 
