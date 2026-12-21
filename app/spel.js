@@ -221,7 +221,7 @@
   }
 
   /** Nytt spel. `rundor` är antal frågor per spelare. */
-  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null, niva = null, liv = 3, bomb = true, frikort = 1, nivaPerSpelare = null, alderPerSpelare = null }) {
+  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null, niva = null, liv = 3, bomb = true, frikort = 1, nivaPerSpelare = null, alderPerSpelare = null, statistikLagring = undefined }) {
     const lista = skapaSpelare(spelare);
     // G7: frivillig ålder per spelare (null när den saknas).
     if (Array.isArray(alderPerSpelare)) lista.forEach((sp, i) => { const a = tolkaAlder(alderPerSpelare[i]); if (a !== null) sp.alder = a; });
@@ -242,6 +242,8 @@
       bomb: bomb ? { stubin: null, startad: null, kvar: null } : null,
       liv: bomb ? startLiv : null, haller: 0, frikort: startFrikort,
       nivaPerSpelare: perSpelare,
+      // N1: lagring för statistiken (undefined = localStorage om den finns, null = ingen lagring).
+      statistikLagring,
     };
     if (perSpelare) sattNivaForTur(spel);
     return spel;
@@ -446,6 +448,11 @@
     spel.poang = spel.spelare.reduce((s, x) => s + x.poang, 0);
     spel.svit = sp.svit;
     if (spel.runda >= spel.totalt) spel.klart = true;
+    // N1: rätt/fel per tecken. Utan spel.statistikLagring används localStorage om den finns.
+    const St = root.Statistik;
+    if (St && typeof St.registrera === 'function') {
+      try { St.registrera(spel.statistikLagring, f.tecken, ratt); } catch (e) { /* statistik är frivillig */ }
+    }
     return { ratt, facit: f.tecken, poang };
   }
 
