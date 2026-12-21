@@ -143,6 +143,9 @@
  "gammal": {
   "ord": "gammal",
   "lex": "00789",
+  "synonymer": [
+   "åldrig"
+  ],
   "mun": {
    "segment": [
     "öppen",
@@ -178,6 +181,9 @@
  "glad": {
   "ord": "glad",
   "lex": "05136",
+  "synonymer": [
+   "lycklig"
+  ],
   "mun": {
    "segment": [
     "tunga",
@@ -354,6 +360,9 @@
  "dålig": {
   "ord": "dålig",
   "lex": "00659",
+  "synonymer": [
+   "usel"
+  ],
   "mun": {
    "segment": [
     "tunga",
@@ -413,6 +422,10 @@
  "fin": {
   "ord": "fin",
   "lex": "04606",
+  "synonymer": [
+   "vacker",
+   "snygg"
+  ],
   "mun": {
    "segment": [
     "labiodental",
@@ -688,6 +701,10 @@
  "rolig": {
   "ord": "rolig",
   "lex": "02354",
+  "synonymer": [
+   "kul",
+   "skojig"
+  ],
   "mun": {
    "segment": [
     "rund",

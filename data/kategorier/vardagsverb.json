@@ -303,6 +303,10 @@
  "köpa": {
   "ord": "köpa",
   "lex": "00904",
+  "synonymer": [
+   "handla",
+   "inhandla"
+  ],
   "mun": {
    "segment": [
     "rund",
@@ -397,6 +401,10 @@
  "tänka": {
   "ord": "tänka",
   "lex": "02584",
+  "synonymer": [
+   "fundera",
+   "grubbla"
+  ],
   "mun": {
    "segment": [
     "tunga",
@@ -519,6 +527,10 @@
  "titta": {
   "ord": "titta",
   "lex": "04101",
+  "synonymer": [
+   "kika",
+   "kolla"
+  ],
   "mun": {
    "segment": [
     "tunga",
@@ -797,6 +809,9 @@
  "vänta": {
   "ord": "vänta",
   "lex": "00207",
+  "synonymer": [
+   "avvakta"
+  ],
   "mun": {
    "segment": [
     "labiodental",
@@ -838,6 +853,10 @@
  "börja": {
   "ord": "börja",
   "lex": "02945",
+  "synonymer": [
+   "starta",
+   "påbörja"
+  ],
   "mun": {
    "segment": [
     "bilabial",
@@ -887,6 +906,10 @@
  "sluta": {
   "ord": "sluta",
   "lex": "00312",
+  "synonymer": [
+   "avsluta",
+   "upphöra"
+  ],
   "mun": {
    "segment": [
     "luftström",
@@ -981,6 +1004,9 @@
  "hoppa": {
   "ord": "hoppa",
   "lex": "04222",
+  "synonymer": [
+   "skutta"
+  ],
   "mun": {
    "segment": [
     "rund",

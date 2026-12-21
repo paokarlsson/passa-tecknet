@@ -544,6 +544,9 @@
  "bebis": {
   "ord": "bebis",
   "lex": "00573",
+  "synonymer": [
+   "spädbarn"
+  ],
   "mun": {
    "segment": [
     "bilabial",
@@ -604,6 +607,10 @@
  "fru": {
   "ord": "fru",
   "lex": "04582",
+  "synonymer": [
+   "hustru",
+   "maka"
+  ],
   "mun": {
    "segment": [
     "labiodental",
@@ -765,6 +772,9 @@
  "gravid": {
   "ord": "gravid",
   "lex": "08575",
+  "synonymer": [
+   "havande"
+  ],
   "mun": {
    "segment": [
     "öppen",

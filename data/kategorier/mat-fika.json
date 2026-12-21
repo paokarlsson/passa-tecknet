@@ -403,6 +403,9 @@
  "godis": {
   "ord": "godis",
   "lex": "02740",
+  "synonymer": [
+   "sötsaker"
+  ],
   "mun": {
    "segment": [
     "rund",

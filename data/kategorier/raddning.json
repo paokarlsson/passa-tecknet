@@ -378,6 +378,10 @@
  "förstå": {
   "ord": "förstå",
   "lex": "02570",
+  "synonymer": [
+   "begripa",
+   "fatta"
+  ],
   "mun": {
    "segment": [
     "labiodental",

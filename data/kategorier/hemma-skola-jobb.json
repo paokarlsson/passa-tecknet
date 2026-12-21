@@ -2,6 +2,9 @@
  "arbeta": {
   "ord": "arbeta",
   "lex": "08062",
+  "synonymer": [
+   "jobba"
+  ],
   "mun": {
    "segment": [
     "öppen",
@@ -372,6 +375,9 @@
  "chef": {
   "ord": "chef",
   "lex": "02383",
+  "synonymer": [
+   "boss"
+  ],
   "mun": {
    "segment": [
     "luftström",
@@ -415,6 +421,9 @@
  "kollega": {
   "ord": "kollega",
   "lex": "10657",
+  "synonymer": [
+   "arbetskamrat"
+  ],
   "mun": {
    "segment": [
     "rund",
@@ -457,6 +466,9 @@
  "läxa": {
   "ord": "läxa",
   "lex": "08033",
+  "synonymer": [
+   "hemläxa"
+  ],
   "mun": {
    "segment": [
     "tunga",
@@ -616,6 +628,9 @@
  "rast": {
   "ord": "rast",
   "lex": "03779",
+  "synonymer": [
+   "paus"
+  ],
   "mun": {
    "segment": [
     "öppen",
@@ -735,6 +750,9 @@
  "hiss": {
   "ord": "hiss",
   "lex": "04856",
+  "synonymer": [
+   "lift"
+  ],
   "mun": {
    "segment": [
     "utdragen",
@@ -788,6 +806,9 @@
  "suddgummi": {
   "ord": "suddgummi",
   "lex": "03859",
+  "synonymer": [
+   "radergummi"
+  ],
   "mun": {
    "segment": [
     "luftström",
@@ -945,6 +966,9 @@
  "butik": {
   "ord": "butik",
   "lex": "11247",
+  "synonymer": [
+   "affär"
+  ],
   "mun": {
    "segment": [
     "bilabial",
@@ -1110,6 +1134,9 @@
  "förskola": {
   "ord": "förskola",
   "lex": "01391",
+  "synonymer": [
+   "dagis"
+  ],
   "mun": {
    "segment": [
     "labiodental",

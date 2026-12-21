@@ -1000,6 +1000,7 @@
  "förstå": {
   "ord": "förstå",
   "lex": "02570",
+  "synonymer": ["begripa", "fatta"],
   "mun": {
    "segment": [
     "labiodental",
@@ -1198,6 +1199,7 @@
  "mamma": {
   "ord": "mamma",
   "lex": "00188",
+  "synonymer": ["mor"],
   "mun": {
    "segment": [
     "bilabial",
@@ -1236,6 +1238,7 @@
  "pappa": {
   "ord": "pappa",
   "lex": "02557",
+  "synonymer": ["far"],
   "mun": {
    "segment": [
     "bilabial",
@@ -2069,6 +2072,7 @@
  "godis": {
   "ord": "godis",
   "lex": "02740",
+  "synonymer": ["sötsaker"],
   "mun": {
    "segment": [
     "rund",
@@ -2206,6 +2210,7 @@
  "hund": {
   "ord": "hund",
   "lex": "20225",
+  "synonymer": ["vovve"],
   "mun": {
    "segment": [
     "framskjuten",
@@ -2879,6 +2884,7 @@
  "gammal": {
   "ord": "gammal",
   "lex": "00789",
+  "synonymer": ["åldrig"],
   "mun": {
    "segment": [
     "öppen",
@@ -2914,6 +2920,7 @@
  "glad": {
   "ord": "glad",
   "lex": "05136",
+  "synonymer": ["lycklig"],
   "mun": {
    "segment": [
     "tunga",
@@ -2968,6 +2975,7 @@
  "arbeta": {
   "ord": "arbeta",
   "lex": "08062",
+  "synonymer": ["jobba"],
   "mun": {
    "segment": [
     "öppen",
@@ -3403,6 +3411,7 @@
  "köpa": {
   "ord": "köpa",
   "lex": "00904",
+  "synonymer": ["handla", "inhandla"],
   "mun": {
    "segment": [
     "rund",
@@ -3792,6 +3801,7 @@
  "tänka": {
   "ord": "tänka",
   "lex": "02584",
+  "synonymer": ["fundera", "grubbla"],
   "mun": {
    "segment": [
     "tunga",
@@ -4339,6 +4349,7 @@
  "chef": {
   "ord": "chef",
   "lex": "02383",
+  "synonymer": ["boss"],
   "mun": {
    "segment": [
     "luftström",
@@ -4382,6 +4393,7 @@
  "kollega": {
   "ord": "kollega",
   "lex": "10657",
+  "synonymer": ["arbetskamrat"],
   "mun": {
    "segment": [
     "rund",
@@ -4424,6 +4436,7 @@
  "läxa": {
   "ord": "läxa",
   "lex": "08033",
+  "synonymer": ["hemläxa"],
   "mun": {
    "segment": [
     "tunga",
@@ -4583,6 +4596,7 @@
  "rast": {
   "ord": "rast",
   "lex": "03779",
+  "synonymer": ["paus"],
   "mun": {
    "segment": [
     "öppen",
@@ -4659,6 +4673,7 @@
  "semester": {
   "ord": "semester",
   "lex": "00676",
+  "synonymer": ["ledighet"],
   "mun": {
    "segment": [
     "luftström",
@@ -5323,6 +5338,7 @@
  "dålig": {
   "ord": "dålig",
   "lex": "00659",
+  "synonymer": ["usel"],
   "mun": {
    "segment": [
     "tunga",
@@ -5382,6 +5398,7 @@
  "fin": {
   "ord": "fin",
   "lex": "04606",
+  "synonymer": ["vacker", "snygg"],
   "mun": {
    "segment": [
     "labiodental",
@@ -6541,6 +6558,7 @@
  "titta": {
   "ord": "titta",
   "lex": "04101",
+  "synonymer": ["kika", "kolla"],
   "mun": {
    "segment": [
     "tunga",
@@ -6819,6 +6837,7 @@
  "vänta": {
   "ord": "vänta",
   "lex": "00207",
+  "synonymer": ["avvakta"],
   "mun": {
    "segment": [
     "labiodental",
@@ -6860,6 +6879,7 @@
  "börja": {
   "ord": "börja",
   "lex": "02945",
+  "synonymer": ["starta", "påbörja"],
   "mun": {
    "segment": [
     "bilabial",
@@ -6909,6 +6929,7 @@
  "sluta": {
   "ord": "sluta",
   "lex": "00312",
+  "synonymer": ["avsluta", "upphöra"],
   "mun": {
    "segment": [
     "luftström",
@@ -7003,6 +7024,7 @@
  "hoppa": {
   "ord": "hoppa",
   "lex": "04222",
+  "synonymer": ["skutta"],
   "mun": {
    "segment": [
     "rund",
@@ -7204,6 +7226,7 @@
  "bebis": {
   "ord": "bebis",
   "lex": "00573",
+  "synonymer": ["spädbarn"],
   "mun": {
    "segment": [
     "bilabial",
@@ -7264,6 +7287,7 @@
  "fru": {
   "ord": "fru",
   "lex": "04582",
+  "synonymer": ["hustru", "maka"],
   "mun": {
    "segment": [
     "labiodental",
@@ -7425,6 +7449,7 @@
  "gravid": {
   "ord": "gravid",
   "lex": "08575",
+  "synonymer": ["havande"],
   "mun": {
    "segment": [
     "öppen",
@@ -7558,6 +7583,7 @@
  "arg": {
   "ord": "arg",
   "lex": "01670",
+  "synonymer": ["ilsken", "förbannad"],
   "mun": {
    "segment": [
     "öppen"
@@ -7610,6 +7636,7 @@
  "rädd": {
   "ord": "rädd",
   "lex": "03447",
+  "synonymer": ["skraj"],
   "mun": {
    "segment": [
     "halvöppen",
@@ -7813,6 +7840,7 @@
  "kär": {
   "ord": "kär",
   "lex": "00863",
+  "synonymer": ["förälskad", "förtjust"],
   "mun": {
    "segment": [
     "halvöppen"
@@ -7944,6 +7972,7 @@
  "hiss": {
   "ord": "hiss",
   "lex": "04856",
+  "synonymer": ["lift"],
   "mun": {
    "segment": [
     "utdragen",
@@ -8300,6 +8329,7 @@
  "åka": {
   "ord": "åka",
   "lex": "04036",
+  "synonymer": ["färdas"],
   "mun": {
    "segment": [
     "rund",
@@ -8858,6 +8888,7 @@
  "rolig": {
   "ord": "rolig",
   "lex": "02354",
+  "synonymer": ["kul", "skojig"],
   "mun": {
    "segment": [
     "rund",
@@ -8957,6 +8988,7 @@
  "suddgummi": {
   "ord": "suddgummi",
   "lex": "03859",
+  "synonymer": ["radergummi"],
   "mun": {
    "segment": [
     "luftström",
@@ -9114,6 +9146,7 @@
  "butik": {
   "ord": "butik",
   "lex": "11247",
+  "synonymer": ["affär"],
   "mun": {
    "segment": [
     "bilabial",
@@ -9279,6 +9312,7 @@
  "förskola": {
   "ord": "förskola",
   "lex": "01391",
+  "synonymer": ["dagis"],
   "mun": {
    "segment": [
     "labiodental",
@@ -9392,6 +9426,7 @@
  "vän": {
   "ord": "vän",
   "lex": "01477",
+  "synonymer": ["kompis", "kamrat"],
   "mun": {
    "segment": [
     "labiodental",
@@ -9505,6 +9540,7 @@
  "kille": {
   "ord": "kille",
   "lex": "05831",
+  "synonymer": ["pojke", "grabb"],
   "mun": {
    "segment": [
     "utdragen",

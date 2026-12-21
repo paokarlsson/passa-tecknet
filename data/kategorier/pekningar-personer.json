@@ -233,6 +233,9 @@
  "mamma": {
   "ord": "mamma",
   "lex": "00188",
+  "synonymer": [
+   "mor"
+  ],
   "mun": {
    "segment": [
     "bilabial",
@@ -271,6 +274,9 @@
  "pappa": {
   "ord": "pappa",
   "lex": "02557",
+  "synonymer": [
+   "far"
+  ],
   "mun": {
    "segment": [
     "bilabial",
@@ -447,6 +453,10 @@
  "vän": {
   "ord": "vän",
   "lex": "01477",
+  "synonymer": [
+   "kompis",
+   "kamrat"
+  ],
   "mun": {
    "segment": [
     "labiodental",
@@ -560,6 +570,10 @@
  "kille": {
   "ord": "kille",
   "lex": "05831",
+  "synonymer": [
+   "pojke",
+   "grabb"
+  ],
   "mun": {
    "segment": [
     "utdragen",

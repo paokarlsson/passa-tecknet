@@ -408,6 +408,9 @@
  "semester": {
   "ord": "semester",
   "lex": "00676",
+  "synonymer": [
+   "ledighet"
+  ],
   "mun": {
    "segment": [
     "luftström",
@@ -1049,6 +1052,9 @@
  "åka": {
   "ord": "åka",
   "lex": "04036",
+  "synonymer": [
+   "färdas"
+  ],
   "mun": {
    "segment": [
     "rund",

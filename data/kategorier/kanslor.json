@@ -2,6 +2,10 @@
  "arg": {
   "ord": "arg",
   "lex": "01670",
+  "synonymer": [
+   "ilsken",
+   "förbannad"
+  ],
   "mun": {
    "segment": [
     "öppen"
@@ -54,6 +58,9 @@
  "rädd": {
   "ord": "rädd",
   "lex": "03447",
+  "synonymer": [
+   "skraj"
+  ],
   "mun": {
    "segment": [
     "halvöppen",
@@ -257,6 +264,10 @@
  "kär": {
   "ord": "kär",
   "lex": "00863",
+  "synonymer": [
+   "förälskad",
+   "förtjust"
+  ],
   "mun": {
    "segment": [
     "halvöppen"
