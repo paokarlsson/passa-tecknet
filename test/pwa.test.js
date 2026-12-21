@@ -131,9 +131,9 @@ test('bygget utan GITHUB_SHA ger en annan versionsnyckel än källfilens', () =>
   }
 });
 
-test('I8: alla skript som plugg.html laddar (även pluggniva.js) ligger i precachen', () => {
+test('I8: alla skript som plugg.html laddar ligger i precachen', () => {
   const skript = skriptI(fs.readFileSync(path.join(APP, 'plugg.html'), 'utf8'));
-  assert.ok(skript.some((p) => p.endsWith('pluggniva.js')));
+  assert.ok(skript.some((p) => p.endsWith('plugg.js')));
   for (const p of skript) assert.ok(precache.has(p), `inte precachad: ${path.relative(ROT, p)}`);
 });
 
