@@ -133,6 +133,14 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <p class="hint" id="sort-text"></p>
       <label class="kryss" for="doljUtkast"><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
       <p class="hint" id="utkast-notis" role="status" hidden></p>
+      <!-- L8: inställningar som sparas med app/installningar.js. -->
+      <fieldset id="installningar">
+        <legend>Inställningar</legend>
+        <label class="kryss" for="vansterhant"><input type="checkbox" id="vansterhant"> Vänsterhänt</label>
+        <label for="fartreglage">Fart <output id="fart-varde" for="fartreglage">100 %</output></label>
+        <input type="range" id="fartreglage" min="0.5" max="1.5" step="0.25" value="1" aria-describedby="fart-hint">
+        <p class="hint" id="fart-hint">Lägre fart visar tecknen långsammare.</p>
+      </fieldset>
     </section>
     <div id="starta-fot"><button id="starta" class="stor" type="button">Starta</button></div>
   </div>
@@ -249,6 +257,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
   visa();
 })();
 </script>
+<script src="./installningar.js"></script>
 <script src="./spel.js"></script>
 <script src="./sorter.js"></script>
 <script src="./ritpaus.js"></script>
@@ -387,6 +396,25 @@ function starta() {
     $('utkast-notis').hidden = !n;
   }
   visaUtkastNotis();
+
+  // L8: vänsterhänt och fart läses från och sparas med app/installningar.js.
+  const Inst = window.Installningar;
+  let installningar = Inst ? Inst.las() : { fart: 1, vansterhant: false };
+  const vansterhantVal = $('vansterhant'), fartreglage = $('fartreglage');
+  const visaFart = () => { $('fart-varde').textContent = Math.round(installningar.fart * 100) + ' %'; };
+  vansterhantVal.checked = installningar.vansterhant;
+  fartreglage.value = String(installningar.fart);
+  visaFart();
+  vansterhantVal.addEventListener('change', () => {
+    installningar = Inst ? Inst.spara(undefined, { vansterhant: vansterhantVal.checked }) : Object.assign(installningar, { vansterhant: vansterhantVal.checked });
+    vackRitning();
+  });
+  fartreglage.addEventListener('input', () => {
+    const v = Number(fartreglage.value);
+    installningar = Inst ? Inst.spara(undefined, { fart: v }) : Object.assign(installningar, { fart: v });
+    visaFart();
+    vackRitning();
+  });
 
   // Startskärm med namnfält.
   let radNr = 0;
@@ -939,15 +967,18 @@ function starta() {
         // H4: sortens visning. Farten multipliceras med nivåns fart (och Se igens halva fart).
         sortT += dt;
         const sv = sortVisning();
-        const totFart = fart * sv.fart;
+        // L8: inställningens fart multiplicerar uppspelningstiden.
+        const totFart = fart * sv.fart * installningar.fart;
         // L5: tecknet spelas en gång och figuren står sedan still i slutläget (ingen omstart här).
         slut = tl.total + 0.35;
         t = Math.min(slut, t + dt * totFart);
         // K4: samma undanflyttning som motor/index.html (brätte in, skärm upp, hår bakåt vid huvudet).
         const undan = window.TeckenKontroll && TeckenKontroll.huvudUndan ? { huvudUndan: TeckenKontroll.huvudUndan(recept[spel.fraga.tecken]) } : {};
         const val = Object.assign({ zoom: 0.96, vy: vinkel + sv.vinkel }, undan); // vy: vinkel i grader runt y-axeln
-        if (sv.spegel) val.spegel = true;
-        window.__visning = { sort: sortId, spegel: !!val.spegel, vy: val.vy, sortVinkel: sv.vinkel, fart: totFart, sortFart: sv.fart };
+        // L8: vänsterhänt speglar med samma val.spegel (Tecken.speglaPose) som Spegeln-sorten.
+        // Spegeln speglar i förhållande till den vanliga visningen, så två speglingar tar ut varandra.
+        if (!!sv.spegel !== !!installningar.vansterhant) val.spegel = true;
+        window.__visning = { sort: sortId, spegel: !!val.spegel, vy: val.vy, sortVinkel: sv.vinkel, fart: totFart, sortFart: sv.fart, vansterhant: !!installningar.vansterhant, installningsFart: installningar.fart };
         scen.visa(tl, t, val);
       }
       if (RP.behoverRita({ dold: document.hidden, slut, t })) requestAnimationFrame(loop);

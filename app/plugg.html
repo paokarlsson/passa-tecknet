@@ -96,6 +96,14 @@ main.ovar #ovning{margin-top:var(--s-2)}
       <p class="hint" id="amnen-hint">Välj vilka ämnen du vill plugga.</p>
     </fieldset>
     <p class="hint" id="summa" role="status"></p>
+    <!-- L8: inställningar som sparas med app/installningar.js (samma som i spelet). -->
+    <fieldset id="installningar">
+      <legend>Inställningar</legend>
+      <label class="kryss" for="vansterhant"><input type="checkbox" id="vansterhant"> Vänsterhänt</label>
+      <label for="fartreglage">Fart <output id="fart-varde" for="fartreglage">100 %</output></label>
+      <input type="range" id="fartreglage" min="0.5" max="1.5" step="0.25" value="1" aria-describedby="fart-hint">
+      <p class="hint" id="fart-hint">Lägre fart visar tecknen långsammare.</p>
+    </fieldset>
   </form>
   <!-- R8: Starta omgång är klistrad längst ner så att den syns på 390x844. -->
   <div id="startvy">
@@ -174,6 +182,7 @@ main.ovar #ovning{margin-top:var(--s-2)}
 <script src="../motor/personer.js"></script>
 <script src="../motor/kontroll.js"></script>
 <script src="./ikoner.js"></script>
+<script src="./installningar.js"></script>
 <script src="./kort.js"></script>
 <script src="./spel.js"></script>
 <script src="./pluggniva.js"></script>
@@ -250,6 +259,24 @@ import { TeckenScen } from '../motor/render3d.js';
     }
     let visatTecken = null, tid = 0, forraTid = 0;
     let vackRitning = () => {}; // L5: startar ritslingan igen (sätts när figuren finns)
+    // L8: vänsterhänt och fart läses från och sparas med app/installningar.js.
+    const Inst = window.Installningar;
+    let installningar = Inst ? Inst.las() : { fart: 1, vansterhant: false };
+    const vansterhantVal = $('vansterhant'), fartreglage = $('fartreglage');
+    const visaFart = () => { $('fart-varde').textContent = Math.round(installningar.fart * 100) + ' %'; };
+    vansterhantVal.checked = installningar.vansterhant;
+    fartreglage.value = String(installningar.fart);
+    visaFart();
+    vansterhantVal.addEventListener('change', () => {
+      installningar = Inst ? Inst.spara(undefined, { vansterhant: vansterhantVal.checked }) : Object.assign(installningar, { vansterhant: vansterhantVal.checked });
+      vackRitning();
+    });
+    fartreglage.addEventListener('input', () => {
+      const v = Number(fartreglage.value);
+      installningar = Inst ? Inst.spara(undefined, { fart: v }) : Object.assign(installningar, { fart: v });
+      visaFart();
+      vackRitning();
+    });
     /** Spelar ett tecken i figuren från början (null visar inget tecken). */
     function spela(id) {
       visatTecken = id; tid = 0;
@@ -279,10 +306,14 @@ import { TeckenScen } from '../motor/render3d.js';
         if (tl) {
           // L5: tecknet spelas en gång och figuren står sedan still i slutläget.
           slut = tl.total + 0.35;
-          tid = Math.min(slut, tid + dt);
+          // L8: inställningens fart multiplicerar uppspelningstiden.
+          tid = Math.min(slut, tid + dt * installningar.fart);
           const kontroll = window.TeckenKontroll;
           const undan = kontroll && kontroll.huvudUndan ? { huvudUndan: kontroll.huvudUndan(recept[visatTecken]) } : {};
-          scen.visa(tl, tid, Object.assign({ zoom: 0.96 }, undan));
+          const val = Object.assign({ zoom: 0.96 }, undan);
+          // L8: vänsterhänt speglar med samma val.spegel (Tecken.speglaPose) som Spegeln-sorten.
+          if (installningar.vansterhant) val.spegel = true;
+          scen.visa(tl, tid, val);
         }
         if (RP.behoverRita({ dold: document.hidden, slut, t: tid })) requestAnimationFrame(slinga);
         else ritar = false;

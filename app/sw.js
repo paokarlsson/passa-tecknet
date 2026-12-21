@@ -17,6 +17,7 @@ const FILER = [
   './feedback.js',
   './paminnelse.js',
   './ljud.js',
+  './installningar.js',
   './design.css',
   './typsnitt/lilita-one-latin.woff2',
   './typsnitt/nunito-latin.woff2',
