@@ -98,7 +98,7 @@ test('H8: sortvalet har Vad säger tecknaren? och spelet använder RUNDSORTER.va
   assert.match(HTML, /fetch\('\.\.\/data\/meningar\.json'\)/);
   // SORTER är oförändrad; vadsager ligger bredvid udda i RUNDSORTER.
   assert.deepStrictEqual(Object.keys(Sorter.SORTER), ['vanlig', 'spegeln', 'snabbare']);
-  assert.deepStrictEqual(Object.keys(Sorter.RUNDSORTER), ['udda', 'vadsager', 'pussla', 'fragaellerinte']);
+  assert.deepStrictEqual(Object.keys(Sorter.RUNDSORTER), ['udda', 'vadsager', 'pussla', 'fragaellerinte', 'svaraitecken']);
   const s = Sorter.RUNDSORTER.vadsager;
   assert.strictEqual(s.id, 'vadsager');
   assert.strictEqual(s.namn, 'Vad säger tecknaren?');

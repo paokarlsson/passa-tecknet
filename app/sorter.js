@@ -280,6 +280,34 @@
     return { mening, original: original.id, fraga: runda.fraga };
   }
 
+  // ---- H12: Svara i tecken ----
+
+  /** SvaraITecken (app/svaraitecken.js): root.SvaraITecken i webbläsaren, require i Node. */
+  function hamtaSvaraITecken() {
+    if (root.SvaraITecken) return root.SvaraITecken;
+    if (typeof require === 'function') {
+      try { return require('./svaraitecken.js'); } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  /**
+   * Svara i tecken: väljer en ja/nej-fråga ur meningar (data/meningar.json, lista eller
+   * {meningar}) med SvaraITecken.fragor och SvaraITecken.nyRunda. senaste är id för förra
+   * rundans fråga, som då inte väljs igen (om det finns fler). Returnerar {mening} eller null
+   * när det inte går (inga frågor eller app/svaraitecken.js saknas). Samma slump ger samma val.
+   */
+  function svaraITecken(meningar, slump, senaste) {
+    const SV = hamtaSvaraITecken();
+    if (!SV || !meningar) return null;
+    const lista = SV.fragor(meningar);
+    if (lista.length === 0) return null;
+    try {
+      const spel = Object.assign(SV.nyttSpel(['svarare', 'domare']), { senaste: senaste == null ? null : senaste });
+      return { mening: SV.nyRunda(spel, lista, standardSlump(slump)).runda.fraga };
+    } catch (e) { return null; }
+  }
+
   /**
    * Sorter som väljer rundans tecken i stället för att ändra visningen. Ligger utanför SORTER
    * eftersom de saknar visning(t, slump); visningen i spelet görs separat.
@@ -317,13 +345,21 @@
       beskrivning: 'Tecknaren tecknar en mening med eller utan frågeansikte. Svara ja om det är en fråga, annars nej.',
       valj: fragaEllerInte,
     }),
+    // H12: app/index.html har 'svaraitecken' i sortvalet. valj får meningarna; tecknaren ställer
+    // en ja/nej-fråga, spelaren svarar med huvudet och nästa spelare dömer med Rätt eller Fel.
+    svaraitecken: Object.freeze({
+      id: 'svaraitecken',
+      namn: 'Svara i tecken',
+      beskrivning: 'Tecknaren ställer en ja/nej-fråga. Svara ja eller nej med huvudet. Nästa spelare dömer om svaret stämde.',
+      valj: svaraITecken,
+    }),
   });
 
   const Sorter = {
     SORTER, SPEGEL_VYER, START_FART, FORDUBBLING, RUNDSORTER,
     hamtaSort, visningFor, valjSpegelVy, snabbareFart, spelaOm,
     uddaFageln, receptForm, receptLage, vadSagerTecknaren,
-    pusslaMeningen, teckenId, fragaEllerInte,
+    pusslaMeningen, teckenId, fragaEllerInte, svaraITecken,
   };
   root.Sorter = Sorter;
   if (typeof module !== 'undefined' && module.exports) module.exports = Sorter;
