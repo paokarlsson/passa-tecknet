@@ -555,8 +555,10 @@ const B39_EXTRA = ['U+10C925', 'U+10C94C', 'U+10C929', 'U+10C946', 'U+10C913', '
 const E4_AVGJORDA = ['U+10C975', 'U+10C978', 'U+10C96F', 'U+10C964', 'U+10C984'];
 
 // K-0135 (B6/B41): handformsraden granskades mot närbildsarket och fick regel-ok.
-const narbildOk = (r) => r.grupp === 'handform' && /^\d{4}-\d{2}-\d{2}$/.test(r['regel-ok']) &&
-  /^kontaktark-handform\d*\.jpg /.test(r.arkfil || '') && !('fraga' in r);
+// K-0136 (B41): på samma sätt lägesrader som stämde på närbildsarket kontaktark-lage.jpg.
+const narbildOk = (r) => ((r.grupp === 'handform' && /^kontaktark-handform\d*\.jpg /.test(r.arkfil || '')) ||
+  (r.grupp === 'läge' && /^kontaktark-lage\d*\.jpg /.test(r.arkfil || ''))) &&
+  /^\d{4}-\d{2}-\d{2}$/.test(r['regel-ok']) && !('fraga' in r);
 
 test('B39: de 14 extra raderna har öppen fråga, tom forekomst och nämns i beskrivningen (B40)', () => {
   const t = tabell();

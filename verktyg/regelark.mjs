@@ -13,6 +13,8 @@
 //   --narbild  B41: större rutor (160 px) så att handformen går att avgöra
 //   --handform K-0135: handformsrader med öppen fråga och utan regel-ok i stället för piloten
 //              (ark kontaktark-handform.jpg)
+//   --lage     K-0136: läges-, kontakt-, relations- och interaktionsrader med öppen fråga och
+//              utan regel-ok (ark kontaktark-lage.jpg)
 //   Regler utan tecken i data/tecken.json ritas med ett syntetiskt testtecken (syntetisktRecept).
 //   --rendera  renderar bilderna (högst REGELARK_TID sekunder, standard 60)
 //   --skriv    skriver fältet arkfil ('<arknamn> <datum>' eller 'ej renderat') på varje
@@ -67,6 +69,11 @@ export const arkNamn = (i) => 'regelark-' + String(i + 1).padStart(2, '0') + '.j
 export const handformArkNamn = (i) => 'kontaktark-handform' + (i ? i + 1 : '') + '.jpg';
 export const oppnaHandformer = (rader) =>
   oppnaFragor(rader).filter((r) => r.grupp === 'handform' && !r['regel-ok']);
+// K-0136 (B41): samma närbild för läges-, kontakt- och relationsrader (--lage).
+export const LAGESGRUPPER = ['läge', 'lägeslucka', 'kontakt', 'relation', 'interaktion'];
+export const lageArkNamn = (i) => 'kontaktark-lage' + (i ? i + 1 : '') + '.jpg';
+export const oppnaLagen = (rader) =>
+  oppnaFragor(rader).filter((r) => LAGESGRUPPER.includes(r.grupp) && !r['regel-ok']);
 
 // Plan: en post per grupp med regler och valda tecken. Ren funktion (ingen I/O).
 export function planera(regler, tecken, namnge = arkNamn) {
@@ -189,8 +196,11 @@ async function main() {
   const symbolerText = fs.readFileSync(SYMBOLER, 'utf8');
   const tecken = JSON.parse(fs.readFileSync(TECKEN, 'utf8'));
   const handform = arg.has('--handform');
-  const regler = handform ? oppnaHandformer(JSON.parse(symbolerText).rader) : await pilotregler(JSON.parse(symbolerText));
-  const plan = handform ? planera(regler, tecken, handformArkNamn) : planera(regler, tecken);
+  const lage = arg.has('--lage');
+  const regler = handform ? oppnaHandformer(JSON.parse(symbolerText).rader)
+    : lage ? oppnaLagen(JSON.parse(symbolerText).rader) : await pilotregler(JSON.parse(symbolerText));
+  const plan = handform ? planera(regler, tecken, handformArkNamn)
+    : lage ? planera(regler, tecken, lageArkNamn) : planera(regler, tecken);
   fs.mkdirSync(path.join(utmapp, 'recept'), { recursive: true });
   for (const ark of plan) for (const r of ark.regler) for (const id of r.tecken) {
     fs.writeFileSync(path.join(utmapp, 'recept', id + '.json'), JSON.stringify({ id, ...tecken[id] }, null, 2) + '\n');

@@ -2,7 +2,7 @@
   "kalla": "Svenskt teckenspråkslexikon, Stockholms universitet (teckensprakslexikon.su.se)",
   "licens": "CC BY-NC-SA 4.0",
   "status": "ogranskat utkast",
-  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35). B32:s tre former (långfingret, måtthanden och hållhanden) har token och regel-ok med datum (sprint 36). regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark. B29: ark är antalet närbildsark som har setts för regeln (heltal, 0 om inget), och fraga är en valfri öppen fråga i text; en regel som pilotbatchen använder ska ha regel-ok eller fraga (test/regelok.test.js). B29 (sprint 38): arkfil är kontaktarket där regeln renderades, '<arknamn> <datum>' (verktyg/regelark.mjs, B37:s filläge, ca 20 regler per bild och högst två tecken per regel; bilderna checkas inte in), eller 'ej renderat'. Fältet heter arkfil eftersom ark redan är antalet sedda närbildsark (heltal) och används av verktyg/tecken.mjs. B29 (sprint 39, teamets val 2026-12-20, kan ändras av produktägaren): pilotregler utan regel-ok har fått en öppen fråga i fraga; regel-ok sätts först när någon har granskat regeln mot närbildsarket, inte bara renderat arket. B39 (sprint 45): gruppen attityd har en rad per attitydriktning och attitydvändning enligt B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), och gruppen avgransare har avgränsarna U+10C97C och U+10C960 med token {avgr: true} (segmentgräns utan rörelse, ingen lucka; lex2recept hoppar över den). Vanliga handformer, lägen och rörelser utanför urvalet har fått rader med en öppen fråga så att täckningen (npm run tecken) når minst 40 %. B39 (sprint 46): de 14 extra raderna utanför uppgiftens grupper (attityd och avgransare) har en öppen fråga (fraga) och tom forekomst: handformerna klohanden, N-handen, nyphanden och O-handen, lägena bröstet och hjässan samt åtta rörelser (U+10C984 förs inåt/bakåt, U+10C962 förs vänster, U+10C978 förs kort nedåt, U+10C975 förs kort framåt, U+10C964 förs i sidled, U+10C980 modifikator nedåt, U+10C98B modifikator i djupled och U+10C96F båge). De räknas som en förberedelse för B40 (regel-ok för rader utanför urvalet), inte som granskade regler. B41 (sprint 46): de 18 pilotreglerna på regelark-01.jpg som hade en öppen fråga sågs en gång (1 titt, ingen granskning per tecken och ingen lexikonfilm). 5 fick regel-ok 2026-12-20 (flata handen, knutna handen, pannan, munnen och kontakt), 0 rättades och 13 har kvar en öppen fråga: A-, S- och T-handen syns inte tydligt i 40 px-rutorna, och 10 regler har inget tecken i data/tecken.json att rendera. regel-ok betyder att formen, läget eller kontakten på arket stämmer med symbolens namn; tecknen är fortfarande ogranskade utkast. B40 (sprint 48): alla 99 symboler som förekommer i minst 200 lexikontecken har en rad (nyckeln vanliga är den frysta listan med antal). 27 nya rader i fallande frekvens: token där motorn redan har handform, läge eller rörelse (namn enligt tsplex), annars lucka B6 (handformer), B9 (lägen och relationer) eller B42 (växelvis, böjs, entré och vinkel: omvandlaren och motorn saknar rörelsearten; en egen samlande backloggrad kräver en prognosrad från planeringen och är inte lagd än). Alla nya rader har en öppen fråga (fraga). Lägen utan token har gruppen lägeslucka, och interaktions- och rörelsearter utanför rörelsegruppen har grupperna interaktion och rorelseart. Täckning då: 11676 av 19297 (60,5 %). B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): tretton rader med lucka fick token efter befintliga regler, i den ordning som fällde flest tecken (innanför/bakom, framför, nedanför och vinkel som start.del och start.andraDel som ovanför, bredvid som start.del pektopp och start.andraDel peksida efter hej, enda förekomsten i urvalet; ansiktet övre delen som panna, ansiktet/huvudhöjd som näsa, bröstet vänster sida som bröst; raka måtthanden som matt, tumvinkelhanden som L, tupphanden som nyp, flyghanden som lill; böjs som steg.fingrar vinka). Alla har en öppen fråga. Växelvis har kvar lucka B42 (omvandlaren läser inte receptfältet vaxelvis än). Täckning: 15546 av 19297 (80,6 %) (npm run tecken med dumpen). E4 (sprint 65, teamets val 2026-12-20, kan ändras av produktägaren): B6-formerna från sprint 64 har rader med token: W-handen U+10C930 som tre, D-handen U+10C9AB som D och böjda tupphanden U+10C92F som bojdTupp. De har en öppen fråga (fraga) och tom forekomst tills regeln setts på ett närbildsark. B6 (sprint 66, teamets val 2026-12-20, kan ändras av produktägaren): tre nya handformer ur handalfabetet (B11) har rader med token: E-handen U+10C947 som E, K-handen U+10C94E som K och M-handen U+10C93F som M. De har en öppen fråga (fraga) och tom forekomst tills regeln setts på ett närbildsark.",
+  "beskrivning": "Symboltabell (B25, B26): transkriptionens kodpunkter mappade till motorns token eller en lucka (backlogg-id). Handformer, lägen, kontakter och relationer i data/lexikon/urval.csv (B25) och gruppen rorelse (B26: raka rörelser, riktningar, rörelsearter och upprepning; alla rörelsekodpunkter i urvalet har en rad). Attityden hör till B27 (verktyg/transkription.mjs). Token-nycklar är motorns receptfält: form, start.lage, start.kontakt, steg.typ, steg.hall, steg.u och steg.w. forekomst = lexikon-id i urvalet där kodpunkten förekommer. Handformerna i B31 (dubbelkroken, stora nyphanden, 4-handen) och långfingret har token och regel-ok med datum (sprint 35). B32:s tre former (långfingret, måtthanden och hållhanden) har token och regel-ok med datum (sprint 36). regel-ok är tom eller datumet då regeln kontrollerades mot ett närbildsark. B29: ark är antalet närbildsark som har setts för regeln (heltal, 0 om inget), och fraga är en valfri öppen fråga i text; en regel som pilotbatchen använder ska ha regel-ok eller fraga (test/regelok.test.js). B29 (sprint 38): arkfil är kontaktarket där regeln renderades, '<arknamn> <datum>' (verktyg/regelark.mjs, B37:s filläge, ca 20 regler per bild och högst två tecken per regel; bilderna checkas inte in), eller 'ej renderat'. Fältet heter arkfil eftersom ark redan är antalet sedda närbildsark (heltal) och används av verktyg/tecken.mjs. B29 (sprint 39, teamets val 2026-12-20, kan ändras av produktägaren): pilotregler utan regel-ok har fått en öppen fråga i fraga; regel-ok sätts först när någon har granskat regeln mot närbildsarket, inte bara renderat arket. B39 (sprint 45): gruppen attityd har en rad per attitydriktning och attitydvändning enligt B24-tabellen i docs/receptformat.md (teamets val 2026-12-20, kan ändras av produktägaren), och gruppen avgransare har avgränsarna U+10C97C och U+10C960 med token {avgr: true} (segmentgräns utan rörelse, ingen lucka; lex2recept hoppar över den). Vanliga handformer, lägen och rörelser utanför urvalet har fått rader med en öppen fråga så att täckningen (npm run tecken) når minst 40 %. B39 (sprint 46): de 14 extra raderna utanför uppgiftens grupper (attityd och avgransare) har en öppen fråga (fraga) och tom forekomst: handformerna klohanden, N-handen, nyphanden och O-handen, lägena bröstet och hjässan samt åtta rörelser (U+10C984 förs inåt/bakåt, U+10C962 förs vänster, U+10C978 förs kort nedåt, U+10C975 förs kort framåt, U+10C964 förs i sidled, U+10C980 modifikator nedåt, U+10C98B modifikator i djupled och U+10C96F båge). De räknas som en förberedelse för B40 (regel-ok för rader utanför urvalet), inte som granskade regler. B41 (sprint 46): de 18 pilotreglerna på regelark-01.jpg som hade en öppen fråga sågs en gång (1 titt, ingen granskning per tecken och ingen lexikonfilm). 5 fick regel-ok 2026-12-20 (flata handen, knutna handen, pannan, munnen och kontakt), 0 rättades och 13 har kvar en öppen fråga: A-, S- och T-handen syns inte tydligt i 40 px-rutorna, och 10 regler har inget tecken i data/tecken.json att rendera. regel-ok betyder att formen, läget eller kontakten på arket stämmer med symbolens namn; tecknen är fortfarande ogranskade utkast. B40 (sprint 48): alla 99 symboler som förekommer i minst 200 lexikontecken har en rad (nyckeln vanliga är den frysta listan med antal). 27 nya rader i fallande frekvens: token där motorn redan har handform, läge eller rörelse (namn enligt tsplex), annars lucka B6 (handformer), B9 (lägen och relationer) eller B42 (växelvis, böjs, entré och vinkel: omvandlaren och motorn saknar rörelsearten; en egen samlande backloggrad kräver en prognosrad från planeringen och är inte lagd än). Alla nya rader har en öppen fråga (fraga). Lägen utan token har gruppen lägeslucka, och interaktions- och rörelsearter utanför rörelsegruppen har grupperna interaktion och rorelseart. Täckning då: 11676 av 19297 (60,5 %). B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): tretton rader med lucka fick token efter befintliga regler, i den ordning som fällde flest tecken (innanför/bakom, framför, nedanför och vinkel som start.del och start.andraDel som ovanför, bredvid som start.del pektopp och start.andraDel peksida efter hej, enda förekomsten i urvalet; ansiktet övre delen som panna, ansiktet/huvudhöjd som näsa, bröstet vänster sida som bröst; raka måtthanden som matt, tumvinkelhanden som L, tupphanden som nyp, flyghanden som lill; böjs som steg.fingrar vinka). Alla har en öppen fråga. Växelvis har kvar lucka B42 (omvandlaren läser inte receptfältet vaxelvis än). Täckning: 15546 av 19297 (80,6 %) (npm run tecken med dumpen). E4 (sprint 65, teamets val 2026-12-20, kan ändras av produktägaren): B6-formerna från sprint 64 har rader med token: W-handen U+10C930 som tre, D-handen U+10C9AB som D och böjda tupphanden U+10C92F som bojdTupp. De har en öppen fråga (fraga) och tom forekomst tills regeln setts på ett närbildsark. B6 (sprint 66, teamets val 2026-12-20, kan ändras av produktägaren): tre nya handformer ur handalfabetet (B11) har rader med token: E-handen U+10C947 som E, K-handen U+10C94E som K och M-handen U+10C93F som M. De har en öppen fråga (fraga) och tom forekomst tills regeln setts på ett närbildsark. K-0136 (B41, 2026-12-21): de 17 läges-, kontakt-, relations- och interaktionsraderna med öppen fråga renderades i närbild på kontaktark-lage.jpg (verktyg/regelark.mjs --lage --rendera --narbild --skriv) och sågs en gång var; 6 fick regel-ok och 11 har en uppdaterad fråga.",
   "rader": [
     {
       "kod": "U+10C922",
@@ -636,9 +636,9 @@
         "steg.andraDel": "flata"
       },
       "regel-ok": "",
-      "ark": 1,
+      "ark": 2,
       "arkfil": "kontaktark-b33.jpg 2026-12-20",
-      "fraga": "Öppen fråga: i kontaktark-b33.jpg (2026-12-20) ligger flatorna mot varandra med fingrarna i kors (ca 90°), men fingrarna går inte in mellan varandra. Motorn kan inte fläta fingrar. Räcker korsade flator som utkast för flätas? Symbolen finns inte i lexikondumpen, så det finns inget tecken att jämföra med.",
+      "fraga": "Öppen fråga (K-0136, närbild kontaktark-lage.jpg 2026-12-21, en titt): det syntetiska testtecknet visar en hand vid bröstet; flätade fingrar mellan två händer syns inte i rutorna. Behöver ett tecken eller recept med båda händerna (hander båda) för att avgöras.",
       "not": "B33: kontaktsteg mot andra med relation flatas (flata mot flata, fingrarna korsar i fingerplanet). Ogranskat utkast.",
       "forekomst": []
     },
@@ -1668,10 +1668,9 @@
       "token": {
         "start.lage": "bröst"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B39, sprint 45): stämmer bröstet ({\"start.lage\":\"bröst\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
       "forekomst": []
     },
     {
@@ -1681,10 +1680,9 @@
       "token": {
         "start.lage": "hjässa"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B39, sprint 45): stämmer hjässan ({\"start.lage\":\"hjässa\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
       "forekomst": []
     },
     {
@@ -1877,9 +1875,9 @@
         "vaxelvis": true
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48; token sprint 52): stämmer växelvis som receptfält (hander båda, vaxelvis, motfas) mot lexikonets transkription och film? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0136, närbild kontaktark-lage.jpg 2026-12-21, en titt): arket visar båda händerna vid axlarna, men om rörelsen går växelvis (motfas) går inte att avgöra på stillbilder. Behöver film eller ett ark med fler tidpunkter.",
       "not": "B40 (sprint 48): vanlig symbol (1247 lexikontecken). Sedan B42 (sprint 51) läser motorn vaxelvis (hander båda, vänsterhanden i motfas); sprint 52 blev luckan en token. Namnet följer tsplex-namnet. Ogranskat utkast.",
       "forekomst": [
         "02158"
@@ -1910,10 +1908,9 @@
       "token": {
         "start.lage": "näsa"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): stämmer näsan ({\"start.lage\":\"näsa\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
       "not": "B40 (sprint 48): vanlig symbol (578 lexikontecken). Motorn har läget näsa. Namnet följer tsplex-namnet. Ogranskat utkast.",
       "forekomst": [
         "00820",
@@ -1962,9 +1959,9 @@
       "grupp": "relation",
       "namn": "innanför/bakom",
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 49): stämmer innanför/bakom: handryggen mot andra handens flata, samma mönster som ovanför? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0136, närbild kontaktark-lage.jpg 2026-12-21, en titt): det syntetiska testtecknet visar bara en hand vid bröstet; andra handen och relationen handrygg mot flata syns inte. Behöver ett recept med båda händerna.",
       "not": "B40 (sprint 48): vanlig symbol (473 lexikontecken). Motorn har inget allmänt läge bakom ett annat läge (B9), som bredvid (U+10C93A). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; innanför/bakom: handryggen mot andra handens flata, samma mönster som ovanför. Ogranskat utkast.",
       "forekomst": [],
       "token": {
@@ -1977,9 +1974,9 @@
       "grupp": "relation",
       "namn": "framför",
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 49): stämmer framför: flatan mot andra handens rygg, samma mönster som ovanför? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0136, närbild kontaktark-lage.jpg 2026-12-21, en titt): det syntetiska testtecknet visar bara en hand vid bröstet; andra handen och relationen flata mot rygg syns inte. Behöver ett recept med båda händerna.",
       "not": "B40 (sprint 48): vanlig symbol (466 lexikontecken). Motorn har inget allmänt läge framför ett annat läge (B9), som bredvid (U+10C93A). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; framför: flatan mot andra handens rygg, samma mönster som ovanför. Ogranskat utkast.",
       "forekomst": [],
       "token": {
@@ -2009,9 +2006,9 @@
         "start.lage": "bröstsida"
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): stämmer bröstet, höger sida ({\"start.lage\":\"bröstsida\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0136, närbild kontaktark-lage.jpg 2026-12-21, en titt): handen syns vid bröstet, men om den ligger på höger sida eller mitt på bröstet går inte att skilja i arket. Behöver en vy rakt framifrån med större ruta för bålen.",
       "not": "B40 (sprint 48): vanlig symbol (442 lexikontecken). Motorns bröstsida är höger sida för höger hand (speglas för vänster). Namnet följer tsplex-namnet. Ogranskat utkast.",
       "forekomst": []
     },
@@ -2063,10 +2060,9 @@
       "kod": "U+10C902",
       "grupp": "läge",
       "namn": "ansiktet, övre delen",
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 49): stämmer ansiktet, övre delen: motorns läge panna, samma mönster som pannan? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
       "not": "B40 (sprint 48): vanlig symbol (379 lexikontecken). Motorn har inget läge för ett område i ansiktet, bara punkter (B9). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; ansiktet, övre delen: motorns läge panna, samma mönster som pannan. Ogranskat utkast.",
       "forekomst": [],
       "token": {
@@ -2105,10 +2101,9 @@
       "kod": "U+10C906",
       "grupp": "läge",
       "namn": "ansiktet / huvudhöjd",
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 49): stämmer ansiktet / huvudhöjd: motorns läge näsa (mitt i ansiktet), samma mönster som näsan? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
       "not": "B40 (sprint 48): vanlig symbol (326 lexikontecken). Motorn har inget läge för ett område i ansiktet eller huvudhöjd framför kroppen (B9). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; ansiktet / huvudhöjd: motorns läge näsa (mitt i ansiktet), samma mönster som näsan. Ogranskat utkast.",
       "forekomst": [],
       "token": {
@@ -2123,9 +2118,9 @@
         "start.lage": "hals"
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): stämmer halsen ({\"start.lage\":\"hals\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0136, närbild kontaktark-lage.jpg 2026-12-21, en titt): handen syns nedanför ansiktet, men om den är vid halsen eller vid hakan går inte att skilja i arket. Behöver större ruta för halsen.",
       "not": "B40 (sprint 48): vanlig symbol (306 lexikontecken). Motorn har läget hals. Namnet följer tsplex-namnet. Ogranskat utkast.",
       "forekomst": [
         "02773"
@@ -2260,9 +2255,9 @@
       "grupp": "relation",
       "namn": "nedanför",
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 49): stämmer nedanför: peksidan mot andra handens lillsida, spegelvänt mönster mot ovanför? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0136, närbild kontaktark-lage.jpg 2026-12-21, en titt): det syntetiska testtecknet visar bara en hand vid bröstet; andra handen och relationen peksida mot lillsida syns inte. Behöver ett recept med båda händerna.",
       "not": "B40 (sprint 48): vanlig symbol (252 lexikontecken). Motorn har inget allmänt läge under ett annat läge (B9), som bredvid (U+10C93A). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; nedanför: peksidan mot andra handens lillsida, spegelvänt mönster mot ovanför. Ogranskat utkast.",
       "forekomst": [],
       "token": {
@@ -2279,9 +2274,9 @@
         "start.andraDel": "grepp"
       },
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48; token sprint 52): B42 är Klar, så luckan blev en närmevärdes-token: aktiva handens fingertoppar (toppar) i passiva handens grepp, som vinkel (U+10C96E) anger handdelar. Stämmer det mot lexikonets film? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0136, närbild kontaktark-lage.jpg 2026-12-21, en titt): det syntetiska testtecknet visar bara en hand vid bröstet; fingertopparna i andra handens grepp syns inte. Behöver ett recept med båda händerna.",
       "not": "B40 (sprint 48): vanlig symbol (249 lexikontecken). Motorn har ingen tvåhandsrörelse där ena handen går in i den andra. Namnet följer tsplex-namnet. Ogranskat utkast. Sprint 52: tokenen är ett närmevärde (läget i den andra handen), inte en rörelse in i handen.",
       "forekomst": []
     },
@@ -2305,9 +2300,9 @@
       "grupp": "läge",
       "namn": "bröstet, vänster sida",
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 49): stämmer bröstet, vänster sida: motorns läge bröst, samma mönster som bröstet? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0136, närbild kontaktark-lage.jpg 2026-12-21, en titt): handen syns mitt på bröstet eftersom token är motorns läge bröst; vänster sida finns inte som eget läge, så läget stämmer inte med namnet. Behöver beslut om ett läge bröstsida åt vänster.",
       "not": "B40 (sprint 48): vanlig symbol (228 lexikontecken). Motorns bröstsida är bara på den egna handens sida; läget på motsatt sida saknas (B9). Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka så att täckningen når 80 %; bröstet, vänster sida: motorns läge bröst, samma mönster som bröstet. Ogranskat utkast.",
       "forekomst": [],
       "token": {
@@ -2321,10 +2316,9 @@
       "token": {
         "start.lage": "mage"
       },
-      "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 48): stämmer magen / mellangärdet ({\"start.lage\":\"mage\"}) mot lexikonets transkription? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "regel-ok": "2026-12-21",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
       "not": "B40 (sprint 48): vanlig symbol (212 lexikontecken). Motorn har läget mage. Namnet följer tsplex-namnet. Ogranskat utkast.",
       "forekomst": []
     },
@@ -2333,9 +2327,9 @@
       "grupp": "interaktion",
       "namn": "interaktionsart: vinkel",
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (B40, sprint 49): stämmer vinkel: händerna i vinkel, lillsidan mot andra handens flata, samma mönster som ovanför (start.del och start.andraDel)? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0136, närbild kontaktark-lage.jpg 2026-12-21, en titt): det syntetiska testtecknet visar bara en hand vid bröstet; vinkeln mellan händerna (lillsida mot flata) syns inte. Behöver ett recept med båda händerna.",
       "not": "B40 (sprint 48): vanlig symbol (210 lexikontecken). Motorn har kors, hakning och flätas men ingen vinkelrelation mellan händerna. Namnet följer tsplex-namnet. Ogranskat utkast. B40 (sprint 49, teamets val 2026-12-20, kan ändras av produktägaren): token i stället för lucka B42 så att täckningen når 80 %; vinkel: händerna i vinkel, lillsidan mot andra handens flata, samma mönster som ovanför (start.del och start.andraDel). Ogranskat utkast.",
       "forekomst": [],
       "token": {
@@ -2348,9 +2342,9 @@
       "grupp": "läge",
       "namn": "underarmen",
       "regel-ok": "",
-      "ark": 0,
-      "arkfil": "ej renderat",
-      "fraga": "Öppen fråga (backloggsavstämningen 2026-12-21): stämmer underarmen som motorns armläge underarm (B9, räknas ur den passiva armens pose)? Regeln är inte renderad eller granskad mot ett närbildsark än.",
+      "ark": 1,
+      "arkfil": "kontaktark-lage.jpg 2026-12-21",
+      "fraga": "Öppen fråga (K-0136, närbild kontaktark-lage.jpg 2026-12-21, en titt): handen syns framför bröstet; kontakten mot den passiva underarmen syns inte i det syntetiska testtecknet. Behöver ett recept med båda armarna.",
       "not": "B40 (sprint 48): vanlig symbol (209 lexikontecken). Namnet följer tsplex-namnet. Backloggsavstämningen 2026-12-21: B9 är klar (motor/engine.js ARMLAGEN, test/b9-lagen.test.js), så luckan B9 är ersatt med token start.lage underarm. Ogranskat utkast.",
       "forekomst": [],
       "token": {

@@ -131,7 +131,8 @@ test('B29: regelark väljer samma regler som testet, högst två tecken per rege
   }
   // Varje pilotregels arkfil pekar på det ark planen lägger regeln i (eller 'ej renderat').
   const arkFor = new Map(plan.flatMap((a) => a.regler.map((r) => [r.kod, a.namn])));
-  for (const r of regler) if (typeof r.arkfil === 'string' && r.arkfil !== 'ej renderat') {
+  // K-0136: en pilotregel som setts på ett närbildsark (kontaktark-*) har det arket i arkfil.
+  for (const r of regler) if (typeof r.arkfil === 'string' && r.arkfil !== 'ej renderat' && !r.arkfil.startsWith('kontaktark-')) {
     assert.equal(r.arkfil.split(' ')[0], arkFor.get(r.kod), r.kod + ': fel ark');
   }
 });
@@ -235,6 +236,44 @@ test('K-0135: produktionsloggen har en rad med regel-tittar inklusive de 16 när
   const rader = fs.readFileSync(path.join(ROT, 'planering', 'produktionslogg.csv'), 'utf8').trim().split('\n');
   const i = rader[0].split(';').indexOf('regel-tittar');
   assert.ok(rader.slice(1).some((r) => r.startsWith('2026-12-21;') && Number(r.split(';')[i]) >= 72));
+});
+
+// K-0136 (B41): de 17 läges-, kontakt-, relations- och interaktionsraderna med öppen fråga
+// renderades i närbild på kontaktark-lage.jpg (verktyg/regelark.mjs --lage --rendera --narbild --skriv).
+const K136_OK = ['U+10C913', 'U+10C900', 'U+10C93C', 'U+10C902', 'U+10C906', 'U+10C916'];
+const K136_FEL = ['U+10C9B4', 'U+10C987', 'U+10C93B', 'U+10C95B', 'U+10C914', 'U+10C91E', 'U+10C95A',
+  'U+10C96D', 'U+10C915', 'U+10C96E', 'U+10C912'];
+
+test('K-0136: lägesraderna är regel-ok med arkfil eller har en uppdaterad fråga från närbilden', async () => {
+  const ra = await import(REGELARK);
+  const rader = new Map(tabell().rader.map((r) => [r.kod, r]));
+  for (const kod of [...K136_OK, ...K136_FEL]) {
+    const r = rader.get(kod);
+    assert.ok(ra.LAGESGRUPPER.includes(r.grupp), kod + ': grupp ' + r.grupp);
+    // Flätas behåller B33-arket i arkfil (test/symboler.test.js); frågan nämner närbilden.
+    assert.equal(r.arkfil, kod === 'U+10C9B4' ? 'kontaktark-b33.jpg 2026-12-20' : 'kontaktark-lage.jpg 2026-12-21', kod);
+    assert.ok(r.ark >= 1, kod + ': ark');
+  }
+  for (const kod of K136_OK) {
+    assert.equal(rader.get(kod)['regel-ok'], '2026-12-21', kod);
+    assert.ok(!('fraga' in rader.get(kod)), kod + ': fraga ska vara borttagen');
+  }
+  for (const kod of K136_FEL) {
+    const r = rader.get(kod);
+    assert.equal(r['regel-ok'], '', kod);
+    assert.match(r.fraga, /^Öppen fråga \(K-0136.*kontaktark-lage\.jpg/, kod);
+  }
+  // Ingen läges-, kontakt- eller relationsrad har kvar en öppen fråga som inte bygger på närbilden.
+  for (const r of ra.oppnaLagen(tabell().rader)) assert.match(r.fraga, /K-0136/, r.kod);
+  assert.equal(ra.lageArkNamn(0), 'kontaktark-lage.jpg');
+  assert.equal(ra.lageArkNamn(1), 'kontaktark-lage2.jpg');
+  assert.match(tabell().beskrivning, /K-0136/);
+});
+
+test('K-0136: produktionsloggen har en rad med regel-tittar inklusive de 17 lägestittarna', () => {
+  const rader = fs.readFileSync(path.join(ROT, 'planering', 'produktionslogg.csv'), 'utf8').trim().split('\n');
+  const i = rader[0].split(';').indexOf('regel-tittar');
+  assert.ok(rader.slice(1).some((r) => r.startsWith('2026-12-21;') && Number(r.split(';')[i]) >= 89));
 });
 
 test('B41: syntetisktRecept bygger ett minimalt recept av token utan att röra tecken.json', async () => {
