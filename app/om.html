@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Om Passa tecknet – tillgänglighetsredogörelse</title>
+<meta name="description" content="Om Passa tecknet, ett sällskapsspel för svenskt teckenspråk (STS), och sajtens tillgänglighetsredogörelse.">
+<meta name="theme-color" content="#7ad3ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f2a3d" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design.css">
+<style>
+#om section{margin-top:var(--s-4)}
+#om h2{font-size:var(--t-3);margin:0 0 var(--s-2)}
+#om h3{font-size:var(--t-2);margin:var(--s-3) 0 var(--s-1)}
+#om ul{padding-left:1.2rem}
+#om li{margin:var(--s-1) 0}
+.tillbaka{display:inline-flex;align-items:center;min-height:44px}
+</style>
+</head>
+<body>
+<main id="om">
+  <header class="titelblock">
+    <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <rect x="6" y="14" width="34" height="34" rx="12" fill="var(--accent-ljus)" stroke="var(--accent)" stroke-width="2"/>
+      <rect x="22" y="8" width="36" height="36" rx="14" fill="var(--accent)" opacity=".9" transform="rotate(12 40 26)"/>
+      <circle cx="40" cy="26" r="5" fill="var(--accent-ljus)"/>
+    </svg>
+    <h1>Om Passa tecknet</h1>
+  </header>
+  <p><a class="tillbaka" href="./">Tillbaka till spelet</a></p>
+
+  <section aria-labelledby="spelet-rubrik">
+    <h2 id="spelet-rubrik">Spelet</h2>
+    <p>Passa tecknet är ett sällskapsspel för en mobil och ett helt sällskap, där man lär sig grunderna i svenskt teckenspråk (STS). Allt i spelet är svenskt teckenspråk, inte TAKK eller tecken som stöd.</p>
+    <p>Spelet är en installerbar webbapp. Det har inga konton och ingen server, och det fungerar offline. Det du sparar stannar i din webbläsare.</p>
+    <p>Tecknen ritas av en egen 3D-motor ur korta recept. Recepten bygger på Svenskt teckenspråkslexikon från Stockholms universitet. Alla tecken är utkast tills döva granskare har godkänt dem. Spelet ersätter inte en kurs eller döva lärare.</p>
+  </section>
+
+  <section aria-labelledby="redogorelse-rubrik">
+    <h2 id="redogorelse-rubrik">Tillgänglighetsredogörelse</h2>
+    <p>Vi vill att alla ska kunna använda Passa tecknet. Den här redogörelsen beskriver hur spelet, pluggkorten och den här sidan uppfyller WCAG 2.2 på nivå AA, vilka brister vi känner till och hur du kontaktar oss.</p>
+
+    <h3>Vad som är uppfyllt</h3>
+    <ul>
+      <li>Sidorna kontrolleras automatiskt med axe mot WCAG 2.0, 2.1 och 2.2 på nivå A och AA.</li>
+      <li>Allt går att använda med tangentbord, och fokus flyttas till det som är nytt på skärmen.</li>
+      <li>Knappar och andra mål är minst 24 × 24 pixlar, och de flesta är 44 pixlar höga.</li>
+      <li>Text och kontroller har god kontrast i både ljust och mörkt läge.</li>
+      <li>Sidorna har rubriker, landmärken och etiketter, och ändringar som poäng och svar läses upp.</li>
+      <li>Du kan sänka farten på tecknen och spegla dem om du är vänsterhänt.</li>
+      <li>Utan stöd för 3D (WebGL) visas en text och en länk till lexikonet i stället för figuren.</li>
+    </ul>
+
+    <h3>Kända brister</h3>
+    <ul>
+      <li>Vi har inte testat med riktig skärmläsare (till exempel VoiceOver, TalkBack eller NVDA) än.</li>
+      <li>Tecknen visas bara som animerad 3D-figur. Det finns ingen textbeskrivning av hur tecknet utförs.</li>
+      <li>Åldersväljaren i spelarlistan är mindre än 24 pixlar. Den rättas i en kommande ändring.</li>
+      <li>Tecknen är maskinomvandlade utkast och kan innehålla fel tills döva granskare har gått igenom dem.</li>
+    </ul>
+
+    <h3>Kontakta oss</h3>
+    <p>Har du stött på ett hinder, eller vill du ha innehållet i ett annat format? Hör av dig till projektet, så svarar vi så snart vi kan. Ser ett tecken fel ut kan du också använda <strong>Tecknet ser fel ut</strong> i pluggkorten och dela din feedback därifrån.</p>
+    <p>Är du inte nöjd med svaret kan du anmäla det till Myndigheten för digital förvaltning (Digg), som är tillsynsmyndighet för lagen om tillgänglighet till digital offentlig service.</p>
+
+    <h3>Hur vi har granskat</h3>
+    <p>Redogörelsen bygger på automatiska tester med axe i webbläsaren och på egen granskning. Den uppdateras när spelet ändras.</p>
+  </section>
+</main>
+<footer class="sidfot">
+  <p>Svenskt teckenspråk (STS), inte TAKK. Alla tecken är <span class="utkastmarke">Utkast</span> tills döva granskare har godkänt dem.</p>
+  <p>Tecknen är maskinomvandlade utkast med underlag från <a href="https://teckensprakslexikon.su.se/" target="_blank" rel="noopener">Svenskt teckenspråkslexikon, Stockholms universitet</a>. Teckendatat får användas under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (ingen kommersiell användning).</p>
+  <nav aria-label="Mer om projektet">
+    <a href="./">Till spelet Passa tecknet</a> ·
+    <a href="./plugg.html">Pluggkort</a>
+  </nav>
+</footer>
+</body>
+</html>
