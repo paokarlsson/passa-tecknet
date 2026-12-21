@@ -139,8 +139,10 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <option value="stafett">Stafett</option>
         <!-- G11: Viskleken (app/viskleken.js). -->
         <option value="viskleken">Viskleken</option>
+        <!-- G10: Hemligt uppdrag (app/hemligt.js). -->
+        <option value="hemligt">Hemligt uppdrag</option>
       </select>
-      <p class="hint" id="lage-text">Stafett: en spelare ser tecknet, lägger ner mobilen och tecknar för nästa spelare, som svarar. Rätt svar ger poäng till båda. Viskleken: första spelaren ser tecknet och tecknar vidare runt bordet. Sista spelaren väljer vad det var.</p>
+      <p class="hint" id="lage-text">Stafett: en spelare ser tecknet, lägger ner mobilen och tecknar för nästa spelare, som svarar. Rätt svar ger poäng till båda. Viskleken: första spelaren ser tecknet och tecknar vidare runt bordet. Sista spelaren väljer vad det var. Hemligt uppdrag: den som har turen ser ett hemligt uppdrag och försöker få någon att göra det utan röst.</p>
       <!-- H4: sort som ändrar visningen (app/sorter.js). Vanlig är förval. -->
       <label for="sort">Sort</label>
       <select id="sort" aria-describedby="sort-text">
@@ -217,6 +219,32 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <p id="aterkoppling" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="niva-rad" hidden></p>
     <button id="nasta" class="stor" hidden>Nästa</button>
+  </div>
+  <!-- G10: Hemligt uppdrag. Uppdraget syns bara efter ett aktivt tryck på Visa uppdraget. -->
+  <div id="hemligt" hidden>
+    <section class="kort" aria-labelledby="hemligt-rubrik">
+      <h2 id="hemligt-rubrik" tabindex="-1">Hemligt uppdrag</h2>
+      <p id="hemligt-rad" class="fragetext" role="status" aria-live="polite"></p>
+      <div id="hemligt-uppdragsdel">
+        <button id="hemligtVisa" class="knapp sekundar" type="button" aria-pressed="false" aria-controls="hemligt-uppdrag">Visa uppdraget</button>
+        <p id="hemligt-uppdrag" class="fragetext" hidden></p>
+        <button id="hemligtLaggNer" class="stor" type="button">Lägg ner mobilen</button>
+      </div>
+      <div id="hemligt-utfall" hidden>
+        <button id="hemligtLyckades" class="stor" type="button">Lyckades</button>
+        <button id="hemligtAvslojat" class="stor" type="button">Avslöjat</button>
+      </div>
+      <div id="hemligt-avslojare" hidden>
+        <p class="fragetext">Vem avslöjade uppdraget?</p>
+        <div id="hemligt-avslojare-knappar"></div>
+      </div>
+      <div id="hemligt-stallning" hidden>
+        <h3 id="hemligt-stallning-rubrik">Ställning</h3>
+        <ol id="hemligt-lista" class="topplista"></ol>
+        <button id="hemligtNasta" class="stor" type="button">Nästa uppdrag</button>
+        <button id="hemligtKlar" class="knapp sekundar" type="button">Avsluta</button>
+      </div>
+    </section>
   </div>
   <div id="slut" hidden>
     <section class="kort vinnarkort" aria-labelledby="slutText">
@@ -306,6 +334,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script src="./spel.js"></script>
 <script src="./stafett.js"></script>
 <script src="./viskleken.js"></script>
+<script src="./hemligt.js"></script>
 <script src="./fragaellerinte.js"></script>
 <script src="./svaraitecken.js"></script>
 <script src="./pussla.js"></script>
@@ -326,7 +355,7 @@ const ikonSpan = (namn) => {
   return s;
 };
 const S = window.PassaSpel;
-const VYER = ['start', 'passa', 'spelvy', 'slut'];
+const VYER = ['start', 'passa', 'spelvy', 'hemligt', 'slut'];
 const visaVy = (vy) => { for (const v of VYER) $(v).hidden = v !== vy; document.body.dataset.vy = vy || ''; document.body.dataset.skarm = vy || ''; };
 
 // G8: matchen sparas bara i den här mobilen (localStorage), aldrig över nätet.
@@ -1066,6 +1095,119 @@ function starta() {
     $('redo').focus({ preventScroll: true });
   });
 
+  // G10: läget Hemligt uppdrag (app/hemligt.js). Agenten får mobilen, trycker på Visa uppdraget för
+  // att se uppdraget, döljer det, lägger ner mobilen och försöker få någon att göra det utan röst.
+  // Sedan markeras Lyckades eller Avslöjat och ställningen visas. Fasen hFas: dra, uppdrag, spelar,
+  // avslojare, stallning.
+  const Hm = window.Hemligt;
+  let hemligt = null;
+  let hFas = null;
+  let hSynligt = false;
+  function visaHemligt() {
+    $('hemligt-uppdrag').hidden = !hSynligt;
+    $('hemligt-uppdrag').textContent = hSynligt && hemligt ? hemligt.uppdrag || '' : '';
+    $('hemligtVisa').setAttribute('aria-pressed', String(hSynligt));
+    $('hemligtVisa').textContent = hSynligt ? 'Dölj uppdraget' : 'Visa uppdraget';
+    $('hemligt-uppdragsdel').hidden = hFas !== 'uppdrag';
+    $('hemligt-utfall').hidden = hFas !== 'spelar';
+    $('hemligt-avslojare').hidden = hFas !== 'avslojare';
+    $('hemligt-stallning').hidden = hFas !== 'stallning';
+    if (hemligt) {
+      const vem = Hm.agent(hemligt);
+      $('hemligt-rad').textContent = hFas === 'uppdrag' ? `${vem}: ta reda på uppdraget i hemlighet, dölj det och lägg ner mobilen`
+        : hFas === 'spelar' ? `${vem} försöker få någon att göra uppdraget utan röst`
+          : hFas === 'avslojare' ? `${vem}s uppdrag avslöjades` : 'Ställning';
+    }
+    window.__hemligt = hemligt ? { fas: hFas, agent: Hm.agent(hemligt), synligt: hSynligt,
+      uppdrag: hemligt.uppdrag, tur: hemligt.tur, poang: Object.assign({}, hemligt.poang),
+      stallning: Hm.stallning(hemligt), historik: hemligt.historik.slice() } : null;
+  }
+  function hemligtPassa() {
+    // Mobilen går till spelaren som har turen. Uppdraget dras först när hen trycker på knappen.
+    const vem = Hm.agent(hemligt);
+    hFas = 'dra'; hSynligt = false;
+    $('smallText').textContent = '';
+    $('avatar').textContent = (String(vem).trim()[0] || '?').toUpperCase();
+    $('passaText').textContent = `Ge mobilen till ${vem}`;
+    $('redo').textContent = `Jag är ${vem} – visa uppdraget`;
+    redoAtgard = () => {
+      hemligt = Hm.draUppdrag(hemligt);
+      hFas = 'uppdrag'; hSynligt = false; // uppdraget syns inte förrän spelaren trycker
+      visaVy('hemligt');
+      visaHemligt();
+      $('hemligtVisa').focus({ preventScroll: true });
+    };
+    visaVy('passa');
+    popaTurkort();
+    visaHemligt();
+    $('redo').focus({ preventScroll: true });
+  }
+  function hemligtStallning() {
+    hFas = 'stallning'; hSynligt = false;
+    const ol = $('hemligt-lista');
+    ol.replaceChildren();
+    for (const [i, r] of Hm.stallning(hemligt).entries()) {
+      const li = document.createElement('li');
+      li.classList.add('spelare');
+      const plats = document.createElement('span'); plats.className = 'placering'; plats.textContent = String(i + 1);
+      const n = document.createElement('span'); n.className = 'namn'; n.textContent = r.namn;
+      const p = document.createElement('span'); p.className = 'poang'; p.textContent = `${r.poang} p`;
+      li.append(plats, n, p);
+      ol.append(li);
+    }
+    visaVy('hemligt');
+    visaHemligt();
+    $('hemligt-stallning-rubrik').focus({ preventScroll: true });
+  }
+  function startaHemligt() {
+    hemligt = Hm.skapa(namn);
+    hemligtPassa();
+  }
+  $('hemligtVisa').addEventListener('click', () => {
+    if (!hemligt || hFas !== 'uppdrag') return;
+    hSynligt = !hSynligt;
+    visaHemligt();
+  });
+  $('hemligtLaggNer').addEventListener('click', () => {
+    if (!hemligt || hFas !== 'uppdrag') return;
+    hSynligt = false; // uppdraget döljs när mobilen läggs ner
+    hFas = 'spelar';
+    visaHemligt();
+    $('hemligtLyckades').focus({ preventScroll: true });
+  });
+  $('hemligtLyckades').addEventListener('click', () => {
+    if (!hemligt || hFas !== 'spelar') return;
+    hemligt = Hm.lyckat(hemligt);
+    hemligtStallning();
+  });
+  $('hemligtAvslojat').addEventListener('click', () => {
+    if (!hemligt || hFas !== 'spelar') return;
+    const andra = hemligt.spelare.filter((n) => n !== Hm.agent(hemligt));
+    if (andra.length === 1) { hemligt = Hm.avslojat(hemligt, andra[0]); hemligtStallning(); return; }
+    const kn = $('hemligt-avslojare-knappar');
+    kn.replaceChildren();
+    for (const n of andra) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'knapp sekundar'; b.textContent = n; b.dataset.namn = n;
+      b.addEventListener('click', () => {
+        if (!hemligt || hFas !== 'avslojare') return;
+        hemligt = Hm.avslojat(hemligt, n);
+        hemligtStallning();
+      });
+      kn.append(b);
+    }
+    hFas = 'avslojare';
+    visaHemligt();
+    const f = kn.querySelector('button');
+    if (f) f.focus({ preventScroll: true });
+  });
+  $('hemligtNasta').addEventListener('click', () => { if (hemligt && hFas === 'stallning') hemligtPassa(); });
+  $('hemligtKlar').addEventListener('click', () => {
+    hemligt = null; hFas = null; hSynligt = false;
+    window.__hemligt = null;
+    visaStart();
+  });
+
   function visaFraga(f) {
     S.startaBomb(spel, performance.now());
     // J2: nivåns svårighet styr fart, vinkel och tecknare.
@@ -1441,7 +1583,16 @@ function starta() {
     // G11: Viskleken kräver också två spelare och spelas utan bomb.
     lageViskleken = !!Vk && $('lage').value === 'viskleken';
     viskleken = null;
-    if ((arStafett || lageViskleken) && namn.length < 2) { namn = namn.concat(['Spelare 2']).slice(0, 2); grupper = []; aldrar = []; }
+    // G10: Hemligt uppdrag har ingen frågerunda: någon måste kunna avslöja uppdraget, så två spelare krävs.
+    const arHemligt = !!Hm && $('lage').value === 'hemligt';
+    if ((arStafett || lageViskleken || arHemligt) && namn.length < 2) { namn = namn.concat(['Spelare 2']).slice(0, 2); grupper = []; aldrar = []; }
+    hemligt = null; hFas = null; window.__hemligt = null;
+    if (arHemligt) {
+      stafett = null; viskleken = null; lageViskleken = false;
+      window.__stafett = null; window.__viskleken = null;
+      startaHemligt();
+      return;
+    }
     spel = S.nyttSpel({ recept: urval.recept, slump: Math.random, rundor: 10, spelare: namn, kategorier, omfang,
       nivaPerSpelare: grupper.length === namn.length ? grupper : namn.map(() => 'Medel'),
       alderPerSpelare: aldrar.length === namn.length ? aldrar : null, bomb: !arStafett && !lageViskleken });
@@ -1457,7 +1608,7 @@ function starta() {
   // trycker på knappen. En obesvarad fråga visas igen, annars dras en ny.
   $('fortsatt').addEventListener('click', () => {
     if (!sparad) return;
-    spel = sparad; sparad = null; stafett = null; lageViskleken = false; viskleken = null;
+    spel = sparad; sparad = null; stafett = null; lageViskleken = false; viskleken = null; hemligt = null; hFas = null; window.__hemligt = null;
     sortId = sortVal.value || 'vanlig'; // H4: sorten sparas inte i matchen, valet på startskärmen gäller
     namn = spel.spelare.map((s) => s.namn);
     grupper = spel.spelare.map((s) => s.grupp || 'Medel');

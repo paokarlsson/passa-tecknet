@@ -13,6 +13,7 @@ const FILER = [
   './svaraitecken.js',
   './stafett.js',
   './viskleken.js',
+  './hemligt.js',
   './kort.js',
   './ikoner.js',
   './plugg.html',
