@@ -9,6 +9,7 @@ kontrollerar fälten och ger svenska fel med sökväg, till exempel
 |---|---|---|
 | `id` | ja | unikt namn på meningen |
 | `svenska` | ja | meningen på svenska |
+| `niva` | nej | heltal 1–10 (A9): den högsta nivån bland meningens tecken; ett tecken har kategorins nivå enligt `nivaer` i `data/omfang.json`. `test/a9-niva.test.js` kontrollerar den |
 | `tecken` | ja | lista med tecken-id i ordning; varje id måste finnas i `data/tecken.json` |
 | `ansikte` | nej | lista med spann; lägen ur `BRYNLAGE` (`neutral`, `lyft`, `sank`, `ihop`, `lyft+ihop`, `sank+ihop`) |
 | `huvud` | nej | lista med spann; lägen ur `HUVUDLAGE` (`neutral`, `nick`, `skaka`, `luta-vanster`, `luta-hoger`, `fram`, `fram-nick`, `bak`) |

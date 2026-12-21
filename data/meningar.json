@@ -3,6 +3,7 @@
   {
    "id": "jag-dricka-inte-kaffe",
    "svenska": "Jag dricker inte kaffe.",
+   "niva": 6,
    "tecken": ["jag", "kaffe", "dricka", "inte"],
    "huvud": [{ "lage": "skaka", "fran": 1, "till": 3 }],
    "paus": [{ "fore": 3, "tid": 0.2 }],
@@ -11,6 +12,7 @@
   {
    "id": "vad-namn-du",
    "svenska": "Vad heter du?",
+   "niva": 2,
    "tecken": ["namn", "du", "vad"],
    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
    "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
@@ -19,6 +21,7 @@
   {
    "id": "du-hund-bra",
    "svenska": "Är din hund snäll?",
+   "niva": 10,
    "tecken": ["du", "hund", "bra"],
    "ansikte": [{ "lage": "lyft", "fran": 0, "till": 2 }],
    "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 2 }],
@@ -27,6 +30,7 @@
   {
    "id": "mamma-var",
    "svenska": "Var är mamma?",
+   "niva": 2,
    "tecken": ["mamma", "var"],
    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 1 }],
    "huvud": [{ "lage": "fram", "fran": 1, "till": 1 }],
@@ -35,6 +39,7 @@
   {
    "id": "din-hund-var",
    "svenska": "Var är din hund?",
+   "niva": 8,
    "tecken": ["din", "hund", "var"],
    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
    "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
@@ -43,6 +48,7 @@
   {
    "id": "dar-vem",
    "svenska": "Vem är det?",
+   "niva": 2,
    "tecken": ["där", "vem"],
    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 1 }],
    "huvud": [{ "lage": "fram", "fran": 1, "till": 1 }],
@@ -51,6 +57,7 @@
   {
    "id": "din-chef-vem",
    "svenska": "Vem är din chef?",
+   "niva": 9,
    "tecken": ["din", "chef", "vem"],
    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
    "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
@@ -59,6 +66,7 @@
   {
    "id": "du-ata-vad",
    "svenska": "Vad äter du?",
+   "niva": 6,
    "tecken": ["du", "äta", "vad"],
    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
    "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
@@ -67,6 +75,7 @@
   {
    "id": "du-kaffe-dricka",
    "svenska": "Vill du ha kaffe?",
+   "niva": 6,
    "tecken": ["du", "kaffe", "dricka"],
    "ansikte": [{ "lage": "lyft", "fran": 0, "till": 2 }],
    "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 2 }],
@@ -75,6 +84,7 @@
   {
    "id": "du-teckensprak-forsta",
    "svenska": "Förstår du teckenspråk?",
+   "niva": 1,
    "tecken": ["du", "teckenspråk", "förstå"],
    "ansikte": [{ "lage": "lyft", "fran": 0, "till": 2 }],
    "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 2 }],
@@ -83,6 +93,7 @@
   {
    "id": "du-trott",
    "svenska": "Är du trött?",
+   "niva": 3,
    "tecken": ["du", "trött"],
    "ansikte": [{ "lage": "lyft", "fran": 0, "till": 1 }],
    "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 1 }],
@@ -91,6 +102,7 @@
   {
    "id": "du-horande",
    "svenska": "Är du hörande?",
+   "niva": 1,
    "tecken": ["du", "hörande"],
    "ansikte": [{ "lage": "lyft", "fran": 0, "till": 1 }],
    "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 1 }],
@@ -99,33 +111,161 @@
   {
    "id": "mamma-dar-hund-dar-mamma-bra",
    "svenska": "Mamma står där och hunden där. Mamma är snäll.",
+   "niva": 10,
    "tecken": [
-    "mamma", { "id": "där", "stall": "mamma", "plats": "fram-vanster" },
-    "hund", { "id": "där", "stall": "hund", "plats": "fram-hoger" },
-    { "id": "där", "referent": "mamma" }, "bra"
+    "mamma", { "id": "där", "stall": "mamma", "plats": "fram-vanster" }, "hund", { "id": "där", "stall": "hund", "plats": "fram-hoger" }, { "id": "där", "referent": "mamma" }, "bra"
    ],
-   "paus": [{ "fore": 2, "tid": 0.25 }, { "fore": 4, "tid": 0.3 }],
+   "paus": [{ "fore": 2, "tid": 0.25 },{ "fore": 4, "tid": 0.3 }],
    "slut": 0.3
   },
   {
    "id": "mamma-komma-hit",
    "svenska": "Mamma kommer hit.",
-   "tecken": ["mamma", { "id": "komma", "fran": "fram-vanster", "till": "fram" }],
+   "niva": 6,
+   "tecken": [
+    "mamma", { "id": "komma", "fran": "fram-vanster", "till": "fram" }
+   ],
    "paus": [{ "fore": 1, "tid": 0.15 }]
   },
   {
    "id": "mamma-jag-trott",
    "svenska": "Mamma säger: ”Jag är trött.”",
+   "niva": 3,
    "tecken": ["mamma", "jag", "trött"],
    "rollbyte": [{ "plats": "fram-vanster", "fran": 1, "till": 2 }]
   },
   {
    "id": "du-syskon",
    "svenska": "Har du syskon?",
+   "niva": 4,
    "tecken": ["du", "syskon"],
    "ansikte": [{ "lage": "lyft", "fran": 0, "till": 1 }],
    "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 1 }],
    "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "jag-arg",
+   "svenska": "Jag är arg.",
+   "niva": 3,
+   "tecken": ["jag", "arg"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "du-radd",
+   "svenska": "Är du rädd?",
+   "niva": 3,
+   "tecken": ["du", "rädd"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "jag-bror",
+   "svenska": "Jag har en bror.",
+   "niva": 4,
+   "tecken": ["jag", "bror"],
+   "huvud": [{ "lage": "nick", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "din-syster-namn-vad",
+   "svenska": "Vad heter din syster?",
+   "niva": 4,
+   "tecken": ["din", "syster", "namn", "vad"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 3 }],
+   "huvud": [{ "lage": "fram", "fran": 3, "till": 3 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 3 }]
+  },
+  {
+   "id": "du-barn",
+   "svenska": "Har du barn?",
+   "niva": 4,
+   "tecken": ["du", "barn"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "mat-var",
+   "svenska": "Var är maten?",
+   "niva": 4,
+   "tecken": ["mat", "var"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 1 }]
+  },
+  {
+   "id": "nej-jag-kaffe-inte",
+   "svenska": "Nej, jag vill inte ha kaffe.",
+   "niva": 4,
+   "tecken": ["nej", "jag", "kaffe", "inte"],
+   "huvud": [{ "lage": "skaka", "fran": 0, "till": 3 }]
+  },
+  {
+   "id": "jag-sova",
+   "svenska": "Jag sover.",
+   "niva": 6,
+   "tecken": ["jag", "sova"]
+  },
+  {
+   "id": "du-kopa-vad",
+   "svenska": "Vad köper du?",
+   "niva": 6,
+   "tecken": ["du", "köpa", "vad"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+   "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+  },
+  {
+   "id": "mamma-komma-inte",
+   "svenska": "Mamma kommer inte.",
+   "niva": 6,
+   "tecken": ["mamma", "komma", "inte"],
+   "huvud": [{ "lage": "skaka", "fran": 1, "till": 2 }]
+  },
+  {
+   "id": "jag-ata-middag",
+   "svenska": "Jag äter middag.",
+   "niva": 6,
+   "tecken": ["jag", "middag", "äta"]
+  },
+  {
+   "id": "kaffe-svart",
+   "svenska": "Är kaffet svart?",
+   "niva": 7,
+   "tecken": ["kaffe", "svart"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "hund-vit",
+   "svenska": "Är hunden vit?",
+   "niva": 8,
+   "tecken": ["hund", "vit"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "jag-se-hund",
+   "svenska": "Jag ser en hund.",
+   "niva": 8,
+   "tecken": ["jag", "hund", "se"],
+   "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+  },
+  {
+   "id": "tack-mamma",
+   "svenska": "Tack, mamma.",
+   "niva": 1,
+   "tecken": ["tack", "mamma"],
+   "huvud": [{ "lage": "nick", "fran": 0, "till": 0 }]
+  },
+  {
+   "id": "nej-jag-trott-inte",
+   "svenska": "Nej, jag är inte trött.",
+   "niva": 3,
+   "tecken": ["nej", "jag", "trött", "inte"],
+   "huvud": [{ "lage": "skaka", "fran": 0, "till": 3 }]
   }
  ]
 }

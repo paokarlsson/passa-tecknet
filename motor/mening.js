@@ -1,7 +1,8 @@
 /* D1: meningsformat. En mening är en lista av tecken plus spår för ansikte, huvud och blick
  * över hela meningen. Formatet beskrivs i docs/meningsformat.md.
  *
- *   { id, svenska, tecken: [id…], ansikte?: [spann], huvud?: [spann], blick?: [spann] }
+ *   { id, svenska, niva?, tecken: [id…], ansikte?: [spann], huvud?: [spann], blick?: [spann] }
+ * A9: niva (heltal 1–10) är den högsta nivån bland meningens tecken enligt data/omfang.json.
  *   spann = { lage, fran, till }   (fran och till är index i tecken, till ingår)
  *
  * ansikte tar lägen ur Tecken.BRYNLAGE, huvud ur Tecken.HUVUDLAGE och blick ur Tecken.BLICKLAGE.
@@ -135,7 +136,11 @@
     }
     const n = Array.isArray(m.tecken) ? m.tecken.length : 0;
     for (const k of Object.keys(m)) {
-      if (!['id', 'svenska', 'tecken', 'ansikte', 'huvud', 'blick', 'paus', 'slut', 'rollbyte'].includes(k)) f(`${k}: okänt fält`);
+      if (!['id', 'svenska', 'niva', 'tecken', 'ansikte', 'huvud', 'blick', 'paus', 'slut', 'rollbyte'].includes(k)) f(`${k}: okänt fält`);
+    }
+    // A9: niva = meningens nivå i trappan i data/omfang.json, heltal 1–10.
+    if (m.niva !== undefined && (!heltal(m.niva) || m.niva < 1 || m.niva > 10)) {
+      f(`niva: måste vara ett heltal 1–10, fick ${m.niva}`);
     }
     // D7: rollbyte = [{ plats, fran, till }]: figuren citerar den som står på platsen.
     if (m.rollbyte !== undefined) {

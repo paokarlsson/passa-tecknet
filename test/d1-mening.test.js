@@ -61,6 +61,15 @@ test('D1: saknade fält och okända fält ger fel', () => {
   assert.ok(Mening.valideraMening(Object.assign(giltig(), { mun: [] })).some((f) => /mun: okänt fält/.test(f)));
 });
 
+test('A9: niva godtas som heltal 1–10 och avvisas annars', () => {
+  assert.deepEqual(Mening.valideraMening(Object.assign(giltig(), { niva: 6 })), []);
+  for (const niva of [0, 11, 2.5, '3', null]) {
+    const fel = Mening.valideraMening(Object.assign(giltig(), { niva }));
+    assert.equal(fel.length, 1, String(niva));
+    assert.match(fel[0], /niva: måste vara ett heltal 1–10/);
+  }
+});
+
 test('D1: tidslinjen kedjar tecknen och huvudspåret täcker spannet', () => {
   const m = Object.assign(giltig(), { paus: [], slut: 0 });   // D6: utan rytm är det ren kedja
   const tl = Mening.tidslinje(m);
