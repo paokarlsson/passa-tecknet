@@ -1,6 +1,6 @@
 {
  "version": 1,
- "nasta_nr": 120,
+ "nasta_nr": 126,
  "punkter": [
   {
    "id": "K-0001",
@@ -4710,22 +4710,25 @@
    "storlek_min": 8,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T13:59:49.627Z",
    "modell": "sonnet",
-   "varv": 95,
-   "usd": 0.8639,
+   "varv": 139,
+   "usd": 1.2865,
    "tokens": {
-    "in": 78,
-    "skapad": 102118,
-    "last": 1449854,
-    "ut": 31030
+    "in": 118,
+    "skapad": 153845,
+    "last": 2226403,
+    "ut": 44830
    },
-   "start": "2026-12-21T14:09:01.380Z",
+   "start": "2026-12-21T14:20:39.201Z",
    "spar": 1,
-   "slut": "2026-12-21T14:10:54.315Z"
+   "slut": "2026-12-21T14:24:33.998Z",
+   "not": "Jag tog bort Hemligt uppdrag ur app/index.html (lägesvalet, vyn #hemligt, G10-blocket, grenen i Starta och nollställningen vid Fortsätt) och './hemligt.js' ur app/sw.js. Jag raderade app/hemligt.js och de två g10-testerna med git rm, rättade startskarm.test.js och m6-axe-lagen.test.js och skrev test/ett-lage.test.js. De tre testfilerna är gröna, 20 godkända.",
+   "minuter": 3.9,
+   "commit": "bf6483f"
   },
   {
    "id": "K-0115",
@@ -4756,10 +4759,26 @@
    "efter": [
     "K-0114"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:59:49.627Z"
+   "skapad": "2026-12-21T13:59:49.627Z",
+   "start": "2026-12-21T14:24:34.003Z",
+   "spar": 1,
+   "modell": "sonnet",
+   "not": "Startskärmen i app/index.html visar nu bara rubriken, Om-länken, Passa tecknet-kortet, Pluggkortet och Pausad match när en match är sparad. Spelarformuläret med sort, inställningar och Starta, och ingressen, ligger i `<div id=\"spelinstallning\" hidden>`. Klick på #lage-spel visar det och fokuserar #spelare-rubrik (tabindex -1), och knappen Tillbaka till startskärmen döljer det och fokuserar #lage-…",
+   "varv": 21,
+   "usd": 0.4846,
+   "tokens": {
+    "in": 16,
+    "skapad": 82571,
+    "last": 476018,
+    "ut": 10668
+   },
+   "minuter": 4.2,
+   "commit": "e875ad7",
+   "kvar": "Inget av punkten återstår. Två saker utöver Filer-listan: (1) Jag lade till `<div id=\"startkort\">` runt Pausad match, Om-länken och lägeskorten i index.html, för att kunna dölja korten med ett enda hidden-attribut. (2) Jag lade till en rad `await sida.click('#lage-spel')` i oppnaStart i test/m6-axe-lagen.test.js, som annars väntar på #starta utan att öppna formuläret. test/m6-axe.test.js trycker redan på #lage-spel och behövde ingen ändring. Jag gjorde också så att \"Nya spelare\" (visaStart) åte…",
+   "slut": "2026-12-21T14:28:44.441Z"
   },
   {
    "id": "K-0119",
@@ -4785,10 +4804,26 @@
    "storlek_min": 10,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "granskare",
-   "skapad": "2026-12-21T14:15:19.420Z"
+   "skapad": "2026-12-21T14:15:19.420Z",
+   "start": "2026-12-21T14:24:34.023Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "I `laddaSpel` (app/spel.js) släpps nu en fråga vars tecken eller alternativ saknas i recepten (`fraga = null`) i stället för att hela matchen förkastas. Validering av spelare, tur, bomb och version är oförändrad, och `fraga.spelare` utanför intervallet ger fortfarande null. Nya test/g8-sort-sparad.test.js täcker 'ALMA', 'pussla-ratt', ett vanligt tecken och trasig data. Testerna är gröna (nya tes…",
+   "varv": 17,
+   "usd": 0.1333,
+   "tokens": {
+    "in": 18,
+    "skapad": 17889,
+    "last": 122646,
+    "ut": 4941
+   },
+   "minuter": 0.9,
+   "commit": "37a2adb",
+   "kvar": "Inget av punkten återstår. Utanför Filer ändrade jag två assertioner i test/spel.test.js (G1-testet 'laddaSpel ger null för …'). De väntade sig null för okända tecken och alternativ, vilket nu ger `fraga` null. Jag har inte rört app/index.html: `provaSparad` och Fortsätt är oförändrade, och jag har inte kört dem i någon webbläsare.",
+   "slut": "2026-12-21T14:25:29.213Z"
   },
   {
    "id": "K-0118",
@@ -4818,10 +4853,13 @@
    "storlek_min": 12,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "granskare",
-   "skapad": "2026-12-21T14:15:19.420Z"
+   "skapad": "2026-12-21T14:15:19.420Z",
+   "start": "2026-12-21T14:28:44.444Z",
+   "spar": 1,
+   "modell": "sonnet"
   },
   {
    "id": "K-0117",
@@ -4847,10 +4885,25 @@
    "storlek_min": 10,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "granskare",
-   "skapad": "2026-12-21T14:15:19.420Z"
+   "skapad": "2026-12-21T14:15:19.420Z",
+   "start": "2026-12-21T14:20:39.268Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "BaraMunnen.kort filtrerar nu bort felsvar med samma mun som facit (jämförs som JSON med sorterade nycklar) och felsvar som delar ord eller synonym med facit (gemener, trim, som delarOrd i spel.js). garAttSpela kräver minst 4 tecken med mun och minst ett facit med 3 sådana felsvar, och kort kastar ett fel annars. lista() och medMun() tar nu med mun och synonymer. I testfilen har jag lagt till test…",
+   "varv": 19,
+   "usd": 0.2136,
+   "tokens": {
+    "in": 24,
+    "skapad": 21739,
+    "last": 209232,
+    "ut": 10569
+   },
+   "minuter": 1.1,
+   "commit": "8064d81",
+   "slut": "2026-12-21T14:21:43.961Z"
   },
   {
    "id": "K-0112",
@@ -5196,6 +5249,234 @@
    "minuter": 3.3,
    "commit": "64ff1f7",
    "slut": "2026-12-21T14:11:41.823Z"
+  },
+  {
+   "id": "K-0120",
+   "titel": "C9: de sex känsloansiktena i QA-arket",
+   "backlogg": [
+    "C9"
+   ],
+   "beskrivning": "Känslorna (glad, ledsen, arg, förvånad, trött, rädd) finns i motorn (KANSLA i motor/engine.js, recept med fältet kansla, se test/c9-kanslor.test.js), men ingen vy visar dem, så de kan inte bedömas utan text (M-019). Lägg till window.qaKanslor(namn, cell) i motor/qa.html, i samma stil som qaMun och qaAnsikte: ett vilorecept kompileras med kansla per känsla och ritas mitt i, med ansiktet i närbild (sikte och zoom som i qaAnsikte), en ruta per känsla och känslans namn som etikett. Utan namn visas alla i KANSLA. Lägg till läget 'kanslor' i verktyg/shoot.py på samma sätt som läget för qaMun. Låt också informationsrutan i qaArk visa receptets kansla om den finns.",
+   "klart_nar": [
+    "motor/qa.html definierar window.qaKanslor, och utan namn ritas en ruta per känsla i KANSLA",
+    "verktyg/shoot.py har ett läge som anropar qaKanslor",
+    "test/c9-qa.test.js kontrollerar statiskt att qa.html har qaKanslor och att shoot.py anropar den"
+   ],
+   "filer": [
+    "motor/qa.html",
+    "verktyg/shoot.py",
+    "test/c9-qa.test.js"
+   ],
+   "tester": [
+    "test/c9-qa.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:26:13.171Z",
+   "start": "2026-12-21T14:26:13.179Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "Jag lade till window.qaKanslor i motor/qa.html. Funktionen ritar en närbildsruta per känsla i KANSLA (eller de namn man anger) med namnet som etikett. Jag lade också till läget 'kanslor' i verktyg/shoot.py och en rad \"känsla\" i qaArks informationsruta, och test/c9-qa.test.js plus test/qa.test.js är gröna.",
+   "varv": 22,
+   "usd": 0.1638,
+   "tokens": {
+    "in": 20,
+    "skapad": 22920,
+    "last": 192328,
+    "ut": 5280
+   },
+   "minuter": 0.6,
+   "commit": "f8f668c",
+   "kvar": "Ingenting av kriterierna återstår. Jag har inte renderat bilderna i en riktig webbläsare, eftersom testerna bara kontrollerar koden statiskt, så ansiktena är inte bedömda med blicken. I qaArk minskade jag radavståndet i informationsrutan från 1,15 till 1,0 när receptet har en känsla, så att den extra raden ryms. qaArk returnerar nu också fältet kansla (null om det saknas).",
+   "slut": "2026-12-21T14:26:51.759Z"
+  },
+  {
+   "id": "K-0121",
+   "titel": "M6/R10: axe-testerna körs i CI och Playwright-testerna fångar console.error",
+   "backlogg": [
+    "M6",
+    "R10"
+   ],
+   "beskrivning": "Två luckor i testinfrastrukturen enligt planering/backloggsavstamning-2026-12-21.md. (1) M6: .github/workflows/ci.yml kör npm ci och npm test men installerar aldrig Playwright, så alla Playwright-tester (de hämtar playwright lokalt eller globalt, se hamtaPlaywright i test/r10-lugn.test.js) hoppas över i CI. Lägg till ett steg före npm test som installerar Playwright globalt med Chromium och dess beroenden (npm i -g playwright och npx playwright install --with-deps chromium), utan att ändra package.json eller package-lock.json. (2) R10: test/r10-lugn.test.js samlar bara pageerror. Lyssna också på page.on('console') och samla meddelanden av typen error, och kräv att listan är tom. Visar sig ett verkligt fel, skriv det i noten i stället för att dölja det, och filtrera bara bort brus som inte kommer från appen (till exempel favicon 404) med en kommentar om varför.",
+   "klart_nar": [
+    "ci.yml installerar Playwright och Chromium före npm test",
+    "test/m6-ci.test.js läser ci.yml och kontrollerar att installationssteget ligger före npm test",
+    "test/r10-lugn.test.js registrerar on('console') och underkänner console.error"
+   ],
+   "filer": [
+    ".github/workflows/ci.yml",
+    "test/r10-lugn.test.js",
+    "test/m6-ci.test.js"
+   ],
+   "tester": [
+    "test/m6-ci.test.js",
+    "test/r10-lugn.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:26:13.171Z",
+   "start": "2026-12-21T14:26:51.762Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "ci.yml installerar nu Playwright globalt (npm i -g playwright) och Chromium med beroenden (npx playwright install --with-deps chromium) före npm test, och package.json är orörd. test/r10-lugn.test.js lyssnar nu också på on('console') och samlar console.error i samma lista som pageerror, som kravs vara tom. Bara /favicon.ico filtreras bort, med en kommentar om varför. Jag skapade test/m6-ci.test.j…",
+   "varv": 9,
+   "usd": 0.0601,
+   "tokens": {
+    "in": 8,
+    "skapad": 8531,
+    "last": 40592,
+    "ut": 2194
+   },
+   "minuter": 0.6,
+   "commit": "532176a",
+   "slut": "2026-12-21T14:27:28.600Z"
+  },
+  {
+   "id": "K-0122",
+   "titel": "M6: Pluggkort går att använda bara med tangentbord",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "M6 saknar ett tangentbordstest för Pluggkort (se raden M6 i planering/backloggsavstamning-2026-12-21.md). Skriv ett Playwright-test på 390x844 som bara använder Tab, Shift+Tab, Enter och mellanslag i app/plugg.html: starta en pluggomgång, vänd kortet, svara (också i rutnätet med fyra tecken om det visas), gå vidare till nästa kort och öppna och stäng menyn med tre prickar. Kontrollera att fokus syns (outline eller box-shadow skiljer sig från ofokuserat) och att fokus aldrig hamnar på ett dolt element. Hitta mönstret för att starta servern och Playwright i befintliga tester, till exempel test/i11-mobil.test.js. Rätta små fel i app/plugg.html som testet hittar.",
+   "klart_nar": [
+    "test/m6-tangentbord-plugg.test.js går igenom ett helt kort i Pluggkort utan mus",
+    "Testet kontrollerar synligt fokus och att fokus inte hamnar på dolda element"
+   ],
+   "filer": [
+    "test/m6-tangentbord-plugg.test.js",
+    "app/plugg.html"
+   ],
+   "tester": [
+    "test/m6-tangentbord-plugg.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "klar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:26:13.171Z",
+   "start": "2026-12-21T14:27:28.603Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "Jag skrev test/m6-tangentbord-plugg.test.js. Det kör Pluggkort på 390x844 med bara Tab, Shift+Tab, Enter och mellanslag: starta omgången, svara i både ord-tecken (rutnätet A–D) och tecken-ord, gå vidare med Nästa och öppna, kryssa, spara och stänga menyn med tre prickar. Varje fokussteg kontrolleras: fokus syns (outline eller box-shadow skiljer sig från ofokuserat) och hamnar aldrig på ett dolt e…",
+   "varv": 20,
+   "usd": 0.3931,
+   "tokens": {
+    "in": 26,
+    "skapad": 50095,
+    "last": 566119,
+    "ut": 13610
+   },
+   "minuter": 2.1,
+   "commit": "047de5c",
+   "kvar": "Inget av kriterierna återstår. Steget \"vänd kortet\" finns inte i nuvarande plugg.html, eftersom knappen Visa ordet alltid är dold. Testet trycker därför bara på den om den visas.",
+   "slut": "2026-12-21T14:29:33.083Z"
+  },
+  {
+   "id": "K-0123",
+   "titel": "F8: Dela feedback kopierar texten när delning inte finns, och laddar ner som sista utväg",
+   "backlogg": [
+    "F8"
+   ],
+   "beskrivning": "Enligt F8 ska reserven vid Dela feedback vara att kopiera, men i dag finns bara nedladdning. Feedback.delaFil i app/feedback.js returnerar { satt: 'reserv', filnamn, text }. Lägg till en funktion i app/feedback.js, till exempel reservDela(svar, nav, ladda), som först försöker nav.clipboard.writeText(text) och returnerar 'kopierad', och annars anropar ladda(filnamn, text) och returnerar 'nedladdad'. Använd den i feedbackdialogerna i app/plugg.html och app/index.html (sök på FB.delaFil) och visa i feedback-status 'Texten är kopierad.' respektive att filen laddades ner, som i app/tycktill.html.",
+   "klart_nar": [
+    "app/feedback.js exporterar reservfunktionen, och test/feedback.test.js testar både kopiering och nedladdning med falska nav-objekt",
+    "app/plugg.html och app/index.html använder reservfunktionen efter FB.delaFil"
+   ],
+   "filer": [
+    "app/feedback.js",
+    "app/plugg.html",
+    "app/index.html",
+    "test/feedback.test.js"
+   ],
+   "tester": [
+    "test/feedback.test.js"
+   ],
+   "storlek_min": 6,
+   "svar": false,
+   "efter": [
+    "K-0118",
+    "K-0106",
+    "K-0122"
+   ],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:26:13.171Z"
+  },
+  {
+   "id": "K-0124",
+   "titel": "M6: åldersväljaren i spelarlistan når 24x24 px, så att startskärmen klarar axe utan kända fel",
+   "backlogg": [
+    "M6"
+   ],
+   "beskrivning": "test/m6-axe.test.js har ett känt axe-fel på startskärmen: target-size för åldersväljaren (#spelaralder-N) i spelarlistan (KANDA_FEL.start). Rätta det i app/design.css, där reglerna för #namnlista .spelaralder finns (runt rad 197–199). Ge åldersfältet och de andra kontrollerna i spelarraden en klickyta på minst 24x24 px, utan att raden bryts på 320 px bredd. Ta sedan bort posten ur KANDA_FEL.start, så att listan blir tom. Ändra inte app/index.html, för den används av andra punkter just nu.",
+   "klart_nar": [
+    "KANDA_FEL.start i test/m6-axe.test.js är en tom lista och testet för startskärmen klarar axe (target-size ingår)",
+    "Åldersväljaren i spelarlistan är minst 24x24 px enligt app/design.css",
+    "test/m6-reflow.test.js är fortfarande grönt (320 px bredd)"
+   ],
+   "filer": [
+    "app/design.css",
+    "test/m6-axe.test.js",
+    "test/m6-reflow.test.js"
+   ],
+   "tester": [
+    "test/m6-axe.test.js",
+    "test/m6-reflow.test.js"
+   ],
+   "storlek_min": 5,
+   "svar": false,
+   "efter": [],
+   "status": "pagar",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:30:33.173Z",
+   "start": "2026-12-21T14:30:33.182Z",
+   "spar": 2,
+   "modell": "sonnet"
+  },
+  {
+   "id": "K-0125",
+   "titel": "L6: Klassrum hämtar bara den valda kategorins receptfil",
+   "backlogg": [
+    "L6"
+   ],
+   "beskrivning": "L6 har delat recepten i en fil per kategori (data/kategorier/<namn>.json) och motor/signs.js har Signs.laddaKategori (se test/l6-kategorifiler.test.js), men ingen sida i appen använder dem. Alla sidor laddar i stället hela data/tecken.json. Börja med Klassrum. app/klassrum.html hämtar i dag ../data/tecken.json i start() (runt rad 92). Gör så att sidan bara hämtar kategoriernas lista (omfang.json och granskning.json) vid start och hämtar den valda kategorins fil först när läraren väljer en kategori. Lägg logiken för vilken fil som hör till en kategori, och reservvägen, i app/klassrum.js så att den går att testa i Node. Om kategorifilen inte kan hämtas, till exempel offline eftersom app/sw.js inte cachar data/kategorier/, ska sidan falla tillbaka på data/tecken.json utan fel. Ändra inte app/sw.js.",
+   "klart_nar": [
+    "app/klassrum.html hämtar inte data/tecken.json vid start, utan data/kategorier/<kategori>.json när en kategori väljs",
+    "När kategorifilen inte kan hämtas används data/tecken.json, och sidan visar tecknen utan fel",
+    "Ett nytt test, test/l6-klassrum.test.js, kontrollerar vilken fil som hämtas för en kategori och reservvägen",
+    "test/p5-klassrum.test.js och test/p5-klassrum-sida.test.js är fortfarande gröna"
+   ],
+   "filer": [
+    "app/klassrum.html",
+    "app/klassrum.js",
+    "test/l6-klassrum.test.js",
+    "test/p5-klassrum.test.js",
+    "test/p5-klassrum-sida.test.js"
+   ],
+   "tester": [
+    "test/l6-klassrum.test.js",
+    "test/p5-klassrum.test.js",
+    "test/p5-klassrum-sida.test.js"
+   ],
+   "storlek_min": 7,
+   "svar": false,
+   "efter": [],
+   "status": "redo",
+   "forsok": 0,
+   "kalla": "projektledare",
+   "skapad": "2026-12-21T14:30:33.173Z"
   }
  ]
 }
