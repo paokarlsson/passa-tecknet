@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const Ikoner = require('../app/ikoner.js');
 
 const KRAVDA = ['ratt', 'fel', 'hjarta', 'bomb', 'pokal', 'stjarna', 'spelarePlus', 'seIgen',
-  'ljudPa', 'ljudAv', 'meny', 'paus', 'stang'];
+  'ljudPa', 'ljudAv', 'meny', 'paus', 'stang', 'las'];
 
 // Enkel taggbalans: varje öppnad tagg stängs i rätt ordning (självstängande räknas som stängd).
 function balanserad(s) {
@@ -53,6 +53,13 @@ test('svart kontur och färger från CSS-variablerna, inga externa resurser', ()
   }
   assert.match(Ikoner.svg('hjarta'), /--korall/);
   assert.match(Ikoner.svg('stjarna'), /--sol/);
+});
+
+test('låsikonen las finns för låsta kategorier, med bygel och fylld kropp', () => {
+  assert.ok(Ikoner.namn.includes('las'), 'las saknas i Ikoner.namn');
+  const s = Ikoner.svg('las');
+  assert.match(s, /<rect[^>]*style="fill:var\(--sol, #ffd23f\)"/);
+  assert.match(s, /<path[^>]*style="fill:none"/);
 });
 
 test('klass läggs till efter ikon', () => {

@@ -34,6 +34,7 @@
     meny: `<circle cx="5" cy="12" r="1.8" style="fill:${K}"/><circle cx="12" cy="12" r="1.8" style="fill:${K}"/><circle cx="19" cy="12" r="1.8" style="fill:${K}"/>`,
     paus: `<rect x="6" y="5" width="4" height="14" rx="1" style="fill:${f('mint')}"/><rect x="14" y="5" width="4" height="14" rx="1" style="fill:${f('mint')}"/>`,
     stang: `<path d="M6 6l12 12M18 6L6 18" style="fill:none"/>`,
+    las: `<path d="M8 11V8a4 4 0 0 1 8 0v3" style="fill:none"/><rect x="5" y="11" width="14" height="10" rx="2" style="fill:${f('sol')}"/><path d="M12 15v2" style="fill:none"/>`,
   };
 
   /** Hela SVG-strängen för en ikon. Okänt namn kastar ett fel. */
