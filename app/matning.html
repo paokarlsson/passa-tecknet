@@ -14,6 +14,7 @@
 #resultat table{border-collapse:collapse;width:100%;margin:var(--s-2) 0}
 #resultat th,#resultat td{text-align:left;padding:var(--s-1) var(--s-2);border-bottom:1px solid var(--kant)}
 main#mat nav a{display:inline-flex;align-items:center;min-height:44px}
+#start[aria-disabled="true"]{opacity:.6;cursor:progress}
 .ok{color:var(--ratt);font-weight:700}
 .inte-ok{color:var(--fel);font-weight:700}
 #json{width:100%;min-height:8rem;font:.8rem monospace;box-sizing:border-box}
@@ -28,8 +29,8 @@ main#mat nav a{display:inline-flex;align-items:center;min-height:44px}
   <canvas id="matduk" role="img" aria-label="Tecknaren som mäts"></canvas>
   <p id="matwebgl" role="alert" hidden>Webbläsaren kan inte visa 3D (WebGL), så mätningen går inte att göra här.</p>
   <section id="resultat" aria-labelledby="resultat-rubrik" hidden>
-    <h2 id="resultat-rubrik">Resultat</h2>
-    <p id="dom" role="status"></p>
+    <h2 id="resultat-rubrik" tabindex="-1">Resultat</h2>
+    <p id="dom"></p>
     <table>
       <tbody id="tabell"></tbody>
     </table>
@@ -56,6 +57,7 @@ import { TeckenScen } from '../motor/render3d.js';
   const fmt = (v, d) => (v === null || v === undefined ? '–' : v.toFixed(d));
 
   let resultat = null;
+  let pagar = false;
 
   function visaResultat(res) {
     resultat = res;
@@ -88,6 +90,9 @@ import { TeckenScen } from '../motor/render3d.js';
     }
     $('json').value = M.tillJson(res, navigator.userAgent);
     $('resultat').hidden = false;
+    // Resultatet meddelas i live-regionen #status (en dold sektion som visas läses inte upp säkert).
+    $('status').textContent = 'Klart. ' + $('dom').textContent;
+    $('resultat-rubrik').focus();
   }
 
   async function mata() {
@@ -127,15 +132,18 @@ import { TeckenScen } from '../motor/render3d.js';
       rita(0);
       byten.push(performance.now() - t0);
     }
-    $('status').textContent = 'Klart.';
     visaResultat({ bildtider, byten });
   }
 
   $('start').addEventListener('click', async () => {
-    $('start').disabled = true;
+    // aria-disabled i stället för disabled: knappen behåller tangentbordsfokus under mätningen.
+    if (pagar) return;
+    pagar = true;
+    $('start').setAttribute('aria-disabled', 'true');
     $('resultat').hidden = true;
     try { await mata(); } catch (e) { $('status').textContent = 'Mätningen misslyckades: ' + (e && e.message ? e.message : e); }
-    $('start').disabled = false;
+    $('start').removeAttribute('aria-disabled');
+    pagar = false;
   });
 
   $('kopiera').addEventListener('click', async () => {
