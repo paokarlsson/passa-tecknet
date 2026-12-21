@@ -111,8 +111,8 @@ test('D1: statiska spår för ansikte, huvud och blick gäller inom spannet', ()
   }
 });
 
-test('D1: data/meningar.json har 3 meningar som klarar valideringen', () => {
-  assert.equal(data.meningar.length, 3);
+test('D1: data/meningar.json har minst 3 meningar som klarar valideringen', () => {
+  assert.ok(data.meningar.length >= 3);
   assert.deepEqual(Mening.valideraAlla(data), []);
   for (const m of data.meningar) {
     for (const id of m.tecken) assert.ok(Object.prototype.hasOwnProperty.call(recept, id), id);

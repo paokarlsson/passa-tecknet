@@ -21,6 +21,86 @@
    "ansikte": [{ "lage": "lyft", "fran": 0, "till": 2 }],
    "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 2 }],
    "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "mamma-var",
+   "svenska": "Var är mamma?",
+   "tecken": ["mamma", "var"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 1 }]
+  },
+  {
+   "id": "din-hund-var",
+   "svenska": "Var är din hund?",
+   "tecken": ["din", "hund", "var"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+   "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+  },
+  {
+   "id": "dar-vem",
+   "svenska": "Vem är det?",
+   "tecken": ["där", "vem"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 1 }]
+  },
+  {
+   "id": "din-chef-vem",
+   "svenska": "Vem är din chef?",
+   "tecken": ["din", "chef", "vem"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+   "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+  },
+  {
+   "id": "du-ata-vad",
+   "svenska": "Vad äter du?",
+   "tecken": ["du", "äta", "vad"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+   "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+  },
+  {
+   "id": "du-kaffe-dricka",
+   "svenska": "Vill du ha kaffe?",
+   "tecken": ["du", "kaffe", "dricka"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 2 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 2 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "du-teckensprak-forsta",
+   "svenska": "Förstår du teckenspråk?",
+   "tecken": ["du", "teckenspråk", "förstå"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 2 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 2 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "du-trott",
+   "svenska": "Är du trött?",
+   "tecken": ["du", "trött"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "du-horande",
+   "svenska": "Är du hörande?",
+   "tecken": ["du", "hörande"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "du-syskon",
+   "svenska": "Har du syskon?",
+   "tecken": ["du", "syskon"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
   }
  ]
 }
