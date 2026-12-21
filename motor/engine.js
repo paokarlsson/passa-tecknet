@@ -164,7 +164,8 @@
     L: { f: [F.rak, F.knuten, F.knuten, F.knuten], t: [72, 4, 0, 0] },
     tum: { f: [F.knuten, F.knuten, F.knuten, F.knuten], t: [62, 6, 0, 0] },
     V: { f: [sp(F.rak, 11), sp(F.rak, -9), F.knuten, F.knuten], t: [47, 55, 47, 54] },
-    N: { f: [sp(F.rak, 1), sp(F.rak, -1), F.knuten, F.knuten], t: [47, 55, 47, 54] },
+    // K-0148 (B6/B41): pek- och långfinger lutar lätt mot varandra så att topparna möts (samlade, inte isär som V)
+    N: { f: [sp(F.rak, -4), sp(F.rak, 3), F.knuten, F.knuten], t: [47, 55, 47, 54] },
     lill: { f: [F.knuten, F.knuten, F.knuten, sp(F.rak, -6)], t: [47, 55, 47, 54] },
     // T-handen (handalfabetets T): pekfingret böjt i inre knogen, tummen rak intill
     T: { f: [[84, 4, 2, 0], F.knuten, F.knuten, F.knuten], t: [70, 4, 0, 0] },
@@ -200,10 +201,12 @@
     // symboler.json med en öppen fråga; närbildskontrollen återstår, formerna är ogranskade utkast.
     // E-handen (U+10C947, «mejl»): fingrarna samlade och krökta i mellan- och ytterleden så att
     // topparna pekar ned mot tummen, som ligger inböjd tvärs över handflatan
-    E: { f: [[14, 86, 56, 1], [14, 88, 56, 0], [16, 88, 56, -1], [18, 86, 56, -2]], t: [40, 80, 24, 30] },
+    // K-0148: knogen böjd mer och mellan-/ytterleden hårdare så att topparna når ned över tummen
+    E: { f: [[28, 96, 64, 1], [28, 98, 64, 0], [28, 98, 64, -1], [28, 96, 64, -2]], t: [16, 86, 36, 26] },
     // K-handen (U+10C94E, «Krämaren»): pekfingret rakt, långfingret lätt framåtböjt i knogen och
-    // isär från pekfingret, ring- och lillfinger knutna, tummen rak och uppåt mellan dem
-    K: { f: [sp(F.rak, 10), [20, 0, 0, -6], F.knuten, F.knuten], t: [30, 30, 0, 0] },
+    // isär från pekfingret, ring- och lillfinger knutna, tummen rak och uppåt mellan dem.
+    // K-0148: tummen pekar uppåt framför handflatan (mot nära 90) så att toppen hamnar mellan pek- och långfingret
+    K: { f: [sp(F.rak, 12), [24, 0, 0, -10], F.knuten, F.knuten], t: [22, 86, 0, 0] },
     // M-handen (U+10C93F, «mission», «måndag»): pek-, lång- och ringfinger raka och samlade
     // (till skillnad från W-handen/tre där de är isär), lillfingret knutet, tummen över lillfingret
     M: { f: [sp(F.rak, 2), F.rak, sp(F.rak, -2), F.knuten], t: [47, 55, 47, 54] },

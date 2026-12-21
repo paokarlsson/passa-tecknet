@@ -1626,7 +1626,7 @@
       "regel-ok": "",
       "ark": 1,
       "arkfil": "kontaktark-handform.jpg 2026-12-21",
-      "fraga": "Öppen fråga (K-0135, B6/B41): kontaktark-handform.jpg (160 px-närbild, syntetiskt testtecken) sågs en gång 2026-12-21. Två fingrar syns utsträckta, men de ser isärspärrade ut som en V-hand, inte samlade som N-handen. Motorn rättas inte här.",
+      "fraga": "Öppen fråga (K-0148, B6/B41): N-handen rättades 2026-12-21 så att pek- och långfinger lutar mot varandra (spretning -4/3 i stället för 1/-1) och topparna möts. Ser fingrarna samlade ut, inte isär som V, på ett nytt närbildsark (python3 verktyg/shoot.py UT.png former N,E,K,V,flat 280)? Renderingen nekades i K-0148, så formen är inte sedd.",
       "forekomst": []
     },
     {
@@ -2213,7 +2213,7 @@
       "regel-ok": "",
       "ark": 1,
       "arkfil": "kontaktark-handform.jpg 2026-12-21",
-      "fraga": "Öppen fråga (K-0135, B6/B41): kontaktark-handform.jpg (160 px-närbild, syntetiskt testtecken) sågs en gång 2026-12-21. Fingrarna ser raka och uppåtriktade ut framifrån, inte böjda över tummen som i E-handen. Motorn rättas inte här.",
+      "fraga": "Öppen fråga (K-0148, B6/B41): E-handen rättades 2026-12-21 så att fingrarna böjs mer (knoge 28, mellanled 96–98, ytterled 64) och topparna pekar ned mot tummen, som ligger tvärs framför handflatan. Ser fingrarna böjda över tummen ut på ett nytt närbildsark (python3 verktyg/shoot.py UT.png former N,E,K,V,flat 280)? Renderingen nekades i K-0148, så formen är inte sedd.",
       "forekomst": []
     },
     {
@@ -2226,7 +2226,7 @@
       "regel-ok": "",
       "ark": 1,
       "arkfil": "kontaktark-handform.jpg 2026-12-21",
-      "fraga": "Öppen fråga (K-0135, B6/B41): kontaktark-handform.jpg (160 px-närbild, syntetiskt testtecken) sågs en gång 2026-12-21. Formen ser ut som en V-hand; tummen mellan pek- och långfingret syns inte, så K-handen går inte att skilja från V. Motorn rättas inte här.",
+      "fraga": "Öppen fråga (K-0148, B6/B41): K-handen rättades 2026-12-21 så att tummen pekar uppåt framför handflatan (t [22, 86, 0, 0]) med toppen mellan pek- och långfingret, som är mer isär (12/-10). Syns tummen mellan fingrarna så att K skiljer sig från V på ett nytt närbildsark (python3 verktyg/shoot.py UT.png former N,E,K,V,flat 280)? Renderingen nekades i K-0148, så formen är inte sedd.",
       "forekomst": []
     },
     {

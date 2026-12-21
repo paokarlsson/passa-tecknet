@@ -220,14 +220,18 @@ test('K-0135: handformsraderna är regel-ok med arkfil eller har en uppdaterad f
     assert.equal(rader.get(kod)['regel-ok'], '2026-12-21', kod);
     assert.ok(!('fraga' in rader.get(kod)), kod + ': fraga ska vara borttagen');
   }
+  // K-0148: N, E och K rättades i motorn efter närbilden och har en ny fråga (test/b6-handformer-6.test.js).
+  const K148 = ['U+10C94C', 'U+10C947', 'U+10C94E'];
   for (const kod of K135_FEL) {
     const r = rader.get(kod);
+    if (K148.includes(kod) && /^\d{4}-\d{2}-\d{2}$/.test(r['regel-ok'])) continue;
     assert.equal(r['regel-ok'], '', kod);
-    assert.match(r.fraga, /^Öppen fråga \(K-0135.*kontaktark-handform\.jpg/, kod);
+    if (K148.includes(kod)) assert.match(r.fraga, /^Öppen fråga \(K-0148.*närbildsark/, kod);
+    else assert.match(r.fraga, /^Öppen fråga \(K-0135.*kontaktark-handform\.jpg/, kod);
   }
   // Ingen handformsrad har kvar en öppen fråga som inte bygger på närbildsarket.
   const ra = await import(REGELARK);
-  for (const r of ra.oppnaHandformer(tabell().rader)) assert.match(r.fraga, /K-0135/, r.kod);
+  for (const r of ra.oppnaHandformer(tabell().rader)) assert.match(r.fraga, /K-0135|K-0148/, r.kod);
   assert.equal(ra.handformArkNamn(0), 'kontaktark-handform.jpg');
   assert.equal(ra.handformArkNamn(1), 'kontaktark-handform2.jpg');
 });
