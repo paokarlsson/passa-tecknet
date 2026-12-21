@@ -3622,13 +3622,25 @@
     "K-0080",
     "K-0078"
    ],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T11:46:03.142Z",
    "start": "2026-12-21T13:13:06.077Z",
    "spar": 1,
-   "modell": "sonnet"
+   "modell": "sonnet",
+   "not": "De två röda testerna är rättade. Byggaren använder nu inbyggda radioknappar i fieldset med legend i stället för rullistor, så startskärmen får ingen select. bytTecknare anropar egenForTur bara om den finns och skriver window.__tecknare bara om window finns, så K8-testets låtsasmiljö fungerar. test/k7-spel.test.js är uppdaterat till radioknapparna. Det och k8-spel, startskarm, tillganglighet, m6-a…",
+   "varv": 54,
+   "usd": 1.0182,
+   "tokens": {
+    "in": 52,
+    "skapad": 66157,
+    "last": 1167932,
+    "ut": 20531
+   },
+   "minuter": 8.5,
+   "commit": "e835993",
+   "slut": "2026-12-21T13:21:33.196Z"
   },
   {
    "id": "K-0084",
@@ -3745,13 +3757,26 @@
    "efter": [
     "K-0085"
    ],
-   "status": "pagar",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
    "skapad": "2026-12-21T11:55:02.417Z",
    "start": "2026-12-21T13:18:09.842Z",
    "spar": 2,
-   "modell": "sonnet"
+   "modell": "sonnet",
+   "not": "Jag la till elva statiska handformer i motor/engine.js (B, C, F, G, H, I, P, R, U, X, Y). De ligger före B31/B32-blocket och är mappade i data/handalfabet.json, och saknas har krympt från 17 till 6 bokstäver. Nya test/b11-handformer.test.js är grönt, och jag körde även b11-bokstavera, b11-sort, handform, formbyte och b6-handformer-3 som är gröna. Jag ändrade två äldre B11-tester (b11-bokstavera.t…",
+   "varv": 31,
+   "usd": 0.3554,
+   "tokens": {
+    "in": 38,
+    "skapad": 41058,
+    "last": 592214,
+    "ut": 13192
+   },
+   "minuter": 5.3,
+   "commit": "b840189",
+   "kvar": "J och Z, som kräver rörelse, är inte gjorda. Q, Å, Ä och Ö är det inte heller, och de står kvar i saknas. Handformerna och riktningarna är ogranskade utkast, så granskningen i närbild (M-038) återstår. H, I, U, X och Y har samma fingervärden som N, lill, krokfinger och flyg men egna namn. Det gjorde jag för att granskningen ska kunna ändra en bokstav utan att röra de andra.",
+   "slut": "2026-12-21T13:23:29.965Z"
   },
   {
    "id": "K-0087",
@@ -3779,10 +3804,25 @@
     "K-0085",
     "K-0083"
    ],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T11:55:02.417Z"
+   "skapad": "2026-12-21T11:55:02.417Z",
+   "start": "2026-12-21T13:21:33.200Z",
+   "spar": 1,
+   "modell": "sonnet",
+   "not": "Bokstavera är inkopplad som sort i app/index.html: tecknaren stavar ordet med motor/bokstavera.js och spelaren väljer bland fyra ord. app/sw.js cachar de tre nya filerna, och test/b11-spel.test.js spelar kort rätt och fel utan konsolfel (6 gröna, inga hoppade). Utanför Files ändrade jag en rad i app/spel.js så att Bokstavera-rundor inte registreras i statistiken.",
+   "varv": 42,
+   "usd": 0.5756,
+   "tokens": {
+    "in": 24,
+    "skapad": 86866,
+    "last": 806450,
+    "ut": 14743
+   },
+   "minuter": 6.4,
+   "commit": "926ddc4",
+   "slut": "2026-12-21T13:27:55.832Z"
   },
   {
    "id": "K-0088",
@@ -3806,10 +3846,26 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:17:59.344Z"
+   "skapad": "2026-12-21T13:17:59.344Z",
+   "start": "2026-12-21T13:23:29.968Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "Jag la till ./matning.html och ./matning.js i FILER i app/sw.js, så att sidan och dess skript ligger i precachen. Det var den enda ändringen utöver de tre filerna i punkten. test/pwa.test.js och test/l3-matning.test.js är gröna (21 godkända).",
+   "varv": 21,
+   "usd": 0.6833,
+   "tokens": {
+    "in": 30,
+    "skapad": 48510,
+    "last": 589425,
+    "ut": 11536
+   },
+   "minuter": 2,
+   "commit": "15a888c",
+   "kvar": "Själva mätningen på riktiga mobiler återstår för en människa. Sidan har inte körts i en webbläsare, eftersom Node saknar WebGL.",
+   "slut": "2026-12-21T13:25:29.675Z"
   },
   {
    "id": "K-0089",
@@ -3836,10 +3892,25 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:17:59.344Z"
+   "skapad": "2026-12-21T13:17:59.344Z",
+   "start": "2026-12-21T13:25:29.679Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "Fältet `synonymer` valideras nu i motor/validera.js. Det måste vara en lista med icke-tomma strängar, utan dubbletter och utan glosan, och skiftläge spelar ingen roll. `valjAlternativ` och `rangordnaFelsvar` i app/spel.js och `fyraAlternativ` i app/pluggriktning.js utesluter felsvar som delar ord eller synonym med det rätta svaret. Fältet är dokumenterat i docs/receptformat.md, och test/a11-synon…",
+   "varv": 25,
+   "usd": 0.2659,
+   "tokens": {
+    "in": 18,
+    "skapad": 40463,
+    "last": 288004,
+    "ut": 7520
+   },
+   "minuter": 1.3,
+   "commit": "4aec7e1",
+   "slut": "2026-12-21T13:26:48.422Z"
   },
   {
    "id": "K-0090",
@@ -3866,10 +3937,25 @@
    "storlek_min": 8,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:17:59.344Z"
+   "skapad": "2026-12-21T13:17:59.344Z",
+   "start": "2026-12-21T13:26:48.426Z",
+   "spar": 2,
+   "modell": "sonnet",
+   "not": "Alla 32 meningar har fått niva (högsta nivån bland tecknen), mening.js godtar och validerar fältet (heltal 1–10), och test/a9-niva.test.js larmar för okända tecken, tecken i ovrigt och tecken över meningens nivå (undantagslistan är tom och kommenterad). Jag lade till 16 nya meningar (12 enligt punkten plus 4 för att nå minst 32, eftersom filen bara hade 16) och ett niva-test i d1-mening.test.js. …",
+   "varv": 24,
+   "usd": 0.3389,
+   "tokens": {
+    "in": 22,
+    "skapad": 44720,
+    "last": 386465,
+    "ut": 12130
+   },
+   "minuter": 1.9,
+   "commit": "2142521",
+   "slut": "2026-12-21T13:28:44.827Z"
   },
   {
    "id": "K-0091",
@@ -3896,10 +3982,26 @@
    "storlek_min": 7,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "klar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:17:59.344Z"
+   "skapad": "2026-12-21T13:17:59.344Z",
+   "start": "2026-12-21T13:27:55.835Z",
+   "spar": 1,
+   "modell": "sonnet",
+   "not": "motor/qa.html laddar nu ../app/feedback.js. I ?ark=ID-läget finns en tre-prickarknapp med aria-label \"Tecknet ser fel ut: <id>\", som öppnar ett formulär med kryssrutor, vinkel, fart, kommentar, Spara och Dela feedback. Jag lade till Feedback.qaIndata och Feedback.sparaQaFeedback i app/feedback.js (bara tillägg, Pluggkort är orört) och skrev test/f8-qa.test.js. f8-qa, feedback och qa.test.js är gr…",
+   "varv": 22,
+   "usd": 0.2646,
+   "tokens": {
+    "in": 18,
+    "skapad": 35159,
+    "last": 245862,
+    "ut": 9936
+   },
+   "minuter": 1.1,
+   "commit": "dad76c8",
+   "kvar": "Knappen finns bara i ?ark=ID-läget, alltså ett tecken per ark. Kontaktkartan qa(ids…) och de andra canvas-lägena har ingen knapp, för att inte ändra skärmbilderna. Recepten har inget versionsfält, så posten får receptets hash, och appversion fylls bara om receptet har en version. Vinkel väljs i formuläret (0° eller 90°) och fart väljs mellan 50 och 150 %.",
+   "slut": "2026-12-21T13:29:02.925Z"
   },
   {
    "id": "K-0092",
@@ -3927,10 +4029,13 @@
    "storlek_min": 8,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:17:59.344Z"
+   "skapad": "2026-12-21T13:17:59.344Z",
+   "start": "2026-12-21T13:28:44.831Z",
+   "spar": 2,
+   "modell": "sonnet"
   },
   {
    "id": "K-0093",
@@ -3953,10 +4058,13 @@
    "storlek_min": 5,
    "svar": false,
    "efter": [],
-   "status": "redo",
+   "status": "pagar",
    "forsok": 0,
    "kalla": "projektledare",
-   "skapad": "2026-12-21T13:17:59.344Z"
+   "skapad": "2026-12-21T13:17:59.344Z",
+   "start": "2026-12-21T13:29:02.929Z",
+   "spar": 1,
+   "modell": "sonnet"
   },
   {
    "id": "K-0094",
