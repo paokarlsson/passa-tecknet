@@ -293,10 +293,11 @@ import { TeckenRutnat } from '../motor/render3d.js';
     const Pers = typeof TeckenPersoner !== 'undefined' ? TeckenPersoner : null;
     let forraTecknare = null;
     let kortKategori; // K8: kategorin för kortet som visas (sätts i visaKort)
+    let kortTeckenId; // K8: tecken-id för kortet som visas (resa eller väder inom resa-vader)
     function bytTecknare() {
       if (Pers && Pers.nastaInomSex && Pers.personISituation) {
         const namn = Pers.nastaInomSex(forraTecknare ? forraTecknare.id : null, Math.random);
-        forraTecknare = Pers.personISituation(namn, kortKategori);
+        forraTecknare = Pers.personISituation(namn, kortKategori, kortTeckenId);
         duk.style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
         const etikett = $('personnamn');
         etikett.textContent = namn;
@@ -742,6 +743,7 @@ import { TeckenRutnat } from '../motor/render3d.js';
     function visaKort() {
       aktuellt = ko[0];
       kortKategori = kategoriFor(aktuellt.id); // K8: personen kläs efter kortets kategori
+      kortTeckenId = aktuellt.id; // K8: och inom resa-vader efter kortets tecken
       bytTecknare(); // K3: ny tecknare för varje kort
       // I10: varannat kort tecken-ord och ord-tecken. I7: utan WebGL blir ord-tecken tecken-ord.
       riktning = P.riktningIOmgang(svarade, !!scen);

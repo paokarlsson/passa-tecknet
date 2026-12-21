@@ -31,7 +31,7 @@ test('K8: plugg.html laddar motor/personer.js direkt efter utseende.js', () => {
 
 test('K8: bytTecknare väljer med nastaInomSex och klär personen efter kortets kategori', () => {
   assert.match(html, /nastaInomSex\(/);
-  assert.match(html, /personISituation\(namn, kortKategori\)/);
+  assert.match(html, /personISituation\(namn, kortKategori, kortTeckenId\)/);
   const visaKort = html.match(/function visaKort\(\) \{[\s\S]*?\n    \}/)[0];
   assert.ok(visaKort.indexOf('kortKategori = kategoriFor(aktuellt.id)') >= 0, 'visaKort sätter kortets kategori');
   assert.ok(visaKort.indexOf('kortKategori = kategoriFor(aktuellt.id)') < visaKort.indexOf('bytTecknare()'), 'kategorin sätts före bytet');

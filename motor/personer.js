@@ -93,9 +93,17 @@
     djur: 'djur',
   };
 
-  /** Den situation som en kategori (eller ett situationsnamn) ger. */
-  function situationFor(kategoriId) {
+  /** Tecknen i resa-vader som handlar om att resa (listan i data/omfang.json). Övriga tecken i
+   *  kategorin (väder och natur) ger ute-väder. */
+  const RESA_TECKEN = ['bil', 'resa', 'buss', 'tåg', 'cykel', 'väg', 'semester', 'biljett', 'hamn', 'tunnelbana', 'utomlands', 'bro', 'åka'];
+
+  /** Den situation som en kategori (eller ett situationsnamn) ger. Med ett tecken-id kan tecknet
+   *  styra situationen inom resa-vader; utan tecken-id (eller i andra kategorier) gäller kategorin. */
+  function situationFor(kategoriId, teckenId) {
     if (Object.prototype.hasOwnProperty.call(SITUATIONER, kategoriId)) return kategoriId;
+    if (kategoriId === 'resa-vader' && teckenId !== undefined && teckenId !== null) {
+      return RESA_TECKEN.includes(teckenId) ? 'resa' : 'ute-väder';
+    }
     return KATEGORI_SITUATION[kategoriId] || 'standard';
   }
 
@@ -136,10 +144,10 @@
 
   /** Ett komplett utseende för personen i kategorins situation, redo för TeckenUtseende.los.
    *  Okänt namn ger null. */
-  function personISituation(namn, kategoriId) {
+  function personISituation(namn, kategoriId, teckenId) {
     const p = PERSONER.find((x) => x.namn === namn);
     if (!p) return null;
-    const sit = situationFor(kategoriId);
+    const sit = situationFor(kategoriId, teckenId);
     const s = SITUATIONER[sit];
     return Object.assign({ id: p.namn }, grund(p), klader(p, sit), {
       situation: sit,
@@ -180,7 +188,7 @@
   }
 
   root.TeckenPersoner = {
-    PERSONER, SITUATIONER, KATEGORI_SITUATION, DUKAR, REKVISITA_SVG,
+    PERSONER, SITUATIONER, KATEGORI_SITUATION, RESA_TECKEN, DUKAR, REKVISITA_SVG,
     NAMN: PERSONER.map((p) => p.namn),
     person, personISituation, situationFor, nastaInomSex, rekvisitaSvg,
   };
