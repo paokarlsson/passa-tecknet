@@ -178,12 +178,16 @@ test('I11 svar (Playwright): ett tryck på en bild svarar direkt, ger grönt och
   await sida.context().close();
 });
 
+// Figuren ritas i mjukvara i CI, ibland bara några bildrutor i sekunden. Appen räknar högst 0,1 s per
+// bildruta, så ett tecken kan då ta många gånger längre tid än normalt. Vänta därför på tillståndet, med god marginal.
+const UPPSPELNING_MS = 90000;
+
 test('I11 minskad rörelse (Playwright): inga rutor loopar, ett tryck spelar tecknet en gång', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await oppna({ reducedMotion: 'reduce' });
   if (!(await tillRutnat(sida))) { await sida.context().close(); return t.skip('WebGL saknas, rutnätet visas inte'); }
   assert.strictEqual(await sida.getAttribute('#plugg-rutnat', 'data-rorelse'), 'stilla');
-  await sida.waitForFunction(() => document.getElementById('plugg-rutnat').dataset.ritar === '0', null, { timeout: 3000 });
+  await sida.waitForFunction(() => document.getElementById('plugg-rutnat').dataset.ritar === '0', null, { timeout: UPPSPELNING_MS });
   await sida.waitForTimeout(300);
   assert.strictEqual(await sida.getAttribute('#plugg-rutnat', 'data-ritar'), '0', 'ingen slinga utan tryck');
 
@@ -191,7 +195,7 @@ test('I11 minskad rörelse (Playwright): inga rutor loopar, ett tryck spelar tec
   assert.strictEqual(await sida.getAttribute('#plugg-rutnat', 'data-spelad'), '3');
   assert.ok((await klasser(sida))[3].includes('vald'));
   // Tecknet spelas en gång och slingan stannar sedan av sig själv.
-  await sida.waitForFunction(() => document.getElementById('plugg-rutnat').dataset.ritar === '0', null, { timeout: 15000 });
+  await sida.waitForFunction(() => document.getElementById('plugg-rutnat').dataset.ritar === '0', null, { timeout: UPPSPELNING_MS });
   await sida.waitForTimeout(300);
   assert.strictEqual(await sida.getAttribute('#plugg-rutnat', 'data-ritar'), '0', 'tecknet loopar inte');
   // Trycket visar bara tecknet. Svaret skickas med Bekräfta.
