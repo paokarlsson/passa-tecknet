@@ -40,7 +40,7 @@ input[type=checkbox]{accent-color:var(--lila)}
 #ovning{margin-top:var(--s-4)}
 /* R8: under en omgång är ämneslistan dold och övningskortet är en egen vy. */
 main.ovar #ovning{margin-top:0}
-/* M6: på 390x844 ska rutnätet 2x2, A–D och Bekräfta ryms utan scroll. Under en omgång är rubriken
+/* M6: på 390x844 ska rutnätet 2x2, ordet och Nästa (eller Bekräfta) ryms utan scroll. Under en omgång är rubriken
    bara för skärmläsare (som i spelvyn), och avstånden kring ordet och knapparna är tätare. */
 main.ovar .titelblock{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Under en omgång leder Sluta plugga ut, så pilen visas bara på ämnessidan. */
@@ -73,7 +73,7 @@ main.ovar .knapprad#alternativ{margin:var(--s-2) 0 0}
 /* I9: ordalternativen i tecken-ord. Rätt val grönt, fel val rött, rätt ord markeras. */
 #alternativ button.ratt,#alternativ button.ratt:disabled{background:var(--mint);color:var(--black);border:2px solid var(--ratt);opacity:1}
 #alternativ button.fel,#alternativ button.fel:disabled{background:var(--korall);color:var(--black);border:2px solid var(--fel);opacity:1}
-/* I11: ord-tecken visar fyra tecknare i ett 2x2-rutnät i en duk, märkta A–D som svarsknapparna. */
+/* I11: ord-tecken visar fyra tecknare i ett 2x2-rutnät i en duk, märkta A–D. */
 #plugg-rutnat{position:relative;margin-top:var(--s-2)}
 #plugg-rutnat[hidden]{display:none}
 #rutnat-duk{display:block;width:100%;aspect-ratio:1/1;background:#fff;border:var(--linje);border-radius:var(--rund);box-sizing:border-box}
@@ -83,13 +83,23 @@ main.ovar .knapprad#alternativ{margin:var(--s-2) 0 0}
 /* I11: efter Bekräfta blir rätt ruta grön och en fel vald ruta röd. */
 .rutmarke.ratt{background:var(--mint);color:var(--black);border:3px double var(--ratt)}
 .rutmarke.fel{background:var(--korall);color:var(--black);border:3px dashed var(--fel)}
+/* Bilderna är svarsknapparna: under rutnätet ligger #alternativ som fyra genomskinliga knappar över rutorna. */
+main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;grid-template-rows:1fr 1fr}
+#plugg-rutnat #alternativ button{min-width:0;padding:0;background:transparent;border:5px solid transparent;border-radius:var(--rund);color:#1d2430;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#plugg-rutnat #alternativ button:focus-visible{outline-color:#1d2430;outline-offset:-6px}
+#plugg-rutnat #alternativ button:active,#plugg-rutnat #alternativ button[aria-pressed="true"]{border:5px solid #1d2430}
+@media (hover:hover){#plugg-rutnat #alternativ button:hover:enabled{border-color:#1d2430}}
+#plugg-rutnat #alternativ button:disabled{cursor:default;border-color:transparent}
+#plugg-rutnat #alternativ button.ratt{border:6px solid #0b5226}
+#plugg-rutnat #alternativ button.fel{border:6px dashed #8f1a10}
 /* I11: förstoringsknappen nere till höger i varje ruta. Förstoringen visar tecknet i den stora figuren. */
 .rutknappar{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;pointer-events:none}
 .forstora{pointer-events:auto;align-self:end;justify-self:end;margin:var(--s-1);min-width:44px;min-height:44px;padding:0 8px;border-radius:var(--rund-liten);border:2px solid #1d2430;background:#ffffff;color:#1d2430;font-size:1.1rem;font-weight:700;cursor:pointer}
 #forstoring[hidden]{display:none}
 #forstoring h3{margin:var(--s-2) 0;font-size:var(--t-2)}
 #forstoring .knapprad{grid-template-columns:1fr 1fr}
-#forstoring-stang{grid-column:1/-1}
+#forstoring-valj,#forstoring-stang{grid-column:1/-1}
+#forstoring-valj[hidden]{display:none}
 #pausruta h2{margin:0 0 var(--s-2);font-size:var(--t-3)}
 #tecknarram{position:relative}
 #prickar{z-index:2;position:absolute;top:var(--s-1);right:var(--s-1);min-width:44px;min-height:44px;font-size:1.5rem;line-height:1;border-radius:var(--rund-liten);border:2px solid var(--black);background:#ffffff;color:var(--black);--kontur:var(--black);cursor:pointer}
@@ -164,7 +174,8 @@ main.ovar .knapprad#alternativ{margin:var(--s-2) 0 0}
         <span id="rekvisita" class="rekvisita" aria-hidden="true" hidden></span>
         <button type="button" id="prickar" hidden aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut"></button>
       </div>
-      <!-- I11: Vilket tecken betyder ordet? Alla fyra alternativen tecknar samtidigt, ruta A–D = knapp Tecken A–D. -->
+      <!-- I11: Vilket tecken betyder ordet? Alla fyra alternativen tecknar samtidigt och man svarar genom
+           att trycka på en bild: #alternativ flyttas hit och läggs över rutorna (placeraAlternativ). -->
       <div id="plugg-rutnat" hidden>
         <canvas id="rutnat-duk" role="img" aria-label="Fyra tecknare visar tecken A, B, C och D"></canvas>
         <div class="rutmarken" aria-hidden="true">
@@ -173,7 +184,7 @@ main.ovar .knapprad#alternativ{margin:var(--s-2) 0 0}
           <span class="rutmarke" data-ruta="2">C</span>
           <span class="rutmarke" data-ruta="3">D</span>
         </div>
-        <!-- I11: förstora en ruta (även dubbeltryck i rutan). Namnet nämner bara bokstaven. -->
+        <!-- I11: förstora en ruta. Namnet nämner bara bokstaven. -->
         <div class="rutknappar">
           <button type="button" class="forstora" data-ruta="0" aria-label="Förstora tecken A" title="Förstora tecken A"><span aria-hidden="true">⤢</span></button>
           <button type="button" class="forstora" data-ruta="1" aria-label="Förstora tecken B" title="Förstora tecken B"><span aria-hidden="true">⤢</span></button>
@@ -186,7 +197,8 @@ main.ovar .knapprad#alternativ{margin:var(--s-2) 0 0}
         <div class="knapprad">
           <button type="button" class="sekundar" id="forstoring-igen">Se igen</button>
           <button type="button" class="sekundar" id="forstoring-langsamt">Långsamt</button>
-          <button type="button" class="knapp ja" id="forstoring-stang">Stäng</button>
+          <button type="button" class="knapp ja" id="forstoring-valj">Välj tecken A</button>
+          <button type="button" class="sekundar" id="forstoring-stang">Stäng</button>
         </div>
       </div>
       <p id="plugg-webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så tecknet kan inte visas här. Använd länken till lexikonet.</p>
@@ -393,7 +405,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     }
 
     // --- I11: Vilket tecken betyder ordet? Fyra figurer i en WebGL-duk (TeckenRutnat), märkta A–D. ---
-    // Ruta i visar alternativ i och hör ihop med knappen Tecken 'ABCD'[i]. Alla fyra tecknar i loop.
+    // Ruta i visar alternativ i och hör ihop med knappen Tecken 'ABCD'[i], som ligger över rutan. Alla fyra tecknar i loop.
     const rutnatDuk = $('rutnat-duk');
     let rutnatAlt = null, rutnatTid = 0, rutnatForra = 0, rutnatRitar = false;
     // I11: med prefers-reduced-motion loopar ingen ruta; bara den tryckta rutan spelas en gång.
@@ -437,12 +449,18 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       requestAnimationFrame(rutnatSlinga);
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) vackRutnat(); });
+    /** Lägger svarsknapparna över rutorna i rutnätet, annars på sin vanliga plats under ordet. */
+    function placeraAlternativ(iRutnat) {
+      if (iRutnat) $('plugg-rutnat').insertBefore($('alternativ'), $('plugg-rutnat').querySelector('.rutknappar'));
+      else $('kortvy').insertBefore($('alternativ'), $('valj'));
+    }
     /** Visar alternativen i rutnätet (null döljer det). Ger true när rutnätet visas. */
     function visaRutnat(alternativ) {
       rutnatAlt = alternativ && skapaRutnat() ? alternativ : null;
       forstoradRuta = -1; // I11: ett nytt kort (eller inget rutnät) stänger förstoringen
       $('forstoring').hidden = true;
       $('plugg-rutnat').hidden = !rutnatAlt;
+      placeraAlternativ(!!rutnatAlt);
       visaPrickar();
       rutnatTid = 0;
       rutnatStilla = P.minskadRorelse(window);
@@ -455,14 +473,16 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       return !!rutnatAlt;
     }
 
-    // --- I11: förstoring av en ruta. Tecknet visas stort i figuren med Se igen, Långsamt och Stäng. ---
+    // --- I11: förstoring av en ruta. Tecknet visas stort i figuren med Se igen, Långsamt, Välj och Stäng. ---
     let forstoradRuta = -1;
-    /** Öppnar förstoringen för ruta i (knappen eller dubbeltryck). */
+    /** Öppnar förstoringen för ruta i. */
     function forstora(i) {
       if (!rutnatAlt || !rutnatAlt[i]) return;
       forstoradRuta = i;
       $('plugg-rutnat').hidden = true; // rutnätets slinga stannar när rutnätet är dolt
       $('forstoring-rubrik').textContent = 'Tecken ' + P.RUTNAT_BOKSTAVER[i];
+      $('forstoring-valj').textContent = 'Välj tecken ' + P.RUTNAT_BOKSTAVER[i];
+      $('forstoring-valj').hidden = bokfort; // efter svaret kan man bara titta
       $('forstoring').hidden = false;
       $('forstoring').dataset.fart = '1';
       spela(rutnatAlt[i]);
@@ -484,11 +504,6 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     for (const k of document.querySelectorAll('#plugg-rutnat .forstora')) {
       k.addEventListener('click', () => forstora(Number(k.dataset.ruta)));
     }
-    rutnatDuk.addEventListener('dblclick', (e) => {
-      const r = rutnatDuk.getBoundingClientRect();
-      const i = P.rutaVidPunkt(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
-      if (i >= 0) { e.preventDefault(); forstora(i); }
-    });
     $('forstoring-igen').addEventListener('click', () => {
       if (forstoradRuta < 0) return;
       $('forstoring').dataset.fart = '1';
@@ -501,6 +516,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       uppspelningsFart = P.LANGSAM_FART;
     });
     $('forstoring-stang').addEventListener('click', stangForstoring);
+    $('forstoring-valj').addEventListener('click', () => { if (forstoradRuta >= 0) bekraftaRuta(rutnatAlt[forstoradRuta]); });
     /** Markerar rutan som hör till den valda knappen (-1: ingen). */
     function markeraRuta(i) {
       for (const m of document.querySelectorAll('#plugg-rutnat .rutmarke')) m.classList.toggle('vald', Number(m.dataset.ruta) === i);
@@ -513,18 +529,12 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       $('plugg-rutnat').dataset.spelad = String(i);
       vackRutnat();
     }
-    // I11: ett tryck på en ruta markerar den (som knappen Tecken A–D). Svaret skickas med Bekräfta.
-    rutnatDuk.addEventListener('click', (e) => {
-      if (!rutnatAlt || bokfort) return;
-      const r = rutnatDuk.getBoundingClientRect();
-      const i = P.rutaVidPunkt(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
-      const knapp = i >= 0 ? $('alternativ').querySelector(`button[data-ruta="${i}"]`) : null;
-      if (knapp && !knapp.disabled) knapp.click();
-    });
-    /** I11: Bekräfta i rutnätet. Rätt ruta blir grön, en fel vald ruta röd, och kortet flyttas i
+    /** I11: svaret i rutnätet. Rätt ruta blir grön, en fel vald ruta röd, och kortet flyttas i
      *  lådschemat (bokfor) direkt. Sedan väntar kortet på Nästa. */
     function bekraftaRuta(valtId) {
       if (!aktuellt || bokfort || !rutnatAlt) return;
+      vald = valtId; // feedbacken (prickarna) gäller det valda tecknet
+      stangForstoring(); // svaret visas i rutnätet
       const svar = P.ordSvar(valtId, aktuellt.id);
       const marken = P.svarsMarkering(rutnatAlt, valtId, aktuellt.id);
       for (const m of document.querySelectorAll('#plugg-rutnat .rutmarke')) {
@@ -747,19 +757,28 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
         const alternativ = R.fyraAlternativ(aktuellt.id, Object.keys(recept), Math.random, receptKat);
         // I11: alla fyra tecknar samtidigt i rutnätet i stället för en uppspelning per knapp.
         const iRutnat = visaRutnat(alternativ);
-        // I11: tryck på en ruta (eller bokstaven) och bekräfta. Knappen heter Bekräfta i rutnätet.
+        // I11: ett tryck på en bild svarar direkt. Med minskad rörelse står bilderna stilla tills man
+        // trycker, så där visar trycket tecknet och svaret skickas med Bekräfta.
+        const direkt = iRutnat && !rutnatStilla;
+        $('valj').hidden = direkt;
         $('valj').textContent = iRutnat ? 'Bekräfta' : 'Välj';
         if (iRutnat) $('kortinstruktion').textContent = rutnatStilla
           ? 'Vilken figur, A–D, tecknar ordet? Tryck på en ruta för att se tecknet och sedan på Bekräfta.'
           : '';
         alternativ.forEach((id, i) => {
           const b = document.createElement('button');
-          b.type = 'button'; b.className = 'sekundar';
+          b.type = 'button';
           b.dataset.tecken = id;
           b.dataset.ruta = String(i); // I11: knappen hör till ruta i i rutnätet
-          b.textContent = 'Tecken ' + 'ABCD'[i];
-          b.setAttribute('aria-pressed', 'false');
+          const etikett = 'Tecken ' + 'ABCD'[i];
+          if (iRutnat) { // bilden och bokstaven syns i rutan, namnet är för skärmläsare
+            const namn = document.createElement('span');
+            namn.className = 'sr'; namn.textContent = etikett;
+            b.append(namn);
+          } else { b.className = 'sekundar'; b.textContent = etikett; }
+          if (!direkt) b.setAttribute('aria-pressed', 'false');
           b.addEventListener('click', () => {
+            if (direkt) { bekraftaRuta(id); return; }
             vald = id;
             for (const k of alt.querySelectorAll('button')) k.setAttribute('aria-pressed', String(k === b));
             $('valj').disabled = false;
@@ -796,7 +815,10 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
         info.append(a);
       }
       visaVy('kortvy');
-      (ordTecken ? ordEl : $('kortfraga')).focus();
+      // I rutnätet ligger svaren före ordet, så fokus börjar på frågan och ordet läses som beskrivning.
+      if (rutnatAlt) $('kortfraga').setAttribute('aria-describedby', 'kortord');
+      else $('kortfraga').removeAttribute('aria-describedby');
+      (ordTecken && !rutnatAlt ? ordEl : $('kortfraga')).focus();
     }
 
     /** Ordet (glosan) för ett tecken-id, samma källa som kortordet. */
@@ -888,7 +910,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     });
     $('valj').addEventListener('click', () => {
       if (!vald) return;
-      if (rutnatAlt && !$('plugg-rutnat').hidden) bekraftaRuta(vald); // I11: grön och röd, sedan Nästa
+      if (rutnatAlt) bekraftaRuta(vald); // I11: grön och röd, sedan Nästa
       else svara(vald === aktuellt.id);
     });
     $('nastakort').addEventListener('click', gaVidare);
@@ -912,10 +934,10 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       const iRutnat = !$('plugg-rutnat').hidden;
       const mal = P.feedbackMal({
         visat: visatTecken || (iRutnat ? vald : null), aktuellt: kort.id, ord: (recept[kort.id] || {}).ord,
-        ordSynligt: !$('kortord').hidden, valjer: !$('valj').hidden,
+        ordSynligt: !$('kortord').hidden, valjer: riktning === R.ORD_TECKEN && !bokfort,
       });
       if (!mal) {
-        if (iRutnat) $('kortinstruktion').textContent = 'Tryck först på en bokstav, A–D, eller förstora en ruta. Feedbacken gäller det tecknet.';
+        if (iRutnat) $('kortinstruktion').textContent = 'Förstora först tecknet som ser fel ut. Feedbacken gäller det tecknet.';
         return;
       }
       feedbackKort = { id: mal.id };

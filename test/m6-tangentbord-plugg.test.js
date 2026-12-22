@@ -168,18 +168,12 @@ test('M6 Pluggkort (390x844): ett helt kort med enbart tangentbord, synligt foku
       }
 
       if (rutnat) {
-        assert.ok(await sida.isDisabled('#valj'), 'Bekräfta är avstängd utan val');
         await till(sida, '#alternativ button[data-ruta="0"]');
         await till(sida, '#alternativ button[data-ruta="1"]');
         // Shift+Tab tillbaka till A och Tab framåt till B igen.
         await till(sida, '#alternativ button[data-ruta="0"]', 'Shift+Tab', 2);
         await till(sida, '#alternativ button[data-ruta="1"]', 'Tab', 2);
-        await kb.press(kort % 2 ? 'Enter' : ' ');
-        assert.strictEqual(await sida.getAttribute('#alternativ button[data-ruta="1"]', 'aria-pressed'), 'true', 'Tecken B är valt');
-        assert.ok(await sida.isEnabled('#valj'), 'Bekräfta är på efter valet');
-        if (!menyProvad) { await provaMenyn(sida, 'Shift+Tab'); menyProvad = true; await till(sida, '#alternativ button[data-ruta="1"]'); }
-        await till(sida, '#valj');
-        await kb.press('Enter');
+        await kb.press(kort % 2 ? 'Enter' : ' '); // bilden är svaret
         const svar = await sida.evaluate(() => ({
           text: document.getElementById('kortinstruktion').textContent,
           ratt: document.querySelectorAll('#plugg-rutnat .rutmarke.ratt').length,

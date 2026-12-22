@@ -93,7 +93,7 @@ const synligtFokus = (sida) => sida.evaluate(() => {
   return { ok: synlig, skal: `${el.id || el.textContent} outline ${s.outlineStyle} ${s.outlineWidth}`, text: el.textContent.trim() };
 });
 
-test('I11 mobil (390x844): rutnätet, A–D och Bekräfta ryms utan scroll', async (t) => {
+test('I11 mobil (390x844): rutnätet, ordet och Nästa ryms utan scroll', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await tillRutnat();
   if (!(await sida.isVisible('#plugg-rutnat'))) return t.skip('WebGL saknas, rutnätet visas inte');
@@ -105,7 +105,7 @@ test('I11 mobil (390x844): rutnätet, A–D och Bekräfta ryms utan scroll', asy
 
   const alla = {};
   for (const [namn, sel] of [
-    ['rutnätet', '#plugg-rutnat'], ['duken', '#rutnat-duk'], ['Bekräfta', '#valj'],
+    ['rutnätet', '#plugg-rutnat'], ['duken', '#rutnat-duk'], ['ordet', '#kortord'],
     ['A', '#plugg-rutnat .rutmarke[data-ruta="0"]'], ['B', '#plugg-rutnat .rutmarke[data-ruta="1"]'],
     ['C', '#plugg-rutnat .rutmarke[data-ruta="2"]'], ['D', '#plugg-rutnat .rutmarke[data-ruta="3"]'],
     ['knapp A', '#alternativ button[data-ruta="0"]'], ['knapp D', '#alternativ button[data-ruta="3"]'],
@@ -115,33 +115,26 @@ test('I11 mobil (390x844): rutnätet, A–D och Bekräfta ryms utan scroll', asy
     assert.ok(alla[namn].finns, `${namn} finns`);
     assert.ok(alla[namn].inom, `${namn} ligger inte helt inom 390x844 utan scroll: ${JSON.stringify(alla[namn])}`);
   }
-  assert.strictEqual(await sida.evaluate(() => document.getElementById('valj').textContent), 'Bekräfta');
-  assert.ok(await sida.isVisible('#valj'), 'Bekräfta syns');
+  assert.ok(await sida.isHidden('#valj'), 'ingen Bekräfta: bilden är svaret');
   // 2x2: duken är kvadratisk och rutorna A–D ligger i två rader och två kolumner.
   assert.ok(Math.abs(alla.duken.bredd - alla.duken.hojd) < 2, 'duken är kvadratisk');
   assert.ok(alla.A.vanster < alla.B.vanster && alla.A.topp === alla.B.topp, 'B ligger höger om A');
   assert.ok(alla.C.topp > alla.A.topp && alla.D.vanster === alla.B.vanster, 'C och D ligger på andra raden');
-  // Bekräfta är en tillräckligt stor knapp.
-  assert.ok(alla.Bekräfta.hojd >= 44, 'Bekräfta är minst 44 px hög');
   // Efter svaret ryms Nästa också.
   await sida.click('#alternativ button[data-ruta="0"]');
-  await sida.click('#valj');
   assert.ok((await imFonstret(sida, '#nastakort')).inom, 'Nästa ryms utan scroll');
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
 
-test('I11 mobil (390x844): välj och bekräfta med enbart Tab och Enter eller mellanslag', async (t) => {
+test('I11 mobil (390x844): svara med enbart Tab och Enter eller mellanslag', async (t) => {
   if (skal) return t.skip(skal);
   for (const tangent of ['Enter', ' ']) {
     const sida = await tillRutnat();
     if (!(await sida.isVisible('#plugg-rutnat'))) { await sida.context().close(); return t.skip('WebGL saknas, rutnätet visas inte'); }
     const kb = sida.keyboard;
 
-    // Bekräfta är avstängd innan något är valt.
-    assert.ok(await sida.isDisabled('#valj'), 'Bekräfta är avstängd utan val');
-
-    // Fokus startar på ordet. Tab går vidare genom rutorna till Tecken B (inga musklick härifrån).
+    // Fokus startar på frågan. Tab går vidare genom rutorna till Tecken B (inga musklick härifrån).
     const val = 1;
     let funnen = false;
     const besokta = [];
@@ -154,21 +147,6 @@ test('I11 mobil (390x844): välj och bekräfta med enbart Tab och Enter eller me
     }
     assert.ok(funnen, `Tab nådde aldrig Tecken B (${besokta.join(' | ')})`);
     assert.ok((await imFonstret(sida, '#alternativ button[data-ruta="1"]')).inom, 'knappen med fokus ligger inom fönstret');
-    await kb.press(tangent);
-    assert.strictEqual(await sida.getAttribute('#alternativ button[data-ruta="1"]', 'aria-pressed'), 'true', 'Tecken B är valt');
-    assert.ok(await sida.evaluate(() => document.querySelector('#plugg-rutnat .rutmarke[data-ruta="1"]').classList.contains('vald')), 'ruta B är markerad');
-    assert.ok(await sida.isEnabled('#valj'), 'Bekräfta är på efter valet');
-
-    // Tab vidare till Bekräfta (efter D) och bekräfta.
-    let vidBekrafta = false;
-    for (let n = 0; n < 6 && !vidBekrafta; n++) {
-      await kb.press('Tab');
-      const f = await synligtFokus(sida);
-      assert.ok(f.ok, `fokus syns inte: ${f.skal}`);
-      vidBekrafta = await sida.evaluate(() => document.activeElement.id === 'valj');
-    }
-    assert.ok(vidBekrafta, 'Tab nådde aldrig Bekräfta');
-    assert.ok((await imFonstret(sida, '#valj')).inom, 'Bekräfta med fokus ligger inom fönstret');
     await kb.press(tangent);
 
     // Rätt eller fel visas: texten, en grön rätt ruta och, vid fel val, en röd ruta.
@@ -189,7 +167,7 @@ test('I11 mobil (390x844): välj och bekräfta med enbart Tab och Enter eller me
     assert.ok(svar.nasta, 'Nästa visas');
     assert.strictEqual(svar.fokus, 'nastakort', 'fokus flyttas till Nästa');
     assert.ok((await synligtFokus(sida)).ok, 'Nästa har synligt fokus');
-    // Svarsknapparna är låsta efter bekräftelsen.
+    // Svarsknapparna är låsta efter svaret.
     assert.strictEqual(await sida.locator('#alternativ button:disabled').count(), 4);
     assert.deepStrictEqual(sida.konsolfel, []);
     await sida.context().close();

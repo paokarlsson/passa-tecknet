@@ -127,7 +127,7 @@ test('F8 Pluggkort (390x844): tre prickar, två kategorier, kommentar, spara, l�
       assert.ok(!d.etikett.toLowerCase().includes(duk.ord.toLowerCase()), `${namn}: aria-label "${d.etikett}" nämner ordet "${duk.ord}"`);
     }
 
-    // Rutnätskort: välj ett tecken först, så att feedbacken gäller det.
+    // Rutnätskort: svara först, så att feedbacken gäller det valda tecknet.
     if (await sida.isVisible('#plugg-rutnat')) await sida.click('#alternativ button[data-ruta="1"]');
     await sida.click('#prickar');
     assert.ok(await sida.evaluate(() => document.getElementById('feedbackDialog').open), 'menyn öppnas');

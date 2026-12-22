@@ -92,13 +92,14 @@
  * loopTid(t, total, paus) -> tiden i tecknet när det spelas i loop med en kort paus mellan varven.
  * rutnatsLista(alternativ, tidslinje, t, val) -> listan till TeckenRutnat.visa.
  * Förstoring: forstoringsEtikett(bokstav) -> 'Förstora tecken A'; forstoringsKnappar(alternativ);
- * rutaVidPunkt(x, y, bredd, hojd) -> ruta 0–3 för dubbeltryck; prickarSyns({ webgl, visat, rutnat });
+ * prickarSyns({ webgl, visat, rutnat });
  * LANGSAM_FART är farten för Långsamt.
- * Svar (I11): ett tryck på en ruta markerar den, Bekräfta skickar svaret (ordSvar) och
+ * Svar (I11): ett tryck på en bild svarar direkt (ordSvar), och
  * svarsMarkering(alternativ, valtId, rattId) ger grön ('ratt') och röd ('fel') ruta.
  * Minskad rörelse: minskadRorelse(window) läser prefers-reduced-motion. Då loopar ingen ruta:
  * rutnatsListaStilla(alternativ, tidslinje, spelad, t, val) spelar bara den tryckta rutan en gång
- * och enGangKlar(t, total) säger när slingan kan stanna. Utan WebGL: tecken-ord (riktningUtanWebGL).
+ * och enGangKlar(t, total) säger när slingan kan stanna. Trycket visar då tecknet och Bekräfta
+ * skickar svaret. Utan WebGL: tecken-ord (riktningUtanWebGL).
  *
  * Sätter globalThis.PluggSkarm (webbläsaren: window.PluggSkarm) och module.exports.
  */
@@ -471,13 +472,6 @@
     return rutnatsAlternativ(alternativ).map((a) => ({ ruta: a.ruta, bokstav: a.bokstav, etikett: forstoringsEtikett(a.bokstav) }));
   }
 
-  /** rutaVidPunkt(x, y, bredd, hojd) -> rutan 0–3 (2x2, A uppe vänster) under punkten, -1 utanför. */
-  function rutaVidPunkt(x, y, bredd, hojd) {
-    if (![x, y, bredd, hojd].every(Number.isFinite) || bredd <= 0 || hojd <= 0) return -1;
-    if (x < 0 || y < 0 || x > bredd || y > hojd) return -1;
-    return (y < hojd / 2 ? 0 : 2) + (x < bredd / 2 ? 0 : 1);
-  }
-
   /** prickarSyns({ webgl, visat, rutnat }) -> true när feedbackprickarna ska synas: med WebGL och
    *  antingen ett tecken i figuren eller rutnätet (ord-tecken) på skärmen. */
   function prickarSyns(d) {
@@ -485,7 +479,7 @@
     return !!x.webgl && (!!x.visat || !!x.rutnat);
   }
 
-  // --- I11: svar med tryck och Bekräfta, och mindre rörelse i rutnätet. ---
+  // --- I11: svar med tryck på bilden, och mindre rörelse i rutnätet. ---
   /** Mediefrågan för minskad rörelse. */
   const MINSKAD_RORELSE = '(prefers-reduced-motion: reduce)';
 
@@ -519,7 +513,7 @@
     return Number.isFinite(t) && t >= total;
   }
 
-  /** svarsMarkering(alternativ, valtId, rattId) -> [{ ruta, bokstav, markering }] efter Bekräfta:
+  /** svarsMarkering(alternativ, valtId, rattId) -> [{ ruta, bokstav, markering }] efter svaret:
    *  'ratt' (grön) på rätt ruta, 'fel' (röd) på den valda rutan om den var fel, annars null. */
   function svarsMarkering(alternativ, valtId, rattId) {
     return rutnatsAlternativ(alternativ).map((a) => ({
@@ -631,7 +625,7 @@
   const PluggSkarm = {
     kategoriFil, skapaLaddare, starta,
     MINSKAD_RORELSE, minskadRorelse, rutnatsListaStilla, enGangKlar, svarsMarkering,
-    LANGSAM_FART, forstoringsEtikett, forstoringsKnappar, rutaVidPunkt, prickarSyns,
+    LANGSAM_FART, forstoringsEtikett, forstoringsKnappar, prickarSyns,
     RUTNAT_BOKSTAVER, RUTNAT_PAUS, rutnatsAlternativ, loopTid, rutnatsLista,
     feedbackIndata, feedbackMal, sparaTeckenFeedback,
     spridNya, receptMedKategori, riktningUtanWebGL,
