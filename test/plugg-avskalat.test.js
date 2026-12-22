@@ -93,3 +93,51 @@ test('Pluggkort (390x844): övningskortet är avskalat och krysset uppe till hö
     await ctx.close();
   }
 });
+
+test('Pluggkort (390x844): sidfoten är dold under en omgång och tecknet kan spelas igen', async (t) => {
+  if (skal) return t.skip(skal);
+  const ctx = await webblasare.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const sida = await ctx.newPage();
+  try {
+    await sida.goto(bas + '/app/plugg.html');
+    await sida.waitForSelector('#borja:not([disabled])', { timeout: 15000 });
+    assert.ok(await sida.isVisible('.sidfot'), 'källor och licens finns kvar vid ämneslistan');
+    await sida.click('#borja');
+    await sida.waitForSelector('#kortvy:not([hidden])', { timeout: 5000 });
+    assert.ok(await sida.isHidden('.sidfot'), 'sidfoten visas inte under en omgång');
+    if (!(await sida.isVisible('#prickar'))) return t.skip('WebGL saknas, figuren visas inte');
+
+    // Ett kort där figuren visar tecknet (tecken-ord).
+    if (await sida.isVisible('#plugg-rutnat')) {
+      assert.ok(await sida.isHidden('#seigen'), 'rutnätet loopar och behöver ingen knapp');
+      await sida.click('#alternativ button');
+      await sida.click('#nastakort');
+    }
+    const knapp = sida.getByRole('button', { name: 'Visa tecknet igen' });
+    const ruta = await knapp.boundingBox();
+    assert.ok(ruta.width >= 44 && ruta.height >= 44, 'knappen är minst 44x44');
+
+    // Vänta tills tecknet har spelats klart (två lika bilder), tryck, och se att figuren rör sig igen.
+    await knapp.focus(); // samma fokusram i alla bilder
+    const bild = async () => (await sida.locator('#plugg-duk').screenshot()).toString('base64');
+    /** Tar bilder tills villkoret stämmer för förra och nya bilden. Ger den sista bilden. */
+    const vantaBild = async (villkor, forra, text) => {
+      const slut = Date.now() + 60000;
+      while (Date.now() < slut) {
+        await sida.waitForTimeout(300);
+        const ny = await bild();
+        if (villkor(forra, ny)) return ny;
+        forra = ny;
+      }
+      throw new Error(text);
+    };
+    const stilla = await vantaBild((a, b) => a === b, '', 'tecknet spelades aldrig klart');
+    await knapp.press('Enter');
+    await vantaBild((a, b) => b !== stilla, stilla, 'figuren rörde sig inte efter trycket');
+
+    await sida.click('#avbryt');
+    assert.ok(await sida.isVisible('.sidfot'), 'sidfoten är tillbaka vid ämneslistan');
+  } finally {
+    await ctx.close();
+  }
+});

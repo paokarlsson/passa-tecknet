@@ -45,6 +45,8 @@ main.ovar #ovning{margin-top:0}
 main.ovar .titelblock{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Under en omgång leder Sluta plugga ut, så pilen visas bara på ämnessidan. */
 main.ovar .tillbakapil{display:none}
+/* Sidfoten (källor och licens) hör till ämneslistan och visas inte under en omgång, som i spelet. */
+main.ovar~.sidfot{display:none}
 main.ovar{padding-top:var(--s-3);padding-bottom:var(--s-3)}
 /* Räknaren hör till ämneslistan och visas inte under en omgång. */
 main.ovar #sitter-raknare{display:none}
@@ -104,6 +106,10 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 #tecknarram{position:relative}
 #prickar{z-index:2;position:absolute;top:var(--s-1);right:var(--s-1);min-width:44px;min-height:44px;font-size:1.5rem;line-height:1;border-radius:var(--rund-liten);border:2px solid var(--black);background:#ffffff;color:var(--black);--kontur:var(--black);cursor:pointer}
 #prickar[hidden]{display:none}
+/* Spelar kortets tecken igen. Ligger i vänsterkanten, ovanför rekvisitan i hörnet. */
+#seigen{z-index:2;position:absolute;left:var(--s-1);bottom:calc(var(--s-1) + 44px + var(--s-2));display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;padding:0;border-radius:50%;border:2px solid var(--black);background:#ffffff;color:var(--black);--kontur:var(--black);cursor:pointer;touch-action:manipulation}
+#seigen[hidden]{display:none}
+#seigen svg{width:30px;height:30px}
 #prickar svg{width:24px;height:24px;vertical-align:middle}
 /* K8: personens namn i hörnet vid figuren. Läses inte upp (aria-hidden), ingår inte i frågan. */
 .personnamn{position:absolute;top:var(--s-1);left:var(--s-1);padding:2px 8px;border-radius:var(--rund-liten);background:#ffffff;color:#1d2430;font-size:.85rem;font-weight:700;border:1px solid #c9d1da;pointer-events:none}
@@ -172,6 +178,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
         <canvas id="plugg-duk" role="img" aria-label="Tecknaren visar ett tecken"></canvas>
         <span class="personnamn" id="personnamn" aria-hidden="true" hidden></span>
         <span id="rekvisita" class="rekvisita" aria-hidden="true" hidden></span>
+        <button type="button" id="seigen" hidden aria-label="Visa tecknet igen" title="Visa tecknet igen"></button>
         <button type="button" id="prickar" hidden aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut"></button>
       </div>
       <!-- I11: Vilket tecken betyder ordet? Alla fyra alternativen tecknar samtidigt och man svarar genom
@@ -361,6 +368,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       if (scen) duk.hidden = !id;
       // F8: prickarna syns när figuren visar ett tecken, och (I11) även medan rutnätet visas.
       $('prickar').hidden = !(scen && id) && !P.prickarSyns({ webgl: !!scen, rutnat: !$('plugg-rutnat').hidden });
+      $('seigen').hidden = !(scen && id) || forstoradRuta >= 0; // förstoringen har en egen Se igen-knapp
       $('personnamn').hidden = !(scen && id); // K8: namnet syns bara med figuren
       // K8: rekvisitan syns bara med figuren och bara när situationen har någon.
       const rekv = $('rekvisita');
@@ -915,6 +923,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     });
     $('nastakort').addEventListener('click', gaVidare);
     $('avbryt').addEventListener('click', sluta);
+    $('seigen').addEventListener('click', () => { if (visatTecken) spela(visatTecken); });
     $('fortsatt').addEventListener('click', () => {
       if (!ko.length) fyllKo(true);
       if (ko.length) visaKort(); else sluta();
@@ -953,6 +962,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     }
     // R10: prickarna är meny-ikonen från ikoner.js (aria-hidden), knappen heter fortfarande Mer.
     if (window.Ikoner) $('prickar').innerHTML = window.Ikoner.svg('meny');
+    if (window.Ikoner) $('seigen').innerHTML = window.Ikoner.svg('seIgen');
     if (window.Ikoner) $('avbryt').innerHTML = window.Ikoner.svg('stang');
     $('prickar').addEventListener('click', () => oppnaFeedback(aktuellt));
     $('feedback-spara').addEventListener('click', () => {
