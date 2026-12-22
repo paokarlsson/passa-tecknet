@@ -55,12 +55,15 @@ after(async () => {
 
 const ORD = [...new Set(Object.values(require('../data/tecken.json')).map((r) => r.ord).filter(Boolean))];
 
-for (const [bredd, hojd] of [[320, 568], [360, 640], [375, 667], [390, 844]]) {
-  test(`spelvyn ryms utan scroll på ${bredd}x${hojd}, före och efter svaret`, async (t) => {
+// Utan typsnitt: så ser sidan ut innan Nunito har laddats, och reservtypsnittet är bredare.
+for (const typsnitt of [true, false]) for (const [bredd, hojd] of [[320, 568], [360, 640], [375, 667], [390, 844]]) {
+  test(`spelvyn ryms utan scroll på ${bredd}x${hojd} ${typsnitt ? 'med' : 'utan'} typsnittet, före och efter svaret`, async (t) => {
     if (skal) return t.skip(skal);
     const ctx = await webblasare.newContext({ viewport: { width: bredd, height: hojd }, serviceWorkers: 'block' });
     const sida = await ctx.newPage();
+    if (!typsnitt) await sida.route('**/*.woff2', (r) => r.abort());
     await sida.goto(bas + '/app/index.html');
+    if (typsnitt) await sida.evaluate(() => Promise.all([...document.fonts].map((f) => f.load())));
     await sida.click('#lage-spel');
     await sida.locator('#namnlista li input').first().fill('Alexandra-Marie');
     await sida.click('#starta');
@@ -79,6 +82,7 @@ for (const [bredd, hojd] of [[320, 568], [360, 640], [375, 667], [390, 844]]) {
     });
     assert.ok(farger.length >= 2);
     assert.deepStrictEqual([...new Set(farger)], ['rgb(255, 255, 255)'], 'övriga svar ska vara neutrala');
+    if (!typsnitt) { await ctx.close(); return; } // ordbrytningen provas med appens typsnitt
     // Frågan är slumpad, så varje ord i datat provas i knappen med rätt svar (den har också en ikon).
     const brutna = await sida.evaluate((ord) => {
       const knapp = document.querySelector('#svar .svarsknapp.ratt');
