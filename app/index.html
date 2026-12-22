@@ -86,9 +86,7 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #utkast-rad a{color:var(--black)}
 /* Låga skärmar: nivåraden finns kvar för skärmläsare men tar ingen plats. */
 @media (max-height:740px){#spelvy.besvarad #niva-rad{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0)}}
-/* Lexikonlänken ska få plats på en rad även innan typsnittet har laddats. */
-@media (max-width:350px){#utkast-rad a{font-size:.75rem;white-space:nowrap}}
-@media (max-width:350px){.hjalprad .sekundar{font-size:var(--t-1);padding-left:var(--s-2);padding-right:var(--s-2)}}
+@media (max-width:380px){.hjalprad .sekundar{font-size:var(--t-1);padding-left:var(--s-2);padding-right:var(--s-2)}}
 #frikort{white-space:nowrap}
 #frikort:disabled,#seIgen:disabled{opacity:.55;cursor:not-allowed}
 #fortsatt-kort{text-align:center;margin-bottom:var(--s-4)}
@@ -247,7 +245,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <!-- F8: namnet säger inget om tecknet (inget ord, inget svar). -->
       <button type="button" id="prickar" aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut"></button>
       <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL)</p>
-      <p id="utkast-rad" class="utkastrad" hidden><span class="utkastmarke">Utkast</span> <a id="lexlank" target="_blank" rel="noopener" hidden>Se tecknet i Svenskt teckenspråkslexikon</a><span class="sr">Maskinomvandlat och ogranskat.</span></p>
+      <p id="utkast-rad" class="utkastrad" hidden><span class="utkastmarke">Utkast</span> <a id="lexlank" target="_blank" rel="noopener" hidden title="Svenskt teckenspråkslexikon">Se tecknet i lexikonet</a><span class="sr">Maskinomvandlat och ogranskat.</span></p>
     </div>
     <!-- H3: Udda fågeln visar fyra tecken i följd, märkta A–D. -->
     <p id="udda-rad" class="fragetext" hidden><span id="udda-fraga">Vilket tecken sticker ut?</span> <span id="udda-visar"></span></p>

@@ -63,6 +63,8 @@ for (const typsnitt of [true, false]) for (const [bredd, hojd] of [[320, 568], [
     const sida = await ctx.newPage();
     if (!typsnitt) await sida.route('**/*.woff2', (r) => r.abort());
     await sida.goto(bas + '/app/index.html');
+    // Ett brett reservtypsnitt, samma på alla datorer som har det (GitHubs har DejaVu Sans).
+    if (!typsnitt) await sida.addStyleTag({ content: ":root{--typsnitt:'DejaVu Sans',Verdana,sans-serif!important;--rubrik:'DejaVu Sans',Verdana,sans-serif!important}" });
     if (typsnitt) await sida.evaluate(() => Promise.all([...document.fonts].map((f) => f.load())));
     await sida.click('#lage-spel');
     await sida.locator('#namnlista li input').first().fill('Alexandra-Marie');
