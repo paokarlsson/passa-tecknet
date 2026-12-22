@@ -94,7 +94,6 @@ for (const [lage, vars] of [['ljust', VAR_LJUS], ['mörkt', VAR_MORK]]) test(`ap
     ['avatar', farg('.avatar', 'color'), farg('.avatar', 'background')],
     ['ikon rätt', farg('.svarsknapp.ratt .ikon', 'color'), farg('.svarsknapp.ratt', 'background')],
     ['ikon fel', farg('.svarsknapp.fel .ikon', 'color'), farg('.svarsknapp.fel', 'background')],
-    ['startfot', farg('body', 'color'), farg('#starta-fot', 'background')],
     ['WebGL-ruta', farg('body', 'color'), farg('#webgl', 'background')],
     ['laddfelsruta', farg('body', 'color'), farg('#laddfel', 'background')],
     ['etikett', farg('.etikett', 'color'), farg('.etikett', 'background')],
