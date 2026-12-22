@@ -1,5 +1,5 @@
 'use strict';
-// I11: förstoring av en ruta i rutnätet (Vilket tecken betyder ordet?) och feedbackprickarna
+// I11: förstoring av en ruta i rutnätet (Vem säger ordet?) och feedbackprickarna
 // medan rutnätet visas. Node-delen kontrollerar hjälpfunktionerna; Playwright-delen
 // (390x844) hoppar över med ett tydligt skäl där webbläsaren saknas, som test/r10-lugn.test.js.
 
@@ -171,6 +171,27 @@ test('I11 förstoring (390x844): knapp, Se igen, Långsamt, Stäng, Välj och pr
   await sida.click('#plugg-rutnat .forstora[data-ruta="0"]');
   assert.ok(await sida.isHidden('#forstoring-valj'));
 
+  assert.deepStrictEqual(sida.konsolfel, []);
+  await sida.context().close();
+});
+
+test('I11 (390x844): ordet står i frågan och fyra olika personer tecknar, samma person i förstoringen', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await tillRutnat();
+  const vy = await sida.evaluate(() => ({
+    fraga: document.getElementById('kortfraga').textContent,
+    ord: document.getElementById('kortord').textContent,
+    personer: [...document.querySelectorAll('#plugg-rutnat .rutmarke')].map((m) => m.dataset.person),
+  }));
+  assert.ok(vy.ord.length > 0);
+  assert.strictEqual(vy.fraga, `Vem säger ”${vy.ord}”?`);
+  assert.ok(await sida.isHidden('#kortord'), 'ordet står bara i frågan');
+  assert.strictEqual(new Set(vy.personer).size, 4, `fyra olika personer: ${vy.personer.join()}`);
+  for (let i = 0; i < 4; i++) {
+    await sida.click(`#plugg-rutnat .forstora[data-ruta="${i}"]`);
+    assert.strictEqual(await sida.textContent('#personnamn'), vy.personer[i]);
+    await sida.click('#forstoring-stang');
+  }
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
