@@ -97,6 +97,19 @@ test('K8: varje kategori i data/omfang.json ger en situation och ett komplett ut
   assert.strictEqual(P.situationFor('finns-inte'), 'standard');
 });
 
+test('I11: olikaPersoner ger fyra olika personer, och alla sex kommer med över tid', () => {
+  const slump = U.mulberry32(11);
+  const sedda = new Set();
+  for (let i = 0; i < 100; i++) {
+    const namn = P.olikaPersoner(4, slump);
+    assert.strictEqual(new Set(namn).size, 4, namn.join());
+    for (const n of namn) { assert.ok(P.NAMN.includes(n), n); sedda.add(n); }
+  }
+  assert.strictEqual(sedda.size, 6);
+  assert.strictEqual(new Set(P.olikaPersoner(4, () => 0.999999)).size, 4);
+  assert.strictEqual(P.olikaPersoner(10, slump).length, 6, 'högst alla sex');
+});
+
 test('K8/K3: nastaInomSex väljer aldrig samma person två gånger i rad', () => {
   const slump = U.mulberry32(78);
   let forra = null;

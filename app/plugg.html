@@ -62,7 +62,7 @@ main.ovar .knapprad#alternativ{margin:var(--s-2) 0 0}
 .knapprad{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:var(--s-3) 0}
 .knapp.ja{background:var(--accent);color:var(--accent-text);border:2px solid var(--accent)}
 .lanklik{background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;min-height:44px;padding:0 var(--s-2);cursor:pointer}
-#kortfraga{text-align:center;font-weight:700;margin:var(--s-2) 0 0}
+#kortfraga{text-align:center;font-weight:700;font-size:var(--t-3);line-height:1.25;overflow-wrap:anywhere;margin:var(--s-2) 0 0}
 /* R8: tecknarduken är ljus även i mörkt läge, så att figuren har god kontrast. */
 #plugg-duk{display:block;width:100%;aspect-ratio:1/1;background:#fff;border:var(--linje);border-radius:var(--rund);box-sizing:border-box;margin-top:var(--s-2)}
 #plugg-duk[hidden],#kortord[hidden],#visaord[hidden],#valj[hidden]{display:none}
@@ -180,7 +180,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
         <button type="button" id="seigen" hidden aria-label="Visa tecknet igen" title="Visa tecknet igen"></button>
         <button type="button" id="prickar" hidden aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut"></button>
       </div>
-      <!-- I11: Vilket tecken betyder ordet? Alla fyra alternativen tecknar samtidigt och man svarar genom
+      <!-- I11: Vem säger ordet? Fyra olika personer tecknar var sitt alternativ samtidigt och man svarar genom
            att trycka på en bild: #alternativ flyttas hit och läggs över rutorna (placeraAlternativ). -->
       <div id="plugg-rutnat" hidden>
         <canvas id="rutnat-duk" role="img" aria-label="Fyra tecknare visar tecken A, B, C och D"></canvas>
@@ -307,12 +307,17 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     let forraTecknare = null;
     let kortKategori; // K8: kategorin för kortet som visas (sätts i visaKort)
     let kortTeckenId; // K8: tecken-id för kortet som visas (resa eller väder inom resa-vader)
+    let rutPersoner = []; // I11: personen i varje ruta när kortet frågar Vem säger ordet?
     function bytTecknare() {
       const namn = Pers.nastaInomSex(forraTecknare ? forraTecknare.id : null, Math.random);
-      forraTecknare = Pers.personISituation(namn, kortKategori, kortTeckenId);
+      visaTecknare(Pers.personISituation(namn, kortKategori, kortTeckenId));
+    }
+    /** Sätter personen i den stora figuren, med namn, bakgrund och rekvisita. */
+    function visaTecknare(person) {
+      forraTecknare = person;
       duk.style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
       const etikett = $('personnamn');
-      etikett.textContent = namn;
+      etikett.textContent = person.id;
       etikett.hidden = !scen;
       // K8: situationens rekvisita i hörnet (döljs när situationen saknar rekvisita, t.ex. standard,
       // och när figuren inte ritas). SVG:n kommer bara från motorns fasta tabell.
@@ -320,11 +325,13 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       const svg = Pers.rekvisitaSvg(forraTecknare.rekvisita && forraTecknare.rekvisita.namn);
       if (rekv) { rekv.innerHTML = svg; rekv.hidden = !svg || !scen; }
       $('rutnat-duk').style.background = forraTecknare.bakgrund.farg;
-      // I11: alla fyra rutorna får kortets tecknare (samma mått, så tidslinjerna delas med figuren).
-      if (rutnat) for (let i = 0; i < 4; i++) rutnat.utseende(i, forraTecknare);
       if (scen) scen.utseende(forraTecknare);
       // Måtten följer tecknaren, så tidslinjerna kompileras om för den nya figuren efter bytet.
       for (const k of Object.keys(tidslinjer)) delete tidslinjer[k];
+    }
+    /** I11: fyra olika personer, en per ruta, klädda efter kortets kategori som den stora figuren. */
+    function valjRutPersoner() {
+      rutPersoner = Pers.olikaPersoner(4, Math.random).map((namn) => Pers.personISituation(namn, kortKategori, kortTeckenId));
     }
     const tidslinjer = {};
     bytTecknare();
@@ -411,7 +418,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       vackRitning();
     }
 
-    // --- I11: Vilket tecken betyder ordet? Fyra figurer i en WebGL-duk (TeckenRutnat), märkta A–D. ---
+    // --- I11: Vem säger ordet? Fyra olika personer i en WebGL-duk (TeckenRutnat), märkta A–D. ---
     // Ruta i visar alternativ i och hör ihop med knappen Tecken 'ABCD'[i], som ligger över rutan. Alla fyra tecknar i loop.
     const rutnatDuk = $('rutnat-duk');
     let rutnatAlt = null, rutnatTid = 0, rutnatForra = 0, rutnatRitar = false;
@@ -422,14 +429,22 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     function skapaRutnat() {
       if (rutnat || !scen) return rutnat;
       try {
-        const u = forraTecknare || {};
-        rutnat = new TeckenRutnat(rutnatDuk, { utseenden: [u, u, u, u] });
+        rutnat = new TeckenRutnat(rutnatDuk, { utseenden: rutPersoner });
         new ResizeObserver(([e]) => {
           const w = Math.round(e.contentRect.width);
           if (w > 0) { rutnat.storlek(w, w); vackRutnat(); }
         }).observe(rutnatDuk);
       } catch (e) { rutnat = null; }
       return rutnat;
+    }
+    /** Tidslinjerna i rutnätet. Varje ruta har en egen person med egna mått, så de delas inte med den stora figuren. */
+    let rutTidslinjer = {};
+    function rutTidslinje(id) {
+      if (!(id in rutTidslinjer)) {
+        const ruta = rutnat.rutor[rutnatAlt.indexOf(id)];
+        try { rutTidslinjer[id] = recept[id] ? Tecken.kompilera(recept[id], { figur: ruta.L.figur }) : null; } catch (e) { rutTidslinjer[id] = null; }
+      }
+      return rutTidslinjer[id];
     }
     /** Värdena till TeckenScen.visa för ett tecken i rutnätet (samma som den stora figuren). */
     function rutnatVal(id) {
@@ -443,10 +458,10 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       rutnatForra = nu;
       rutnatTid += dt * installningar.fart; // L8: farten gäller även rutnätet
       if (rutnatStilla) {
-        rutnat.visa(P.rutnatsListaStilla(rutnatAlt, tidslinje, rutnatSpelad, rutnatTid, rutnatVal));
-        const tl = rutnatSpelad >= 0 ? tidslinje(rutnatAlt[rutnatSpelad]) : null;
+        rutnat.visa(P.rutnatsListaStilla(rutnatAlt, rutTidslinje, rutnatSpelad, rutnatTid, rutnatVal));
+        const tl = rutnatSpelad >= 0 ? rutTidslinje(rutnatAlt[rutnatSpelad]) : null;
         if (!tl || P.enGangKlar(rutnatTid, tl.total)) { sattRitar(false); return; } // stilla: slingan vilar
-      } else rutnat.visa(P.rutnatsLista(rutnatAlt, tidslinje, rutnatTid, rutnatVal));
+      } else rutnat.visa(P.rutnatsLista(rutnatAlt, rutTidslinje, rutnatTid, rutnatVal));
       requestAnimationFrame(rutnatSlinga);
     };
     function vackRutnat() {
@@ -464,6 +479,11 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     /** Visar alternativen i rutnätet (null döljer det). Ger true när rutnätet visas. */
     function visaRutnat(alternativ) {
       rutnatAlt = alternativ && skapaRutnat() ? alternativ : null;
+      rutTidslinjer = {};
+      if (rutnatAlt) rutPersoner.forEach((u, i) => {
+        rutnat.utseende(i, u);
+        document.querySelector(`#plugg-rutnat .rutmarke[data-ruta="${i}"]`).dataset.person = u.id; // för test och felsökning
+      });
       forstoradRuta = -1; // I11: ett nytt kort (eller inget rutnät) stänger förstoringen
       $('forstoring').hidden = true;
       $('plugg-rutnat').hidden = !rutnatAlt;
@@ -492,6 +512,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       $('forstoring-valj').hidden = bokfort; // efter svaret kan man bara titta
       $('forstoring').hidden = false;
       $('forstoring').dataset.fart = '1';
+      visaTecknare(rutPersoner[i]); // samma person stort som i rutan
       spela(rutnatAlt[i]);
       $('forstoring-rubrik').focus();
     }
@@ -737,14 +758,14 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       riktning = P.riktningIOmgang(svarade, !!scen);
       const r = recept[aktuellt.id] || {};
       $('kortnr').textContent = P.kortRaknare(svarade, ko.length); // R8: 'Kort 1 av N'
-      $('kortfraga').textContent = R.fraga(riktning);
+      $('kortfraga').textContent = R.fraga(riktning, r.ord || aktuellt.id);
       const ordTecken = riktning === R.ORD_TECKEN;
       const teckenOrd = !ordTecken; // I9: fyra ordknappar
       const ordEl = $('kortord');
       ordEl.textContent = r.ord || aktuellt.id;
       // Tecken-ord (I9): figuren visar tecknet, man väljer bland fyra ord och ordet visas efter svaret.
-      // Ord-tecken: ordet visas och man väljer bland fyra figurer märkta Tecken A–D.
-      ordEl.hidden = !ordTecken;
+      // Ord-tecken: ordet står i frågan (Vem säger …?) och man väljer bland fyra personer märkta A–D.
+      ordEl.hidden = true;
       $('visaord').hidden = true;
       $('nastakort').hidden = true;
       $('alternativ').hidden = false;
@@ -762,6 +783,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       if (ordTecken) {
         // I2: etiketten avslöjar inte svaret. Felsvaren väljs med recepten (I7).
         const alternativ = R.fyraAlternativ(aktuellt.id, Object.keys(recept), Math.random, receptKat);
+        valjRutPersoner();
         // I11: alla fyra tecknar samtidigt i rutnätet i stället för en uppspelning per knapp.
         const iRutnat = visaRutnat(alternativ);
         // I11: ett tryck på en bild svarar direkt. Med minskad rörelse står bilderna stilla tills man
@@ -770,7 +792,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
         $('valj').hidden = direkt;
         $('valj').textContent = iRutnat ? 'Bekräfta' : 'Välj';
         if (iRutnat) $('kortinstruktion').textContent = rutnatStilla
-          ? 'Vilken figur, A–D, tecknar ordet? Tryck på en ruta för att se tecknet och sedan på Bekräfta.'
+          ? 'Tryck på en ruta för att se tecknet och sedan på Bekräfta.'
           : '';
         alternativ.forEach((id, i) => {
           const b = document.createElement('button');
@@ -789,7 +811,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
             vald = id;
             for (const k of alt.querySelectorAll('button')) k.setAttribute('aria-pressed', String(k === b));
             $('valj').disabled = false;
-            if (iRutnat) markeraRuta(i); else spela(id); // utan rutnät: som förut, en figur i taget
+            if (iRutnat) markeraRuta(i); else { visaTecknare(rutPersoner[i]); spela(id); } // utan rutnät: en person i taget
           });
           alt.append(b);
         });
@@ -822,10 +844,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
         info.append(a);
       }
       visaVy('kortvy');
-      // I rutnätet ligger svaren före ordet, så fokus börjar på frågan och ordet läses som beskrivning.
-      if (rutnatAlt) $('kortfraga').setAttribute('aria-describedby', 'kortord');
-      else $('kortfraga').removeAttribute('aria-describedby');
-      (ordTecken && !rutnatAlt ? ordEl : $('kortfraga')).focus();
+      $('kortfraga').focus();
     }
 
     /** Ordet (glosan) för ett tecken-id, samma källa som kortordet. */
@@ -942,13 +961,15 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       const iRutnat = !$('plugg-rutnat').hidden;
       const mal = P.feedbackMal({
         visat: visatTecken || (iRutnat ? vald : null), aktuellt: kort.id, ord: (recept[kort.id] || {}).ord,
-        ordSynligt: !$('kortord').hidden, valjer: riktning === R.ORD_TECKEN && !bokfort,
+        ordSynligt: riktning === R.ORD_TECKEN || !$('kortord').hidden, valjer: riktning === R.ORD_TECKEN && !bokfort,
       });
       if (!mal) {
         if (iRutnat) $('kortinstruktion').textContent = 'Förstora först tecknet som ser fel ut. Feedbacken gäller det tecknet.';
         return;
       }
-      feedbackKort = { id: mal.id };
+      // F8: i rutnätet är det personen i det valda tecknets ruta som visar det.
+      const person = !visatTecken && iRutnat ? rutPersoner[rutnatAlt.indexOf(mal.id)] : forraTecknare;
+      feedbackKort = { id: mal.id, tecknare: person ? person.id : undefined };
       for (const b of dialog.querySelectorAll('input[name="fel"]')) b.checked = false;
       $('feedback-kommentar').value = '';
       $('feedback-status').textContent = '';
@@ -971,7 +992,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
         id: feedbackKort.id, recept: recept[feedbackKort.id], omfang, kategorier,
         kommentar: $('feedback-kommentar').value,
         vinkel: 0, fart: installningar.fart, // Pluggkort ritar alltid framifrån; farten är inställningens
-        tecknare: forraTecknare ? (forraTecknare.id || forraTecknare.namn) : undefined, // F8: den aktuella tecknaren
+        tecknare: feedbackKort.tecknare, // F8: personen som visar tecknet
       });
       try {
         P.sparaTeckenFeedback(FB, localStorage, indata, Date.now());

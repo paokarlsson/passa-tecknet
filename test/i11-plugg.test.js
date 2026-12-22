@@ -1,4 +1,4 @@
-// I11: Pluggkort i riktningen ord-tecken ('Vilket tecken betyder ordet?') visar alla fyra alternativen
+// I11: Pluggkort i riktningen ord-tecken ('Vem säger ordet?') visar alla fyra alternativen
 // samtidigt som fyra figurer i ett 2x2-rutnät (TeckenRutnat, en WebGL-duk), märkta A–D som svarsknapparna.
 const test = require('node:test');
 const assert = require('node:assert');
@@ -8,8 +8,10 @@ const rot = path.join(__dirname, '..');
 const P = require(path.join(rot, 'app', 'plugg.js'));
 const R = require(path.join(rot, 'app', 'pluggriktning.js'));
 
-test('I11: frågan i ord-tecken är Vilket tecken betyder ordet?', () => {
-  assert.match(R.fraga(R.ORD_TECKEN), /Vilket tecken betyder ordet\?/);
+test('I11: ordet står i frågan i ord-tecken, men aldrig i tecken-ord', () => {
+  assert.strictEqual(R.fraga(R.ORD_TECKEN, 'förstå'), 'Vem säger ”förstå”?');
+  assert.strictEqual(R.fraga(R.ORD_TECKEN), 'Vem säger ordet?');
+  assert.strictEqual(R.fraga(R.TECKEN_ORD, 'förstå'), 'Vilket ord är tecknet?', 'svaret avslöjas inte');
 });
 
 test('I11: rutnatsAlternativ knyter alternativ i till ruta i, bokstav ABCD[i] och knappen Tecken ABCD[i]', () => {

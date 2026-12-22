@@ -1,5 +1,5 @@
 'use strict';
-// I11/M6: vyn Vilket tecken betyder ordet? (rutnätet 2x2 i app/plugg.html) ryms på 390x844 utan scroll,
+// I11/M6: vyn Vem säger ordet? (rutnätet 2x2 i app/plugg.html) ryms på 390x844 utan scroll,
 // och ett svar går att välja och bekräfta med enbart tangentbordet. Playwright-delen hoppar över med ett
 // tydligt skäl där webbläsaren saknas, som test/i11-forstoring.test.js.
 
@@ -93,7 +93,7 @@ const synligtFokus = (sida) => sida.evaluate(() => {
   return { ok: synlig, skal: `${el.id || el.textContent} outline ${s.outlineStyle} ${s.outlineWidth}`, text: el.textContent.trim() };
 });
 
-test('I11 mobil (390x844): rutnätet, ordet och Nästa ryms utan scroll', async (t) => {
+test('I11 mobil (390x844): rutnätet, frågan och Nästa ryms utan scroll', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await tillRutnat();
   if (!(await sida.isVisible('#plugg-rutnat'))) return t.skip('WebGL saknas, rutnätet visas inte');
@@ -105,7 +105,7 @@ test('I11 mobil (390x844): rutnätet, ordet och Nästa ryms utan scroll', async 
 
   const alla = {};
   for (const [namn, sel] of [
-    ['rutnätet', '#plugg-rutnat'], ['duken', '#rutnat-duk'], ['ordet', '#kortord'],
+    ['rutnätet', '#plugg-rutnat'], ['duken', '#rutnat-duk'], ['frågan', '#kortfraga'],
     ['A', '#plugg-rutnat .rutmarke[data-ruta="0"]'], ['B', '#plugg-rutnat .rutmarke[data-ruta="1"]'],
     ['C', '#plugg-rutnat .rutmarke[data-ruta="2"]'], ['D', '#plugg-rutnat .rutmarke[data-ruta="3"]'],
     ['knapp A', '#alternativ button[data-ruta="0"]'], ['knapp D', '#alternativ button[data-ruta="3"]'],

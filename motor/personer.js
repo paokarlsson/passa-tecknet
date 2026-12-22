@@ -157,6 +157,16 @@ export function nastaInomSex(forraNamn, slump) {
   return kvar[i].namn;
 }
 
+/** antal olika personer i slumpad ordning (högst alla sex). Returnerar namnen. */
+export function olikaPersoner(antal, slump) {
+  slump = slump || Math.random;
+  const kvar = PERSONER.map((p) => p.namn), ut = [];
+  while (ut.length < antal && kvar.length) {
+    ut.push(kvar.splice(Math.min(kvar.length - 1, Math.floor(slump() * kvar.length)), 1)[0]);
+  }
+  return ut;
+}
+
 /** Personens presentation (utan utseende), för en framtida personsida. */
 export function person(namn) {
   const p = PERSONER.find((x) => x.namn === namn);

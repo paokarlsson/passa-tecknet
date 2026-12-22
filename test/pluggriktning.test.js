@@ -48,7 +48,7 @@ test('riktningFor växlar riktning varannat kort', () => {
 
 test('frågan finns i klartext för båda riktningarna', () => {
   assert.strictEqual(R.fraga('tecken-ord'), 'Vilket ord är tecknet?');
-  assert.strictEqual(R.fraga('ord-tecken'), 'Vilket tecken betyder ordet?');
+  assert.strictEqual(R.fraga('ord-tecken'), 'Vem säger ordet?');
 });
 
 const ALLA = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
