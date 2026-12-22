@@ -106,7 +106,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 @media (prefers-reduced-motion: reduce){.blixt,.blixt.ratt,.blixt.fel{animation:none;display:none}}
 [hidden]{display:none!important}
 /* G9: dagens tecken på vinnarkortet. */
-.om-lank{text-align:center;margin:0 0 var(--s-3)}
+.om-lank{margin:0}
 .om-lank a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .dagens{margin-top:var(--s-4);text-align:center}
 .dagens h3{font-size:var(--t-1);margin:0 0 var(--s-2)}
@@ -136,8 +136,6 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <p id="fortsatt-text">En match är sparad i den här mobilen.</p>
       <button id="fortsatt" class="stor" type="button">Fortsätt match</button>
     </section>
-    <!-- M6: synlig länk till sidan Om. -->
-    <p class="om-lank"><a id="om-lank" href="./om.html">Om Passa tecknet</a></p>
     <!-- R6 (sprint 71): två lägeskort i klistermärkesstil. Spelet först och störst, pluggläget under Plugga själv. -->
     <nav class="lagen" aria-label="Välj läge">
       <button id="lage-spel" class="lageskort spel" type="button" aria-describedby="lage-spel-text">
@@ -316,6 +314,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 <!-- Källor, licens, Om din data, testsidan och versionen står på om.html, så att startskärmen hålls kort. -->
 <footer class="sidfot">
   <p>Svenskt teckenspråk (STS). Tecknen är ogranskade utkast. <a href="./om.html#kallor">Källor och din data</a></p>
+  <!-- M6: synlig länk till sidan Om, längst ner på startskärmen. -->
+  <p class="om-lank"><a id="om-lank" href="./om.html">Om Passa tecknet</a></p>
 </footer>
 <script src="./paminnelse.js"></script>
 <script>
