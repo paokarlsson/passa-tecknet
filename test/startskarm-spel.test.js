@@ -75,6 +75,22 @@ test('K-0115: vid laddning är formuläret dolt och korten syns', async (t) => {
   await sida.context().close();
 });
 
+test('Länken Om Passa tecknet ligger längst ner på startskärmen', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida();
+  await sida.goto(bas + '/app/index.html');
+  await sida.waitForSelector('#lage-spel:visible');
+  const lank = await sida.locator('#om-lank').boundingBox();
+  for (const sel of ['.lageskort.plugg', '.sidfot p:first-child']) {
+    const ruta = await sida.locator(sel).boundingBox();
+    assert.ok(ruta.y + ruta.height <= lank.y, `länken ska ligga under ${sel}`);
+  }
+  assert.ok(lank.height >= 44, 'länken ska vara lätt att träffa');
+  await sida.click('#om-lank');
+  await sida.waitForURL('**/om.html');
+  await sida.context().close();
+});
+
 test('K-0115: Passa tecknet visar formuläret och ger rubriken fokus', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida();
