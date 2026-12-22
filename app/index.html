@@ -86,6 +86,8 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #utkast-rad a{color:var(--black)}
 /* Låga skärmar: nivåraden finns kvar för skärmläsare men tar ingen plats. */
 @media (max-height:740px){#spelvy.besvarad #niva-rad{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0)}}
+/* Lexikonlänken ska få plats på en rad även innan typsnittet har laddats. */
+@media (max-width:350px){#utkast-rad a{font-size:.75rem;white-space:nowrap}}
 @media (max-width:350px){.hjalprad .sekundar{font-size:var(--t-1);padding-left:var(--s-2);padding-right:var(--s-2)}}
 #frikort{white-space:nowrap}
 #frikort:disabled,#seIgen:disabled{opacity:.55;cursor:not-allowed}
