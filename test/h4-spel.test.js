@@ -56,11 +56,17 @@ after(async () => {
 
 async function nySida() {
   const ctx = await webblasare.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  // Bomben är av, annars kan den smälla och byta tur innan tecknet har spelats klart.
+  await ctx.addInitScript(() => localStorage.setItem('passa-tecknet-tidsgrans', 'av'));
   const sida = await ctx.newPage();
   sida.konsolfel = [];
   sida.on('pageerror', (e) => sida.konsolfel.push(String(e)));
   return sida;
 }
+
+// Figuren ritas i mjukvara i CI, ibland bara några bildrutor i sekunden. Appen räknar högst 0,1 s per
+// bildruta, så ett tecken kan då ta många gånger längre tid än normalt. Vänta därför på tillståndet, med god marginal.
+const UPPSPELNING_MS = 90000;
 
 /** Väljer sorten och startar spelet. Returnerar sidan när spelvyn ritar. */
 async function startaMed(sort) {
@@ -73,7 +79,7 @@ async function startaMed(sort) {
   await sida.click('#starta');
   if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
-  await sida.waitForFunction(() => !!window.__visning, null, { timeout: 5000 });
+  await sida.waitForFunction(() => !!window.__visning, null, { timeout: UPPSPELNING_MS });
   return sida;
 }
 
@@ -136,9 +142,9 @@ test('H4: Spegeln ritar spelvyn spegelvänd eller från sidan (vinkel 90) och vi
 test('H4: Snabbare och snabbare ökar farten över tid, och Se igen ger fortfarande halv fart', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaMed('snabbare');
-  await sida.waitForTimeout(200);
   const a = await lasVisning(sida);
-  await sida.waitForTimeout(2500);
+  // Vänta tills farten har ökat tydligt, så att omstarten vid Se igen syns.
+  await sida.waitForFunction((fart) => window.__visning.sortFart > fart * 1.4, a.sortFart, { timeout: UPPSPELNING_MS });
   const b = await lasVisning(sida);
   assert.strictEqual(a.sort, 'snabbare');
   assert.ok(a.sortFart < 1, `farten börjar under normal fart (${a.sortFart})`);
@@ -150,7 +156,8 @@ test('H4: Snabbare och snabbare ökar farten över tid, och Se igen ger fortfara
   assert.match(b.sortText, /Snabbare och snabbare/);
   // Se igen: halv nivåfart gånger sortens fart (som börjar om).
   await sida.click('#seIgen');
-  await sida.waitForTimeout(150);
+  // Nästa bildruta efter trycket visar den nya farten.
+  await sida.waitForFunction((fart) => window.__visning.sortFart < fart, b.sortFart, { timeout: UPPSPELNING_MS });
   const c = await lasVisning(sida);
   assert.ok(c.sortFart < b.sortFart, 'sortens fart börjar om vid Se igen');
   assert.ok(Math.abs(c.fart - 0.5 * c.niva.fart * c.sortFart) < 1e-9, `Se igen ger halv fart: ${JSON.stringify(c)}`);
@@ -161,12 +168,12 @@ test('H4: Snabbare och snabbare ökar farten över tid, och Se igen ger fortfara
 test('K-0059: i Snabbare och snabbare spelas tecknet om tills sortFart når 1, sedan står det still', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaMed('snabbare');
-  await sida.waitForFunction(() => window.__visning && window.__visning.sortFart === 1, null, { timeout: 15000 });
+  await sida.waitForFunction(() => window.__visning && window.__visning.sortFart === 1, null, { timeout: UPPSPELNING_MS });
   const a = await lasVisning(sida);
   assert.strictEqual(a.sortFart, 1);
   assert.ok(a.varv >= 1, `tecknet har spelats om (${a.varv} varv)`);
   // Ett helt varv i normal fart, sedan står figuren still i slutläget.
-  await sida.waitForFunction(() => window.__visning.t >= window.__visning.slut, null, { timeout: 15000 });
+  await sida.waitForFunction(() => window.__visning.t >= window.__visning.slut, null, { timeout: UPPSPELNING_MS });
   const b = await lasVisning(sida);
   await sida.waitForTimeout(500);
   const c = await lasVisning(sida);
@@ -180,7 +187,7 @@ test('K-0059: med Vanlig och Spegeln spelas tecknet en gång och står sedan sti
   if (skal) return t.skip(skal);
   for (const sort of [null, 'spegeln']) {
     const sida = await startaMed(sort);
-    await sida.waitForFunction(() => window.__visning.t >= window.__visning.slut, null, { timeout: 15000 });
+    await sida.waitForFunction(() => window.__visning.t >= window.__visning.slut, null, { timeout: UPPSPELNING_MS });
     await sida.waitForTimeout(500);
     const v = await lasVisning(sida);
     assert.strictEqual(v.t, v.slut);

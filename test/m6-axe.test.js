@@ -142,6 +142,8 @@ test('M6: passa-skärmen klarar axe', async (t) => {
 test('M6: vinnarskärmen klarar axe', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida();
+  // Bomben är av, annars kan den smälla och byta tur mitt i ett tryck.
+  await sida.addInitScript(() => localStorage.setItem('passa-tecknet-tidsgrans', 'av'));
   await startaMatch(sida);
   // Snabbaste vägen: svara på första alternativet, Nästa, och Jag är … tills slutskärmen visas.
   for (let i = 0; i < 200 && !(await sida.isVisible('#slut')); i++) {
