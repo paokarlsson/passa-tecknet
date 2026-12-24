@@ -781,9 +781,10 @@
 
   /**
    * G2: bombens puls. Intervallet mellan två slag (ms) går linjärt från 1000 ms när hela tiden är
-   * kvar till 250 ms när tiden är slut, och blir aldrig kortare än 250 ms. Ogiltiga värden ger 1000.
+   * kvar till 400 ms när tiden är slut, och blir aldrig kortare än 400 ms. Ogiltiga värden ger 1000.
+   * 400 ms ger högst 2,5 slag i sekunden: skärmens kant blinkar, och WCAG 2.3.1 tillåter högst tre.
    */
-  const PULS_LANGSAM = 1000, PULS_SNABB = 250;
+  const PULS_LANGSAM = 1000, PULS_SNABB = 400;
   function pulsIntervall(kvarMs, totalMs) {
     const kvar = Number(kvarMs), total = Number(totalMs);
     if (!Number.isFinite(kvar) || !Number.isFinite(total) || total <= 0) return PULS_LANGSAM;

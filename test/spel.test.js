@@ -955,11 +955,11 @@ test('rensaAldrar tar bort åldrar från äldre versioner och låter allt annat 
   assert.doesNotThrow(() => S.rensaAldrar(null));
 });
 
-test('G2: pulsIntervall går från 1000 ms till 250 ms, avtar monotont och aldrig under 250', () => {
+test('G2: pulsIntervall går från 1000 ms till 400 ms, avtar monotont och aldrig under 400', () => {
   assert.strictEqual(S.pulsIntervall(10000, 10000), 1000);
-  assert.strictEqual(S.pulsIntervall(0, 10000), 250);
-  assert.strictEqual(S.pulsIntervall(5000, 10000), 625);
-  assert.strictEqual(S.pulsIntervall(-500, 10000), 250);
+  assert.strictEqual(S.pulsIntervall(0, 10000), 400);
+  assert.strictEqual(S.pulsIntervall(5000, 10000), 700);
+  assert.strictEqual(S.pulsIntervall(-500, 10000), 400);
   assert.strictEqual(S.pulsIntervall(20000, 10000), 1000);
   assert.strictEqual(S.pulsIntervall(5, 0), 1000);
   assert.strictEqual(S.pulsIntervall(NaN, 1000), 1000);
@@ -967,7 +967,7 @@ test('G2: pulsIntervall går från 1000 ms till 250 ms, avtar monotont och aldri
   for (let kvar = 12000; kvar >= 0; kvar -= 250) {
     const v = S.pulsIntervall(kvar, 12000);
     assert.ok(v <= forra, `monotont avtagande vid ${kvar}`);
-    assert.ok(v >= 250 && v <= 1000);
+    assert.ok(v >= 400 && v <= 1000);
     forra = v;
   }
 });

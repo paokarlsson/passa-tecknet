@@ -1,6 +1,6 @@
 'use strict';
 // K-0130 (M6/R10): bomben går att stänga av eller förlänga (WCAG 2.2.1), och pulsen
-// vibrerar bara när ljudet är på.
+// vibrerar efter en egen inställning (U7).
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -79,25 +79,26 @@ test('Valet sparas i localStorage och ogiltiga värden blir Vanlig', () => {
   assert.doesNotThrow(() => S.sparaTidsgrans(trasig, 'av'));
 });
 
-test('pulsSlag vibrerar bara när ljudet är på (körs med falsk navigator)', () => {
+test('U7: pulsSlag vibrerar när inställningen är på, oavsett ljudet (körs med falsk navigator)', () => {
   const html = las('index.html');
   const start = html.indexOf('function pulsSlag()');
   const slut = html.indexOf('\n  setInterval(', start);
   assert.ok(start > 0 && slut > start);
   const kropp = html.slice(start, slut);
-  const kor = (ljudPa, ljud) => {
+  const kor = (vibration, ljudPa) => {
     const anrop = [];
     const document = { body: { classList: { add() {}, remove() {}, toggle() {} }, style: { setProperty() {} } } };
-    const fn = new Function('S', 'navigator', 'window', 'document', 'spel', 'performance', 'lugnRorelse', 'bombGar', 'stoppaPuls',
+    const fn = new Function('S', 'navigator', 'window', 'document', 'spel', 'performance', 'lugnRorelse', 'bombGar', 'stoppaPuls', 'installningar',
       'clearTimeout', 'setTimeout', `let pulsTimer = null, slagTimer = null; ${kropp}; pulsSlag(); return pulsTimer;`);
     const nav = { vibrate: (ms) => anrop.push(ms) };
     const spel = { bomb: { stubin: 10000 } };
     fn({ bombKvar: () => 5000, pulsIntervall: () => 500, vibrera: (n, ms) => n.vibrate(ms) }, nav,
-      ljud === undefined ? {} : { Ljud: { paSlaget: () => ljudPa } }, document, spel, { now: () => 0 }, null,
-      () => true, () => {}, () => {}, () => 1);
+      ljudPa === undefined ? {} : { Ljud: { paSlaget: () => ljudPa, spela: () => ljudPa } }, document, spel, { now: () => 0 }, null,
+      () => true, () => {}, { vibration }, () => {}, () => 1);
     return anrop;
   };
-  assert.deepStrictEqual(kor(true, {}), [40], 'ljud på ger vibration');
-  assert.deepStrictEqual(kor(false, {}), [], 'ljud av ger ingen vibration');
-  assert.deepStrictEqual(kor(false, undefined), [], 'utan ljudmodul ger ingen vibration');
+  assert.deepStrictEqual(kor(true, true), [40], 'ljud på');
+  assert.deepStrictEqual(kor(true, false), [40], 'ljud av');
+  assert.deepStrictEqual(kor(true, undefined), [40], 'utan ljudmodul');
+  assert.deepStrictEqual(kor(false, true), [], 'avstängd vibration');
 });

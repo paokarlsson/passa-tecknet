@@ -72,6 +72,9 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
 #passa{text-align:center;padding-top:var(--s-6)}
 #passaText{font-size:var(--t-3);font-weight:700;margin:0 0 var(--s-5)}
+/* U7: bomben på överlämningsskärmen. */
+#passa .passabomb{display:none;margin:0 auto var(--s-3);font-style:normal;font-weight:800;width:fit-content}
+.bomb-aktiv #passa .passabomb{display:flex}
 /* U1: Så spelar man i upplägget och rundstarten före första frågan. */
 #regler summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding:var(--s-2) 0;box-sizing:border-box}
 #regler ol{margin:var(--s-2) 0;padding-left:1.4em}
@@ -128,8 +131,9 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 .blixt{position:fixed;inset:0;z-index:50;pointer-events:none;display:grid;place-items:center;margin:0;font-family:var(--rubrik);font-size:clamp(3rem,2rem + 8vw,6rem);font-weight:900;letter-spacing:.02em;color:var(--black);opacity:0}
 .blixt.ratt{background:var(--mint);animation:blixt-in-ut 400ms ease-out forwards}
 .blixt.fel{background:var(--korall);animation:blixt-in-ut 400ms ease-out forwards}
+.blixt.small{background:var(--korall);animation:blixt-in-ut 900ms ease-out forwards}
 @keyframes blixt-in-ut{0%{opacity:0;transform:scale(.92)}30%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
-@media (prefers-reduced-motion: reduce){.blixt,.blixt.ratt,.blixt.fel{animation:none;display:none}}
+@media (prefers-reduced-motion: reduce){.blixt,.blixt.ratt,.blixt.fel,.blixt.small{animation:none;display:none}}
 [hidden]{display:none!important}
 /* G9: dagens tecken på vinnarkortet. */
 .om-lank{margin:0}
@@ -190,7 +194,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <ol>
         <li><strong>Titta och svara.</strong> Den som har mobilen ser ett tecken och väljer rätt ord bland fyra. Sedan går mobilen vidare.</li>
         <li><strong>Poäng.</strong> Rätt svar ger 2 poäng. Med Se igen visas tecknet en gång till i halv fart, men då ger rätt svar 1 poäng.</li>
-        <li><strong>Bomben tickar</strong> hela tiden, också medan mobilen skickas vidare. När den smäller förlorar den som står på tur ett liv, även om svaret var rätt.</li>
+        <li><strong>Bomben tickar</strong> hela tiden, också medan mobilen skickas vidare. Skärmens kant blinkar, snabbare ju mindre tid som är kvar. När den smäller förlorar den som står på tur ett liv, även om svaret var rätt.</li>
         <li><strong>Liv.</strong> Alla börjar med 3 liv. Den som inte har några kvar är ute.</li>
         <li><strong>Frikort.</strong> Alla har 1 frikort. Med det hoppar du över en fråga, utan poäng.</li>
         <li><strong>Tecknet igen.</strong> Efter svaret visas tecknet om och om igen. Gör det gärna tillsammans innan ni trycker på Nästa.</li>
@@ -249,6 +253,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <label for="fartreglage">Fart <output id="fart-varde" for="fartreglage">100 %</output></label>
         <input type="range" id="fartreglage" min="0.5" max="1.5" step="0.25" value="1" aria-describedby="fart-hint">
         <p class="hint" id="fart-hint">Lägre fart visar tecknen långsammare.</p>
+        <label class="kryss" for="vibration"><input type="checkbox" id="vibration" checked aria-describedby="vibration-hint"> Vibration</label>
+        <p class="hint" id="vibration-hint">Mobilen vibrerar i takt med bomben.</p>
         <label class="kryss" for="doljUtkast"><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
         <p class="hint" id="utkast-notis" role="status" hidden></p>
       </details>
@@ -259,6 +265,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
   <div id="passa" hidden>
    <div class="kort">
     <p id="smallText" class="smalltext" role="status" aria-live="assertive"></p>
+    <!-- U7: syns medan bomben tickar, alltså inte före första frågan. -->
+    <p id="passa-bomb" class="bombrad passabomb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikon" style="stroke:var(--kontur, #000);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="10.5" cy="14" r="6.5" style="fill:var(--black, #111)"/><path d="M15 9.5l2.5-2.5" style="fill:none"/><path d="M17.5 7l1-1M19.5 4.5v1.5M21 6.5h-1.5" style="fill:none"/></svg> Bomben tickar!</p>
     <div id="avatar" class="avatar" aria-hidden="true">?</div>
     <p id="passaText">Ge mobilen till …</p>
     <!-- U1: det viktigaste om reglerna, bara före matchens första fråga. Bomben tickar inte än. -->
@@ -354,6 +362,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 </main>
 <!-- R10: blixten vid rätt och fel; texten är dold för skärmläsare (beskedet står i #aterkoppling). -->
 <div id="blixt" class="blixt" aria-hidden="true" hidden></div>
+<!-- U7: bombens puls i skärmens kant (design.css). Bomben finns också som text i båda vyerna. -->
+<div id="bombkant" class="bombkant" aria-hidden="true"></div>
 <!-- Källor, licens, Om din data, testsidan och versionen står på om.html, så att startskärmen hålls kort. -->
 <footer class="sidfot">
   <p>Svenskt teckenspråk (STS). Tecknen är ogranskade utkast. <a href="./om.html#kallor">Källor och din data</a></p>
@@ -858,10 +868,20 @@ function starta() {
   // L8: farten läses från och sparas med app/installningar.js. Handen väljs inte i spelet: den växlar
   // för varje spelare (S.vansterhantFraga). Valet vansterhant gäller Pluggkort och dagens tecken.
   const Inst = window.Installningar;
-  let installningar = Inst ? Inst.las() : { fart: 1, vansterhant: false };
+  let installningar = Inst ? Inst.las() : { fart: 1, vansterhant: false, vibration: true };
   const fartreglage = $('fartreglage');
   const visaFart = () => { $('fart-varde').textContent = Math.round(installningar.fart * 100) + ' %'; };
   fartreglage.value = String(installningar.fart);
+  // U7: vibrationen har en egen inställning. Till exempel Safari på iPhone kan inte vibrera.
+  $('vibration').checked = installningar.vibration;
+  if (typeof navigator.vibrate !== 'function') {
+    $('vibration').checked = false; $('vibration').disabled = true;
+    $('vibration-hint').textContent = 'Den här webbläsaren kan inte vibrera.';
+  }
+  $('vibration').addEventListener('change', () => {
+    const v = $('vibration').checked;
+    installningar = Inst ? Inst.spara(undefined, { vibration: v }) : Object.assign(installningar, { vibration: v });
+  });
   visaFart();
   /** Raden vid Fler inställningar: visar vad som gäller även när rutan är hopfälld. */
   function visaInstallningarNu() {
@@ -1092,6 +1112,10 @@ function starta() {
   // G1: bomben tickar under spelvyn och passa-skärmen. En dold flik pausar den.
   function bombSmall(res) {
     stoppaPuls();
+    // U7: smällen syns, känns och hörs (om ljudet är på). Beskedet läses upp ur texten, inte ur blixten.
+    blixtra('small', 'PANG!', 950);
+    if (installningar.vibration) S.vibrera(navigator, [200, 80, 300]);
+    if (window.Ljud) window.Ljud.spela('small');
     const text = S.smallText(res);
     // Syns ingen fråga (passa-skärmen) finns inget facit att visa.
     if ($('spelvy').hidden) { fore(text); return; }
@@ -1191,7 +1215,7 @@ function starta() {
     if (res) bombSmall(res);
   }, 250);
 
-  // G2: under en tur pulserar en ram i skärmens kant i takt med bomben (tätare mot slutet), och
+  // G2/U7: medan bomben tickar pulserar skärmens kant (tätare mot slutet), också när mobilen lämnas över, och
   // mobilen vibrerar kort vid varje slag om den kan. Med minskad rörelse visas en lugn färgväxling.
   const lugnRorelse = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   let pulsTimer = null, slagTimer = null;
@@ -1220,7 +1244,8 @@ function starta() {
       clearTimeout(slagTimer);
       slagTimer = setTimeout(() => document.body.classList.remove('puls'), 150);
     }
-    if (window.Ljud && window.Ljud.paSlaget()) S.vibrera(navigator, 40); // R10: vibration bara när ljudet är på
+    if (installningar.vibration) S.vibrera(navigator, 40); // U7: egen inställning, på från början
+    if (window.Ljud) window.Ljud.spela('slag'); // tyst om ljudet är av
     pulsTimer = setTimeout(pulsSlag, S.pulsIntervall(kvar, total));
   }
   setInterval(() => {
@@ -1418,7 +1443,8 @@ function starta() {
   // Beskedet ('Rätt' eller 'Fel, det var X') läses upp av #aterkoppling (aria-live="polite"), så
   // blixten är bara visuell. Vid prefers-reduced-motion: reduce visas ingen blixt alls.
   let blixtTimer = null;
-  function visaBlixt(ratt) {
+  function visaBlixt(ratt) { blixtra(ratt ? 'ratt' : 'fel', ratt ? 'RÄTT!' : 'FEL!', 450); }
+  function blixtra(klass, text, ms) {
     const b = $('blixt');
     if (!b) return;
     const lugn = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1426,13 +1452,13 @@ function starta() {
     b.hidden = true;
     b.className = 'blixt';
     if (lugn) return;
-    b.textContent = ratt ? 'RÄTT!' : 'FEL!';
+    b.textContent = text;
     void b.offsetWidth; // starta om animationen om två svar kommer tätt
-    b.className = 'blixt ' + (ratt ? 'ratt' : 'fel');
+    b.className = 'blixt ' + klass;
     b.hidden = false;
     const gom = () => { clearTimeout(blixtTimer); b.hidden = true; b.className = 'blixt'; };
     b.addEventListener('animationend', gom, { once: true });
-    blixtTimer = setTimeout(gom, 450);
+    blixtTimer = setTimeout(gom, ms);
   }
 
   // R10 (sprint 80): spelvyns kort skakar kort vid fel (cirka 350 ms). Klassen .skak tas bort vid
