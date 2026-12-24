@@ -40,6 +40,14 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 
 Åtgärd 1 till 5 gör att provspelen (N2) prövar spelet och inte dess luckor.
 
+## Åtgärdat sedan analysen
+
+| Fynd | Vad som är gjort |
+|---|---|
+| L2 | Tecknet spelas i slinga under facit, också efter frikort och smäll. Orden under tecknen i Pluggkorts rutnät återstår. |
+| L1, S5 | Lätt ger tecken ur nivå 1–3, Medel 1–6 och Svår 1–10, och tecknen blir svårare under matchen. Rundsorterna tar ännu inte hänsyn till nivå. |
+| L10 | Bara munnen är dold tills granskare har godkänt munnen för minst fyra tecken. Fråga eller inte? väljer bara riktiga frågor. Pussla meningen återstår (U12), och granskningen väntar på F1. |
+
 ## Det som bara människor kan lösa
 
 | Vad | Backlogg | Varför det väger tungt |
