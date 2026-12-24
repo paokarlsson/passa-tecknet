@@ -72,6 +72,22 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
 #passa{text-align:center;padding-top:var(--s-6)}
 #passaText{font-size:var(--t-3);font-weight:700;margin:0 0 var(--s-5)}
+/* U1: Så spelar man i upplägget och rundstarten före första frågan. */
+#regler summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding:var(--s-2) 0;box-sizing:border-box}
+#regler ol{margin:var(--s-2) 0;padding-left:1.4em}
+#regler li{margin-bottom:var(--s-2)}
+.rundstart{text-align:left;margin:0 0 var(--s-4);padding-left:1.2em}
+.rundstart li{margin-bottom:var(--s-2)}
+.rundstart[hidden]{display:none}
+/* Rundstarten ska rymmas utan scroll på låga skärmar. */
+@media (max-height:700px){
+  body[data-skarm="passa"] #passa.forsta{padding-top:0}
+  body[data-skarm="passa"] #passa.forsta .avatar{width:4rem;height:4rem;font-size:var(--t-4);margin-bottom:var(--s-2)}
+  #passa.forsta #passaText{margin-bottom:var(--s-3)}
+  #passa.forsta .rundstart{font-size:var(--t-1);margin-bottom:var(--s-3)}
+  #passa.forsta .rundstart li{margin-bottom:var(--s-1)}
+}
+@media (max-height:600px){body[data-skarm="passa"] #passa.forsta .avatar{display:none}}
 #seIgen{display:flex;width:100%;margin-top:var(--s-2)}
 .hjalprad{display:grid;grid-template-columns:1fr auto;gap:var(--s-2);margin-top:var(--s-2)}
 #spelvy > .hjalprad{grid-template-columns:minmax(0,1fr) auto}
@@ -168,6 +184,20 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <div id="spelinstallning" hidden>
     <button id="tillbaka-start" class="knapp tillbakapil" type="button" aria-label="Tillbaka till startskärmen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg></button>
     <p class="ingress">Ett sällskapsspel med en mobil. En tecknare visar ett tecken, och ni gissar i tur och ordning vad det betyder.</p>
+    <!-- U1: reglerna. Talen (poäng, liv, frikort, frågor) kontrolleras mot app/spel.js i test/u1-regler.test.js. -->
+    <details id="regler" class="kort">
+      <summary>Så spelar man</summary>
+      <ol>
+        <li><strong>Titta och svara.</strong> Den som har mobilen ser ett tecken och väljer rätt ord bland fyra. Sedan går mobilen vidare.</li>
+        <li><strong>Poäng.</strong> Rätt svar ger 2 poäng. Med Se igen visas tecknet en gång till i halv fart, men då ger rätt svar 1 poäng.</li>
+        <li><strong>Bomben tickar</strong> hela tiden, också medan mobilen skickas vidare. När den smäller förlorar den som står på tur ett liv, även om svaret var rätt.</li>
+        <li><strong>Liv.</strong> Alla börjar med 3 liv. Den som inte har några kvar är ute.</li>
+        <li><strong>Frikort.</strong> Alla har 1 frikort. Med det hoppar du över en fråga, utan poäng.</li>
+        <li><strong>Tecknet igen.</strong> Efter svaret visas tecknet om och om igen. Gör det gärna tillsammans innan ni trycker på Nästa.</li>
+        <li><strong>Vem vinner?</strong> Matchen är slut när bara en är kvar, eller efter 10 frågor var. Flest liv vinner. Har flera lika många liv avgör poängen.</li>
+      </ol>
+      <p class="hint">Vill ni spela lugnare? Välj Mer tid eller Bomb av under Fler inställningar. Utan bomb finns inga liv, och flest poäng vinner.</p>
+    </details>
     <section class="kort" aria-labelledby="spelare-rubrik">
       <h2 id="spelare-rubrik" tabindex="-1">Spelare</h2>
       <p>Skriv in 2–8 spelare som turas om runt bordet, eller spela själv.</p>
@@ -231,6 +261,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <p id="smallText" class="smalltext" role="status" aria-live="assertive"></p>
     <div id="avatar" class="avatar" aria-hidden="true">?</div>
     <p id="passaText">Ge mobilen till …</p>
+    <!-- U1: det viktigaste om reglerna, bara före matchens första fråga. Bomben tickar inte än. -->
+    <ul id="rundstart" class="rundstart" hidden></ul>
     <button id="redo" class="stor" type="button">Jag är … – visa tecknet</button>
    </div>
   </div>
@@ -1005,9 +1037,30 @@ function starta() {
     visaUtanSvar('Frikort! Mobilen går vidare', 'Frikort!');
   });
 
+  // U1: rundstarten. visa = true före matchens första fråga, annars töms den.
+  function visaRundstart(visa) {
+    const ul = $('rundstart');
+    const rader = [];
+    if (visa) {
+      const info = sortId !== 'vanlig' ? sortInfo(sortId) : null;
+      rader.push(info ? `${info.namn}: ${info.beskrivning}` : 'Titta på tecknet och välj rätt ord bland fyra.');
+      if (spel.bomb) {
+        rader.push(`En bomb tickar. Ni har ${spel.liv} liv var, och den som står på tur när bomben smäller förlorar ett.`);
+        rader.push('Flest liv vinner. Har flera lika många avgör poängen.');
+      } else rader.push(`Ingen bomb. Flest poäng efter ${spel.rundor} frågor var vinner.`);
+    }
+    ul.replaceChildren(...rader.map((r) => { const li = document.createElement('li'); li.textContent = r; return li; }));
+    ul.hidden = !visa;
+    $('passa').classList.toggle('forsta', visa);
+    // Fokus går till knappen, så skärmläsare får reglerna som dess beskrivning.
+    if (visa) $('redo').setAttribute('aria-describedby', 'rundstart');
+    else $('redo').removeAttribute('aria-describedby');
+  }
+
   // G1: text = smälltexten efter en smäll (visas på passa-skärmen), annars tom.
   let redoAtgard = nyRunda;
   function fore(text = '') {
+    visaRundstart(spel.runda === 0);
     $('smallText').textContent = text;
     if (S.arSlut(spel)) {
       spel.klart = true;
@@ -1646,6 +1699,7 @@ function starta() {
     const oppen = f && f.svarat === null;
     if (!oppen) S.passa(spel);
     const vem = spel.spelare[oppen ? f.spelare : spel.haller] || spel.spelare[0];
+    visaRundstart(false);
     $('smallText').textContent = 'Matchen är pausad';
     $('avatar').textContent = (String(vem.namn).trim()[0] || '?').toUpperCase();
     $('passaText').textContent = spel.spelare.length >= 2 ? `Ge mobilen till ${vem.namn}` : 'Redo att fortsätta?';
