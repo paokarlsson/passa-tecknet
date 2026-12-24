@@ -57,12 +57,17 @@ after(async () => {
   if (server) await new Promise((r) => server.close(r));
 });
 
-async function nySida() {
+/** L10: sorten kräver granskade munnar. Som standard är alla godkända i testerna. */
+const GRANSKNING = { version: 1, tecken: Object.fromEntries(Object.keys(RECEPT).map((id) => [id,
+  { status: 'godkant', av: 'test', datum: '2026-01-01', kommentar: '', mun: { ok: true, av: 'test', datum: '2026-01-01', kommentar: '' } }])) };
+
+async function nySida({ granskad = true } = {}) {
   const ctx = await webblasare.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   const sida = await ctx.newPage();
   sida.konsolfel = [];
   sida.on('pageerror', (e) => sida.konsolfel.push(String(e)));
   sida.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) sida.konsolfel.push(m.text()); });
+  if (granskad) await sida.route('**/data/granskning.json', (r) => r.fulfill({ json: GRANSKNING }));
   return sida;
 }
 
@@ -145,6 +150,20 @@ test('H2: valet är avstängt när för få tecken har mun', async (t) => {
   await sida.waitForSelector('#starta');
   assert.strictEqual(await sida.isDisabled('#sort-baramunnen'), true);
   assert.strictEqual(await sida.isHidden('#sort-baramunnen'), true);
+  await sida.context().close();
+});
+
+test('L10: valet är dolt med dagens granskningsdata så länge färre än fyra munnar är godkända', async (t) => {
+  if (skal) return t.skip(skal);
+  const data = require('../data/granskning.json');
+  const gar = BaraMunnen.garAttSpela(BaraMunnen.godkanda(RECEPT, data));
+  const sida = await nySida({ granskad: false });
+  await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
+  await sida.waitForSelector('#starta');
+  assert.strictEqual(await sida.isDisabled('#sort-baramunnen'), !gar);
+  assert.strictEqual(await sida.evaluate(() => document.getElementById('sort-baramunnen').hidden), !gar);
+  assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
 

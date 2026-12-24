@@ -248,11 +248,15 @@
     return null;
   }
 
-  /** Ja/nej-frågorna i meningar: meningar med frågeansiktet (lyfta ögonbryn). */
+  /**
+   * Ja/nej-frågorna i meningar: meningar med frågeansiktet (lyfta ögonbryn) vars svenska slutar med
+   * frågetecken. L10: lyfta ögonbryn räcker inte, de finns också i påståenden ("Jag är glad.").
+   */
   function fragemeningar(meningar, lage) {
     const lista = Array.isArray(meningar) ? meningar : meningar && Array.isArray(meningar.meningar) ? meningar.meningar : [];
     return lista.filter((m) => m && typeof m.id === 'string' && Array.isArray(m.tecken) && m.tecken.length > 0
-      && Array.isArray(m.ansikte) && m.ansikte.some((s) => s && s.lage === lage));
+      && Array.isArray(m.ansikte) && m.ansikte.some((s) => s && s.lage === lage)
+      && /\?\s*$/.test(String(m.svenska || '')));
   }
 
   /**

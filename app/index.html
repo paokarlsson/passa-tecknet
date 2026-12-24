@@ -198,7 +198,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <!-- B12: Hur många? (Sorter.RUNDSORTER.hurmanga): tecknaren tecknar ett tal, spelaren väljer bland fyra. -->
         <option value="hurmanga">Hur många?</option>
         <!-- H2: Bara munnen (Sorter.RUNDSORTER.baramunnen): munnen i närbild utan händer. Valet öppnas av
-             skriptet först när BaraMunnen.garAttSpela(recept) är true. -->
+             skriptet först när granskare har godkänt munnen för minst fyra tecken (L10). -->
         <option value="baramunnen" id="sort-baramunnen" disabled hidden>Bara munnen</option>
       </select>
       <p class="hint" id="sort-text"></p>
@@ -473,10 +473,11 @@ function starta() {
   const harEgen = (o, id) => !!o && Object.prototype.hasOwnProperty.call(o, id);
   const sortInfo = (id) => (!Sort ? null : harEgen(Sort.SORTER, id) ? Sort.SORTER[id]
     : harEgen(Sort.RUNDSORTER, id) ? Sort.RUNDSORTER[id] : null);
-  // H2: Bara munnen kan väljas först när tillräckligt många tecken har mun (BaraMunnen.garAttSpela).
+  // H2/L10: Bara munnen kan väljas först när granskare har godkänt munnen för tillräckligt många tecken.
+  const munRecept = window.BaraMunnen ? window.BaraMunnen.godkanda(recept, granskning) : {};
   {
     const val = $('sort-baramunnen');
-    const gar = !!Sort && Sort.baraMunnenGarAttSpela(recept);
+    const gar = !!Sort && Sort.baraMunnenGarAttSpela(munRecept);
     if (val) { val.disabled = !gar; val.hidden = !gar; }
   }
   const visaSortText = () => {
@@ -616,7 +617,7 @@ function starta() {
   /** Gör om frågan till en Bara munnen-runda. Returnerar false (vanlig runda) när det inte går. */
   function gorBaraMunnen(f) {
     const s = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.baramunnen ? Sort.RUNDSORTER.baramunnen : null;
-    const r = s ? s.valj(recept, Math.random) : null;
+    const r = s ? s.valj(munRecept, Math.random) : null;
     if (!r || !r.facit || !Array.isArray(r.alternativ) || r.alternativ.length !== 4
       || !r.alternativ.every((x) => recept[x.id]) || !tidslinjer[r.facit.id]) { delete f.baraMunnen; return false; }
     f.alternativ = r.alternativ.map((x) => x.id);

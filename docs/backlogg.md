@@ -46,7 +46,7 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 | 34 | E3 | Batch 1 som pilot: räddning och samtal | Piloten är i praktiken ersatt av E16 |
 | 35 | J5 | Justera svårigheten efter provspel | Svårighet efter provspel (efter N2) |
 | 36 | N4 | Mät inlärningen | Mät inlärningen med nybörjare |
-| 37 | H2 | Bara munnen | Sorten Bara munnen; få tecken har munspår än |
+| 37 | H2 | Bara munnen | Dold i spelet tills granskare har godkänt munnen för minst fyra tecken |
 | 38 | B33 | Hakning, kors och flätas | Flätade fingrar: få tecken |
 | 39 | B34 | Fingrar som spelar, strör och vinkar under en förflyttning (handintern rörelseart) | Fingrar som spelar: få tecken |
 | 40 | L6 | Datafiler per kategori | Prestanda: filen är liten nog i dag |

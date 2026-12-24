@@ -102,8 +102,17 @@ test('H9: sorten är registrerad i app/sorter.js och går att välja i app/index
   assert.strictEqual(s.valj, Sorter.fragaEllerInte);
 });
 
+test('L10: påståenden med lyfta ögonbryn blir aldrig en runda', () => {
+  assert.ok(MENINGAR.meningar.some((m) => m.id === 'jag-glad' && m.ansikte.some((s) => s.lage === FragaEllerInte.FRAGELAGE)),
+    'förutsättning: "Jag är glad." har lyfta ögonbryn');
+  for (let i = 0; i < 200; i++) {
+    const r = Sorter.fragaEllerInte(MENINGAR, foljd(i / 200, 0.1));
+    assert.match(MENINGAR.meningar.find((m) => m.id === r.original).svenska, /\?$/, r.original);
+  }
+});
+
 test('H9: valj tar en frågemening ur data/meningar.json och tecknar den med eller utan frågeansikte', () => {
-  const fragor = MENINGAR.meningar.filter((m) => (m.ansikte || []).some((s) => s.lage === FragaEllerInte.FRAGELAGE));
+  const fragor = MENINGAR.meningar.filter((m) => /\?$/.test(m.svenska) && (m.ansikte || []).some((s) => s.lage === FragaEllerInte.FRAGELAGE));
   assert.ok(fragor.length > 0, 'data/meningar.json har ja/nej-frågor');
   // Första värdet väljer meningen, andra lottar fråga (< 0.5) eller inte.
   const ja = Sorter.fragaEllerInte(MENINGAR, foljd(0, 0.1));
