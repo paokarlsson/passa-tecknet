@@ -333,6 +333,8 @@
         namn: s.namn, poang: s.poang, svit: s.svit, ratt: s.ratt,
         liv: s.liv === undefined ? null : s.liv, ute: !!s.ute, frikort: s.frikort | 0, turer: s.turer | 0,
         ...(spel.nivaPerSpelare && s.grupp ? { grupp: s.grupp } : {}),
+        // L1: spelarens lek sparas så att trappan fortsätter där matchen pausades.
+        ...(spel.nivaPerSpelare && Array.isArray(s.lek) ? { lek: s.lek.slice() } : {}),
       })),
       tur: spel.tur, haller: spel.haller, runda: spel.runda, rundor: spel.rundor, niva: spel.niva,
       liv: spel.liv, frikort: spel.frikort === undefined ? 1 : spel.frikort, klart: !!spel.klart,
@@ -394,7 +396,10 @@
         const sp = { namn: s.namn, poang: s.poang, svit: s.svit, ratt: s.ratt, frikort: Math.floor(s.frikort) };
         if (Number.isInteger(s.turer) && s.turer > 0) sp.turer = s.turer;
         if (harBomb) { sp.liv = Math.floor(s.liv); sp.ute = !!s.ute || sp.liv === 0; }
-        if (spel.nivaPerSpelare) sp.grupp = giltigGrupp(s.grupp);
+        if (spel.nivaPerSpelare) {
+          sp.grupp = giltigGrupp(s.grupp);
+          if (Array.isArray(s.lek)) sp.lek = s.lek.filter(har);
+        }
         return sp;
       });
       spel.tur = data.tur;
@@ -421,6 +426,7 @@
    * När en ny lek blandas och förra tecknet hamnar först flyttas det sist, så att samma tecken
    * aldrig kommer två gånger i rad (om det finns fler än ett tecken).
    * J1: med omfang sorteras den blandade leken stabilt på nivå (blandat inom samma nivå, utan nivå sist).
+   * L1: med nivå per spelare gäller i stället lekForGrupp och trappa.
    * J2: med niva innehåller leken bara tecken med nivå <= niva (alla om färre än 4 matchar).
    * Felsvaren tas fortfarande ur alla recept.
    */
@@ -434,10 +440,10 @@
     const agare = spel.nivaPerSpelare ? spel.spelare[spel.tur] : spel;
     if (!Array.isArray(agare.lek)) agare.lek = [];
     if (!agare.lek.length) {
-      let lek = lekForNiva(spel);
+      let lek = spel.nivaPerSpelare ? lekForGrupp(spel, agare.grupp) : lekForNiva(spel);
       blanda(lek, spel.slump);
       if (spel.omfang) {
-        lek = sorteraPaNiva(spel.omfang, lek);
+        lek = spel.nivaPerSpelare ? trappa(spel.omfang, lek, spel.rundor) : sorteraPaNiva(spel.omfang, lek);
         // Byt plats med nästa tecken så att nivåordningen störs så lite som möjligt.
         if (lek.length > 1 && lek[0] === forra) [lek[0], lek[1]] = [lek[1], lek[0]];
       } else if (lek.length > 1 && lek[0] === forra) lek.push(lek.shift());
@@ -475,6 +481,28 @@
     if (spel.niva === null || spel.niva === undefined || !spel.omfang) return alla;
     const valda = teckenTillNiva(spel.omfang, alla, spel.niva);
     return valda.length >= 4 ? valda : alla;
+  }
+
+  /**
+   * L1/S5: tecknen för en spelares nivågrupp: från lägsta nivån upp till gruppens tak
+   * (Lätt 1–3, Medel 1–6, Svår 1–10). Alla tecken om färre än 4 matchar.
+   */
+  function lekForGrupp(spel, grupp) {
+    const alla = Object.keys(spel.recept);
+    if (!spel.omfang) return alla;
+    const valda = teckenTillNiva(spel.omfang, alla, nivaForGrupp(grupp, spel.omfang.nivaer).max);
+    return valda.length >= 4 ? valda : alla;
+  }
+
+  /**
+   * L1/S5: delar en blandad lek i matchlånga bitar (steg frågor) och sorterar varje bit på nivå.
+   * Varje match är då ett urval ur hela spannet som börjar lätt och blir svårare.
+   */
+  function trappa(omfang, lek, steg) {
+    const n = Math.max(1, Math.floor(steg) || 1);
+    const ut = [];
+    for (let i = 0; i < lek.length; i += n) ut.push(...sorteraPaNiva(omfang, lek.slice(i, i + n)));
+    return ut;
   }
 
   /** "Se igen i halv fart": en gång per obesvarad fråga. Returnerar {fart:0.5} eller null. */
@@ -803,7 +831,7 @@
     antalAttLara, PLUGGNYCKEL,
     NIVAGRUPPER, nivaForGrupp, sparaSpelarniva, lasSpelarniva, sparaGrupp, laddaGrupp, NIVANYCKEL, sattNivaForTur,
     arUtkast, lexikonLank, filtreraUtkast, LEXIKON_BAS,
-    SVARIGHET, svarighetTabell, svarighetForNiva, lekForNiva, nivaHint,
+    SVARIGHET, svarighetTabell, svarighetForNiva, lekForNiva, lekForGrupp, nivaHint,
     skapaSlump, likhet, kategoriKarta, nivaForTecken, teckenTillNiva, nivaText, sorteraPaNiva, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, vansterhantFraga, seIgen, svara,
     aktuellSpelare, nastaSpelare, topplista, topplisteRader,
     anvandFrikort, sparaSpel, laddaSpel, SPARVERSION,
