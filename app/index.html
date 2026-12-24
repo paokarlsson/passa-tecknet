@@ -74,6 +74,7 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #passaText{font-size:var(--t-3);font-weight:700;margin:0 0 var(--s-5)}
 #seIgen{display:flex;width:100%;margin-top:var(--s-2)}
 .hjalprad{display:grid;grid-template-columns:1fr auto;gap:var(--s-2);margin-top:var(--s-2)}
+#spelvy > .hjalprad{grid-template-columns:minmax(0,1fr) auto}
 .hjalprad #seIgen{margin-top:0}
 /* Hjälpknapparna är vita så att de inte ser ut som svar. */
 .hjalprad .sekundar{background:var(--kort);color:var(--text)}
@@ -84,16 +85,18 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #spelvy.besvarad .svarsknapp{min-height:3rem;padding:0 var(--s-1);gap:0}
 #spelvy.besvarad #svar{margin-top:0}
 /* Smala skärmar: ikonen tar plats, så ordet i det markerade svaret blir mindre och bryts inte. */
-@media (max-width:350px){#spelvy.besvarad .svarsknapp:where(.ratt,.fel):not(.langt){font-size:var(--t-2)}#spelvy.besvarad #aterkoppling{font-size:.95rem}}
+@media (max-width:380px){#spelvy.besvarad .svarsknapp:where(.ratt,.fel):not(.langt){font-size:var(--t-2)}#spelvy.besvarad #aterkoppling{font-size:.95rem}}
+@media (max-width:350px){#spelvy.besvarad .svarsknapp.langt:where(.ratt,.fel){font-size:.78rem}}
 /* Utkastmärket ligger i dukens hörn och länken efter svaret under den. Kortet är ljust i båda lägena. */
 #utkast-rad{margin:0}
 #utkast-rad .utkastmarke{position:absolute;top:var(--s-2);left:var(--s-2)}
 #utkast-rad a{color:var(--black)}
 /* Låga skärmar: nivåraden finns kvar för skärmläsare men tar ingen plats. */
 @media (max-height:740px){#spelvy.besvarad #niva-rad{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0)}}
-/* Lexikonlänken ska få plats på en rad även innan typsnittet har laddats. */
+/* Lexikonlänken ska få plats på en rad även innan typsnittet har laddats (reservtypsnittet kan vara brett). */
+@media (max-width:380px){#utkast-rad a{font-size:.8rem;white-space:nowrap}}
 @media (max-width:350px){#utkast-rad a{font-size:.75rem;white-space:nowrap}}
-@media (max-width:350px){.hjalprad .sekundar{font-size:var(--t-1);padding-left:var(--s-2);padding-right:var(--s-2)}}
+@media (max-width:380px){.hjalprad .sekundar{font-size:var(--t-1);padding-left:var(--s-2);padding-right:var(--s-2)}}
 #frikort{white-space:nowrap}
 #frikort:disabled,#seIgen:disabled{opacity:.55;cursor:not-allowed}
 #fortsatt-kort{text-align:center;margin-bottom:var(--s-4)}

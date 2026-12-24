@@ -208,11 +208,12 @@ test('H12: Fel ger ingen poäng och en hel match går att spela till slut', asyn
   assert.strictEqual(efter.poang, r.poang);
   assert.match(await sida.textContent('#aterkoppling'), /Fel\./);
   // Spela resten av rundorna med domarknapparna tills resultatet visas.
-  for (let i = 0; i < 60; i++) {
+  // Bomben kan smälla mellan kontrollen och klicket. Då är knappen avstängd, och varvet görs om.
+  for (let i = 0; i < 120; i++) {
     if (await sida.isVisible('#slut')) break;
     if (await sida.isVisible('#redo').catch(() => false)) { await sida.click('#redo'); continue; }
     if (await sida.isVisible('#nasta')) { await sida.click('#nasta'); continue; }
-    await sida.click('#svar button[data-id="svara-ratt"]');
+    await sida.click('#svar button[data-id="svara-ratt"]', { timeout: 2000 }).catch(() => {});
   }
   await sida.waitForSelector('#slut:not([hidden])', { timeout: 5000 });
   assert.deepStrictEqual(sida.konsolfel, []);
