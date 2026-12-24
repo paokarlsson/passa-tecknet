@@ -42,6 +42,9 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 /* F8: tre prickar under personnamnet, uppe till höger vid tecknaren. */
 #prickar{z-index:2;position:absolute;top:calc(var(--s-3) + 2.2rem);right:var(--s-3);min-width:44px;min-height:44px;padding:0;line-height:1;border-radius:var(--rund-liten);border:2px solid var(--black);background:#ffffff;color:var(--black);--kontur:var(--black);cursor:pointer}
 #prickar svg{width:24px;height:24px;vertical-align:middle}
+/* L2: pausar slingan under facit (WCAG 2.2.2). Speglar de tre prickarna till vänster vid tecknaren. */
+#facitPaus{z-index:2;position:absolute;top:calc(var(--s-3) + 2.2rem);left:var(--s-3);min-width:44px;min-height:44px;padding:0 var(--s-2);font:inherit;font-size:.85rem;font-weight:700;border-radius:var(--rund-liten);border:2px solid var(--black);background:#ffffff;color:var(--black);cursor:pointer}
+#facitPaus[hidden]{display:none}
 #feedbackDialog{max-width:24rem;width:calc(100% - 2rem);border:1px solid var(--kant);border-radius:var(--rund);background:var(--yta);color:var(--text);padding:var(--s-4)}
 #feedbackDialog::backdrop{background:rgba(0,0,0,.45)}
 #feedbackDialog h2{margin:0 0 var(--s-2);font-size:var(--t-3)}
@@ -80,6 +83,8 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #spelvy.besvarad #aterkoppling{margin:var(--s-1) 0}
 #spelvy.besvarad .svarsknapp{min-height:3rem;padding:0 var(--s-1);gap:0}
 #spelvy.besvarad #svar{margin-top:0}
+/* Smala skärmar: ikonen tar plats, så ordet i det markerade svaret blir mindre och bryts inte. */
+@media (max-width:350px){#spelvy.besvarad .svarsknapp:where(.ratt,.fel):not(.langt){font-size:var(--t-2)}#spelvy.besvarad #aterkoppling{font-size:.95rem}}
 /* Utkastmärket ligger i dukens hörn och länken efter svaret under den. Kortet är ljust i båda lägena. */
 #utkast-rad{margin:0}
 #utkast-rad .utkastmarke{position:absolute;top:var(--s-2);left:var(--s-2)}
@@ -245,6 +250,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <span id="rekvisita" class="rekvisita" aria-hidden="true" hidden></span>
       <span class="personnamn" id="personnamn" aria-hidden="true" hidden></span>
       <!-- F8: namnet säger inget om tecknet (inget ord, inget svar). -->
+      <button type="button" id="facitPaus" hidden>Pausa</button>
       <button type="button" id="prickar" aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut"></button>
       <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL)</p>
       <p id="utkast-rad" class="utkastrad" hidden><span class="utkastmarke">Utkast</span> <a id="lexlank" target="_blank" rel="noopener" hidden>Se tecknet i Svenskt teckenspråkslexikon</a><span class="sr">Maskinomvandlat och ogranskat.</span></p>
@@ -989,10 +995,10 @@ function starta() {
   $('frikort').addEventListener('click', () => {
     const res = S.anvandFrikort(spel);
     if (!res) return;
-    for (const b of $('svar').children) b.disabled = true;
-    $('seIgen').disabled = true;
+    // L2: facit visas först. Spelaren håller mobilen (och bomben) tills Nästa, som efter ett svar.
+    spel.haller = spel.fraga.spelare;
     spara();
-    fore('Frikort! Mobilen går vidare');
+    visaUtanSvar('Frikort! Mobilen går vidare', 'Frikort!');
   });
 
   // G1: text = smälltexten efter en smäll (visas på passa-skärmen), annars tom.
@@ -1029,10 +1035,97 @@ function starta() {
   // G1: bomben tickar under spelvyn och passa-skärmen. En dold flik pausar den.
   function bombSmall(res) {
     stoppaPuls();
-    for (const b of $('svar').children) b.disabled = true;
+    const text = S.smallText(res);
+    // Syns ingen fråga (passa-skärmen) finns inget facit att visa.
+    if ($('spelvy').hidden) { fore(text); return; }
+    // L2: facit står kvar, eller visas för den avbrutna frågan. Nästa leder till passa-skärmen.
+    spara();
+    if (spel.fraga.small && !facitVisas) visaUtanSvar(text, 'Bomben smällde!');
+    else {
+      efterText = text;
+      $('aterkoppling').append(' Bomben smällde!');
+      $('nasta').textContent = spel.klart ? 'Se resultat' : 'Nästa';
+    }
+    visaPoang();
+  }
+
+  // L2: tecknet spelas i slinga under facit, i lugn fart och rakt framifrån, tills Nästa trycks.
+  // Vid minskad rörelse spelas det en gång. Pausa-knappen stoppar slingan (WCAG 2.2.2).
+  const FACIT_FART = 0.75, FACIT_VILA = 0.6;
+  let facitVisas = false, facitPausad = false, facitVila = 0, facitVarv = 0;
+  let efterText = ''; // texten till passa-skärmen när Nästa trycks efter frikort eller smäll
+  const facitSlingar = () => facitVisas && !facitPausad && !(lugnRorelse && lugnRorelse.matches);
+  function nollstallFacit() {
+    facitVisas = false; facitPausad = false; facitVila = 0; facitVarv = 0;
+    efterText = '';
+    $('facitPaus').hidden = true;
+    $('facitPaus').textContent = 'Pausa';
+  }
+  function startaFacit() {
+    const f = spel.fraga;
+    facitVisas = true; facitPausad = false; facitVila = 0; facitVarv = 0;
+    t = 0;
+    if (f.udda) { uddaVisar = Math.max(0, f.alternativ.indexOf(f.tecken)); visaUddaVisar(); } // det udda tecknet
+    $('facitPaus').hidden = !scen || !!(lugnRorelse && lugnRorelse.matches);
+    vackRitning();
+  }
+  $('facitPaus').addEventListener('click', () => {
+    facitPausad = !facitPausad;
+    $('facitPaus').textContent = facitPausad ? 'Spela' : 'Pausa';
+    facitVila = 0;
+    if (!facitPausad) vackRitning();
+  });
+
+  // L2: facit för en fråga som inte besvarades (frikort eller smäll). text visas sedan på passa-skärmen.
+  function visaUtanSvar(text, utrop) {
+    const f = spel.fraga;
+    efterText = text;
     $('seIgen').disabled = true;
     $('frikort').disabled = true;
-    fore(S.smallText(res));
+    $('spelvy').classList.add('besvarad');
+    for (const b of $('svar').children) {
+      b.disabled = true;
+      if (!f.svaraitecken && b.dataset.id === f.tecken) markera(b, true);
+    }
+    if (f.pussla) uppdateraPussel();
+    $('aterkoppling').textContent = `${utrop} ${facitText(f)}`.trim();
+    if (f.small) $('aterkoppling').className = 'fel';
+    visaNivaOchLank(f);
+    startaFacit();
+    $('nasta').textContent = spel.klart ? 'Se resultat' : 'Nästa';
+    $('nasta').hidden = false;
+    $('nasta').focus({ preventScroll: true });
+  }
+  function facitText(f) {
+    const ord = (id) => (recept[id] && recept[id].ord) || id;
+    if (f.udda) return `Det udda var ${BOKSTAVER[f.alternativ.indexOf(f.tecken)]} («${ord(f.tecken)}»)`;
+    if (f.vadsager) return `Tecknaren sa «${f.vadsager.svenska[f.vadsager.ratt]}»`;
+    if (f.pussla) return `Rätt ordning är «${pusselFacit(f)}»`;
+    if (f.fragaellerinte) return f.fragaellerinte.fraga ? 'Det var en fråga' : 'Det var ingen fråga';
+    if (f.svaraitecken) return f.svaraitecken.svenska ? `Frågan var «${f.svaraitecken.svenska}»` : '';
+    if (f.baraMunnen) return `Munnen sa «${ord(f.tecken)}»`;
+    if (f.hurmanga) return `Det var ${f.hurmanga.tal}`;
+    if (f.bokstavera) return `Det stavades «${f.bokstavera.ord}»`;
+    return `Det var «${ord(f.tecken)}»`;
+  }
+  // R3/R10: rätt och fel syns med ikon (från ikoner.js) och dold text, inte bara med färg.
+  function markera(b, ratt) {
+    b.classList.add(ratt ? 'ratt' : 'fel');
+    const ikon = ikonSpan(ratt ? 'ratt' : 'fel');
+    const dold = document.createElement('span');
+    dold.className = 'dold';
+    dold.textContent = ratt ? 'rätt' : 'fel';
+    b.prepend(ikon);
+    b.append(dold);
+  }
+  // H8: en meningsrunda har ingen nivå eller lexikonlänk för ett enskilt tecken.
+  function visaNivaOchLank(f) {
+    if (f.vadsager || f.pussla || f.fragaellerinte || f.svaraitecken || f.bokstavera || f.hurmanga) return; // H9, H10
+    $('niva-rad').textContent = S.nivaText(omfang, f.tecken);
+    // F4: länk till lexikonet (ny flik, ingen film bäddas in).
+    const lank = S.arUtkast(granskning, f.tecken) ? S.lexikonLank(recept[f.tecken].lex) : null;
+    if (lank) { $('lexlank').href = lank; $('lexlank').hidden = false; }
+    $('niva-rad').hidden = false;
   }
   setInterval(() => {
     if (!spel || !spel.bomb || spel.klart || document.hidden) return;
@@ -1186,6 +1279,7 @@ function starta() {
     $('nasta').hidden = true;
     $('spelvy').classList.remove('besvarad');
     $('seIgen').disabled = !!f.seIgen;
+    nollstallFacit();
     visaVy('spelvy');
     visaPoang();
     vackRitning(); // L5: nytt tecken, slingan ritar igen
@@ -1344,16 +1438,6 @@ function starta() {
     spara();
     $('seIgen').disabled = true;
     $('spelvy').classList.add('besvarad');
-    // R3/R10: rätt och fel syns med ikon (från ikoner.js) och dold text, inte bara med färg.
-    const markera = (b, ratt) => {
-      b.classList.add(ratt ? 'ratt' : 'fel');
-      const ikon = ikonSpan(ratt ? 'ratt' : 'fel');
-      const dold = document.createElement('span');
-      dold.className = 'dold';
-      dold.textContent = ratt ? 'rätt' : 'fel';
-      b.prepend(ikon);
-      b.append(dold);
-    };
     const f = spel.fraga;
     for (const b of $('svar').children) {
       b.disabled = true;
@@ -1420,14 +1504,8 @@ function starta() {
     if (window.Ljud) window.Ljud.spela(res.ratt ? 'ratt' : 'fel'); // R10: tyst om ljudet är av
     visaBlixt(res.ratt); // R10: kort blixt, ingen vid minskad rörelse
     if (!res.ratt) skaka(); // R10: kortet skakar kort vid fel, inte vid minskad rörelse
-    // H8: en meningsrunda har ingen nivå eller lexikonlänk för ett enskilt tecken.
-    if (!(f && (f.vadsager || f.pussla || f.fragaellerinte || f.svaraitecken || f.bokstavera || f.hurmanga))) { // H10: inte heller en pusselrunda (H9: eller Fråga eller inte?)
-      $('niva-rad').textContent = S.nivaText(omfang, res.facit);
-      // F4: länk till lexikonet (ny flik, ingen film bäddas in).
-      const lank = S.arUtkast(granskning, res.facit) ? S.lexikonLank(recept[res.facit].lex) : null;
-      if (lank) { $('lexlank').href = lank; $('lexlank').hidden = false; }
-      $('niva-rad').hidden = false;
-    }
+    if (f) visaNivaOchLank(f);
+    startaFacit(); // L2
     visaPoang();
     $('nasta').textContent = spel.klart ? 'Se resultat' : 'Nästa';
     $('nasta').hidden = false;
@@ -1574,8 +1652,10 @@ function starta() {
     $('redo').focus({ preventScroll: true });
   });
   $('nasta').addEventListener('click', () => {
-    if (spel.klart) { visaSlut(); return; }
-    fore();
+    const text = efterText;
+    nollstallFacit();
+    if (spel.klart && !text) { visaSlut(); return; }
+    fore(text);
   });
   $('igen').addEventListener('click', startaSpel);
   $('nyaSpelare').addEventListener('click', () => { namn = []; grupper = []; visaStart(); });
@@ -1600,23 +1680,28 @@ function starta() {
         const tl = ritasTidslinje(spel.fraga);
         // H4: sortens visning. Farten multipliceras med nivåns fart (och Se igens halva fart).
         sortT += dt;
-        const sv = sortVisning();
+        // L2: facit visas rakt framifrån i lugn fart, utan sortens vridning och fart.
+        const sv = facitVisas ? { spegel: false, vinkel: 0, fart: 1 } : sortVisning();
         // L8: inställningens fart multiplicerar uppspelningstiden.
-        const totFart = fart * sv.fart * installningar.fart;
+        const totFart = (facitVisas ? FACIT_FART : fart * sv.fart) * installningar.fart;
         // L5: tecknet spelas en gång och figuren står sedan still i slutläget.
         // K-0059: undantaget är Snabbare och snabbare, som spelar om (sortT löper vidare) tills en
         // hel uppspelning har gått i normal fart (Sort.spelaOm). varvFart är sortens fart vid varvets start.
         slut = tl.total + 0.35;
         if (t === 0) varvFart = sv.fart;
-        t = Math.min(slut, t + dt * totFart);
-        if (t >= slut && Sort && Sort.spelaOm(sortId, varvFart)) { t = 0; sortVarv += 1; }
+        if (!(facitVisas && facitPausad)) t = Math.min(slut, t + dt * totFart);
+        if (t >= slut && !facitVisas && Sort && Sort.spelaOm(sortId, varvFart)) { t = 0; sortVarv += 1; }
+        if (t >= slut && facitSlingar()) {
+          facitVila += dt;
+          if (facitVila >= FACIT_VILA) { t = 0; facitVila = 0; facitVarv += 1; }
+        }
         // K4: samma undanflyttning som motor/index.html (brätte in, skärm upp, hår bakåt vid huvudet).
         const undan = !spel.fraga.bokstavera && recept[ritId] ? { huvudUndan: TeckenKontroll.huvudUndan(recept[ritId]) } : {};
-        const val = { zoom: 0.96, vy: vinkel + sv.vinkel }; // vy: vinkel i grader runt y-axeln
-        if (spel.fraga.baraMunnen) val.baraMunnen = true; // H2: närbild på munnen, händer och armar dolda
+        const val = { zoom: 0.96, vy: facitVisas ? 0 : vinkel + sv.vinkel }; // vy: vinkel i grader runt y-axeln
+        if (spel.fraga.baraMunnen && !facitVisas) val.baraMunnen = true; // H2: närbild på munnen; facit visar händerna
         // Vänsterhänt runda speglar med samma val.spegel (Tecken.speglaPose) som Spegeln-sorten.
         if (sv.spegel || rundVanster) val.spegel = true;
-        window.__visning = { sort: sortId, spegel: !!val.spegel, vy: val.vy, sortVinkel: sv.vinkel, fart: totFart, sortFart: sv.fart, t, slut, varv: sortVarv, vansterhant: rundVanster, installningsFart: installningar.fart };
+        window.__visning = { sort: sortId, spegel: !!val.spegel, vy: val.vy, sortVinkel: sv.vinkel, fart: totFart, sortFart: sv.fart, t, slut, varv: sortVarv, vansterhant: rundVanster, installningsFart: installningar.fart, facit: facitVisas, facitVarv };
         if (spel.fraga.udda) window.__visning.udda = { visar: uddaVisar, tecken: ritId };
         if (spel.fraga.vadsager || spel.fraga.pussla || spel.fraga.fragaellerinte || spel.fraga.svaraitecken) window.__visning.mening = { id: tl.mening, total: tl.total, t };
         if (spel.fraga.baraMunnen) window.__visning.baraMunnen = { facit: spel.fraga.baraMunnen.facit, ritad: !!val.baraMunnen };
@@ -1624,12 +1709,12 @@ function starta() {
         if (spel.fraga.bokstavera) window.__visning.bokstavera = { ord: spel.fraga.bokstavera.ord, total: tl.total, t };
         scen.visa(tl, t, Object.assign(val, undan));
         // H3: när ett av A–C har spelats klart börjar nästa från början.
-        if (spel.fraga.udda && t >= slut && uddaVisar < spel.fraga.alternativ.length - 1) {
+        if (spel.fraga.udda && !facitVisas && t >= slut && uddaVisar < spel.fraga.alternativ.length - 1) {
           uddaVisar += 1; t = 0; sortT = 0;
           visaUddaVisar();
         }
       }
-      if (RP.behoverRita({ dold: document.hidden, slut, t })) requestAnimationFrame(loop);
+      if (RP.behoverRita({ dold: document.hidden, slut, t }) || (!document.hidden && slut !== null && facitSlingar())) requestAnimationFrame(loop);
       else ritar = false;
     };
     vackRitning = () => {
