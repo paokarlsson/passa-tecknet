@@ -1,0 +1,109 @@
+# Analys av Passa tecknet, 2026-12-24
+
+Tre grundläggande analyser av appen som den såg ut i commit `6751e5c` (2026-12-22), och en genomgång av vad den kan låna från systerspelen.
+
+| Dokument | Fråga | Betyg |
+|---|---|---|
+| [ux-analys.md](ux-analys.md) | Är appen lätt att förstå och använda? | 3 av 5 |
+| [spelupplevelseanalys.md](spelupplevelseanalys.md) | Är det ett bra sällskapsspel? | 2,5 av 5 |
+| [larandeanalys.md](larandeanalys.md) | Lär man sig tecken av det? | 2 av 5 |
+| [inspiration.md](inspiration.md) | Vad kan lånas från Passa flaggan och Kluriga kartan? | – |
+
+Analyserna är expertgranskningar. Ingen har provspelat, och ingen döv granskare har sett tecknen. Betygen gäller hur appen är byggd, inte hur den upplevs.
+
+## Slutsatsen i korthet
+
+Kärnan är bra. En tur tar tre tryck, tecknarna har personlighet, formen är glad, och appen bygger på rätt princip för inlärning: att användaren själv ska komma på svaret. Pluggkort har ett lådschema och övar åt två håll. Appen är ärlig med att tecknen är utkast.
+
+Tre saker håller tillbaka den:
+
+1. **Spelets vanliga sorter frågar bara på 33 av 215 tecken.** Lätt, Medel och Svår får samma tecken, eftersom leken sorteras med lägst nivå först och matchen är kort. Det drabbar både spelet, som tar slut efter ett par matcher, och lärandet.
+2. **Bomben belönar fel sak.** Den smäller hos den som håller mobilen, oavsett svar, och vinnaren utses efter liv. Den som trycker fort utan att titta på tecknet har bäst chans att vinna. Bomben syns dessutom nästan inte, och reglerna förklaras aldrig.
+3. **Facit visar ordet men inte tecknet.** Efter svaret står figuren still. Det är just då man lär sig mest av att se tecknet igen.
+
+Systerspelen har redan löst det mesta av punkt 2. I Passa flaggan skickar rätt svar bomben vidare, och fel svar behåller den. Då blir kunskap det som skyddar.
+
+## De åtta viktigaste åtgärderna
+
+| Nr | Åtgärd | Fynd | Insats | När |
+|---|---|---|---|---|
+| 1 | Låt nivåvalet styra vilka tecken som frågas, gärna så att svårigheten stiger under matchen | S5, L1 | S–M | Före provspel |
+| 2 | Spela tecknet i slinga när facit visas, också efter smäll och frikort | L2 | S | Före provspel |
+| 3 | Förklara reglerna och gör bomben synlig: Så spelar man, rundstart, puls i skärmens kant, egen smällskärm | U1, U7, S3 | M | Före provspel |
+| 4 | Pausknapp med Fortsätt, Ljud och vibration samt Avsluta | U8 | S–M | Före provspel |
+| 5 | Dölj det som är trasigt eller kan lära fel: Hur många?, Pussla meningen, Bara munnen. Rätta Fråga eller inte? | U4, U12, L10 | S | Före provspel |
+| 6 | Pröva "rätt svar skickar bomben vidare, fel svar behåller den" mot dagens regler | S1 | M | I provspel |
+| 7 | Rätta lådschemat efter Kluriga kartan: Öva ändå, de två riktningarna, missade kort i samma omgång | L6 | M | Efter provspel |
+| 8 | Pluggkorts startsida på en skärm, med ett begrepp och ett tal | U16, U17 | M | Efter provspel |
+
+Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. Insats: S är högst en dag, M två till fem dagar, L en till två veckor.
+
+Åtgärd 1 till 5 gör att provspelen (N2) prövar spelet och inte dess luckor.
+
+## Det som bara människor kan lösa
+
+| Vad | Backlogg | Varför det väger tungt |
+|---|---|---|
+| Döva granskare | F1 | Inget tecken är granskat. Allt som rör tecknens riktighet väntar på detta. |
+| Provspel | N2 | Om spelet är roligt går inte att räkna ut. |
+| Mätning av inlärning | N4 | Konceptets tes är inte prövad. Lärrapporten föreslår ett enkelt mått (L12). |
+| Riktiga telefoner | L3 | Allt är kört i Chromium på en server. |
+| Frekvenslistan | A2 | Tesen om vanliga tecken först går inte att följa utan den. |
+
+## Frågor till ägaren
+
+1. **Ska bomben kopplas till svaret?** Det ändrar spelets kärna. Se spelrapporten S1 och inspiration I1.
+2. **Ett läge eller två?** Ett lugnt läge där alla svarar på samma tecken passar lärandet bäst, men går emot beslutet 2026-12-21. Se inspiration I6.
+3. **Ska någon teckna själv?** Stafett och Teckna själv är borttagna. Lärrapporten L7 föreslår lättare varianter inom dagens läge.
+4. **Ska ensamspelet finnas?** Texten lovar det, logiken finns, men det går inte att nå. Se S10.
+5. **Ska Bara munnen döljas tills munrörelserna är granskade?** Se L10.
+
+## Backloggen och appen säger olika
+
+Under arbetet syntes några punkter där backloggen eller appens egna texter inte stämmer med appen:
+
+- **M1, Spelbart helt utan ljud (Klar):** bomben har inget ljud, men den syns knappt heller, och vibrationen kräver att ljudet är på (U7).
+- **M3, större text bryter inte sidan (Klar):** vid 150–200 % blir det vågrät rullning i spelvyn (U23).
+- **R7 beskriver en pausknapp** i toppremsan. Den finns inte (U8).
+- **R8 säger att Starta omgång följer med** när man rullar. Knappen är inte fäst (U16).
+- **Om-sidan** nämner en topplista som inte sparas och saknar kontaktväg (U15).
+- **Axe-testerna** saknar taggen `wcag21a`, så ett verkligt fel går igenom (U24).
+
+## Så gjordes analysen
+
+1. **Kartläggning.** Sex områden gicks igenom: start och upplägg, spelrunda, sorter, pluggkort, innehåll samt tillgänglighet. Appen kördes i Chromium med mobilmått, och koden lästes parallellt. Det gav 150 iakttagelser med hänvisning till fil och rad, och omkring 850 skärmbilder.
+2. **Kontroll.** De påståenden som slutsatserna vilar på är kontrollerade en gång till direkt mot koden.
+3. **Simulering.** Spelets och pluggkortens egen logik är körd med låtsasklocka för att se vad reglerna leder till. Skripten ligger i [underlag](underlag/) och körs med `node`.
+4. **Systerspelen.** Passa flaggan och Kluriga kartan är lästa och genomspelade.
+5. **Bedömning.** Iakttagelserna är vägda mot Nielsens heuristiker och WCAG 2.2 (UX), MDA, flow och självbestämmandeteorin (spel) och forskning om minne och övning (lärande).
+
+## Begränsningar
+
+- **Ingen har spelat.** Allt om känsla, tempo och glädje är hypoteser.
+- **Tecknens riktighet är inte bedömd.** Det kan bara döva tecknare göra.
+- **Bara Chromium utan skärm.** Inga riktiga telefoner, ingen skärmläsare, inget riktigt ljud och ingen riktig vibration.
+- **Simuleringarna bygger på antagna tider** för hur fort människor spelar. De visar vad reglerna leder till, inte vad människor gör.
+- **En granskare.** Rapporterna är skrivna av en AI-assistent i en session. Ingen oberoende motläsning är gjord. Nyckelpåståenden är kontrollerade mot koden, men enskilda uppgifter kan vara fel.
+- **Ögonblicksbild.** Allt gäller commit `6751e5c`.
+
+## Skalor
+
+| Mått | Skala |
+|---|---|
+| Betyg | 1 saknas eller motverkar syftet, 2 svagt, 3 godkänt, 4 bra, 5 mycket bra |
+| Allvar | 1 kosmetiskt, 2 litet, 3 stort, 4 kritiskt (rätta före provspel) |
+| Säkerhet | hög (sett i körning och i kod), medel (bara det ena), låg (tolkning) |
+| Insats | S högst en dag, M två till fem dagar, L en till två veckor |
+
+## Filer
+
+| Fil | Innehåll |
+|---|---|
+| `ux-analys.md` | 25 fynd, U1–U25 |
+| `spelupplevelseanalys.md` | 10 fynd, S1–S10 |
+| `larandeanalys.md` | 14 fynd, L1–L14 |
+| `inspiration.md` | 9 lån i spelidé (I1–I9) och 8 i design (D1–D8) |
+| `bilder/` | Sju jämförelsebilder |
+| `underlag/` | Simuleringsskript: `a-risk.js` och `b-strategi.js` för spelet, `sim-plugg.js` för lådschemat |
+
+Mappen ligger under `planering/` och följer därför inte med till den publika sajten.
