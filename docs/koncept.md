@@ -55,7 +55,8 @@ dold timer, och den som håller den när det smäller förlorar ett liv.
 - **Bomben syns:** pulsen syns i skärmens kant och vibrerar, så spelet går
   att spela tyst och tillsammans med döva.
 - **Felsvar räknas ur recepten:** samma handform, samma läge eller samma
-  kategori, och mer lika ju högre nivå.
+  kategori, och mer lika ju högre nivå. Minst två av tre kommer ur samma
+  kategori, så att det inte räcker att ana vad tecknet handlar om.
 - **Sorter** som i Kluriga kartan: Bara munnen, Udda fågeln, Spegeln,
   Bokstavera, Hur många?, Vad säger tecknaren?, Fråga eller inte?, Pussla meningen.
 - **Pluggkort** med Kluriga kartans lådschema, plus "Teckna själv".
