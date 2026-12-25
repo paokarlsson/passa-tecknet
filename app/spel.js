@@ -754,6 +754,47 @@
     return l;
   }
 
+  /** U14: varför vinnaren vann, med samma ordning som i topplista: liv, poäng, rätt. Tom text för en ensam spelare. */
+  function vinstskal(lista) {
+    if (!Array.isArray(lista) || lista.length < 2) return '';
+    const v = lista[0], tvaan = lista.find((s) => s.placering > 1);
+    const harLiv = v.liv !== undefined;
+    if (!tvaan) return `Ni fick lika många ${harLiv ? 'liv, poäng' : 'poäng'} och rätt.`;
+    if (harLiv && tvaan.ute && !v.ute) return `Sist kvar i spelet, med ${livText(v)}.`;
+    if (harLiv && v.liv !== tvaan.liv) return `Flest liv kvar: ${v.liv}.`;
+    const lika = harLiv ? 'Lika många liv, men flest' : 'Flest';
+    if (v.poang !== tvaan.poang) return `${lika} poäng: ${v.poang}.`;
+    return `Lika många poäng, men flest rätt: ${v.ratt}.`;
+  }
+
+  /**
+   * S9: kvällens ställning. Räknar upp vinnarna och ger [{ namn, vinster }] för spelarna i matchen, flest först.
+   * Sparas bara i den här webbläsaren och börjar om när det har gått tolv timmar sedan förra matchen.
+   */
+  const KVALLNYCKEL = 'passa-tecknet-kvall';
+  const KVALL_MS = 12 * 3600 * 1000;
+  function kvallsstallning(lagring, namn, vinnare, nu) {
+    let vinster = new Map();
+    try {
+      const d = JSON.parse(lagring.getItem(KVALLNYCKEL));
+      if (d && arTal(d.tid) && nu >= d.tid && nu - d.tid < KVALL_MS && Array.isArray(d.vinster)) {
+        vinster = new Map(d.vinster.filter((r) => Array.isArray(r) && typeof r[0] === 'string' && Number.isInteger(r[1]) && r[1] > 0));
+      }
+    } catch (e) { /* ingen lagring eller trasigt innehåll: börja om */ }
+    for (const n of vinnare) vinster.set(n, (vinster.get(n) || 0) + 1);
+    try { lagring.setItem(KVALLNYCKEL, JSON.stringify({ tid: nu, vinster: [...vinster] })); } catch (e) { /* ingen lagring */ }
+    return namn.map((n) => ({ namn: n, vinster: vinster.get(n) || 0 })).sort((a, b) => b.vinster - a.vinster);
+  }
+
+  /** S9: i en revansch fortsätter varje spelares lek där den slutade, så att nya tecken kommer. */
+  function fortsattLekar(spel, forra) {
+    if (!spel.nivaPerSpelare || !forra || !forra.nivaPerSpelare) return;
+    for (const sp of spel.spelare) {
+      const f = forra.spelare.find((x) => x.namn === sp.namn && x.grupp === sp.grupp);
+      if (f && Array.isArray(f.lek)) sp.lek = f.lek.filter((id) => Object.prototype.hasOwnProperty.call(spel.recept, id));
+    }
+  }
+
   /**
    * R3: rader för slutskärmens topplista. Plats 1 (även delad) får forst=true och en
    * textmarkering, så vinnaren syns utan färg. Delad placering får texten "delad".
@@ -925,7 +966,7 @@
     arUtkast, lexikonLank, filtreraUtkast, LEXIKON_BAS,
     SVARIGHET, svarighetTabell, svarighetForNiva, lekForNiva, lekForGrupp, nivaHint,
     skapaSlump, likhet, kategoriKarta, nivaForTecken, teckenTillNiva, nivaText, sorteraPaNiva, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, vansterhantFraga, seIgen, svara,
-    aktuellSpelare, nastaSpelare, topplista, topplisteRader,
+    aktuellSpelare, nastaSpelare, topplista, topplisteRader, vinstskal, kvallsstallning, KVALLNYCKEL, fortsattLekar,
     anvandFrikort, sparaSpel, laddaSpel, SPARVERSION,
     TIDSGRANSER, TIDSGRANS_NYCKEL, tolkaTidsgrans, sparaTidsgrans, laddaTidsgrans,
     nastaTur, arSlut, rundFaktor, rundNr, lottaStubin, startaBomb, pausaBomb, bytTidsgrans, bombKvar, passa, tickaBomb, livText,

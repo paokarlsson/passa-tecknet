@@ -101,13 +101,13 @@ html:has(#spelinstallning:not([hidden])){scroll-padding-bottom:6rem}
 .rundnytt p{margin:var(--s-1) 0 0;font-weight:700}
 /* S6, L7: uppmaningen under facit, och valet av nästa sort på smällskärmen. */
 #tillsammans{margin:var(--s-2) 0 0;text-align:center;font-weight:800;font-size:var(--t-2)}
-#tillsammans[hidden],#valjsort[hidden]{display:none}
-#valjsort{margin:var(--s-2) 0 var(--s-3);padding:0;border:0;min-width:0;text-align:center}
-#valjsort legend{width:100%;padding:0;font-weight:800;margin-bottom:var(--s-1)}
-#valjsort-val{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-2)}
-#valjsort label{display:inline-flex;align-items:center;gap:var(--s-1);min-height:44px;box-sizing:border-box;padding:0 var(--s-3);background:var(--kort);color:var(--black);border:2px solid var(--black);border-radius:999px;font-weight:700;font-size:var(--t-1);cursor:pointer}
-#valjsort label:has(input:checked){background:var(--sol)}
-#valjsort input{width:1.3em;height:1.3em;min-width:24px;min-height:24px;margin:0;accent-color:var(--black)}
+#tillsammans[hidden],.sortval[hidden]{display:none}
+.sortval{margin:var(--s-2) 0 var(--s-3);padding:0;border:0;min-width:0;text-align:center}
+.sortval legend{width:100%;padding:0;font-weight:800;margin-bottom:var(--s-1)}
+.sortval>div{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-2)}
+.sortval label{display:inline-flex;align-items:center;gap:var(--s-1);min-height:44px;box-sizing:border-box;padding:0 var(--s-3);background:var(--kort);color:var(--black);border:2px solid var(--black);border-radius:999px;font-weight:700;font-size:var(--t-1);cursor:pointer}
+.sortval label:has(input:checked){background:var(--sol)}
+.sortval input{width:1.3em;height:1.3em;min-width:24px;min-height:24px;margin:0;accent-color:var(--black)}
 #poang-niva{white-space:nowrap}
 #passa-sort{margin:calc(-1 * var(--s-4)) 0 var(--s-4);font-weight:600}
 #passa-sort[hidden]{display:none}
@@ -236,7 +236,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 @keyframes blixt-in-ut{0%{opacity:0;transform:scale(.92)}30%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
 @media (prefers-reduced-motion: reduce){.blixt,.blixt.ratt,.blixt.fel,.blixt.small{animation:none;display:none}}
 [hidden]{display:none!important}
-/* G9: dagens tecken på vinnarkortet. */
+/* G9: dagens tecken på slutskärmen. */
 .om-lank{margin:0;display:flex;flex-wrap:wrap;justify-content:center;column-gap:var(--s-4)}
 .om-lank a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .dagens{margin-top:var(--s-4);text-align:center}
@@ -410,7 +410,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <p id="niva-rad" hidden></p>
     <ul id="small-liv" aria-label="Liv kvar" hidden></ul>
     <!-- S6: med flera sorter väljer den som förlorade rundan vad nästa runda blir. -->
-    <fieldset id="valjsort" hidden><legend id="valjsort-rubrik"></legend><div id="valjsort-val"></div></fieldset>
+    <fieldset id="valjsort" class="sortval" hidden><legend id="valjsort-rubrik"></legend><div id="valjsort-val"></div></fieldset>
     <button id="nasta" class="stor" hidden>Nästa</button>
     <dialog id="feedbackDialog" aria-labelledby="feedback-rubrik">
       <form method="dialog" id="feedbackForm">
@@ -448,19 +448,24 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <circle cx="32" cy="22" r="5" fill="var(--accent-ljus)"/>
       </svg>
       <h2 id="slutText" tabindex="-1">Resultat</h2>
-      <!-- G9: dagens tecken (app/dagens.js), samma för alla som spelar samma dag. Alla gör det tillsammans. -->
-      <div id="dagens" class="dagens" role="group" aria-labelledby="dagens-rubrik" hidden>
-        <h3 id="dagens-rubrik">Dagens tecken – gör det tillsammans</h3>
-        <canvas id="dagens-duk" aria-label="Tecknaren visar dagens tecken"></canvas>
-        <p id="dagens-glosa" class="dagens-glosa"></p>
-        <button id="dagens-igen" class="knapp sekundar" type="button">Visa tecknet igen</button>
-      </div>
+      <!-- U14: varför vinnaren vann. S9: dagens vinster. -->
+      <p id="slutSkal" hidden></p>
+      <p id="kvallen" hidden></p>
     </section>
     <h3 class="dold" id="topplista-rubrik">Topplista</h3>
     <ol id="topplista" class="topplista" aria-labelledby="topplista-rubrik"></ol>
+    <!-- S9: den som kom sist väljer sort till revanschen. -->
+    <fieldset id="revansch" class="sortval" hidden><legend id="revansch-rubrik"></legend><div id="revansch-val"></div></fieldset>
     <div class="slutknappar">
       <button id="igen" class="knapp knapp-primar" type="button">Spela igen</button>
       <button id="nyaSpelare" class="knapp sekundar" type="button">Nya spelare</button>
+    </div>
+    <!-- G9: dagens tecken (app/dagens.js), samma för alla som spelar samma dag. Alla gör det tillsammans. -->
+    <div id="dagens" class="kort dagens" role="group" aria-labelledby="dagens-rubrik" hidden>
+      <h3 id="dagens-rubrik">Dagens tecken – gör det tillsammans</h3>
+      <canvas id="dagens-duk" aria-label="Tecknaren visar dagens tecken"></canvas>
+      <p id="dagens-glosa" class="dagens-glosa"></p>
+      <button id="dagens-igen" class="knapp sekundar" type="button">Visa tecknet igen</button>
     </div>
     <!-- L5: tecknen som missades i matchen. Länken går rakt in i en omgång i Pluggkort med dem först. -->
     <section id="attova" class="kort" aria-labelledby="attova-rubrik" hidden>
@@ -1496,21 +1501,25 @@ function starta() {
   }
   // S6: sorten som den som förlorade förra rundan valde. null = blandat.
   let rundSort = null;
+  /** Radioknappar för sorter. val = [[id eller null, text]], den första är förvald. */
+  function sortRadior(ruta, namnet, val, vidVal) {
+    ruta.replaceChildren(...val.map(([id, text], i) => {
+      const lab = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'radio'; box.name = namnet; box.value = id || ''; box.checked = i === 0;
+      box.addEventListener('change', () => vidVal(id));
+      lab.append(box, text);
+      return lab;
+    }));
+  }
+  const nagraSorter = (lista) => S.blanda(lista.slice(), Math.random).slice(0, 3).map((id) => [id, sortInfo(id).namn]);
   function visaValjsort(res) {
     const erbjud = !!res && !res.klart && matchSorter.length > 1 && spel.spelare.length > 1;
     $('valjsort').hidden = !erbjud;
     if (!erbjud) { $('valjsort-val').replaceChildren(); return; }
     $('valjsort-rubrik').textContent = `${res.namn} väljer nästa runda`;
     // Högst tre sorter att välja på, så att skärmen ryms på en liten mobil.
-    const nagra = matchSorter.slice().sort(() => Math.random() - 0.5).slice(0, 3);
-    $('valjsort-val').replaceChildren(...[null, ...nagra].map((id) => {
-      const lab = document.createElement('label');
-      const val = document.createElement('input');
-      val.type = 'radio'; val.name = 'valjsort'; val.value = id || ''; val.checked = id === null;
-      val.addEventListener('change', () => { rundSort = id; spara(); });
-      lab.append(val, id ? sortInfo(id).namn : 'Blandat');
-      return lab;
-    }));
+    sortRadior($('valjsort-val'), 'valjsort', [[null, 'Blandat'], ...nagraSorter(matchSorter)], (id) => { rundSort = id; spara(); });
   }
   function nollstallFacit() {
     $('tillsammans').hidden = true;
@@ -2008,6 +2017,7 @@ function starta() {
     const vinnare = l.filter((s) => s.placering === 1).map((s) => s.namn);
     $('slutText').textContent = l.length === 1 ? `Du fick ${l[0].poang} poäng`
       : vinnare.length > 1 ? `Delad seger: ${vinnare.join(' och ')}!` : `${vinnare[0]} vann!`;
+    visaAvslut(l, vinnare);
     const ol = $('topplista');
     ol.replaceChildren();
     const span = (klass, text) => {
@@ -2050,6 +2060,27 @@ function starta() {
     $('slut').scrollIntoView({ block: 'start' });
   }
 
+  /** U14, S9: vinstskälet, dagens ställning och revanschen. */
+  let revanschSort = null; // vald sort till revanschen, eller null för samma som nyss
+  function visaAvslut(l, vinnare) {
+    const flera = l.length > 1;
+    const skal = S.vinstskal(l);
+    $('slutSkal').textContent = skal;
+    $('slutSkal').hidden = !skal;
+    let lagring = null;
+    try { lagring = localStorage; } catch (e) { /* ingen lagring */ }
+    const rader = flera ? S.kvallsstallning(lagring, l.map((s) => s.namn), vinnare, Date.now()) : [];
+    $('kvallen').hidden = !flera;
+    $('kvallen').textContent = flera ? `Vinster i dag: ${rader.map((r) => `${r.namn} ${r.vinster}`).join(rader.length === 2 ? ' – ' : ', ')}` : '';
+    $('igen').textContent = flera ? 'Revansch' : 'Spela igen';
+    revanschSort = null;
+    const andra = (Sort ? Sort.ORDNING : []).filter((id) => !STANGDA.has(id) && !(matchSorter.length === 1 && matchSorter[0] === id));
+    $('revansch').hidden = !flera || !andra.length;
+    const sist = l.filter((s) => s.placering === l[l.length - 1].placering && s.placering > 1).map((s) => s.namn);
+    $('revansch-rubrik').textContent = sist.length ? `${sist.join(' och ')} väljer sort till revanschen` : 'Välj sort till revanschen';
+    sortRadior($('revansch-val'), 'revansch', [[null, 'Samma igen'], ...nagraSorter(andra)], (id) => { revanschSort = id; });
+  }
+
   // L5: orden för tecknen som missades, i den ordning de kom. Långa listor kortas.
   const ATTOVA_MAX = 10;
   function visaAttOva() {
@@ -2059,7 +2090,7 @@ function starta() {
     $('attova-ord').textContent = ord.slice(0, ATTOVA_MAX).join(', ') + (fler > 0 ? ` och ${fler} till` : '');
   }
 
-  // G9: dagens tecken på vinnarkortet. Figuren spelar tecknet en gång och står sedan still.
+  // G9: dagens tecken på slutskärmen. Figuren spelar tecknet en gång och står sedan still.
   // Vid prefers-reduced-motion: reduce startar ingen rörelse av sig själv: figuren visar en stillbild
   // mitt i tecknet, och knappen spelar tecknet först när någon trycker. Glosan står alltid som text.
   let dagensScen = null, dagensVal = null, dagensT = 0, dagensForra = 0, dagensRitar = false;
@@ -2103,14 +2134,25 @@ function starta() {
     if (forraTecknare) dagensScen.utseende(forraTecknare); // samma mått som tidslinjerna kompilerades med
     const lugn = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     $('dagens-igen').textContent = lugn ? 'Spela tecknet' : 'Visa tecknet igen';
-    if (lugn) dagensRita(tidslinjer[dagensVal.id].total / 2);
-    else dagensSpela();
+    dagensRita(lugn ? tidslinjer[dagensVal.id].total / 2 : 0);
+    if (lugn) return;
+    // Rutan ligger under resultatet. Tecknet spelas första gången den syns.
+    if (!window.IntersectionObserver) { dagensSpela(); return; }
+    const vakt = new IntersectionObserver((poster) => {
+      if (!poster.some((x) => x.isIntersecting)) return;
+      vakt.disconnect();
+      if (!$('slut').hidden) dagensSpela();
+    }, { threshold: 0.6 });
+    vakt.observe($('dagens-duk'));
   }
   $('dagens-igen').addEventListener('click', dagensSpela);
 
-  function startaSpel() {
+  /** forra: matchen som revanschen följer på (S9). Lekarna fortsätter, och förlorarens sort gäller. */
+  function startaSpel(forra = null) {
     sparad = null;
-    matchSorter = valdaSorter(); sortPase = []; rundSort = null; draSort(); // H4, S7
+    if (!forra) matchSorter = valdaSorter();
+    else if (revanschSort) matchSorter = [revanschSort];
+    sortPase = []; rundSort = null; draSort(); // H4, S7
     // F4: 'Dölj utkast' filtrerar ordlistan, men aldrig till en tom lista.
     const urval = S.filtreraUtkast(recept, granskning, doljUtkast.checked);
     $('utkast-notis').textContent = urval.notis || '';
@@ -2118,6 +2160,7 @@ function starta() {
     spel = S.nyttSpel({ recept: urval.recept, slump: Math.random, rundor: 10, spelare: namn, kategorier, omfang,
       nivaPerSpelare: grupper.length === namn.length ? grupper : namn.map(() => 'Medel'),
       tidsgrans: valdTidsgrans() });
+    if (forra) S.fortsattLekar(spel, forra);
     namn = spel.spelare.map((s) => s.namn);
     window.__spel = spel;
     fragaTeckenId = fragansTeckenId(spel.fraga);
@@ -2168,7 +2211,7 @@ function starta() {
     if (spel.klart && !text) { visaSlut(); return; }
     fore(text);
   });
-  $('igen').addEventListener('click', startaSpel);
+  $('igen').addEventListener('click', () => startaSpel(spel));
   $('nyaSpelare').addEventListener('click', () => { namn = []; grupper = []; visaStart(); });
 
   if (scen) {

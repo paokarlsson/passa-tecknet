@@ -75,9 +75,11 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | U21 | När frågan visas ligger fokus på svaren, och ett tryck på Tab når det första. Det ligger inte på själva knappen, för då skulle ett nedtryckt Enter svara direkt. |
 | U23 | Med 150 och 200 % text bryts raderna i spelvyn i stället för att gå utanför skärmen. |
 | U24 | Axe-testerna kör även wcag21a, spelvyn före svaret och 320 × 568. Namnet på Se igen börjar nu med den synliga texten. |
+| U14 | Slutskärmen säger varför vinnaren vann, till exempel Flest liv kvar: 2. Revansch och Nya spelare syns alltid. |
+| S9 | Den som kom sist väljer sort till revanschen, och tecknen fortsätter där förra matchen slutade. Dagens vinster visas och sparas i webbläsaren i tolv timmar. |
 | L7 | Under facit står Gör tecknet tillsammans! (S6). I Pluggkort spelas tecknet igen efter ett fel, med uppmaningen att göra det själv. Om-sidan och konceptet säger att appen övar att känna igen tecken, inte att göra dem. Inget nytt läge. |
 | L8 (delvis) | Schemat förklaras i tre korta meningar på startsidan, och efter varje svar står när kortet kommer igen. Någon bild av framstegen över tid finns inte. |
-| U18 (delvis) | Räknaren visar "Kort 5 · 3 rätt · 1 fel". Sammanfattningen efter omgången återstår. |
+| U18 | Räknaren visar "Kort 5 · 3 rätt · 1 fel". Pausen och slutet visar antal rätt och fel, hur många tecken man kan och vilka ord som blev fel. |
 | U25 | Granskningssidan har paus, fart, tre vinklar och ett reglage för platsen i tecknet. Vanliga fel kryssas i, så att man slipper skriva svenska. Nästa som är kvar hoppar till nästa tecken utan beslut, och en delad fil går att läsa in på sidan. Projektet läser in filen med `verktyg/granskning-in.mjs`. Slutskärmen länkar till Tyck till, startsidan till Möt tecknarna och Svåraste tecknen, och Om-sidan till granskningen. Instruktioner på teckenspråk återstår. |
 | Kategorier | Ägarens önskemål 2026-12-25: namn man förstår (Räddning heter Hälsa och be om hjälp), Ja och nej ihop med Frågor, och mamma, pappa, glad och där flyttade dit man letar. |
 | Mörkt läge | Borttaget 2026-12-25. Det som analysen säger om mörkt läge (fokusringen, platshållartexten och testerna) gäller därför inte längre. |

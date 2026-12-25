@@ -140,8 +140,15 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .topplista .rattantal{display:block;font-size:var(--t-1);font-weight:400;color:var(--text-2)}
 .topplista li.forst{border:3px solid var(--accent);background:var(--accent-ljus)}
 .topplista li.forst .placering{background:var(--korall);color:var(--black);border-color:var(--black)}
-.slutknappar{display:flex;flex-direction:column;gap:var(--s-2)}
-.slutknappar .knapp{width:100%;min-height:48px}
+#slut .sortval{margin:var(--s-3) 0}
+#slutSkal,#kvallen{margin:var(--s-1) 0 0;line-height:1.35}
+#slutSkal{font-weight:700}
+#slutSkal[hidden],#kvallen[hidden]{display:none}
+/* U14: Revansch och Nya spelare ligger kvar i nederkanten, så att båda syns direkt. */
+.slutknappar{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:var(--s-3) calc(-1 * var(--s-4)) 0;padding:var(--s-2) var(--s-4) var(--s-3);background:var(--yta);border-top:var(--linje)}
+html:has(#slut:not([hidden])){scroll-padding-bottom:6rem}
+@media (max-height:480px){.slutknappar{position:static}html:has(#slut:not([hidden])){scroll-padding-bottom:0}}
+.slutknappar .knapp{width:100%;min-height:48px;margin:0}
 .livtext{font-weight:700;color:var(--fel)}
 .livtext.ute{color:var(--text-2)}
 .bombrad{font-style:italic}
@@ -269,6 +276,7 @@ body[data-vy="spelvy"] .titelblock{position:absolute;width:1px;height:1px;margin
    startskärmen. Vinnarkortet får accentfärgen. Rubriken tar fokus utan synlig ram i onödan. */
 .vinnarkort .emblem.pokal{width:6rem;height:6rem;display:block;margin:0 auto var(--s-2)}
 @media (min-width:768px){.vinnarkort .emblem.pokal{width:8rem;height:8rem}}
+@media (max-height:640px){.vinnarkort .emblem.pokal{width:3rem;height:3rem}}
 #slutText:focus{outline:none}
 #slutText:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .topplista li.spelare{display:grid;padding:var(--s-3);border-left-width:.75rem}

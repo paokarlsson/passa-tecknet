@@ -233,7 +233,10 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
     </div>
     <div class="kort" id="pausruta" role="group" aria-labelledby="paus-rubrik" hidden>
       <h2 id="paus-rubrik" tabindex="-1">Paus</h2>
-      <p id="paustext">Du har övat 20 kort. Vila en stund eller fortsätt.</p>
+      <p id="paustext"></p>
+      <!-- U18: orden som blev fel sedan förra pausen. -->
+      <p id="pausfel" hidden></p>
+      <p class="hint" id="paushint"></p>
       <div class="knapprad">
         <button type="button" class="knapp ja" id="fortsatt">Fortsätt</button>
         <button type="button" class="sekundar" id="sluta">Sluta</button>
@@ -722,6 +725,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     // L6: nästa kort väljs efter varje svar, så att ett missat kort kommer snart igen (P.nastaKort).
     let pass = P.nyttPass();
     let antalRatt = 0, antalFel = 0; // i omgången, visas i räknaren
+    let felOrd = []; // U18: orden som blev fel
     let ovaAnda = false; // Öva ändå: inget är på tur, så de svagaste korten kommer ett varv.
     let aktuellt = null;
     let vald = null; // ord-tecken: tecknet man har tryckt på
@@ -936,7 +940,22 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       $('nastakort').focus();
     }
 
-    function nyttPass() { pass = P.nyttPass(); antalRatt = 0; antalFel = 0; ovaAnda = false; }
+    function nyttPass() { pass = P.nyttPass(); antalRatt = 0; antalFel = 0; felOrd = []; ovaAnda = false; }
+
+    /** U18: sammanfattningen, både i pausen och när korten är slut. */
+    const FELORD_MAX = 10;
+    function visaSammanfattning(slut) {
+      $('paus-rubrik').textContent = slut ? 'Bra jobbat!' : 'Paus';
+      $('paustext').textContent = `${antalRatt} rätt och ${antalFel} fel. ${kanText(P.antalKan(sparat.lador, tecken), tecken.length)}.`;
+      const fler = felOrd.length - FELORD_MAX;
+      $('pausfel').textContent = `Det här blev fel: ${felOrd.slice(0, FELORD_MAX).join(', ')}${fler > 0 ? ` och ${fler} till` : ''}.`;
+      $('pausfel').hidden = !felOrd.length;
+      $('paushint').textContent = slut ? 'Inget mer att repetera just nu.' : 'Vila en stund eller fortsätt.';
+      $('fortsatt').hidden = slut;
+      $('sluta').textContent = slut ? 'Klar' : 'Sluta';
+      visaVy('pausruta');
+      $('paus-rubrik').focus();
+    }
 
     function sluta() {
       nyttPass(); aktuellt = null; vald = null;
@@ -960,6 +979,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     function bokfor(ratt) {
       bokfort = true;
       if (ratt) antalRatt++; else antalFel++;
+      if (!ratt && !felOrd.includes(ordFor(aktuellt.id))) felOrd.push(ordFor(aktuellt.id));
       const nytt = P.svaraIPass(pass, aktuellt, riktning, ratt, Date.now());
       if (missade.includes(aktuellt.id)) { St.taBortMissad(undefined, aktuellt.id); missade = missade.filter((id) => id !== aktuellt.id); }
       sparat.lador = P.uppdateraLador(sparat.lador, nytt);
@@ -975,13 +995,12 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       if (nyss) sparaNytt();
       visa();
       if (!nyss && P.behoverPaus(pass.svarade)) {
-        $('paustext').textContent = `Du har övat ${pass.svarade} kort. Vila en stund eller fortsätt.`;
-        visaVy('pausruta');
-        $('paus-rubrik').focus();
+        visaSammanfattning(false);
         return;
       }
       const nasta = valjKort(false);
       if (nasta) visaKort(nasta);
+      else if (antalRatt + antalFel) { aktuellt = null; vald = null; spela(null); visaRutnat(null); visaSammanfattning(true); }
       else { sluta(); $('borja-hint').textContent = 'Bra jobbat! Inget mer att repetera just nu.'; }
     }
 
@@ -1011,7 +1030,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       vackRitning();
     });
     $('fortsatt').addEventListener('click', () => {
-      antalRatt = 0; antalFel = 0;
+      antalRatt = 0; antalFel = 0; felOrd = [];
       const nasta = valjKort(true);
       if (nasta) visaKort(nasta); else sluta();
     });
