@@ -79,10 +79,10 @@ for (const [b, h] of [[390, 844], [320, 568]]) {
     assert.ok(await helt(sida, '#borja'), 'knappen syns direkt');
     const m = await sida.evaluate(() => {
       const start = document.querySelector('#startvy').getBoundingClientRect().top;
-      const rader = [...document.querySelectorAll('.amnesrad')].map((r) => r.getBoundingClientRect());
+      const rader = [...document.querySelectorAll('#amneslista .amnesrad')].map((r) => r.getBoundingClientRect());
       return { synliga: rader.filter((r) => r.bottom <= start).length, lagst: Math.min(...rader.map((r) => r.height)), bredd: document.documentElement.scrollWidth, antal: rader.length };
     });
-    assert.ok(m.synliga >= (h > 800 ? 9 : 2), `${m.synliga} hela ämnen syns ovanför knappen`);
+    assert.ok(m.synliga >= (h > 800 ? 7 : 2), `${m.synliga} hela ämnen syns ovanför knappen`);
     assert.ok(m.lagst >= 44, 'raderna är minst 44 px höga');
     assert.ok(m.bredd <= b, 'sidan rullar inte i sidled');
     assert.strictEqual(m.antal, medTecken.length);
@@ -181,4 +181,24 @@ test('U16: tecknen med utkastmärke och länk till lexikonet finns kvar i en ege
   await amne.locator('summary').click();
   assert.strictEqual(await amne.locator('li').count(), medTecken[0].tecken.length);
   assert.ok(await amne.locator('a[href*="teckensprakslexikon"]').first().isVisible());
+});
+
+test('Smart läge: alla ämnen är med, vanliga och lätta tecken kommer först, och ämnesvalet finns kvar efteråt', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await oppna(t, 390, 844, { valda: ['djur'], lador: [] });
+  assert.ok(!(await sida.isChecked('#smart')), 'av från början');
+  await sida.click('#smartnamn');
+  assert.strictEqual(await sida.textContent('#kategorier legend'), 'Alla ämnen är med');
+  assert.ok(await sida.isDisabled('#amne-djur'));
+  await sida.reload();
+  await sida.waitForSelector('#borja:not([disabled])', { timeout: 15000 });
+  assert.ok(await sida.isChecked('#smart'), 'valet är sparat');
+  await sida.click('#borja');
+  const forst = require('../app/smart.js').smartOrdning(medTecken.flatMap((k) => k.tecken).map((id) => ({ id })), require('../data/tecken.json'), require('../data/ordfrekvens.json').zipf);
+  await sida.waitForSelector('#kortvy:not([hidden])');
+  assert.strictEqual(await sida.textContent('#kortfraga'), `Nytt tecken: ${forst[0].id}`);
+  await sida.click('#avbryt');
+  await sida.click('#smartnamn');
+  assert.ok(await sida.isEnabled('#amne-djur'));
+  assert.deepStrictEqual(await sida.locator('.amnesrad input[name=kategori]:checked').evaluateAll((l) => l.map((e) => e.value)), ['djur']);
 });

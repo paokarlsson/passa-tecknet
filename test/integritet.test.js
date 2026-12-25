@@ -17,6 +17,8 @@ const las = (f) => fs.readFileSync(path.join(ROT, f), 'utf8');
 // förrän någon klickar.
 const NAVIGERING = [
   'https://teckensprakslexikon.su.se/',
+  'https://github.com/rspeer/wordfreq', // källan till ordfrekvenserna, en länk på Om-sidan
+  'https://creativecommons.org/licenses/by-sa/4.0/',
   'https://creativecommons.org/licenses/by-nc-sa/4.0/',
   // L13: vägar till kurser, på Om-sidan.
   'https://www.folkhogskola.nu/',

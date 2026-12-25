@@ -11,6 +11,7 @@
  * omgangText({ rep, nya }) -> '7 kort att repetera, sedan nya tecken.' (U17)
  * kortRaknare(svarade, ratt, fel) -> 'Kort 5 · 3 rätt · 1 fel' (U18)
  * tolkaSparat(text) / sparatTillText(sparat) -> läser och skriver det som sparas under NYCKEL.
+ *     smart: true finns bara med när smart läge är på (alla ord i ordningen från app/smart.js).
  *
  * Övningen (I6, andra halvan):
  * kortForTecken(tecken, lador, nu) -> [{ id, lada, nasta, kategori }] ett kort per tecken.
@@ -199,11 +200,13 @@
       if (id === k.id) lador.push(k);
       else if (!har.has(id)) { har.add(id); lador.push({ ...k, id }); }
     }
-    return { valda, lador };
+    return d && d.smart === true ? { valda, lador, smart: true } : { valda, lador };
   }
 
   function sparatTillText(sparat) {
-    return JSON.stringify({ valda: sparat.valda || [], lador: sparat.lador || [] });
+    const ut = { valda: sparat.valda || [], lador: sparat.lador || [] };
+    if (sparat.smart) ut.smart = true;
+    return JSON.stringify(ut);
   }
 
   const OMGANG = 20;
@@ -569,6 +572,7 @@
   // --- L6: recepten hämtas per ämne. Sidan hämtar inte data/tecken.json vid start. ---
   const RECEPT_ALLA = 'tecken.json';
   const RECEPT_KATEGORI = 'kategorier/';
+  const ORDFREKVENS = 'ordfrekvens.json';
   const ettObjekt = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 
   /** Filen (relativt datamappen) som hör till ämnet, eller null för ett ogiltigt id. */
@@ -630,7 +634,8 @@
    * Lådorna rörs inte: sparat.lador är exakt det som lästes, även för tecken i ämnen som
    * inte är laddade (L9). Utan kategorier i omfang.json hämtas data/tecken.json i stället.
    * valj(id) lägger ämnet bland de valda och hämtar dess recept; laddaAktiva() hämtar de
-   * valda ämnen som ännu inte är laddade.
+   * valda ämnen som ännu inte är laddade. I smart läge (sparat.smart) gäller det alla ämnen, och då hämtas
+   * också pl.frekvens ur ordfrekvens.json. Går den inte att hämta blir ordningen bara lätt till svår.
    */
   async function starta({ hamta, bas = '../data/', text = null } = {}) {
     const lasa = async (fil, reserv) => { try { return await hamta(bas + fil); } catch (e) { return reserv; } };
@@ -654,13 +659,18 @@
     const valda = new Set(forsta ? kategorier : sparat.valda);
     sparat.valda = kategorier.filter((k) => valda.has(k));
 
-    const att = () => kategorier.filter((k) => valda.has(k) && !laddare.laddad(k));
-    const laddaAktiva = () => Promise.all(att().map((k) => laddare.laddaKategori(k))).then(() => recept);
+    const att = () => kategorier.filter((k) => (sparat.smart || valda.has(k)) && !laddare.laddad(k));
+    async function laddaFrekvens() {
+      if (!sparat.smart || pl.frekvens) return;
+      const d = await lasa(ORDFREKVENS, null);
+      if (d && ettObjekt(d.zipf)) pl.frekvens = d.zipf;
+    }
+    const laddaAktiva = () => Promise.all([laddaFrekvens(), ...att().map((k) => laddare.laddaKategori(k))]).then(() => recept);
     const pl = {
       omfang, granskning, recept, tecken, teckenKarta, amnen: lista, kategorier, sparat, forsta, valda, laddare,
       laddad: (id) => laddare.laddad(id),
       valj: (id) => { valda.add(id); return laddare.laddaKategori(id); },
-      laddaAktiva,
+      laddaAktiva, frekvens: null,
     };
     await laddaAktiva();
     return pl;

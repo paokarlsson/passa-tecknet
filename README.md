@@ -34,6 +34,15 @@ kameravinkel och fart:
 - **Spegeln**: tecknet visas vänsterhänt eller från sidan, lottat en gång per runda.
 - **Snabbare och snabbare**: tecknet börjar i kvarts fart och farten fördubblas tills den är normal.
 
+## Smart läge i Pluggkort
+
+Smart läge övar alla ord, oavsett ämne. Nya tecken kommer i ordning från vanliga och lätta till ovanliga och svåra
+([app/smart.js](app/smart.js)). Hur vanligt ordet är väger 70 procent och hur svårt tecknet är 30 procent.
+
+- Hur vanligt ett ord är står i `data/ordfrekvens.json` och gäller svensk text, inte svenskt teckenspråk.
+  Kör `python3 verktyg/ordfrekvens.py` när nya tecken har lagts till.
+- Svårigheten räknas ur receptet: händer, handformer och rörelser. Den är en uppskattning.
+
 ## Trappan och kategorierna
 
 Tecknen lärs ut i en nivåtrappa med tio nivåer. Varje nivå har ett antal tecken och

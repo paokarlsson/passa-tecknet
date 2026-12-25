@@ -18,6 +18,12 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
 .amnesrad + .amnesrad{border-top:2px solid var(--yta-2)}
 .amnesrad input{width:1.5rem;height:1.5rem;margin:0;grid-row:1/3}
 .amnesnamn{line-height:1.2}
+/* Smart läge: en egen rad ovanför ämnena. När det är på är alla ämnen med och går inte att välja bort. */
+#smartkort{padding:var(--s-1) var(--s-3);margin:0 0 var(--s-3)}
+#smart-hint{grid-column:2/4;margin:0;font-size:var(--t-1);line-height:1.3;color:var(--text-2)}
+#kategorier.alla .amnesrad{cursor:default;grid-template-columns:minmax(0,1fr) auto}
+#kategorier.alla .amnesrad input{display:none}
+#kategorier.alla .amnesrad .forlopp{grid-column:1/3}
 .amneskan{font-size:var(--t-1);line-height:1.2;color:var(--text-2);white-space:nowrap}
 .amnesrad .forlopp{grid-column:2/4;height:.5rem}
 #kategoriform>details{margin:var(--s-2) 0 0}
@@ -157,7 +163,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 #plugg .emblem{display:none}
 #plugg:not(.ovar) .titelblock{min-height:52px;display:flex;align-items:center;justify-content:center;margin-bottom:var(--s-2);padding:0 56px}
 /* Stor text på smal skärm: rubriken står under pilen, och antalet under ämnets namn. */
-@media (max-width:18rem){#plugg:not(.ovar) .titelblock{padding:56px 0 0}#plugg h1{font-size:1.7rem}.amnesrad{grid-template-columns:auto 1fr}.amnesrad input{grid-row:1/4}.amneskan,.amnesrad .forlopp{grid-column:2}}
+@media (max-width:18rem){#plugg:not(.ovar) .titelblock{padding:56px 0 0}#plugg h1{font-size:1.7rem}.amnesrad{grid-template-columns:auto 1fr}.amnesrad input{grid-row:1/4}.amneskan,.amnesrad .forlopp,#smart-hint{grid-column:2}#kategorier.alla .amnesrad{grid-template-columns:1fr}#kategorier.alla .amnesrad :is(.amneskan,.forlopp){grid-column:1}}
 #kategorier{margin:0}
 </style>
 </head>
@@ -177,6 +183,13 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
   <p class="ingress" id="ingress">Nya tecken visas först och kommer sedan som fråga. Du kan ett tecken när du har svarat rätt på det två gånger i rad. Kort du missar kommer snart igen. Kort du kan kommer allt mer sällan.</p>
   <p id="laddfel" role="alert" hidden>Tecknen gick inte att läsa in. Ladda om sidan.</p>
   <form id="kategoriform" onsubmit="return false">
+    <div class="kort" id="smartkort">
+      <label class="amnesrad" for="smart">
+        <input type="checkbox" id="smart" aria-labelledby="smartnamn" aria-describedby="smart-hint">
+        <span class="amnesnamn" id="smartnamn">Smart läge</span>
+        <span id="smart-hint">Alla ord, vanliga och lätta först.</span>
+      </label>
+    </div>
     <fieldset id="kategorier">
       <legend>Välj ämnen</legend>
       <div class="kort" id="amneslista"></div>
@@ -315,6 +328,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 <script src="./spel.js"></script>
 <script src="./pluggriktning.js"></script>
 <script src="./feedback.js"></script>
+<script src="./smart.js"></script>
 <script src="./plugg.js"></script>
 <script src="./ritpaus.js"></script>
 <script type="module">
@@ -664,7 +678,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     const valda = pl.valda; // sparat.valda följer med när korten sparas
     /** L6: hämtar recepten för valda ämnen som ännu inte är laddade, och ritar om. */
     function laddaMer() {
-      if (!aktiva().some((k) => !pl.laddad(k))) return Promise.resolve();
+      if (!aktiva().some((k) => !pl.laddad(k)) && !(sparat.smart && !pl.frekvens)) return Promise.resolve();
       return pl.laddaAktiva().then(() => { receptKat = P.receptMedKategori(recept, omfang); visa(); }, () => {
         $('borja-hint').textContent = 'Ämnet gick inte att hämta. Försök igen.';
       });
@@ -672,7 +686,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
 
     const falt = $('amneslista');
     const rader = {};
-    const aktiva = () => kategorier.filter((k) => valda.has(k));
+    const aktiva = () => kategorier.filter((k) => sparat.smart || valda.has(k));
     /** J3, U17: texten i räknaren, till exempel 'Du kan 12 av 215 tecken'. */
     const kanText = (n, av) => `Du kan ${n} av ${av} tecken`;
     function visaKan() {
@@ -743,7 +757,21 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       });
     }
 
+    function visaSmart() {
+      $('smart').checked = !!sparat.smart;
+      $('kategorier').classList.toggle('alla', !!sparat.smart);
+      for (const ruta of falt.querySelectorAll('input')) ruta.disabled = !!sparat.smart; // inget lås: alla ämnen är med
+      $('kategorier').querySelector('legend').textContent = sparat.smart ? 'Alla ämnen är med' : 'Välj ämnen';
+    }
+    $('smart').addEventListener('change', () => {
+      sparat.smart = $('smart').checked;
+      spara(sparat);
+      visa();
+      laddaMer();
+    });
+
     function visa() {
+      visaSmart();
       visaKan();
       const r = P.raknaPerKategori(tecken, sparat.lador);
       for (const kat of kategorier) {
@@ -768,7 +796,9 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     // L5: tecken som missades i spelet kommer först. Med Plugga de här på slutskärmen är de med även om ämnet inte är valt.
     const St = window.Statistik;
     let missade = St ? St.missade().filter((id) => tecken.some((t) => t.id === id)) : [];
-    const valdaTecken = () => P.lattaForst(tecken).filter((t) => (valda.has(t.kategori) || pass.extra.has(t.id)) && pl.laddad(t.kategori));
+    // Smart läge: alla ord, vanliga och lätta först. Annars de valda ämnena, lägst nivå först.
+    const smartaTecken = () => window.SmartOrdning.smartOrdning(tecken, recept, pl.frekvens).filter((t) => pl.laddad(t.kategori));
+    const valdaTecken = () => sparat.smart ? smartaTecken() : P.lattaForst(tecken).filter((t) => (valda.has(t.kategori) || pass.extra.has(t.id)) && pl.laddad(t.kategori));
     const allaKort = (nu) => P.kortForTecken(valdaTecken(), sparat.lador, nu, missade);
     const paTurNu = (nu) => P.omgang(allaKort(nu), nu, aktiva(), Infinity);
 
