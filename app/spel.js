@@ -1036,7 +1036,8 @@
     if (sparatText !== null && sparatText !== undefined) {
       let d = null;
       try { d = JSON.parse(sparatText); } catch (e) { d = null; }
-      valda = new Set(d && Array.isArray(d.valda) ? d.valda.filter((v) => typeof v === 'string') : []);
+      // Smart läge i Pluggkort har alla ämnen med.
+      if (!d || d.smart !== true) valda = new Set(d && Array.isArray(d.valda) ? d.valda.filter((v) => typeof v === 'string') : []);
     }
     let antal = 0;
     for (const id of Object.keys(recept)) {
