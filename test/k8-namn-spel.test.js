@@ -1,4 +1,4 @@
-// K8: de sex namnen bokstaveras i kategorin Jag, du och andra, och spelet visar situationen resa.
+// K8: de tio namnen bokstaveras i kategorin Jag, du och andra, och spelet visar situationen resa.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -13,8 +13,8 @@ const ALFABET = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'h
 
 const NAMN = P.NAMN.map((n) => n.toLocaleUpperCase('sv'));
 
-test('K8: med namnlistan är rätt svar och alla alternativ namn på de sex personerna', () => {
-  assert.equal(NAMN.length, 6);
+test('K8: med namnlistan är rätt svar och alla alternativ namn på de tio personerna', () => {
+  assert.equal(NAMN.length, 10);
   const valda = new Set();
   for (let fro = 1; fro <= 100; fro++) {
     const q = Sorter.RUNDSORTER.bokstavera.valj(ALFABET, skapaSlump(fro), NAMN);

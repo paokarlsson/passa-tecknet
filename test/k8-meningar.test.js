@@ -12,8 +12,8 @@ const data = require('../data/meningar.json');
 const NAMN = TeckenPersoner.NAMN;
 const arBokstaverad = (t) => !!t && typeof t === 'object' && 'bokstavera' in t;
 
-test('K8: de sex namnen är Alma, Samir, Ingrid, Kofi, Tage och Nora, och alla kan bokstaveras', () => {
-  assert.deepEqual(NAMN, ['Alma', 'Samir', 'Ingrid', 'Kofi', 'Tage', 'Nora']);
+test('K8: de tio namnen är kända och alla kan bokstaveras', () => {
+  assert.deepEqual(NAMN, ['Alma', 'Samir', 'Ingrid', 'Kofi', 'Tage', 'Nora', 'Mei', 'Olle', 'Nour', 'Ravi']);
   for (const n of NAMN) assert.deepEqual(Bokstavera.bokstaverSomSaknas(n, alfabet), [], n);
 });
 
@@ -58,7 +58,7 @@ test('K8: ogiltiga bokstaverade delar ger fel', () => {
   assert.throws(() => Mening.tidslinje({ id: 'x', svenska: 'x', tecken: [{ bokstavera: '' }] }), /Ogiltig mening/);
 });
 
-test('K8: minst fyra meningar i data/meningar.json har ett av de sex namnen, och alla kompileras', () => {
+test('K8: minst fyra meningar i data/meningar.json har ett av personernas namn, och alla kompileras', () => {
   const medNamn = data.meningar.filter((m) => m.tecken.some((t) => arBokstaverad(t) &&
     NAMN.some((n) => n.toUpperCase() === t.bokstavera.toUpperCase())));
   assert.ok(medNamn.length >= 4, `fick ${medNamn.length}`);

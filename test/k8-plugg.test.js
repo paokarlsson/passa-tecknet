@@ -1,5 +1,5 @@
-// K8 (sprint 79, andra delen): Pluggkort visar de sex återkommande personerna.
-// Tecknaren väljs bland de sex (aldrig samma två gånger i rad), och kläder och bakgrund följer
+// K8 (sprint 79, andra delen): Pluggkort visar de tio återkommande personerna.
+// Tecknaren väljs bland de tio (aldrig samma två gånger i rad), och bakgrunden följer
 // kortets kategori.
 const test = require('node:test');
 const assert = require('node:assert');
@@ -7,21 +7,21 @@ const assert = require('node:assert');
 /** Personerna ur motor/personer.js. */
 const personer = () => require('../motor/personer.js');
 
-test('K8: sex val i följd växlar inom de sex och aldrig samma två gånger i rad', () => {
+test('K8: sex val i följd växlar inom de tio och aldrig samma två gånger i rad', () => {
   const P = personer();
   for (let fro = 0; fro < 50; fro++) {
     let s = fro * 7919 + 1;
     const slump = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
     let forra = null;
     for (let i = 0; i < 6; i++) {
-      const namn = P.nastaInomSex(forra, slump);
-      assert.ok(P.NAMN.includes(namn), namn + ' är en av de sex');
+      const namn = P.nastaPerson(forra, slump);
+      assert.ok(P.NAMN.includes(namn), namn + ' är en av de tio');
       assert.notStrictEqual(namn, forra, 'samma person två gånger i rad');
       forra = namn;
     }
   }
   // Även slump nära 1 ger en giltig person.
-  assert.ok(P.NAMN.includes(P.nastaInomSex('Alma', () => 0.9999999)));
+  assert.ok(P.NAMN.includes(P.nastaPerson('Alma', () => 0.9999999)));
 });
 
 test('K8: situationen följer kategorin (mat-fika ger kök, okänd ger standard)', () => {

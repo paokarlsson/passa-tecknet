@@ -42,7 +42,7 @@ importerar varandra i ring. Utanför ritaren (som behöver en duk) rör bara `la
 | Modul | Ansvar |
 | --- | --- |
 | `utseende.js` | Tecknarnas utseende. `los(utseende)` ger allt ritaren behöver och figuren (`.figur`) |
-| `personer.js` | De sex återkommande personerna och deras situationer |
+| `personer.js` | De tio återkommande personerna och deras situationer |
 | `validera.js` | Kontrollerar att ett recept följer formatet |
 | `arv.js` | Löser upp `arver` mellan recept |
 | `ladda.js` | `Receptbok`: läser och validerar recepten. `laddaRecept()` för en sida |

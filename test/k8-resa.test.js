@@ -1,4 +1,4 @@
-// K8: tecken om resor ger situationen resa (perrong, resväska, keps); väder och natur ger ute-väder.
+// K8: tecken om resor ger situationen resa (perrong, resväska); väder och natur ger ute-väder.
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
@@ -13,7 +13,7 @@ const RESA = ['bil', 'resa', 'buss', 'tåg', 'cykel', 'väg', 'semester', 'bilje
 const kategori = omfang.kategorier.find((k) => k.id === 'resa-vader');
 const VADER = kategori.tecken.filter((t) => !RESA.includes(t));
 
-test('K8: alla tecken om att resa ger situationen resa för alla sex personer', () => {
+test('K8: alla tecken om att resa ger situationen resa för alla personer', () => {
   for (const t of RESA) assert.ok(kategori.tecken.includes(t), t + ' finns i resa-vader');
   for (const namn of P.NAMN) {
     for (const t of RESA) {
@@ -52,14 +52,14 @@ test('K8: utan tecken-id fungerar allt som förut, och tecken-id påverkar inte 
   assert.strictEqual(P.situationFor('finns-inte', 'tåg'), 'standard');
 });
 
-test('K8: kontrasten mellan händer och kläder håller i resa för alla sex personer', () => {
+test('K8: kontrasten mellan händer och kläder håller i resa för alla personer', () => {
   for (const namn of P.NAMN) {
     const u = P.personISituation(namn, 'resa-vader', 'tåg');
     const hud = Object.assign({}, U.STANDARD, u).hud;
-    assert.ok(U.TROJTYG.includes(u.overdelFarg), namn);
+    assert.ok(U.tygFarg(u.overdelFarg), namn);
     assert.ok(U.los(u).handkontrast >= 2.6, namn + ': händerna mot tröjan');
-    assert.ok(U.kontrast(U.TYG[u.overdelFarg], u.bakgrund.farg) >= 3, namn + ': tröjan mot bakgrunden');
-    for (const duk of P.DUKAR) assert.ok(U.kontrast(U.TYG[u.overdelFarg], duk) >= 3, namn + ': tröjan mot duken');
+    assert.ok(U.kontrast(U.tygFarg(u.overdelFarg), u.bakgrund.farg) >= 3, namn + ': tröjan mot bakgrunden');
+    for (const duk of P.DUKAR) assert.ok(U.kontrast(U.tygFarg(u.overdelFarg), duk) >= 3, namn + ': tröjan mot duken');
     assert.ok(hud !== undefined);
   }
 });
