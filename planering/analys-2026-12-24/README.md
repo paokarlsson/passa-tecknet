@@ -56,6 +56,7 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | U8 | Pausknapp på varje skärm i matchen, med Fortsätt, tidsgräns, ljud, vibration och Avsluta match. Bakåtknappen öppnar samma ruta. Matchen sparas, och en ny match skriver inte över den utan fråga. |
 | U22 | Tidsgränsen ligger öppet i upplägget och i pausrutan, med tiderna utskrivna, och ett byte gäller direkt. |
 | U6 (delvis) | En pausad match behåller sin sort, och turen börjar inte om hos första spelaren. Att vald sort glöms mellan besök återstår. |
+| Mörkt läge | Borttaget 2026-12-25. Det som analysen säger om mörkt läge (fokusringen, platshållartexten och testerna) gäller därför inte längre. |
 
 ## Det som bara människor kan lösa
 
