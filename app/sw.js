@@ -22,7 +22,6 @@ const FILER = [
   './feedback.js',
   './paminnelse.js',
   './ljud.js',
-  './tema.js',
   './installningar.js',
   './ritpaus.js',
   './statistik.js',

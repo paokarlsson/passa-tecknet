@@ -45,8 +45,8 @@
   --skugga:5px 5px 0 #111111;
   --skugga-tryckt:1px 1px 0 #111111;
   --prickar:radial-gradient(circle,rgba(0,0,0,.12) 1.5px,transparent 2px);
-  /* R5 (sprint 70): namngivna grundvariabler som alias för de befintliga. --black är alltid mörk och
-     används som text på de färgade accentytorna (korall, mint, lila, sol), även i mörkt läge. */
+  /* R5 (sprint 70): namngivna grundvariabler som alias för de befintliga. --black
+     används som text på de färgade accentytorna (korall, mint, lila, sol). */
   --black:#111111;
   --papper:var(--kort);
   --radie-s:var(--rund-liten);
@@ -56,36 +56,8 @@
      kontur (#2a2136 i motorn) och de flesta tröjor och frisyrer syns tydligt. Konturen är 3px. */
   --duk-yta:#eef1f4;
   --duk-kontur:var(--kant-stark);
-}
-/* R5 (sprint 70): mörkt läge. Blocket byter bara variabler, inga komponentregler. Accentfärgerna
-   behåller sina ljusa toner och har kvar mörk text (--black). Konturerna blir ljusgrå så att de syns
-   mot den mörka botten, och skuggan är fortfarande hård och svart. */
-@media (prefers-color-scheme: dark){
-  :root{
-    --yta:#0f2a3d;
-    --yta-2:#17384f;
-    --duk-yta:#e3e8ec; /* R7: duken är ljus även i mörkt läge, bara lite dovare */
-    --kort:#1d2b36;
-    --text:#f5f7fa;
-    --text-2:#d0d8e0;
-    --kant:#9fb3c4;
-    --kant-stark:#9fb3c4;
-    --accent:#ffd23f;
-    --accent-text:#111111;
-    --accent-ljus:#3d3200;
-    --fel:#ffa69c;
-    --fel-ljus:#4a1712;
-    --ratt:#8ef0b8;
-    --ratt-ljus:#0f3d26;
-    --varning-ljus:#3d3200;
-    --varning-text:#ffe08a;
-    --fokus:#ffb27a;
-    --linje:3px solid #9fb3c4;
-    --skugga:5px 5px 0 #000000;
-    --skugga-tryckt:1px 1px 0 #000000;
-    --prickar:radial-gradient(circle,rgba(255,255,255,.09) 1.5px,transparent 2px);
-    color-scheme:dark;
-  }
+  /* Appen har bara ett ljust utseende. only hindrar webbläsaren från att mörka ner sidan själv. */
+  color-scheme:only light;
 }
 /* R6 (sprint 71): grundreglerna för body, main, h1, sidfot och #laddfel ägs här, inte i index.html. */
 *{box-sizing:border-box}
@@ -306,8 +278,3 @@ label.kryss{display:flex;align-items:center;gap:var(--s-2);min-height:44px}
 /* M6: nivåvalet på spelarraden bryts i 320 px bredd i stället för att ge vågrät scroll (WCAG 1.4.10). */
 #namnlista .spelarniva{max-width:100%;min-width:0;flex-wrap:wrap}
 .topplista li.spelare.forst{border:3px solid var(--accent);border-left-width:.75rem;border-left-color:var(--accent);background:var(--accent-ljus)}
-/* Knappen för ljust och mörkt läge (tema.js). Den göms medan man spelar eller övar. */
-.titelblock{position:relative}
-.temaknapp{position:absolute;top:0;right:0;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:var(--linje);border-radius:var(--radie-rund);background:var(--kort);color:var(--text);box-shadow:2px 2px 0 var(--black);cursor:pointer}
-.temaknapp svg{width:24px;height:24px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body[data-vy="spelvy"] .temaknapp,body[data-vy="passa"] .temaknapp,main.ovar .temaknapp{display:none}

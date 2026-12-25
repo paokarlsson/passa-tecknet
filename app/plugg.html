@@ -5,12 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pluggkort – Passa tecknet</title>
 <meta name="description" content="Pluggkort: plugga tecken i svenskt teckenspråk (STS) på egen hand. Tecknen är ogranskade utkast.">
-<meta name="theme-color" content="#7ad3ff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f2a3d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#7ad3ff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="design.css">
-<script src="./tema.js"></script>
 <style>
 fieldset{border:0;margin:0;padding:0}
 legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
@@ -61,7 +59,7 @@ main.ovar .knapprad#alternativ{margin:var(--s-2) 0 0}
 #kortinfo{font-size:var(--t-1);margin:0}
 .knapprad{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:var(--s-3) 0}
 #kortfraga{text-align:center;font-weight:700;font-size:var(--t-3);line-height:1.25;overflow-wrap:anywhere;margin:var(--s-2) 0 0}
-/* R8: tecknarduken är ljus även i mörkt läge, så att figuren har god kontrast. */
+/* R8: tecknarduken är ljus, så att figuren har god kontrast. */
 #plugg-duk{display:block;width:100%;aspect-ratio:1/1;background:#fff;border:var(--linje);border-radius:var(--rund);box-sizing:border-box;margin-top:var(--s-2)}
 #plugg-duk[hidden],#kortord[hidden],#visaord[hidden],#valj[hidden]{display:none}
 #plugg-webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
