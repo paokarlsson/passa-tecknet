@@ -45,6 +45,7 @@ const FILER = [
   './typsnitt/lilita-one-latin.woff2',
   './typsnitt/nunito-latin.woff2',
   './manifest.webmanifest',
+  './ikoner/emblem.svg',
   './ikoner/ikon.svg',
   './ikoner/ikon-maskable.svg',
   './ikoner/ikon-192.png',
