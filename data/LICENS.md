@@ -19,6 +19,14 @@ Recepten är maskinellt omvandlade och bearbetade av lexikonets data: transkript
 lästs in maskinellt och gjorts om till receptformatet, och teamet har sedan bearbetat dem för
 3D-motorn. Stockholms universitet har inte granskat eller godkänt recepten.
 
+## Undantag: ordfrekvens.json
+
+`data/ordfrekvens.json` bygger inte på lexikonet. Talen kommer ur wordfreq 3.1.1 av Robyn Speer
+(<https://github.com/rspeer/wordfreq>), vars data har licensen
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Filen är ett urval med appens ord och
+har samma licens. wordfreq bygger för svenska bland annat på Wikipedia, OpenSubtitles (<http://www.opensubtitles.org/>)
+och text från webben. Villkoren nedan gäller inte den filen.
+
 ## Villkor
 
 - Ingen kommersiell användning är tillåten.
