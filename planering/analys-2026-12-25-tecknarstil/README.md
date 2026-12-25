@@ -2,7 +2,7 @@
 
 Underlaget är en bild med en figur i fem poser: tjock svart kontur, plana färger, stora ögon och tydliga muddar. Frågan är om Passa tecknets tio personer ska tecknas så.
 
-> **Uppdaterat samma dag:** variant C är byggd i motorn. Kragarna, glasögonen, brynen och konturen över axlarna är rättade sedan exemplen nedan gjordes, och Nour är utbytt mot Lea. Bilderna visar provet, inte den färdiga stilen. Patchen i `underlag/` gäller motorn före bytet.
+> **Uppdaterat samma dag:** variant C är byggd i motorn. Stilen är provad och godkänd för släpp i appen. Kragarna, glasögonen, brynen och konturen över axlarna är rättade sedan exemplen nedan gjordes, och Nour är utbytt mot Lea. Bilderna visar provet, inte den färdiga stilen. Patchen i `underlag/` gäller motorn före bytet.
 
 ## Slutsats
 
