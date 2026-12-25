@@ -96,7 +96,7 @@ test('Pluggkort (390x844): övningskortet är avskalat och krysset uppe till hö
   }
 });
 
-test('Pluggkort (390x844): sidfoten är dold under en omgång och tecknet upprepas', async (t) => {
+test('Pluggkort (390x844): sidfoten är dold under en omgång och tecknet går i slinga utan knapp', async (t) => {
   if (skal) return t.skip(skal);
   const ctx = await webblasare.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   const sida = await ctx.newPage();
@@ -116,25 +116,24 @@ test('Pluggkort (390x844): sidfoten är dold under en omgång och tecknet upprep
       await sida.click('#alternativ button');
       await sida.click('#nastakort');
     }
-    assert.ok(await sida.isHidden('#seigen'), 'tecknet upprepas och behöver ingen knapp');
+    assert.ok(await sida.isHidden('#seigen'), 'tecknet går i slinga och behöver ingen knapp');
 
-    // Figuren börjar om av sig själv: den står still en stund mellan varven och rör sig sedan igen, två gånger.
+    // Figuren står still mellan varven (två lika bilder) och rör sig sedan igen av sig själv, två varv i rad.
     const bild = async () => (await sida.locator('#plugg-duk').screenshot()).toString('base64');
-    /** Tar bilder tills villkoret stämmer för förra och nya bilden. Ger den sista bilden. */
     const vantaBild = async (villkor, text) => {
       const slut = Date.now() + 60000;
       let forra = await bild();
       while (Date.now() < slut) {
-        await sida.waitForTimeout(100);
+        await sida.waitForTimeout(150);
         const ny = await bild();
-        if (villkor(forra, ny)) return ny;
+        if (villkor(forra, ny)) return;
         forra = ny;
       }
       throw new Error(text);
     };
-    for (let i = 0; i < 2; i++) {
-      await vantaBild((x, y) => x === y, 'tecknet spelades aldrig klart');
-      await vantaBild((x, y) => x !== y, 'tecknet började inte om');
+    for (const varv of [1, 2]) {
+      await vantaBild((x, y) => x === y, `varv ${varv}: figuren stod aldrig still`);
+      await vantaBild((x, y) => x !== y, `varv ${varv}: tecknet började inte om`);
     }
 
     await sida.click('#avbryt');

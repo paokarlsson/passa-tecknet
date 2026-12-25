@@ -127,17 +127,14 @@ test('L3: första kortet visar tecknet och ordet, utan svarsknappar, och kommer 
   await slut(sida);
 });
 
-test('L3: tecknet går i slinga tills man pausar, och med minskad rörelse spelas det en gång', async (t) => {
+test('L3: tecknet går i slinga utan knapp, och med minskad rörelse spelas det en gång', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await oppna();
-  if (!(await sida.isVisible('#seigen'))) { await slut(sida); return t.skip('WebGL saknas, figuren visas inte'); }
-  assert.strictEqual(await sida.getAttribute('#seigen', 'aria-label'), 'Pausa');
-  await sida.click('#seigen');
-  assert.strictEqual(await sida.getAttribute('#seigen', 'aria-label'), 'Spela');
-  await sida.click('#seigen');
-  assert.strictEqual(await sida.getAttribute('#seigen', 'aria-label'), 'Pausa');
+  if (!(await sida.isVisible('#prickar'))) { await slut(sida); return t.skip('WebGL saknas, figuren visas inte'); }
+  assert.ok(await sida.isHidden('#seigen'), 'ingen knapp när tecknet går i slinga');
   await slut(sida);
   const lugn = await oppna({ reducedMotion: 'reduce' });
+  assert.ok(await lugn.isVisible('#seigen'));
   assert.strictEqual(await lugn.getAttribute('#seigen', 'aria-label'), 'Visa tecknet igen');
   await slut(lugn);
 });
@@ -158,5 +155,40 @@ test('L3: kortet med ett nytt tecken klarar axe och ryms på 320x568', async (t)
   await sida.addScriptTag({ path: require.resolve('axe-core') });
   const fel = await sida.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations.map((x) => x.id));
   assert.deepStrictEqual(fel, []);
+  await slut(sida);
+});
+
+test('Storskärm: ett tryck på figuren öppnar den, och bara där går figuren att snurra', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await oppna({ reducedMotion: 'reduce' }); // figuren står still efter ett varv, så bilderna går att jämföra
+  if (!(await sida.isVisible('#prickar'))) { await slut(sida); return t.skip('WebGL saknas, figuren visas inte'); }
+  const bild = async () => (await sida.locator('#plugg-duk').screenshot()).toString('base64');
+  const stilla = async () => {
+    let forra = '';
+    for (let i = 0; i < 100; i++) { const ny = await bild(); if (ny === forra) return ny; forra = ny; await sida.waitForTimeout(300); }
+    throw new Error('figuren stod aldrig still');
+  };
+  const dra = async () => {
+    const r = await sida.locator('#plugg-duk').boundingBox();
+    const x = r.x + r.width / 2, y = r.y + r.height / 2;
+    await sida.mouse.move(x, y); await sida.mouse.down(); await sida.mouse.move(x + 100, y, { steps: 5 }); await sida.mouse.up();
+  };
+  assert.ok(await sida.isHidden('#snurra'), 'inget reglage på kortet');
+  await sida.click('#oppna-stor');
+  const r = await sida.locator('#plugg-duk').boundingBox();
+  assert.ok(r.width === 390 && r.height > 700, JSON.stringify(r));
+  const fram = await stilla();
+  await dra();
+  assert.strictEqual(await sida.inputValue('#snurra'), '60', 'dra 100 px åt höger vrider 60 grader');
+  assert.notStrictEqual(await stilla(), fram, 'figuren har vridits');
+  await sida.focus('#snurra'); await sida.keyboard.press('ArrowRight');
+  assert.strictEqual(await sida.inputValue('#snurra'), '65', 'piltangenterna vrider också');
+  await sida.addScriptTag({ path: require.resolve('axe-core') });
+  const fel = await sida.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations.map((x) => x.id));
+  assert.deepStrictEqual(fel, []);
+  await sida.keyboard.press('Escape');
+  assert.ok(await sida.isHidden('#storskarm'));
+  assert.ok(await sida.locator('#tecknarram > #plugg-duk').count(), 'figuren är tillbaka på kortet');
+  assert.strictEqual(await sida.inputValue('#snurra'), '0', 'och vänd framåt igen');
   await slut(sida);
 });
