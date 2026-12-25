@@ -19,17 +19,36 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
 .amnesrad input{width:1.5rem;height:1.5rem;margin:0;grid-row:1/3}
 .amnesnamn{line-height:1.2}
 /* Smart läge: en egen rad ovanför ämnena. När det är på är alla ämnen med och går inte att välja bort. */
-#smartkort{padding:0 var(--s-3);margin:0 0 var(--s-2)}
+#smartkort{padding:0 var(--s-3);margin:0}
+#smartkort .amnesrad{padding:3px 0}
 #smart-hint{grid-column:2/4;margin:0;font-size:var(--t-1);line-height:1.3;color:var(--text-2)}
 #kategorier.alla .amnesrad{cursor:default;grid-template-columns:minmax(0,1fr) auto}
 #kategorier.alla .amnesrad input{display:none}
 #kategorier.alla .amnesrad .forlopp{grid-column:1/3}
 .amneskan{font-size:var(--t-1);line-height:1.2;color:var(--text-2);white-space:nowrap}
 .amnesrad .forlopp{grid-column:2/4;height:.5rem}
-#kategoriform>details{margin:var(--s-2) 0 0}
-#kategoriform summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
-#kategoriform summary::before{content:"▸";margin-right:var(--s-2)}
-#kategoriform details[open]>summary::before{content:"▾"}
+#teckenlistor summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+#teckenlistor summary::before{content:"▸";margin-right:var(--s-2)}
+#teckenlistor details[open]>summary::before{content:"▾"}
+/* Rubriken Välj ämnen och knappen Alla tecken på samma rad. Med float går legend att lägga i en flexrad. */
+#kategorier{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--s-3)}
+#kategorier legend{float:left;margin:0}
+#kategorier #amneslista{flex:0 0 100%;box-sizing:border-box}
+#visa-tecken{color:var(--text);font-weight:700;padding:0}
+/* Kugghjulet står mitt emot tillbakapilen. Inställningar och Alla tecken öppnas i var sin ruta. */
+#visa-installningar{left:auto;right:var(--s-4)}
+#visa-installningar svg{stroke-width:2}
+.plugg-ruta{max-width:26rem;width:calc(100% - 2rem);max-height:calc(100dvh - 2rem);box-sizing:border-box;overflow:auto;border:var(--linje);border-radius:var(--rund);background:var(--kort);color:var(--text);padding:0 var(--s-4) var(--s-4)}
+.plugg-ruta::backdrop{background:rgba(0,0,0,.45)}
+.rutrubrik{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);padding:var(--s-3) 0 var(--s-2);background:var(--kort)}
+.rutrubrik h2{margin:0;font-size:var(--t-3)}
+.stang-ruta{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;padding:0;border:var(--linje);border-radius:50%;background:var(--kort);color:var(--text);--kontur:var(--text);font-size:1.5rem;line-height:1;cursor:pointer}
+.stang-ruta svg{width:22px;height:22px}
+#installningar input[type=checkbox]{width:1.5rem;height:1.5rem;margin:0}
+#installningar label{font-weight:700}
+#installningar label[for=fartreglage]{display:block;margin-top:var(--s-3)}
+#fartreglage{display:block;width:100%;min-height:44px;margin:0}
+#fart-hint{margin:0}
 input[type=checkbox]{accent-color:var(--lila)}
 /* U16: knappen ligger fast i nederkanten medan ämnena rullar. På en mycket låg skärm (stor zoom) skulle den
    täcka för mycket, så där ligger den sist i stället. scroll-padding: det som har fokus hamnar inte bakom den. */
@@ -46,7 +65,6 @@ html{scroll-padding-bottom:8.5rem}
 .korthuvud #kortinfo{flex:0 0 auto}
 #avbryt{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;margin-left:auto;padding:0;border:var(--linje);border-radius:50%;background:var(--kort);color:var(--text);--kontur:var(--text);font-size:1.5rem;line-height:1;cursor:pointer}
 #avbryt svg{width:22px;height:22px}
-#teckenlistor details{margin-left:var(--s-3)}
 #teckenlistor ul{margin:0;padding:0 0 0 var(--s-3);list-style:none}
 #teckenlistor li{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-2);align-items:center;margin:var(--s-1) 0}
 #borja:disabled{opacity:.55;cursor:not-allowed}
@@ -56,7 +74,7 @@ main.ovar #ovning{margin-top:0}
 /* M6: på 390x844 ska rutnätet 2x2, ordet och Nästa (eller Bekräfta) ryms utan scroll. Under en omgång är rubriken
    bara för skärmläsare (som i spelvyn), och avstånden kring ordet och knapparna är tätare. */
 main.ovar .titelblock{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* Under en omgång leder Sluta plugga ut, så pilen visas bara på ämnessidan. */
+/* Under en omgång leder Sluta plugga ut, så pilen och kugghjulet visas bara på ämnessidan. */
 main.ovar .tillbakapil{display:none}
 /* Sidfoten (källor och licens) hör till ämneslistan och visas inte under en omgång, som i spelet. */
 main.ovar~.sidfot{display:none}
@@ -158,6 +176,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
     <img class="emblem" src="ikoner/emblem.svg" width="144" height="120" alt="">
     <h1>Pluggkort</h1>
   </header>
+  <button type="button" id="visa-installningar" class="knapp tillbakapil" aria-label="Inställningar" title="Inställningar" aria-haspopup="dialog" aria-controls="installningar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.3 1.8h3.4l.5 2.6 1.7.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.7 2.6.5v3.4l-2.6.5-.7 1.7 1.5 2.2-2.4 2.4-2.2-1.5-1.7.7-.5 2.6h-3.4l-.5-2.6-1.7-.7-2.2 1.5-2.4-2.4L5 16l-.7-1.7-2.6-.5v-3.4l2.6-.5L5 8.2 3.5 6l2.4-2.4 2.2 1.5 1.7-.7z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
   <!-- J3, U17: ett tal och en definition. Man kan ett tecken när grundkortet är i låda 2 eller högre. Uppdateras efter varje svar. -->
   <p id="kan-raknare" role="status" aria-live="polite"></p>
   <p class="ingress" id="ingress">Nya tecken visas först och kommer sedan som fråga. Du kan ett tecken när du har svarat rätt på det två gånger i rad. Kort du missar kommer snart igen. Kort du kan kommer allt mer sällan.</p>
@@ -172,20 +191,9 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
     </div>
     <fieldset id="kategorier">
       <legend>Välj ämnen</legend>
+      <button type="button" class="lanklik" id="visa-tecken" aria-haspopup="dialog" aria-controls="alla-tecken">Alla tecken</button>
       <div class="kort" id="amneslista"></div>
     </fieldset>
-    <!-- L8: inställningar som sparas med app/installningar.js (samma som i spelet). -->
-    <details id="installningar">
-      <summary>Inställningar</summary>
-      <label class="kryss" for="vansterhant"><input type="checkbox" id="vansterhant"> Vänsterhänt</label>
-      <label for="fartreglage">Fart <output id="fart-varde" for="fartreglage">100 %</output></label>
-      <input type="range" id="fartreglage" min="0.5" max="1.5" step="0.25" value="1" aria-describedby="fart-hint">
-      <p class="hint" id="fart-hint">Lägre fart visar tecknen långsammare.</p>
-    </details>
-    <!-- F4: alla tecken i varje ämne, med utkastmärke och länk till lexikonet. -->
-    <details id="teckenlistor">
-      <summary>Alla tecken, ämne för ämne</summary>
-    </details>
   </form>
   <div id="startvy">
     <button type="button" class="stor" id="borja" disabled aria-describedby="borja-hint">Starta omgång</button>
@@ -253,6 +261,25 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
       </div>
     </div>
   </section>
+  <!-- L8: inställningar som sparas med app/installningar.js (samma som i spelet). -->
+  <dialog id="installningar" class="plugg-ruta" aria-labelledby="installningar-rubrik">
+    <div class="rutrubrik">
+      <h2 id="installningar-rubrik">Inställningar</h2>
+      <button type="button" class="stang-ruta" aria-label="Stäng">×</button>
+    </div>
+    <label class="kryss" for="vansterhant"><input type="checkbox" id="vansterhant"> Vänsterhänt</label>
+    <label for="fartreglage">Fart <output id="fart-varde" for="fartreglage">100 %</output></label>
+    <input type="range" id="fartreglage" min="0.5" max="1.5" step="0.25" value="1" aria-describedby="fart-hint">
+    <p class="hint" id="fart-hint">Lägre fart visar tecknen långsammare.</p>
+  </dialog>
+  <!-- F4: alla tecken i varje ämne, med utkastmärke och länk till lexikonet. -->
+  <dialog id="alla-tecken" class="plugg-ruta" aria-labelledby="alla-tecken-rubrik">
+    <div class="rutrubrik">
+      <h2 id="alla-tecken-rubrik">Alla tecken</h2>
+      <button type="button" class="stang-ruta" aria-label="Stäng">×</button>
+    </div>
+    <div id="teckenlistor"></div>
+  </dialog>
   <dialog id="feedbackDialog" aria-labelledby="feedback-rubrik">
     <form method="dialog" id="feedbackForm">
       <h2 id="feedback-rubrik">Tecknet ser fel ut</h2>
@@ -317,6 +344,19 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     const r = await fetch(url);
     if (!r.ok) throw new Error(url);
     return r.json();
+  }
+
+  // Rutorna Inställningar och Alla tecken. De stängs med krysset, Esc eller ett tryck utanför.
+  for (const [knapp, ruta] of [['visa-installningar', 'installningar'], ['visa-tecken', 'alla-tecken']]) {
+    const dialog = $(ruta), stang = dialog.querySelector('.stang-ruta');
+    if (window.Ikoner) stang.innerHTML = window.Ikoner.svg('stang');
+    $(knapp).addEventListener('click', () => dialog.showModal());
+    stang.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+    });
   }
 
   async function start() {

@@ -176,7 +176,7 @@ test('U16: efter Sluta plugga syns både framstegen överst och knappen', async 
 test('U16: tecknen med utkastmärke och länk till lexikonet finns kvar i en egen lista', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await oppna(t, 390, 844);
-  await sida.click('#teckenlistor > summary');
+  await sida.click('#visa-tecken');
   const amne = sida.locator('#teckenlistor details').first();
   await amne.locator('summary').click();
   assert.strictEqual(await amne.locator('li').count(), medTecken[0].tecken.length);
@@ -201,4 +201,30 @@ test('Smart läge: alla ämnen är med, vanliga och lätta tecken kommer först,
   await sida.click('#smartnamn');
   assert.ok(await sida.isEnabled('#amne-djur'));
   assert.deepStrictEqual(await sida.locator('.amnesrad input[name=kategori]:checked').evaluateAll((l) => l.map((e) => e.value)), ['djur']);
+});
+
+test('U16: Inställningar ligger bakom kugghjulet överst och valen sparas', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await oppna(t, 390, 844);
+  assert.ok(await helt(sida, '#visa-installningar'), 'kugghjulet syns utan att rulla');
+  assert.ok(!(await sida.isVisible('#vansterhant')), 'inställningarna är dolda tills de öppnas');
+  await sida.click('#visa-installningar');
+  await sida.check('#vansterhant');
+  await sida.fill('#fartreglage', '0.75');
+  assert.strictEqual(await sida.textContent('#fart-varde'), '75 %');
+  await sida.click('#installningar .stang-ruta');
+  assert.ok(!(await sida.isVisible('#vansterhant')));
+  assert.strictEqual(await sida.evaluate(() => document.activeElement.id), 'visa-installningar', 'fokus går tillbaka till kugghjulet');
+  await sida.reload();
+  await sida.waitForSelector('#borja:not([disabled])', { timeout: 15000 });
+  await sida.click('#visa-installningar');
+  assert.ok(await sida.isChecked('#vansterhant'));
+  assert.strictEqual(await sida.inputValue('#fartreglage'), '0.75');
+  // Ett tryck utanför rutan stänger den.
+  await sida.mouse.click(5, 5);
+  assert.ok(!(await sida.isVisible('#vansterhant')));
+  // Under en omgång syns inte kugghjulet.
+  await sida.click('#borja');
+  await sida.waitForSelector('#kortvy:not([hidden])');
+  assert.ok(!(await sida.isVisible('#visa-installningar')));
 });
