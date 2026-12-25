@@ -90,6 +90,11 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #passa{text-align:center;padding-top:var(--s-6)}
 #passaText{font-size:var(--t-3);font-weight:700;margin:0 0 var(--s-5)}
 /* U7, S3: bomben står still på överlämningsskärmen och tickar igen när tecknet visas. */
+/* S4: ny runda och sista varvet. */
+.rundnytt{margin:0 0 var(--s-3);padding:0 2.75rem}
+.rundnytt[hidden]{display:none}
+.rundnytt h2{margin:0;font-family:var(--rubrik);font-weight:400;font-size:var(--t-4);line-height:1.1}
+.rundnytt p{margin:var(--s-1) 0 0;font-weight:700}
 #passa .passabomb{display:flex;margin:0 auto var(--s-3);font-style:normal;font-weight:800;width:fit-content}
 /* S3: smällskärmen. Spelvyn byter skepnad: PANG!, vem det gällde, det avbrutna tecknet i slinga och allas liv. */
 body.smallt{background-color:var(--korall)}
@@ -258,7 +263,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <ol>
         <li><strong>Titta och svara.</strong> Den som har mobilen ser ett tecken och väljer rätt ord bland fyra. Sedan går mobilen vidare.</li>
         <li><strong>Poäng.</strong> Rätt svar ger 2 poäng. Med Se igen visas tecknet en gång till i halv fart, men då ger rätt svar 1 poäng.</li>
-        <li><strong>Bomben tickar</strong> medan någon svarar. Skärmens kant blinkar, snabbare ju mindre tid som är kvar. När den smäller förlorar den som har mobilen ett liv. Bomben står still när svaret visas och när mobilen skickas vidare. Visas en hel mening eller flera tecken börjar den ticka när allt har visats.</li>
+        <li><strong>Bomben tickar</strong> medan någon svarar. Skärmens kant blinkar, snabbare ju mindre tid som är kvar. När den smäller förlorar den som har mobilen ett liv, och en ny runda börjar med kortare stubin. Bomben står still när svaret visas och när mobilen skickas vidare. Visas en hel mening eller flera tecken börjar den ticka när allt har visats.</li>
         <li><strong>Liv.</strong> Alla börjar med 3 liv. Den som inte har några kvar är ute.</li>
         <li><strong>Frikort.</strong> Alla har 1 frikort. Med det hoppar du över en fråga, utan poäng.</li>
         <li><strong>Tecknet igen.</strong> Efter svaret visas tecknet om och om igen. Gör det gärna tillsammans innan ni trycker på Nästa.</li>
@@ -317,6 +322,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <p id="smallText" class="smalltext" role="status" aria-live="assertive"></p>
     <!-- U7, S3: bomben står still här. Raden visas inte före första frågan, för där står det i reglerna. -->
     <p id="passa-bomb" class="bombrad passabomb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikon" style="stroke:var(--kontur, #000);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="10.5" cy="14" r="6.5" style="fill:var(--black, #111)"/><path d="M15 9.5l2.5-2.5" style="fill:none"/><path d="M17.5 7l1-1M19.5 4.5v1.5M21 6.5h-1.5" style="fill:none"/></svg> Bomben står still</p>
+    <!-- S4: ny runda efter en smäll, och sista varvet. -->
+    <div id="rundnytt" class="rundnytt" hidden><h2 id="rundnr"></h2><p id="rundtext"></p></div>
     <div id="avatar" class="avatar" aria-hidden="true">?</div>
     <p id="passaText">Ge mobilen till …</p>
     <!-- U1: det viktigaste om reglerna, bara före matchens första fråga. Bomben tickar inte än. -->
@@ -980,8 +987,8 @@ function starta() {
   // M6: tidsgränsen (Bomb av / Vanlig / Mer tid) sparas i localStorage som sorten.
   // U22: samma val finns i upplägget och i pausrutan, och i en pågående match gäller det direkt.
   const TIDSTEXT = {
-    vanlig: 'Bomben smäller efter 20 till 45 sekunder tänketid.',
-    mer: 'Bomben får dubbelt så lång tid, 40 till 90 sekunder.',
+    vanlig: 'Första bomben smäller efter 26 till 58 sekunder tänketid. Sedan blir stubinen kortare för varje runda.',
+    mer: 'Bomben får dubbelt så lång tid, 52 till 116 sekunder i första rundan.',
     av: 'Ingen bomb och inga liv. Flest poäng vinner.',
   };
   const TIDSFALT = ['tidsgrans', 'paus-tidsgrans'];
@@ -1247,7 +1254,7 @@ function starta() {
     // R3: poängkortet skriver till under-element; #poang har kvar aria-live.
     $('poang-namn').textContent = sp.namn;
     $('poang-tal').textContent = `${sp.poang} p`;
-    $('poang-fraga').textContent = `Fråga ${spel.runda} av ${spel.totalt}`;
+    $('poang-fraga').textContent = spel.bomb ? `Runda ${S.rundNr(spel)}, fråga ${spel.runda}` : `Fråga ${spel.runda} av ${spel.totalt}`; // S4
     $('poang-niva').textContent = spel.niva !== null ? `Nivå ${spel.niva}` : '';
     $('poang-stapel').style.setProperty('--andel', String(spel.totalt ? spel.runda / spel.totalt : 0));
     // G1: liven som symbol plus text, inte bara färg. Stubinen är dold (synlig puls hör till G2).
@@ -1300,7 +1307,6 @@ function starta() {
     $('passa').classList.toggle('forsta', visa);
     // Fokus går till knappen, så skärmläsare får reglerna som dess beskrivning.
     if (visa) $('redo').setAttribute('aria-describedby', 'rundstart');
-    else $('redo').removeAttribute('aria-describedby');
   }
 
   // S3: bomben tickar bara medan en fråga väntar på svar. Den står still under facit, när mobilen
@@ -1314,12 +1320,30 @@ function starta() {
   }
   function tandBomben() { if (bombFarTicka()) S.startaBomb(spel, performance.now()); }
 
+  // S4: skärmen före första frågan i en ny runda (bomben är inte tänd än) och sista varvet.
+  function visaRundnytt() {
+    const igang = !S.arSlut(spel) && spel.runda > 0;
+    const nyRund = igang && !!spel.bomb && !!spel.smallar && spel.bomb.stubin === null;
+    const kvar = spel.spelare.filter((x) => !x.ute);
+    const sista = igang && spel.spelare.length > 1 && spel.totalt - spel.runda <= kvar.length;
+    $('rundnytt').hidden = !nyRund && !sista;
+    if (nyRund) $('passa-bomb').hidden = true;
+    $('rundnr').textContent = nyRund ? `Runda ${S.rundNr(spel)}` : 'Sista varvet';
+    const kortare = nyRund && S.rundFaktor(S.rundNr(spel)) < S.rundFaktor(S.rundNr(spel) - 1);
+    $('rundtext').textContent = sista ? (nyRund ? 'Sista varvet!' : 'Snart är frågorna slut.')
+      : kvar.length === 2 && spel.spelare.length > 2 ? `Bara ${kvar[0].namn} och ${kvar[1].namn} är kvar!`
+        : kortare ? 'Ny bomb med kortare stubin.' : 'Ny bomb.';
+    if ($('rundnytt').hidden) $('redo').removeAttribute('aria-describedby');
+    else $('redo').setAttribute('aria-describedby', 'rundnytt');
+  }
+
   // text = besked på passa-skärmen (efter ett frikort), annars tom.
   let redoAtgard = nyRunda;
   function fore(text = '') {
-    visaRundstart(spel.runda === 0);
     $('passa-bomb').hidden = !spel.bomb || spel.runda === 0 || S.arSlut(spel);
     $('smallText').textContent = text;
+    visaRundnytt();
+    visaRundstart(spel.runda === 0);
     if (S.arSlut(spel)) {
       spel.klart = true;
       if (!text) { visaSlut(); return; }

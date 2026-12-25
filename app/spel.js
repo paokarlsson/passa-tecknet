@@ -186,8 +186,14 @@
    * omfang.json, så att tabellen följer nivåerna utan att hårdkoda antalet. Utkast (J5).
    * tecknare: alltid 'blandad' (K3): tecknaren byts för varje tecken på alla nivåer.
    */
-  const SVARIGHET_LAG = Object.freeze({ fart: 0.75, vinkel: 0, likhet: 0, stubinMin: 25000, stubinMax: 45000 });
-  const SVARIGHET_HOG = Object.freeze({ fart: 1.25, vinkel: 35, likhet: 1, stubinMin: 15000, stubinMax: 30000 });
+  // S4: stubinMin och stubinMax gäller första rundan. Sedan blir stubinen kortare (rundFaktor).
+  const SVARIGHET_LAG = Object.freeze({ fart: 0.75, vinkel: 0, likhet: 0, stubinMin: 32000, stubinMax: 58000 });
+  const SVARIGHET_HOG = Object.freeze({ fart: 1.25, vinkel: 35, likhet: 1, stubinMin: 20000, stubinMax: 39000 });
+  const RUND_KORTARE = 0.85, RUND_MINST = 0.45;
+  /** S4: hur lång stubinen är i runda n (1, 2 …) jämfört med första rundan. 15 procent kortare per runda, ner till 45 procent. */
+  function rundFaktor(n) { return Math.max(RUND_MINST, RUND_KORTARE ** Math.max(0, (n | 0) - 1)); }
+  /** S4: matchens runda. En runda slutar när bomben smäller. */
+  function rundNr(spel) { return 1 + (spel && Number.isInteger(spel.smallar) && spel.smallar > 0 ? spel.smallar : 0); }
   const RESERV_NIVAER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   const avrunda = (x, d) => Math.round(x * 10 ** d) / 10 ** d;
 
@@ -360,6 +366,7 @@
       } : null,
       bomb: b ? { stubin: b.stubin, kvar: b.stubin === null ? null : kvar, startad: null } : null,
       tidsgrans: b ? tolkaTidsgrans(spel.tidsgrans) : 'av',
+      ...(b && spel.smallar ? { smallar: spel.smallar } : {}),
       ...(!f && Number.isInteger(spel.forraSpelare) ? { forraSpelare: spel.forraSpelare } : {}),
     };
   }
@@ -422,6 +429,7 @@
       sattNivaForTur(spel);
       spel.haller = Number.isInteger(data.haller) && data.haller >= 0 && data.haller < n ? data.haller : data.tur;
       spel.runda = data.runda;
+      if (harBomb && Number.isInteger(data.smallar) && data.smallar > 0) spel.smallar = data.smallar;
       spel.klart = !!data.klart;
       spel.lek = Array.isArray(data.lek) ? data.lek.filter(har) : [];
       if (Array.isArray(data.missade)) spel.missade = data.missade.filter(har);
@@ -637,7 +645,8 @@
   /** G1: lottar en ny stubin inom nivåns intervall med spelets slump. Returnerar längden i ms. */
   function lottaStubin(spel) {
     const s = spel.svarighet || svarighetForNiva(spel.niva, spel.omfang);
-    const faktor = spel.tidsgrans === 'mer' ? 2 : 1; // M6: Mer tid = dubbel stubin
+    // M6: Mer tid = dubbel stubin. S4: kortare för varje runda.
+    const faktor = (spel.tidsgrans === 'mer' ? 2 : 1) * rundFaktor(rundNr(spel));
     const min = s.stubinMin * faktor, max = Math.max(s.stubinMin, s.stubinMax) * faktor;
     return Math.round(min + spel.slump() * (max - min));
   }
@@ -718,6 +727,7 @@
     const f = spel.fraga;
     if (f && f.svarat === null && f.spelare === idx) { f.svarat = ''; f.small = true; missat(spel); }
     b.stubin = null; b.startad = null; b.kvar = null;
+    spel.smallar = rundNr(spel); // S4: nästa runda
     if (arSlut(spel)) spel.klart = true;
     return { small: true, spelare: idx, namn: sp.namn, livKvar: sp.liv, ute: !!sp.ute, klart: spel.klart };
   }
@@ -918,7 +928,7 @@
     aktuellSpelare, nastaSpelare, topplista, topplisteRader,
     anvandFrikort, sparaSpel, laddaSpel, SPARVERSION,
     TIDSGRANSER, TIDSGRANS_NYCKEL, tolkaTidsgrans, sparaTidsgrans, laddaTidsgrans,
-    nastaTur, arSlut, lottaStubin, startaBomb, pausaBomb, bytTidsgrans, bombKvar, passa, tickaBomb, livText,
+    nastaTur, arSlut, rundFaktor, rundNr, lottaStubin, startaBomb, pausaBomb, bytTidsgrans, bombKvar, passa, tickaBomb, livText,
     rensaAldrar, pulsIntervall, vibrera, PULS_LANGSAM, PULS_SNABB,
   };
   root.PassaSpel = PassaSpel;
