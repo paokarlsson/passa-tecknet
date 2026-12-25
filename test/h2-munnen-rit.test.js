@@ -33,6 +33,8 @@ test('H2: kameran siktar på munnen med närbildszoom', () => {
   const { scen, poser } = laddaScen();
   scen.visaPoser(poser, {});
   const vanlig = kameraLage(scen.kamera);
+  const dirV = new THREE.Vector3(); scen.kamera.getWorldDirection(dirV);
+  const vanligSikte = vanlig.y + dirV.y * (0 - vanlig.z) / dirV.z;   // kameran står högt men ser nedåt
   scen.visaPoser(poser, { baraMunnen: true });
   const bara = kameraLage(scen.kamera);
   const s = scen.L.skala, hv = scen.huvud.grupp;
@@ -43,7 +45,7 @@ test('H2: kameran siktar på munnen med närbildszoom', () => {
   const dir = new THREE.Vector3(); scen.kamera.getWorldDirection(dir);
   const t = (0 - bara.z) / dir.z;
   assert.ok(Math.abs(bara.y + dir.y * t - munY) < 0.05 * s, 'riktad mot munnen');
-  assert.ok(vanlig.y < munY, 'den vanliga kameran siktar lägre än munnen');
+  assert.ok(vanligSikte < munY, 'den vanliga kameran siktar lägre än munnen');
 });
 
 test('H2: utan baraMunnen är kameran oförändrad, och ett eget sikte går före', () => {

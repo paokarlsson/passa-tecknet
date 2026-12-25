@@ -1,8 +1,10 @@
 /* Armen och handen: bygget av delarna och hur de ställs efter en pose. */
 import * as THREE from './three.js';
 import { V, HAND, handGeom, armbage, kroppAxel } from '../engine.js';
-import { KONTUR, KONTUR_HAND, toon, toonVertex, klot, ladaGeo, del, kapsel, stall } from './grund.js';
+import { KONTUR, KONTUR_HAND, toon, toonVertex, klot, ladaGeo, del, kapsel, stall, skuggad } from './grund.js';
 
+/** Så böjt (grundled + mellanled, i radianer) ett finger ska vara för att räknas som knutet. */
+const KNUTET = 2.4;
 const VECK_L = 0.03;   // längden på vecket mellan tumme och pekfinger, i meter
 
 /** En arm med hand för utseendet L: { grupp, flata, finger, tum, veck, handled, overarm, underarm, … }. */
@@ -10,7 +12,7 @@ export function byggArm(L) {
   const figur = L.figur, S = figur.handskala, F = L.farg, K = L.kropp;
   const ton = [new THREE.Color(F.hud), new THREE.Color(F.hudLjus)];
   const hud = toonVertex(), nagelMat = toon(F.nagel);
-  const h = { grupp: new THREE.Group(), finger: [], tum: [] };
+  const h = { grupp: new THREE.Group(), finger: [], fyll: [], tum: [] };
   // handflatan: smalare mot handleden
   const hx = 0.0415 * S, hy = 0.0475 * S, hz = 0.0128 * S, r = 0.0118 * S;
   const forma = (o) => (p) => {
@@ -32,6 +34,9 @@ export function byggArm(L) {
       led.push(d); h.grupp.add(d);
     }
     h.finger.push(led);
+    // Hålrummet innanför ett knutet finger fylls, så att knytnäven ser sluten ut från sidan.
+    const fyll = skuggad(new THREE.Mesh(klot, toon(F.hudSkugga)));
+    fyll.scale.set(0.0098 * S, 0.0135 * S, 0.0145 * S); h.fyll.push(fyll); h.grupp.add(fyll);
   }
   for (let j = 0; j < 3; j++) {
     const d = kapsel(HAND.tumR[j] * S, HAND.tumR[j + 1] * S, HAND.tumL[j] * S, hud, KONTUR_HAND, ton);
@@ -39,12 +44,12 @@ export function byggArm(L) {
     h.tum.push(d); h.grupp.add(d);
   }
   h.veck = kapsel(0.0122 * S, 0.0112 * S, VECK_L, hud, KONTUR_HAND, ton);
-  h.handled = kapsel(0.026 * S, 0.027 * S, 0.05, toon(F.hud), KONTUR_HAND);
+  h.handled = kapsel(0.026 * S, 0.027 * S, 0.05, hud, KONTUR_HAND, ton);
   h.handled.scale.z = 0.72;                                 // handleden är bredare än den är tjock
   // arm: lång ärm med mansch, eller kort ärm och bar arm
   const a = K.armR, tyg = toon(F.overdel), kort = L.plagg.overdel === 't-shirt';
   h.underLen = figur.underarm - 0.05;
-  h.overarm = kapsel(0.057 * a, 0.047 * a, figur.overarm, kort ? toon(F.hud) : tyg, KONTUR);
+  h.overarm = kapsel(0.053 * a, 0.047 * a, figur.overarm, kort ? toon(F.hud) : tyg, KONTUR);
   h.underarm = kapsel((kort ? 0.042 : 0.046) * a, (kort ? 0.031 : 0.036) * a, h.underLen + (kort ? 0.012 : 0), kort ? toon(F.hud) : tyg, KONTUR);
   h.grupp.add(h.overarm, h.underarm, h.handled, h.veck);
   if (kort) { h.arm = kapsel(0.061 * a, 0.055 * a, figur.overarm * 0.46, tyg, KONTUR); h.grupp.add(h.arm); }
@@ -71,5 +76,10 @@ export function stallArm(h, pose, sida, kl, figur) {
   h.veck.scale.y = Math.max(0.05, vl / VECK_L);
   stall(h.flata, W, g.d, g.n);
   g.fingrar.forEach((f, i) => f.rikt.forEach((r, j) => stall(h.finger[i][j], f.pts[j], r, f.nrm[j])));
+  g.fingrar.forEach((f, i) => {
+    const m = h.fyll[i], [a, b] = pose.form.f[i];
+    m.visible = (a + b) * Math.PI / 180 > KNUTET;
+    if (m.visible) stall(m, V.lerp(V.lerp(f.pts[0], f.pts[1], 0.5), V.lerp(f.pts[2], f.pts[3], 0.5), 0.5), g.d, g.n);
+  });
   g.tumme.rikt.forEach((r, j) => stall(h.tum[j], g.tumme.pts[j], r, g.tumme.nrm[j]));
 }

@@ -102,10 +102,12 @@ export function klotDel(phi0, phiL, th0, thL, forma, segB, segH) {
 }
 
 // ------------------------------------------------------------------ delar med kontur
+/** Låt delen kasta och ta emot skugga, så att det syns vad som är framför vad. Konturen gör det inte. */
+export const skuggad = (mesh) => { mesh.castShadow = mesh.receiveShadow = true; return mesh; };
 /** En del med kontur: själva formen och ett något större, mörkt skal bakom. */
 export function del(g, mat, konturGeo) {
   const grupp = new THREE.Group();
-  grupp.add(new THREE.Mesh(g, mat));
+  grupp.add(skuggad(new THREE.Mesh(g, mat)));
   if (konturGeo) grupp.add(new THREE.Mesh(konturGeo, konturMat));
   return grupp;
 }
@@ -114,7 +116,7 @@ export const kapsel = (r0, r1, len, mat, o, ton) => del(kapselGeo(r0, r1, len, t
 /** Ett klot med kontur, skalat till radierna r (tal eller [x, y, z]). g är en annan geometri än enhetsklotet. */
 export function boll(r, mat, o, g) {
   const R = typeof r === 'number' ? [r, r, r] : r, grupp = new THREE.Group();
-  const m = new THREE.Mesh(g || klot, mat); m.scale.set(R[0], R[1], R[2]); grupp.add(m);
+  const m = skuggad(new THREE.Mesh(g || klot, mat)); m.scale.set(R[0], R[1], R[2]); grupp.add(m);
   if (o) { const k = new THREE.Mesh(g || klot, konturMat); k.scale.set(R[0] + o, R[1] + o, R[2] + o); grupp.add(k); }
   return grupp;
 }

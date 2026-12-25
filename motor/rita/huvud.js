@@ -1,6 +1,6 @@
 /* Huvudet och ansiktet: bygget, och hur ögon, bryn, huvud och mun ställs för en bildruta. */
 import * as THREE from './three.js';
-import { KONTUR, KONTURFARG, toon, plan, konturMat, klot, kapselGeo, klotDel, boll, mellan } from './grund.js';
+import { KONTUR, KONTURFARG, toon, plan, konturMat, klot, kapselGeo, klotDel, boll, mellan, skuggad } from './grund.js';
 import { byggHar, byggHuvudbonad } from './har.js';
 import { MUN, ritaMun } from './mun.js';
 
@@ -20,7 +20,7 @@ export function byggHuvud(L) {
   // ansiktsform: bredd och käke (p är en punkt på enhetsklotet)
   const bredd = (y) => (1 + A.bredd) * (y < 0 ? 1 + A.kake * Math.sin(Math.min(1, -y) * Math.PI * 0.62) : 1);
   const forma = (p) => [p[0] * bredd(p[1]), p[1], p[2]];
-  const skalle = new THREE.Mesh(klotDel(0, Math.PI * 2, 0, Math.PI, forma, 44, 30), toon(F.hud)); skalle.scale.set(R[0], R[1], R[2]);
+  const skalle = skuggad(new THREE.Mesh(klotDel(0, Math.PI * 2, 0, Math.PI, forma, 44, 30), toon(F.hud))); skalle.scale.set(R[0], R[1], R[2]);
   const skal = new THREE.Mesh(skalle.geometry, konturMat); skal.scale.set(R[0] + KONTUR, R[1] + KONTUR, R[2] + KONTUR);
   hv.add(skalle, skal);
   /** z på ansiktets yta i punkten (x, y), i meter från huvudets mitt. */

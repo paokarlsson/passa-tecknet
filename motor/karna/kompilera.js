@@ -53,7 +53,8 @@ function byggHander(r, vanR, styrka, figur) {
   const vStyrka = vanR.bekvam == null ? styrka : vanR.bekvam;
   const del = (p, namn) => handGeom(p.W, p.d, p.n, -1, p.form, figur).delar[namn];
   let motpart;
-  if (r.hander === 'båda' && Array.isArray(r.stegV) && !r.vaxelvis) {
+  const egnaSteg = r.hander === 'båda' ? r.stegV : r.V && r.V.steg;
+  if (Array.isArray(egnaSteg) && egnaSteg.length && !r.vaxelvis) {
     // Vänsterhanden har egna steg och rör sig. Kontakten räknas mot dess pose vid högernyckelns tid.
     const spar = vanster.map((k, i) => {
       const b = bekvam(k, -1, vStyrka, figur);
