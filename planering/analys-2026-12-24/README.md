@@ -72,6 +72,8 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | U15 | Om-sidan listar allt som sparas, säger var tidsgränsen finns och medger att det inte finns någon kontaktadress än. Ägaren behöver välja en. |
 | L13 | Startsidan säger STS, inte TAKK, och att spelet inte ersätter en kurs. Startsidan och slutskärmen länkar till Så hittar du en kurs på Om-sidan. |
 | U19 | Ordkorten i Pluggkort visar rätt och fel med bock, kryss och olika ramar, inte bara med färg. |
+| U20 | På liggande mobil, surfplatta och dator står tecknaren till vänster och svaren till höger. Tecknaren växer med skärmen. |
+| L11 | Fråga eller inte? och Bokstavera visas i närbild, så att ansiktet och handen blir ungefär 1,5 gånger så stora. Bara munnen hade redan närbild. |
 | U21 | När frågan visas ligger fokus på svaren, och ett tryck på Tab når det första. Det ligger inte på själva knappen, för då skulle ett nedtryckt Enter svara direkt. |
 | U23 | Med 150 och 200 % text bryts raderna i spelvyn i stället för att gå utanför skärmen. |
 | U24 | Axe-testerna kör även wcag21a, spelvyn före svaret och 320 × 568. Namnet på Se igen börjar nu med den synliga texten. |

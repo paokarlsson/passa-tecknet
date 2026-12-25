@@ -215,6 +215,33 @@ body.smallt{background-color:var(--korall)}
 @media (max-width:350px){#utkast-rad a{font-size:.75rem;white-space:nowrap}}
 @media (max-width:380px){.hjalprad .sekundar{font-size:var(--t-1);padding-left:var(--s-2);padding-right:var(--s-2)}}
 #frikort{white-space:nowrap}
+/* U20: på stora skärmar växer tecknaren med skärmen. Upprätt: större kort med figuren överst. */
+@media (min-width:44rem) and (min-height:44rem){body[data-vy="spelvy"] main{max-width:36rem}}
+/* U20: liggande skärm. Tecknaren står till vänster och allt annat till höger. em följer textstorleken i webbläsaren. */
+@media (orientation:landscape) and (min-width:33em){
+  body[data-vy="spelvy"] main{max-width:min(76rem,calc(100dvh + 27rem));padding:var(--s-2) var(--s-4)}
+  #spelvy{display:grid;grid-template-columns:minmax(0,1fr) clamp(17rem,46%,24rem);grid-template-rows:repeat(14,auto) minmax(0,1fr);column-gap:var(--s-4);align-items:start}
+  #spelvy>*{grid-column:2;min-width:0}
+  #spelvy>#tecknarkort{grid-column:1;grid-row:1/-1;margin:0;width:auto;position:sticky;top:var(--s-2)}
+  #spelvy #duk,#spelvy.smallt #duk,#spelvy:not(.besvarad):has(#udda-rad:not([hidden])) #duk,#spelvy.smallt:has(#valjsort:not([hidden])) #duk{width:min(100%,calc(100dvh - 2.5rem));min-width:0}
+  #spelvy.smallt #tecknarkort,#spelvy.smallt:has(#valjsort:not([hidden])) #tecknarkort{width:auto;margin:0}
+}
+/* Liggande mobil: raderna till höger är låga så att alla svar syns utan att rulla. */
+@media (orientation:landscape) and (min-width:33em) and (max-height:30em){
+  #spelvy .svarsknapp{min-height:48px}
+  #spelvy #svar{margin-top:var(--s-1);gap:var(--s-2)}
+  #spelvy .stor{min-height:48px;margin-top:var(--s-1)}
+  #spelvy #aterkoppling{margin:var(--s-1) 0;line-height:1.25}
+  #spelvy .poangkort{padding-top:var(--s-1);padding-bottom:var(--s-1)}
+  #spelvy .poangkort .rad{font-size:var(--t-1);line-height:1.3}
+  #spelvy .hjalprad{margin-top:0}
+  #spelvy .hjalprad .sekundar{min-height:44px;padding:0 var(--s-2);font-size:var(--t-1)}
+  #spelvy #nasta{position:sticky;bottom:var(--s-1);z-index:2}
+  body[data-vy="spelvy"] footer{display:none}
+  #spelvy.besvarad #udda-rad{display:none}
+  #spelvy.besvarad .svarsknapp,#spelvy.besvarad .svarsknapp:where(.ratt,.fel):not(.langt){font-size:var(--t-1)}
+}
+@media (orientation:landscape) and (min-width:33em) and (max-height:21em){#spelvy .forlopp{display:none}#spelvy .svarsknapp{min-height:44px}#spelvy #uppgift,#spelvy #udda-rad{line-height:1.2;margin-top:0}}
 /* U23: stor text på smal skärm. Svaren får en kolumn så att orden inte bryts mitt i. */
 @media (max-width:19em){#utkast-rad a,#seIgen,#frikort{white-space:normal}}
 @media (max-width:14em){#svar{grid-template-columns:minmax(0,1fr)}}
@@ -812,6 +839,12 @@ function starta() {
   }
   // B11: Bokstavera. Alternativen är fyra ord (versaler) och f.tecken är det rätta ordet, så
   // S.svara rättar som vanligt. Tecknaren stavar ordet med handalfabetet (motor/bokstavera.js).
+  /** L11: kamerans zoom och sikte (meter från bröstets mitt, x mot tecknarens högra hand är minus).
+   *  Båda visar ansiktet och händerna framför bröstet. Bokstavera går längre ner, där handen är. */
+  const NARBILD = {
+    bokstavera: { zoom: 1.5, sikte: [-0.03, 0.12, 0] },
+    fragaellerinte: { zoom: 1.55, sikte: [0, 0.24, 0] },
+  };
   // bokstaveraTl är ordets tidslinje; den byggs i visaFraga efter bytTecknare (måtten följer figuren).
   let bokstaveraTl = null;
   function bokstaveraTidslinje(ord) {
@@ -1772,6 +1805,7 @@ function starta() {
     visaVy('spelvy');
     // U21: fokus ligger på svarsgruppen, så att nästa Tab når första svaret. Inte på själva knappen: hålls Enter
     // nere på Jag är … skulle frågan då besvaras direkt.
+    window.scrollTo(0, 0); // U20: frågan börjar överst, även om skärmen före var nedrullad
     svar.focus({ preventScroll: true });
     visaPoang();
     bombVantar = !!scen && !!info && !!info.lang;
@@ -2255,9 +2289,13 @@ function starta() {
         const undan = !spel.fraga.bokstavera && recept[ritId] ? { huvudUndan: TeckenKontroll.huvudUndan(recept[ritId]) } : {};
         const val = { zoom: 0.96, vy: facitVisas ? 0 : vinkel + sv.vinkel }; // vy: vinkel i grader runt y-axeln
         if (spel.fraga.baraMunnen && !facitVisas) val.baraMunnen = true; // H2: närbild på munnen; facit visar händerna
+        // L11: närbild där det man ska titta på annars blir för litet.
+        const nara = spel.fraga.bokstavera ? NARBILD.bokstavera : spel.fraga.fragaellerinte ? NARBILD.fragaellerinte : null;
+        if (nara) Object.assign(val, nara);
         // Vänsterhänt runda speglar med samma val.spegel (Tecken.speglaPose) som Spegeln-sorten.
         if (sv.spegel || rundVanster) val.spegel = true;
-        window.__visning = { sort: sortId, spegel: !!val.spegel, vy: val.vy, sortVinkel: sv.vinkel, fart: totFart, sortFart: sv.fart, t, slut, varv: sortVarv, vansterhant: rundVanster, installningsFart: installningar.fart, facit: facitVisas, facitVarv };
+        if (nara && val.spegel) val.sikte = [-nara.sikte[0], nara.sikte[1], nara.sikte[2]];
+        window.__visning = { sort: sortId, zoom: val.zoom, spegel: !!val.spegel, vy: val.vy, sortVinkel: sv.vinkel, fart: totFart, sortFart: sv.fart, t, slut, varv: sortVarv, vansterhant: rundVanster, installningsFart: installningar.fart, facit: facitVisas, facitVarv };
         if (spel.fraga.udda) window.__visning.udda = { visar: uddaVisar, tecken: ritId };
         if (spel.fraga.vadsager || spel.fraga.pussla || spel.fraga.fragaellerinte || spel.fraga.svaraitecken) window.__visning.mening = { id: tl.mening, total: tl.total, t };
         if (spel.fraga.baraMunnen) window.__visning.baraMunnen = { facit: spel.fraga.baraMunnen.facit, ritad: !!val.baraMunnen };
