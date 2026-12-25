@@ -277,6 +277,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 <script src="./ikoner.js"></script>
 <script src="./installningar.js"></script>
 <script src="./kort.js"></script>
+<script src="./statistik.js"></script>
 <script src="./spel.js"></script>
 <script src="./pluggriktning.js"></script>
 <script src="./feedback.js"></script>
@@ -718,8 +719,11 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     let bokfort = false; // I9: svaret på aktuellt kort är redan inlagt i lådschemat
     let riktning = R.TECKEN_ORD; // I2: varannat kort åt vardera hållet
     // L6: bara tecken i ämnen vars recept är hämtade kan övas.
-    const valdaTecken = () => P.lattaForst(tecken).filter((t) => valda.has(t.kategori) && pl.laddad(t.kategori));
-    const allaKort = (nu) => P.kortForTecken(valdaTecken(), sparat.lador, nu);
+    // L5: tecken som missades i spelet kommer först. Med Plugga de här på slutskärmen är de med även om ämnet inte är valt.
+    const St = window.Statistik;
+    let missade = St ? St.missade().filter((id) => tecken.some((t) => t.id === id)) : [];
+    const valdaTecken = () => P.lattaForst(tecken).filter((t) => (valda.has(t.kategori) || pass.extra.has(t.id)) && pl.laddad(t.kategori));
+    const allaKort = (nu) => P.kortForTecken(valdaTecken(), sparat.lador, nu, missade);
     const paTurNu = (nu) => P.omgang(allaKort(nu), nu, aktiva(), Infinity);
 
     function visaVy(id) {
@@ -741,9 +745,10 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       }
       knapp.disabled = false;
       const kort = paTurNu(Date.now());
-      const nya = kort.filter((k) => k.ny).length;
+      const antalMissade = kort.filter((k) => k.missad).length;
+      const nya = kort.filter((k) => k.ny && !k.missad).length;
       knapp.textContent = kort.length ? 'Starta omgång' : 'Öva ändå';
-      hint.textContent = P.omgangText({ rep: kort.length - nya, nya });
+      hint.textContent = P.omgangText({ rep: kort.length - nya - antalMissade, nya, missade: antalMissade });
     }
 
     /** Nästa kort, eller null. Med tillatSvagaste börjar Öva ändå när inget är på tur. */
@@ -904,6 +909,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       bokfort = true;
       if (ratt) antalRatt++; else antalFel++;
       const nytt = P.svaraIPass(pass, aktuellt, riktning, ratt, Date.now());
+      if (missade.includes(aktuellt.id)) { St.taBortMissad(undefined, aktuellt.id); missade = missade.filter((id) => id !== aktuellt.id); }
       sparat.lador = P.uppdateraLador(sparat.lador, nytt);
       spara(sparat);
       visaKan(); // J3: räknaren uppdateras efter varje svar
@@ -1023,6 +1029,20 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     });
     $('feedback-stang').addEventListener('click', stangFeedback);
     visa();
+
+    // L5: Plugga de här på spelets slutskärm öppnar sidan med #missade och går rakt in i omgången.
+    if (location.hash === '#missade') {
+      history.replaceState(history.state, '', location.pathname + location.search);
+      if (missade.length) {
+        try {
+          await Promise.all([...new Set(missade.map(kategoriFor))].map((k) => pl.laddare.laddaKategori(k)));
+          receptKat = P.receptMedKategori(recept, omfang);
+          pass = P.nyttPass(missade);
+          const forsta = valjKort(false);
+          if (forsta) visaKort(forsta);
+        } catch (e) { pass = P.nyttPass(); $('borja-hint').textContent = 'Tecknen gick inte att hämta. Försök igen.'; }
+      }
+    }
   }
   start();
 })();

@@ -28,7 +28,7 @@ test('utan sparade kort är varje tecken i varje ämne nytt och går att öva', 
 test('plugg.html har inget lås på ämnen eller nivåer', () => {
   const html = las('app', 'plugg.html');
   assert.doesNotMatch(html, /oppnaKategorier|ovningsTecken|lasmarke|box\.disabled/);
-  assert.match(html, /P\.lattaForst\(tecken\)\.filter\(\(t\) => valda\.has\(t\.kategori\)/);
+  assert.match(html, /P\.lattaForst\(tecken\)\.filter\(\(t\) => \(valda\.has\(t\.kategori\)/);
 });
 
 test('lattaForst lägger de lätta först och behåller annars ordningen', () => {

@@ -323,6 +323,7 @@
     sp.frikort -= 1;
     f.svarat = '';
     f.hoppad = true;
+    missat(spel);
     passa(spel);
     return { hoppade: true, kvar: sp.frikort };
   }
@@ -352,6 +353,7 @@
       tur: spel.tur, haller: spel.haller, runda: spel.runda, rundor: spel.rundor, niva: spel.niva,
       liv: spel.liv, frikort: spel.frikort === undefined ? 1 : spel.frikort, klart: !!spel.klart,
       lek: Array.isArray(spel.lek) ? spel.lek.slice() : [],
+      ...(Array.isArray(spel.missade) && spel.missade.length ? { missade: spel.missade.slice() } : {}),
       fraga: f ? {
         tecken: f.tecken, alternativ: f.alternativ.slice(), spelare: f.spelare,
         svarat: f.svarat, seIgen: !!f.seIgen,
@@ -422,6 +424,7 @@
       spel.runda = data.runda;
       spel.klart = !!data.klart;
       spel.lek = Array.isArray(data.lek) ? data.lek.filter(har) : [];
+      if (Array.isArray(data.missade)) spel.missade = data.missade.filter(har);
       if (!f) {
         const g = data.fraga;
         if (g && g.svarat === null) {
@@ -538,6 +541,39 @@
     return { fart: 0.5 };
   }
 
+  /**
+   * Prövar frågan om man känner igen ett enskilt tecken? En udda-runda gäller handform eller läge, och
+   * i meningsrundorna, Bokstavera och Hur många? är f.tecken inte ett tecken-id.
+   */
+  function provarTecken(f) {
+    return !f.udda && !f.vadsager && !f.pussla && !f.fragaellerinte && !f.svaraitecken && !f.bokstavera && !f.hurmanga;
+  }
+
+  const MISSAT_OM = 2; // egna frågor emellan innan ett missat tecken kommer tillbaka
+  const MISSAT_MAX = 2; // gånger det kan komma tillbaka per spelare och match
+
+  /**
+   * L5: ett tecken som blev fel, hoppades över eller avbröts av bomben kommer tillbaka till samma spelare
+   * två frågor senare (tidigare om matchen snart är slut). Det hamnar också i spel.missade, som
+   * slutskärmen visar, och bland dem som Pluggkort tar först.
+   */
+  function missat(spel) {
+    const f = spel.fraga;
+    if (!provarTecken(f)) return;
+    if (!Array.isArray(spel.missade)) spel.missade = [];
+    if (!spel.missade.includes(f.tecken)) spel.missade.push(f.tecken);
+    const St = root.Statistik;
+    if (St && typeof St.missa === 'function') { try { St.missa(spel.statistikLagring, f.tecken); } catch (e) { /* frivilligt */ } }
+    if (!spel.nivaPerSpelare) return; // utan egen lek går det inte att styra vem som får tecknet
+    const sp = spel.spelare[f.spelare];
+    const kvar = spel.rundor - (sp.turer || 0);
+    if (!Array.isArray(sp.lek) || kvar < 1) return;
+    if (!sp.igen) sp.igen = {};
+    if ((sp.igen[f.tecken] || 0) >= MISSAT_MAX) return;
+    sp.igen[f.tecken] = (sp.igen[f.tecken] || 0) + 1;
+    sp.lek.splice(Math.min(MISSAT_OM, kvar - 1), 0, f.tecken);
+  }
+
   /** Svara på aktuell fråga. Ett andra svar på samma fråga ignoreras (returnerar null). */
   function svara(spel, id) {
     const f = spel.fraga;
@@ -551,12 +587,11 @@
     spel.svit = sp.svit;
     if (spel.runda >= spel.totalt) spel.klart = true;
     // N1: rätt/fel per tecken. Utan spel.statistikLagring används localStorage om den finns.
-    // En udda-runda (f.udda) gäller handform eller läge, inte igenkänning, och räknas inte.
-    // H8: inte heller en meningsrunda (f.vadsager), där f.tecken inte är ett tecken-id.
     const St = root.Statistik;
-    if (!f.udda && !f.vadsager && !f.pussla && !f.fragaellerinte && !f.svaraitecken && !f.bokstavera && !f.hurmanga && St && typeof St.registrera === 'function') {
+    if (provarTecken(f) && St && typeof St.registrera === 'function') {
       try { St.registrera(spel.statistikLagring, f.tecken, ratt); } catch (e) { /* statistik är frivillig */ }
     }
+    if (!ratt) missat(spel);
     return { ratt, facit: f.tecken, poang };
   }
 
@@ -680,7 +715,7 @@
     if (sp.liv === 0) sp.ute = true;
     sp.svit = 0;
     const f = spel.fraga;
-    if (f && f.svarat === null && f.spelare === idx) { f.svarat = ''; f.small = true; }
+    if (f && f.svarat === null && f.spelare === idx) { f.svarat = ''; f.small = true; missat(spel); }
     b.stubin = null; b.startad = null; b.kvar = null;
     if (arSlut(spel)) spel.klart = true;
     return { small: true, spelare: idx, namn: sp.namn, livKvar: sp.liv, ute: !!sp.ute, klart: spel.klart };

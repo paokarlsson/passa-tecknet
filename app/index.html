@@ -113,6 +113,11 @@ body.smallt{background-color:var(--korall)}
 #spelvy.smallt #nasta{background:var(--sol)}
 #nasta[aria-disabled="true"]{cursor:default}
 @media (max-height:640px){.pang{width:9.5rem;margin-bottom:-.3rem}.pang h2{font-size:1.75rem}#spelvy.smallt #tecknarkort{margin-bottom:0}#spelvy.smallt #aterkoppling{font-size:var(--t-2);margin:var(--s-1) 0}#small-vem{margin-bottom:var(--s-2)}#small-vem strong{font-size:var(--t-2)}#small-liv{gap:var(--s-1);margin-bottom:var(--s-2)}}
+/* L5: tecken att öva på slutskärmen. */
+#attova{margin-top:var(--s-4);text-align:center}
+#attova h3{margin:0 0 var(--s-1);font-size:var(--t-2)}
+#attova p{margin:0 0 var(--s-3);line-height:1.4}
+#attova a{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:48px;text-decoration:none}
 /* U1: Så spelar man i upplägget och rundstarten före första frågan. */
 #regler summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding:var(--s-2) 0;box-sizing:border-box}
 #regler ol{margin:var(--s-2) 0;padding-left:1.4em}
@@ -410,6 +415,12 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <button id="igen" class="knapp knapp-primar" type="button">Spela igen</button>
       <button id="nyaSpelare" class="knapp sekundar" type="button">Nya spelare</button>
     </div>
+    <!-- L5: tecknen som missades i matchen. Länken går rakt in i en omgång i Pluggkort med dem först. -->
+    <section id="attova" class="kort" aria-labelledby="attova-rubrik" hidden>
+      <h3 id="attova-rubrik">Tecken att öva</h3>
+      <p id="attova-ord"></p>
+      <a id="attova-plugga" class="knapp sekundar" href="./plugg.html#missade">Plugga de här</a>
+    </section>
   </div>
 </main>
 <!-- R10: blixten vid rätt och fel; texten är dold för skärmläsare (beskedet står i #aterkoppling). -->
@@ -1829,6 +1840,7 @@ function starta() {
       li.append(plats, namnDel, poang);
       ol.append(li);
     }
+    visaAttOva();
     visaVy('slut');
     popa(document.querySelector('#slut .vinnarkort')); // R10: vinnarkortet poppar in
     visaKonfetti(); // R10: konfetti i vinnarkortet i cirka 2 s, ingen vid minskad rörelse
@@ -1836,6 +1848,15 @@ function starta() {
     // R7: fokus till rubriken utan att webbläsaren scrollar, sedan skärmen överst så att 'X vann!' syns.
     $('slutText').focus({ preventScroll: true });
     $('slut').scrollIntoView({ block: 'start' });
+  }
+
+  // L5: orden för tecknen som missades, i den ordning de kom. Långa listor kortas.
+  const ATTOVA_MAX = 10;
+  function visaAttOva() {
+    const ord = (spel.missade || []).filter((id) => recept[id]).map((id) => recept[id].ord || id);
+    $('attova').hidden = !ord.length;
+    const fler = ord.length - ATTOVA_MAX;
+    $('attova-ord').textContent = ord.slice(0, ATTOVA_MAX).join(', ') + (fler > 0 ? ` och ${fler} till` : '');
   }
 
   // G9: dagens tecken på vinnarkortet. Figuren spelar tecknet en gång och står sedan still.

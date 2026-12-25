@@ -172,8 +172,9 @@
     return ut;
   }
 
-  /** Texten vid startknappen. rep: kort att repetera nu, nya: tecken man inte har mött. */
-  function omgangText({ rep = 0, nya = 0 } = {}) {
+  /** Texten vid startknappen. rep: kort att repetera nu, nya: tecken man inte har mött, missade: från spelet (L5). */
+  function omgangText({ rep = 0, nya = 0, missade = 0 } = {}) {
+    if (missade) return `Först ${missade} tecken som missades i spelet${rep ? `, sedan ${rep} kort att repetera` : nya ? ', sedan nya tecken' : ''}.`;
     if (rep && nya) return rep < OMGANG ? `${rep} kort att repetera, sedan nya tecken.` : `${rep} kort att repetera. Du får ${OMGANG} i taget.`;
     if (rep) return `${rep} kort att repetera.`;
     if (nya) return `Nya tecken, ${OMGANG} kort i taget.`;
@@ -206,11 +207,14 @@
 
   const OMGANG = 20;
 
-  function kortForTecken(tecken, lador, nu) {
+  /** missade: L5, tecken-id som missats i spelet. De räknas som på tur och kommer först (omgang). */
+  function kortForTecken(tecken, lador, nu, missade = []) {
     const kort = kortKarta(lador);
+    const miss = new Set(missade);
     return (tecken || []).filter((t) => t && typeof t.id === 'string').map((t) => {
       const k = kort[t.id] || Pluggkort.nyttKort(t.id, nu);
       const ut = { id: t.id, lada: k.lada, nasta: k.nasta, kategori: t.kategori || OVRIGT };
+      if (miss.has(t.id)) ut.missad = true;
       return kort[t.id] ? ut : { ...ut, ny: true };
     });
   }
@@ -218,7 +222,9 @@
   function omgang(kortlista, nu, valdaKategorier, max = OMGANG) {
     const valda = new Set(valdaKategorier || []);
     const iValda = (kortlista || []).filter((k) => k && valda.has(k.kategori || OVRIGT));
-    const paTur = Pluggkort.paTur(iValda, nu);
+    const forfallna = Pluggkort.paTur(iValda, nu);
+    const paTur = [...forfallna, ...iValda.filter((k) => k.missad && k.nasta > nu)]
+      .sort((a, b) => (b.missad ? 1 : 0) - (a.missad ? 1 : 0));
     // Repetitionen går före nya kort, annars tränger alla nya tecken undan korten som är på tur.
     return [...paTur.filter((k) => !k.ny), ...paTur.filter((k) => k.ny)].slice(0, Math.max(0, max));
   }
@@ -236,17 +242,23 @@
   const VANTA_NYTT = 4; // andra kort innan ett tecken som blev rätt första gången kommer igen
   const MAX_INLARNING = 5; // tecken under inlärning samtidigt innan nya släpps in
 
-  function nyttPass() {
-    return { svarade: 0, vanta: Object.create(null), riktning: Object.create(null), sista: null, sedda: new Set() };
+  /** extra: L5, tecken som får vara med i passet även om ämnet inte är valt (Plugga de här). */
+  function nyttPass(extra = []) {
+    return { extra: new Set(extra), svarade: 0, vanta: Object.create(null), riktning: Object.create(null), sista: null, sedda: new Set() };
   }
 
   function nastaKort(kortlista, nu, valdaKategorier, pass, ovaAnda = false) {
-    const paTur = omgang(kortlista, nu, valdaKategorier, Infinity);
+    const valda = new Set(valdaKategorier || []);
+    const iPasset = (kortlista || []).filter((k) => valda.has(k.kategori || OVRIGT) || (pass.extra && pass.extra.has(k.id)));
+    const paTur = omgang(iPasset, nu, iPasset.map((k) => k.kategori || OVRIGT), Infinity);
     const lar = paTur.filter((k) => !k.ny && !kanKort(k));
     // De som väntat klart i passet först, i tur och ordning, sedan de som är kvar från en tidigare gång.
     const klara = lar.filter((k) => k.id !== pass.sista && !(pass.vanta[k.id] > pass.svarade))
       .sort((a, b) => (pass.vanta[a.id] || Infinity) - (pass.vanta[b.id] || Infinity) || 0);
     if (klara.length) return klara[0];
+    // L5: tecken som missades i spelet kommer före repetitionen.
+    const missad = paTur.find((k) => k.missad && k.id !== pass.sista && (kanKort(k) || (k.ny && lar.length < MAX_INLARNING)));
+    if (missad) return missad;
     const rep = paTur.find((k) => kanKort(k) && k.id !== pass.sista);
     if (rep) return rep;
     if (lar.length < MAX_INLARNING) {
@@ -254,8 +266,7 @@
       if (ny) return ny;
     }
     if (ovaAnda) {
-      const valda = new Set(valdaKategorier || []);
-      const kvar = svagaste((kortlista || []).filter((k) => valda.has(k.kategori || OVRIGT) && k.nasta > nu && !pass.sedda.has(k.id)), 1);
+      const kvar = svagaste(iPasset.filter((k) => k.nasta > nu && !pass.sedda.has(k.id)), 1);
       if (kvar.length) return kvar[0];
     }
     const vantar = lar.slice().sort((a, b) => (pass.vanta[a.id] || 0) - (pass.vanta[b.id] || 0));

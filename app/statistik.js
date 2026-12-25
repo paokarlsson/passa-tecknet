@@ -4,6 +4,9 @@
  *   Statistik.las(lagring)                  -> { id: { ratt, totalt } }
  *   Statistik.svarast(stat, tecken, n)      -> [{ id, glosa, ratt, totalt, andel }] (lägst andel först)
  *   Statistik.delningstext(lista, tecken)   -> ren text, en rad per tecken: "GLOSA: 33 %"
+ *   Statistik.missa(lagring, id), missade(lagring), taBortMissad(lagring, id)
+ *                                           -> L5: tecken som missats i spelet och väntar på att pluggas,
+ *                                              senaste först, högst MISSADE_MAX. Pluggkort tar dem först.
  *
  * Statistiken sparas som JSON i localStorage under 'passa-tecknet:statistik'. Trasig JSON
  * eller felaktiga poster ger tom statistik för de posterna. Fel från lagringen ignoreras.
@@ -17,6 +20,8 @@
 
   const NYCKEL = 'passa-tecknet:statistik';
   const MIN_FORSOK = 3;
+  const MISSNYCKEL = 'passa-tecknet:missade';
+  const MISSADE_MAX = 30;
 
   function standardLagring() {
     try { return root.localStorage || null; } catch (e) { return null; }
@@ -65,6 +70,24 @@
     return { ratt: p.ratt, totalt: p.totalt };
   }
 
+  function missade(lagring) {
+    let lista = null;
+    try { lista = JSON.parse(hamta(valjLagring(lagring), MISSNYCKEL)); } catch (e) { lista = null; }
+    return Array.isArray(lista) ? [...new Set(lista.filter((id) => typeof id === 'string' && id !== ''))].slice(0, MISSADE_MAX) : [];
+  }
+  function sparaMissade(lagring, lista) {
+    skriv(valjLagring(lagring), MISSNYCKEL, JSON.stringify(lista.slice(0, MISSADE_MAX)));
+    return lista.slice(0, MISSADE_MAX);
+  }
+  function missa(lagring, id) {
+    if (typeof id !== 'string' || id === '') return missade(lagring);
+    return sparaMissade(lagring, [id, ...missade(lagring).filter((x) => x !== id)]);
+  }
+  function taBortMissad(lagring, id) {
+    const lista = missade(lagring);
+    return lista.includes(id) ? sparaMissade(lagring, lista.filter((x) => x !== id)) : lista;
+  }
+
   function slaUpp(tecken, id) {
     if (!tecken || typeof tecken !== 'object') return null;
     if (Array.isArray(tecken)) return tecken.find((t) => t && t.id === id) || null;
@@ -96,7 +119,7 @@
       .join('\n');
   }
 
-  const Statistik = { NYCKEL, MIN_FORSOK, registrera, las, svarast, delningstext };
+  const Statistik = { NYCKEL, MIN_FORSOK, MISSNYCKEL, MISSADE_MAX, registrera, las, svarast, delningstext, missa, missade, taBortMissad };
   root.Statistik = Statistik;
   if (typeof module !== 'undefined' && module.exports) module.exports = Statistik;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
