@@ -29,6 +29,7 @@
   <section aria-labelledby="andel-rubrik">
     <h2 id="andel-rubrik">Andel rätt per tecken</h2>
     <p>Svåraste tecknet först. Ett tecken visas när det har gissats minst tre gånger. Med färre än tio försök är siffran osäker, för det går att ha tur eller otur.</p>
+    <p id="hamtar" class="laddar" role="status" hidden>Hämtar listan …</p>
     <ol id="lista" hidden></ol>
     <p id="tom">Här finns ingen statistik än. Spela några rundor, så dyker tecknen du har svårast för upp här.</p>
     <p><button type="button" id="dela" hidden>Dela</button></p>
@@ -96,7 +97,12 @@
 
   if (root.document && root.document.getElementById && root.document.getElementById('lista')) {
     const doc = root.document;
+    // Finns det statistik visas inte texten om att den saknas medan ordens namn hämtas.
+    const finns = root.Statistik.svarast(root.Statistik.las(), null).length > 0;
+    doc.getElementById('tom').hidden = finns;
+    doc.getElementById('hamtar').hidden = !finns;
     const start = (tecken) => {
+      doc.getElementById('hamtar').hidden = true;
       const lista = rendera(doc, root.Statistik.las(), tecken);
       doc.getElementById('dela').addEventListener('click', async () => {
         const satt = await dela(root.navigator, delningstext(lista, tecken));
