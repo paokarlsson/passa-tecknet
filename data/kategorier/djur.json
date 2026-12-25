@@ -12,20 +12,27 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.35,
   "form": "flat",
-  "rikt": "fram",
-  "vrid": "ned",
-  "V": {
-   "form": "flat",
-   "rikt": "fram",
-   "vrid": "ned",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
-  },
+  "rikt": [
+   0.75,
+   -0.4,
+   0.55
+  ],
+  "vrid": [
+   0.1,
+   -0.9,
+   -0.4
+  ],
   "start": {
-   "kontakt": "andra"
+   "kontakt": "andra",
+   "andraDel": "rygg",
+   "del": "flata",
+   "flytt": [
+    0,
+    0.01,
+    0.005
+   ]
   },
   "steg": [
    {
@@ -38,22 +45,56 @@
     "steg": [
      {
       "typ": "för",
-      "hall": "fram",
-      "langd": 0.04,
-      "tid": 0.15
+      "hall": [
+       "upp",
+       "höger"
+      ],
+      "langd": 0.06,
+      "tid": 0.17
      },
      {
       "typ": "kontakt",
       "kontakt": "andra",
-      "tid": 0.15
+      "tid": 0.17,
+      "andraDel": "rygg",
+      "del": "flata",
+      "flytt": [
+       0,
+       0.01,
+       0.005
+      ]
      }
     ]
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ]
+  ],
+  "V": {
+   "form": "flat",
+   "rikt": [
+    0.6,
+    -0.5,
+    0.65
+   ],
+   "vrid": [
+    -0.15,
+    -0.85,
+    -0.5
+   ],
+   "start": {
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.04,
+     0.05,
+     -0.05
+    ]
+   },
+   "steg": [],
+   "bekvam": 0.35
+  }
  },
  "häst": {
   "ord": "häst",
@@ -66,11 +107,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "dubbelkrok",
-  "rikt": "upp",
-  "vrid": "fram",
+  "rikt": [
+   0.15,
+   1,
+   0.1
+  ],
+  "vrid": [
+   0,
+   0,
+   1
+  ],
   "start": {
-   "lage": "neutral"
+   "kontakt": "neutralmitt",
+   "del": "knogar",
+   "flytt": [
+    -0.07,
+    0.15,
+    -0.01
+   ]
   },
   "steg": [
    {
@@ -84,14 +140,26 @@
      {
       "typ": "slå",
       "hall": "fram",
-      "grader": 40,
-      "tid": 0.22
+      "grader": 55,
+      "tid": 0.24
+     },
+     {
+      "typ": "slå",
+      "hall": "upp",
+      "grader": 55,
+      "tid": 0.24
      }
     ]
    },
    {
+    "typ": "slå",
+    "hall": "fram",
+    "grader": 55,
+    "tid": 0.24
+   },
+   {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ]
  },
@@ -104,20 +172,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.55,
   "form": "pek",
-  "rikt": "upp",
-  "vrid": "fram",
-  "V": {
-   "form": "pek",
-   "rikt": "upp",
-   "vrid": "fram",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
-  },
+  "rikt": [
+   0.12,
+   1,
+   0.05
+  ],
+  "vrid": [
+   0,
+   0,
+   1
+  ],
   "start": {
-   "kontakt": "andra"
+   "kontakt": "neutralmitt",
+   "del": "tumtopp",
+   "flytt": [
+    -0.16,
+    0.42,
+    -0.16
+   ]
   },
   "steg": [
    {
@@ -125,10 +199,26 @@
     "tid": 0.1
    },
    {
+    "typ": "kontakt",
+    "kontakt": "pannsida",
+    "tid": 0.2,
+    "del": "peksida",
+    "flytt": [
+     -0.03,
+     0,
+     -0.01
+    ]
+   },
+   {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.35
+   },
+   {
+    "typ": "håll",
+    "tid": 0.12
    }
-  ]
+  ],
+  "hander": "båda"
  },
  "gris": {
   "ord": "gris",
@@ -140,20 +230,27 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "vinkel",
-  "rikt": "fram",
-  "vrid": "ned",
-  "V": {
-   "form": "flat",
-   "rikt": "fram",
-   "vrid": "upp",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
-  },
+  "rikt": [
+   0.65,
+   0.2,
+   0.7
+  ],
+  "vrid": [
+   0,
+   -1,
+   0
+  ],
   "start": {
-   "kontakt": "andra"
+   "kontakt": "andra",
+   "andraDel": "flata",
+   "del": "toppar",
+   "flytt": [
+    0.01,
+    0.012,
+    0
+   ]
   },
   "steg": [
    {
@@ -165,23 +262,73 @@
     "n": 2,
     "steg": [
      {
-      "typ": "för",
-      "langd": 0.06,
-      "tid": 0.3,
-      "hall": "fram"
+      "typ": "håll",
+      "tid": 0.06
      },
      {
-      "typ": "form",
-      "till": "flat",
-      "tid": 0.2
+      "typ": "för",
+      "hall": [
+       "upp",
+       "fram"
+      ],
+      "langd": 0.045,
+      "tid": 0.2,
+      "form": "flat"
+     },
+     {
+      "typ": "kontakt",
+      "kontakt": "andra",
+      "tid": 0.2,
+      "andraDel": "flata",
+      "del": "toppar",
+      "form": "vinkel",
+      "flytt": [
+       0.01,
+       0.012,
+       0
+      ]
      }
     ]
    },
    {
+    "typ": "för",
+    "hall": [
+     "upp",
+     "fram"
+    ],
+    "langd": 0.045,
+    "tid": 0.2,
+    "form": "flat"
+   },
+   {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ]
+  ],
+  "V": {
+   "form": "flat",
+   "rikt": [
+    0.65,
+    0.1,
+    0.75
+   ],
+   "vrid": [
+    0,
+    1,
+    0
+   ],
+   "start": {
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.05,
+     0,
+     -0.02
+    ]
+   },
+   "steg": [],
+   "bekvam": 0.25
+  }
  },
  "älg": {
   "ord": "älg",
@@ -193,20 +340,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "spret",
-  "rikt": "upp",
-  "vrid": "vänster",
-  "V": {
-   "form": "spret",
-   "rikt": "upp",
-   "vrid": "vänster",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
-  },
+  "rikt": [
+   -0.05,
+   1,
+   0.05
+  ],
+  "vrid": [
+   0.85,
+   0,
+   0.4
+  ],
   "start": {
-   "kontakt": "andra"
+   "kontakt": "pannsida",
+   "del": "tumtopp",
+   "flytt": [
+    -0.012,
+    -0.02,
+    0
+   ]
   },
   "steg": [
    {
@@ -214,22 +367,36 @@
     "tid": 0.1
    },
    {
-    "typ": "för",
-    "langd": 0.06,
-    "tid": 0.3,
-    "hall": "fram",
-    "tvahand": "divergera"
+    "typ": "håll",
+    "tid": 0.12
    },
    {
-    "typ": "vrid",
-    "till": "fram",
-    "tid": 0.25
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.27,
+     0.38,
+     -0.09
+    ],
+    "tid": 0.45,
+    "rikt": [
+     -0.12,
+     1,
+     0.05
+    ],
+    "vrid": [
+     0,
+     0,
+     1
+    ]
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ]
+  ],
+  "hander": "båda"
  },
  "räv": {
   "ord": "räv",
@@ -241,11 +408,26 @@
    ]
   },
   "munKalla": "auto",
-  "form": "L",
-  "rikt": "upp",
-  "vrid": "in",
+  "bekvam": 0.25,
+  "form": "tumvinkel",
+  "rikt": [
+   0.3,
+   0.95,
+   0
+  ],
+  "vrid": [
+   0,
+   0,
+   -1
+  ],
   "start": {
-   "lage": "näsa"
+   "kontakt": "näsa",
+   "del": "toppar",
+   "flytt": [
+    0,
+    -0.02,
+    0.015
+   ]
   },
   "steg": [
    {
@@ -253,19 +435,34 @@
     "tid": 0.1
    },
    {
-    "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "hall": "fram"
+    "typ": "håll",
+    "tid": 0.08
    },
    {
-    "typ": "form",
-    "till": "A",
-    "tid": 0.2
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "knogar",
+    "flytt": [
+     -0.17,
+     0.29,
+     0.03
+    ],
+    "tid": 0.42,
+    "rikt": [
+     0.1,
+     0.95,
+     0.25
+    ],
+    "vrid": [
+     0.15,
+     0.25,
+     -1
+    ],
+    "form": "A"
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ]
  },
@@ -280,11 +477,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "S",
-  "rikt": "upp",
-  "vrid": "in",
+  "rikt": [
+   0.3,
+   0.95,
+   0
+  ],
+  "vrid": [
+   0,
+   0,
+   -1
+  ],
   "start": {
-   "kontakt": "mun"
+   "kontakt": "mun",
+   "del": "toppar",
+   "flytt": [
+    0,
+    0,
+    0.045
+   ]
   },
   "steg": [
    {
@@ -296,21 +508,43 @@
     "n": 2,
     "steg": [
      {
-      "typ": "för",
-      "hall": "fram",
-      "langd": 0.04,
-      "tid": 0.15
+      "typ": "kontakt",
+      "kontakt": "mun",
+      "tid": 0.15,
+      "del": "toppar",
+      "flytt": [
+       0,
+       0,
+       0.012
+      ]
      },
      {
       "typ": "kontakt",
       "kontakt": "mun",
-      "tid": 0.15
+      "tid": 0.15,
+      "del": "toppar",
+      "flytt": [
+       0,
+       -0.01,
+       0.045
+      ]
      }
     ]
    },
    {
+    "typ": "kontakt",
+    "kontakt": "mun",
+    "tid": 0.15,
+    "del": "toppar",
+    "flytt": [
+     0,
+     0,
+     0.012
+    ]
+   },
+   {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ]
  },
@@ -325,11 +559,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "S",
-  "rikt": "upp",
-  "vrid": "vänster",
+  "rikt": [
+   0.35,
+   0.93,
+   0
+  ],
+  "vrid": [
+   0.9,
+   -0.3,
+   -0.3
+  ],
   "start": {
-   "kontakt": "näsa"
+   "kontakt": "näsa",
+   "del": "grepp",
+   "flytt": [
+    -0.01,
+    0,
+    0.02
+   ]
   },
   "steg": [
    {
@@ -337,32 +586,54 @@
     "tid": 0.1
    },
    {
-    "typ": "för",
-    "langd": 0.06,
-    "tid": 0.3,
-    "hall": "ned"
+    "typ": "håll",
+    "tid": 0.1
    },
    {
-    "typ": "slå",
-    "hall": "fram",
-    "grader": 40,
-    "tid": 0.22
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.03,
+     0.09,
+     0
+    ],
+    "tid": 0.55,
+    "rikt": [
+     0.5,
+     0.05,
+     0.85
+    ],
+    "vrid": [
+     0.85,
+     -0.1,
+     -0.5
+    ]
    },
    {
-    "typ": "för",
-    "langd": 0.06,
-    "tid": 0.3,
-    "hall": "fram"
-   },
-   {
-    "typ": "slå",
-    "hall": "upp",
-    "grader": 40,
-    "tid": 0.22
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.08,
+     0.11,
+     0.08
+    ],
+    "tid": 0.32,
+    "rikt": [
+     0.25,
+     0.6,
+     0.75
+    ],
+    "vrid": [
+     0.95,
+     -0.1,
+     -0.25
+    ]
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ]
  },
@@ -376,12 +647,31 @@
    ]
   },
   "munKalla": "auto",
+  "variant": {
+   "regel": "vanligast",
+   "varfor": "Den andra varianten är märkt som mindre vanlig och ålderdomlig.",
+   "granskad": false
+  },
+  "bekvam": 0.25,
   "form": "S",
-  "rikt": "vänster",
-  "vrid": "in",
+  "rikt": [
+   0.85,
+   0.5,
+   0.1
+  ],
+  "vrid": [
+   0,
+   0,
+   -1
+  ],
   "start": {
    "kontakt": "haka",
-   "lyft": 0.04
+   "del": "grepp",
+   "flytt": [
+    0,
+    -0.01,
+    0.01
+   ]
   },
   "steg": [
    {
@@ -389,31 +679,36 @@
     "tid": 0.1
    },
    {
-    "typ": "för",
-    "langd": 0.06,
-    "tid": 0.3,
-    "hall": "ned"
+    "typ": "håll",
+    "tid": 0.08
    },
    {
-    "typ": "vrid",
-    "till": "ned",
-    "tid": 0.25
-   },
-   {
-    "typ": "form",
-    "till": "knuten",
-    "tid": 0.2
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "knogar",
+    "flytt": [
+     -0.01,
+     0.15,
+     -0.05
+    ],
+    "tid": 0.4,
+    "form": "knuten",
+    "rikt": [
+     0.85,
+     0.35,
+     0.4
+    ],
+    "vrid": [
+     0.2,
+     -0.9,
+     0.2
+    ]
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ],
-  "variant": {
-   "regel": "vanligast",
-   "varfor": "Den andra varianten är märkt som mindre vanlig och ålderdomlig.",
-   "granskad": false
-  }
+  ]
  },
  "myra": {
   "ord": "myra",
@@ -426,20 +721,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "klo",
-  "rikt": "fram",
-  "vrid": "ned",
-  "V": {
-   "form": "klo",
-   "rikt": "fram",
-   "vrid": "ned",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
-  },
+  "rikt": [
+   0.25,
+   -0.1,
+   0.95
+  ],
+  "vrid": [
+   0,
+   -1,
+   0
+  ],
   "start": {
-   "lage": "neutralmitt"
+   "kontakt": "neutralmitt",
+   "del": "flata",
+   "flytt": [
+    -0.11,
+    0.07,
+    -0.07
+   ]
   },
   "steg": [
    {
@@ -448,16 +749,18 @@
    },
    {
     "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
     "hall": "fram",
-    "fingrar": "spela"
+    "langd": 0.12,
+    "tid": 0.9,
+    "fingrar": "spela",
+    "takt": 4
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ]
+  ],
+  "hander": "båda"
  },
  "får": {
   "ord": "får",
@@ -469,12 +772,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "spret",
-  "rikt": "vänster",
-  "vrid": "in",
+  "rikt": [
+   0.95,
+   0.2,
+   0.05
+  ],
+  "vrid": [
+   0,
+   0,
+   -1
+  ],
   "start": {
    "kontakt": "bröst",
-   "lyft": 0.04
+   "del": "flata",
+   "flytt": [
+    -0.08,
+    0.03,
+    0.012
+   ]
   },
   "steg": [
    {
@@ -483,17 +800,19 @@
    },
    {
     "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
     "hall": [
-     "upp",
-     "vänster"
+     1,
+     -0.12,
+     0.1
     ],
-    "fingrar": "spela"
+    "langd": 0.09,
+    "tid": 0.9,
+    "fingrar": "spela",
+    "takt": 3
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ]
  },
@@ -507,20 +826,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "klo",
-  "rikt": "vänster",
-  "vrid": "in",
-  "V": {
-   "form": "klo",
-   "rikt": "vänster",
-   "vrid": "in",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
-  },
+  "rikt": [
+   0.9,
+   0.4,
+   0
+  ],
+  "vrid": [
+   0,
+   0,
+   -1
+  ],
   "start": {
-   "kontakt": "andra"
+   "kontakt": "bröstsida",
+   "del": "toppar",
+   "flytt": [
+    0.06,
+    0.02,
+    0.014
+   ]
   },
   "steg": [
    {
@@ -528,28 +853,35 @@
     "tid": 0.1
    },
    {
-    "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "tvahand": "divergera"
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "hall": "höger",
+      "langd": 0.07,
+      "tid": 0.22
+     },
+     {
+      "typ": "för",
+      "hall": "vänster",
+      "langd": 0.07,
+      "tid": 0.2
+     }
+    ]
    },
    {
     "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "tvahand": "konvergera"
-   },
-   {
-    "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "tvahand": "divergera"
+    "hall": "höger",
+    "langd": 0.07,
+    "tid": 0.22
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ]
+  ],
+  "hander": "båda"
  },
  "giraff": {
   "ord": "giraff",
@@ -562,11 +894,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "matt",
-  "rikt": "vänster",
-  "vrid": "in",
+  "rikt": [
+   0.95,
+   0.3,
+   0
+  ],
+  "vrid": [
+   0,
+   0,
+   -1
+  ],
   "start": {
-   "lage": "näsa"
+   "kontakt": "neutralmitt",
+   "del": "grepp",
+   "flytt": [
+    0,
+    0.26,
+    -0.08
+   ]
   },
   "steg": [
    {
@@ -575,13 +922,17 @@
    },
    {
     "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "hall": "upp"
+    "hall": [
+     -0.35,
+     1,
+     0
+    ],
+    "langd": 0.23,
+    "tid": 0.6
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ]
  },
@@ -596,20 +947,27 @@
    ]
   },
   "munKalla": "auto",
-  "form": "flat",
-  "rikt": "vänster",
-  "vrid": "in",
-  "V": {
-   "form": "flat",
-   "rikt": "vänster",
-   "vrid": "in",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
-  },
+  "bekvam": 0.25,
+  "form": "flattum",
+  "rikt": [
+   0.85,
+   0.45,
+   0.15
+  ],
+  "vrid": [
+   0,
+   0,
+   -1
+  ],
   "start": {
-   "lage": "neutralmitt"
+   "kontakt": "andra",
+   "andraDel": "rygg",
+   "del": "flata",
+   "flytt": [
+    0,
+    0,
+    0.012
+   ]
   },
   "steg": [
    {
@@ -617,27 +975,100 @@
     "tid": 0.1
    },
    {
-    "typ": "för",
-    "langd": 0.06,
-    "tid": 0.3,
-    "hall": "upp"
+    "typ": "kontakt",
+    "kontakt": "andra",
+    "tid": 0.4,
+    "andraDel": "rygg",
+    "del": "flata",
+    "flytt": [
+     0,
+     0,
+     0.012
+    ]
    },
    {
-    "typ": "vrid",
-    "till": "upp",
-    "tid": 0.25
-   },
-   {
-    "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "hall": "ned"
+    "typ": "kontakt",
+    "kontakt": "andra",
+    "tid": 0.5,
+    "andraDel": "flata",
+    "del": "rygg",
+    "flytt": [
+     0,
+     0.012,
+     0
+    ],
+    "rikt": [
+     0.9,
+     0.1,
+     0.4
+    ],
+    "vrid": [
+     0,
+     1,
+     -0.1
+    ]
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ]
+  ],
+  "V": {
+   "form": "flattum",
+   "rikt": [
+    0.85,
+    0.45,
+    0.15
+   ],
+   "vrid": [
+    0,
+    0,
+    -1
+   ],
+   "start": {
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     0.01,
+     0.11,
+     -0.07
+    ]
+   },
+   "steg": [
+    {
+     "typ": "håll",
+     "tid": 0.1
+    },
+    {
+     "typ": "för",
+     "hall": "upp",
+     "langd": 0.12,
+     "tid": 0.4
+    },
+    {
+     "typ": "kontakt",
+     "kontakt": "neutralmitt",
+     "del": "flata",
+     "flytt": [
+      0.01,
+      0,
+      -0.02
+     ],
+     "tid": 0.5,
+     "rikt": [
+      0.9,
+      0.1,
+      0.4
+     ],
+     "vrid": [
+      0,
+      1,
+      -0.1
+     ]
+    }
+   ],
+   "bekvam": 0.25
+  }
  },
  "groda": {
   "ord": "groda",
@@ -650,12 +1081,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "flat",
-  "rikt": "vänster",
-  "vrid": "ned",
+  "rikt": [
+   0.97,
+   0.08,
+   0.1
+  ],
+  "vrid": [
+   0,
+   -1,
+   0
+  ],
   "start": {
    "kontakt": "haka",
-   "lyft": 0.04
+   "del": "rygg",
+   "flytt": [
+    0,
+    -0.06,
+    0.02
+   ]
   },
   "steg": [
    {
@@ -667,21 +1112,43 @@
     "n": 2,
     "steg": [
      {
-      "typ": "för",
-      "hall": "fram",
-      "langd": 0.04,
-      "tid": 0.15
+      "typ": "kontakt",
+      "kontakt": "haka",
+      "tid": 0.17,
+      "del": "rygg",
+      "flytt": [
+       0,
+       -0.022,
+       0.015
+      ]
      },
      {
       "typ": "kontakt",
       "kontakt": "haka",
-      "tid": 0.15
+      "tid": 0.17,
+      "del": "rygg",
+      "flytt": [
+       0,
+       -0.06,
+       0.02
+      ]
      }
     ]
    },
    {
+    "typ": "kontakt",
+    "kontakt": "haka",
+    "tid": 0.17,
+    "del": "rygg",
+    "flytt": [
+     0,
+     -0.022,
+     0.015
+    ]
+   },
+   {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ]
  },
@@ -696,11 +1163,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "vinkel",
-  "rikt": "upp",
-  "vrid": "vänster",
+  "rikt": [
+   0.2,
+   0.97,
+   0.05
+  ],
+  "vrid": [
+   0.95,
+   -0.15,
+   -0.2
+  ],
   "start": {
-   "kontakt": "näsa"
+   "kontakt": "näsa",
+   "del": "toppar",
+   "flytt": [
+    -0.04,
+    0.02,
+    0.02
+   ]
   },
   "steg": [
    {
@@ -708,20 +1190,29 @@
     "tid": 0.1
    },
    {
-    "typ": "för",
-    "langd": 0.06,
-    "tid": 0.3,
-    "hall": "vänster"
-   },
-   {
-    "typ": "slå",
-    "hall": "vänster",
-    "grader": 40,
-    "tid": 0.22
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "knogar",
+    "flytt": [
+     -0.02,
+     0.25,
+     -0.07
+    ],
+    "tid": 0.55,
+    "rikt": [
+     0.7,
+     0.7,
+     0.15
+    ],
+    "vrid": [
+     0.65,
+     -0.72,
+     -0.1
+    ]
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ]
  },
@@ -736,11 +1227,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "flat",
-  "rikt": "vänster",
-  "vrid": "in",
+  "rikt": [
+   0.75,
+   0.65,
+   0.2
+  ],
+  "vrid": [
+   0,
+   0,
+   -1
+  ],
   "start": {
-   "lage": "neutral"
+   "kontakt": "neutralmitt",
+   "del": "flata",
+   "flytt": [
+    -0.17,
+    0.17,
+    -0.02
+   ]
   },
   "steg": [
    {
@@ -748,20 +1254,56 @@
     "tid": 0.1
    },
    {
-    "typ": "för",
-    "langd": 0.06,
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.12,
+     0.09,
+     -0.01
+    ],
     "tid": 0.3,
-    "hall": "vänster"
+    "rikt": [
+     0.93,
+     -0.1,
+     0.35
+    ]
    },
    {
-    "typ": "slå",
-    "hall": "upp",
-    "grader": 40,
-    "tid": 0.22
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.06,
+     0.17,
+     -0.02
+    ],
+    "tid": 0.3,
+    "rikt": [
+     0.7,
+     0.7,
+     0.2
+    ]
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     0,
+     0.08,
+     -0.01
+    ],
+    "tid": 0.32,
+    "rikt": [
+     0.93,
+     -0.1,
+     0.35
+    ]
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ]
  },
@@ -776,20 +1318,27 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "klo",
-  "rikt": "fram",
-  "vrid": "ned",
-  "V": {
-   "form": "klo",
-   "rikt": "fram",
-   "vrid": "upp",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
-  },
+  "rikt": [
+   0.6,
+   0.15,
+   0.8
+  ],
+  "vrid": [
+   0,
+   -1,
+   0
+  ],
   "start": {
-   "kontakt": "andra"
+   "kontakt": "andra",
+   "andraDel": "toppar",
+   "del": "toppar",
+   "flytt": [
+    0,
+    0.02,
+    0
+   ]
   },
   "steg": [
    {
@@ -797,22 +1346,66 @@
     "tid": 0.1
    },
    {
-    "typ": "upprepa",
-    "n": 2,
-    "steg": [
-     {
-      "typ": "för",
-      "langd": 0.12,
-      "tid": 0.3,
-      "hall": "upp"
-     }
+    "typ": "för",
+    "hall": [
+     -0.2,
+     1,
+     0
+    ],
+    "langd": 0.15,
+    "tid": 0.26
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "andra",
+    "tid": 0.2,
+    "andraDel": "toppar",
+    "del": "toppar",
+    "flytt": [
+     0,
+     0.02,
+     0
     ]
    },
    {
+    "typ": "för",
+    "hall": [
+     -0.2,
+     1,
+     0
+    ],
+    "langd": 0.15,
+    "tid": 0.26
+   },
+   {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ]
+  ],
+  "V": {
+   "form": "klo",
+   "rikt": [
+    0.6,
+    0.15,
+    0.8
+   ],
+   "vrid": [
+    0,
+    1,
+    0
+   ],
+   "start": {
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.05,
+     -0.03,
+     -0.01
+    ]
+   },
+   "steg": [],
+   "bekvam": 0.25
+  }
  },
  "struts": {
   "ord": "struts",
@@ -825,11 +1418,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "A",
-  "rikt": "upp",
-  "vrid": "vänster",
+  "rikt": [
+   0.1,
+   1,
+   0
+  ],
+  "vrid": [
+   0.95,
+   0,
+   -0.25
+  ],
   "start": {
-   "lage": "neutral"
+   "kontakt": "neutralmitt",
+   "del": "knogar",
+   "flytt": [
+    -0.17,
+    0.27,
+    -0.07
+   ]
   },
   "steg": [
    {
@@ -842,14 +1450,36 @@
     "steg": [
      {
       "typ": "vrid",
-      "till": "fram",
-      "tid": 0.25
+      "till": [
+       0.3,
+       0,
+       0.95
+      ],
+      "tid": 0.2
+     },
+     {
+      "typ": "vrid",
+      "till": [
+       0.95,
+       0,
+       -0.25
+      ],
+      "tid": 0.2
      }
     ]
    },
    {
+    "typ": "vrid",
+    "till": [
+     0.3,
+     0,
+     0.95
+    ],
+    "tid": 0.2
+   },
+   {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ]
  },
@@ -864,11 +1494,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "matt",
-  "rikt": "upp",
-  "vrid": "vänster",
+  "rikt": [
+   0.35,
+   0.93,
+   0
+  ],
+  "vrid": [
+   0.9,
+   -0.35,
+   -0.2
+  ],
   "start": {
-   "kontakt": "näsa"
+   "kontakt": "näsa",
+   "del": "grepp",
+   "flytt": [
+    0,
+    -0.005,
+    0.015
+   ]
   },
   "steg": [
    {
@@ -876,14 +1521,33 @@
     "tid": 0.1
    },
    {
-    "typ": "slå",
-    "hall": "fram",
-    "grader": 40,
-    "tid": 0.22
+    "typ": "håll",
+    "tid": 0.12
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "knogar",
+    "flytt": [
+     -0.06,
+     0.19,
+     0.04
+    ],
+    "tid": 0.42,
+    "rikt": [
+     0.45,
+     0.1,
+     0.9
+    ],
+    "vrid": [
+     0.85,
+     -0.1,
+     -0.4
+    ]
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ]
  },
@@ -898,20 +1562,27 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.35,
   "form": "nyp",
-  "rikt": "fram",
-  "vrid": "ned",
-  "V": {
-   "form": "flat",
-   "rikt": "fram",
-   "vrid": "upp",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
-  },
+  "rikt": [
+   0.7,
+   -0.1,
+   0.7
+  ],
+  "vrid": [
+   0,
+   -1,
+   0
+  ],
   "start": {
-   "kontakt": "andra"
+   "kontakt": "andra",
+   "andraDel": "flata",
+   "del": "grepp",
+   "flytt": [
+    0,
+    0.09,
+    0
+   ]
   },
   "steg": [
    {
@@ -923,23 +1594,72 @@
     "n": 2,
     "steg": [
      {
-      "typ": "för",
-      "hall": "fram",
-      "langd": 0.04,
-      "tid": 0.15
+      "typ": "kontakt",
+      "kontakt": "andra",
+      "tid": 0.17,
+      "andraDel": "flata",
+      "del": "grepp",
+      "flytt": [
+       0,
+       0.015,
+       0
+      ]
      },
      {
       "typ": "kontakt",
       "kontakt": "andra",
-      "tid": 0.15
+      "tid": 0.17,
+      "andraDel": "flata",
+      "del": "grepp",
+      "flytt": [
+       0,
+       0.09,
+       0
+      ]
      }
     ]
    },
    {
+    "typ": "kontakt",
+    "kontakt": "andra",
+    "tid": 0.17,
+    "andraDel": "flata",
+    "del": "grepp",
+    "flytt": [
+     0,
+     0.015,
+     0
+    ]
+   },
+   {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ]
+  ],
+  "V": {
+   "form": "flat",
+   "rikt": [
+    0.65,
+    0.1,
+    0.75
+   ],
+   "vrid": [
+    0,
+    1,
+    0
+   ],
+   "start": {
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.05,
+     0.02,
+     -0.02
+    ]
+   },
+   "steg": [],
+   "bekvam": 0.35
+  }
  },
  "flodhäst": {
   "ord": "flodhäst",
@@ -952,11 +1672,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.45,
   "form": "spret",
-  "rikt": "fram",
-  "vrid": "ned",
+  "rikt": [
+   0.3,
+   -0.05,
+   0.95
+  ],
+  "vrid": [
+   0,
+   -1,
+   0
+  ],
   "start": {
-   "lage": "neutral"
+   "kontakt": "neutralmitt",
+   "del": "flata",
+   "flytt": [
+    -0.18,
+    0.24,
+    -0.07
+   ]
   },
   "steg": [
    {
@@ -964,41 +1699,96 @@
     "tid": 0.1
    },
    {
-    "typ": "upprepa",
-    "n": 2,
-    "steg": [
-     {
-      "typ": "för",
-      "langd": 0.06,
-      "tid": 0.3,
-      "hall": [
-       "fram",
-       "ned"
-      ]
-     },
-     {
-      "typ": "vrid",
-      "till": "vänster",
-      "tid": 0.25
-     },
-     {
-      "typ": "form",
-      "till": "dubbelkrok",
-      "rikt": "upp",
-      "vrid": "fram",
-      "tid": 0.1
-     },
-     {
-      "typ": "slå",
-      "hall": "fram",
-      "grader": 40,
-      "tid": 0.22
-     }
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.16,
+     0.19,
+     -0.03
+    ],
+    "tid": 0.2,
+    "vrid": [
+     0.35,
+     -0.93,
+     0
     ]
    },
    {
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.14,
+     0.15,
+     0
+    ],
+    "tid": 0.2,
+    "vrid": [
+     -0.3,
+     -0.95,
+     0
+    ]
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.12,
+     0.11,
+     0.02
+    ],
+    "tid": 0.2,
+    "vrid": [
+     0.35,
+     -0.93,
+     0
+    ]
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "knogar",
+    "flytt": [
+     -0.12,
+     0.17,
+     -0.01
+    ],
+    "tid": 0.32,
+    "form": "dubbelkrok",
+    "rikt": [
+     0.1,
+     1,
+     0.1
+    ],
+    "vrid": [
+     0,
+     0,
+     1
+    ]
+   },
+   {
+    "typ": "slå",
+    "hall": "fram",
+    "grader": 50,
+    "tid": 0.2
+   },
+   {
+    "typ": "slå",
+    "hall": "upp",
+    "grader": 50,
+    "tid": 0.2
+   },
+   {
+    "typ": "slå",
+    "hall": "fram",
+    "grader": 50,
+    "tid": 0.2
+   },
+   {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ]
  }

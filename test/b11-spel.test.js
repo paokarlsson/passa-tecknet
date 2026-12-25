@@ -5,6 +5,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort, valdSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -72,7 +73,7 @@ async function startaBokstavera({ utanAlfabet = false } = {}) {
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
-  await sida.selectOption('#sort', 'bokstavera');
+  await valjSort(sida, 'bokstavera');
   await sida.click('#starta');
   if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
@@ -84,7 +85,7 @@ const lasRunda = (sida) => sida.evaluate(() => ({
   fraga: { tecken: window.__spel.fraga.tecken, alternativ: window.__spel.fraga.alternativ.slice() },
   knappar: [...document.querySelectorAll('#svar button')].map((b) => ({ text: b.textContent.trim(), id: b.dataset.id })),
   sortText: document.getElementById('poang-sort').textContent,
-  poang: window.__spel.spelare[window.__spel.fraga.spelare].poang,
+  ratt: window.__spel.spelare[window.__spel.fraga.spelare].ratt,
 }));
 
 test('B11: sortvalet har Bokstavera och spelet använder RUNDSORTER.bokstavera', () => {
@@ -98,8 +99,8 @@ test('B11: Bokstavera går att välja och dess beskrivning visas', async (t) => 
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
-  await sida.selectOption('#sort', 'bokstavera');
-  assert.strictEqual(await sida.inputValue('#sort'), 'bokstavera');
+  await valjSort(sida, 'bokstavera');
+  assert.strictEqual(await valdSort(sida), 'bokstavera');
   assert.match(await sida.textContent('#sort-text'), /handalfabetet/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
@@ -124,21 +125,21 @@ test('B11: ett kort spelas till svar utan konsolfel', async (t) => {
   }
   await sida.click(`#svar button[data-id="${r.b.ord}"]`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang + 2);
-  assert.match(await sida.textContent('#aterkoppling'), new RegExp(`Rätt!.*${r.b.ord}.*\\+2 p`));
-  assert.ok(!(await sida.isHidden('#nasta')));
+  assert.strictEqual(efter.ratt, r.ratt + 1);
+  assert.match(await sida.textContent('#smallText'), new RegExp(`Rätt!.*${r.b.ord}`));
+  assert.ok(await sida.isVisible('#passa'), 'S1: rätt svar skickar mobilen vidare');
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
 
-test('B11: fel ord ger ingen poäng och meddelar ordet', async (t) => {
+test('B11: fel ord räknas inte som rätt och meddelar ordet', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaBokstavera();
   const r = await lasRunda(sida);
   const fel = r.knappar.find((k) => k.id !== r.b.ord);
   await sida.click(`#svar button[data-id="${fel.id}"]`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang);
+  assert.strictEqual(efter.ratt, r.ratt);
   assert.match(await sida.textContent('#aterkoppling'), new RegExp(`Fel, det stavades «${r.b.ord}»`));
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Självtest – Passa tecknet</title>
+<meta name="description" content="Testa om du minns tecknen: tio tecken i svenskt teckenspråk (STS) nu och samma tio om en vecka.">
+<meta name="theme-color" content="#7ad3ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design.css">
+<style>
+/* L12: ett tecken i taget, utan svarsalternativ. */
+[hidden]{display:none!important}
+.tillbaka{display:inline-flex;align-items:center;min-height:44px}
+#sjalvtest .knapp{width:100%;min-height:48px;margin:var(--s-2) 0 0}
+#provning{text-align:center}
+#provning h2{margin:0;font-size:var(--t-2)}
+#test-duk{display:block;width:min(100%,max(12rem,calc(100dvh - 24rem)));aspect-ratio:1/1;margin:var(--s-2) auto;background:#fff;border:var(--linje);border-radius:var(--rund);box-sizing:border-box}
+#test-webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund)}
+#fraga{margin:0;font-weight:700}
+#ordet:focus{outline:none}
+#ordet{margin:0;font-size:var(--t-4);font-weight:800;line-height:1.2}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+#rader{list-style:none;margin:0;padding:0;font-size:var(--t-3);font-weight:800}
+</style>
+</head>
+<body>
+<main id="sjalvtest">
+  <header class="titelblock"><h1>Självtest</h1></header>
+  <p><a class="tillbaka" href="./">Tillbaka till spelet</a></p>
+  <p id="laddfel" role="alert" hidden>Tecknen gick inte att läsa in. Ladda om sidan.</p>
+
+  <section id="start" class="kort" aria-labelledby="start-rubrik" hidden>
+    <h2 id="start-rubrik" tabindex="-1">Minns du tecknen?</h2>
+    <ul id="rader" hidden></ul>
+    <p id="start-text"></p>
+    <button type="button" id="borja" class="knapp knapp-primar">Börja</button>
+    <button type="button" id="nytt" class="knapp" hidden>Börja om med nya tecken</button>
+    <p class="hint">Resultatet sparas bara i din webbläsare.</p>
+  </section>
+
+  <section id="provning" class="kort" aria-labelledby="nummer" hidden>
+    <h2 id="nummer" tabindex="-1"></h2>
+    <canvas id="test-duk" role="img" aria-label="Tecknaren visar ett tecken"></canvas>
+    <p id="test-webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så testet går inte att göra här.</p>
+    <p id="fraga">Vad betyder tecknet? Tänk ut svaret.</p>
+    <p id="ordet" tabindex="-1" hidden></p>
+    <div class="par" id="fore">
+      <button type="button" id="igen" class="knapp sekundar">Se igen</button>
+      <button type="button" id="svaret" class="knapp knapp-primar">Visa svaret</button>
+    </div>
+    <div class="par" id="efter" hidden>
+      <button type="button" id="kunde-inte" class="knapp sekundar">Kunde inte</button>
+      <button type="button" id="kunde" class="knapp knapp-primar">Kunde</button>
+    </div>
+  </section>
+</main>
+<footer class="sidfot">
+  <p>Svenskt teckenspråk (STS), inte TAKK. Alla tecken är <span class="utkastmarke">Utkast</span> tills döva granskare har godkänt dem.</p>
+  <nav aria-label="Mer om projektet">
+    <a href="./">Till spelet Passa tecknet</a> ·
+    <a href="./plugg.html">Pluggkort</a> ·
+    <a href="./tycktill.html">Tyck till</a> ·
+    <a href="./om.html">Om Passa tecknet</a>
+  </nav>
+</footer>
+<script src="./larlogg.js"></script>
+<script type="module">
+import { TeckenScen } from '../motor/render3d.js';
+import { Tecken, Kontroll, laddaRecept } from '../motor/index.js';
+
+const L = window.Larlogg;
+const $ = (id) => document.getElementById(id);
+const lugn = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const datum = (ms) => new Date(ms).toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' });
+
+(async function () {
+  let recept, latta;
+  try {
+    recept = (await laddaRecept()).recept;
+    const omfang = await (await fetch('../data/omfang.json')).json();
+    // Tecknen tas ur de tre lägsta nivåerna, som alla spelare möter oavsett vilken nivå de väljer.
+    const niva = new Set(omfang.nivaer.filter((n) => n.niva <= 3).flatMap((n) => n.kategorier || []));
+    latta = omfang.kategorier.filter((k) => niva.has(k.id)).flatMap((k) => k.tecken).filter((id) => recept[id]);
+    if (latta.length < L.ANTAL) latta = Object.keys(recept);
+  } catch (e) { $('laddfel').hidden = false; return; }
+
+  // --- Figuren spelar tecknet en gång och står sedan still. ---
+  const duk = $('test-duk');
+  let scen = null, tl = null, visat = null, t = 0, forra = 0, ritar = false;
+  try { scen = new TeckenScen(duk, {}); } catch (e) { scen = null; }
+  duk.hidden = !scen;
+  $('test-webgl').hidden = !!scen;
+  const steg = (nu) => {
+    t = Math.min(tl.total + 0.35, t + (forra ? Math.min(0.1, (nu - forra) / 1000) : 0));
+    forra = nu;
+    scen.visa(tl, t, { zoom: 0.96, huvudUndan: Kontroll.huvudUndan(recept[visat]) });
+    if (t < tl.total + 0.35 && !document.hidden) requestAnimationFrame(steg); else ritar = false;
+  };
+  function vack() { if (scen && tl && !ritar && !document.hidden) { ritar = true; forra = 0; requestAnimationFrame(steg); } }
+  function spela(id) {
+    visat = id; t = 0;
+    if (!scen) return;
+    tl = Tecken.kompilera(recept[id], { figur: scen.L.figur });
+    vack();
+  }
+  if (scen) {
+    new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w > 0) { scen.storlek(w, w); vack(); } }).observe(duk);
+    document.addEventListener('visibilitychange', vack);
+  }
+
+  // --- Testet ---
+  let test = L.lasTest(), nr = 0, kunde = [];
+  if (test && !test.tecken.every((id) => recept[id])) test = null; // ett tecken har tagits bort ur appen
+
+  function visaStart(fokus) {
+    const lage = L.testLage(test, Date.now());
+    $('provning').hidden = true;
+    $('start').hidden = false;
+    $('start-rubrik').textContent = lage === 'klart' ? 'Så gick det' : lage === 'vanta' ? 'Halvvägs' : lage === 'redo' ? 'Dags för andra gången' : 'Minns du tecknen?';
+    const rader = L.testRader(test);
+    $('rader').replaceChildren(...rader.map((r) => { const li = document.createElement('li'); li.textContent = r; return li; }));
+    $('rader').hidden = !rader.length;
+    $('start-text').textContent = {
+      nytt: 'Du ser tio tecken utan svarsalternativ och säger själv om du kunde dem. Om en vecka gör du samma tio igen. Då ser du vad som har fastnat.',
+      vanta: test ? `Spela och plugga som vanligt. Samma tio tecken kan du göra igen från och med ${datum(L.nastaDag(test))}.` : '',
+      redo: 'Nu kommer samma tio tecken igen. Säg själv om du kunde dem.',
+      klart: 'Det var samma tio tecken båda gångerna.',
+    }[lage];
+    $('borja').hidden = lage === 'vanta' || lage === 'klart' || !scen;
+    $('nytt').hidden = lage !== 'klart' && lage !== 'vanta';
+    if (!scen) $('start-text').textContent = $('test-webgl').textContent;
+    if (fokus) $('start-rubrik').focus();
+  }
+  function visaTecken() {
+    const id = test.tecken[nr];
+    $('nummer').textContent = `Tecken ${nr + 1} av ${test.tecken.length}`;
+    $('fraga').hidden = false;
+    $('ordet').hidden = true;
+    $('fore').hidden = false;
+    $('efter').hidden = true;
+    spela(id);
+    $('nummer').focus({ preventScroll: true });
+  }
+  function borja() {
+    if (L.testLage(test, Date.now()) !== 'redo') test = L.nyttTest(latta);
+    nr = 0; kunde = [];
+    $('start').hidden = true;
+    $('provning').hidden = false;
+    visaTecken();
+    window.scrollTo(0, 0);
+  }
+  function svara(ja) {
+    if (ja) kunde.push(test.tecken[nr]);
+    nr += 1;
+    if (nr < test.tecken.length) { visaTecken(); return; }
+    test.omgangar.push({ tid: Date.now(), kunde });
+    L.sparaTest(undefined, test);
+    visaStart(true);
+  }
+  $('borja').addEventListener('click', borja);
+  $('nytt').addEventListener('click', borja);
+  $('igen').addEventListener('click', () => spela(visat));
+  $('svaret').addEventListener('click', () => {
+    $('fraga').hidden = true;
+    $('ordet').textContent = recept[visat].ord || visat;
+    $('ordet').hidden = false;
+    $('fore').hidden = true;
+    $('efter').hidden = false;
+    if (!lugn) spela(visat);
+    $('ordet').focus({ preventScroll: true }); // inte på Kunde: ett nedtryckt Enter skulle annars räknas som ett svar
+  });
+  $('kunde').addEventListener('click', () => svara(true));
+  $('kunde-inte').addEventListener('click', () => svara(false));
+  visaStart(false);
+  document.body.dataset.klar = 'ja';
+})();
+</script>
+</body>
+</html>

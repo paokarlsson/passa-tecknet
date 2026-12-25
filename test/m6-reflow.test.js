@@ -7,6 +7,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { harSettAlla } = require('./hjalp/plugg.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -70,6 +71,7 @@ const SIDOR = [
 async function oppna(lage, sidaInfo) {
   const ctx = await webblasare.newContext({ viewport: lage.viewport, deviceScaleFactor: lage.deviceScaleFactor, serviceWorkers: 'block' });
   const sida = await ctx.newPage();
+  if (sidaInfo.namn === 'plugg') await harSettAlla(sida);
   await sida.goto(bas + sidaInfo.url);
   if (sidaInfo.url === '/app/index.html') await sida.click('#lage-spel');
   await sida.waitForSelector(sidaInfo.vanta, { timeout: 8000 });
@@ -152,6 +154,7 @@ const OVRIGA = [
   { namn: 'om', url: '/app/om.html', vanta: '#om' },
   { namn: 'svarast', url: '/app/svarast.html', vanta: '#svarast' },
   { namn: 'personer', url: '/app/personer.html', vanta: '#personlista li, #personfel:not([hidden])' },
+  { namn: 'sjalvtest', url: '/app/sjalvtest.html', vanta: '#start:not([hidden])' },
 ];
 
 for (const s of OVRIGA) {

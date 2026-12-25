@@ -5,6 +5,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort, valdSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -57,12 +58,17 @@ after(async () => {
   if (server) await new Promise((r) => server.close(r));
 });
 
-async function nySida() {
+/** L10: sorten kräver granskade munnar. Som standard är alla godkända i testerna. */
+const GRANSKNING = { version: 1, tecken: Object.fromEntries(Object.keys(RECEPT).map((id) => [id,
+  { status: 'godkant', av: 'test', datum: '2026-01-01', kommentar: '', mun: { ok: true, av: 'test', datum: '2026-01-01', kommentar: '' } }])) };
+
+async function nySida({ granskad = true } = {}) {
   const ctx = await webblasare.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   const sida = await ctx.newPage();
   sida.konsolfel = [];
   sida.on('pageerror', (e) => sida.konsolfel.push(String(e)));
   sida.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) sida.konsolfel.push(m.text()); });
+  if (granskad) await sida.route('**/data/granskning.json', (r) => r.fulfill({ json: GRANSKNING }));
   return sida;
 }
 
@@ -72,7 +78,7 @@ async function startaBaraMunnen() {
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
-  await sida.selectOption('#sort', 'baramunnen');
+  await valjSort(sida, 'baramunnen');
   await sida.click('#starta');
   if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
@@ -84,7 +90,7 @@ const lasRunda = (sida) => sida.evaluate(() => ({
   fraga: { tecken: window.__spel.fraga.tecken, alternativ: window.__spel.fraga.alternativ.slice() },
   knappar: [...document.querySelectorAll('#svar button')].map((b) => ({ text: b.textContent.trim(), id: b.dataset.id })),
   sortText: document.getElementById('poang-sort').textContent,
-  poang: window.__spel.spelare[window.__spel.fraga.spelare].poang,
+  ratt: window.__spel.spelare[window.__spel.fraga.spelare].ratt,
 }));
 
 // ---- Utan webbläsare ----
@@ -124,8 +130,8 @@ test('H2: Bara munnen går att välja och dess beskrivning visas', async (t) => 
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   assert.strictEqual(await sida.isDisabled('#sort-baramunnen'), false);
-  await sida.selectOption('#sort', 'baramunnen');
-  assert.strictEqual(await sida.inputValue('#sort'), 'baramunnen');
+  await valjSort(sida, 'baramunnen');
+  assert.strictEqual(await valdSort(sida), 'baramunnen');
   assert.match(await sida.textContent('#sort-text'), /munnen/i);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
@@ -148,6 +154,20 @@ test('H2: valet är avstängt när för få tecken har mun', async (t) => {
   await sida.context().close();
 });
 
+test('L10: valet är dolt med dagens granskningsdata så länge färre än fyra munnar är godkända', async (t) => {
+  if (skal) return t.skip(skal);
+  const data = require('../data/granskning.json');
+  const gar = BaraMunnen.garAttSpela(BaraMunnen.godkanda(RECEPT, data));
+  const sida = await nySida({ granskad: false });
+  await sida.goto(bas + '/app/index.html');
+  await sida.click('#lage-spel');
+  await sida.waitForSelector('#starta');
+  assert.strictEqual(await sida.isDisabled('#sort-baramunnen'), !gar);
+  assert.strictEqual(await sida.evaluate(() => document.getElementById('sort-baramunnen').hidden), !gar);
+  assert.deepStrictEqual(sida.konsolfel, []);
+  await sida.context().close();
+});
+
 test('H2: ett kort ritas som närbild utan händer och svaret rättas', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaBaraMunnen();
@@ -167,21 +187,21 @@ test('H2: ett kort ritas som närbild utan händer och svaret rättas', async (t
   }
   await sida.click(`#svar button[data-id="${r.m.facit}"]`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang + 2);
-  assert.match(await sida.textContent('#aterkoppling'), new RegExp(`Rätt! Munnen sa «${r.m.ord}».*\\+2 p`));
-  assert.ok(!(await sida.isHidden('#nasta')));
+  assert.strictEqual(efter.ratt, r.ratt + 1);
+  assert.match(await sida.textContent('#smallText'), new RegExp(`Rätt! Munnen sa «${r.m.ord}»`));
+  assert.ok(await sida.isVisible('#passa'), 'S1: rätt svar skickar mobilen vidare');
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
 
-test('H2: fel ord ger ingen poäng och meddelar ordet', async (t) => {
+test('H2: fel ord räknas inte som rätt och meddelar ordet', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaBaraMunnen();
   const r = await lasRunda(sida);
   const fel = r.knappar.find((k) => k.id !== r.m.facit);
   await sida.click(`#svar button[data-id="${fel.id}"]`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang);
+  assert.strictEqual(efter.ratt, r.ratt);
   assert.match(await sida.textContent('#aterkoppling'), new RegExp(`Fel, munnen sa «${r.m.ord}»`));
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();

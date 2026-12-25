@@ -27,6 +27,11 @@ export function byggKropp(L) {
   const bal = del(ladaGeo(hb, rb, formaB(0)), tyg, ladaGeo(hb, rb, formaB(KONTUR)));
   bal.position.set(mitt[0], mitt[1], mitt[2]);
   ov.add(bal);
+  // axelpartiet binder ihop halsen med armarna, så att axlarna sluttar mjukt utan skåra
+  for (const s of [-1, 1]) {
+    const [ax, ay, az] = L.figur.axel[s > 0 ? 'V' : 'H'];
+    ov.add(mellan([s * 0.045, ay + 0.02, -0.02], [ax, ay, az], 0.05, 0.0525 * K.armR, tyg, KONTUR));
+  }
   const yta = (x, y) => mitt[2] + formaB(0)([x, y - mitt[1], hb[2]])[2];       // bålens framsida i världen
 
   const hals = kapsel(K.halsR + 0.001, K.halsR - 0.001, 0.11, toon(F.hudSkugga), KONTUR);

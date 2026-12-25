@@ -1,10 +1,10 @@
 /* Inställningar som sparas på mobilen (L8).
  *
- *   Installningar.las(lagring)            -> { fart, vansterhant, tecknare, ljud }
+ *   Installningar.las(lagring)            -> { fart, vansterhant, tecknare, vibration, ljud }
  *   Installningar.spara(lagring, andring) -> de nya inställningarna
  *
- * fart (0,5–1,5, standard 1), vansterhant (bool, standard false) och tecknare (id eller null)
- * sparas som JSON i localStorage under nyckeln 'passa-tecknet:installningar'. Ljudet har
+ * fart (0,5–1,5, standard 1), vansterhant (bool, standard false), tecknare (id eller null) och
+ * vibration (bool, standard true) sparas som JSON i localStorage under nyckeln 'passa-tecknet:installningar'. Ljudet har
  * redan en egen nyckel i app/ljud.js ('passa-tecknet:ljud', 'pa' eller 'av'); den läses och
  * skrivs här i samma format, men nyckeln byts inte.
  *
@@ -19,7 +19,7 @@
   const LJUDNYCKEL = 'passa-tecknet:ljud';
   const FART_MIN = 0.5;
   const FART_MAX = 1.5;
-  const STANDARD = Object.freeze({ fart: 1, vansterhant: false, tecknare: null, ljud: false });
+  const STANDARD = Object.freeze({ fart: 1, vansterhant: false, tecknare: null, vibration: true, ljud: false });
 
   function standardLagring() {
     try { return root.localStorage || null; } catch (e) { return null; }
@@ -48,6 +48,7 @@
       fart: giltigFart(k.fart) ? k.fart : STANDARD.fart,
       vansterhant: typeof k.vansterhant === 'boolean' ? k.vansterhant : STANDARD.vansterhant,
       tecknare: giltigTecknare(k.tecknare) ? k.tecknare : STANDARD.tecknare,
+      vibration: typeof k.vibration === 'boolean' ? k.vibration : STANDARD.vibration,
     };
   }
 
@@ -71,6 +72,7 @@
       fart: 'fart' in a && giltigFart(a.fart) ? a.fart : nu.fart,
       vansterhant: 'vansterhant' in a && typeof a.vansterhant === 'boolean' ? a.vansterhant : nu.vansterhant,
       tecknare: 'tecknare' in a && giltigTecknare(a.tecknare) ? a.tecknare : nu.tecknare,
+      vibration: typeof a.vibration === 'boolean' ? a.vibration : nu.vibration,
     };
     skriv(l, NYCKEL, JSON.stringify(ny));
     let ljud = nu.ljud;

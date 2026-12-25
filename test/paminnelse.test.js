@@ -51,13 +51,17 @@ test('ett kort i framtiden är inte på tur', () => {
   assert.strictEqual(P.antalPaTur(blandat, NU), 1);
 });
 
-test('riktningskort räknas inte: kön i Pluggkort byggs av grundkorten', () => {
+test('L6: ett gammalt riktningskort räknas bara när tecknet saknar kort, som i Pluggkort', () => {
   const lador = sparat([
     { id: 'häst|ord-tecken', lada: 0, nasta: NU - DAG },
     { id: 'häst|teckna', lada: 0, nasta: NU - DAG },
     { id: 'hund', lada: 1, nasta: NU - 1 },
+    { id: 'hund|ord-tecken', lada: 1, nasta: NU - 1 },
+    { id: 'katt', lada: 3, nasta: NU + DAG },
+    { id: 'katt|ord-tecken', lada: 0, nasta: NU - DAG },
   ]);
-  assert.strictEqual(P.antalPaTur(lador, NU), 1);
+  assert.strictEqual(P.antalPaTur(lador, NU), 2, 'häst och hund');
+  assert.strictEqual(Pluggkort.paTur(PluggSkarm.tolkaSparat(lador).lador, NU).length, 2);
 });
 
 test('samma regel som Pluggkort.paTur på det som tolkaSparat läser', () => {
@@ -75,8 +79,8 @@ test('samma regel som Pluggkort.paTur på det som tolkaSparat läser', () => {
 
 test('etiketten', () => {
   assert.strictEqual(P.etikett(0), '');
-  assert.strictEqual(P.etikett(1), '1 kort på tur');
-  assert.strictEqual(P.etikett(3), '3 kort på tur');
+  assert.strictEqual(P.etikett(1), '1 kort att repetera');
+  assert.strictEqual(P.etikett(3), '3 kort att repetera');
   assert.strictEqual(P.etikett(-1), '');
   assert.strictEqual(P.etikett(NaN), '');
 });

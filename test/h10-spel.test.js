@@ -5,6 +5,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort, valdSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -70,6 +71,16 @@ async function nySida() {
   return sida;
 }
 
+/** U12: sorten är dold tills den är lagad. Testet öppnar valet så att koden fortsätter att prövas. */
+async function oppnaPussla(sida) {
+  assert.ok(await sida.evaluate(() => {
+    const o = document.getElementById('sort-pussla');
+    const dold = o.hidden && o.disabled;
+    o.hidden = false; o.disabled = false;
+    return dold;
+  }), 'Pussla meningen är dold');
+}
+
 async function startaPussla({ utanMeningar = false } = {}) {
   const sida = await nySida();
   if (utanMeningar) await sida.route('**/data/meningar.json', (r) => r.fulfill({ status: 404, body: '' }));
@@ -77,7 +88,8 @@ async function startaPussla({ utanMeningar = false } = {}) {
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
-  await sida.selectOption('#sort', 'pussla');
+  await oppnaPussla(sida);
+  await valjSort(sida, 'pussla');
   await sida.click('#starta');
   if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
@@ -88,7 +100,7 @@ const lasRunda = (sida) => sida.evaluate(() => ({
   p: window.__pussla,
   fraga: { tecken: window.__spel.fraga.tecken, alternativ: window.__spel.fraga.alternativ.slice() },
   sortText: document.getElementById('poang-sort').textContent,
-  poang: window.__spel.spelare[window.__spel.fraga.spelare].poang,
+  ratt: window.__spel.spelare[window.__spel.fraga.spelare].ratt,
 }));
 
 /** Index i blandad för rätt ordning (lika tecken tas i tur och ordning). */
@@ -152,7 +164,6 @@ test('H10: en pusselrunda rättas med S.svara och registreras inte i statistiken
     f.pussla = { mening: 'x', blandad: ['b', 'a'] };
     const res = S.svara(spel, 'pussla-fel');
     assert.strictEqual(res.ratt, false);
-    assert.strictEqual(res.poang, 0);
     assert.deepStrictEqual(lagrat, []);
   } finally {
     if (tidigare === undefined) delete globalThis.Statistik; else globalThis.Statistik = tidigare;
@@ -165,14 +176,15 @@ test('H10: Pussla meningen går att välja och dess beskrivning visas', async (t
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
-  await sida.selectOption('#sort', 'pussla');
-  assert.strictEqual(await sida.inputValue('#sort'), 'pussla');
+  await oppnaPussla(sida);
+  await valjSort(sida, 'pussla');
+  assert.strictEqual(await valdSort(sida), 'pussla');
   assert.match(await sida.textContent('#sort-text'), /rätt ordning/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
 
-test('H10: rätt ordning med tangentbordet ger poäng', async (t) => {
+test('H10: rätt ordning med tangentbordet räknas', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaPussla();
   const r = await lasRunda(sida);
@@ -187,13 +199,13 @@ test('H10: rätt ordning med tangentbordet ger poäng', async (t) => {
   await sida.focus('#pussel-kolla');
   await sida.keyboard.press('Enter');
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang + 2);
-  assert.match(await sida.textContent('#aterkoppling'), /Rätt ordning! \+2 p/);
+  assert.strictEqual(efter.ratt, r.ratt + 1);
+  assert.match(await sida.textContent('#smallText'), /Rätt ordning!/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
 
-test('H10: fel ordning ger ingen poäng och visar rätt ordning; Ångra tar bort sista', async (t) => {
+test('H10: fel ordning räknas inte som rätt och visar rätt ordning; Ångra tar bort sista', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaPussla();
   const r = await lasRunda(sida);
@@ -204,7 +216,7 @@ test('H10: fel ordning ger ingen poäng och visar rätt ordning; Ångra tar bort
   for (let i = 0; i < r.p.blandad.length; i++) await sida.click(`#pussel-bitar button[data-pussla="${i}"]`);
   await sida.click('#pussel-kolla');
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang);
+  assert.strictEqual(efter.ratt, r.ratt);
   assert.match(await sida.textContent('#aterkoppling'), /Fel ordning, rätt är «/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();

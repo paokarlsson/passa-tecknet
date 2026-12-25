@@ -5,6 +5,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort, valdSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -77,7 +78,7 @@ async function startaFraga({ utanMeningar = false } = {}) {
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
-  await sida.selectOption('#sort', 'fragaellerinte');
+  await valjSort(sida, 'fragaellerinte');
   await sida.click('#starta');
   if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
@@ -89,7 +90,7 @@ const lasRunda = (sida) => sida.evaluate(() => ({
   fraga: { tecken: window.__spel.fraga.tecken, alternativ: window.__spel.fraga.alternativ.slice() },
   knappar: [...document.querySelectorAll('#svar button')].map((b) => ({ text: b.textContent.trim(), id: b.dataset.id })),
   sortText: document.getElementById('poang-sort').textContent,
-  poang: window.__spel.spelare[window.__spel.fraga.spelare].poang,
+  ratt: window.__spel.spelare[window.__spel.fraga.spelare].ratt,
 }));
 
 test('H9: sorten är registrerad i app/sorter.js och går att välja i app/index.html', () => {
@@ -102,8 +103,17 @@ test('H9: sorten är registrerad i app/sorter.js och går att välja i app/index
   assert.strictEqual(s.valj, Sorter.fragaEllerInte);
 });
 
+test('L10: påståenden med lyfta ögonbryn blir aldrig en runda', () => {
+  assert.ok(MENINGAR.meningar.some((m) => m.id === 'jag-glad' && m.ansikte.some((s) => s.lage === FragaEllerInte.FRAGELAGE)),
+    'förutsättning: "Jag är glad." har lyfta ögonbryn');
+  for (let i = 0; i < 200; i++) {
+    const r = Sorter.fragaEllerInte(MENINGAR, foljd(i / 200, 0.1));
+    assert.match(MENINGAR.meningar.find((m) => m.id === r.original).svenska, /\?$/, r.original);
+  }
+});
+
 test('H9: valj tar en frågemening ur data/meningar.json och tecknar den med eller utan frågeansikte', () => {
-  const fragor = MENINGAR.meningar.filter((m) => (m.ansikte || []).some((s) => s.lage === FragaEllerInte.FRAGELAGE));
+  const fragor = MENINGAR.meningar.filter((m) => /\?$/.test(m.svenska) && (m.ansikte || []).some((s) => s.lage === FragaEllerInte.FRAGELAGE));
   assert.ok(fragor.length > 0, 'data/meningar.json har ja/nej-frågor');
   // Första värdet väljer meningen, andra lottar fråga (< 0.5) eller inte.
   const ja = Sorter.fragaEllerInte(MENINGAR, foljd(0, 0.1));
@@ -162,14 +172,14 @@ test('H9: Fråga eller inte? går att välja och dess beskrivning visas', async 
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
-  await sida.selectOption('#sort', 'fragaellerinte');
-  assert.strictEqual(await sida.inputValue('#sort'), 'fragaellerinte');
+  await valjSort(sida, 'fragaellerinte');
+  assert.strictEqual(await valdSort(sida), 'fragaellerinte');
   assert.match(await sida.textContent('#sort-text'), /Svara ja om det är en fråga/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
 
-test('H9: en runda visar en mening, ja/nej-knappar och rätt svar ger poäng', async (t) => {
+test('H9: en runda visar en mening, ja/nej-knappar och rätt svar räknas', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaFraga();
   const r = await lasRunda(sida);
@@ -190,23 +200,22 @@ test('H9: en runda visar en mening, ja/nej-knappar och rätt svar ger poäng', a
   }
   await sida.click(`#svar button[data-id="${r.fraga.tecken}"]`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang + 2);
-  const besked = await sida.textContent('#aterkoppling');
+  assert.strictEqual(efter.ratt, r.ratt + 1);
+  const besked = await sida.textContent('#smallText');
   assert.match(besked, /Rätt!/);
-  assert.match(besked, /\+2 p/);
   assert.ok(besked.includes(original.svenska), besked);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
 
-test('H9: fel svar ger ingen poäng och säger om det var en fråga', async (t) => {
+test('H9: fel svar räknas inte som rätt och säger om det var en fråga', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaFraga();
   const r = await lasRunda(sida);
   const fel = r.fraga.tecken === 'fraga-ja' ? 'fraga-nej' : 'fraga-ja';
   await sida.click(`#svar button[data-id="${fel}"]`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang);
+  assert.strictEqual(efter.ratt, r.ratt);
   const besked = await sida.textContent('#aterkoppling');
   assert.match(besked, r.fe.fraga ? /Fel\. Det var en fråga/ : /Fel\. Det var ingen fråga/);
   assert.deepStrictEqual(sida.konsolfel, []);
@@ -221,7 +230,7 @@ test('H9: utan meningar blir rundan vanlig', async (t) => {
   assert.strictEqual(r.sortText, '');
   await sida.click(`#svar button[data-id="${r.fraga.tecken}"]`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang + 2);
+  assert.strictEqual(efter.ratt, r.ratt + 1);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });

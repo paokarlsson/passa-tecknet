@@ -4,6 +4,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { harSettAlla } = require('./hjalp/plugg.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -69,7 +70,7 @@ test('K-0115: vid laddning är formuläret dolt och korten syns', async (t) => {
   await sida.goto(bas + '/app/index.html');
   await sida.waitForSelector('#lage-spel:visible');
   for (const sel of ['#lage-spel', '#om-lank', '.lageskort.plugg']) assert.ok(await sida.isVisible(sel), `${sel} ska synas`);
-  for (const sel of ['#spelare-rubrik', '#sort', '#starta', '#namnlista', '.ingress']) assert.ok(await sida.isHidden(sel), `${sel} ska vara dolt`);
+  for (const sel of ['#spelare-rubrik', '#sort', '#starta', '#namnlista', '#ingress-bomb']) assert.ok(await sida.isHidden(sel), `${sel} ska vara dolt`);
   assert.strictEqual(await sida.getAttribute('#spelinstallning', 'hidden') !== null, true);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
@@ -97,7 +98,7 @@ test('K-0115: Passa tecknet visar formuläret och ger rubriken fokus', async (t)
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta:visible');
-  for (const sel of ['#spelare-rubrik', '#sort', '#starta', '#tillbaka-start', '.ingress']) assert.ok(await sida.isVisible(sel), `${sel} ska synas`);
+  for (const sel of ['#spelare-rubrik', '#sort', '#starta', '#tillbaka-start', '#ingress-bomb']) assert.ok(await sida.isVisible(sel), `${sel} ska synas`);
   for (const sel of ['#lage-spel', '.lageskort.plugg']) assert.ok(await sida.isHidden(sel), `${sel} ska vara dolt`);
   assert.strictEqual(await fokus(sida), 'spelare-rubrik');
   assert.deepStrictEqual(sida.konsolfel, []);
@@ -135,7 +136,8 @@ test('Tillbakapilen ligger uppe till vänster i båda vyerna och leder till star
       const rubrik = await sida.locator('h1').boundingBox();
       assert.ok(ruta.x < 32 && ruta.y < 32, `${vy} ${bredd}: pilen ska ligga i vänstra hörnet (${ruta.x}, ${ruta.y})`);
       assert.ok(ruta.width >= 44 && ruta.height >= 44, `${vy} ${bredd}: pilen ska vara lätt att träffa`);
-      assert.ok(ruta.y + ruta.height <= rubrik.y, `${vy} ${bredd}: pilen ska inte täcka rubriken`);
+      // Rubriken står under pilen (spelet) eller bredvid den (Pluggkort, U16).
+      assert.ok(ruta.y + ruta.height <= rubrik.y || ruta.x + ruta.width <= rubrik.x, `${vy} ${bredd}: pilen ska inte täcka rubriken`);
       await pil.click();
       await sida.waitForSelector('#lage-spel:visible');
     }
@@ -147,6 +149,7 @@ test('Tillbakapilen ligger uppe till vänster i båda vyerna och leder till star
 test('Tillbakapilen är dold under en omgång i Pluggkort', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida();
+  await harSettAlla(sida);
   await sida.goto(bas + '/app/plugg.html');
   await sida.waitForSelector('#borja:not([disabled])');
   await sida.click('#borja');

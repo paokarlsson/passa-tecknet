@@ -4,10 +4,11 @@
  *
  * Riktningar:
  *   'tecken-ord'  kortet visar tecknet och frågar efter ordet (som förut).
- *   'ord-tecken'  kortet visar ordet och du väljer bland fyra tecken.
+ *   'ord-tecken'  kortet frågar vem som säger ordet och du väljer bland fyra personer med var sitt tecken.
+ *   fraga(riktning, ord) -> frågan. I 'ord-tecken' står ordet i frågan: 'Vem säger ”hej”?'.
  *
- * Varje riktning har en egen låda i lådschemat (I1, app/kort.js). Därför sparas korten
- * under en kortnyckel per tecken och riktning:
+ * Båda riktningarna hör till samma kort i lådschemat (L6). Förr hade ord-tecken ett eget kort, och nycklarna
+ * nedan läser sådana gamla kort (PluggSkarm.tolkaSparat gör om dem):
  *   nyckel(id, 'tecken-ord') -> 'id'              (bakåtkompatibelt med sparade lådor)
  *   nyckel(id, 'ord-tecken') -> 'id|ord-tecken'
  *   tolkaNyckel(n)           -> { id, riktning }. Äldre nycklar utan riktning blir 'tecken-ord'.
@@ -38,7 +39,7 @@
 
   const FRAGOR = Object.freeze({
     [TECKEN_ORD]: 'Vilket ord är tecknet?',
-    [ORD_TECKEN]: 'Vilket tecken betyder ordet?',
+    [ORD_TECKEN]: 'Vem säger ordet?',
   });
 
   function giltig(riktning) {
@@ -69,9 +70,11 @@
     return RIKTNINGAR[i % RIKTNINGAR.length];
   }
 
-  /** Frågan i klartext för en riktning. */
-  function fraga(riktning) {
-    return FRAGOR[giltig(riktning)];
+  /** Frågan i klartext för en riktning. Med ord bakas ordet in i frågan i 'ord-tecken'. */
+  function fraga(riktning, ord) {
+    const r = giltig(riktning);
+    if (r === ORD_TECKEN && typeof ord === 'string' && ord.trim()) return `Vem säger ”${ord.trim()}”?`;
+    return FRAGOR[r];
   }
 
   /** Ett heltal i [0, n) ur slump (som ger [0, 1)). */

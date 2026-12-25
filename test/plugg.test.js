@@ -20,40 +20,36 @@ const TECKEN = [
   { id: 'ccc', kategori: 'farger' },
 ];
 
-test('utan lådor är alla tecken nya', () => {
-  assert.deepStrictEqual(P.raknaPerKategori(TECKEN, [], NU), {
-    djur: { sitter: 0, paTur: 0, nya: 2 },
-    farger: { sitter: 0, paTur: 0, nya: 1 },
-  });
+test('utan lådor kan man inga tecken', () => {
+  assert.deepStrictEqual(P.raknaPerKategori(TECKEN, []), { djur: { kan: 0, antal: 2 }, farger: { kan: 0, antal: 1 } });
 });
 
-test('ett kort i låda 2 som inte förfallit sitter, ett nytt kort i låda 0 är på tur', () => {
-  // aaa svarades rätt två gånger i går: låda 2, på tur om två dagar från i går.
-  const aaa = { id: 'aaa', lada: 2, nasta: K.forfaller(2, NU - DAG) };
-  const ccc = K.nyttKort('ccc', NU - 1000); // låda 0: på tur direkt
-  const r = P.raknaPerKategori(TECKEN, [aaa, ccc], NU);
-  assert.deepStrictEqual(r, {
-    djur: { sitter: 1, paTur: 0, nya: 1 },
-    farger: { sitter: 0, paTur: 1, nya: 0 },
-  });
+test('U17: man kan ett tecken från låda 2, oavsett om det är dags att repetera, och lådorna får vara en karta', () => {
+  const lada = (n, nasta = NU + DAG) => ({ aaa: { id: 'aaa', lada: n, nasta } });
+  assert.strictEqual(P.raknaPerKategori(TECKEN, lada(0)).djur.kan, 0);
+  assert.strictEqual(P.raknaPerKategori(TECKEN, lada(1)).djur.kan, 0);
+  assert.strictEqual(P.raknaPerKategori(TECKEN, lada(2)).djur.kan, 1);
+  assert.strictEqual(P.raknaPerKategori(TECKEN, lada(2, NU - DAG)).djur.kan, 1, 'att kortet ska repeteras ändrar inte talet');
+  assert.strictEqual(P.raknaPerKategori(TECKEN, Object.values(lada(2))).djur.kan, 1);
 });
 
-test('ett kort som förfaller just nu är på tur, och lådorna får vara en karta', () => {
-  const kort = { id: 'bbb', lada: 3, nasta: NU };
-  assert.deepStrictEqual(P.raknaPerKategori(TECKEN, { bbb: kort }, NU).djur, { sitter: 0, paTur: 1, nya: 1 });
-  // En millisekund tidigare sitter det.
-  assert.deepStrictEqual(P.raknaPerKategori(TECKEN, { bbb: kort }, NU - 1).djur, { sitter: 1, paTur: 0, nya: 1 });
+test('U17: ämnenas tal blir tillsammans samma tal som överst, och kort för okända tecken räknas inte', () => {
+  const lador = [
+    { id: 'aaa', lada: 2, nasta: NU }, { id: 'bbb', lada: 1, nasta: NU }, { id: 'bbb|ord-tecken', lada: 4, nasta: NU },
+    { id: 'ccc', lada: 6, nasta: NU }, { id: 'okant', lada: 5, nasta: NU },
+  ];
+  const r = Object.values(P.raknaPerKategori(TECKEN, lador));
+  assert.strictEqual(r.reduce((n, v) => n + v.kan, 0), P.antalKan(lador, TECKEN));
+  assert.strictEqual(P.antalKan(lador, TECKEN), 2);
+  assert.strictEqual(r.reduce((n, v) => n + v.antal, 0), TECKEN.length);
 });
 
-test('kort för tecken som inte finns räknas inte, summan per kategori är antalet tecken', () => {
-  const r = P.raknaPerKategori(TECKEN, [{ id: 'okant', lada: 1, nasta: NU + DAG }], NU);
-  for (const [kat, v] of Object.entries(r)) {
-    assert.strictEqual(v.sitter + v.paTur + v.nya, TECKEN.filter((t) => t.kategori === kat).length);
-  }
-});
-
-test('kategoriEtikett ger texten Kategori – X sitter, Y på tur, Z nya', () => {
-  assert.strictEqual(P.kategoriEtikett('Djur', { sitter: 1, paTur: 2, nya: 3 }), 'Djur – 1 sitter, 2 på tur, 3 nya');
+test('U17: omgangText säger vad omgången innehåller', () => {
+  assert.strictEqual(P.omgangText({ rep: 7, nya: 100 }), '7 kort att repetera, sedan nya tecken.');
+  assert.strictEqual(P.omgangText({ rep: 32, nya: 100 }), '32 kort att repetera. Du får 20 i taget.');
+  assert.strictEqual(P.omgangText({ rep: 4, nya: 0 }), '4 kort att repetera.');
+  assert.strictEqual(P.omgangText({ rep: 0, nya: 215 }), 'Nya tecken, 20 kort i taget.');
+  assert.strictEqual(P.omgangText({ rep: 0, nya: 0 }), 'Inget att repetera just nu. Du får de tecken du kan sämst.');
 });
 
 test('teckenMedKategori tar kategorin ur omfang.json och ger övrigt annars', () => {
@@ -163,7 +159,7 @@ test('kortForTecken ger nya kort för nya tecken och uppdateraLador sparar utan 
   ]);
   const svarat = K.svara(kort[1], true, NU);
   const lador = P.uppdateraLador([aaa], svarat);
-  assert.deepStrictEqual(lador, [aaa, { id: 'bbb', lada: 1, nasta: NU + DAG }]);
+  assert.deepStrictEqual(lador, [aaa, { id: 'bbb', lada: 1, nasta: NU }]);
   // Ett kort som redan finns ersätts.
   assert.strictEqual(P.uppdateraLador(lador, K.svara(kort[0], false, NU)).filter((k) => k.id === 'aaa').length, 1);
   // Det sparade går fram och tillbaka.
@@ -172,8 +168,8 @@ test('kortForTecken ger nya kort för nya tecken och uppdateraLador sparar utan 
 
 // --- I4: teckenkategorierna är pluggets ämnen ---
 // A5:s kategorilista (docs/backlogg.csv, A5) i den ordning den står där.
-const A5 = ['Räddning', 'Pekningar och personer', 'Frågor', 'Ja och nej', 'Känslor', 'Familj', 'Mat och fika',
-  'Tid', 'Siffror', 'Färger', 'Djur', 'Hemma, skola och jobb', 'Resa och väder', 'Vardagsverb', 'Beskrivande ord'];
+const A5 = ['Hälsa och be om hjälp', 'Jag, du och andra', 'Frågor och svar', 'Känslor', 'Familj', 'Mat och fika',
+  'Tid', 'Siffror', 'Färger', 'Djur', 'Hemma, skola och jobb', 'Resa, väder och natur', 'Saker man gör', 'Beskrivande ord'];
 
 test('I4: kategorierna i omfang.json är A5:s lista i A5:s ordning', () => {
   const omfang = require('../data/omfang.json');
@@ -224,27 +220,6 @@ test('I4: amnen visar inte tomma ämnen, lägger okända kategorier sist och öv
 });
 
 // --- I7: samma tecken kommer inte två gånger i rad. ---
-test('I7 spridNya: [a,a,b] blir [a,b,a], [a,a] lämnas orörd', () => {
-  assert.deepStrictEqual(P.spridNya(['a', 'a', 'b']), ['a', 'b', 'a']);
-  assert.deepStrictEqual(P.spridNya(['a', 'a']), ['a', 'a']);
-  assert.deepStrictEqual(P.spridNya([]), []);
-  assert.deepStrictEqual(P.spridNya(undefined), []);
-});
-
-test('I7 spridNya: riktningssuffix räknas som samma tecken, och kön ändras inte på plats', () => {
-  const ko = ['a', 'a|ord-tecken', 'b', 'c'];
-  assert.deepStrictEqual(P.spridNya(ko), ['a', 'b', 'a|ord-tecken', 'c']);
-  assert.deepStrictEqual(ko, ['a', 'a|ord-tecken', 'b', 'c']);
-});
-
-test('I7 spridNya: fungerar på kort med id och behåller alla kort', () => {
-  const ko = [{ id: 'x' }, { id: 'y' }, { id: 'y' }, { id: 'z' }, { id: 'z' }];
-  const ut = P.spridNya(ko);
-  assert.strictEqual(ut.length, ko.length);
-  for (const k of ko) assert.ok(ut.includes(k));
-  for (let i = 1; i < ut.length; i++) assert.notStrictEqual(ut[i].id, ut[i - 1].id);
-});
-
 test('I7 receptMedKategori: recepten får kategorin ur omfang.json för fyraAlternativ', () => {
   const recept = JSON.parse(las('data/tecken.json'));
   const omfang = JSON.parse(las('data/omfang.json'));
@@ -279,9 +254,6 @@ test('I10 plugg.js saknar Teckna själv: TECKNA, synligtForTeckna, bedomSjalv oc
   for (const namn of ['TECKNA', 'synligtForTeckna', 'bedomSjalv', 'BEDOMNINGAR']) {
     assert.strictEqual(P[namn], undefined, namn + ' ska vara borttaget');
   }
-  assert.strictEqual(P.kortNyckel('aaa', 'tecken-ord'), 'aaa');
-  assert.strictEqual(P.kortNyckel('aaa', 'ord-tecken'), 'aaa|ord-tecken');
-  assert.strictEqual(P.kortNyckel('aaa', 'teckna'), 'aaa', 'okänd riktning ger aldrig en id|teckna-nyckel');
 });
 
 test('I10 sparade id|teckna-nycklar ignoreras utan fel och räknas inte', () => {
@@ -290,7 +262,6 @@ test('I10 sparade id|teckna-nycklar ignoreras utan fel och räknas inte', () => 
   assert.strictEqual(P.arIgnoreradNyckel('aaa'), false);
   assert.strictEqual(P.arIgnoreradNyckel('aaa|ord-tecken'), false);
   assert.strictEqual(P.arIgnoreradNyckel('|teckna'), false);
-  assert.doesNotThrow(() => P.spridNya(['aaa', 'aaa|teckna', 'bbb']));
   const text = JSON.stringify({ valda: ['djur'], lador: [
     { id: 'aaa|teckna', lada: 2, nasta: NU - DAG },
     { id: 'bbb|teckna', lada: 5, nasta: NU + DAG },
@@ -301,9 +272,9 @@ test('I10 sparade id|teckna-nycklar ignoreras utan fel och räknas inte', () => 
   assert.deepStrictEqual(sparat.lador, [{ id: 'aaa', lada: 1, nasta: NU + DAG }]);
   const tecken = [{ id: 'aaa', kategori: 'djur' }, { id: 'bbb', kategori: 'djur' }];
   // Även om lådlistan skickas in orensad räknas teckna-korten inte.
-  const ratt = P.raknaPerKategori(tecken, sparat.lador, NU);
-  const orensad = P.raknaPerKategori(tecken, JSON.parse(text).lador, NU);
-  assert.deepStrictEqual(ratt, { djur: { sitter: 1, paTur: 0, nya: 1 } });
+  const ratt = P.raknaPerKategori(tecken, sparat.lador);
+  const orensad = P.raknaPerKategori(tecken, JSON.parse(text).lador);
+  assert.deepStrictEqual(ratt, { djur: { kan: 0, antal: 2 } });
   assert.deepStrictEqual(orensad, ratt);
   const kort = P.kortForTecken(tecken, JSON.parse(text).lador, NU);
   assert.deepStrictEqual(kort.map((k) => k.id), ['aaa', 'bbb']);
@@ -345,17 +316,8 @@ test('I9: fyraAlternativ ger fyra unika ord-id med rätt id', () => {
   }
 });
 
-// R8 (första halvan): ämneslistan i klistermärkesstil.
-test('R8 kategoriChips: sitter, på tur och nya med läsbar text', () => {
-  const c = P.kategoriChips({ sitter: 1, paTur: 2, nya: 3 });
-  assert.deepStrictEqual(c.map((x) => x.klass), ['sitter', 'patur', 'nya']);
-  assert.deepStrictEqual(c.map((x) => x.text), ['1 sitter', '2 på tur', '3 nya']);
-  assert.deepStrictEqual(P.kategoriChips(undefined).map((x) => x.antal), [0, 0, 0]);
-});
-
-test('R8 kortRaknare: Kort 1 av N inom omgången, högst OMGANG', () => {
-  assert.strictEqual(P.kortRaknare(0, 5), 'Kort 1 av 5');
-  assert.strictEqual(P.kortRaknare(2, 3), 'Kort 3 av 5');
-  assert.strictEqual(P.kortRaknare(0, 50), `Kort 1 av ${P.OMGANG}`);
-  assert.strictEqual(P.kortRaknare(P.OMGANG, 4), 'Kort 1 av 4'); // efter pausen börjar räkningen om
+test('U18 kortRaknare: kortets nummer i omgången och antalet rätt och fel', () => {
+  assert.strictEqual(P.kortRaknare(0, 0, 0), 'Kort\u00a01 · 0\u00a0rätt · 0\u00a0fel');
+  assert.strictEqual(P.kortRaknare(4, 3, 1), 'Kort\u00a05 · 3\u00a0rätt · 1\u00a0fel');
+  assert.strictEqual(P.kortRaknare(P.OMGANG, 0, 0), 'Kort\u00a01 · 0\u00a0rätt · 0\u00a0fel'); // efter pausen börjar räkningen om
 });

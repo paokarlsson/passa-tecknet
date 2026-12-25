@@ -18,6 +18,11 @@ const las = (f) => fs.readFileSync(path.join(ROT, f), 'utf8');
 const NAVIGERING = [
   'https://teckensprakslexikon.su.se/',
   'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+  // L13: vägar till kurser, på Om-sidan.
+  'https://www.folkhogskola.nu/',
+  'https://www.fellingsbro.fhsk.se/',
+  'https://www.su.se/utbildning/',
+  'https://www.sdr.org/',
 ];
 
 // Kommentarer kan nämna adresser utan att något laddas; de tas bort innan kontrollen.

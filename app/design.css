@@ -45,8 +45,8 @@
   --skugga:5px 5px 0 #111111;
   --skugga-tryckt:1px 1px 0 #111111;
   --prickar:radial-gradient(circle,rgba(0,0,0,.12) 1.5px,transparent 2px);
-  /* R5 (sprint 70): namngivna grundvariabler som alias för de befintliga. --black är alltid mörk och
-     används som text på de färgade accentytorna (korall, mint, lila, sol), även i mörkt läge. */
+  /* R5 (sprint 70): namngivna grundvariabler som alias för de befintliga. --black
+     används som text på de färgade accentytorna (korall, mint, lila, sol). */
   --black:#111111;
   --papper:var(--kort);
   --radie-s:var(--rund-liten);
@@ -56,36 +56,8 @@
      kontur (#2a2136 i motorn) och de flesta tröjor och frisyrer syns tydligt. Konturen är 3px. */
   --duk-yta:#eef1f4;
   --duk-kontur:var(--kant-stark);
-}
-/* R5 (sprint 70): mörkt läge. Blocket byter bara variabler, inga komponentregler. Accentfärgerna
-   behåller sina ljusa toner och har kvar mörk text (--black). Konturerna blir ljusgrå så att de syns
-   mot den mörka botten, och skuggan är fortfarande hård och svart. */
-@media (prefers-color-scheme: dark){
-  :root{
-    --yta:#0f2a3d;
-    --yta-2:#17384f;
-    --duk-yta:#e3e8ec; /* R7: duken är ljus även i mörkt läge, bara lite dovare */
-    --kort:#1d2b36;
-    --text:#f5f7fa;
-    --text-2:#d0d8e0;
-    --kant:#9fb3c4;
-    --kant-stark:#9fb3c4;
-    --accent:#ffd23f;
-    --accent-text:#111111;
-    --accent-ljus:#3d3200;
-    --fel:#ffa69c;
-    --fel-ljus:#4a1712;
-    --ratt:#8ef0b8;
-    --ratt-ljus:#0f3d26;
-    --varning-ljus:#3d3200;
-    --varning-text:#ffe08a;
-    --fokus:#ffb27a;
-    --linje:3px solid #9fb3c4;
-    --skugga:5px 5px 0 #000000;
-    --skugga-tryckt:1px 1px 0 #000000;
-    --prickar:radial-gradient(circle,rgba(255,255,255,.09) 1.5px,transparent 2px);
-    color-scheme:dark;
-  }
+  /* Appen har bara ett ljust utseende. only hindrar webbläsaren från att mörka ner sidan själv. */
+  color-scheme:only light;
 }
 /* R6 (sprint 71): grundreglerna för body, main, h1, sidfot och #laddfel ägs här, inte i index.html. */
 *{box-sizing:border-box}
@@ -140,13 +112,16 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .poangkort .fragetext{color:var(--text-2);font-size:var(--t-1)}
 .forlopp{height:.75rem;border-radius:999px;background:var(--yta-2);border:2px solid var(--kant-stark);overflow:hidden}
 .forlopp > span{display:block;height:100%;width:calc(var(--andel, 0) * 100%);background:var(--mint);border-radius:inherit;transition:width .3s ease}
+/* U11: delas av Pluggkort och rutan Tecknet ser fel ut i spelet. */
+.knapp.ja{background:var(--accent);color:var(--accent-text);border:2px solid var(--accent)}
+.lanklik{background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;min-height:44px;padding:0 var(--s-2);cursor:pointer}
 .svarsknapp{display:flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:56px;padding:var(--s-2) var(--s-3);font:inherit;font-size:var(--t-3);font-weight:800;border-radius:var(--rund);border:3px solid var(--kant);background:var(--kort);color:var(--text);box-shadow:var(--skugga);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .08s ease,box-shadow .08s ease}
 .svarsknapp.ratt{background:var(--ratt-ljus);border-color:var(--ratt);border-style:double;border-width:5px}
 .svarsknapp.fel{background:var(--fel-ljus);border-color:var(--fel);border-style:dashed}
 .svarsknapp:disabled{cursor:default;opacity:1}
 .svarsknapp{overflow-wrap:break-word;hyphens:auto}
 .svarsknapp.langt{font-size:var(--t-2);padding-left:var(--s-1);padding-right:var(--s-1);gap:0}
-@media (max-width:350px){.svarsknapp.langt{font-size:var(--t-1)}}
+@media (max-width:380px){.svarsknapp.langt{font-size:var(--t-1)}}
 .svarsknapp .ikon{font-weight:800}
 .svarsknapp.ratt .ikon{color:var(--ratt)}
 .svarsknapp.fel .ikon{color:var(--fel)}
@@ -165,8 +140,15 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .topplista .rattantal{display:block;font-size:var(--t-1);font-weight:400;color:var(--text-2)}
 .topplista li.forst{border:3px solid var(--accent);background:var(--accent-ljus)}
 .topplista li.forst .placering{background:var(--korall);color:var(--black);border-color:var(--black)}
-.slutknappar{display:flex;flex-direction:column;gap:var(--s-2)}
-.slutknappar .knapp{width:100%;min-height:48px}
+#slut .sortval{margin:var(--s-3) 0}
+#slutSkal,#kvallen{margin:var(--s-1) 0 0;line-height:1.35}
+#slutSkal{font-weight:700}
+#slutSkal[hidden],#kvallen[hidden]{display:none}
+/* U14: Revansch och Nya spelare ligger kvar i nederkanten, så att båda syns direkt. */
+.slutknappar{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:var(--s-3) calc(-1 * var(--s-4)) 0;padding:var(--s-2) var(--s-4) var(--s-3);background:var(--yta);border-top:var(--linje)}
+html:has(#slut:not([hidden])){scroll-padding-bottom:6rem}
+@media (max-height:480px){.slutknappar{position:static}html:has(#slut:not([hidden])){scroll-padding-bottom:0}}
+.slutknappar .knapp{width:100%;min-height:48px;margin:0}
 .livtext{font-weight:700;color:var(--fel)}
 .livtext.ute{color:var(--text-2)}
 .bombrad{font-style:italic}
@@ -202,10 +184,13 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 #niva-val .kryss{display:flex;gap:var(--s-2);align-items:center;margin-top:var(--s-3);font-weight:400}
 /* M6: alla kontroller i spelarraden (namn, nivåknappar) har minst 24x24 px klickyta (WCAG 2.5.8), också när raden är trång. */
 #namnlista li.spelare input,#namnlista li.spelare button{min-width:24px;min-height:24px}
-/* G2: bombens puls. JS sätter .bomb-aktiv på body under en tur och .puls kort vid varje slag;
-   slagen kommer tätare mot slutet (pulsIntervall i spel.js).
-   R7 (sprint 75): ramen runt skärmen (pseudoelementet på body) är borta. Pulsen syns i stället på
-   bombpillen i toppremsan, och i lugnt läge skiftar pillens kant sakta mot rött. */
+/* G2/U7: bombens puls. JS sätter .bomb-aktiv på body medan bomben tickar och .puls kort vid varje slag;
+   slagen kommer tätare mot slutet (pulsIntervall i spel.js, högst 2,5 i sekunden enligt WCAG 2.3.1).
+   Pulsen syns i skärmens kant (#bombkant) och på bombpillen, i spelvyn. När mobilen lämnas över står bomben still (S3).
+   Kanten syns svagt mellan slagen och blir tjockare när tiden går. */
+.bombkant{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 calc(6px + 8px * var(--bomb-andel,0)) var(--fel);transition:opacity .25s ease-out}
+.bomb-aktiv .bombkant{opacity:.3}
+.puls .bombkant{opacity:1;transition-duration:.05s}
 .bomb-aktiv .bombrad{border-color:var(--black);transition:box-shadow .12s ease}
 .puls .bombrad{animation:bombpuls .15s ease-out;box-shadow:0 0 0 3px var(--korall),2px 2px 0 var(--black)}
 @keyframes bombpuls{
@@ -214,8 +199,9 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 }
 @media (prefers-reduced-motion: reduce){
   .knapp:active,.stor:active,.sekundar:active,.knapp-primar:active,.svarsknapp:active,.lageskort:active,.titelblock h1{transform:none!important}
-  /* Lugn färgväxling i stället för puls: pillens kant skiftar sakta mot rött när tiden går. */
+  /* Lugn färgväxling i stället för puls: kanten och pillens kant skiftar sakta mot rött när tiden går. */
   .puls .bombrad,.puls-lugn .bombrad{animation:none!important;box-shadow:2px 2px 0 var(--black);border-color:color-mix(in srgb,var(--fel) calc(var(--bomb-andel,0) * 100%),var(--black))}
+  .puls .bombkant,.puls-lugn .bombkant{opacity:calc(.25 + .75 * var(--bomb-andel,0));transition:opacity 1s linear}
 }
 /* R5 (sprint 69): klistermärkesdetaljer. Titeln lutar lite som ett klistermärke, och utan rörelse
    trycks knapparna inte ner (bara skuggan krymper). */
@@ -262,13 +248,13 @@ body[data-vy="spelvy"] .titelblock{position:absolute;width:1px;height:1px;margin
 .toppremsa .pill{min-width:0;margin-right:auto}
 .toppremsa .pill .namn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toppremsa .pill .poangtal,.toppremsa .livtext{white-space:nowrap}
-.toppremsa .ljudknapp{margin-left:0;flex:0 0 auto}
 .pill{display:inline-flex;align-items:baseline;gap:.35em;min-height:40px;padding:var(--s-1) var(--s-3);border-radius:var(--radie-rund);background:var(--sol);color:var(--black);border:var(--linje);border-color:var(--black);box-shadow:2px 2px 0 var(--black);font-weight:800}
 .poangkort .pill .namn,.poangkort .pill .poangtal{color:var(--black);font-size:var(--t-2)}
 .poangkort .toppremsa .livtext{flex:0 0 auto}
 .bombrad{display:inline-flex;align-items:center;gap:var(--s-1);padding:var(--s-1) var(--s-3);border-radius:var(--radie-rund);background:var(--lila);color:var(--black);border:2px solid var(--black);box-shadow:2px 2px 0 var(--black);font-style:normal;font-weight:800;font-size:var(--t-1)}
 .bombrad{position:relative;flex:0 0 auto}
 .bombrad .ikon{width:1.6em;height:1.6em;flex:0 0 auto}
+@media (max-width:350px){.toppremsa .bombrad{padding:var(--s-1) var(--s-2)}.toppremsa .pill{padding-left:var(--s-2);padding-right:var(--s-2)}}
 .bombrad[hidden],.livtext[hidden]{display:none}
 #svar{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);padding:6px;margin-top:var(--s-3);overflow:visible}
 :where(#svar) .svarsknapp{min-height:64px;border-width:3px;border-color:var(--black);box-shadow:4px 4px 0 var(--black);color:var(--black)}
@@ -279,10 +265,18 @@ body[data-vy="spelvy"] .titelblock{position:absolute;width:1px;height:1px;margin
 .svarsknapp:where(:nth-child(4n+4)){background:var(--korall)}
 .svarsknapp:where(.ratt,.fel){color:var(--text)}
 #seIgen{white-space:nowrap}
+/* U23: med större text i webbläsaren (em följer den) får raderna i spelvyn brytas i stället för att gå utanför skärmen. */
+@media (max-width:19em){
+  .toppremsa{flex-wrap:wrap}
+  .toppremsa .pill{max-width:100%}
+  .poangkort .rad{row-gap:0}
+  .poangkort .rad{flex-wrap:wrap}
+}
 /* R7 (sprint 77): vinnarskärmen. Stor pokal (dekorativ) och topplistan som spelarkort som på
    startskärmen. Vinnarkortet får accentfärgen. Rubriken tar fokus utan synlig ram i onödan. */
 .vinnarkort .emblem.pokal{width:6rem;height:6rem;display:block;margin:0 auto var(--s-2)}
 @media (min-width:768px){.vinnarkort .emblem.pokal{width:8rem;height:8rem}}
+@media (max-height:640px){.vinnarkort .emblem.pokal{width:3rem;height:3rem}}
 #slutText:focus{outline:none}
 #slutText:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .topplista li.spelare{display:grid;padding:var(--s-3);border-left-width:.75rem}
@@ -299,8 +293,3 @@ label.kryss{display:flex;align-items:center;gap:var(--s-2);min-height:44px}
 /* M6: nivåvalet på spelarraden bryts i 320 px bredd i stället för att ge vågrät scroll (WCAG 1.4.10). */
 #namnlista .spelarniva{max-width:100%;min-width:0;flex-wrap:wrap}
 .topplista li.spelare.forst{border:3px solid var(--accent);border-left-width:.75rem;border-left-color:var(--accent);background:var(--accent-ljus)}
-/* Knappen för ljust och mörkt läge (tema.js). Den göms medan man spelar eller övar. */
-.titelblock{position:relative}
-.temaknapp{position:absolute;top:0;right:0;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:var(--linje);border-radius:var(--radie-rund);background:var(--kort);color:var(--text);box-shadow:2px 2px 0 var(--black);cursor:pointer}
-.temaknapp svg{width:24px;height:24px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body[data-vy="spelvy"] .temaknapp,body[data-vy="passa"] .temaknapp,main.ovar .temaknapp{display:none}

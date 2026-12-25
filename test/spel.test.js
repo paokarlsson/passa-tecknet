@@ -51,31 +51,30 @@ test('valjAlternativ tar med det mest lika felsvaret', async () => {
   }
 });
 
-test('hela spelet: tio rätta svar ger 20 poäng och klart, dubbelsvar räknas inte', async () => {
+test('utan bomb: tio frågor ger tio rätt och klart, dubbelsvar räknas inte', async () => {
   const r = await recept();
-  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(1) });
-  assert.deepStrictEqual([spel.runda, spel.poang, spel.svit, spel.rundor, spel.fraga, spel.klart], [0, 0, 0, 10, null, false]);
+  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(1), bomb: false });
+  assert.deepStrictEqual([spel.runda, spel.svit, spel.rundor, spel.fraga, spel.klart], [0, 0, 10, null, false]);
   for (let i = 0; i < 10; i++) {
     const f = S.nastaFraga(spel);
     assert.strictEqual(spel.klart, false);
-    const res = S.svara(spel, f.tecken);
-    assert.deepStrictEqual(res, { ratt: true, facit: f.tecken, poang: 2 });
+    assert.deepStrictEqual(S.svara(spel, f.tecken), { ratt: true, facit: f.tecken });
     assert.strictEqual(S.svara(spel, f.tecken), null);
   }
-  assert.strictEqual(spel.poang, 20);
+  assert.strictEqual(spel.spelare[0].ratt, 10);
   assert.strictEqual(spel.svit, 10);
   assert.strictEqual(spel.runda, 10);
   assert.strictEqual(spel.klart, true);
 });
 
-test('fel svar nollar sviten utan poäng', async () => {
+test('fel svar nollar sviten och räknas inte som rätt', async () => {
   const r = await recept();
   const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(5), rundor: 3 });
   S.svara(spel, S.nastaFraga(spel).tecken);
   const f = S.nastaFraga(spel);
   const fel = f.alternativ.find((id) => id !== f.tecken);
-  assert.deepStrictEqual(S.svara(spel, fel), { ratt: false, facit: f.tecken, poang: 0 });
-  assert.strictEqual(spel.poang, 2);
+  assert.deepStrictEqual(S.svara(spel, fel), { ratt: false, facit: f.tecken });
+  assert.strictEqual(spel.spelare[0].ratt, 1);
   assert.strictEqual(spel.svit, 0);
 });
 
@@ -93,7 +92,7 @@ test('två frågor i rad har aldrig samma tecken', async () => {
 
 test('spelet blir klart först efter sista svaret och ger sedan inga fler frågor', async () => {
   const r = await recept();
-  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(11), rundor: 2 });
+  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(11), rundor: 2, bomb: false });
   S.svara(spel, S.nastaFraga(spel).tecken);
   const f = S.nastaFraga(spel);
   assert.strictEqual(spel.klart, false);
@@ -130,40 +129,46 @@ test('skapaSpelare: tomma namn tas bort, dubletter får suffix, högst 8', () =>
   assert.deepStrictEqual(S.skapaSpelare(['  Ada ', '', '   ', 'Bo']).map((s) => s.namn), ['Ada', 'Bo']);
   assert.deepStrictEqual(S.skapaSpelare(['Ada', 'Ada', 'Ada']).map((s) => s.namn), ['Ada', 'Ada 2', 'Ada 3']);
   assert.strictEqual(S.skapaSpelare(Array.from({ length: 12 }, (_, i) => 'S' + i)).length, 8);
-  assert.deepStrictEqual(S.skapaSpelare([]), [{ namn: 'Spelare 1', poang: 0, svit: 0, ratt: 0 }]);
+  assert.deepStrictEqual(S.skapaSpelare([]), [{ namn: 'Spelare 1', svit: 0, ratt: 0 }]);
   assert.deepStrictEqual(S.skapaSpelare(['', ' ']).map((s) => s.namn), ['Spelare 1']);
 });
 
-test('turordning: 3 spelare med rundor 2 ger 6 frågor i ordningen 0,1,2,0,1,2', () => {
-  const spel = S.nyttSpel({ recept: minirecept, slump: S.skapaSlump(2), rundor: 2, spelare: ['Ada', 'Bo', 'Cy'] });
-  assert.strictEqual(spel.totalt, 6);
-  const turer = [], namn = [];
-  while (!spel.klart) {
-    namn.push(S.nastaSpelare(spel));
-    const f = S.nastaFraga(spel);
-    turer.push(f.spelare);
-    assert.strictEqual(S.aktuellSpelare(spel).namn, namn[namn.length - 1]);
-    S.svara(spel, f.tecken);
+test('turordning utan bomb: alla får en tur per varv i slumpad ordning, och ingen två i rad', () => {
+  const ordningar = new Set();
+  for (let fro = 1; fro <= 30; fro++) {
+    const spel = S.nyttSpel({ recept: minirecept, slump: S.skapaSlump(fro), rundor: 2, spelare: ['Ada', 'Bo', 'Cy'], bomb: false });
+    assert.strictEqual(spel.totalt, 6);
+    const turer = [];
+    while (!spel.klart) {
+      const namn = S.nastaSpelare(spel);
+      const f = S.nastaFraga(spel);
+      turer.push(f.spelare);
+      assert.strictEqual(S.aktuellSpelare(spel).namn, namn);
+      S.svara(spel, f.tecken);
+    }
+    assert.deepStrictEqual([turer.slice(0, 3).sort(), turer.slice(3).sort()], [[0, 1, 2], [0, 1, 2]]);
+    for (let i = 1; i < 6; i++) assert.notStrictEqual(turer[i], turer[i - 1]);
+    ordningar.add(turer.slice(0, 3).join(''));
+    assert.strictEqual(S.nastaSpelare(spel), null);
+    assert.strictEqual(S.nastaFraga(spel), null);
+    assert.deepStrictEqual(spel.spelare.map((s) => s.ratt), [2, 2, 2]);
   }
-  assert.deepStrictEqual(turer, [0, 1, 2, 0, 1, 2]);
-  assert.deepStrictEqual(namn, ['Ada', 'Bo', 'Cy', 'Ada', 'Bo', 'Cy']);
-  assert.strictEqual(S.nastaSpelare(spel), null);
-  assert.strictEqual(S.nastaFraga(spel), null);
-  assert.deepStrictEqual(spel.spelare.map((s) => s.poang), [4, 4, 4]);
-  assert.strictEqual(spel.poang, 12);
+  assert.ok(ordningar.size >= 4, `bara ${ordningar.size} ordningar`);
 });
 
-test('poäng och svit läggs på den spelare som svarar', () => {
-  const spel = S.nyttSpel({ recept: minirecept, slump: S.skapaSlump(4), rundor: 1, spelare: ['Ada', 'Bo'] });
-  S.svara(spel, S.nastaFraga(spel).tecken);
+test('rätt och svit läggs på den spelare som svarar', () => {
+  const spel = S.nyttSpel({ recept: minirecept, slump: S.skapaSlump(4), rundor: 1, spelare: ['Ada', 'Bo'], bomb: false });
+  const forst = S.nastaFraga(spel);
+  S.svara(spel, forst.tecken);
   const f = S.nastaFraga(spel);
   S.svara(spel, f.alternativ.find((id) => id !== f.tecken));
-  assert.deepStrictEqual(spel.spelare.map((s) => [s.poang, s.svit, s.ratt]), [[2, 1, 1], [0, 0, 0]]);
+  const { svit, ratt } = spel.spelare[forst.spelare], andra = spel.spelare[f.spelare];
+  assert.deepStrictEqual([svit, ratt, andra.svit, andra.ratt], [1, 1, 0, 0]);
   assert.strictEqual(spel.svit, 0);
   assert.strictEqual(spel.klart, true);
 });
 
-test('seIgen: bara en gång per fråga, ger 1 poäng vid rätt svar och null efter svar', () => {
+test('seIgen: bara en gång per fråga, gratis (S7) och null efter svar', () => {
   const spel = S.nyttSpel({ recept: minirecept, slump: S.skapaSlump(3), rundor: 3 });
   assert.strictEqual(S.seIgen(spel), null);
   const f = S.nastaFraga(spel);
@@ -171,36 +176,33 @@ test('seIgen: bara en gång per fråga, ger 1 poäng vid rätt svar och null eft
   assert.deepStrictEqual(S.seIgen(spel), { fart: 0.5 });
   assert.strictEqual(f.seIgen, true);
   assert.strictEqual(S.seIgen(spel), null);
-  assert.strictEqual(S.svara(spel, f.tecken).poang, 1);
-  assert.strictEqual(spel.poang, 1);
+  assert.strictEqual(S.svara(spel, f.tecken).ratt, true);
+  assert.strictEqual(spel.spelare[0].ratt, 1);
   assert.strictEqual(S.seIgen(spel), null);
   const g = S.nastaFraga(spel);
   S.svara(spel, g.tecken);
   assert.strictEqual(S.seIgen(spel), null);
-  assert.strictEqual(spel.poang, 3);
 });
 
-test('topplista: sorterad på poäng och rätt, lika resultat delar placering', () => {
-  const spel = S.nyttSpel({ recept: minirecept, rundor: 1, spelare: ['A', 'B', 'C', 'D'] });
-  const v = [[2, 1], [4, 2], [2, 1], [2, 2]];
-  spel.spelare.forEach((s, i) => { s.poang = v[i][0]; s.ratt = v[i][1]; });
+test('topplista utan bomb: sorterad på antal rätt, lika resultat delar placering', () => {
+  const spel = S.nyttSpel({ recept: minirecept, rundor: 1, spelare: ['A', 'B', 'C', 'D'], bomb: false });
+  [1, 3, 1, 2].forEach((ratt, i) => { spel.spelare[i].ratt = ratt; });
   const l = S.topplista(spel);
   assert.deepStrictEqual(l.map((s) => [s.namn, s.placering]), [['B', 1], ['D', 2], ['A', 3], ['C', 3]]);
   assert.strictEqual(spel.spelare[0].placering, undefined);
 });
 
 test('R3: topplisteRader märker plats 1 med text och visar delad placering', () => {
-  const spel = S.nyttSpel({ recept: minirecept, rundor: 1, spelare: ['A', 'B', 'C', 'D'] });
-  const v = [[4, 2], [4, 2], [2, 1], [2, 1]];
-  spel.spelare.forEach((s, i) => { s.poang = v[i][0]; s.ratt = v[i][1]; });
+  const spel = S.nyttSpel({ recept: minirecept, rundor: 1, spelare: ['A', 'B', 'C', 'D'], bomb: false });
+  [2, 2, 1, 1].forEach((ratt, i) => { spel.spelare[i].ratt = ratt; });
   const r = S.topplisteRader(S.topplista(spel));
   assert.deepStrictEqual(r.map((x) => [x.namn, x.placering, x.forst, x.delad]),
     [['A', 1, true, true], ['B', 1, true, true], ['C', 3, false, true], ['D', 3, false, true]]);
   assert.match(r[0].markering, /Vinnare \(delad\)/);
   assert.strictEqual(r[2].markering, 'Delad placering');
   assert.strictEqual(r[0].platsText, 'Plats 1 (delad)');
-  const ensam = S.nyttSpel({ recept: minirecept, rundor: 1, spelare: ['A', 'B'] });
-  ensam.spelare[0].poang = 3;
+  const ensam = S.nyttSpel({ recept: minirecept, rundor: 1, spelare: ['A', 'B'], bomb: false });
+  ensam.spelare[0].ratt = 1;
   const e = S.topplisteRader(S.topplista(ensam));
   assert.strictEqual(e[0].markering, 'Vinnare');
   assert.strictEqual(e[1].forst, false);
@@ -219,19 +221,20 @@ test('likhet: riktning bara på ena sidan ger inte +1, och är symmetrisk', () =
   assert.strictEqual(S.likhet(b, a), 2);
 });
 
-test('seIgen följt av fel svar ger 0 poäng och nollställer svit för rätt spelare', () => {
-  const spel = S.nyttSpel({ recept: minirecept, slump: S.skapaSlump(9), rundor: 2, spelare: ['Ada', 'Bo'] });
-  S.svara(spel, S.nastaFraga(spel).tecken); // Ada rätt: 2 p
-  const f = S.nastaFraga(spel); // Bo
+test('seIgen följt av fel svar nollställer svit för rätt spelare, och går att använda igen på nästa fråga', () => {
+  const spel = S.nyttSpel({ recept: minirecept, slump: S.skapaSlump(9), rundor: 2, spelare: ['Ada', 'Bo'], bomb: false });
+  const forst = S.nastaFraga(spel).spelare;
+  S.svara(spel, spel.fraga.tecken);
+  const f = S.nastaFraga(spel);
+  assert.strictEqual(f.spelare, 1 - forst);
   assert.deepStrictEqual(S.seIgen(spel), { fart: 0.5 });
-  const res = S.svara(spel, f.alternativ.find((id) => id !== f.tecken));
-  assert.deepStrictEqual([res.ratt, res.poang], [false, 0]);
-  const g = S.nastaFraga(spel); // Ada igen, ny fråga: seIgen ska gå att använda igen
-  assert.strictEqual(g.spelare, 0);
+  assert.strictEqual(S.svara(spel, f.alternativ.find((id) => id !== f.tecken)).ratt, false);
+  const g = S.nastaFraga(spel);
+  assert.strictEqual(g.spelare, forst);
   assert.strictEqual(spel.svit, 1);
   assert.deepStrictEqual(S.seIgen(spel), { fart: 0.5 });
-  assert.strictEqual(S.svara(spel, g.tecken).poang, 1);
-  assert.deepStrictEqual(spel.spelare.map((s) => s.poang), [3, 0]);
+  assert.strictEqual(S.svara(spel, g.tecken).ratt, true);
+  assert.deepStrictEqual([spel.spelare[forst].ratt, spel.spelare[1 - forst].ratt], [2, 0]);
 });
 
 test('nyttSpel utan spelare ger en spelare och totalt = rundor', () => {
@@ -329,7 +332,7 @@ test('G5: med riktiga kategorier är felsvaren för hej alltid de mest lika teck
 });
 
 test('G3: två tecken växlar alltid, även över nya kortlekar', () => {
-  const spel = S.nyttSpel({ recept: { a: { form: 'a' }, b: { form: 'b' } }, slump: S.skapaSlump(7), rundor: 40 });
+  const spel = S.nyttSpel({ recept: { a: { form: 'a' }, b: { form: 'b' } }, slump: S.skapaSlump(7), rundor: 40, bomb: false });
   let forra = null;
   for (let i = 0; i < 40; i++) {
     const f = S.nastaFraga(spel);
@@ -598,80 +601,81 @@ test('R2: nivaHint förklarar nivån och har en reservtext', () => {
 });
 
 // G1: bomben. Fixerade frön och simulerad tid (nu i ms).
-test('G1: stubinen ligger inom nivåns intervall och är deterministisk med frö', () => {
+test('G1, S1: första stubinen är 2–4 minuter oavsett nivå och är deterministisk med frö', () => {
+  assert.deepStrictEqual({ ...S.STUBIN }, { min: 120000, max: 240000, minst: 30000 });
   for (const niva of [1, S.SVARIGHET[S.SVARIGHET.length - 1].niva]) {
-    const s = S.svarighetForNiva(niva);
-    assert.ok(s.stubinMin > 0 && s.stubinMax >= s.stubinMin, `intervall ${niva}`);
     for (let fro = 1; fro < 30; fro++) {
       const a = S.nyttSpel({ recept: minirecept, slump: S.skapaSlump(fro), niva });
       const b = S.nyttSpel({ recept: minirecept, slump: S.skapaSlump(fro), niva });
       S.startaBomb(a, 0); S.startaBomb(b, 0);
-      assert.ok(a.bomb.stubin >= s.stubinMin && a.bomb.stubin <= s.stubinMax, `frö ${fro}`);
+      assert.ok(a.bomb.stubin >= S.STUBIN.min && a.bomb.stubin <= S.STUBIN.max, `frö ${fro}`);
       assert.strictEqual(a.bomb.stubin, b.bomb.stubin);
     }
   }
-  const lag = S.svarighetForNiva(1), hog = S.svarighetForNiva(S.SVARIGHET[S.SVARIGHET.length - 1].niva);
-  assert.ok(hog.stubinMax < lag.stubinMax && hog.stubinMin < lag.stubinMin, 'kortare stubin på högre nivå');
 });
 
 test('G1: bomben tickar vidare när mobilen passas, pausen räknas inte, och den nollställs efter smäll', () => {
   const spel = S.nyttSpel({ recept: minirecept, slump: S.skapaSlump(5), rundor: 5, spelare: ['Ada', 'Bo', 'Cy'] });
   assert.deepStrictEqual(spel.spelare.map((s) => s.liv), [3, 3, 3]);
-  S.nastaFraga(spel);
+  const forst = S.nastaFraga(spel).spelare;
   S.startaBomb(spel, 1000);
   const stubin = spel.bomb.stubin;
   S.svara(spel, spel.fraga.tecken);
-  assert.strictEqual(S.passa(spel), 1);
+  const tar = S.passa(spel);
+  assert.notStrictEqual(tar, forst);
+  assert.strictEqual(S.passa(spel), tar, 'ett andra anrop skickar inte vidare igen');
   assert.strictEqual(S.tickaBomb(spel, 1000 + stubin - 1), null);
   S.pausaBomb(spel, 1000 + stubin - 10);
   assert.strictEqual(S.tickaBomb(spel, 1000 + stubin * 5), null, 'pausad bomb smäller inte');
   S.startaBomb(spel, 50000000);
   assert.strictEqual(spel.bomb.stubin, stubin, 'samma stubin efter paus');
+  const { namn } = spel.spelare[tar];
   const res = S.tickaBomb(spel, 50000000 + 10);
-  assert.deepStrictEqual(res, { small: true, spelare: 1, namn: 'Bo', livKvar: 2, ute: false, klart: false });
+  assert.deepStrictEqual(res, { small: true, spelare: tar, namn, livKvar: 2, ute: false, klart: false, overlamnas: true, borjar: namn });
   assert.deepStrictEqual(spel.bomb, { stubin: null, startad: null, kvar: null });
-  assert.strictEqual(S.smallText(res), 'Bomben smällde hos Bo, Bo har 2 liv kvar');
   assert.strictEqual(S.tickaBomb(spel, 99999999), null, 'ingen ny smäll innan en ny stubin startas');
 });
 
-test('G1: smällen drar liv från den som har frågan och avbryter den', () => {
+test('G1: smällen drar liv från den som har frågan, avbryter den, och samma spelare börjar nästa runda', () => {
   const spel = S.nyttSpel({ recept: minirecept, slump: S.skapaSlump(7), rundor: 3, spelare: ['Ada', 'Bo'] });
   const f = S.nastaFraga(spel);
   S.startaBomb(spel, 0);
   const res = S.tickaBomb(spel, spel.bomb.stubin);
-  assert.strictEqual(res.spelare, 0);
-  assert.deepStrictEqual(spel.spelare.map((s) => s.liv), [2, 3]);
+  assert.strictEqual(res.spelare, f.spelare);
+  assert.strictEqual(res.overlamnas, false);
+  assert.deepStrictEqual([spel.spelare[f.spelare].liv, spel.spelare[1 - f.spelare].liv], [2, 3]);
   assert.strictEqual(f.small, true);
   assert.strictEqual(S.svara(spel, f.tecken), null, 'avbruten fråga går inte att svara på');
-  assert.strictEqual(S.nastaSpelare(spel), 'Bo');
+  assert.strictEqual(S.nastaSpelare(spel), res.namn);
+  assert.strictEqual(res.borjar, res.namn);
 });
 
-test('G1: utslagna hoppas över i turordningen och spelet slutar när en har liv kvar', () => {
-  const spel = S.nyttSpel({ recept: minirecept, slump: S.skapaSlump(9), rundor: 50, spelare: ['Ada', 'Bo', 'Cy'], liv: 1 });
-  let nu = 0;
-  const f = S.nastaFraga(spel);
-  S.svara(spel, f.tecken);
-  S.passa(spel);
-  S.startaBomb(spel, nu);
-  nu += spel.bomb.stubin;
-  const res = S.tickaBomb(spel, nu);
-  assert.deepStrictEqual([res.namn, res.ute, res.klart], ['Bo', true, false]);
-  assert.strictEqual(S.smallText(res), 'Bomben smällde hos Bo, Bo är ute');
-  assert.strictEqual(S.livText(spel.spelare[1]), 'ute');
-  const turer = [];
-  for (let i = 0; i < 4; i++) { const g = S.nastaFraga(spel); turer.push(g.spelare); S.svara(spel, g.tecken); }
-  assert.deepStrictEqual(turer, [2, 0, 2, 0]);
-  S.nastaFraga(spel);
-  S.startaBomb(spel, nu);
-  const sista = S.tickaBomb(spel, nu + spel.bomb.stubin);
-  assert.strictEqual(sista.namn, 'Cy');
-  assert.strictEqual(sista.klart, true);
-  assert.strictEqual(S.arSlut(spel), true);
-  assert.strictEqual(S.nastaFraga(spel), null);
-  assert.strictEqual(S.nastaSpelare(spel), null);
-  const l = S.topplista(spel);
-  assert.strictEqual(l[0].namn, 'Ada');
-  assert.strictEqual(S.topplisteRader(l)[0].livText, '1 liv');
+test('G1, S2: utslagna hoppas över i turordningen, och spelet slutar först när en är kvar', () => {
+  for (let fro = 1; fro <= 20; fro++) {
+    const spel = S.nyttSpel({ recept: minirecept, slump: S.skapaSlump(fro), rundor: 1, spelare: ['Ada', 'Bo', 'Cy'], liv: 1 });
+    S.nastaFraga(spel);
+    S.startaBomb(spel, 0);
+    let nu = spel.bomb.stubin;
+    const res = S.tickaBomb(spel, nu), ute = res.spelare;
+    assert.deepStrictEqual([res.ute, res.klart], [true, false]);
+    assert.strictEqual(S.livText(spel.spelare[ute]), 'ute');
+    assert.notStrictEqual(res.borjar, res.namn, 'någon annan börjar när förloraren är ute');
+    const turer = [];
+    for (let i = 0; i < 8; i++) { const g = S.nastaFraga(spel); turer.push(g.spelare); S.svara(spel, g.tecken); }
+    assert.ok(!turer.includes(ute));
+    for (let i = 1; i < turer.length; i++) assert.notStrictEqual(turer[i], turer[i - 1], 'två kvar turas om');
+    S.nastaFraga(spel);
+    S.startaBomb(spel, nu);
+    nu += spel.bomb.stubin;
+    const sista = S.tickaBomb(spel, nu);
+    assert.strictEqual(sista.klart, true);
+    assert.ok(S.arSlut(spel));
+    assert.strictEqual(S.nastaFraga(spel), null);
+    assert.strictEqual(S.nastaSpelare(spel), null);
+    const l = S.topplista(spel);
+    assert.deepStrictEqual(l.map((s) => spel.spelare.findIndex((x) => x.namn === s.namn)), [3 - ute - sista.spelare, sista.spelare, ute], 'sist ute kommer tvåa');
+    assert.strictEqual(S.topplisteRader(l)[0].livText, '1 liv');
+  }
 });
 
 test('G1: solospel slutar när liven är slut, även med rundor kvar', () => {
@@ -690,13 +694,12 @@ test('G1: solospel slutar när liven är slut, även med rundor kvar', () => {
   assert.strictEqual(S.startaBomb(spel, nu), null);
 });
 
-test('G1: topplistan sorterar utslagna sist, sedan liv, poäng och rätt', () => {
-  const spel = S.nyttSpel({ recept: minirecept, rundor: 1, spelare: ['A', 'B', 'C', 'D', 'E'] });
-  const v = [[3, 2, false], [8, 0, true], [1, 4, false], [3, 4, false], [3, 2, false]];
-  spel.spelare.forEach((s, i) => { s.liv = v[i][0]; s.poang = v[i][1]; s.ratt = v[i][1] / 2; s.ute = v[i][2]; if (s.ute) s.liv = 0; });
+test('S2: topplistan med bomb går på liv och sedan på vem som åkte ut sist, inte på antal rätt', () => {
+  const spel = S.nyttSpel({ recept: minirecept, rundor: 1, spelare: ['A', 'B', 'C', 'D'] });
+  [[0, 9, 2], [0, 1, 5], [1, 0], [0, 4, 3]].forEach(([liv, ratt, uteRunda], i) => { Object.assign(spel.spelare[i], { liv, ratt, ute: !liv, ...(uteRunda ? { uteRunda } : {}) }); });
   const l = S.topplista(spel);
-  assert.deepStrictEqual(l.map((s) => [s.namn, s.placering]), [['D', 1], ['A', 2], ['E', 2], ['C', 4], ['B', 5]]);
-  assert.strictEqual(S.topplisteRader(l)[4].livText, 'ute');
+  assert.deepStrictEqual(l.map((s) => [s.namn, s.placering]), [['C', 1], ['B', 2], ['D', 3], ['A', 4]]);
+  assert.strictEqual(S.topplisteRader(l)[3].livText, 'ute');
 });
 
 test('G1: bomb false ger spelet utan liv och utan bomb', () => {
@@ -709,32 +712,20 @@ test('G1: bomb false ger spelet utan liv och utan bomb', () => {
 });
 
 // Testaren (sprint 24): fler G1-fall.
-test('G1: varje nivå i svårighetstabellen har ett giltigt stubinintervall som krymper med nivån', () => {
-  let forra = null;
-  for (const rad of S.SVARIGHET) {
-    const s = S.svarighetForNiva(rad.niva);
-    assert.ok(Number.isInteger(s.stubinMin) && Number.isInteger(s.stubinMax), `heltal på nivå ${rad.niva}`);
-    assert.ok(s.stubinMin >= 10000 && s.stubinMax >= s.stubinMin, `intervall på nivå ${rad.niva}`);
-    if (forra) assert.ok(s.stubinMax <= forra.stubinMax && s.stubinMin <= forra.stubinMin, `krymper vid nivå ${rad.niva}`);
-    forra = s;
-  }
-});
 
-test('G1: smäll på passa-skärmen drar liv från mottagaren, som behåller sin tur', () => {
+test('S1: smäll medan mobilen skickas drar liv från mottagaren, som börjar nästa runda', () => {
   const spel = S.nyttSpel({ recept: minirecept, slump: S.skapaSlump(9), rundor: 5, spelare: ['Ada', 'Bo', 'Cy'] });
-  S.nastaFraga(spel);
+  const forst = S.nastaFraga(spel).spelare;
   S.startaBomb(spel, 0);
-  const stubin = spel.bomb.stubin;
   S.svara(spel, spel.fraga.tecken);
-  assert.strictEqual(S.passa(spel), 1);
-  const res = S.tickaBomb(spel, stubin);
-  assert.ok(res && res.small);
-  assert.strictEqual(res.namn, 'Bo');
-  assert.deepStrictEqual(spel.spelare.map((s) => s.liv), [3, 2, 3]);
-  assert.strictEqual(spel.fraga.small, undefined, 'den besvarade frågan hos Ada rörs inte');
-  assert.strictEqual(S.smallText(res), 'Bomben smällde hos Bo, Bo har 2 liv kvar');
-  assert.strictEqual(S.nastaSpelare(spel), 'Bo');
-  assert.strictEqual(S.nastaFraga(spel).spelare, 1);
+  // Smällen räknas på mottagaren även om sidan inte har hunnit visa överlämningen.
+  const res = S.tickaBomb(spel, spel.bomb.stubin);
+  assert.notStrictEqual(res.spelare, forst);
+  assert.strictEqual(res.overlamnas, true);
+  assert.deepStrictEqual(spel.spelare.map((s) => s.liv), [0, 1, 2].map((i) => (i === res.spelare ? 2 : 3)));
+  assert.strictEqual(spel.fraga.small, undefined, 'den besvarade frågan rörs inte');
+  assert.strictEqual(S.nastaSpelare(spel), res.namn);
+  assert.strictEqual(S.nastaFraga(spel).spelare, res.spelare);
   assert.strictEqual(spel.bomb.stubin, null, 'ny stubin lottas först när bomben startas igen');
 });
 
@@ -742,7 +733,7 @@ test('G1: en bomb i ett avslutat spel smäller inte och kan inte startas', () =>
   const spel = S.nyttSpel({ recept: minirecept, slump: S.skapaSlump(3), rundor: 1, spelare: ['Ada'] });
   S.nastaFraga(spel);
   S.startaBomb(spel, 0);
-  S.svara(spel, spel.fraga.tecken);
+  spel.klart = true;
   assert.ok(S.arSlut(spel));
   assert.strictEqual(S.tickaBomb(spel, 10 ** 9), null);
   assert.strictEqual(spel.spelare[0].liv, 3);
@@ -757,67 +748,61 @@ const lillaRecept = () => ({
   d: { ord: 'D', form: 'f4' }, e: { ord: 'E', form: 'f5' },
 });
 
-test('G1: frikort ger ingen poäng, rör inte svit och tar slut', () => {
-  const spel = S.nyttSpel({ recept: lillaRecept(), slump: S.skapaSlump(3), rundor: 5, spelare: ['Ada', 'Bo'] });
-  assert.ok(spel.spelare.every((s) => s.frikort === 1));
-  let f = S.nastaFraga(spel);
-  S.svara(spel, f.tecken); // Ada rätt, svit 1
-  S.passa(spel);
-  f = S.nastaFraga(spel);
-  S.svara(spel, f.tecken); // Bo rätt
-  S.passa(spel);
-  f = S.nastaFraga(spel);
-  assert.strictEqual(spel.tur, 0);
-  const ada = spel.spelare[0];
-  const fore = { poang: ada.poang, svit: ada.svit, ratt: ada.ratt };
-  const stubin = spel.bomb && S.startaBomb(spel, 1000) && spel.bomb.stubin;
-  const res = S.anvandFrikort(spel);
-  assert.deepStrictEqual(res, { hoppade: true, kvar: 0 });
-  assert.deepStrictEqual({ poang: ada.poang, svit: ada.svit, ratt: ada.ratt }, fore);
-  assert.strictEqual(spel.haller, 1, 'mobilen går vidare till Bo');
-  assert.strictEqual(spel.bomb.stubin, stubin, 'stubinen nollställs inte');
-  assert.ok(spel.bomb.startad !== null, 'bomben tickar vidare');
-  assert.strictEqual(S.anvandFrikort(spel), null, 'samma fråga kan inte hoppas igen');
-  f = S.nastaFraga(spel);
-  assert.strictEqual(spel.tur, 1);
-  S.passa(spel);
+test('S8: ett frikort skickar bomben vidare utan att röra svit eller rätt, och går inte att använda två gånger', () => {
+  const spel = S.nyttSpel({ recept: lillaRecept(), slump: S.skapaSlump(3), rundor: 5, spelare: ['Ada', 'Bo', 'Cy'] });
+  spel.frikortChans = 1;
+  assert.strictEqual(S.anvandFrikort(spel), false, 'inget frikort än');
+  const f = S.nastaFraga(spel);
+  S.startaBomb(spel, 1000);
   S.svara(spel, f.tecken);
-  f = S.nastaFraga(spel);
-  assert.strictEqual(spel.tur, 0);
-  assert.strictEqual(S.anvandFrikort(spel), null, 'Ada har inga frikort kvar');
+  const har = S.passa(spel), { stubin } = spel.bomb, fore = spel.spelare.map((s) => [s.svit, s.ratt]);
+  assert.strictEqual(S.provaFrikort(spel), true);
+  assert.strictEqual(S.anvandFrikort(spel), true);
+  assert.notStrictEqual(spel.haller, har);
+  assert.deepStrictEqual(spel.spelare.map((s) => [s.svit, s.ratt]), fore);
+  assert.strictEqual(spel.runda, 1, 'frikortet är ingen fråga');
+  assert.strictEqual(spel.bomb.stubin, stubin, 'stubinen nollställs inte');
+  assert.notStrictEqual(spel.bomb.startad, null, 'bomben tickar vidare');
+  assert.strictEqual(S.provaFrikort(spel), false, 'aldrig två i rad');
+  assert.strictEqual(S.anvandFrikort(spel), false);
 });
 
-test('G1: frikort 0 stänger av, ogiltigt ger 1, och slutet spel ger null', () => {
-  const r = lillaRecept();
-  assert.ok(S.nyttSpel({ recept: r, spelare: ['A'], frikort: 0 }).spelare.every((s) => s.frikort === 0));
-  assert.ok(S.nyttSpel({ recept: r, spelare: ['A'], frikort: -2 }).spelare.every((s) => s.frikort === 1));
-  assert.ok(S.nyttSpel({ recept: r, spelare: ['A'], frikort: 'x' }).spelare.every((s) => s.frikort === 1));
-  const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(1), rundor: 1, spelare: ['A'], frikort: 2 });
-  S.nastaFraga(spel);
-  spel.klart = true;
-  assert.strictEqual(S.anvandFrikort(spel), null);
+test('S8: ungefär var tionde fråga är ett frikort, aldrig den första och aldrig utan bomb', () => {
+  const spel = S.nyttSpel({ recept: lillaRecept(), slump: S.skapaSlump(12), spelare: ['Ada', 'Bo'] });
+  let antal = 0;
+  const n = 5000;
+  assert.strictEqual(S.provaFrikort(Object.assign(S.nyttSpel({ recept: lillaRecept(), spelare: ['Ada', 'Bo'] }), { frikortChans: 1 })), false);
+  for (let i = 0; i < n; i++) {
+    if (S.provaFrikort(spel)) { antal += 1; S.anvandFrikort(spel); } else S.svara(spel, S.nastaFraga(spel).tecken);
+  }
+  assert.ok(antal / n > 0.07 && antal / n < 0.12, `${antal} av ${n}`);
+  const utan = S.nyttSpel({ recept: lillaRecept(), spelare: ['Ada', 'Bo'], bomb: false });
+  utan.frikortChans = 1;
+  S.svara(utan, S.nastaFraga(utan).tecken);
+  assert.strictEqual(S.provaFrikort(utan), false);
 });
 
-test('G1: frikort hoppar över spelare som är ute', () => {
-  const spel = S.nyttSpel({ recept: lillaRecept(), slump: S.skapaSlump(5), rundor: 5, spelare: ['A', 'B', 'C'] });
-  spel.spelare[1].liv = 0; spel.spelare[1].ute = true;
-  S.nastaFraga(spel);
-  assert.strictEqual(spel.tur, 0);
-  S.anvandFrikort(spel);
-  assert.strictEqual(spel.haller, 2);
+test('S8: frikortet hoppar över spelare som är ute', () => {
+  for (let fro = 1; fro <= 20; fro++) {
+    const spel = S.nyttSpel({ recept: lillaRecept(), slump: S.skapaSlump(fro), rundor: 5, spelare: ['A', 'B', 'C'] });
+    spel.frikortChans = 1;
+    const forst = S.nastaFraga(spel).spelare, ute = (forst + 1) % 3;
+    Object.assign(spel.spelare[ute], { liv: 0, ute: true });
+    S.svara(spel, spel.fraga.tecken);
+    S.passa(spel);
+    S.provaFrikort(spel); S.anvandFrikort(spel);
+    assert.strictEqual(spel.haller, forst);
+  }
 });
 
 test('G1: sparaSpel tål JSON och laddaSpel fortsätter lika med bombens tid bevarad', () => {
   const r = lillaRecept();
   const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(9), rundor: 4, spelare: ['Ada', 'Bo', 'Cy'] });
-  let f = S.nastaFraga(spel);
+  S.nastaFraga(spel);
   S.startaBomb(spel, 0);
-  S.svara(spel, f.tecken);
-  S.passa(spel);
-  f = S.nastaFraga(spel);
-  S.anvandFrikort(spel);
-  f = S.nastaFraga(spel);
-  spel.spelare[1].liv = 0; spel.spelare[1].ute = true;
+  S.svara(spel, spel.fraga.tecken);
+  const har = S.nastaFraga(spel).spelare, ute = (har + 1) % 3;
+  Object.assign(spel.spelare[ute], { liv: 0, ute: true, uteRunda: 1 });
   const kvarFore = S.bombKvar(spel, 5000);
   const data = S.sparaSpel(spel, 5000);
   assert.strictEqual(data.version, S.SPARVERSION);
@@ -828,23 +813,20 @@ test('G1: sparaSpel tål JSON och laddaSpel fortsätter lika med bombens tid bev
   assert.deepStrictEqual(kopia, data);
   const laddat = S.laddaSpel(kopia, { recept: r, slump: S.skapaSlump(2) });
   assert.ok(laddat);
-  assert.deepStrictEqual(laddat.spelare.map((s) => ({ ...s })), spel.spelare.map((s) => ({ ...s })));
-  assert.strictEqual(laddat.tur, spel.tur);
-  assert.strictEqual(laddat.runda, spel.runda);
-  assert.strictEqual(laddat.totalt, spel.totalt);
-  assert.strictEqual(laddat.niva, spel.niva);
+  const rena = (sp) => sp.spelare.map((s) => ({ ute: false, ...s }));
+  assert.deepStrictEqual(rena(laddat), rena(spel));
+  for (const k of ['tur', 'haller', 'runda', 'totalt', 'niva', 'varv', 'varvKlara', 'skaPassa']) assert.deepStrictEqual(laddat[k], spel[k], k);
   assert.strictEqual(laddat.fraga.tecken, spel.fraga.tecken);
   assert.deepStrictEqual(laddat.fraga.alternativ, spel.fraga.alternativ);
   assert.strictEqual(laddat.bomb.startad, null, 'bomben är pausad');
   assert.strictEqual(S.bombKvar(laddat, 999999), kvarFore, 'pausad bomb tappar ingen tid');
-  assert.ok(laddat.spelare[1].ute, 'en spelare som är ute är fortfarande ute');
   assert.deepStrictEqual(S.sparaSpel(laddat, 0), data, 'en ny sparning ger samma data');
   // Fortsätter: bomben tickar från den sparade tiden, och turen hoppar över den som är ute.
   S.startaBomb(laddat, 100);
   assert.strictEqual(S.bombKvar(laddat, 100), kvarFore);
   S.svara(laddat, laddat.fraga.tecken);
   const nasta = S.nastaFraga(laddat);
-  assert.ok(nasta && laddat.tur !== 1);
+  assert.strictEqual(nasta.spelare, 3 - har - ute);
   assert.ok(r[nasta.tecken]);
 });
 
@@ -861,7 +843,7 @@ test('G1: laddaSpel ger null för trasig data, fel version och saknade tecken', 
   assert.strictEqual(S.laddaSpel('trasig', ctx), null);
   assert.strictEqual(S.laddaSpel(andrad((d) => { d.spelare = []; }), ctx), null);
   assert.strictEqual(S.laddaSpel(andrad((d) => { d.tur = 7; }), ctx), null);
-  assert.strictEqual(S.laddaSpel(andrad((d) => { d.spelare[0].poang = 'x'; }), ctx), null);
+  assert.strictEqual(S.laddaSpel(andrad((d) => { d.spelare[0].ratt = 'x'; }), ctx), null);
   // K-0119: en okänd fråga släpps i stället för att hela matchen förkastas.
   assert.strictEqual(S.laddaSpel(andrad((d) => { d.fraga.tecken = 'finns-inte'; }), ctx).fraga, null);
   assert.strictEqual(S.laddaSpel(andrad((d) => { d.fraga.alternativ[0] = 'finns-inte'; }), ctx).fraga, null);
@@ -869,23 +851,18 @@ test('G1: laddaSpel ger null för trasig data, fel version och saknade tecken', 
   assert.strictEqual(S.laddaSpel(data, {}), null);
 });
 
-test('G1: en match som sparas direkt efter ett frikort fortsätter med rätt spelare och tickande stubin', () => {
+test('S1: en match som sparas direkt efter ett rätt svar fortsätter hos mottagaren med tickande stubin', () => {
   const r = lillaRecept();
   const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(4), rundor: 3, spelare: ['Ada', 'Bo', 'Cy'] });
   S.nastaFraga(spel);
   S.startaBomb(spel, 0);
-  assert.deepStrictEqual(S.anvandFrikort(spel), { hoppade: true, kvar: 0 });
-  assert.strictEqual(S.anvandFrikort(spel), null, 'frågan är redan hoppad');
-  const data = JSON.parse(JSON.stringify(S.sparaSpel(spel, 2000)));
-  const laddat = S.laddaSpel(data, { recept: r, slump: S.skapaSlump(5) });
+  S.svara(spel, spel.fraga.tecken);
+  const tar = S.passa(spel);
+  const laddat = S.laddaSpel(JSON.parse(JSON.stringify(S.sparaSpel(spel, 2000))), { recept: r, slump: S.skapaSlump(5) });
   assert.ok(laddat);
-  assert.strictEqual(laddat.haller, 1, 'Bo håller mobilen efter frikortet');
-  assert.strictEqual(laddat.spelare[0].frikort, 0);
-  assert.strictEqual(laddat.spelare[0].poang, 0);
+  assert.strictEqual(laddat.haller, tar);
   assert.strictEqual(S.bombKvar(laddat, 0), S.bombKvar(spel, 2000));
-  const f = S.nastaFraga(laddat);
-  assert.ok(f);
-  assert.strictEqual(f.spelare, 1, 'nästa fråga går till Bo');
+  assert.strictEqual(S.nastaFraga(laddat).spelare, tar);
 });
 
 // G7: nivå per spelare (Lätt/Medel/Svår) från startskärmen.
@@ -930,7 +907,7 @@ test('G7: grupperna följer med när matchen sparas och laddas', async () => {
   const igen = S.laddaSpel(data, { recept: r, omfang: om });
   assert.ok(igen);
   assert.deepStrictEqual(igen.spelare.map((s) => s.grupp), ['Svår', 'Lätt']);
-  assert.strictEqual(igen.niva, S.nivaForGrupp('Svår', om.nivaer).start);
+  assert.strictEqual(igen.niva, S.nivaForGrupp(igen.spelare[igen.haller].grupp, om.nivaer).start);
 });
 
 test('G7: sparaGrupp/laddaGrupp mot en låtsaslagring', () => {
@@ -955,21 +932,10 @@ test('rensaAldrar tar bort åldrar från äldre versioner och låter allt annat 
   assert.doesNotThrow(() => S.rensaAldrar(null));
 });
 
-test('G2: pulsIntervall går från 1000 ms till 250 ms, avtar monotont och aldrig under 250', () => {
-  assert.strictEqual(S.pulsIntervall(10000, 10000), 1000);
-  assert.strictEqual(S.pulsIntervall(0, 10000), 250);
-  assert.strictEqual(S.pulsIntervall(5000, 10000), 625);
-  assert.strictEqual(S.pulsIntervall(-500, 10000), 250);
-  assert.strictEqual(S.pulsIntervall(20000, 10000), 1000);
-  assert.strictEqual(S.pulsIntervall(5, 0), 1000);
-  assert.strictEqual(S.pulsIntervall(NaN, 1000), 1000);
+test('G2: pulsIntervall går från 1000 ms till 400 ms när andelen ökar, och aldrig under 400', () => {
+  assert.deepStrictEqual([0, 0.5, 1, 1.5, -1, NaN, undefined].map((a) => S.pulsIntervall(a)), [1000, 700, 400, 400, 1000, 1000, 1000]);
   let forra = Infinity;
-  for (let kvar = 12000; kvar >= 0; kvar -= 250) {
-    const v = S.pulsIntervall(kvar, 12000);
-    assert.ok(v <= forra, `monotont avtagande vid ${kvar}`);
-    assert.ok(v >= 250 && v <= 1000);
-    forra = v;
-  }
+  for (let a = 0; a <= 1; a += 0.02) { const v = S.pulsIntervall(a); assert.ok(v <= forra); forra = v; }
 });
 
 test('G2: vibrera anropar navigator.vibrate om den finns och hoppar över utan fel annars', () => {
@@ -979,4 +945,40 @@ test('G2: vibrera anropar navigator.vibrate om den finns och hoppar över utan f
   assert.strictEqual(S.vibrera({}, 40), false);
   assert.strictEqual(S.vibrera(undefined), false);
   assert.strictEqual(S.vibrera({ vibrate: () => { throw new Error('nej'); } }), false);
+});
+
+// L4: felsvaren ska inte gå att sålla bort genom att ana vad tecknet handlar om.
+test('L4: minst två felsvar kommer ur samma kategori som rätt svar, på alla nivåer', async () => {
+  const r = await recept();
+  const kat = S.kategoriKarta(omfang());
+  for (const rad of Object.values(S.SVARIGHET)) for (const ratt of Object.keys(r)) {
+    const finns = S.rangordnaFelsvar(r, ratt, S.skapaSlump(1), kat).filter((x) => kat[x.id] === kat[ratt]).length;
+    for (let fro = 1; fro <= 3; fro++) {
+      const alt = S.valjAlternativ(r, ratt, S.skapaSlump(fro), 4, kat, rad.likhet);
+      assert.strictEqual(new Set(alt).size, 4);
+      assert.ok(alt.includes(ratt));
+      const samma = alt.filter((id) => id !== ratt && kat[id] === kat[ratt]).length;
+      assert.ok(samma >= Math.min(2, finns), `${ratt}, nivå ${rad.niva}: ${alt.join(', ')}`);
+    }
+  }
+});
+
+test('L4: på de högre nivåerna liknar något felsvar också tecknets utseende', async () => {
+  const r = await recept();
+  const kat = S.kategoriKarta(omfang());
+  const bast = (id, x) => S.likhet(r[id], r[x]);
+  for (const ratt of Object.keys(r)) {
+    const alt = S.valjAlternativ(r, ratt, S.skapaSlump(4), 4, kat, 0.6).filter((id) => id !== ratt);
+    assert.ok(Math.max(...alt.map((x) => bast(ratt, x))) >= 1, `${ratt}: ${alt.join(', ')}`);
+  }
+});
+
+test('L4: samma tecken får olika felsvar i olika matcher', async () => {
+  const r = await recept();
+  const kat = S.kategoriKarta(omfang());
+  for (const grad of [0, 0.333, 0.667]) {
+    const olika = new Set();
+    for (let fro = 1; fro <= 30; fro++) for (const x of S.valjAlternativ(r, 'hund', S.skapaSlump(fro), 4, kat, grad)) olika.add(x);
+    assert.ok(olika.size >= 8, `likhet ${grad}: bara ${olika.size} ord`);
+  }
 });

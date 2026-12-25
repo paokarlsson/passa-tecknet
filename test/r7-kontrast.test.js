@@ -1,10 +1,10 @@
-// R7 (sprint 76, skärpt i sprint 77): kontrasten mellan tecknarduken (#duk) och tecknarna, i ljust
-// och mörkt läge. Dukens färg läses ur app/design.css (--duk-yta), tecknarnas färger ur motorn
+// R7 (sprint 76, skärpt i sprint 77): kontrasten mellan tecknarduken (#duk) och tecknarna.
+// Dukens färg läses ur app/design.css (--duk-yta), tecknarnas färger ur motorn
 // (motor/utseende.js och konturfärgen i motor/rita/grund.js).
 //
 // WCAG 1.4.11 (icke-textkontrast) kräver 3:1 mot den färg som ligger intill. Sedan sprint 77
 // (teamets val 2026-12-20, kan ändras av produktägaren) ska konturen och varje tecknares tröja och
-// hår nå minst 3:1 mot duken med sin egen färg, i båda lägena. Det finns ingen undantagslista:
+// hår nå minst 3:1 mot duken med sin egen färg. Det finns ingen undantagslista:
 // ljusa färger är i stället mörkare med samma nyans. Hud och skor ingår inte.
 const test = require('node:test');
 const assert = require('node:assert');
@@ -27,29 +27,30 @@ function kontrast(a, b) {
   return (ljus + 0.05) / (mork + 0.05);
 }
 
-const morkStart = css.indexOf('@media (prefers-color-scheme: dark)');
 const dukYta = (del) => {
   const m = /--duk-yta:(#[0-9a-f]{6})/i.exec(del);
   return m && m[1].toLowerCase();
 };
-const LAGEN = { ljust: dukYta(css.slice(0, morkStart)), mörkt: dukYta(css.slice(morkStart)) || dukYta(css.slice(0, morkStart)) };
+const DUK = dukYta(css);
 const KONTUR = require('../motor/rita/grund.js').KONTURFARG;
 
-test('--duk-yta finns i båda lägena och är ljus, lugn och omättad', () => {
-  for (const [lage, hex] of Object.entries(LAGEN)) {
-    assert.ok(hex, `--duk-yta saknas i ${lage} läge`);
-    assert.ok(luminans(hex) > 0.6, `duken ska vara ljus i ${lage} läge (${hex})`);
+test('--duk-yta finns och är ljus, lugn och omättad', () => {
+  {
+    const hex = DUK;
+    assert.ok(hex, `--duk-yta saknas`);
+    assert.ok(luminans(hex) > 0.6, `duken ska vara ljus (${hex})`);
     const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
     const mattnad = (Math.max(...c) - Math.min(...c)) / Math.max(...c);
-    assert.ok(mattnad < 0.1, `duken ska vara omättad i ${lage} läge (${hex}, mättnad ${mattnad.toFixed(2)})`);
+    assert.ok(mattnad < 0.1, `duken ska vara omättad (${hex}, mättnad ${mattnad.toFixed(2)})`);
   }
 });
 
-test('motorns kontur når minst 3:1 mot duken i båda lägena', () => {
+test('motorns kontur når minst 3:1 mot duken', () => {
   assert.match(KONTUR, /^#[0-9a-f]{6}$/i, 'KONTURFARG saknas i motor/rita/grund.js');
-  for (const [lage, duk] of Object.entries(LAGEN)) {
+  {
+    const duk = DUK;
     const k = kontrast(duk, KONTUR);
-    assert.ok(k >= 3, `kontur mot duk i ${lage} läge: ${k.toFixed(2)}`);
+    assert.ok(k >= 3, `kontur mot duk: ${k.toFixed(2)}`);
   }
 });
 
@@ -59,12 +60,13 @@ test('varje färdig tecknares tröja och hår når minst 3:1 mot duken med egen 
   const namn = U.FORVAL.map((f) => f.namn);
   for (const n of ['Nora', 'Sam', 'Jonas', 'Kofi', 'Amara', 'Ravi', 'Alma', 'Ingrid']) assert.ok(namn.includes(n), `${n} saknas bland tecknarna`);
   const fel = [];
-  for (const [lage, duk] of Object.entries(LAGEN)) {
+  {
+    const duk = DUK;
     for (const f of U.FORVAL) {
       const L = U.los(f);
       for (const [del, hex, fargnamn] of [['tröja', L.farg.overdel, L.overdelNamn], ['hår', L.farg.har, f.harfarg || U.STANDARD.harfarg]]) {
         const k = kontrast(duk, hex);
-        if (k < 3) fel.push(`${f.namn} ${del} (${fargnamn} ${hex}) i ${lage} läge: ${k.toFixed(2)}:1`);
+        if (k < 3) fel.push(`${f.namn} ${del} (${fargnamn} ${hex}): ${k.toFixed(2)}:1`);
       }
     }
   }
@@ -74,24 +76,25 @@ test('varje färdig tecknares tröja och hår når minst 3:1 mot duken med egen 
 test('alla tröjfärger och hårfärger i motorn når 3:1 mot duken (även slumpade tecknare)', () => {
   assert.ok(Array.isArray(U.TROJTYG) && U.TROJTYG.length >= 10, 'TROJTYG listar tröjfärgerna');
   assert.ok(!U.TROJTYG.includes('vit'), 'vitt är bara för skor och detaljer');
-  for (const [lage, duk] of Object.entries(LAGEN)) {
+  {
+    const duk = DUK;
     for (const namn of U.TROJTYG) {
       const hex = U.TYG[namn];
-      assert.ok(kontrast(duk, hex) >= 3, `tyg ${namn} ${hex} i ${lage} läge: ${kontrast(duk, hex).toFixed(2)}`);
+      assert.ok(kontrast(duk, hex) >= 3, `tyg ${namn} ${hex}: ${kontrast(duk, hex).toFixed(2)}`);
     }
     for (const [namn, hex] of Object.entries(U.HARFARG)) {
-      assert.ok(kontrast(duk, hex) >= 3, `hår ${namn} ${hex} i ${lage} läge: ${kontrast(duk, hex).toFixed(2)}`);
+      assert.ok(kontrast(duk, hex) >= 3, `hår ${namn} ${hex}: ${kontrast(duk, hex).toFixed(2)}`);
     }
     // auto-tröjan (alla hudtoner) och slumpade tecknare
     for (const hud of U.VAL.hud) {
       const hex = U.los({ hud, overdelFarg: 'auto' }).farg.overdel;
-      assert.ok(kontrast(duk, hex) >= 3, `auto-tröja för hudton ${hud} (${hex}) i ${lage} läge`);
+      assert.ok(kontrast(duk, hex) >= 3, `auto-tröja för hudton ${hud} (${hex})`);
     }
     for (const u of ALLA_FARGER()) {
       const L = U.los(u);
       assert.ok(U.TROJTYG.includes(L.overdelNamn), `${u.namn} frö ${u.fro}: tröjfärgen ${L.overdelNamn} finns inte i TROJTYG`);
       for (const hex of [L.farg.overdel, L.farg.har]) {
-        assert.ok(kontrast(duk, hex) >= 3, `${u.namn} frö ${u.fro}: ${hex} i ${lage} läge: ${kontrast(duk, hex).toFixed(2)}`);
+        assert.ok(kontrast(duk, hex) >= 3, `${u.namn} frö ${u.fro}: ${hex}: ${kontrast(duk, hex).toFixed(2)}`);
       }
     }
   }

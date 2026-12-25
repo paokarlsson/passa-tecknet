@@ -10,23 +10,20 @@ const omfang = JSON.parse(readFileSync(join(rot, 'data/omfang.json'), 'utf8'));
 const tecken = JSON.parse(readFileSync(join(rot, 'data/tecken.json'), 'utf8'));
 
 const vantadeId = [
-  'raddning', 'pekningar-personer', 'fragor', 'ja-nej', 'kanslor', 'familj', 'mat-fika',
+  'raddning', 'pekningar-personer', 'fragor', 'kanslor', 'familj', 'mat-fika',
   'tid', 'siffror', 'farger', 'djur', 'hemma-skola-jobb', 'resa-vader', 'vardagsverb', 'beskrivande',
 ];
-const vantadeNamn = [
-  'Räddning', 'Pekningar och personer', 'Frågor', 'Ja och nej', 'Känslor', 'Familj',
-  'Mat och fika', 'Tid', 'Siffror', 'Färger', 'Djur', 'Hemma, skola och jobb',
-  'Resa och väder', 'Vardagsverb', 'Beskrivande ord',
-];
+const vantadeNamn = ['Hälsa och be om hjälp', 'Jag, du och andra', 'Frågor och svar', 'Känslor', 'Familj', 'Mat och fika',
+  'Tid', 'Siffror', 'Färger', 'Djur', 'Hemma, skola och jobb', 'Resa, väder och natur', 'Saker man gör', 'Beskrivande ord'];
 
-test('exakt 15 kategorier i rätt ordning med unika id och ordning 1–15', () => {
+test('exakt 14 kategorier i rätt ordning med unika id och ordning 1–14', () => {
   const k = omfang.kategorier;
   assert.ok(Array.isArray(k));
-  assert.strictEqual(k.length, 15);
+  assert.strictEqual(k.length, 14);
   assert.deepStrictEqual(k.map((x) => x.id), vantadeId);
   assert.deepStrictEqual(k.map((x) => x.namn), vantadeNamn);
   assert.deepStrictEqual(k.map((x) => x.ordning), vantadeId.map((_, i) => i + 1));
-  assert.strictEqual(new Set(k.map((x) => x.id)).size, 15);
+  assert.strictEqual(new Set(k.map((x) => x.id)).size, 14);
   for (const x of k) assert.ok(Array.isArray(x.tecken), x.id + ' saknar listan tecken');
 });
 
@@ -187,4 +184,14 @@ test('varje variant i tecken.json pekar på en befintlig regel och är giltig', 
   assert.strictEqual(valideraRecept('tack', falskt, { regler }).length, 1);
   falskt.variant.regel = 'vanligast';
   assert.deepStrictEqual(valideraRecept('tack', falskt, { regler }), []);
+});
+
+test('kategorierna heter något man förstår utan förklaring, och tecknen ligger där man letar', () => {
+  for (const k of omfang.kategorier) assert.doesNotMatch(k.namn, /räddning|pekning|verb/i, 'interna ord visas inte i appen');
+  const i = (id) => omfang.kategorier.find((k) => k.tecken.includes(id)).id;
+  for (const t of ['mamma', 'pappa', 'mormor', 'bror']) assert.strictEqual(i(t), 'familj', t);
+  for (const t of ['glad', 'arg']) assert.strictEqual(i(t), 'kanslor', t);
+  for (const t of ['var', 'där', 'ja', 'nej', 'inte']) assert.strictEqual(i(t), 'fragor', t);
+  // Ett ämne med tecken ska räcka till en fråga med fyra alternativ ur samma ämne.
+  for (const k of omfang.kategorier.filter((x) => x.tecken.length)) assert.ok(k.tecken.length >= 4, `${k.namn}: ${k.tecken.length} tecken`);
 });

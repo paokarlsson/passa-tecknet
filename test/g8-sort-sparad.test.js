@@ -13,10 +13,9 @@ function spelMedFraga(tecken, alternativ) {
   const r = recept();
   const spel = S.nyttSpel({ recept: r, slump: S.skapaSlump(7), rundor: 4, spelare: ['Ada', 'Bo'] });
   S.nastaFraga(spel);
-  spel.spelare[0].poang = 30;
+  spel.spelare[0].ratt = 3;
   spel.spelare[0].svit = 2;
-  spel.spelare[1].poang = 10;
-  spel.poang = 40;
+  spel.spelare[1].ratt = 1;
   spel.fraga.tecken = tecken;
   spel.fraga.alternativ = alternativ;
   return { spel, ctx: { recept: r, slump: S.skapaSlump(1) } };
@@ -27,8 +26,7 @@ function kontrolleraBehallen(spel, ctx) {
   const laddat = S.laddaSpel(data, ctx);
   assert.ok(laddat, 'matchen får inte förkastas');
   assert.strictEqual(laddat.fraga, null);
-  assert.deepStrictEqual(laddat.spelare.map((s) => [s.namn, s.poang, s.svit]), [['Ada', 30, 2], ['Bo', 10, 0]]);
-  assert.strictEqual(laddat.poang, 40);
+  assert.deepStrictEqual(laddat.spelare.map((s) => [s.namn, s.ratt, s.svit]), [['Ada', 3, 2], ['Bo', 1, 0]]);
   assert.strictEqual(laddat.tur, spel.tur);
   // Fortsätt drar en ny fråga när ingen är öppen.
   const ny = S.nastaFraga(laddat);
@@ -57,7 +55,7 @@ test('K-0119: trasiga spelardata, tur och bomb ger fortfarande null', () => {
   const { spel, ctx } = spelMedFraga('ALMA', ['ALMA', 'ALVA']);
   const data = JSON.parse(JSON.stringify(S.sparaSpel(spel, 0)));
   const andrad = (fn) => { const d = JSON.parse(JSON.stringify(data)); fn(d); return d; };
-  assert.strictEqual(S.laddaSpel(andrad((d) => { d.spelare[0].poang = 'x'; }), ctx), null);
+  assert.strictEqual(S.laddaSpel(andrad((d) => { d.spelare[0].ratt = 'x'; }), ctx), null);
   assert.strictEqual(S.laddaSpel(andrad((d) => { d.spelare[0].namn = ''; }), ctx), null);
   assert.strictEqual(S.laddaSpel(andrad((d) => { d.spelare = []; }), ctx), null);
   assert.strictEqual(S.laddaSpel(andrad((d) => { d.tur = 9; }), ctx), null);

@@ -3,8 +3,11 @@ import { V, rad, clamp, rot, ortho } from './matte.js';
 import { GRUNDFIGUR, axelpunkt, spegla } from './figur.js';
 import { handform, handGeom } from './hand.js';
 
-/** Armbågens läge för svängvinkeln phi runt linjen axel -> handled. */
-export function armbage(Sx, W, sida, phi, figur = GRUNDFIGUR) {
+/**
+ * Det i armbågens läge som inte beror på svängvinkeln: riktningen al axel -> handled, foten på den
+ * linjen, avståndet h ut till armbågen och riktningen p dit vid vinkeln noll. W flyttas inom armlängd.
+ */
+function armRam(Sx, W, sida, figur) {
   const a = figur.overarm, b = figur.underarm;
   let v = V.sub(W, Sx), c = V.len(v);
   const cMax = a + b - 0.004, cMin = Math.abs(a - b) + 0.02;
@@ -16,22 +19,37 @@ export function armbage(Sx, W, sida, phi, figur = GRUNDFIGUR) {
   const pol = [-0.6 * sida, -0.76, -0.22];
   let p = V.sub(pol, V.mul(al, V.dot(pol, al)));
   if (V.len(p) < 1e-4) p = [-sida, 0, 0];
-  p = rot(V.norm(p), al, phi * sida);
-  return { E: V.mad(V.mad(Sx, al, x), p, h), W };
+  return { W, al, h, p: V.norm(p), fot: V.mad(Sx, al, x) };
 }
-/** Den svängvinkel som ger minst bruten handled och en rimlig armbåge. */
+/** Armbågens läge för svängvinkeln phi runt linjen axel -> handled. */
+export function armbage(Sx, W, sida, phi, figur = GRUNDFIGUR) {
+  const ram = armRam(Sx, W, sida, figur);
+  return { E: V.mad(ram.fot, rot(ram.p, ram.al, phi * sida), ram.h), W: ram.W };
+}
+/**
+ * Den svängvinkel som ger minst bruten handled och en rimlig armbåge.
+ * Slingan körs över hundra gånger per nyckelpose. Därför räknar den med tal i stället för
+ * vektorlistor: listorna gjorde kompileringen flera gånger långsammare. E är samma som i armbage.
+ */
 function valjPhi(Sx, W, d, sida, figur) {
+  const ram = armRam(Sx, W, sida, figur);
+  const { al, p, h, fot } = ram;
+  const kx = al[1] * p[2] - al[2] * p[1], ky = al[2] * p[0] - al[0] * p[2], kz = al[0] * p[1] - al[1] * p[0];
+  const langs = al[0] * p[0] + al[1] * p[1] + al[2] * p[2];
   let best = 0, bestK = 1e9;
   for (let g = -40; g <= 85; g += 5) {
-    const phi = rad(g);
-    const { E, W: W2 } = armbage(Sx, W, sida, phi, figur);
-    const boj = Math.acos(clamp(V.dot(V.norm(V.sub(W2, E)), d), -1, 1));
+    const phi = rad(g), c = Math.cos(phi * sida), s = Math.sin(phi * sida), m = langs * (1 - c);
+    const Ex = fot[0] + (p[0] * c + kx * s + al[0] * m) * h;
+    const Ey = fot[1] + (p[1] * c + ky * s + al[1] * m) * h;
+    const Ez = fot[2] + (p[2] * c + kz * s + al[2] * m) * h;
+    const ux = ram.W[0] - Ex, uy = ram.W[1] - Ey, uz = ram.W[2] - Ez, l = Math.hypot(ux, uy, uz) || 1;
+    const boj = Math.acos(clamp(ux / l * d[0] + uy / l * d[1] + uz / l * d[2], -1, 1));
     let k = Math.pow(Math.max(0, boj - rad(15)), 2) * 0.5 + phi * phi * 0.5;
-    if (E[1] > Sx[1] + 0.02) k += (E[1] - Sx[1] - 0.02) * 7;                 // armbågen högt
-    if (E[2] < -0.1) k += (-0.1 - E[2]) * 8;                                  // bakom ryggen
-    const inne = figur.balBredd - Math.abs(E[0]);
-    if (inne > 0 && E[2] < 0.1) k += inne * 10;                               // inne i bålen
-    if (E[0] * sida > 0.02) k += E[0] * sida * 5;                             // över mittlinjen
+    if (Ey > Sx[1] + 0.02) k += (Ey - Sx[1] - 0.02) * 7;                     // armbågen högt
+    if (Ez < -0.1) k += (-0.1 - Ez) * 8;                                      // bakom ryggen
+    const inne = figur.balBredd - Math.abs(Ex);
+    if (inne > 0 && Ez < 0.1) k += inne * 10;                                 // inne i bålen
+    if (Ex * sida > 0.02) k += Ex * sida * 5;                                 // över mittlinjen
     if (k < bestK) { bestK = k; best = phi; }
   }
   return best;

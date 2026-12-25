@@ -36,6 +36,14 @@ test('medMun tar bara tecken vars recept har fältet mun', () => {
   assert.ok(m.every((x) => recept[x.id].mun));
 });
 
+test('L10: godkanda tar bara tecken vars mun är godkänd, inte bara handen', () => {
+  const r = { a: { mun: MUN }, b: { mun: MUN }, c: { mun: MUN }, d: { mun: MUN } };
+  const g = { tecken: { a: { status: 'godkant', mun: { ok: true } }, b: { status: 'godkant' }, c: { status: 'godkant', mun: { ok: false } } } };
+  assert.deepEqual(Object.keys(B.godkanda(r, g)), ['a']);
+  assert.deepEqual(B.godkanda(r, null), {});
+  assert.deepEqual(B.godkanda(null, g), {});
+});
+
 test('kort ger 4 olika alternativ där exakt ett är rätt, alla med mun', () => {
   for (let frö = 1; frö <= 50; frö++) {
     const k = B.kort(recept, lcg(frö));

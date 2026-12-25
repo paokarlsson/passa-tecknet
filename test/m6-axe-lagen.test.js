@@ -7,6 +7,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -22,7 +23,7 @@ const KANDA_FEL = {
   feedback: [],
 };
 
-const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 function hamtaPlaywright() {
   try { return require('playwright'); } catch { /* prova global */ }
@@ -94,7 +95,7 @@ async function oppnaStart(sida, { namn = ['Anna', 'Bo'], sort } = {}) {
   while ((await sida.locator('#namnlista input[type="text"]').count()) < namn.length) await sida.click('#laggTill');
   const falt = sida.locator('#namnlista input[type="text"]');
   for (const [i, n] of namn.entries()) await falt.nth(i).fill(n);
-  if (sort) await sida.selectOption('#sort', sort);
+  if (sort) await valjSort(sida, sort);
 }
 
 /** Startar matchen och går förbi passa-skärmen till spelvyn (om den visas). */
@@ -146,5 +147,22 @@ test('M6: feedbackformuläret i spelet klarar axe när det är öppet', async (t
   await sida.click('#feedback-spara');
   await sida.waitForTimeout(300);
   await korAxe(sida, 'feedback', 'efter Spara');
+  await sida.context().close();
+});
+
+test('U8: pausrutan och frågan om att ersätta en pausad match klarar axe', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida();
+  await oppnaStart(sida);
+  await tillSpelvy(sida);
+  await sida.click('#paus');
+  await sida.waitForSelector('#pausDialog[open]');
+  await korAxe(sida, 'paus', 'öppen ruta');
+  await sida.click('#paus-avsluta');
+  await sida.click('#lage-spel');
+  await sida.click('#starta');
+  await sida.waitForSelector('#ersattDialog[open]');
+  await korAxe(sida, 'paus', 'frågan om pausad match');
+  assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });

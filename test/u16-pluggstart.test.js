@@ -1,0 +1,184 @@
+'use strict';
+// U16, U17: Pluggkorts startsida. Startknappen syns alltid, ämnena är täta rader, och samma tal och samma
+// ord används överallt. Playwright-delen hoppar över med ett tydligt skäl där webbläsaren saknas.
+
+const { test, before, after } = require('node:test');
+const assert = require('node:assert');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execSync } = require('node:child_process');
+const { createRequire } = require('node:module');
+
+const ROT = path.join(__dirname, '..');
+
+function hamtaPlaywright() {
+  try { return require('playwright'); } catch { /* prova global */ }
+  try {
+    const glob = execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return createRequire(path.join(glob, 'noop.js'))('playwright');
+  } catch { return null; }
+}
+
+const TYPER = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.csv': 'text/csv; charset=utf-8',
+};
+
+let server; let webblasare; let bas; let skal = null;
+
+before(async () => {
+  const pw = hamtaPlaywright();
+  if (!pw) { skal = 'Playwright saknas, mobilvyn testas inte lokalt'; return; }
+  try {
+    webblasare = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  } catch (e) { skal = 'Playwright saknas (chromium startar inte: ' + String(e.message).split('\n')[0] + ')'; return; }
+  server = http.createServer((req, res) => {
+    const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const fil = path.normalize(path.join(ROT, url));
+    if (!fil.startsWith(ROT)) { res.writeHead(403); res.end(); return; }
+    fs.readFile(fil, (fel, data) => {
+      if (fel) { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, { 'content-type': TYPER[path.extname(fil)] || 'application/octet-stream' });
+      res.end(data);
+    });
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  bas = `http://127.0.0.1:${server.address().port}`;
+});
+
+after(async () => {
+  if (webblasare) await webblasare.close();
+  if (server) await new Promise((r) => server.close(r));
+});
+
+const omfang = require('../data/omfang.json');
+const medTecken = omfang.kategorier.filter((k) => k.tecken.length);
+const antalTecken = medTecken.reduce((n, k) => n + k.tecken.length, 0);
+
+/** Öppnar startsidan, med sparade kort om de ges. */
+async function oppna(t, bredd, hojd, sparat) {
+  const ctx = await webblasare.newContext({ viewport: { width: bredd, height: hojd }, serviceWorkers: 'block' });
+  t.after(() => ctx.close());
+  const sida = await ctx.newPage();
+  if (sparat) await sida.addInitScript((x) => { if (!localStorage.getItem('pluggkort-v1')) localStorage.setItem('pluggkort-v1', x); }, JSON.stringify(sparat));
+  await sida.goto(bas + '/app/plugg.html');
+  await sida.waitForSelector('#borja:not([disabled])', { timeout: 15000 });
+  return sida;
+}
+const helt = (sida, sel) => sida.locator(sel).evaluate((e) => {
+  const r = e.getBoundingClientRect();
+  return r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth;
+});
+
+for (const [b, h] of [[390, 844], [320, 568]]) {
+  test(`U16: Starta omgång syns utan att rulla, och minst två ämnen, på ${b}x${h}`, async (t) => {
+    if (skal) return t.skip(skal);
+    const sida = await oppna(t, b, h);
+    assert.ok(await helt(sida, '#borja'), 'knappen syns direkt');
+    const m = await sida.evaluate(() => {
+      const start = document.querySelector('#startvy').getBoundingClientRect().top;
+      const rader = [...document.querySelectorAll('.amnesrad')].map((r) => r.getBoundingClientRect());
+      return { synliga: rader.filter((r) => r.bottom <= start).length, lagst: Math.min(...rader.map((r) => r.height)), bredd: document.documentElement.scrollWidth, antal: rader.length };
+    });
+    assert.ok(m.synliga >= (h > 800 ? 9 : 2), `${m.synliga} hela ämnen syns ovanför knappen`);
+    assert.ok(m.lagst >= 44, 'raderna är minst 44 px höga');
+    assert.ok(m.bredd <= b, 'sidan rullar inte i sidled');
+    assert.strictEqual(m.antal, medTecken.length);
+    // Knappen följer med när man rullar bland ämnena.
+    await sida.evaluate(() => window.scrollTo(0, 250));
+    assert.ok(await helt(sida, '#borja'), 'knappen syns efter rullning');
+  });
+}
+
+test('U16: med tangentbordet hamnar inget ämne bakom den fasta knappen', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await oppna(t, 320, 568);
+  const sedda = new Set();
+  for (let i = 0; i < 40 && sedda.size < medTecken.length; i++) {
+    await sida.keyboard.press('Tab');
+    const f = await sida.evaluate(() => {
+      const e = document.activeElement, r = e.getBoundingClientRect();
+      return { amne: e.name === 'kategori' ? e.value : null, fri: r.top >= 0 && r.bottom <= document.querySelector('#startvy').getBoundingClientRect().top };
+    });
+    if (!f.amne) continue;
+    assert.ok(f.fri, `${f.amne} syns helt när det har fokus`);
+    sedda.add(f.amne);
+  }
+  assert.strictEqual(sedda.size, medTecken.length, 'alla ämnen nås');
+});
+
+test('U16: på en mycket låg skärm täcker knappen inte ämnena', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await oppna(t, 320, 256);
+  assert.strictEqual(await sida.locator('#startvy').evaluate((e) => getComputedStyle(e).position), 'static');
+});
+
+test('U16: med dubbel textstorlek i webbläsaren ryms allt på bredden, och knappen täcker inte ämnena', async (t) => {
+  if (skal) return t.skip(skal);
+  const stor = await hamtaPlaywright().chromium.launch({ args: ['--blink-settings=defaultFontSize=32'] });
+  t.after(() => stor.close());
+  const sida = await (await stor.newContext({ viewport: { width: 320, height: 568 }, serviceWorkers: 'block' })).newPage();
+  await sida.goto(bas + '/app/plugg.html');
+  await sida.waitForSelector('#borja:not([disabled])', { timeout: 15000 });
+  const m = await sida.evaluate(() => ({
+    rot: getComputedStyle(document.documentElement).fontSize, bredd: document.documentElement.scrollWidth,
+    lage: getComputedStyle(document.querySelector('#startvy')).position,
+    rubrik: document.querySelector('h1').getBoundingClientRect().top, pil: document.querySelector('.tillbakapil').getBoundingClientRect().bottom,
+  }));
+  assert.strictEqual(m.rot, '32px', 'webbläsaren har dubbel textstorlek');
+  assert.ok(m.bredd <= 320, `sidan är ${m.bredd} px bred`);
+  assert.strictEqual(m.lage, 'static');
+  assert.ok(m.rubrik >= m.pil, 'rubriken står under pilen');
+});
+
+test('U17: talet överst är summan av ämnenas tal, och de gamla orden är borta', async (t) => {
+  if (skal) return t.skip(skal);
+  const nu = Date.now(), DAG = 864e5;
+  const ids = medTecken.flatMap((k) => k.tecken);
+  const lador = ids.slice(0, 40).map((id, i) => ({ id, lada: i % 5, nasta: nu + (i % 3 ? DAG : -DAG) }));
+  const sida = await oppna(t, 390, 844, { valda: medTecken.map((k) => k.id), lador });
+  const kan = lador.filter((k) => k.lada >= 2).length;
+  assert.strictEqual(await sida.textContent('#kan-raknare'), `Du kan ${kan} av ${antalTecken} tecken`);
+  const rader = await sida.locator('.amneskan').allTextContents();
+  const tal = rader.map((r) => /^Kan (\d+) av (\d+)$/.exec(r).slice(1).map(Number));
+  assert.strictEqual(tal.reduce((n, [a]) => n + a, 0), kan);
+  assert.strictEqual(tal.reduce((n, [, a]) => n + a, 0), antalTecken);
+  const paTur = lador.filter((k) => k.nasta <= nu).length;
+  assert.strictEqual(await sida.textContent('#borja-hint'), `${paTur} kort att repetera, sedan nya tecken.`);
+  assert.doesNotMatch(await sida.locator('#plugg').innerText(), /sitter|på tur/i);
+});
+
+test('U16: valda ämnen styr omgången, och utan ämnen går den inte att starta', async (t) => {
+  if (skal) return t.skip(skal);
+  const minst = medTecken.slice().sort((a, b) => a.tecken.length - b.tecken.length)[0];
+  const sida = await oppna(t, 390, 844, { valda: [minst.id], lador: [] });
+  assert.strictEqual(await sida.locator('.amnesrad input:checked').count(), 1);
+  assert.match(await sida.textContent('#borja-hint'), /^Nya tecken/);
+  await sida.click(`#amnesnamn-${minst.id}`); // hela raden går att trycka på
+  assert.ok(await sida.isDisabled('#borja'));
+  assert.match(await sida.textContent('#borja-hint'), /Kryssa i minst ett ämne/);
+});
+
+test('U16: efter Sluta plugga syns både framstegen överst och knappen', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await oppna(t, 390, 844);
+  await sida.evaluate(() => window.scrollTo(0, 300));
+  await sida.click('#borja');
+  await sida.waitForSelector('#kortvy:not([hidden])');
+  await sida.click('#avbryt');
+  assert.ok(await helt(sida, '#kan-raknare'), 'framstegen syns');
+  assert.ok(await helt(sida, '#borja'), 'knappen syns');
+  assert.strictEqual(await sida.evaluate(() => document.activeElement.id), 'borja');
+});
+
+test('U16: tecknen med utkastmärke och länk till lexikonet finns kvar i en egen lista', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await oppna(t, 390, 844);
+  await sida.click('#teckenlistor > summary');
+  const amne = sida.locator('#teckenlistor details').first();
+  await amne.locator('summary').click();
+  assert.strictEqual(await amne.locator('li').count(), medTecken[0].tecken.length);
+  assert.ok(await amne.locator('a[href*="teckensprakslexikon"]').first().isVisible());
+});

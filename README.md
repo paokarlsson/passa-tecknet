@@ -37,10 +37,11 @@ kameravinkel och fart:
 ## Trappan och kategorierna
 
 Tecknen lärs ut i en nivåtrappa med tio nivåer. Varje nivå har ett antal tecken och
-meningar och en eller flera kategorier, från Räddning och Pekningar och personer på nivå 1
+meningar och en eller flera kategorier, från Hälsa och be om hjälp och Jag, du och andra på nivå 1
 till Beskrivande ord på nivå 10. Trappan, kategorierna, räddningspaketet och limpaketet
 står i [data/omfang.json](data/omfang.json), som är ett utkast som produktägaren ska
-bekräfta. Tanken bakom trappan beskrivs i [Konceptet](docs/koncept.md).
+bekräfta. Räddningspaketet är orden man behöver för att klara ett samtal, som igen och tack.
+Namnet är internt: i appen heter kategorin Hälsa och be om hjälp. Tanken bakom trappan beskrivs i [Konceptet](docs/koncept.md).
 
 ## Motorn
 

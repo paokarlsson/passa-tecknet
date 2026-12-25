@@ -5,12 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Om Passa tecknet – tillgänglighetsredogörelse</title>
 <meta name="description" content="Om Passa tecknet, ett sällskapsspel för svenskt teckenspråk (STS), och sajtens tillgänglighetsredogörelse.">
-<meta name="theme-color" content="#7ad3ff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f2a3d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#7ad3ff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="design.css">
-<script src="./tema.js"></script>
 <style>
 #om section{margin-top:var(--s-4)}
 #om h2{font-size:var(--t-3);margin:0 0 var(--s-2)}
@@ -39,6 +37,25 @@
     <p>Tecknen ritas av en egen 3D-motor ur korta recept. Recepten bygger på Svenskt teckenspråkslexikon från Stockholms universitet. Alla tecken är utkast tills döva granskare har godkänt dem. Spelet ersätter inte en kurs eller döva lärare.</p>
   </section>
 
+  <!-- L7: vad appen övar, och vad den inte övar. -->
+  <section id="ovar" aria-labelledby="ovar-rubrik">
+    <h2 id="ovar-rubrik">Vad du övar på</h2>
+    <p>Spelet och Pluggkort övar dig i att känna igen tecken. Att själv kunna göra dem är en annan sak, och det rättar appen inte. Gör därför tecknet med egna händer när det visas efter svaret, gärna tillsammans med de andra.</p>
+    <p>Vill du veta om något fastnar? Gör <a href="./sjalvtest.html">Självtest</a> med tio tecken nu och samma tio om en vecka.</p>
+  </section>
+
+  <!-- L13: vägar vidare. Länkarna är kontrollerade 2026-12-25. -->
+  <section id="kurs" aria-labelledby="kurs-rubrik">
+    <h2 id="kurs-rubrik">Så hittar du en kurs</h2>
+    <p>Svenskt teckenspråk lär man sig bäst av och med döva. Här kan du börja leta:</p>
+    <ul>
+      <li><strong>Folkhögskolor.</strong> Sök på teckenspråk på <a href="https://www.folkhogskola.nu/" target="_blank" rel="noopener">folkhögskola.nu</a>. Fellingsbro folkhögskola har till exempel en <a href="https://www.fellingsbro.fhsk.se/" target="_blank" rel="noopener">grundkurs i Örebro</a>.</li>
+      <li><strong>Universitet.</strong> Stockholms universitet har <a href="https://www.su.se/utbildning/utbildningskatalog/utbildningsamnen/sprak/teckensprak" target="_blank" rel="noopener">nybörjarkurser utan förkunskapskrav i teckenspråk</a>.</li>
+      <li><strong>Dövas föreningar.</strong> <a href="https://www.sdr.org/" target="_blank" rel="noopener">Sveriges Dövas Riksförbund</a> kan visa vägen till föreningar nära dig.</li>
+    </ul>
+    <p>Fråga om kursen gäller svenskt teckenspråk (STS). TAKK är tecken som stöd till talad svenska, inte ett eget språk.</p>
+  </section>
+
   <section id="kallor" aria-labelledby="kallor-rubrik">
     <h2 id="kallor-rubrik">Tecknen och källorna</h2>
     <p>Svenskt teckenspråk (STS), inte TAKK. Tecknen är inte granskade av döva teckenspråkslärare än. Appen ersätter inte en kurs eller döva lärare.</p>
@@ -48,7 +65,19 @@
   <section id="din-data" aria-labelledby="din-data-rubrik">
     <h2 id="din-data-rubrik">Om din data</h2>
     <p>Inga konton och ingen server. Appen skickar ingenting från mobilen.</p>
-    <p>Namnen och topplistan sparas bara i den här mobilen. En pågående match sparas i mobilens lagring så att ni kan fortsätta den, och den raderas när matchen är slut.</p>
+    <p>Det här sparas i webbläsaren på den här mobilen:</p>
+    <ul>
+      <li>spelarnas namn och vilken nivå var och en valde</li>
+      <li>dina val av sorter, ämnen, tidsgräns, antal frågor, fart, ljud och vibration</li>
+      <li>en pågående match, tills den är slut</li>
+      <li>hur många gånger varje tecken har blivit rätt och fel, och de senaste tecknen som missades</li>
+      <li>de senaste 2 000 svaren med tid, sort och valt svar, men inte vem som svarade</li>
+      <li>resultatet av Självtest</li>
+      <li>hur många matcher var och en har vunnit i dag</li>
+      <li>Pluggkortens lådor</li>
+      <li>det du skriver i Tecknet ser fel ut, i Tyck till och på granskningssidan</li>
+    </ul>
+    <p>Topplistan sparas inte. Vinsterna börjar om när det har gått tolv timmar sedan förra matchen. Rensar du webbplatsens data i webbläsaren försvinner allt.</p>
   </section>
 
   <section aria-labelledby="redogorelse-rubrik">
@@ -60,22 +89,23 @@
       <li>Sidorna kontrolleras automatiskt med axe mot WCAG 2.0, 2.1 och 2.2 på nivå A och AA.</li>
       <li>Allt går att använda med tangentbord, och fokus flyttas till det som är nytt på skärmen.</li>
       <li>Knappar och andra mål är minst 24 × 24 pixlar, och de flesta är 44 pixlar höga.</li>
-      <li>Text och kontroller har god kontrast i både ljust och mörkt läge.</li>
-      <li>Sidorna har rubriker, landmärken och etiketter, och ändringar som poäng och svar läses upp.</li>
-      <li>Tidsgränsen i spelet, bomben, går att stänga av eller förlänga till dubbel tid på startskärmen.</li>
+      <li>Text och kontroller har god kontrast.</li>
+      <li>Sidorna har rubriker, landmärken och etiketter, och ändringar som svar och liv läses upp.</li>
+      <li>Tidsgränsen i spelet, bomben, går att stänga av eller förlänga till dubbel tid, både innan matchen börjar och i pausrutan. Läget Hemlig omröstning har ingen tidsgräns.</li>
       <li>Du kan sänka farten på tecknen. I spelet växlar tecknaren mellan höger- och vänsterhänt, och i pluggkorten väljer du själv.</li>
       <li>Utan stöd för 3D (WebGL) visas en text och en länk till lexikonet i stället för figuren.</li>
     </ul>
 
     <h3>Kända brister</h3>
     <ul>
+      <li>Det finns ingen kontaktadress på sidan än.</li>
       <li>Vi har inte testat med riktig skärmläsare (till exempel VoiceOver, TalkBack eller NVDA) än.</li>
       <li>Tecknen visas bara som animerad 3D-figur. Det finns ingen textbeskrivning av hur tecknet utförs.</li>
       <li>Tecknen är maskinomvandlade utkast och kan innehålla fel tills döva granskare har gått igenom dem.</li>
     </ul>
 
     <h3>Kontakta oss</h3>
-    <p>Har du stött på ett hinder, eller vill du ha innehållet i ett annat format? Hör av dig till projektet, så svarar vi så snart vi kan. Ser ett tecken fel ut kan du också använda <strong>Tecknet ser fel ut</strong> i pluggkorten och dela din feedback därifrån.</p>
+    <p>Har du stött på ett hinder, eller vill du ha innehållet i ett annat format? Vi har ingen kontaktadress att visa här än. Skriv i <a href="./tycktill.html">Tyck till</a> och dela svaret med den som visade dig spelet. Ser ett tecken fel ut kan du använda <strong>Tecknet ser fel ut</strong> under de tre prickarna vid tecknaren.</p>
     <p>Är du inte nöjd med svaret kan du anmäla det till Myndigheten för digital förvaltning (Digg), som är tillsynsmyndighet för lagen om tillgänglighet till digital offentlig service.</p>
 
     <h3>Hur vi har granskat</h3>
@@ -86,6 +116,7 @@
     <h2 id="tack-rubrik">Tack till granskarna</h2>
     <p id="tack-tom">Inga granskare är namngivna här än. Tack till alla som hjälper till att granska tecknen.</p>
     <ul id="tack-lista" hidden></ul>
+    <p>Är du döv och vill hjälpa till? <a href="./granska.html">Granska tecknen</a></p>
   </section>
 </main>
 <script>
@@ -119,6 +150,8 @@
     <a href="./">Till spelet Passa tecknet</a> ·
     <a href="./plugg.html">Pluggkort</a> ·
     <a href="./svarast.html">Svåraste tecknen</a> ·
+    <a href="./personer.html">Möt tecknarna</a> ·
+    <a href="./tycktill.html">Tyck till</a> ·
     <a href="./klassrum.html">Klassrum</a> ·
     <a href="../motor/">Teckenmotorns testsida</a>
   </nav>

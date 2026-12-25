@@ -15,8 +15,9 @@ const NU = 1_000_000;
 test('utan sparade kort är varje tecken i varje ämne nytt och går att öva', () => {
   const tecken = P.teckenMedNiva(recept, omfang);
   const kategorier = P.amnen(tecken, omfang).map((a) => a.id);
-  const r = P.raknaPerKategori(tecken, [], NU);
-  for (const a of P.amnen(tecken, omfang)) assert.strictEqual(r[a.id].nya, a.antal, a.id);
+  const r = P.raknaPerKategori(tecken, []);
+  for (const a of P.amnen(tecken, omfang)) assert.deepStrictEqual(r[a.id], { kan: 0, antal: a.antal }, a.id);
+  assert.ok(P.kortForTecken(tecken, [], NU).every((k) => k.ny), 'alla tecken är nya');
   const ko = P.omgang(P.kortForTecken(tecken, [], NU), NU, kategorier, Infinity);
   assert.strictEqual(ko.length, Object.keys(recept).length);
   for (const k of kategorier) {
@@ -27,7 +28,7 @@ test('utan sparade kort är varje tecken i varje ämne nytt och går att öva', 
 test('plugg.html har inget lås på ämnen eller nivåer', () => {
   const html = las('app', 'plugg.html');
   assert.doesNotMatch(html, /oppnaKategorier|ovningsTecken|lasmarke|box\.disabled/);
-  assert.match(html, /P\.lattaForst\(tecken\)\.filter\(\(t\) => valda\.has\(t\.kategori\)/);
+  assert.match(html, /P\.lattaForst\(tecken\)\.filter\(\(t\) => \(valda\.has\(t\.kategori\)/);
 });
 
 test('lattaForst lägger de lätta först och behåller annars ordningen', () => {

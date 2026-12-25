@@ -21,6 +21,8 @@ Lär dig rätt liten del av tecknen och klara vardagsmötet.
   vardagsmöte, inte att följa ett samtal i full fart.
 - Den som formar tecknet med egna händer minns det bättre, och nybörjare har
   lättast för ikoniska tecken.
+- Appen övar i dag bara att känna igen tecken. Att göra dem själv uppmuntras när facit visas
+  (Gör tecknet tillsammans!), men appen rättar det inte (analysens L7).
 
 ## Material och källor
 
@@ -49,13 +51,17 @@ rörelserna till tecknarens kropp. Se [motor/](../motor/).
 **Passa tecknet** bygger på bomben i Kluriga kartan: mobilen är en bomb med
 dold timer, och den som håller den när det smäller förlorar ett liv.
 
-- **Förstå:** mobilen tecknar, du väljer betydelse och skickar vidare.
+- **Förstå:** mobilen tecknar, du väljer betydelse och skickar vidare när du har rätt.
+  Svarar du fel har du bomben kvar. Sist kvar vinner. Reglerna är de i Passa flaggan.
+- **Hemlig omröstning:** det lugna läget, också från Passa flaggan. Alla svarar i smyg på samma
+  tecken och satsar 1–3 poäng. Sedan visas allas svar, och alla gör tecknet tillsammans.
 - **Stafett:** du ser tecknet, lägger ner mobilen och tecknar för nästa
   spelare, som tar mobilen och svarar. Händerna behövs, så mobilen ligger på bordet.
 - **Bomben syns:** pulsen syns i skärmens kant och vibrerar, så spelet går
   att spela tyst och tillsammans med döva.
 - **Felsvar räknas ur recepten:** samma handform, samma läge eller samma
-  kategori, och mer lika ju högre nivå.
+  kategori, och mer lika ju högre nivå. Minst två av tre kommer ur samma
+  kategori, så att det inte räcker att ana vad tecknet handlar om.
 - **Sorter** som i Kluriga kartan: Bara munnen, Udda fågeln, Spegeln,
   Bokstavera, Hur många?, Vad säger tecknaren?, Fråga eller inte?, Pussla meningen.
 - **Pluggkort** med Kluriga kartans lådschema, plus "Teckna själv".
@@ -81,9 +87,9 @@ Steg 1–5 är ett femtiotal tecken och räcker till en första spelkväll.
 
 ## Innehåll i första versionen
 
-Cirka 300 tecken i 15 kategorier och 60 meningar: räddning, pekningar och
-personer, frågor, ja och nej, känslor, familj, mat och fika, tid, siffror,
-färger, djur, hemma, skola och jobb, resa och väder, vardagsverb och beskrivande ord.
+Cirka 300 tecken i 14 kategorier och 60 meningar: hälsa och be om hjälp, jag, du
+och andra, frågor och svar, känslor, familj, mat och fika, tid, siffror, färger, djur,
+hemma, skola och jobb, resa, väder och natur, saker man gör och beskrivande ord.
 
 ## Öppna frågor
 

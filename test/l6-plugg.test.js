@@ -119,7 +119,7 @@ test('L6-plugg: sparade lådor för tecken i ämnen som inte är laddade finns k
   const { hamta } = falskHamta();
   const lador = [
     { id: kat2.tecken[0], lada: 3, nasta: 12345 },
-    { id: kat2.tecken[1] + '|ord-tecken', lada: 1, nasta: 678 },
+    { id: kat2.tecken[1], lada: 1, nasta: 678 },
     { id: 'finns-inte-mer', lada: 2, nasta: 99 },
   ];
   const fore = JSON.parse(JSON.stringify(lador));

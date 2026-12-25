@@ -6,6 +6,9 @@
  *   BaraMunnen.ANTAL_ALTERNATIV                -> 4
  *   BaraMunnen.MIN_TECKEN                      -> 4 (tecken med mun som krävs för att sorten ska gå att spela)
  *   BaraMunnen.medMun(tecken)                  -> [{ id, ord, kategori, mun, synonymer }] bara tecken med mun
+ *   BaraMunnen.godkanda(recept, granskning)    -> receptkartan med bara de tecken vars mun en granskare
+ *                                                 har godkänt (mun.ok i data/granskning.json). L10: de
+ *                                                 flesta munnar är maskingjorda utkast och förhörs inte.
  *   BaraMunnen.garAttSpela(tecken)             -> true om minst 4 tecken har mun och minst ett facit har
  *                                                 3 felsvar med annan mun och annat ord/synonym
  *                                                 (felsvar med samma mun eller samma ord/synonym, skiftläge
@@ -57,6 +60,16 @@
     return lista(tecken)
       .filter((x) => harMun(x.mun) && !sedda.has(x.id) && sedda.add(x.id))
       .map((x) => ({ id: x.id, ord: x.ord, kategori: x.kategori, mun: x.mun, synonymer: x.synonymer }));
+  }
+
+  function godkanda(recept, granskning) {
+    const poster = (granskning && granskning.tecken) || {};
+    const ut = {};
+    for (const id of Object.keys(recept || {})) {
+      const post = Object.prototype.hasOwnProperty.call(poster, id) ? poster[id] : null;
+      if (post && post.mun && post.mun.ok === true) ut[id] = recept[id];
+    }
+    return ut;
   }
 
   // JSON med sorterade nycklar, så att samma mun ger samma text oavsett nyckelordning.
@@ -135,7 +148,7 @@
     return s === normalisera(k.facit.id) || s === normalisera(k.facit.ord);
   }
 
-  const BaraMunnen = { ANTAL_ALTERNATIV, MIN_TECKEN, medMun, garAttSpela, kort, ratta };
+  const BaraMunnen = { ANTAL_ALTERNATIV, MIN_TECKEN, medMun, godkanda, garAttSpela, kort, ratta };
   root.BaraMunnen = BaraMunnen;
   if (typeof module !== 'undefined' && module.exports) module.exports = BaraMunnen;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

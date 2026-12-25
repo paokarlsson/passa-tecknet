@@ -8,6 +8,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { harSettAlla } = require('./hjalp/plugg.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -32,7 +33,7 @@ const KANDA_FEL = {
   klassrum: [],
 };
 
-const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 function hamtaPlaywright() {
   try { return require('playwright'); } catch { /* prova global */ }
@@ -163,6 +164,7 @@ test('M6: vinnarskärmen klarar axe', async (t) => {
 test('M6: plugg.html (listan och ett övningskort) klarar axe', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida();
+  await harSettAlla(sida);
   await sida.goto(bas + '/app/plugg.html');
   await sida.waitForSelector('#borja:not([disabled])', { timeout: 8000 });
   await korAxe(sida, 'plugglista');
@@ -191,6 +193,7 @@ const OVRIGA = [
   { namn: 'om', url: '/app/om.html', vanta: '#om' },
   { namn: 'svarast', url: '/app/svarast.html', vanta: '#svarast' },
   { namn: 'personer', url: '/app/personer.html', vanta: '#personlista li, #personfel:not([hidden])' },
+  { namn: 'sjalvtest', url: '/app/sjalvtest.html', vanta: '#start:not([hidden])' },
 ];
 
 for (const s of OVRIGA) {

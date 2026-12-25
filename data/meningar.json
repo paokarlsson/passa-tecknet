@@ -30,7 +30,7 @@
   {
    "id": "mamma-var",
    "svenska": "Var är mamma?",
-   "niva": 2,
+   "niva": 4,
    "tecken": ["mamma", "var"],
    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 1 }],
    "huvud": [{ "lage": "fram", "fran": 1, "till": 1 }],
@@ -146,7 +146,7 @@
   {
    "id": "mamma-jag-trott",
    "svenska": "Mamma säger: ”Jag är trött.”",
-   "niva": 3,
+   "niva": 4,
    "tecken": ["mamma", "jag", "trött"],
    "rollbyte": [{ "plats": "fram-vanster", "fran": 1, "till": 2 }]
   },
@@ -272,7 +272,7 @@
   {
    "id": "tack-mamma",
    "svenska": "Tack, mamma.",
-   "niva": 1,
+   "niva": 4,
    "tecken": ["tack", "mamma"],
    "huvud": [{ "lage": "nick", "fran": 0, "till": 0 }]
   },
@@ -470,7 +470,7 @@
   {
    "id": "jag-glad",
    "svenska": "Jag är glad.",
-   "niva": 10,
+   "niva": 3,
    "tecken": ["jag", "glad"],
    "ansikte": [{ "lage": "lyft", "fran": 1, "till": 1 }],
    "huvud": [{ "lage": "nick", "fran": 1, "till": 1 }]

@@ -6,11 +6,12 @@
  *
  *   Ljud.paSlaget()            -> false från början
  *   Ljud.slaPa() / slaAv() / vaxla()
- *   Ljud.spela('ratt' | 'fel' | 'kort')
+ *   Ljud.spela('ratt' | 'fel' | 'kort' | 'slag' | 'small')
  *
  * Ingen AudioContext skapas förrän ljudet är på (webbläsare kräver ofta en användargest,
- * och den som inte vill ha ljud ska inte få någon ljudmotor startad). Vibration används
- * bara när ljudet är på.
+ * och den som inte vill ha ljud ska inte få någon ljudmotor startad). Ljudens egen vibration
+ * används bara när ljudet är på. Bombens vibration sköts av app/index.html och har en egen
+ * inställning (vibration i app/installningar.js), som också stänger av den här.
  *
  * skapaLjud({ lagring, skapaKontext, vibrera }) går att injicera i Node-testet.
  * Filen följer appens mönster: globalThis.Ljud i webbläsaren och module.exports i Node.
@@ -25,6 +26,8 @@
     ratt: [[660, 0, 0.12, 'sine'], [880, 0.12, 0.12, 'sine']],
     fel: [[220, 0, 0.2, 'triangle']],
     kort: [[1200, 0, 0.04, 'square']],
+    slag: [[90, 0, 0.08, 'sine']], // U7: bombens slag
+    small: [[120, 0, 0.35, 'sawtooth'], [60, 0.1, 0.5, 'triangle']], // U7: bomben smäller
   };
   const VIBRATION = { fel: 80 };
 
@@ -36,6 +39,7 @@
     return K ? new K() : null;
   }
   function standardVibrera(ms) {
+    if (root.Installningar && root.Installningar.las().vibration === false) return;
     const n = root.navigator;
     if (n && typeof n.vibrate === 'function') n.vibrate(ms);
   }

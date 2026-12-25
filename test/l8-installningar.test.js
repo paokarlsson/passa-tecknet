@@ -10,7 +10,7 @@ function minneslagring() {
   const m = new Map();
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), m };
 }
-const STANDARD = { fart: 1, vansterhant: false, tecknare: null, ljud: false };
+const STANDARD = { fart: 1, vansterhant: false, tecknare: null, vibration: true, ljud: false };
 
 test('exporterar las och spara', () => {
   assert.equal(typeof I.las, 'function');
@@ -25,11 +25,11 @@ test('tom lagring och ingen lagring ger standardvärden', () => {
 test('ett sparat val läses tillbaka', () => {
   const l = minneslagring();
   const ny = I.spara(l, { fart: 0.75, vansterhant: true, tecknare: 'anna' });
-  assert.deepEqual(ny, { fart: 0.75, vansterhant: true, tecknare: 'anna', ljud: false });
+  assert.deepEqual(ny, { fart: 0.75, vansterhant: true, tecknare: 'anna', vibration: true, ljud: false });
   assert.deepEqual(I.las(l), ny);
   // En ändring behåller resten.
   I.spara(l, { fart: 1.5 });
-  assert.deepEqual(I.las(l), { fart: 1.5, vansterhant: true, tecknare: 'anna', ljud: false });
+  assert.deepEqual(I.las(l), { fart: 1.5, vansterhant: true, tecknare: 'anna', vibration: true, ljud: false });
   I.spara(l, { tecknare: null });
   assert.equal(I.las(l).tecknare, null);
 });
@@ -77,14 +77,14 @@ test('lagring som kastar fel kraschar inte', () => {
   assert.deepEqual(I.las(kastar), STANDARD);
   let ny;
   assert.doesNotThrow(() => { ny = I.spara(kastar, { fart: 0.5, vansterhant: true, ljud: true }); });
-  assert.deepEqual(ny, { fart: 0.5, vansterhant: true, tecknare: null, ljud: true });
+  assert.deepEqual(ny, { fart: 0.5, vansterhant: true, tecknare: null, vibration: true, ljud: true });
 });
 
 // Handen växlar i spelet i stället för att väljas.
 const S = require('../app/spel.js');
 const recept = Object.fromEntries('abcdef'.split('').map((k, i) => [k, { ord: k.toUpperCase(), form: 'f' + i }]));
 function handerPerSpelare(antal, rundor, mellan = (s) => s) {
-  let spel = S.nyttSpel({ recept, slump: S.skapaSlump(1), rundor, spelare: Array.from({ length: antal }, (_, i) => 'S' + i), statistikLagring: null });
+  let spel = S.nyttSpel({ recept, slump: S.skapaSlump(1), rundor, spelare: Array.from({ length: antal }, (_, i) => 'S' + i), bomb: false, statistikLagring: null });
   const ut = Array.from({ length: antal }, () => '');
   while (S.nastaFraga(spel)) {
     ut[spel.fraga.spelare] += S.vansterhantFraga(spel) ? 'V' : 'H';

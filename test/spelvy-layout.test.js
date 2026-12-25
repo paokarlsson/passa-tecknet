@@ -53,18 +53,24 @@ after(async () => {
   if (server) await new Promise((r) => server.close(r));
 });
 
+const { svaraFel } = require('./hjalp/match.js');
 const ORD = [...new Set(Object.values(require('../data/tecken.json')).map((r) => r.ord).filter(Boolean))];
 
 // Utan typsnitt: så ser sidan ut innan Nunito har laddats, och reservtypsnittet är bredare.
+// DejaVu Sans är GitHubs reservtypsnitt och bland de bredaste, så det används även lokalt om det finns.
 for (const typsnitt of [true, false]) for (const [bredd, hojd] of [[320, 568], [360, 640], [375, 667], [390, 844]]) {
   test(`spelvyn ryms utan scroll på ${bredd}x${hojd} ${typsnitt ? 'med' : 'utan'} typsnittet, före och efter svaret`, async (t) => {
     if (skal) return t.skip(skal);
     const ctx = await webblasare.newContext({ viewport: { width: bredd, height: hojd }, serviceWorkers: 'block' });
     const sida = await ctx.newPage();
-    if (!typsnitt) await sida.route('**/*.woff2', (r) => r.abort());
+    if (!typsnitt) {
+      await sida.route('**/*.woff2', (r) => r.abort());
+      await sida.route('**/design.css', async (r) => {
+        const svar = await r.fetch();
+        await r.fulfill({ response: svar, body: `${await svar.text()}\n:root{--typsnitt:'DejaVu Sans',system-ui,sans-serif}` });
+      });
+    }
     await sida.goto(bas + '/app/index.html');
-    // Ett brett reservtypsnitt, samma på alla datorer som har det (GitHubs har DejaVu Sans).
-    if (!typsnitt) await sida.addStyleTag({ content: ":root{--typsnitt:'DejaVu Sans',Verdana,sans-serif!important;--rubrik:'DejaVu Sans',Verdana,sans-serif!important}" });
     if (typsnitt) await sida.evaluate(() => Promise.all([...document.fonts].map((f) => f.load())));
     await sida.click('#lage-spel');
     await sida.locator('#namnlista li input').first().fill('Alexandra-Marie');
@@ -75,7 +81,13 @@ for (const typsnitt of [true, false]) for (const [bredd, hojd] of [[320, 568], [
     assert.ok(await kant('#svar .svarsknapp:last-child') <= hojd, 'svaren ligger utanför skärmen');
     assert.ok(await sida.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'vågrät scroll');
 
-    await sida.locator('#svar .svarsknapp').first().click();
+    // S1: fel svar med bomb. Sedan slås bomben av i pausrutan, och då kommer Nästa.
+    await svaraFel(sida);
+    assert.ok(await sida.isVisible('#tillsammans'));
+    assert.ok(await kant('#spelvy') <= hojd, 'facit med bomb ligger utanför skärmen');
+    await sida.click('#paus');
+    await sida.check('#paus-tidsgrans-av');
+    await sida.click('#paus-fortsatt');
     await sida.waitForSelector('#nasta:not([hidden])');
     assert.ok(await kant('#nasta') <= hojd, 'Nästa ligger utanför skärmen');
     const farger = await sida.$$eval('#svar .svarsknapp:not(.ratt):not(.fel)', async (knappar) => {

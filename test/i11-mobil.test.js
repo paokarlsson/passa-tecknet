@@ -1,10 +1,11 @@
 'use strict';
-// I11/M6: vyn Vilket tecken betyder ordet? (rutnätet 2x2 i app/plugg.html) ryms på 390x844 utan scroll,
+// I11/M6: vyn Vem säger ordet? (rutnätet 2x2 i app/plugg.html) ryms på 390x844 utan scroll,
 // och ett svar går att välja och bekräfta med enbart tangentbordet. Playwright-delen hoppar över med ett
 // tydligt skäl där webbläsaren saknas, som test/i11-forstoring.test.js.
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { harSettAlla } = require('./hjalp/plugg.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -60,6 +61,7 @@ async function tillRutnat() {
   const sida = await ctx.newPage();
   sida.konsolfel = [];
   sida.on('pageerror', (e) => sida.konsolfel.push(String(e)));
+  await harSettAlla(sida);
   await sida.goto(bas + '/app/plugg.html');
   await sida.waitForSelector('#borja:not([disabled])', { timeout: 15000 });
   await sida.click('#borja');
@@ -93,7 +95,7 @@ const synligtFokus = (sida) => sida.evaluate(() => {
   return { ok: synlig, skal: `${el.id || el.textContent} outline ${s.outlineStyle} ${s.outlineWidth}`, text: el.textContent.trim() };
 });
 
-test('I11 mobil (390x844): rutnätet, ordet och Nästa ryms utan scroll', async (t) => {
+test('I11 mobil (390x844): rutnätet, frågan och Nästa ryms utan scroll', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await tillRutnat();
   if (!(await sida.isVisible('#plugg-rutnat'))) return t.skip('WebGL saknas, rutnätet visas inte');
@@ -105,7 +107,7 @@ test('I11 mobil (390x844): rutnätet, ordet och Nästa ryms utan scroll', async 
 
   const alla = {};
   for (const [namn, sel] of [
-    ['rutnätet', '#plugg-rutnat'], ['duken', '#rutnat-duk'], ['ordet', '#kortord'],
+    ['rutnätet', '#plugg-rutnat'], ['duken', '#rutnat-duk'], ['frågan', '#kortfraga'],
     ['A', '#plugg-rutnat .rutmarke[data-ruta="0"]'], ['B', '#plugg-rutnat .rutmarke[data-ruta="1"]'],
     ['C', '#plugg-rutnat .rutmarke[data-ruta="2"]'], ['D', '#plugg-rutnat .rutmarke[data-ruta="3"]'],
     ['knapp A', '#alternativ button[data-ruta="0"]'], ['knapp D', '#alternativ button[data-ruta="3"]'],
@@ -158,11 +160,13 @@ test('I11 mobil (390x844): svara med enbart Tab och Enter eller mellanslag', asy
       fokus: document.activeElement.id,
     }));
     assert.strictEqual(svar.ratt.length, 1, 'exakt en ruta är markerad som rätt');
-    assert.ok(/^(Rätt!|Fel, rätt svar är tecken [A-D]\.)$/.test(svar.text), `rätt eller fel visas: ${svar.text}`);
-    if (svar.ratt[0] === '1') { assert.strictEqual(svar.text, 'Rätt!'); assert.deepStrictEqual(svar.fel, []); }
+    // L8: efter rätt eller fel står när kortet kommer igen.
+    const [, besked] = /^(Rätt!|Fel, rätt svar är tecken [A-D]\.) Kortet kommer (?:snart igen|igen .+)\.$/.exec(svar.text) || [];
+    assert.ok(besked, `rätt eller fel visas: ${svar.text}`);
+    if (svar.ratt[0] === '1') { assert.strictEqual(besked, 'Rätt!'); assert.deepStrictEqual(svar.fel, []); }
     else {
       assert.deepStrictEqual(svar.fel, ['1']);
-      assert.strictEqual(svar.text, `Fel, rätt svar är tecken ${'ABCD'[Number(svar.ratt[0])]}.`);
+      assert.strictEqual(besked, `Fel, rätt svar är tecken ${'ABCD'[Number(svar.ratt[0])]}.`);
     }
     assert.ok(svar.nasta, 'Nästa visas');
     assert.strictEqual(svar.fokus, 'nastakort', 'fokus flyttas till Nästa');

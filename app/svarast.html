@@ -5,12 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Svåraste tecknen – Passa tecknet</title>
 <meta name="description" content="Andel rätt per tecken och de tecken du har svårast för i Passa tecknet.">
-<meta name="theme-color" content="#7ad3ff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f2a3d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#7ad3ff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="design.css">
-<script src="./tema.js"></script>
 <style>
 #svarast section{margin-top:var(--s-4)}
 #svarast h2{font-size:var(--t-3);margin:0 0 var(--s-2)}
@@ -34,7 +32,7 @@
 
   <section aria-labelledby="andel-rubrik">
     <h2 id="andel-rubrik">Andel rätt per tecken</h2>
-    <p>Svåraste tecknet först. Ett tecken visas när det har gissats minst tre gånger.</p>
+    <p>Svåraste tecknet först. Ett tecken visas när det har gissats minst tre gånger. Med färre än tio försök är siffran osäker, för det går att ha tur eller otur.</p>
     <ol id="lista" hidden></ol>
     <p id="tom">Här finns ingen statistik än. Spela några rundor, så dyker tecknen du har svårast för upp här.</p>
     <p><button type="button" id="dela" hidden>Dela</button></p>
@@ -59,6 +57,7 @@
 (function (root) {
   'use strict';
   const ANTAL_DELA = 5;
+  const SAKERT = 10; // L12: med färre försök visas att siffran är osäker
 
   function procent(r) { return Math.round((100 * r.ratt) / r.totalt); }
 
@@ -68,7 +67,7 @@
     ol.textContent = '';
     for (const r of lista) {
       const li = doc.createElement('li');
-      li.textContent = r.glosa + ': ' + procent(r) + ' % rätt (' + r.ratt + ' av ' + r.totalt + ')';
+      li.textContent = r.glosa + ': ' + procent(r) + ' % rätt (' + r.ratt + ' av ' + r.totalt + ')' + (r.totalt < SAKERT ? ', osäkert' : '');
       ol.appendChild(li);
     }
     const finns = lista.length > 0;

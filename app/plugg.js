@@ -4,15 +4,12 @@
  *
  * teckenMedKategori(recept, omfang) -> [{ id, kategori }] för varje tecken i data/tecken.json.
  *     Kategorin hämtas ur data/omfang.json (kategorier[].tecken). Tecken utan kategori får 'ovrigt'.
- * raknaPerKategori(tecken, lador, nu) -> { kategori: { sitter, paTur, nya } }
+ * raknaPerKategori(tecken, lador) -> { kategori: { kan, antal } } (U17)
  *     tecken: [{ id, kategori }]. lador: korten från lådschemat (app/kort.js), som lista
  *     [{ id, lada, nasta }] eller som karta { id: kort }.
- *     nya   = tecken utan kort i lådorna,
- *     paTur = tecken vars kort är på tur enligt Pluggkort.paTur (nasta <= nu),
- *     sitter = tecken som har ett kort i lådorna men inte är på tur.
- * kategoriEtikett(namn, r) -> 'Namn – X sitter, Y på tur, Z nya'
- * kategoriChips(r) -> [{ klass, antal, text }] sitter, på tur, nya (R8)
- * kortRaknare(svarade, kvar) -> 'Kort 1 av N' (R8)
+ *     kan = tecken man kan, med samma definition som antalKan. Summan av kan är alltså antalKan.
+ * omgangText({ rep, nya }) -> '7 kort att repetera, sedan nya tecken.' (U17)
+ * kortRaknare(svarade, ratt, fel) -> 'Kort 5 · 3 rätt · 1 fel' (U18)
  * tolkaSparat(text) / sparatTillText(sparat) -> läser och skriver det som sparas under NYCKEL.
  *
  * Övningen (I6, andra halvan):
@@ -22,13 +19,24 @@
  *     i de valda kategorierna, repetition före nya kort, högst max stycken. Kort utan kategori räknas som 'ovrigt'.
  * svagaste(kortlista, n = 20) -> de n svagaste korten: lägst låda först, sedan äldst övade.
  *     Inom samma låda är intervallet lika, så tidigast nasta = äldst övad. Används av Öva ändå.
+ * Passet (L6): vad som har hänt sedan man tryckte på Starta. Kön byggs inte i förväg, utan nästa kort väljs
+ * efter varje svar:
+ * nyttPass() -> { svarade, vanta, riktning, sista, sedda }.
+ * nastaKort(kortlista, nu, valdaKategorier, pass, ovaAnda) -> kortet som visas härnäst, eller null när inget
+ *     återstår. Ordning: 1) kort under inlärning (låda 0 och 1) som har väntat klart, 2) repetition (låda 2
+ *     och uppåt), 3) nya kort, men bara om färre än MAX_INLARNING är under inlärning, 4) kort under inlärning
+ *     som egentligen skulle vänta. Samma tecken kommer inte två gånger i rad om det finns något annat.
+ *     Med ovaAnda (inget är på tur) följer de svagaste korten, ett varv.
+ * svaraIPass(pass, kort, riktning, ratt, nu) -> kortet efter svaret. Ett missat kort väntar VANTA_FEL andra
+ *     kort, ett som just kom till låda 1 väntar VANTA_NYTT.
+ * riktningIPass(pass, id, harWebGL) -> riktningen: tvärtom mot förra gången i passet, annars varannan.
  * behoverPaus(antalSvarade) -> sant var 20:e svarade kort (20, 40, ...).
  * uppdateraLador(lador, kort) -> lådorna med kortet (utan kategori) insatt eller ersatt.
  *     Övriga kort följer med orörda, även de vars tecken saknas i datat (L9).
  *
  * Ny version av datat (L9): lådorna knyts bara till tecken-id, inte till receptet. Ett kort
  * vars id finns kvar behåller låda och nästa tid även om receptet ändrats. Ett kort vars tecken
- * saknas räknas inte (sitter, på tur, nya, övningen) men tolkaSparat, uppdateraLador och
+ * saknas räknas inte (varken i det man kan eller i övningen) men tolkaSparat, uppdateraLador och
  * sparatTillText behåller det, så att det kommer tillbaka med samma låda om tecknet återkommer.
  * kandaKort(lador, tecken) / vilandeKort(lador, tecken) -> korten vars tecken finns / saknas.
  *     tecken: [{ id }], id-lista eller receptkarta. 'id|ord-tecken' hör till tecknet id.
@@ -41,9 +49,9 @@
  *     receptkartan ur data/tecken.json, som då först görs om med teckenMedKategori.
  *     Tomma ämnen tas inte med.
  *
- * Tecken som sitter (J3):
- * antalSomSitter(lador, tecken?) -> antal tecken vars grundkort (nyckel id) ligger i låda 2
- *     eller högre; 'id|ord-tecken' räknas inte, så varje tecken räknas en gång. Med tecken
+ * Tecken man kan (J3, U17). Det här är appens enda definition:
+ * antalKan(lador, tecken?) -> antal tecken vars grundkort (nyckel id) ligger i låda 2
+ *     eller högre, alltså där man har valt rätt ord minst två gånger i rad; 'id|ord-tecken' räknas inte, så varje tecken räknas en gång. Med tecken
  *     räknas bara kort vars tecken finns kvar (kandaKort).
  *
  * Alla ämnen och alla tecken är öppna från början. Nivån styr bara ordningen på nya kort:
@@ -55,10 +63,6 @@
  * lattaForst(tecken) -> samma tecken med de lätta först, annars i oförändrad ordning.
  *
  * Troliga felsvar (I7):
- * spridNya(ko) -> en ny kö där två kort med samma tecken-id inte står i följd. Korten kan vara
- *     kortnycklar ('id' eller 'id|ord-tecken', tolkas med PluggRiktning.tolkaNyckel) eller kort
- *     { id }. Ett krockande kort flyttas till nästa plats där det inte krockar; går det inte
- *     behålls ordningen. Kön ändras inte på plats.
  * receptMedKategori(recept, omfang) -> kopia av receptkartan där varje recept har fältet kategori
  *     (samma härledning som teckenMedKategori). Ge den till PluggRiktning.fyraAlternativ som
  *     fjärde parameter, eftersom data/tecken.json saknar kategori i recepten.
@@ -68,8 +72,10 @@
  *
  * Kortsorter (I10): bara tecken-ord (fyra ordalternativ) och ord-tecken (Tecken A–D).
  * Teckna själv (I3) är borttaget. Gamla sparade nycklar 'id|teckna' ignoreras: tolkaSparat
- * tar bort dem utan fel, så att de inte räknas i sitter, på tur, nya eller nivån.
- * kortNyckel(id, riktning) -> 'id' (tecken-ord) eller 'id|ord-tecken' (egen låda).
+ * tar bort dem utan fel, så att de inte räknas någonstans.
+ * Ett kort per tecken (L6): båda riktningarna hör till samma kort. Förr hade ord-tecken en egen låda under
+ *     'id|ord-tecken', som inte styrde något. tolkaSparat gör om sådana: finns bara den tar tecknet över
+ *     dess låda, annars gäller grundkortet.
  * tolkaKortnyckel(n) -> { id, riktning }; för den gamla 'id|teckna' { id, riktning: null, ignorera: true }.
  * arIgnoreradNyckel(n) -> true för gamla 'id|teckna'-nycklar.
  * riktningIOmgang(index, harWebGL) -> PluggRiktning.riktningFor(index): växlar tecken-ord och
@@ -90,7 +96,8 @@
  * (TeckenRutnat i motor/render3d.js), märkta A–D som svarsknapparna Tecken A–D.
  * rutnatsAlternativ(alternativ) -> [{ id, ruta, bokstav, etikett }]: ruta i = alternativ i = bokstav 'ABCD'[i].
  * loopTid(t, total, paus) -> tiden i tecknet när det spelas i loop med en kort paus mellan varven.
- * rutnatsLista(alternativ, tidslinje, t, val) -> listan till TeckenRutnat.visa.
+ * rutnatsLista(alternativ, tidslinje, t, val) -> listan till TeckenRutnat.visa. Ruta i börjar i * RUTNAT_FORSKJUTNING
+ *     sekunder efter ruta A, så att alla fyra inte sätter igång på samma gång.
  * Förstoring: forstoringsEtikett(bokstav) -> 'Förstora tecken A'; forstoringsKnappar(alternativ);
  * prickarSyns({ webgl, visat, rutnat });
  * LANGSAM_FART är farten för Långsamt.
@@ -153,23 +160,26 @@
     return ut;
   }
 
-  function raknaPerKategori(tecken, lador, nu) {
+  function raknaPerKategori(tecken, lador) {
     const kort = kortKarta(lador);
     const ut = {};
     for (const t of tecken || []) {
       if (!t || typeof t.id !== 'string') continue;
       const kat = t.kategori || OVRIGT;
-      const r = ut[kat] || (ut[kat] = { sitter: 0, paTur: 0, nya: 0 });
-      const k = kort[t.id];
-      if (!k) r.nya++;
-      else if (Pluggkort.paTur([k], nu).length) r.paTur++;
-      else r.sitter++;
+      const r = ut[kat] || (ut[kat] = { kan: 0, antal: 0 });
+      r.antal++;
+      if (kanKort(kort[t.id])) r.kan++;
     }
     return ut;
   }
 
-  function kategoriEtikett(namn, r) {
-    return `${namn} – ${r.sitter} sitter, ${r.paTur} på tur, ${r.nya} nya`;
+  /** Texten vid startknappen. rep: kort att repetera nu, nya: tecken man inte har mött, missade: från spelet (L5). */
+  function omgangText({ rep = 0, nya = 0, missade = 0 } = {}) {
+    if (missade) return `Först ${missade} tecken som missades i spelet${rep ? `, sedan ${rep} kort att repetera` : nya ? ', sedan nya tecken' : ''}.`;
+    if (rep && nya) return rep < OMGANG ? `${rep} kort att repetera, sedan nya tecken.` : `${rep} kort att repetera. Du får ${OMGANG} i taget.`;
+    if (rep) return `${rep} kort att repetera.`;
+    if (nya) return `Nya tecken, ${OMGANG} kort i taget.`;
+    return 'Inget att repetera just nu. Du får de tecken du kan sämst.';
   }
 
   /** Läser det sparade valet. Trasig eller saknad data ger ett tomt val. */
@@ -177,10 +187,18 @@
     let d = null;
     try { d = JSON.parse(text); } catch (e) { d = null; }
     const valda = d && Array.isArray(d.valda) ? d.valda.filter((v) => typeof v === 'string') : [];
-    const lador = d && Array.isArray(d.lador)
+    const kort = d && Array.isArray(d.lador)
       ? d.lador.filter((k) => k && typeof k.id === 'string' && !arIgnoreradNyckel(k.id)
         && Pluggkort.LADOR.includes(k.lada) && Number.isFinite(k.nasta))
       : [];
+    // L6: ett kort per tecken. Ett gammalt 'id|ord-tecken' blir tecknets kort om det inte har något.
+    const har = new Set(kort.map((k) => k.id));
+    const lador = [];
+    for (const k of kort) {
+      const id = tolkaKortnyckel(k.id).id;
+      if (id === k.id) lador.push(k);
+      else if (!har.has(id)) { har.add(id); lador.push({ ...k, id }); }
+    }
     return { valda, lador };
   }
 
@@ -190,11 +208,14 @@
 
   const OMGANG = 20;
 
-  function kortForTecken(tecken, lador, nu) {
+  /** missade: L5, tecken-id som missats i spelet. De räknas som på tur och kommer först (omgang). */
+  function kortForTecken(tecken, lador, nu, missade = []) {
     const kort = kortKarta(lador);
+    const miss = new Set(missade);
     return (tecken || []).filter((t) => t && typeof t.id === 'string').map((t) => {
       const k = kort[t.id] || Pluggkort.nyttKort(t.id, nu);
       const ut = { id: t.id, lada: k.lada, nasta: k.nasta, kategori: t.kategori || OVRIGT };
+      if (miss.has(t.id)) ut.missad = true;
       return kort[t.id] ? ut : { ...ut, ny: true };
     });
   }
@@ -202,7 +223,9 @@
   function omgang(kortlista, nu, valdaKategorier, max = OMGANG) {
     const valda = new Set(valdaKategorier || []);
     const iValda = (kortlista || []).filter((k) => k && valda.has(k.kategori || OVRIGT));
-    const paTur = Pluggkort.paTur(iValda, nu);
+    const forfallna = Pluggkort.paTur(iValda, nu);
+    const paTur = [...forfallna, ...iValda.filter((k) => k.missad && k.nasta > nu)]
+      .sort((a, b) => (b.missad ? 1 : 0) - (a.missad ? 1 : 0));
     // Repetitionen går före nya kort, annars tränger alla nya tecken undan korten som är på tur.
     return [...paTur.filter((k) => !k.ny), ...paTur.filter((k) => k.ny)].slice(0, Math.max(0, max));
   }
@@ -215,22 +238,75 @@
       .slice(0, Math.max(0, n));
   }
 
-  /** R8: chipsen på ämneskortet: sitter (mint), på tur (sol) och nya (lila). Texten läses av skärmläsare. */
-  function kategoriChips(r) {
-    const v = r || {};
-    return [
-      { klass: 'sitter', antal: v.sitter || 0, text: `${v.sitter || 0} sitter` },
-      { klass: 'patur', antal: v.paTur || 0, text: `${v.paTur || 0} på tur` },
-      { klass: 'nya', antal: v.nya || 0, text: `${v.nya || 0} nya` },
-    ];
+  // --- L6: passet. Nästa kort väljs efter varje svar. ---
+  const VANTA_FEL = 3; // andra kort innan ett missat kort kommer igen
+  const VANTA_NYTT = 4; // andra kort innan ett tecken som blev rätt första gången kommer igen
+  const VANTA_VISAT = 2; // andra kort mellan att ett nytt tecken visas och att det förhörs (L3)
+  const MAX_INLARNING = 5; // tecken under inlärning samtidigt innan nya släpps in
+
+  /** steg räknar alla kort i passet, svarade bara dem man har svarat på. extra: L5, tecken som får vara med i passet även om ämnet inte är valt (Plugga de här). */
+  function nyttPass(extra = []) {
+    return { extra: new Set(extra), svarade: 0, steg: 0, vanta: Object.create(null), riktning: Object.create(null), sista: null, sedda: new Set() };
   }
 
-  /** R8: 'Kort 1 av N' inom omgången (högst OMGANG kort mellan pauserna).
-   *  svarade: kort som redan är besvarade, kvar: kort kvar i kön inklusive det aktuella. */
-  function kortRaknare(svarade, kvar) {
-    const iOmgang = Math.max(0, svarade | 0) % OMGANG;
-    const av = Math.max(1, Math.min(OMGANG, iOmgang + Math.max(1, kvar | 0)));
-    return `Kort ${iOmgang + 1} av ${av}`;
+  function nastaKort(kortlista, nu, valdaKategorier, pass, ovaAnda = false) {
+    const valda = new Set(valdaKategorier || []);
+    const iPasset = (kortlista || []).filter((k) => valda.has(k.kategori || OVRIGT) || (pass.extra && pass.extra.has(k.id)));
+    const paTur = omgang(iPasset, nu, iPasset.map((k) => k.kategori || OVRIGT), Infinity);
+    const lar = paTur.filter((k) => !k.ny && !kanKort(k));
+    // De som väntat klart i passet först, i tur och ordning, sedan de som är kvar från en tidigare gång.
+    const klara = lar.filter((k) => k.id !== pass.sista && !(pass.vanta[k.id] > pass.steg))
+      .sort((a, b) => (pass.vanta[a.id] || Infinity) - (pass.vanta[b.id] || Infinity) || 0);
+    if (klara.length) return klara[0];
+    // L5: tecken som missades i spelet kommer före repetitionen.
+    const missad = paTur.find((k) => k.missad && k.id !== pass.sista && (kanKort(k) || (k.ny && lar.length < MAX_INLARNING)));
+    if (missad) return missad;
+    const rep = paTur.find((k) => kanKort(k) && k.id !== pass.sista);
+    if (rep) return rep;
+    if (lar.length < MAX_INLARNING) {
+      const ny = paTur.find((k) => k.ny);
+      if (ny) return ny;
+    }
+    if (ovaAnda) {
+      const kvar = svagaste(iPasset.filter((k) => k.nasta > nu && !pass.sedda.has(k.id)), 1);
+      if (kvar.length) return kvar[0];
+    }
+    const vantar = lar.slice().sort((a, b) => (pass.vanta[a.id] || 0) - (pass.vanta[b.id] || 0));
+    return vantar.find((k) => k.id !== pass.sista) || vantar[0] || null;
+  }
+
+  /** L3: ett nytt tecken har visats. Kortet hamnar i låda 0 och förhörs efter VANTA_VISAT andra kort. */
+  function visaIPass(pass, kort, nu) {
+    pass.steg++;
+    pass.sista = kort.id;
+    pass.sedda.add(kort.id);
+    pass.vanta[kort.id] = pass.steg + VANTA_VISAT;
+    return Pluggkort.nyttKort(kort.id, nu);
+  }
+
+  function svaraIPass(pass, kort, riktning, ratt, nu) {
+    const nytt = Pluggkort.svara({ id: kort.id, lada: kort.lada, nasta: kort.nasta }, ratt, nu);
+    pass.svarade++;
+    pass.steg++;
+    pass.sista = kort.id;
+    pass.sedda.add(kort.id);
+    pass.riktning[kort.id] = riktning;
+    if (!kanKort(nytt)) pass.vanta[kort.id] = pass.steg + (ratt ? VANTA_NYTT : VANTA_FEL);
+    else delete pass.vanta[kort.id];
+    return nytt;
+  }
+
+  /** Tvärtom mot förra gången tecknet kom i passet, så att man prövas åt båda hållen. Annars varannan. */
+  function riktningIPass(pass, id, harWebGL = true) {
+    const forra = pass.riktning[id];
+    if (!forra) return riktningIOmgang(pass.svarade, harWebGL);
+    return riktningUtanWebGL(forra === TECKEN_ORD ? ORD_TECKEN : TECKEN_ORD, harWebGL);
+  }
+
+  /** U18: 'Kort 5 · 3 rätt · 1 fel' i omgången. svarade: kort som redan är besvarade i passet. */
+  function kortRaknare(svarade, ratt, fel) {
+    // Hårda mellanslag: på en smal skärm bryts raden mellan leden, inte mellan talet och ordet.
+    return `Kort\u00a0${Math.max(0, svarade | 0) % OMGANG + 1} · ${ratt | 0}\u00a0rätt · ${fel | 0}\u00a0fel`;
   }
 
   function behoverPaus(antalSvarade) {
@@ -264,23 +340,23 @@
     return (lador || []).filter((k) => k && typeof k.id === 'string' && !idn.has(tolkaKortnyckel(k.id).id));
   }
 
-  // --- J3: tecken som sitter. ---
-  const SITTER_FRAN_LADA = 2;
+  // --- J3, U17: tecken man kan. ---
+  const KAN_FRAN_LADA = 2;
 
   /** Sant när kortet ligger i låda 2 eller högre. */
-  function kortSitter(k) {
-    return !!k && Number.isFinite(k.lada) && k.lada >= SITTER_FRAN_LADA;
+  function kanKort(k) {
+    return !!k && Number.isFinite(k.lada) && k.lada >= KAN_FRAN_LADA;
   }
 
-  /** Antal tecken som sitter: tecknets grundkort (nyckel id) i låda 2 eller högre.
+  /** Antal tecken man kan: tecknets grundkort (nyckel id) i låda 2 eller högre.
    *  'id|ord-tecken' räknas inte, så varje tecken räknas en gång. Med tecken räknas bara
    *  kort vars tecken finns kvar. */
-  function antalSomSitter(lador, tecken) {
+  function antalKan(lador, tecken) {
     let kort = Object.values(kortKarta(lador));
     if (tecken !== undefined) kort = kandaKort(kort, tecken);
     const idn = new Set();
     for (const k of kort) {
-      if (!kortSitter(k) || typeof k.id !== 'string') continue;
+      if (!kanKort(k) || typeof k.id !== 'string') continue;
       const n = tolkaKortnyckel(k.id);
       if (!n.ignorera && n.id === k.id) idn.add(k.id);
     }
@@ -316,12 +392,6 @@
     return (tecken || []).slice().sort((a, b) => ordning.indexOf(a.niva) - ordning.indexOf(b.niva));
   }
 
-  // --- I7: samma tecken kommer inte två gånger i rad. ---
-  function teckenId(kort) {
-    const n = typeof kort === 'string' ? kort : kort && typeof kort.id === 'string' ? kort.id : '';
-    return tolkaKortnyckel(n).id;
-  }
-
   // --- I7: utan WebGL visas bara kort som går att svara på. ---
   /** Utan WebGL kan man inte se Tecken A–D, så 'ord-tecken' blir 'tecken-ord' (med reservtext). */
   function riktningUtanWebGL(riktning, harWebGL) {
@@ -338,11 +408,6 @@
   /** true för en gammal nyckel 'id|teckna' (Teckna själv, borttaget i I10). */
   function arIgnoreradNyckel(n) {
     return typeof n === 'string' && n.length > IGNORERAT_SUFFIX.length && n.endsWith(IGNORERAT_SUFFIX);
-  }
-
-  /** Kortnyckeln för tecken och riktning: 'id' för tecken-ord, 'id|ord-tecken' för ord-tecken. */
-  function kortNyckel(id, riktning) {
-    return PluggRiktning.nyckel(id, riktning);
   }
 
   /** { id, riktning } ur en kortnyckel. Den gamla 'id|teckna' ger { id, riktning: null, ignorera: true }. */
@@ -364,30 +429,6 @@
   function ordSvar(valtId, rattId) {
     const ratt = typeof valtId === 'string' && valtId !== '' && valtId === rattId;
     return { ratt, bedomning: ratt ? 'kunde' : 'kundeinte' };
-  }
-
-  function spridNya(ko) {
-    const ut = Array.isArray(ko) ? ko.slice() : [];
-    const id = ut.map(teckenId);
-    let i = 1;
-    let vakt = ut.length * ut.length + 1;
-    while (i < ut.length && vakt-- > 0) {
-      if (id[i] !== id[i - 1]) { i++; continue; }
-      // Flytta kortet på plats i till nästa plats där det inte krockar med grannarna.
-      const [kort] = ut.splice(i, 1);
-      const [kid] = id.splice(i, 1);
-      let p = i + 1;
-      while (p <= ut.length && (id[p - 1] === kid || (p < ut.length && id[p] === kid))) p++;
-      if (p <= ut.length) {
-        ut.splice(p, 0, kort);
-        id.splice(p, 0, kid);
-      } else {
-        ut.splice(i, 0, kort); // går inte: behåll ordningen
-        id.splice(i, 0, kid);
-        i++;
-      }
-    }
-    return ut;
   }
 
   function receptMedKategori(recept, omfang) {
@@ -431,6 +472,8 @@
   const RUTNAT_BOKSTAVER = Object.freeze(['A', 'B', 'C', 'D']);
   /** Paus (s) efter tecknet innan det börjar om i rutan. */
   const RUTNAT_PAUS = 0.6;
+  /** Förskjutning (s) mellan rutornas första start: A börjar direkt, sedan B, C och D. */
+  const RUTNAT_FORSKJUTNING = 0.6;
 
   /** rutnatsAlternativ(alternativ) -> [{ id, ruta, bokstav, etikett }] en post per alternativ (högst fyra).
    *  Ruta i får bokstaven RUTNAT_BOKSTAVER[i] och svarsknappen 'Tecken ' + bokstaven. */
@@ -449,12 +492,13 @@
   }
 
   /** rutnatsLista(alternativ, tidslinje, t, val) -> listan till TeckenRutnat.visa: { tl, t, val } per ruta
-   *  (null när tecknet saknar tidslinje). Alla fyra tecknar i loop med loopTid. */
+   *  (null när tecknet saknar tidslinje). Alla fyra tecknar i loop med loopTid, med förskjuten start:
+   *  en ruta står i tecknets början tills det är dess tur. */
   function rutnatsLista(alternativ, tidslinje, t, val) {
     return rutnatsAlternativ(alternativ).map((a) => {
       const tl = typeof tidslinje === 'function' ? tidslinje(a.id) : null;
       const v = typeof val === 'function' ? val(a.id) : val;
-      return tl ? { tl, t: loopTid(t, tl.total), val: Object.assign({}, v || {}) } : null;
+      return tl ? { tl, t: loopTid(t - a.ruta * RUTNAT_FORSKJUTNING, tl.total), val: Object.assign({}, v || {}) } : null;
     });
   }
 
@@ -626,14 +670,14 @@
     kategoriFil, skapaLaddare, starta,
     MINSKAD_RORELSE, minskadRorelse, rutnatsListaStilla, enGangKlar, svarsMarkering,
     LANGSAM_FART, forstoringsEtikett, forstoringsKnappar, prickarSyns,
-    RUTNAT_BOKSTAVER, RUTNAT_PAUS, rutnatsAlternativ, loopTid, rutnatsLista,
+    RUTNAT_BOKSTAVER, RUTNAT_PAUS, RUTNAT_FORSKJUTNING, rutnatsAlternativ, loopTid, rutnatsLista,
     feedbackIndata, feedbackMal, sparaTeckenFeedback,
-    spridNya, receptMedKategori, riktningUtanWebGL,
-    arIgnoreradNyckel, kortNyckel, tolkaKortnyckel, riktningIOmgang, ordSvar,
+    receptMedKategori, riktningUtanWebGL,
+    arIgnoreradNyckel, tolkaKortnyckel, riktningIOmgang, ordSvar,
     NIVANAMN, nivaGrupp, teckenMedNiva, lattaForst,
-    NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, kategoriEtikett, kategoriChips, kortRaknare, tolkaSparat, sparatTillText,
+    NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, omgangText, kortRaknare, tolkaSparat, sparatTillText,
     kortForTecken, omgang, svagaste, behoverPaus, uppdateraLador, kandaKort, vilandeKort,
-    antalSomSitter,
+    antalKan, VANTA_FEL, VANTA_NYTT, VANTA_VISAT, MAX_INLARNING, nyttPass, nastaKort, visaIPass, svaraIPass, riktningIPass,
   };
   root.PluggSkarm = PluggSkarm;
   if (typeof module !== 'undefined' && module.exports) module.exports = PluggSkarm;

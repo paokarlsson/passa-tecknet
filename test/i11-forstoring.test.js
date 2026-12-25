@@ -1,10 +1,11 @@
 'use strict';
-// I11: förstoring av en ruta i rutnätet (Vilket tecken betyder ordet?) och feedbackprickarna
+// I11: förstoring av en ruta i rutnätet (Vem säger ordet?) och feedbackprickarna
 // medan rutnätet visas. Node-delen kontrollerar hjälpfunktionerna; Playwright-delen
 // (390x844) hoppar över med ett tydligt skäl där webbläsaren saknas, som test/r10-lugn.test.js.
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { harSettAlla } = require('./hjalp/plugg.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -84,6 +85,7 @@ async function tillRutnat() {
   const sida = await ctx.newPage();
   sida.konsolfel = [];
   sida.on('pageerror', (e) => sida.konsolfel.push(String(e)));
+  await harSettAlla(sida);
   await sida.goto(bas + '/app/plugg.html');
   await sida.waitForSelector('#borja:not([disabled])', { timeout: 15000 });
   await sida.click('#borja');
@@ -106,7 +108,7 @@ const overst = (sida, sel) => sida.evaluate((sel) => {
   return !!t && (t === el || el.contains(t));
 }, sel);
 
-test('I11 förstoring (390x844): knapp, Se igen, Långsamt, Stäng, Välj och prickarna', async (t) => {
+test('I11 förstoring (390x844): knapp, Långsamt, Stäng, Välj och prickarna', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await tillRutnat();
   if (!(await sida.isVisible('#plugg-rutnat'))) return t.skip('WebGL saknas, rutnätet visas inte');
@@ -129,17 +131,18 @@ test('I11 förstoring (390x844): knapp, Se igen, Långsamt, Stäng, Välj och pr
     assert.ok(!k.namn.includes(ord));
   }
 
-  // Knappen öppnar förstoringen med Se igen, Långsamt och Stäng.
+  // Knappen öppnar förstoringen med Långsamt och Stäng. Tecknet upprepas, så ingen knapp spelar det igen.
   await sida.click('#plugg-rutnat .forstora[data-ruta="2"]');
   assert.ok(await sida.isVisible('#forstoring'));
   assert.ok(await sida.isHidden('#plugg-rutnat'));
   assert.ok(await sida.isVisible('#plugg-duk'), 'tecknet visas stort i figuren');
   assert.strictEqual(await sida.textContent('#forstoring-rubrik'), 'Tecken C');
-  for (const id of ['#forstoring-igen', '#forstoring-langsamt', '#forstoring-stang']) assert.ok(await sida.isVisible(id), id);
+  for (const id of ['#forstoring-langsamt', '#forstoring-stang']) assert.ok(await sida.isVisible(id), id);
   assert.ok(await sida.isVisible('#prickar'), 'prickarna syns i förstoringen');
   await sida.click('#forstoring-langsamt');
   assert.strictEqual(await sida.getAttribute('#forstoring', 'data-fart'), '0.5');
-  await sida.click('#forstoring-igen');
+  assert.strictEqual(await sida.textContent('#forstoring-langsamt'), 'Normal fart');
+  await sida.click('#forstoring-langsamt'); // ett tryck till ger normal fart
   assert.strictEqual(await sida.getAttribute('#forstoring', 'data-fart'), '1');
 
   // Stäng: rutnätet är tillbaka och fokus står på samma rutas förstoringsknapp.
@@ -171,6 +174,27 @@ test('I11 förstoring (390x844): knapp, Se igen, Långsamt, Stäng, Välj och pr
   await sida.click('#plugg-rutnat .forstora[data-ruta="0"]');
   assert.ok(await sida.isHidden('#forstoring-valj'));
 
+  assert.deepStrictEqual(sida.konsolfel, []);
+  await sida.context().close();
+});
+
+test('I11 (390x844): ordet står i frågan och fyra olika personer tecknar, samma person i förstoringen', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await tillRutnat();
+  const vy = await sida.evaluate(() => ({
+    fraga: document.getElementById('kortfraga').textContent,
+    ord: document.getElementById('kortord').textContent,
+    personer: [...document.querySelectorAll('#plugg-rutnat .rutmarke')].map((m) => m.dataset.person),
+  }));
+  assert.ok(vy.ord.length > 0);
+  assert.strictEqual(vy.fraga, `Vem säger ”${vy.ord}”?`);
+  assert.ok(await sida.isHidden('#kortord'), 'ordet står bara i frågan');
+  assert.strictEqual(new Set(vy.personer).size, 4, `fyra olika personer: ${vy.personer.join()}`);
+  for (let i = 0; i < 4; i++) {
+    await sida.click(`#plugg-rutnat .forstora[data-ruta="${i}"]`);
+    assert.strictEqual(await sida.textContent('#personnamn'), vy.personer[i]);
+    await sida.click('#forstoring-stang');
+  }
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
