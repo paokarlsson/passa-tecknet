@@ -33,7 +33,7 @@ const KANDA_FEL = {
   klassrum: [],
 };
 
-const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 function hamtaPlaywright() {
   try { return require('playwright'); } catch { /* prova global */ }

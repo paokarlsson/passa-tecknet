@@ -258,6 +258,13 @@ body[data-vy="spelvy"] .titelblock{position:absolute;width:1px;height:1px;margin
 .svarsknapp:where(:nth-child(4n+4)){background:var(--korall)}
 .svarsknapp:where(.ratt,.fel){color:var(--text)}
 #seIgen{white-space:nowrap}
+/* U23: med större text i webbläsaren (em följer den) får raderna i spelvyn brytas i stället för att gå utanför skärmen. */
+@media (max-width:19em){
+  .toppremsa{flex-wrap:wrap}
+  .toppremsa .pill{max-width:100%}
+  .poangkort .rad{row-gap:0}
+  .poangkort .rad{flex-wrap:wrap}
+}
 /* R7 (sprint 77): vinnarskärmen. Stor pokal (dekorativ) och topplistan som spelarkort som på
    startskärmen. Vinnarkortet får accentfärgen. Rubriken tar fokus utan synlig ram i onödan. */
 .vinnarkort .emblem.pokal{width:6rem;height:6rem;display:block;margin:0 auto var(--s-2)}

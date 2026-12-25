@@ -78,8 +78,9 @@ main.ovar .knapprad#alternativ{margin:var(--s-2) 0 0}
 #alternativ[hidden],#nastakort[hidden]{display:none}
 #nastakort{width:100%;margin:var(--s-3) 0 0}
 /* I9: ordalternativen i tecken-ord. Rätt val grönt, fel val rött, rätt ord markeras. */
-#alternativ button.ratt,#alternativ button.ratt:disabled{background:var(--mint);color:var(--black);border:2px solid var(--ratt);opacity:1}
-#alternativ button.fel,#alternativ button.fel:disabled{background:var(--korall);color:var(--black);border:2px solid var(--fel);opacity:1}
+/* U19: ikon och kantens form skiljer dem åt, inte bara färgen. Samma som .svarsknapp i spelet. */
+#alternativ button.ratt,#alternativ button.ratt:disabled{background:var(--mint);color:var(--black);border:5px double var(--ratt);opacity:1}
+#alternativ button.fel,#alternativ button.fel:disabled{background:var(--korall);color:var(--black);border:3px dashed var(--fel);opacity:1}
 /* I11: ord-tecken visar fyra tecknare i ett 2x2-rutnät i en duk, märkta A–D. */
 #plugg-rutnat{position:relative;margin-top:var(--s-2)}
 #plugg-rutnat[hidden]{display:none}
@@ -919,9 +920,11 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
         if (k.dataset.tecken === aktuellt.id) {
           k.classList.add('ratt');
           k.setAttribute('aria-label', k.textContent + ' (rätt svar)');
+          k.insertAdjacentHTML('afterbegin', '<span class="ikon">' + window.Ikoner.svg('ratt') + '</span>'); // U19
         } else if (k.dataset.tecken === valtId) {
           k.classList.add('fel');
           k.setAttribute('aria-label', k.textContent + ' (ditt val, fel)');
+          k.insertAdjacentHTML('afterbegin', '<span class="ikon">' + window.Ikoner.svg('fel') + '</span>');
         }
       }
       $('kortord').hidden = false;

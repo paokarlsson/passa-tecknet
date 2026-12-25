@@ -184,6 +184,7 @@ body.smallt{background-color:var(--korall)}
 .hjalprad{display:grid;grid-template-columns:1fr auto;gap:var(--s-2);margin-top:var(--s-2)}
 #spelvy > .hjalprad{grid-template-columns:minmax(0,1fr) auto}
 .hjalprad #seIgen{margin-top:0}
+@media (max-width:19em){#spelvy > .hjalprad{grid-template-columns:minmax(0,1fr)}} /* U23 */
 /* Hjälpknapparna är vita så att de inte ser ut som svar. */
 .hjalprad .sekundar{background:var(--kort);color:var(--text)}
 /* Efter svaret: hjälpen göms och de svar som varken är valda eller rätt tonas ner. */
@@ -214,6 +215,9 @@ body.smallt{background-color:var(--korall)}
 @media (max-width:350px){#utkast-rad a{font-size:.75rem;white-space:nowrap}}
 @media (max-width:380px){.hjalprad .sekundar{font-size:var(--t-1);padding-left:var(--s-2);padding-right:var(--s-2)}}
 #frikort{white-space:nowrap}
+/* U23: stor text på smal skärm. Svaren får en kolumn så att orden inte bryts mitt i. */
+@media (max-width:19em){#utkast-rad a,#seIgen,#frikort{white-space:normal}}
+@media (max-width:14em){#svar{grid-template-columns:minmax(0,1fr)}}
 #frikort:disabled,#seIgen:disabled{opacity:.55;cursor:not-allowed}
 #fortsatt-kort{text-align:center;margin-bottom:var(--s-4)}
 #fortsatt-kort p{margin:0 0 var(--s-3);color:var(--text-2)}
@@ -396,12 +400,12 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <p id="uppgift" class="fragetext" hidden></p>
     <p id="udda-rad" class="fragetext" hidden><span id="udda-fraga">Vilket tecken har en annan handform?</span> <span id="udda-visar"></span></p>
     <div class="hjalprad">
-      <button id="seIgen" class="sekundar" type="button" aria-label="Se igen i halv fart. Rätt svar ger då 1 poäng." title="Se igen i halv fart. Rätt svar ger då 1 poäng.">Se igen · halv fart</button>
+      <button id="seIgen" class="sekundar" type="button" aria-label="Se igen · halv fart. Rätt svar ger då 1 poäng." title="Se igen i halv fart. Rätt svar ger då 1 poäng.">Se igen · halv fart</button>
       <button id="frikort" class="sekundar" type="button" aria-label="Använd frikort, 1 kvar">Frikort (1)</button>
     </div>
     <!-- S6, L7: under facit gör alla tecknet, också de som inte hade mobilen. -->
     <p id="tillsammans" hidden></p>
-    <div id="svar"></div>
+    <div id="svar" role="group" aria-label="Svar" tabindex="-1"></div>
     <p id="aterkoppling" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="niva-rad" hidden></p>
     <ul id="small-liv" aria-label="Liv kvar" hidden></ul>
@@ -1757,6 +1761,9 @@ function starta() {
     $('seIgen').disabled = !!f.seIgen;
     nollstallFacit();
     visaVy('spelvy');
+    // U21: fokus ligger på svarsgruppen, så att nästa Tab når första svaret. Inte på själva knappen: hålls Enter
+    // nere på Jag är … skulle frågan då besvaras direkt.
+    svar.focus({ preventScroll: true });
     visaPoang();
     bombVantar = !!scen && !!info && !!info.lang;
     tandBomben();

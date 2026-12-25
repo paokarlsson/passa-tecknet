@@ -13,7 +13,7 @@ const { createRequire } = require('node:module');
 const K = require('../app/klassrum.js');
 
 const ROT = path.join(__dirname, '..');
-const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
+const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 // --- Playwright ---
 

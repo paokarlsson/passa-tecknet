@@ -71,6 +71,10 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | U13 | Uppgiften står under tecknaren i varje sort. Överlämningsknappen säger tecknet, meningen, ordet eller vad som kommer, och med flera sorter står det vilken sort det blir. |
 | U15 | Om-sidan listar allt som sparas, säger var tidsgränsen finns och medger att det inte finns någon kontaktadress än. Ägaren behöver välja en. |
 | L13 | Startsidan säger STS, inte TAKK, och att spelet inte ersätter en kurs. Startsidan och slutskärmen länkar till Så hittar du en kurs på Om-sidan. |
+| U19 | Ordkorten i Pluggkort visar rätt och fel med bock, kryss och olika ramar, inte bara med färg. |
+| U21 | När frågan visas ligger fokus på svaren, och ett tryck på Tab når det första. Det ligger inte på själva knappen, för då skulle ett nedtryckt Enter svara direkt. |
+| U23 | Med 150 och 200 % text bryts raderna i spelvyn i stället för att gå utanför skärmen. |
+| U24 | Axe-testerna kör även wcag21a, spelvyn före svaret och 320 × 568. Namnet på Se igen börjar nu med den synliga texten. |
 | L7 | Under facit står Gör tecknet tillsammans! (S6). I Pluggkort spelas tecknet igen efter ett fel, med uppmaningen att göra det själv. Om-sidan och konceptet säger att appen övar att känna igen tecken, inte att göra dem. Inget nytt läge. |
 | L8 (delvis) | Schemat förklaras i tre korta meningar på startsidan, och efter varje svar står när kortet kommer igen. Någon bild av framstegen över tid finns inte. |
 | U18 (delvis) | Räknaren visar "Kort 5 · 3 rätt · 1 fel". Sammanfattningen efter omgången återstår. |
