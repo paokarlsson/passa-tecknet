@@ -1,7 +1,7 @@
 /* Armen och handen: bygget av delarna och hur de ställs efter en pose. */
 import * as THREE from './three.js';
 import { V, HAND, handGeom, armbage, kroppAxel } from '../engine.js';
-import { KONTUR, KONTUR_HAND, toon, toonVertex, klot, ladaGeo, del, kapsel, stall, skuggad } from './grund.js';
+import { KONTUR, KONTUR_HAND, toon, tygMaterial, medMonster, toonVertex, klot, ladaGeo, del, kapsel, stall, skuggad } from './grund.js';
 
 /** Så böjt (grundled + mellanled, i radianer) ett finger ska vara för att räknas som knutet. */
 const KNUTET = 2.4;
@@ -47,12 +47,13 @@ export function byggArm(L) {
   h.handled = kapsel(0.026 * S, 0.027 * S, 0.05, hud, KONTUR_HAND, ton);
   h.handled.scale.z = 0.72;                                 // handleden är bredare än den är tjock
   // arm: lång ärm med mansch, eller kort ärm och bar arm
-  const a = K.armR, tyg = toon(F.overdel), kort = L.plagg.overdel === 't-shirt';
+  const a = K.armR, tyg = tygMaterial(F.overdel, L.plagg.monster, F.monster), kort = L.plagg.overdel === 't-shirt';
   h.underLen = figur.underarm - 0.05;
   h.overarm = kapsel(0.053 * a, 0.047 * a, figur.overarm, kort ? toon(F.hud) : tyg, KONTUR);
   h.underarm = kapsel((kort ? 0.042 : 0.046) * a, (kort ? 0.031 : 0.036) * a, h.underLen + (kort ? 0.012 : 0), kort ? toon(F.hud) : tyg, KONTUR);
+  for (const d of [h.overarm, h.underarm]) medMonster(d);
   h.grupp.add(h.overarm, h.underarm, h.handled, h.veck);
-  if (kort) { h.arm = kapsel(0.061 * a, 0.055 * a, figur.overarm * 0.46, tyg, KONTUR); h.grupp.add(h.arm); }
+  if (kort) { h.arm = medMonster(kapsel(0.061 * a, 0.055 * a, figur.overarm * 0.46, tyg, KONTUR)); h.grupp.add(h.arm); }
   else { h.mansch = kapsel(0.0385 * a, 0.0385 * a, 0.012, toon(F.overdelDetalj), KONTUR); h.grupp.add(h.mansch); }
   return h;
 }

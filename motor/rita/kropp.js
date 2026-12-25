@@ -1,7 +1,7 @@
 /* Bålen, benen, skorna och rullstolen, och hur överkroppen lutas och vrids. */
 import * as THREE from './three.js';
 import { V, KROPP_HOFT } from '../engine.js';
-import { KONTUR, KONTURFARG, toon, del, kapsel, boll, lada, ladaGeo, mellan } from './grund.js';
+import { KONTUR, KONTURFARG, toon, tygMaterial, medMonster, del, kapsel, boll, lada, ladaGeo, mellan } from './grund.js';
 
 /**
  * Kroppen för utseendet L: { grupp, ov, golv, rullstol }. ov är överkroppen (bål, hals, kragar,
@@ -10,7 +10,7 @@ import { KONTUR, KONTURFARG, toon, del, kapsel, boll, lada, ladaGeo, mellan } fr
 export function byggKropp(L) {
   const g = new THREE.Group(), K = L.kropp, F = L.farg, P = L.plagg;
   const ov = new THREE.Group(); g.add(ov);
-  const tyg = toon(F.overdel), detalj = toon(F.overdelDetalj), hudMat = toon(F.hud);
+  const tyg = tygMaterial(F.overdel, P.monster, F.monster), detalj = toon(F.overdelDetalj), hudMat = toon(F.hud);
   // bål: axlar, midja och höft, med byst och mage framtill
   const hb = [K.balB, 0.305, K.balD], rb = Math.min(0.085, K.balD * 0.86), mitt = [0, -0.09, -0.035];
   const steg3 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
@@ -26,11 +26,11 @@ export function byggKropp(L) {
   };
   const bal = del(ladaGeo(hb, rb, formaB(0)), tyg, ladaGeo(hb, rb, formaB(KONTUR)));
   bal.position.set(mitt[0], mitt[1], mitt[2]);
-  ov.add(bal);
+  ov.add(medMonster(bal));
   // axelpartiet binder ihop halsen med armarna, så att axlarna sluttar mjukt utan skåra
   for (const s of [-1, 1]) {
     const [ax, ay, az] = L.figur.axel[s > 0 ? 'V' : 'H'];
-    ov.add(mellan([s * 0.045, ay + 0.02, -0.02], [ax, ay, az], 0.05, 0.0525 * K.armR, tyg, KONTUR));
+    ov.add(medMonster(mellan([s * 0.045, ay + 0.02, -0.02], [ax, ay, az], 0.05, 0.0525 * K.armR, tyg, KONTUR)));
   }
   const yta = (x, y) => mitt[2] + formaB(0)([x, y - mitt[1], hb[2]])[2];       // bålens framsida i världen
 
@@ -57,6 +57,7 @@ export function byggKropp(L) {
     const knappMat = toon(F.overdelDetalj);
     for (let i = 0; i < 5; i++) { const y = 0.13 - i * 0.095, kn = boll(0.007, knappMat, 0.0018); kn.position.set(0, y, yta(0, y) + 0.003); kn.scale.z = 0.5; ov.add(kn); }
   }
+  if (P.hangslen) byggHangslen(ov, yta, P.hangslen, toon(F.hangslen));
 
   // höft och ben
   const under = toon(F.underdel), hoftB = K.balB * K.hoft * 0.98, benX = hoftB * 0.5, bR = K.benR;
@@ -89,6 +90,30 @@ export function byggKropp(L) {
   const skugga = new THREE.Mesh(new THREE.CircleGeometry(0.34, 36), new THREE.MeshBasicMaterial({ color: 0x1c2340, transparent: true, opacity: 0.13, depthWrite: false }));
   skugga.rotation.x = -Math.PI / 2; skugga.scale.y = 0.5; skugga.position.set(0, golv + 0.002, 0.02); g.add(skugga);
   return { grupp: g, ov, golv, rullstol: rullstol && rullstol.grupp };
+}
+
+/**
+ * Hängslen framtill på bålen, och bröstlapp för hängselbyxor. yta(x, y) är bålens framsida. Remmarna
+ * läggs i korta bitar tätt mot tyget, så att de följer bröst och mage och inte når händerna.
+ */
+function byggHangslen(ov, yta, typ, mat) {
+  const byxor = typ === 'hängselbyxor', metall = toon('#d9b65a'), lappY = 0.02;
+  const slut = byxor ? lappY : -0.36, N = byxor ? 5 : 10;
+  const x = (y) => 0.072 + 0.012 * (y - slut) / (0.185 - slut);
+  for (const s of [-1, 1]) {
+    const punkt = (i) => { const y = 0.185 + (slut - 0.185) * i / N; return [s * x(y), y, yta(s * x(y), y) - 0.002]; };
+    for (let i = 0; i < N; i++) ov.add(mellan(punkt(i), punkt(i + 1), 0.0115, 0.0115, mat, 0.002));
+    const y = byxor ? lappY - 0.012 : -0.3, kn = boll(0.0125, metall, 0.002);
+    kn.position.set(s * x(y), y, yta(s * x(y), y) + 0.011); kn.scale.z = 0.5; ov.add(kn);
+  }
+  if (!byxor) return;
+  // Bröstlappen är en lådas framsida som dras till bålens yta, från lappY ned till byxlinningen.
+  const h = [0.098, 0.2, 0.01], mittY = lappY - h[1];
+  const forma = (p) => [p[0], p[1], p[2] + yta(p[0], p[1] + mittY) - 0.002];
+  const lapp = del(ladaGeo(h, 0.009, forma), mat, ladaGeo(h.map((v) => v + 0.0032), 0.011, forma));
+  lapp.position.set(0, mittY, 0); ov.add(lapp);
+  const ficka = lada([0.048, 0.034, 0.006], 0.006, mat, 0.0026);
+  ficka.position.set(0, -0.075, yta(0, -0.075) + 0.009); ov.add(ficka);
 }
 
 /*

@@ -341,11 +341,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 <body>
 <main>
   <header class="titelblock">
-    <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <rect x="6" y="14" width="34" height="34" rx="12" fill="var(--accent-ljus)" stroke="var(--accent)" stroke-width="2"/>
-      <rect x="22" y="8" width="36" height="36" rx="14" fill="var(--accent)" opacity=".9" transform="rotate(12 40 26)"/>
-      <circle cx="40" cy="26" r="5" fill="var(--accent-ljus)"/>
-    </svg>
+    <img class="emblem" src="ikoner/emblem.svg" width="144" height="120" alt="">
     <h1>Passa tecknet</h1>
   </header>
   <div id="laddfel" role="alert" hidden>
@@ -515,7 +511,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <button type="button" id="facitPaus" hidden>Pausa</button>
       <button type="button" id="prickar" aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut"></button>
       <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL)</p>
-      <p id="utkast-rad" class="utkastrad" hidden><span class="utkastmarke">Utkast</span> <a id="lexlank" target="_blank" rel="noopener" hidden>Se tecknet i Svenskt teckenspråkslexikon</a><span class="sr">Maskinomvandlat och ogranskat.</span></p>
+      <p id="utkast-rad" class="utkastrad" hidden><span class="utkastmarke">Utkast</span> <a id="lexlank" target="_blank" rel="noopener" hidden title="Svenskt teckenspråkslexikon">Se tecknet i lexikonet</a><span class="sr">Maskinomvandlat och ogranskat.</span></p>
     </div>
     <!-- H3: Udda fågeln visar fyra tecken i följd, märkta A–D. -->
     <!-- U13: vad man ska göra i sorten. -->
@@ -1154,7 +1150,7 @@ function starta() {
   try { lagring = window.localStorage; } catch (e) { /* ingen lagring */ }
   S.rensaAldrar(lagring);
   // K3: tecknaren byts vid varje ny fråga på alla nivåer, aldrig samma två gånger i rad.
-  // K8: tecknaren är en av de sex personerna (motor/personer.js), klädd efter frågans kategori.
+  // K8: tecknaren är en av de tio personerna (motor/personer.js). Bakgrunden följer frågans kategori.
   const Pers = TeckenPersoner;
   let forraTecknare = null;
   let fragaKategori; // K8: kategorin för frågan som visas (sätts före bytTecknare, som plugg.html)
@@ -1169,7 +1165,7 @@ function starta() {
   try { lagring.removeItem('passa-tecknet-egentecknare'); } catch (e) { /* ingen lagring */ }
   function bytTecknare() {
     if (!scen) return;
-    const namn = Pers.nastaInomSex(forraTecknare ? forraTecknare.id : null, Math.random);
+    const namn = Pers.nastaPerson(forraTecknare ? forraTecknare.id : null, Math.random);
     forraTecknare = Pers.personISituation(namn, fragaKategori, fragaTeckenId);
     duk.style.background = $('tecknarkort').style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
     const etikett = $('personnamn');

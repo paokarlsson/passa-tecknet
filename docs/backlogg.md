@@ -24,7 +24,7 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 | 11 | F8 | Feedback på tecken via tre prickar | Felrapport via tre prickar i spelet samlar in fel från provspelen |
 | 12 | F2 | Granskningsläge i appen med munnen för sig, rättning och omgranskning | Granskningsläget behöver omgranskning innan granskarna kommer igång |
 | 13 | M6 | Hela sidan WCAG 2.2 AA-anpassad | Måste: tillgänglighetstesterna körs inte i CI än |
-| 14 | K8 | Sex återkommande personer med namn | Måste: de sex personerna ska användas i meningar och pekningar |
+| 14 | K8 | Tio återkommande personer med namn | Måste: personerna ska användas i meningar och pekningar |
 | 15 | I11 | Fyra små tecken samtidigt i Vilket tecken betyder ordet, med förstoring | Måste: litet test för 390x844 utan scroll |
 | 16 | R10 | Mikrointeraktioner, valfritt ljud och ikonerna på plats | Måste: litet test för konsolfel, plus ditt svar i M-020/M-030 |
 | 17 | B6 | Fler handformer | Fler handformer låser upp fler tecken ur lexikonet |
@@ -258,7 +258,7 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 | K5 | Snabbt byte av tecknare | 2 Prototyp | Måste | Struken | S | Inbakad i L3: Mät på riktiga mobiler: bildfrekvens och byte av tecknare | L3 |
 | K6 | Fler kroppar | 5 Lansering | Bör | Klar | M | Fler åldrar och kroppstyper, och en tecknare i rullstol. | K1 |
 | K7 | Spelarens egen tecknare | 5 Lansering | Kan | Struken | M | Borttagen 2026-12-22: spelaren ska inte kunna välja utseende. Varje spelare kunde bygga sin figur, som tecknade när det var deras tur. | K1 |
-| K8 | Sex återkommande personer med namn | 2 Prototyp | Måste | Pågår | M | Tecknarna är sex fasta personer med svenska förnamn, som spelaren lär känna. De skiljer sig tydligt i ålder, hudton, hår, kroppsform och kön, och en av dem sitter i rullstol (bygger på K1, K2 och K6). Varje person har en kort presentation (namn, ålder, vad de gillar) på sajten. Samma person återkommer i olika situationer: kläder, huvudbonad och en enkel bakgrund eller rekvisita följer teckenkategorin (hemma, skola och jobb, mat och fika, ute och väder, resa, djur), så att till exempel samma person syns i köket, på jobbet och ute i snön. I spelet och i Pluggkort byts personen fortfarande mellan tecknen (K3-regeln gäller inom de sex), och den slumpade nya tecknaren (H11) är en av de sex i en ny situation. Namnen används i exempel och meningar (D1–D4) och i kategorin Pekningar och personer. God kontrast mellan händer och kläder i varje situation. Testas i Node. | K1, K2, K3, K6 |
+| K8 | Tio återkommande personer med namn | 2 Prototyp | Måste | Pågår | M | Tecknarna är tio fasta personer med svenska förnamn, som spelaren lär känna. De skiljer sig tydligt i ålder, hudton, hår, kroppsform och kön, och en av dem sitter i rullstol (bygger på K1, K2 och K6). Varje person har en kort presentation (namn, ålder, vad de gillar) på sajten. Varje person har egna kläder som ingen annan har, och de är desamma i alla situationer. En enkel bakgrund och rekvisita följer teckenkategorin (hemma, skola och jobb, mat och fika, ute och väder, resa, djur). I spelet och i Pluggkort byts personen fortfarande mellan tecknen (K3-regeln gäller inom de tio), och den slumpade nya tecknaren (H11) är en av de tio i en ny situation. Namnen används i exempel och meningar (D1–D4) och i kategorin Pekningar och personer. God kontrast mellan händer och kläder i varje situation. Testas i Node. | K1, K2, K3, K6 |
 
 
 ## Appen och tekniken

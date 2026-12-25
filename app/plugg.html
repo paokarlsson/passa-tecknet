@@ -166,11 +166,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 <main id="plugg">
   <a id="tillbaka-start" class="knapp tillbakapil" href="./" aria-label="Tillbaka till startskärmen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg></a>
   <header class="titelblock">
-    <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <rect x="6" y="14" width="34" height="34" rx="12" fill="var(--accent-ljus)" stroke="var(--accent)" stroke-width="2"/>
-      <rect x="22" y="8" width="36" height="36" rx="14" fill="var(--accent)" opacity=".9" transform="rotate(12 40 26)"/>
-      <circle cx="40" cy="26" r="5" fill="var(--accent-ljus)"/>
-    </svg>
+    <img class="emblem" src="ikoner/emblem.svg" width="144" height="120" alt="">
     <h1>Pluggkort</h1>
   </header>
   <button type="button" id="visa-installningar" class="knapp tillbakapil" aria-label="Inställningar" title="Inställningar" aria-haspopup="dialog" aria-controls="installningar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.3 1.8h3.4l.5 2.6 1.7.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.7 2.6.5v3.4l-2.6.5-.7 1.7 1.5 2.2-2.4 2.4-2.2-1.5-1.7.7-.5 2.6h-3.4l-.5-2.6-1.7-.7-2.2 1.5-2.4-2.4L5 16l-.7-1.7-2.6-.5v-3.4l2.6-.5L5 8.2 3.5 6l2.4-2.4 2.2 1.5 1.7-.7z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
@@ -366,13 +362,13 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     let rutnat = null; // I11: TeckenRutnat för ord-tecken, skapas första gången det behövs
     try { scen = new TeckenScen(duk, {}); } catch (e) { scen = null; duk.hidden = true; $('plugg-webgl').hidden = false; }
     // K3: tecknaren byts vid varje nytt kort, aldrig samma två gånger i rad.
-    // K8: tecknaren är en av de sex personerna (motor/personer.js), klädd efter kortets kategori.
+    // K8: tecknaren är en av de tio personerna (motor/personer.js). Bakgrunden följer kortets kategori.
     let forraTecknare = null;
     let kortKategori; // K8: kategorin för kortet som visas (sätts i visaKort)
     let kortTeckenId; // K8: tecken-id för kortet som visas (resa eller väder inom resa-vader)
     let rutPersoner = []; // I11: personen i varje ruta när kortet frågar Vem säger ordet?
     function bytTecknare() {
-      const namn = Pers.nastaInomSex(forraTecknare ? forraTecknare.id : null, Math.random);
+      const namn = Pers.nastaPerson(forraTecknare ? forraTecknare.id : null, Math.random);
       visaTecknare(Pers.personISituation(namn, kortKategori, kortTeckenId));
     }
     /** Sätter personen i den stora figuren, med namn, bakgrund och rekvisita. */
@@ -392,7 +388,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       // Måtten följer tecknaren, så tidslinjerna kompileras om för den nya figuren efter bytet.
       for (const k of Object.keys(tidslinjer)) delete tidslinjer[k];
     }
-    /** I11: fyra olika personer, en per ruta, klädda efter kortets kategori som den stora figuren. */
+    /** I11: fyra olika personer, en per ruta, var och en i sina egna kläder. */
     function valjRutPersoner() {
       rutPersoner = Pers.olikaPersoner(4, Math.random).map((namn) => Pers.personISituation(namn, kortKategori, kortTeckenId));
     }

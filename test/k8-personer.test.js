@@ -1,5 +1,5 @@
-// K8 (sprint 78, första delen): de sex återkommande personerna i motor/personer.js.
-// Kläder och bakgrund följer teckenkategorin, och kontrasten håller R7:s krav i varje situation.
+// K8 (sprint 78, första delen): de återkommande personerna i motor/personer.js.
+// Varje person har egna kläder, bakgrunden följer teckenkategorin, och kontrasten håller R7:s krav i varje situation.
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
@@ -13,9 +13,9 @@ const omfang = require(path.join(__dirname, '..', 'data', 'omfang.json'));
 const DUKAR = ['#eef1f4', '#e3e8ec']; // samma som test/r7-kontrast.test.js
 const SITUATIONER = ['hemma', 'skola-jobb', 'mat-fika', 'ute-väder', 'resa', 'djur', 'standard'];
 
-test('K8: sex personer med unika namn, ålder, vad de gillar och en presentation', () => {
-  assert.strictEqual(P.PERSONER.length, 6);
-  assert.deepStrictEqual([...new Set(P.NAMN)].sort(), ['Alma', 'Ingrid', 'Kofi', 'Nora', 'Samir', 'Tage']);
+test('K8: tio personer med unika namn, ålder, vad de gillar och en presentation', () => {
+  assert.strictEqual(P.PERSONER.length, 10);
+  assert.deepStrictEqual([...new Set(P.NAMN)].sort(), ['Alma', 'Ingrid', 'Kofi', 'Mei', 'Nora', 'Nour', 'Olle', 'Ravi', 'Samir', 'Tage']);
   for (const p of P.PERSONER) {
     assert.ok(Number.isInteger(p.alder) && p.alder > 0, p.namn + ': ålder');
     assert.ok(typeof p.gillar === 'string' && p.gillar.length > 3, p.namn + ': gillar');
@@ -44,7 +44,7 @@ test('K8: personerna skiljer sig i ålder, hudton, hår, kropp och kön; exakt e
   }
 });
 
-test('K8: alla 6 × 7 kombinationer ger kompletta utseenden med god kontrast', () => {
+test('K8: alla kombinationer av person och situation ger kompletta utseenden med god kontrast', () => {
   for (const namn of P.NAMN) {
     for (const sit of SITUATIONER) {
       const u = P.personISituation(namn, sit);
@@ -52,34 +52,36 @@ test('K8: alla 6 × 7 kombinationer ger kompletta utseenden med god kontrast', (
       assert.strictEqual(u.situation, sit, vad);
       assert.ok(u.bakgrund && u.bakgrund.namn && /^#[0-9a-f]{6}$/.test(u.bakgrund.farg), vad + ': bakgrund');
       assert.ok(u.rekvisita && u.rekvisita.namn, vad + ': rekvisita');
-      assert.ok(U.TROJTYG.includes(u.overdelFarg), vad + ': tröjfärgen finns i TROJTYG');
+      assert.ok(U.TROJTYG.includes(u.overdelFarg) || u.overdelFarg in U.MORKTYG, vad + ': tröjfärgen är ett tröjtyg');
       assert.ok(U.VAL.overdel.includes(u.overdel), vad + ': överdel');
       assert.ok(U.VAL.huvudbonad.includes(Object.assign({}, U.STANDARD, u).huvudbonad), vad + ': huvudbonad');
       let L;
       assert.doesNotThrow(() => { L = U.los(u); }, vad + ': los');
       assert.strictEqual(L.overdelNamn, u.overdelFarg, vad);
       assert.ok(L.handkontrast >= 2.6, vad + ': händerna mot tröjan ' + L.handkontrast.toFixed(2));
-      const troja = U.TYG[u.overdelFarg];
-      for (const duk of DUKAR) {
-        assert.ok(U.kontrast(troja, duk) >= 3, vad + ': tröjan mot duken ' + duk);
+      // Kravet gäller allt tyg som händerna rör sig framför: tröjan, mönstret och hängslena.
+      const tyger = [L.farg.overdel, ...(u.monster ? [L.farg.monster] : []), ...(u.hangslen ? [L.farg.hangslen] : [])];
+      for (const tyg of tyger) {
+        assert.ok(U.kontrast(L.farg.hud, tyg) >= 2.6, vad + ': händerna mot ' + tyg);
+        for (const duk of [...DUKAR, u.bakgrund.farg]) assert.ok(U.kontrast(tyg, duk) >= 3, vad + ': ' + tyg + ' mot ' + duk);
       }
-      assert.ok(U.kontrast(troja, u.bakgrund.farg) >= 3, vad + ': tröjan mot bakgrunden');
     }
   }
 });
 
-test('K8: kläderna följer situationen', () => {
+test('K8: ingen är klädd som någon annan, och kläderna är desamma i alla situationer', () => {
+  const PLAGG = ['overdel', 'overdelFarg', 'monster', 'monsterFarg', 'hangslen', 'hangslenFarg', 'underdel', 'underdelFarg', 'skor', 'skorFarg', 'huvudbonad', 'huvudbonadFarg'];
+  const klader = (namn, sit) => JSON.stringify(PLAGG.map((k) => P.personISituation(namn, sit)[k]));
   for (const namn of P.NAMN) {
-    const ute = P.personISituation(namn, 'ute-väder');
-    const bonad = Object.assign({}, U.STANDARD, P.PERSONER.find((p) => p.namn === namn).forval).huvudbonad;
-    assert.strictEqual(ute.huvudbonad, bonad === 'sjal' ? 'sjal' : 'mössa', namn + ': mössa ute');
-    assert.strictEqual(P.personISituation(namn, 'skola-jobb').overdel, 'skjorta');
-    assert.strictEqual(P.personISituation(namn, 'resa').rekvisita.namn, 'resväska');
+    for (const sit of SITUATIONER) assert.strictEqual(klader(namn, sit), klader(namn, 'standard'), namn + ' i ' + sit);
   }
-  // standard behåller förvalets egna kläder när kontrasten räcker
-  const alma = P.personISituation('Alma', 'standard');
-  assert.strictEqual(alma.overdel, 'tröja');
-  assert.strictEqual(alma.overdelFarg, 'marin');
+  const u = P.NAMN.map((n) => P.personISituation(n, 'hemma'));
+  assert.strictEqual(new Set(u.map((x) => x.overdelFarg)).size, 10, 'alla har olika tröjfärg');
+  assert.strictEqual(new Set(u.map((x) => [x.har, x.harfarg, x.hud, x.glasogon, x.skagg, x.huvudbonad].join())).size, 10, 'alla ser olika ut');
+  for (const x of u) {
+    assert.ok(x.monster === undefined || U.MONSTER.includes(x.monster), x.id + ': mönster');
+    for (const k of ['overdelFarg', 'monsterFarg', 'hangslenFarg', 'underdelFarg', 'skorFarg', 'huvudbonadFarg']) assert.ok(x[k] === undefined || U.tygFarg(x[k]), x.id + ': ' + k);
+  }
 });
 
 test('K8: varje kategori i data/omfang.json ger en situation och ett komplett utseende', () => {
@@ -97,7 +99,7 @@ test('K8: varje kategori i data/omfang.json ger en situation och ett komplett ut
   assert.strictEqual(P.situationFor('finns-inte'), 'standard');
 });
 
-test('I11: olikaPersoner ger fyra olika personer, och alla sex kommer med över tid', () => {
+test('I11: olikaPersoner ger fyra olika personer, och alla tio kommer med över tid', () => {
   const slump = U.mulberry32(11);
   const sedda = new Set();
   for (let i = 0; i < 100; i++) {
@@ -105,24 +107,24 @@ test('I11: olikaPersoner ger fyra olika personer, och alla sex kommer med över 
     assert.strictEqual(new Set(namn).size, 4, namn.join());
     for (const n of namn) { assert.ok(P.NAMN.includes(n), n); sedda.add(n); }
   }
-  assert.strictEqual(sedda.size, 6);
+  assert.strictEqual(sedda.size, 10);
   assert.strictEqual(new Set(P.olikaPersoner(4, () => 0.999999)).size, 4);
-  assert.strictEqual(P.olikaPersoner(10, slump).length, 6, 'högst alla sex');
+  assert.strictEqual(P.olikaPersoner(20, slump).length, 10, 'högst alla tio');
 });
 
-test('K8/K3: nastaInomSex väljer aldrig samma person två gånger i rad', () => {
+test('K8/K3: nastaPerson väljer aldrig samma person två gånger i rad', () => {
   const slump = U.mulberry32(78);
   let forra = null;
   const sedda = new Set();
   for (let i = 0; i < 200; i++) {
-    const n = P.nastaInomSex(forra, slump);
+    const n = P.nastaPerson(forra, slump);
     assert.ok(P.NAMN.includes(n), n);
     assert.notStrictEqual(n, forra, 'dragning ' + i);
     sedda.add(n);
     forra = n;
   }
-  assert.strictEqual(sedda.size, 6, 'alla sex kommer med');
+  assert.strictEqual(sedda.size, 10, 'alla tio kommer med');
   // även med en slump som ger extremvärden
-  assert.notStrictEqual(P.nastaInomSex('Nora', () => 0.999999), 'Nora');
-  assert.notStrictEqual(P.nastaInomSex('Alma', () => 0), 'Alma');
+  assert.notStrictEqual(P.nastaPerson('Nora', () => 0.999999), 'Nora');
+  assert.notStrictEqual(P.nastaPerson('Alma', () => 0), 'Alma');
 });
