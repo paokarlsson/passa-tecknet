@@ -1,10 +1,12 @@
 /* Armen och handen: bygget av delarna och hur de ställs efter en pose. */
 import * as THREE from './three.js';
 import { V, HAND, handGeom, armbage, kroppAxel } from '../engine.js';
-import { KONTUR, KONTUR_HAND, toon, tygMaterial, medMonster, toonVertex, klot, ladaGeo, del, kapsel, stall, skuggad } from './grund.js';
+import { plan, KONTUR, KONTUR_HAND, toon, tygMaterial, medMonster, toonVertex, klot, ladaGeo, del, kapsel, stall, skuggad } from './grund.js';
 
 /** Så böjt (grundled + mellanled, i radianer) ett finger ska vara för att räknas som knutet. */
 const KNUTET = 2.4;
+/** Mudden: radien vid handen och vid armen, och längden, i meter. */
+const MUDD = { r0: 0.0425, r1: 0.0435, l: 0.04 };
 const VECK_L = 0.03;   // längden på vecket mellan tumme och pekfinger, i meter
 
 /** En arm med hand för utseendet L: { grupp, flata, finger, tum, veck, handled, overarm, underarm, … }. */
@@ -21,6 +23,10 @@ export function byggArm(L) {
   };
   h.flata = del(ladaGeo([hx, hy, hz], r, forma(0), ton), hud, ladaGeo([hx, hy, hz], r, forma(KONTUR_HAND)));
   h.grupp.add(h.flata);
+  // livslinjen i handflatan: den, den ljusare huden och naglarna visar vart handen är vänd
+  const liv = new THREE.QuadraticBezierCurve3(new THREE.Vector3(hx * 0.62, hy * 1.2, 0), new THREE.Vector3(hx * 0.02, hy * 1.15, 0), new THREE.Vector3(-hx * 0.02, hy * 0.45, 0));
+  const linje = new THREE.Mesh(new THREE.TubeGeometry(liv, 14, 0.0013, 6), plan(F.hudSkugga));
+  linje.position.z = hz * 1.06; h.flata.add(linje);
   const nagel = (d, L3, r1) => {                            // nagel på ryggsidan
     const n = new THREE.Mesh(klot, nagelMat);
     n.scale.set(r1 * 0.78, L3 * 0.36, r1 * 0.32); n.position.set(0, L3 * 0.66, -r1 * 0.76); d.add(n);
@@ -54,7 +60,7 @@ export function byggArm(L) {
   for (const d of [h.overarm, h.underarm]) medMonster(d);
   h.grupp.add(h.overarm, h.underarm, h.handled, h.veck);
   if (kort) { h.arm = medMonster(kapsel(0.061 * a, 0.055 * a, figur.overarm * 0.46, tyg, KONTUR)); h.grupp.add(h.arm); }
-  else { h.mansch = kapsel(0.0385 * a, 0.0385 * a, 0.012, toon(F.overdelDetalj), KONTUR); h.grupp.add(h.mansch); }
+  else { h.mansch = del(new THREE.CylinderGeometry(MUDD.r0 * a, MUDD.r1 * a, MUDD.l, 28), toon(F.overdelDetalj), new THREE.CylinderGeometry(MUDD.r0 * a + KONTUR, MUDD.r1 * a + KONTUR, MUDD.l + 2 * KONTUR, 28)); h.grupp.add(h.mansch); }
   return h;
 }
 

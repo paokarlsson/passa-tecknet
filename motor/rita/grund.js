@@ -3,20 +3,34 @@
 import * as THREE from './three.js';
 import { V } from '../engine.js';
 
-export const KONTURFARG = '#2a2136';
-/** Konturens tjocklek i meter, för kroppen och för händerna. */
-export const KONTUR = 0.0042, KONTUR_HAND = 0.0027;
+export const KONTURFARG = '#120e1a';
+/**
+ * Konturens tjocklek i meter, för kroppen och för händerna. Händernas är tunnare: ett finger är
+ * bara cirka 9 bildpunkter brett i mobilen, och en tjockare linje fyller mellanrummen mellan fingrarna.
+ */
+export const KONTUR = 0.0068, KONTUR_HAND = 0.0042;
 
 // ------------------------------------------------------------------ material
 function trappa() {                       // ljussteg för tecknad skuggning
-  const tex = new THREE.DataTexture(new Uint8Array([150, 208, 255, 255]), 4, 1, THREE.RedFormat);
+  const tex = new THREE.DataTexture(new Uint8Array([160, 222, 255, 255]), 4, 1, THREE.RedFormat);
   tex.minFilter = tex.magFilter = THREE.NearestFilter;
   tex.needsUpdate = true;
   return tex;
 }
 const steg = trappa();
+/** En smal ljus kant längs formens övre vänstra sida, sedd från kameran. Lägg den på materialet m. */
+function ljuskant(m) {
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+      float kantN = 1.0 - abs(dot(normal, normalize(vViewPosition)));
+      float kantL = dot(normal, normalize(vec3(-0.8, 0.6, 0.0)));
+      outgoingLight += (diffuseColor.rgb * 0.6 + 0.12) * 0.2 * smoothstep(0.42, 0.5, kantN) * smoothstep(0.42, 0.5, kantL);
+      #include <opaque_fragment>`);
+  };
+  return m;
+}
 /** Tecknad skuggning i färgen farg. extra är fler materialval, till exempel { side }. */
-export const toon = (farg, extra) => new THREE.MeshToonMaterial(Object.assign({ color: farg, gradientMap: steg }, extra));
+export const toon = (farg, extra) => ljuskant(new THREE.MeshToonMaterial(Object.assign({ color: farg, gradientMap: steg }, extra)));
 /* Mönstren som en ruta på 32 x 32 punkter som upprepas: är punkten (x, y) i mönstrets färg?
  * matt är rutans sida i meter på tyget. */
 const RUTA = 32;
@@ -53,7 +67,7 @@ export function medMonster(obj) {
   return obj;
 }
 /** Tecknad skuggning där färgen ligger i hörnen (tvåfärgad hud). */
-export const toonVertex = () => new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: steg, vertexColors: true });
+export const toonVertex = () => ljuskant(new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: steg, vertexColors: true }));
 /** En platt färg utan skuggning. */
 export const plan = (farg) => new THREE.MeshBasicMaterial({ color: farg });
 

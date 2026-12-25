@@ -13,7 +13,7 @@ const NAMN = TeckenPersoner.NAMN;
 const arBokstaverad = (t) => !!t && typeof t === 'object' && 'bokstavera' in t;
 
 test('K8: de tio namnen är kända och alla kan bokstaveras', () => {
-  assert.deepEqual(NAMN, ['Alma', 'Samir', 'Ingrid', 'Kofi', 'Tage', 'Nora', 'Mei', 'Olle', 'Nour', 'Ravi']);
+  assert.deepEqual(NAMN, ['Alma', 'Samir', 'Ingrid', 'Kofi', 'Tage', 'Nora', 'Mei', 'Olle', 'Lea', 'Ravi']);
   for (const n of NAMN) assert.deepEqual(Bokstavera.bokstaverSomSaknas(n, alfabet), [], n);
 });
 

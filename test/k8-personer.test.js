@@ -15,7 +15,7 @@ const SITUATIONER = ['hemma', 'skola-jobb', 'mat-fika', 'ute-väder', 'resa', 'd
 
 test('K8: tio personer med unika namn, ålder, vad de gillar och en presentation', () => {
   assert.strictEqual(P.PERSONER.length, 10);
-  assert.deepStrictEqual([...new Set(P.NAMN)].sort(), ['Alma', 'Ingrid', 'Kofi', 'Mei', 'Nora', 'Nour', 'Olle', 'Ravi', 'Samir', 'Tage']);
+  assert.deepStrictEqual([...new Set(P.NAMN)].sort(), ['Alma', 'Ingrid', 'Kofi', 'Lea', 'Mei', 'Nora', 'Olle', 'Ravi', 'Samir', 'Tage']);
   for (const p of P.PERSONER) {
     assert.ok(Number.isInteger(p.alder) && p.alder > 0, p.namn + ': ålder');
     assert.ok(typeof p.gillar === 'string' && p.gillar.length > 3, p.namn + ': gillar');

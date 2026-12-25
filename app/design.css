@@ -53,7 +53,7 @@
   --radie-m:var(--rund);
   --radie-rund:999px;
   /* R7 (sprint 76): tecknarduken. Ljus, lugn och omättad yta (ingen prickning) så att tecknarens mörka
-     kontur (#2a2136 i motorn) och de flesta tröjor och frisyrer syns tydligt. Konturen är 3px. */
+     kontur (#120e1a i motorn) och de flesta tröjor och frisyrer syns tydligt. Konturen är 3px. */
   --duk-yta:#eef1f4;
   --duk-kontur:var(--kant-stark);
   /* Appen har bara ett ljust utseende. only hindrar webbläsaren från att mörka ner sidan själv. */

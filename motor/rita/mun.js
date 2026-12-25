@@ -9,7 +9,7 @@ export function ritaMun(c, p, farg) {
   c.setTransform(MUN.px, 0, 0, MUN.px, 0, 0);
   c.clearRect(0, 0, B, H);
   const cx = B / 2, y0 = H * MUN.mittY;
-  const hw = 27 * p.b, oppen = 34 * p.o, lyft = 3 * p.le, lapp = 1.9 * p.lt;
+  const hw = 27 * p.b, oppen = 34 * p.o, lyft = 3 * p.le, lapp = 2.55 * p.lt;
   const yh = y0 - lyft;                                  // mungipornas höjd
   c.lineCap = 'round'; c.lineJoin = 'round';
   if (oppen < 1) {                                       // sluten mun: en linje

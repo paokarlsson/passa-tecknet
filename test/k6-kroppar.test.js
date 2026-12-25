@@ -38,7 +38,7 @@ test('K6: en ny förvald tonåring och en vuxen med en ny kroppstyp bland de vux
   assert.ok(sam && sam.alder === 'tonåring', 'Sam är tonåring');
   assert.ok(U.los(sam).handkontrast >= 2.6, 'händerna syns mot överdelen');
   // de tio första förvalen (K3, K5, H11) har kvar namn och ordning
-  assert.deepStrictEqual(F.slice(0, 10).map((f) => f.namn), ['Alma', 'Samir', 'Ingrid', 'Kofi', 'Mei', 'Olle', 'Nour', 'Amara', 'Tage', 'Ravi']);
+  assert.deepStrictEqual(F.slice(0, 10).map((f) => f.namn), ['Alma', 'Samir', 'Ingrid', 'Kofi', 'Mei', 'Olle', 'Lea', 'Amara', 'Tage', 'Ravi']);
   const vuxnaFore = new Set(F.slice(0, 10).filter((f) => f.alder === 'vuxen').map((f) => f.kropp));
   const nya = F.slice(10).filter((f) => f.alder === 'vuxen' && !vuxnaFore.has(f.kropp));
   assert.ok(nya.length >= 1, 'minst en vuxen med en kroppstyp som ingen vuxen förvald hade');

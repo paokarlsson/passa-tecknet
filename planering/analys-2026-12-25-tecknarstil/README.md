@@ -2,6 +2,8 @@
 
 Underlaget är en bild med en figur i fem poser: tjock svart kontur, plana färger, stora ögon och tydliga muddar. Frågan är om Passa tecknets tio personer ska tecknas så.
 
+> **Uppdaterat samma dag:** variant C är byggd i motorn. Kragarna, glasögonen, brynen och konturen över axlarna är rättade sedan exemplen nedan gjordes, och Nour är utbytt mot Lea. Bilderna visar provet, inte den färdiga stilen. Patchen i `underlag/` gäller motorn före bytet.
+
 ## Slutsats
 
 **Ja till stilen, nej till att kopiera den rakt av.** Ta ansiktet, den kraftigare konturen runt kroppen och de tydliga muddarna. Behåll dagens händer, med något kraftigare kontur. Det är variant C nedan. Behåll 3D-motorn och byt inte till färdigritade bilder.
@@ -20,7 +22,6 @@ Exemplen är ritade av appens egen motor med riktiga recept ur `data/tecken.json
 - [02-tecken-i-mobilstorlek.png](bilder/02-tecken-i-mobilstorlek.png): teckenspråk, mamma, arg och igen på en 390 px bred duk
 - [03-handformer.png](bilder/03-handformer.png): fem handformer, handflata och handrygg
 - [04-alla-tio.png](bilder/04-alla-tio.png): alla personer i A och C
-- [05-i-rorelse.mp4](bilder/05-i-rorelse.mp4): fyra tecken i rörelse
 
 ![Hej och ansikte](bilder/01-hej-och-ansikte.png)
 

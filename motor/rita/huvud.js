@@ -1,6 +1,6 @@
 /* Huvudet och ansiktet: bygget, och hur ögon, bryn, huvud och mun ställs för en bildruta. */
 import * as THREE from './three.js';
-import { KONTUR, KONTURFARG, toon, plan, konturMat, klot, kapselGeo, klotDel, boll, mellan, skuggad } from './grund.js';
+import { KONTUR, KONTURFARG, toon, plan, konturMat, klot, klotDel, boll, mellan, skuggad } from './grund.js';
 import { byggHar, byggHuvudbonad } from './har.js';
 import { MUN, ritaMun } from './mun.js';
 
@@ -29,30 +29,38 @@ export function byggHuvud(L) {
 
   const taktHar = ['page', 'långt', 'afro', 'lockigt'].includes(P.har) || P.huvudbonad === 'sjal';
   for (const s of [-1, 1]) {
-    if (!taktHar) { const ora = boll([0.013, 0.025, 0.014], toon(F.hudSkugga), KONTUR); ora.position.set(s * R[0] * 0.99 * bredd(0), -0.004, -0.012); hv.add(ora); }
-    const ex = s * 0.034, ey = 0.013, og = A.oga;
-    const oga = new THREE.Group(); oga.position.set(ex, ey, pa(ex, ey) - 0.001);
-    const vita = new THREE.Mesh(klot, plan('#fffdf8')); vita.scale.set(0.0118 * og, 0.0142 * og, 0.004);
-    const rand = new THREE.Mesh(klot, plan(KONTURFARG)); rand.scale.set(0.0132 * og, 0.0156 * og, 0.0032);
-    const pupill = new THREE.Mesh(klot, plan(KONTURFARG)); pupill.scale.set(0.0078 * og, 0.0102 * og, 0.003); pupill.position.z = 0.0026;
+    if (!taktHar) { 
+      const ora = boll([0.019, 0.029, 0.013], toon(F.hud), KONTUR); ora.position.set(s * R[0] * 1.03 * bredd(0), -0.012, -0.012);
+      const inre = new THREE.Mesh(klot, toon(F.hudSkugga)); inre.scale.set(0.0095, 0.018, 0.004); inre.position.set(s * R[0] * 1.07 * bredd(0), -0.012, 0);
+      hv.add(ora, inre);
+    }
+    const ex = s * 0.037, ey = 0.009, og = A.oga * 1.14;
+    const oga = new THREE.Group(); oga.position.set(ex, ey, pa(ex, ey) + 0.0006); oga.rotation.y = s * 0.36;
+    const vita = new THREE.Mesh(klot, plan('#fffdf8')); vita.scale.set(0.0142 * og, 0.0142 * og, 0.004);
+    const rand = new THREE.Mesh(klot, plan(KONTURFARG)); rand.scale.set(0.0148 * og, 0.0147 * og, 0.0032); rand.position.y = 0.0012;   // syns mest upptill, som ett ögonlock
+    const pupill = new THREE.Mesh(klot, plan(KONTURFARG)); pupill.scale.set(0.0086 * og, 0.0096 * og, 0.003); pupill.position.z = 0.0026;
     const blank = new THREE.Mesh(klot, plan('#ffffff')); blank.scale.set(0.0024, 0.0028, 0.0015); blank.position.set(-0.0026, 0.004, 0.0052);
     oga.add(rand, vita, pupill, blank);
     pupill.userData.bas = { x: pupill.position.x, y: pupill.position.y }; blank.userData.bas = { x: blank.position.x, y: blank.position.y };
     hv.add(oga); ansikte.ogon.push([oga, blank, pupill]);
-    const bryn = new THREE.Mesh(kapselGeo(A.brynR * 1.06, A.brynR * 0.86, 0.026), plan(F.bryn));
-    bryn.position.set(s * 0.022, ey + 0.027 * (0.9 + 0.1 * og), pa(s * 0.034, ey + 0.03) + 0.001);
-    bryn.rotation.z = s * -(Math.PI / 2 + 0.03);
-    bryn.userData.y0 = bryn.position.y;
+    const bryn = new THREE.Mesh(brynGeo(A.brynR * 1.35, 0.032, s), plan(F.bryn));
+    bryn.position.set(s * 0.022, ey + 0.0265 * (0.9 + 0.1 * og), 0);
+    bryn.rotation.set(0, s * 0.42, s * -(Math.PI / 2 + 0.03));  // följer pannans rundning, så att brynet inte sticker ut från sidan
+    // brynet ligger på pannans yta också när det sänks eller lyfts, annars sjunker det in i huvudet
+    bryn.userData.z = (y) => pa(s * 0.022, y) + 0.0022;
+    bryn.userData.y0 = bryn.position.y; bryn.position.z = bryn.userData.z(bryn.position.y);
     bryn.userData.x0 = bryn.position.x; bryn.userData.rz0 = bryn.rotation.z; bryn.userData.s = s;
     hv.add(bryn); ansikte.bryn.push(bryn);
     const kx = s * 0.057, ky = -0.03, kz = pa(kx, ky);
     const ut = new THREE.Vector3(kx / R[0] ** 2, ky / R[1] ** 2, kz / R[2] ** 2).normalize();
-    const kind = new THREE.Mesh(new THREE.CircleGeometry(0.0155, 20), new THREE.MeshBasicMaterial({ color: F.kind, transparent: true, opacity: A.kind, depthWrite: false }));
+    const kind = new THREE.Mesh(new THREE.CircleGeometry(0.0155, 20), new THREE.MeshBasicMaterial({ color: F.kind, transparent: true, opacity: A.kind * 0.5, depthWrite: false }));
     kind.position.set(kx, ky, kz).addScaledVector(ut, 0.0016);
     kind.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ut);
     hv.add(kind);
   }
-  const nasa = new THREE.Mesh(klot, toon(F.hudSkugga)); nasa.scale.set(0.0105, 0.012, 0.012); nasa.position.set(0, -0.016, pa(0, -0.016) - 0.001);
+  // näsan har hudens färg, med en linje under
+  const nasLinje = new THREE.Mesh(klot, plan(KONTURFARG)); nasLinje.scale.set(0.0142, 0.0108, 0.009); nasLinje.position.set(0, -0.0208, pa(0, -0.02) - 0.001); hv.add(nasLinje);
+  const nasa = new THREE.Mesh(klot, toon(F.hud)); nasa.scale.set(0.0128, 0.012, 0.012); nasa.position.set(0, -0.016, pa(0, -0.016) - 0.001);
   hv.add(nasa);
 
   // fasta ansiktsdetaljer på en duk över ansiktet
@@ -75,20 +83,31 @@ export function byggHuvud(L) {
   hinna.scale.set(R[0] * 1.007, R[1] * 1.007, R[2] * 1.007);
   hinna.renderOrder = 2;
   hv.add(hinna);
-  ansikte.mun = { ctx: duk.getContext('2d'), tex, nyckel: '', farg: { linje: F.mun, lapp: F.lapp } };
+  ansikte.mun = { ctx: duk.getContext('2d'), tex, nyckel: '', farg: { linje: KONTURFARG, lapp: F.lapp } };
 
   if (A.glasogon) {
     const mat = toon(F.glas), z = pa(0.035, 0.013) + 0.013;
     for (const s of [-1, 1]) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0235, 0.0024, 8, 28), mat); ring.position.set(s * 0.036, 0.012, z); hv.add(ring);
-      const glas = new THREE.Mesh(new THREE.CircleGeometry(0.0225, 24), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.14, depthWrite: false })); glas.position.copy(ring.position); hv.add(glas);
-      hv.add(mellan([s * 0.059, 0.014, z], [s * R[0] * 0.98 * bredd(0), 0.01, -0.005], 0.002, 0.002, mat));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0265, 0.0024, 8, 32), mat); ring.position.set(s * 0.0375, 0.009, z); hv.add(ring);
+      const glas = new THREE.Mesh(new THREE.CircleGeometry(0.0255, 28), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.08, depthWrite: false })); glas.position.copy(ring.position); hv.add(glas);
+      hv.add(mellan([s * 0.0635, 0.012, z], [s * R[0] * 0.98 * bredd(0), 0.01, -0.005], 0.002, 0.002, mat));
     }
-    hv.add(mellan([-0.0125, 0.016, z], [0.0125, 0.016, z], 0.0022, 0.0022, mat));
+    hv.add(mellan([-0.0118, 0.014, z], [0.0118, 0.014, z], 0.0022, 0.0022, mat));
   }
   byggHar(hv, L);
   byggHuvudbonad(hv, L);
   return { grupp: hv, ansikte };
+}
+
+/** Ett svagt välvt ögonbryn för sidan s, längs +y från näsan och utåt. Det smalnar av utåt. */
+function brynGeo(r, len, s) {
+  const rader = [], N = 6, M = 12;
+  for (let i = 0; i <= N; i++) { const a = -Math.PI / 2 * (1 - i / N); rader.push(new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r)); }
+  for (let i = 1; i < M; i++) rader.push(new THREE.Vector2(r * (1 - 0.25 * i / M), len * i / M));
+  for (let i = 0; i <= N; i++) { const a = Math.PI / 2 * i / N; rader.push(new THREE.Vector2(Math.cos(a) * r * 0.75, len + Math.sin(a) * r * 0.75)); }
+  const g = new THREE.LatheGeometry(rader, 12), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const u = p.getY(i) / len; p.setX(i, p.getX(i) - s * (0.02 * u * (1 - u) - 0.0022 * u)); }
+  return g;
 }
 
 /** Rynkor, ögonfransar och skägg. Ritas en gång per utseende. */
@@ -120,15 +139,15 @@ function ritaDetaljer(c, L, bredd) {
     for (const s of [-1, 1]) {
       mjuk([s * 0.017, -0.022], [s * 0.034, -0.034], [s * 0.037, -0.06]); c.stroke();             // från näsan mot mungipan
       for (const d of [-0.007, 0, 0.007]) { bana([[s * 0.056, 0.012 + d * 0.4], [s * 0.068, 0.012 + d * 1.6]]); c.stroke(); }   // vid ögonvrån
-      mjuk([s * 0.022, -0.006], [s * 0.034, -0.012], [s * 0.046, -0.006]); c.stroke();            // under ögat
+      mjuk([s * 0.025, -0.01], [s * 0.037, -0.016], [s * 0.049, -0.01]); c.stroke();            // under ögat
     }
     c.globalAlpha = 1;
   }
   if (A.fransar) {
     c.strokeStyle = KONTURFARG; c.lineWidth = 3;
     for (const s of [-1, 1]) {
-      mjuk([s * 0.022, 0.02], [s * 0.035, 0.034], [s * 0.048, 0.021]); c.stroke();
-      bana([[s * 0.047, 0.022], [s * 0.054, 0.029]]); c.stroke();
+      bana([[s * 0.051, 0.017], [s * 0.06, 0.022]]); c.stroke();
+      bana([[s * 0.047, 0.022], [s * 0.0545, 0.03]]); c.stroke();
     }
   }
 }
@@ -159,7 +178,7 @@ export function stallOgon(ansikte, blick, tick, lock, ogonSkala) {
 export function stallBryn(ansikte, lyft, ihop) {
   for (const b of ansikte.bryn) {
     const u = b.userData;
-    b.position.y = u.y0 + lyft * 0.011;
+    b.position.y = u.y0 + lyft * 0.011; b.position.z = u.z(b.position.y);
     b.position.x = u.x0 - u.s * ihop * 0.004;
     b.rotation.z = u.rz0 + u.s * ihop * 0.25;
   }

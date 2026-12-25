@@ -24,7 +24,12 @@ export function byggKropp(L) {
     }
     return [p[0] * b * (1 + o / hb[0]), p[1] * (1 + o / hb[1]), z * (1 + o / hb[2])];
   };
-  const bal = del(ladaGeo(hb, rb, formaB(0)), tyg, ladaGeo(hb, rb, formaB(KONTUR)));
+  // Bålens kontur tonas ut ovanpå axlarna, där axelpartiets egen kontur tar vid.
+  const skal = formaB(KONTUR), skalB = (p) => {
+    const k = (p[1] + hb[1]) / (2 * hb[1]), bort = steg3((Math.abs(p[0]) - 0.05) / 0.05) * steg3((k - 0.86) / 0.1), a = formaB(0)(p), b = skal(p);
+    return b.map((x, i) => x + (a[i] - x) * 1.6 * bort);
+  };
+  const bal = del(ladaGeo(hb, rb, formaB(0)), tyg, ladaGeo(hb, rb, skalB));
   bal.position.set(mitt[0], mitt[1], mitt[2]);
   ov.add(medMonster(bal));
   // axelpartiet binder ihop halsen med armarna, så att axlarna sluttar mjukt utan skåra
@@ -39,10 +44,10 @@ export function byggKropp(L) {
   ov.add(hals);
   const krage = (radie, tjock, y, mat) => {
     const k = del(new THREE.TorusGeometry(radie, tjock, 10, 28), mat, new THREE.TorusGeometry(radie, tjock + KONTUR, 10, 28));
-    k.position.set(0, y, -0.006); k.rotation.x = Math.PI / 2 - 0.18; ov.add(k);
+    k.position.set(0, y, 0.004); k.rotation.x = Math.PI / 2 + 0.42; ov.add(k);
   };
-  if (P.overdel === 'tröja') krage(K.halsR + 0.01, 0.0135, 0.214, detalj);
-  if (P.overdel === 't-shirt') krage(K.halsR + 0.017, 0.008, 0.207, detalj);
+  if (P.overdel === 'tröja') krage(K.halsR + 0.019, 0.0165, 0.212, detalj);
+  if (P.overdel === 't-shirt') krage(K.halsR + 0.019, 0.0085, 0.208, detalj);
   if (P.overdel === 'huvtröja') {
     krage(K.halsR + 0.014, 0.017, 0.212, tyg);
     const huva = boll([0.105, 0.085, 0.07], tyg, KONTUR); huva.position.set(0, 0.2, -0.085); ov.add(huva);
