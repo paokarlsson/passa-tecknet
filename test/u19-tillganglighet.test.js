@@ -98,11 +98,11 @@ test('U24: spelvyn före svaret klarar axe med wcag21a, även på 320x568', asyn
   }
 });
 
-test('U24: Se igen har ett namn som börjar med den synliga texten', async (t) => {
+test('U24: Halv fart har ett namn som börjar med den synliga texten', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await tillFragan();
-  assert.strictEqual(await sida.textContent('#seIgen'), 'Se igen · halv fart');
-  assert.strictEqual(await sida.getByRole('button', { name: 'Se igen · halv fart', exact: true }).count(), 1);
+  assert.strictEqual(await sida.textContent('#seIgen'), 'Halv fart');
+  assert.strictEqual(await sida.getByRole('button', { name: 'Halv fart', exact: true }).count(), 1);
   await slut(sida);
 });
 
@@ -123,7 +123,7 @@ test('U23: med 150 och 200 % text ryms spelvyn på bredden', async (t) => {
         assert.strictEqual(fore.rot, `${px}px`);
         assert.ok(fore.bredd <= bredd, `${px} px, ${bredd}: sidan är ${fore.bredd} px bred`);
         assert.deepStrictEqual(fore.utanfor, [], `${px} px, ${bredd}`);
-        assert.ok(fore.hog < 200, `Se igen är ${fore.hog} px hög`);
+        assert.ok(fore.hog < 200, `Halv fart är ${fore.hog} px hög`);
         await sida.click('#svar .svarsknapp');
         const efter = await mat();
         assert.ok(efter.bredd <= bredd, `${px} px, ${bredd}: facit är ${efter.bredd} px brett`);

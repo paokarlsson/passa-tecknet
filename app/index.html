@@ -189,7 +189,7 @@ body.smallt{background-color:var(--korall)}
 #small-liv .borta svg{opacity:.25;filter:grayscale(1)}
 #spelvy.smallt #nasta{background:var(--sol)}
 #nasta[aria-disabled="true"]{cursor:default}
-@media (max-height:640px){.pang{width:9.5rem;margin-bottom:-.3rem}.pang h2{font-size:1.75rem}#spelvy.smallt #tecknarkort{margin-bottom:0}#spelvy.smallt #aterkoppling{font-size:var(--t-2);margin:var(--s-1) 0}#small-vem{margin-bottom:var(--s-2)}#small-vem strong{font-size:var(--t-2)}#small-liv{gap:var(--s-1);margin-bottom:var(--s-2)}}
+@media (max-height:640px){.pang{width:9.5rem;margin-bottom:-.3rem}.pang h2{font-size:1.75rem}#spelvy.smallt #tecknarkort{margin-bottom:0}#spelvy.smallt #duk{width:min(17rem,70vw,calc(100dvh - 25rem));min-width:8.5rem}#spelvy.smallt #aterkoppling{font-size:var(--t-2);margin:var(--s-1) 0}#small-vem{margin-bottom:var(--s-2)}#small-vem strong{font-size:var(--t-2)}#small-liv{gap:var(--s-1);margin-bottom:var(--s-2)}}
 /* L5: tecken att öva på slutskärmen. */
 /* U25: länkar under resultatet. */
 .slutlankar{margin:var(--s-4) 0 0;text-align:center}
@@ -402,7 +402,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <li><strong>Vem vinner?</strong> Den som har flest poäng efter sista frågan. Vid lika många poäng delar ni på segern.</li>
       </ol>
       <ol id="regler-bomb">
-        <li><strong>Titta och svara.</strong> Den som har mobilen ser ett tecken och väljer rätt ord bland fyra.</li>
+        <li><strong>Titta och svara.</strong> Den som har mobilen ser ett tecken och väljer rätt ord bland fyra. Tecknet upprepas tills du svarar.</li>
         <li><strong>Rätt svar.</strong> Skicka mobilen till den vars namn visas. Ordningen är slumpad, men alla får en tur per varv.</li>
         <li><strong>Fel svar.</strong> Du har bomben kvar. Rätt svar visas i 4 sekunder medan bomben tickar, och sedan får du en ny fråga.</li>
         <li><strong>Bomben tickar</strong> hela tiden, också medan mobilen skickas. Den första smäller efter 2–4 minuter, och för varje runda blir stubinen kortare. Skärmens kant blinkar lugnt i början och snabbare mot slutet. Visas en hel mening eller flera tecken står bomben still tills allt har visats.</li>
@@ -522,7 +522,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <p id="uppgift" class="fragetext" hidden></p>
     <p id="udda-rad" class="fragetext" hidden><span id="udda-fraga">Vilket tecken har en annan handform?</span> <span id="udda-visar"></span></p>
     <div class="hjalprad">
-      <button id="seIgen" class="sekundar" type="button" title="Visa tecknet en gång till i halv fart">Se igen · halv fart</button>
+      <button id="seIgen" class="sekundar" type="button" title="Visa tecknet i halv fart">Halv fart</button>
     </div>
     <!-- S6, L7: under facit gör alla tecknet, också de som inte hade mobilen. -->
     <p id="tillsammans" hidden></p>
@@ -593,7 +593,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <h3 id="dagens-rubrik">Dagens tecken – gör det tillsammans</h3>
       <canvas id="dagens-duk" aria-label="Tecknaren visar dagens tecken"></canvas>
       <p id="dagens-glosa" class="dagens-glosa"></p>
-      <button id="dagens-igen" class="knapp sekundar" type="button">Visa tecknet igen</button>
+      <button id="dagens-igen" class="knapp sekundar" type="button" hidden>Spela tecknet</button>
     </div>
     <!-- L5: tecknen som missades i matchen. Länken går rakt in i en omgång i Pluggkort med dem först. -->
     <section id="attova" class="kort" aria-labelledby="attova-rubrik" hidden>
@@ -1826,6 +1826,11 @@ function starta() {
   const FACIT_FART = 0.75, FACIT_VILA = 0.6;
   let facitVisas = false, facitPausad = false, facitVila = 0, facitVarv = 0;
   const facitSlingar = () => facitVisas && !facitPausad && !(lugnRorelse && lugnRorelse.matches);
+  // Tecknet upprepas också medan frågan väntar på svar, med en kort vila mellan varven. Vid minskad rörelse
+  // spelas det en gång.
+  const FRAGA_VILA = 0.8;
+  let fragaVila = 0;
+  const fragaSlingar = () => !facitVisas && !!spel && !!spel.fraga && spel.fraga.svarat === null && !$('spelvy').hidden && !(lugnRorelse && lugnRorelse.matches);
   /** S6, L7: uppmaningen medan tecknet går i slinga. Ensam spelare gör det själv. */
   function visaTillsammans(f) {
     const vem = rost() || spel.spelare.length > 1 ? 'tillsammans' : 'själv';
@@ -2212,7 +2217,7 @@ function starta() {
     const r = S.seIgen(spel);
     $('seIgen').disabled = true;
     if (!r) return;
-    // Se igen ger halva nivåns fart.
+    // Hjälpen Halv fart ger halva nivåns fart.
     t = 0; fart = r.fart * (spel.fraga.svarighet ? spel.fraga.svarighet.fart : 1);
     sortT = 0; sortVarv = 0; // H4: sortens fart (Snabbare) börjar om; den multipliceras med den halva farten
     if (spel.fraga.udda) { uddaVisar = 0; visaUddaVisar(); } // H3: alla fyra spelas igen från A
@@ -2458,10 +2463,10 @@ function starta() {
     $('attova-ord').textContent = ord.slice(0, ATTOVA_MAX).join(', ') + (fler > 0 ? ` och ${fler} till` : '');
   }
 
-  // G9: dagens tecken på slutskärmen. Figuren spelar tecknet en gång och står sedan still.
+  // G9: dagens tecken på slutskärmen. Figuren upprepar tecknet medan rutan syns.
   // Vid prefers-reduced-motion: reduce startar ingen rörelse av sig själv: figuren visar en stillbild
   // mitt i tecknet, och knappen spelar tecknet först när någon trycker. Glosan står alltid som text.
-  let dagensScen = null, dagensVal = null, dagensT = 0, dagensForra = 0, dagensRitar = false;
+  let dagensScen = null, dagensVal = null, dagensT = 0, dagensForra = 0, dagensRitar = false, dagensSyns = false, dagensVakt = null;
   function dagensRita(t) {
     const tl = tidslinjer[dagensVal.id];
     const w = Math.round($('dagens-duk').clientWidth);
@@ -2481,8 +2486,10 @@ function starta() {
       dagensForra = nu;
       dagensT += dt * installningar.fart;
       const tl = tidslinjer[dagensVal.id];
+      const slinga = dagensSyns && !(lugnRorelse && lugnRorelse.matches);
+      if (slinga && dagensT >= tl.total + 0.35 + FRAGA_VILA) dagensT = 0;
       dagensRita(dagensT);
-      if (!$('slut').hidden && !document.hidden && dagensT < tl.total + 0.35) requestAnimationFrame(steg);
+      if (!$('slut').hidden && !document.hidden && (slinga || dagensT < tl.total + 0.35)) requestAnimationFrame(steg);
       else dagensRitar = false;
     };
     requestAnimationFrame(steg);
@@ -2497,22 +2504,23 @@ function starta() {
     if (!dagensScen && !$('dagens-duk').hidden) {
       try { dagensScen = new TeckenScen($('dagens-duk'), {}); } catch (e) { $('dagens-duk').hidden = true; }
     }
-    $('dagens-igen').hidden = !dagensScen;
+    const lugn = !!(lugnRorelse && lugnRorelse.matches);
+    $('dagens-igen').hidden = !dagensScen || !lugn; // annars upprepas tecknet av sig självt
+    if (dagensVakt) { dagensVakt.disconnect(); dagensVakt = null; }
+    dagensSyns = false;
     if (!dagensScen) return;
     if (forraTecknare) dagensScen.utseende(forraTecknare); // samma mått som tidslinjerna kompilerades med
-    const lugn = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    $('dagens-igen').textContent = lugn ? 'Spela tecknet' : 'Visa tecknet igen';
     dagensRita(lugn ? tidslinjer[dagensVal.id].total / 2 : 0);
     if (lugn) return;
-    // Rutan ligger under resultatet. Tecknet spelas första gången den syns.
-    if (!window.IntersectionObserver) { dagensSpela(); return; }
-    const vakt = new IntersectionObserver((poster) => {
-      if (!poster.some((x) => x.isIntersecting)) return;
-      vakt.disconnect();
-      if (!$('slut').hidden) dagensSpela();
+    // Rutan ligger under resultatet. Tecknet spelas bara medan den syns.
+    if (!window.IntersectionObserver) { dagensSyns = true; dagensSpela(); return; }
+    dagensVakt = new IntersectionObserver((poster) => {
+      dagensSyns = poster[poster.length - 1].isIntersecting;
+      if (dagensSyns && !$('slut').hidden) dagensSpela();
     }, { threshold: 0.6 });
-    vakt.observe($('dagens-duk'));
+    dagensVakt.observe($('dagens-duk'));
   }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && dagensSyns && !$('slut').hidden) dagensSpela(); });
   $('dagens-igen').addEventListener('click', dagensSpela);
 
   /** forra: matchen som revanschen följer på (S9). Lekarna fortsätter, och förlorarens sort gäller. */
@@ -2609,15 +2617,15 @@ function starta() {
         const ritId = ritasTecken(spel.fraga);
         // H8: i en vadsager-runda spelas hela meningen (motor/mening.js) i en tidslinje.
         const tl = ritasTidslinje(spel.fraga);
-        // H4: sortens visning. Farten multipliceras med nivåns fart (och Se igens halva fart).
+        // H4: sortens visning. Farten multipliceras med nivåns fart (och hjälpen Halv fart).
         sortT += dt;
         // L2: facit visas rakt framifrån i lugn fart, utan sortens vridning och fart.
         const sv = facitVisas ? { spegel: false, vinkel: 0, fart: 1 } : sortVisning();
         // L8: inställningens fart multiplicerar uppspelningstiden.
         const totFart = (facitVisas ? FACIT_FART : fart * sv.fart) * installningar.fart;
-        // L5: tecknet spelas en gång och figuren står sedan still i slutläget.
-        // K-0059: undantaget är Snabbare och snabbare, som spelar om (sortT löper vidare) tills en
-        // hel uppspelning har gått i normal fart (Sort.spelaOm). varvFart är sortens fart vid varvets start.
+        // Tecknet spelas till slutläget, vilar och börjar om tills någon svarar (fragaSlingar längre ner).
+        // K-0059: Snabbare och snabbare spelar om utan vila (sortT löper vidare) tills en hel uppspelning
+        // har gått i normal fart (Sort.spelaOm). varvFart är sortens fart vid varvets start.
         slut = tl.total + 0.35;
         if (t === 0) varvFart = sv.fart;
         if (!(facitVisas && facitPausad)) t = Math.min(slut, t + dt * totFart);
@@ -2648,9 +2656,15 @@ function starta() {
         if (spel.fraga.udda && !facitVisas && t >= slut && uddaVisar < spel.fraga.alternativ.length - 1) {
           uddaVisar += 1; t = 0; sortT = 0;
           visaUddaVisar();
-        }
+        } else if (t >= slut && fragaSlingar()) {
+          fragaVila += dt;
+          if (fragaVila >= FRAGA_VILA) {
+            t = 0; fragaVila = 0;
+            if (spel.fraga.udda) { uddaVisar = 0; sortT = 0; visaUddaVisar(); } // H3: A–D igen från A
+          }
+        } else fragaVila = 0;
       }
-      if (RP.behoverRita({ dold: document.hidden, slut, t }) || (!document.hidden && slut !== null && facitSlingar())) requestAnimationFrame(loop);
+      if (RP.behoverRita({ dold: document.hidden, slut, t }) || (!document.hidden && slut !== null && (facitSlingar() || fragaSlingar()))) requestAnimationFrame(loop);
       else ritar = false;
     };
     vackRitning = () => {

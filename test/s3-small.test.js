@@ -212,7 +212,13 @@ test('S3: smällskärmen ryms på 320x568 med fyra spelare, och åtta ryms på 3
   const namn = ['Ada', 'Bo', 'Alexandra-Marie', 'Cem', 'Disa', 'Elin', 'Farid', 'Gun'];
   for (const [bredd, hojd, antal] of [[320, 568, 4], [390, 844, 8]]) {
     const sida = await starta({ spelare: namn.slice(0, antal), bredd, hojd, reducedMotion: 'reduce' });
+    // Det längsta namnet förlorar livet, så att raden med namnet bryts på en smal skärm.
+    await sida.evaluate(() => {
+      const sp = window.__spel, i = sp.spelare.findIndex((x) => x.namn === 'Alexandra-Marie');
+      sp.haller = i; sp.tur = i; sp.fraga.spelare = i;
+    });
     await small(sida);
+    assert.match(await sida.textContent('#small-vem'), /^Alexandra-Marie/);
     const m = await sida.evaluate(() => ({ h: document.documentElement.scrollHeight, b: document.documentElement.scrollWidth }));
     assert.ok(m.h <= hojd && m.b <= bredd, `${bredd}x${hojd}: ${JSON.stringify(m)}`);
     await slut(sida);
