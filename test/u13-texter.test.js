@@ -53,7 +53,9 @@ const Sorter = require('../app/sorter.js');
 const { valjSort } = require('./hjalp/sort.js');
 const las = (f) => fs.readFileSync(path.join(ROT, 'app', f), 'utf8');
 
-async function starta({ sorter = ['vanlig'], bredd = 390, hojd = 844 } = {}) {
+const { utanFrikort, svaraRatt, svaraFel, taMobilen } = require('./hjalp/match.js');
+
+async function starta({ sorter = ['vanlig'], bredd = 390, hojd = 844, bomb = true } = {}) {
   const ctx = await webblasare.newContext({ viewport: { width: bredd, height: hojd }, serviceWorkers: 'block' });
   const sida = await ctx.newPage();
   sida.konsolfel = [];
@@ -64,7 +66,9 @@ async function starta({ sorter = ['vanlig'], bredd = 390, hojd = 844 } = {}) {
   await sida.waitForTimeout(300);
   await valjSort(sida, sorter[0]);
   for (const s of sorter.slice(1)) await sida.check(`#sort-${s}`);
+  if (!bomb) await sida.click('#tidsgrans-av');
   await sida.click('#starta');
+  await utanFrikort(sida);
   return sida;
 }
 const slut = async (sida) => { assert.deepStrictEqual(sida.konsolfel, []); await sida.context().close(); };
@@ -73,7 +77,7 @@ test('U13: överlämningsknappen och uppgiften följer sorten', async (t) => {
   if (skal) return t.skip(skal);
   for (const [sort, visa, uppgift] of [['vanlig', 'tecknet', null], ['vadsager', 'meningen', 'Vad betyder meningen?'], ['bokstavera', 'ordet', 'Vilket ord stavas?'],
     ['fragaellerinte', 'meningen', 'Är det en fråga? Titta på ansiktet.'], ['svaraitecken', 'frågan', null]]) {
-    const sida = await starta({ sorter: [sort] });
+    const sida = await starta({ sorter: [sort], bomb: false });
     assert.match(await sida.textContent('#redo'), new RegExp(`visa ${visa}$`));
     assert.ok(await sida.isHidden('#passa-sort'));
     await sida.click('#redo');
@@ -88,11 +92,11 @@ test('U13: med flera sorter står det på överlämningen vilken som kommer', as
   const sida = await starta({ sorter: ['vanlig', 'bokstavera'] });
   for (let i = 0; i < 4; i++) {
     const text = await sida.textContent('#passa-sort');
-    await sida.click('#redo');
+    await taMobilen(sida);
     const bokstavera = await sida.evaluate(() => !!window.__spel.fraga.bokstavera);
     assert.match(text, bokstavera ? /^Bokstavera: / : /^Vanlig: /);
-    await sida.click('#svar .svarsknapp');
-    await sida.click('#nasta');
+    await svaraRatt(sida);
+    assert.ok(await sida.isVisible('#passa'));
   }
   await slut(sida);
 });
@@ -113,7 +117,7 @@ test('U9: toppraden visar nivån med ord, och svaret visar ämnet utan siffra', 
   const sida = await starta();
   await sida.click('#redo');
   assert.strictEqual(await sida.textContent('#poang-niva'), 'Nivå Medel');
-  await sida.click('#svar .svarsknapp');
+  await svaraFel(sida);
   assert.match(await sida.textContent('#niva-rad'), /^Ämne: \D+$/);
   await slut(sida);
 });

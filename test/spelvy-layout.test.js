@@ -53,6 +53,7 @@ after(async () => {
   if (server) await new Promise((r) => server.close(r));
 });
 
+const { svaraFel } = require('./hjalp/match.js');
 const ORD = [...new Set(Object.values(require('../data/tecken.json')).map((r) => r.ord).filter(Boolean))];
 
 // Utan typsnitt: så ser sidan ut innan Nunito har laddats, och reservtypsnittet är bredare.
@@ -80,7 +81,13 @@ for (const typsnitt of [true, false]) for (const [bredd, hojd] of [[320, 568], [
     assert.ok(await kant('#svar .svarsknapp:last-child') <= hojd, 'svaren ligger utanför skärmen');
     assert.ok(await sida.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'vågrät scroll');
 
-    await sida.locator('#svar .svarsknapp').first().click();
+    // S1: fel svar med bomb. Sedan slås bomben av i pausrutan, och då kommer Nästa.
+    await svaraFel(sida);
+    assert.ok(await sida.isVisible('#tillsammans'));
+    assert.ok(await kant('#spelvy') <= hojd, 'facit med bomb ligger utanför skärmen');
+    await sida.click('#paus');
+    await sida.check('#paus-tidsgrans-av');
+    await sida.click('#paus-fortsatt');
     await sida.waitForSelector('#nasta:not([hidden])');
     assert.ok(await kant('#nasta') <= hojd, 'Nästa ligger utanför skärmen');
     const farger = await sida.$$eval('#svar .svarsknapp:not(.ratt):not(.fel)', async (knappar) => {

@@ -77,7 +77,6 @@ test('B12: S.svara rättar rundan som index.html bygger den (alternativ och tal 
     const res = S.svara(spel, svar);
     assert.strictEqual(res.ratt, rattSvar);
     assert.strictEqual(res.facit, rattKnapp);
-    assert.strictEqual(res.poang, rattSvar ? 2 : 0);
   }
 });
 

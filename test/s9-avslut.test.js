@@ -51,17 +51,15 @@ after(async () => {
 
 const S = require('../app/spel.js');
 const { harSettAlla } = require('./hjalp/plugg.js');
-const lista = (...sp) => S.topplista({ spelare: sp });
-const sp = (namn, liv, poang, ratt, ute = false) => ({ namn, liv, poang, ratt, ute });
 
-test('U14: vinstskälet följer topplistans ordning', () => {
-  assert.strictEqual(S.vinstskal(lista(sp('Ada', 0, 18, 9, true), sp('Bo', 2, 8, 4))), 'Sist kvar i spelet, med 2 liv.');
-  assert.strictEqual(S.vinstskal(lista(sp('Ada', 1, 18, 9), sp('Bo', 2, 8, 4))), 'Flest liv kvar: 2.');
-  assert.strictEqual(S.vinstskal(lista(sp('Ada', 2, 18, 9), sp('Bo', 2, 8, 4))), 'Lika många liv, men flest poäng: 18.');
-  assert.strictEqual(S.vinstskal(lista(sp('Ada', 2, 8, 3), sp('Bo', 2, 8, 4))), 'Lika många poäng, men flest rätt: 4.');
-  assert.strictEqual(S.vinstskal(lista(sp('Ada', 2, 8, 4), sp('Bo', 2, 8, 4))), 'Ni fick lika många liv, poäng och rätt.');
-  assert.strictEqual(S.vinstskal(lista({ namn: 'Ada', poang: 4, ratt: 2 }, { namn: 'Bo', poang: 2, ratt: 1 })), 'Flest poäng: 4.');
-  assert.strictEqual(S.vinstskal(lista(sp('Ada', 2, 8, 4))), '');
+test('U14, S2: vinstskälet följer topplistans ordning', () => {
+  const med = (...spelare) => S.vinstskal(S.topplista({ spelare, bomb: {} })), utan = (...spelare) => S.vinstskal(S.topplista({ spelare, bomb: null }));
+  const ute = { liv: 0, ute: true, uteRunda: 4 };
+  assert.strictEqual(med({ namn: 'Ada', ratt: 9, ...ute }, { namn: 'Bo', ratt: 4, liv: 2 }), 'Sist kvar, med 2 liv.');
+  assert.strictEqual(med({ namn: 'Ada', ratt: 9, ...ute }, { namn: 'Bo', ratt: 4, liv: 1 }), 'Sist kvar, med 1 liv.');
+  assert.strictEqual(utan({ namn: 'Ada', ratt: 2 }, { namn: 'Bo', ratt: 1 }), 'Flest rätt: 2.');
+  assert.strictEqual(utan({ namn: 'Ada', ratt: 2 }, { namn: 'Bo', ratt: 2 }), 'Ni fick lika många rätt.');
+  assert.strictEqual(utan({ namn: 'Ada', ratt: 2 }), '');
 });
 
 function minne(start) {
@@ -114,7 +112,7 @@ test('U14, S9: slutskärmen visar skälet och vinsterna, och förlorarens sort g
   await sida.locator('#namnlista input').nth(1).fill('Bo');
   await sida.click('#starta');
   await spelaKlart(sida);
-  assert.match(await sida.textContent('#slutSkal'), /^(Flest poäng: \d+|Lika många poäng, men flest rätt: \d+|Ni fick lika många poäng och rätt)\.$/);
+  assert.match(await sida.textContent('#slutSkal'), /^(Flest rätt: \d+|Ni fick lika många rätt)\.$/);
   assert.match(await sida.textContent('#kvallen'), /^Vinster i dag: (Ada|Bo) 1 – (Ada|Bo) [01]$/);
   const slutText = await sida.textContent('#slutText');
   if (/vann/.test(slutText)) assert.match(await sida.textContent('#revansch-rubrik'), slutText.startsWith('Ada') ? /^Bo väljer/ : /^Ada väljer/);

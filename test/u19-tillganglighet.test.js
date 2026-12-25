@@ -101,8 +101,8 @@ test('U24: spelvyn före svaret klarar axe med wcag21a, även på 320x568', asyn
 test('U24: Halv fart har ett namn som börjar med den synliga texten', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await tillFragan();
-  const [namn, text] = await sida.locator('#seIgen').evaluate((e) => [e.getAttribute('aria-label'), e.textContent.trim()]);
-  assert.ok(namn.startsWith(text), `${namn} / ${text}`);
+  assert.strictEqual(await sida.textContent('#seIgen'), 'Halv fart');
+  assert.strictEqual(await sida.getByRole('button', { name: 'Halv fart', exact: true }).count(), 1);
   await slut(sida);
 });
 

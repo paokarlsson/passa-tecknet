@@ -84,7 +84,7 @@ test('lagring som kastar fel kraschar inte', () => {
 const S = require('../app/spel.js');
 const recept = Object.fromEntries('abcdef'.split('').map((k, i) => [k, { ord: k.toUpperCase(), form: 'f' + i }]));
 function handerPerSpelare(antal, rundor, mellan = (s) => s) {
-  let spel = S.nyttSpel({ recept, slump: S.skapaSlump(1), rundor, spelare: Array.from({ length: antal }, (_, i) => 'S' + i), statistikLagring: null });
+  let spel = S.nyttSpel({ recept, slump: S.skapaSlump(1), rundor, spelare: Array.from({ length: antal }, (_, i) => 'S' + i), bomb: false, statistikLagring: null });
   const ut = Array.from({ length: antal }, () => '');
   while (S.nastaFraga(spel)) {
     ut[spel.fraga.spelare] += S.vansterhantFraga(spel) ? 'V' : 'H';

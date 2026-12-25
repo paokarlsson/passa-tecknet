@@ -90,7 +90,7 @@ const lasRunda = (sida) => sida.evaluate(() => ({
   fraga: { tecken: window.__spel.fraga.tecken, alternativ: window.__spel.fraga.alternativ.slice() },
   knappar: [...document.querySelectorAll('#svar button')].map((b) => ({ text: b.textContent.trim(), id: b.dataset.id })),
   sortText: document.getElementById('poang-sort').textContent,
-  poang: window.__spel.spelare[window.__spel.fraga.spelare].poang,
+  ratt: window.__spel.spelare[window.__spel.fraga.spelare].ratt,
 }));
 
 // ---- Utan webbläsare ----
@@ -187,21 +187,21 @@ test('H2: ett kort ritas som närbild utan händer och svaret rättas', async (t
   }
   await sida.click(`#svar button[data-id="${r.m.facit}"]`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang + 2);
-  assert.match(await sida.textContent('#aterkoppling'), new RegExp(`Rätt! Munnen sa «${r.m.ord}».*\\+2 p`));
-  assert.ok(!(await sida.isHidden('#nasta')));
+  assert.strictEqual(efter.ratt, r.ratt + 1);
+  assert.match(await sida.textContent('#smallText'), new RegExp(`Rätt! Munnen sa «${r.m.ord}»`));
+  assert.ok(await sida.isVisible('#passa'), 'S1: rätt svar skickar mobilen vidare');
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
 
-test('H2: fel ord ger ingen poäng och meddelar ordet', async (t) => {
+test('H2: fel ord räknas inte som rätt och meddelar ordet', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaBaraMunnen();
   const r = await lasRunda(sida);
   const fel = r.knappar.find((k) => k.id !== r.m.facit);
   await sida.click(`#svar button[data-id="${fel.id}"]`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang);
+  assert.strictEqual(efter.ratt, r.ratt);
   assert.match(await sida.textContent('#aterkoppling'), new RegExp(`Fel, munnen sa «${r.m.ord}»`));
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();

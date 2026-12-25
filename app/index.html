@@ -25,7 +25,7 @@ body[data-skarm="passa"] .sidfot,body[data-skarm="spelvy"] .sidfot,body[data-ska
 body[data-skarm="passa"]{background:var(--sol)}
 body[data-skarm="passa"] main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body[data-skarm="passa"] #passa{flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:var(--s-4)}
-body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(var(--t-4) * 1.8)}
+body[data-skarm="passa"] #passa .avatar{width:min(9rem,40vw);height:min(9rem,40vw);font-size:min(calc(var(--t-4) * 1.8),20vw)}
 #niva-val label{display:block;font-weight:600;margin-bottom:var(--s-1)}
 #namnlista{display:flex;flex-direction:column;gap:var(--s-2);margin:0 0 var(--s-3);padding:0;list-style:none;counter-reset:spelare}
 #namnlista li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);counter-increment:spelare}
@@ -74,7 +74,7 @@ html:has(#spelinstallning:not([hidden])){scroll-padding-bottom:6rem}
 .pausknapp .ikon{width:24px;height:24px}
 #passa .kort{position:relative}
 /* Texten får inte gå in under pausknappen. */
-#passa #smallText{padding:0 3rem}
+#passa #smallText{width:fit-content;max-width:calc(100% - 112px);box-sizing:border-box;margin:0 auto var(--s-3);padding:var(--s-1) var(--s-3);line-height:1.3}
 @media (max-height:600px){#passa.forsta #passaText{padding:0 2.75rem 0 0}}
 #paus-passa{position:absolute;top:var(--s-3);right:var(--s-3);z-index:1}
 /* U8: pausrutan och frågan om att ersätta en pausad match. Bakgrunden är tät, så att tecknet inte går att studera under pausen. */
@@ -92,8 +92,9 @@ html:has(#spelinstallning:not([hidden])){scroll-padding-bottom:6rem}
 #niva-rad{text-align:center;font-size:var(--t-1);color:var(--text-2);margin:0 0 var(--s-2)}
 #webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
 #passa{text-align:center;padding-top:var(--s-6)}
-#passaText{font-size:var(--t-3);font-weight:700;margin:0 0 var(--s-5)}
-/* U7, S3: bomben står still på överlämningsskärmen och tickar igen när tecknet visas. */
+#passaText{font-size:var(--t-4);line-height:1.2;font-weight:800;margin:0 0 var(--s-4);overflow-wrap:anywhere}
+/* S1: beskedet på överlämningsskärmen efter ett rätt svar eller ett frikort. */
+#smallText.ratt{background:var(--kort);color:var(--ratt);border-color:var(--ratt)}
 /* S4: ny runda och sista varvet. */
 .rundnytt{margin:0 0 var(--s-3);padding:0 2.75rem}
 .rundnytt[hidden]{display:none}
@@ -136,7 +137,7 @@ body.smallt{background-color:var(--korall)}
 #small-liv .borta svg{opacity:.25;filter:grayscale(1)}
 #spelvy.smallt #nasta{background:var(--sol)}
 #nasta[aria-disabled="true"]{cursor:default}
-@media (max-height:640px){.pang{width:9.5rem;margin-bottom:-.3rem}.pang h2{font-size:1.75rem}#spelvy.smallt #tecknarkort{margin-bottom:0}#spelvy.smallt #aterkoppling{font-size:var(--t-2);margin:var(--s-1) 0}#small-vem{margin-bottom:var(--s-2)}#small-vem strong{font-size:var(--t-2)}#small-liv{gap:var(--s-1);margin-bottom:var(--s-2)}}
+@media (max-height:640px){.pang{width:9.5rem;margin-bottom:-.3rem}.pang h2{font-size:1.75rem}#spelvy.smallt #tecknarkort{margin-bottom:0}#spelvy.smallt #duk{width:min(17rem,70vw,calc(100dvh - 25rem));min-width:8.5rem}#spelvy.smallt #aterkoppling{font-size:var(--t-2);margin:var(--s-1) 0}#small-vem{margin-bottom:var(--s-2)}#small-vem strong{font-size:var(--t-2)}#small-liv{gap:var(--s-1);margin-bottom:var(--s-2)}}
 /* L5: tecken att öva på slutskärmen. */
 /* U25: länkar under resultatet. */
 .slutlankar{margin:var(--s-4) 0 0;text-align:center}
@@ -179,12 +180,22 @@ body.smallt{background-color:var(--korall)}
   #passa.forsta .rundstart{font-size:var(--t-1);margin-bottom:var(--s-3)}
   #passa.forsta .rundstart li{margin-bottom:var(--s-1)}
 }
-@media (max-height:600px){body[data-skarm="passa"] #passa.forsta .avatar{display:none}}
+@media (max-height:600px){body[data-skarm="passa"] #passa.forsta .avatar{display:none}body[data-skarm="passa"] #passa .avatar{width:min(6rem,40vw);height:min(6rem,40vw);font-size:var(--t-4);margin-bottom:var(--s-3)}}
+#passa .avatar svg{width:58%;height:58%}#passa .avatar span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;margin:0}
+/* Stor text på smal skärm: beskedet står under pausknappen i stället för bredvid. */
+@media (max-width:15em){#passa .kort{padding-left:var(--s-2);padding-right:var(--s-2)}#passa #smallText{max-width:100%;margin-top:56px;padding:var(--s-1) var(--s-2);overflow-wrap:anywhere}#passa .passabomb{padding:var(--s-1) var(--s-2);font-size:var(--t-1)}#passa .passabomb .ikon{display:none}#passa #passaText{font-size:var(--t-3)}#passa #redo{font-size:var(--t-2);padding-left:var(--s-2);padding-right:var(--s-2)}}
+/* S1: bomben tickar medan mobilen skickas, så knappen måste synas utan att rulla även i liggande läge. */
+@media (max-height:480px){
+  body[data-skarm="passa"] #passa{padding-top:0}
+  body[data-skarm="passa"] #passa .avatar{display:none}
+  #passa .kort{padding-top:var(--s-3);padding-bottom:var(--s-3);margin-bottom:0}
+  #passa .passabomb,#passa #passaText,#passa #smallText{margin-bottom:var(--s-2)}
+  #passa #passaText{font-size:var(--t-3)}
+}
 #seIgen{display:flex;width:100%;margin-top:var(--s-2)}
 .hjalprad{display:grid;grid-template-columns:1fr auto;gap:var(--s-2);margin-top:var(--s-2)}
-#spelvy > .hjalprad{grid-template-columns:minmax(0,1fr) auto}
+#spelvy > .hjalprad{grid-template-columns:minmax(0,1fr)}
 .hjalprad #seIgen{margin-top:0}
-@media (max-width:19em){#spelvy > .hjalprad{grid-template-columns:minmax(0,1fr)}} /* U23 */
 /* Hjälpknapparna är vita så att de inte ser ut som svar. */
 .hjalprad .sekundar{background:var(--kort);color:var(--text)}
 /* Efter svaret: hjälpen göms och de svar som varken är valda eller rätt tonas ner. */
@@ -214,7 +225,6 @@ body.smallt{background-color:var(--korall)}
 @media (max-width:380px){#utkast-rad a{font-size:.8rem;white-space:nowrap}}
 @media (max-width:350px){#utkast-rad a{font-size:.75rem;white-space:nowrap}}
 @media (max-width:380px){.hjalprad .sekundar{font-size:var(--t-1);padding-left:var(--s-2);padding-right:var(--s-2)}}
-#frikort{white-space:nowrap}
 /* U20: på stora skärmar växer tecknaren med skärmen. Upprätt: större kort med figuren överst. */
 @media (min-width:44rem) and (min-height:44rem){body[data-vy="spelvy"] main{max-width:36rem}}
 /* U20: liggande skärm. Tecknaren står till vänster och allt annat till höger. em följer textstorleken i webbläsaren. */
@@ -243,9 +253,9 @@ body.smallt{background-color:var(--korall)}
 }
 @media (orientation:landscape) and (min-width:33em) and (max-height:21em){#spelvy .forlopp{display:none}#spelvy .svarsknapp{min-height:44px}#spelvy #uppgift,#spelvy #udda-rad{line-height:1.2;margin-top:0}}
 /* U23: stor text på smal skärm. Svaren får en kolumn så att orden inte bryts mitt i. */
-@media (max-width:19em){#utkast-rad a,#seIgen,#frikort{white-space:normal}}
+@media (max-width:19em){#utkast-rad a,#seIgen{white-space:normal}}
 @media (max-width:14em){#svar{grid-template-columns:minmax(0,1fr)}}
-#frikort:disabled,#seIgen:disabled{opacity:.55;cursor:not-allowed}
+#seIgen:disabled{opacity:.55;cursor:not-allowed}
 #fortsatt-kort{text-align:center;margin-bottom:var(--s-4)}
 #fortsatt-kort p{margin:0 0 var(--s-3);color:var(--text-2)}
 #spelvy{text-align:center}
@@ -316,24 +326,25 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <div id="spelinstallning" hidden>
     <button id="tillbaka-start" class="knapp tillbakapil" type="button" aria-label="Tillbaka till startskärmen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg></button>
     <p class="ingress">Ett sällskapsspel med en mobil. En tecknare visar ett tecken, och ni gissar i tur och ordning vad det betyder.</p>
-    <!-- U1: reglerna. Talen (poäng, liv, frikort, frågor) kontrolleras mot app/spel.js i test/u1-regler.test.js. -->
+    <!-- U1: reglerna. Talen (liv, frikort, sekunder, frågor) kontrolleras mot app/spel.js i test/u1-regler.test.js. -->
     <details id="regler" class="kort">
       <summary>Så spelar man</summary>
       <ol>
-        <li><strong>Titta och svara.</strong> Den som har mobilen ser ett tecken och väljer rätt ord bland fyra. Sedan går mobilen vidare.</li>
-        <li><strong>Poäng.</strong> Rätt svar ger 2 poäng. Tecknet upprepas tills du svarar. Med Halv fart går det långsammare, men då ger rätt svar 1 poäng.</li>
-        <li><strong>Bomben tickar</strong> medan någon svarar. Skärmens kant blinkar, snabbare ju mindre tid som är kvar. När den smäller förlorar den som har mobilen ett liv, och en ny runda börjar med kortare stubin. Bomben står still när svaret visas och när mobilen skickas vidare. Visas en hel mening eller flera tecken börjar den ticka när allt har visats.</li>
-        <li><strong>Liv.</strong> Alla börjar med 3 liv. Den som inte har några kvar är ute.</li>
-        <li><strong>Frikort.</strong> Alla har 1 frikort. Med det hoppar du över en fråga, utan poäng.</li>
-        <li><strong>Tecknet igen.</strong> Efter svaret visas tecknet om och om igen. Vänd mobilen mot de andra och gör tecknet tillsammans innan ni trycker på Nästa.</li>
-        <li><strong>Flera sorter.</strong> Den som förlorar ett liv väljer vad nästa runda blir.</li>
-        <li><strong>Vem vinner?</strong> Matchen är slut när bara en är kvar, eller efter 10 frågor var. Flest liv vinner. Har flera lika många liv avgör poängen.</li>
+        <li><strong>Titta och svara.</strong> Den som har mobilen ser ett tecken och väljer rätt ord bland fyra. Tecknet upprepas tills du svarar.</li>
+        <li><strong>Rätt svar.</strong> Skicka mobilen till den vars namn visas. Ordningen är slumpad, men alla får en tur per varv.</li>
+        <li><strong>Fel svar.</strong> Du har bomben kvar. Rätt svar visas i 4 sekunder medan bomben tickar, och sedan får du en ny fråga.</li>
+        <li><strong>Bomben tickar</strong> hela tiden, också medan mobilen skickas. Den första smäller efter 2–4 minuter, och för varje runda blir stubinen kortare. Skärmens kant blinkar lugnt i början och snabbare mot slutet. Visas en hel mening eller flera tecken står bomben still tills allt har visats.</li>
+        <li><strong>Liv.</strong> Alla börjar med 3 liv. Den som har mobilen när det smäller förlorar ett. Den som inte har några kvar är ute.</li>
+        <li><strong>Frikort.</strong> Ungefär var tionde fråga är ett frikort. Då slipper du svara och skickar vidare direkt.</li>
+        <li><strong>Efter smällen</strong> visas tecknet om och om igen. Vänd mobilen mot de andra och gör tecknet tillsammans innan ni trycker på Nästa.</li>
+        <li><strong>Ny runda.</strong> Den som förlorade ett liv börjar nästa runda, och väljer vad den blir om ni spelar flera sorter.</li>
+        <li><strong>Vem vinner?</strong> Den som är sist kvar.</li>
       </ol>
-      <p class="hint">Vill ni spela lugnare? Välj Mer tid eller Bomb av under Tidsgräns. Utan bomb finns inga liv, och flest poäng vinner.</p>
+      <p class="hint">Vill ni spela lugnare? Välj Mer tid eller Bomb av under Tidsgräns. Utan bomb finns inga liv. Alla får 10 frågor var, och flest rätt vinner.</p>
     </details>
     <section class="kort" aria-labelledby="spelare-rubrik">
       <h2 id="spelare-rubrik" tabindex="-1">Spelare</h2>
-      <p>Skriv in 2–8 spelare som turas om runt bordet, eller spela själv.</p>
+      <p>Skriv in 2–8 spelare som sitter i en ring. Vill du öva själv finns <a href="./plugg.html">Pluggkort</a>.</p>
       <ol id="namnlista"></ol>
       <!-- R6: mall för nivåvalet på varje spelarrad. Knapparna fylls i från S.NIVAGRUPPER. -->
       <template id="nivamall"><div class="nivaval" role="radiogroup"><button type="button" role="radio" aria-checked="false" tabindex="-1">Lätt</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Medel</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Svår</button></div></template>
@@ -381,8 +392,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
    <div class="kort">
     <button id="paus-passa" class="pausknapp" type="button" aria-label="Pausa" aria-haspopup="dialog" title="Pausa"></button>
     <p id="smallText" class="smalltext" role="status" aria-live="assertive"></p>
-    <!-- U7, S3: bomben står still här. Raden visas inte före första frågan, för där står det i reglerna. -->
-    <p id="passa-bomb" class="bombrad passabomb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikon" style="stroke:var(--kontur, #000);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="10.5" cy="14" r="6.5" style="fill:var(--black, #111)"/><path d="M15 9.5l2.5-2.5" style="fill:none"/><path d="M17.5 7l1-1M19.5 4.5v1.5M21 6.5h-1.5" style="fill:none"/></svg> Bomben står still</p>
+    <!-- U7, S1: bomben tickar medan mobilen skickas. Raden visas inte innan rundans stubin är tänd. -->
+    <p id="passa-bomb" class="bombrad passabomb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikon" style="stroke:var(--kontur, #000);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="10.5" cy="14" r="6.5" style="fill:var(--black, #111)"/><path d="M15 9.5l2.5-2.5" style="fill:none"/><path d="M17.5 7l1-1M19.5 4.5v1.5M21 6.5h-1.5" style="fill:none"/></svg> <span id="passa-bomb-text">Bomben tickar</span></p>
     <!-- S4: ny runda efter en smäll, och sista varvet. -->
     <div id="rundnytt" class="rundnytt" hidden><h2 id="rundnr"></h2><p id="rundtext"></p></div>
     <div id="avatar" class="avatar" aria-hidden="true">?</div>
@@ -394,10 +405,10 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
    </div>
   </div>
   <div id="spelvy" hidden>
-    <section id="poang" class="poangkort" aria-live="polite" aria-label="Poäng">
-      <!-- R7 (sprint 75): toppremsa med en pill för namn och poäng, liven och bomben som ikon och text. -->
+    <section id="poang" class="poangkort" aria-live="polite" aria-label="Ställning">
+      <!-- R7 (sprint 75): toppremsa med en pill för namnet, liven och bomben som ikon och text. -->
       <div class="toppremsa">
-        <span class="pill" id="spelarpill"><span id="poang-namn" class="namn">Spelare</span><span class="pillsteg" aria-hidden="true"> · </span><span id="poang-tal" class="poangtal">0 p</span></span>
+        <span class="pill" id="spelarpill"><span id="poang-namn" class="namn">Spelare</span><span id="poang-tal" class="poangtal" hidden></span></span>
         <span id="poang-liv" class="livtext" hidden></span>
         <span id="bomb-rad" class="bombrad" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikon" style="stroke:var(--kontur, #000);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="10.5" cy="14" r="6.5" style="fill:var(--black, #111)"/><path d="M15 9.5l2.5-2.5" style="fill:none"/><path d="M17.5 7l1-1M19.5 4.5v1.5M21 6.5h-1.5" style="fill:none"/></svg><span class="sr">Bomben tickar</span></span>
         <!-- U8: ljudet ligger i pausrutan och i Fler inställningar. -->
@@ -427,8 +438,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <p id="uppgift" class="fragetext" hidden></p>
     <p id="udda-rad" class="fragetext" hidden><span id="udda-fraga">Vilket tecken har en annan handform?</span> <span id="udda-visar"></span></p>
     <div class="hjalprad">
-      <button id="seIgen" class="sekundar" type="button" aria-label="Halv fart. Rätt svar ger då 1 poäng." title="Visa tecknet i halv fart. Rätt svar ger då 1 poäng.">Halv fart</button>
-      <button id="frikort" class="sekundar" type="button" aria-label="Använd frikort, 1 kvar">Frikort (1)</button>
+      <button id="seIgen" class="sekundar" type="button" title="Visa tecknet i halv fart">Halv fart</button>
     </div>
     <!-- S6, L7: under facit gör alla tecknet, också de som inte hade mobilen. -->
     <p id="tillsammans" hidden></p>
@@ -820,7 +830,7 @@ function starta() {
   }
   // H12: Svara i tecken. Tecknaren ställer en ja/nej-fråga, spelaren svarar med huvudet och
   // domaren (nästa spelare) trycker Rätt eller Fel. f.tecken är 'svara-ratt' så att S.svara ger
-  // svararen poäng när domaren säger Rätt. f.svaraitecken = {mening: id, svenska, svarare, domare}.
+  // svararen rätt när domaren säger Rätt. f.svaraitecken = {mening: id, svenska, svarare, domare}.
   const SVARA_RATT = 'svara-ratt', SVARA_FEL = 'svara-fel';
   const SVARA_TEXT = { [SVARA_RATT]: 'Rätt', [SVARA_FEL]: 'Fel' };
   let svaraSenaste = null;
@@ -832,7 +842,8 @@ function starta() {
     try { meningsTidslinje(r.mening); } catch (e) { delete f.svaraitecken; return false; }
     const n = spel.spelare.length;
     const svarare = spel.spelare[f.spelare] ? spel.spelare[f.spelare].namn : '';
-    const domare = n > 1 ? spel.spelare[(f.spelare + 1) % n].namn : '';
+    const andra = spel.spelare.filter((sp, i) => i !== f.spelare && !sp.ute);
+    const domare = n > 1 && andra.length ? (andra.find((sp) => spel.spelare.indexOf(sp) > f.spelare) || andra[0]).namn : '';
     svaraSenaste = r.mening.id;
     f.alternativ = [SVARA_RATT, SVARA_FEL];
     f.tecken = SVARA_RATT;
@@ -1071,9 +1082,9 @@ function starta() {
   // M6: tidsgränsen (Bomb av / Vanlig / Mer tid) sparas i localStorage som sorten.
   // U22: samma val finns i upplägget och i pausrutan, och i en pågående match gäller det direkt.
   const TIDSTEXT = {
-    vanlig: 'Första bomben smäller efter 26 till 58 sekunder tänketid. Sedan blir stubinen kortare för varje runda.',
-    mer: 'Bomben får dubbelt så lång tid, 52 till 116 sekunder i första rundan.',
-    av: 'Ingen bomb och inga liv. Flest poäng vinner.',
+    vanlig: 'Första bomben smäller efter 2–4 minuter. Sedan blir stubinen kortare för varje runda.',
+    mer: 'Bomben får dubbelt så lång tid, 4–8 minuter i första rundan.',
+    av: 'Ingen bomb och inga liv. Alla får 10 frågor var, och flest rätt vinner.',
   };
   const TIDSFALT = ['tidsgrans', 'paus-tidsgrans'];
   function valdTidsgrans() { return S.tolkaTidsgrans(document.querySelector('input[name="tidsgrans"]:checked').value); }
@@ -1091,6 +1102,11 @@ function starta() {
         if (iMatch()) {
           S.bytTidsgrans(spel, r.value, performance.now());
           visaPoang();
+          if (!$('passa').hidden) visaPassaBomb();
+          if (felTills !== null) {
+            if (spel.bomb) felTills = S.bombKvar(spel, performance.now()) - S.FEL_MS;
+            else { felTills = null; spel.skaPassa = true; visaTillsammans(spel.fraga); visaNasta(); }
+          }
           if (!$('rundstart').hidden) visaRundstart(true);
         }
       });
@@ -1235,7 +1251,7 @@ function starta() {
     $('fortsatt-kort').hidden = !sparad;
     if (sparad) {
       const namnLista = sparad.spelare.map((s) => s.namn).join(', ');
-      $('fortsatt-text').textContent = `${namnLista} · fråga ${sparad.runda} av ${sparad.totalt}`;
+      $('fortsatt-text').textContent = `${namnLista} · ${sparad.bomb ? `runda ${S.rundNr(sparad)}` : `fråga ${sparad.runda} av ${sparad.totalt}`}`;
     }
   }
   function spara() {
@@ -1304,7 +1320,7 @@ function starta() {
   function stangPaus() {
     stangRuta(pausDialog);
     tandBomben(); // tickar vidare om en fråga väntar på svar (bomben kan också ha slagits på nyss)
-    $('passa-bomb').hidden = !spel.bomb || spel.runda === 0 || S.arSlut(spel);
+    if (!$('passa').hidden) visaPassaBomb();
     spara();
     markeraHistorik();
     vackRitning();
@@ -1340,8 +1356,11 @@ function starta() {
     const sp = S.aktuellSpelare(spel);
     // R3: poängkortet skriver till under-element; #poang har kvar aria-live.
     $('poang-namn').textContent = sp.namn;
-    $('poang-tal').textContent = `${sp.poang} p`;
-    $('poang-fraga').textContent = spel.bomb ? `Runda ${S.rundNr(spel)}, fråga ${spel.runda}` : `Fråga ${spel.runda} av ${spel.totalt}`; // S4
+    // S2: med bomb vinner den som är sist kvar, så där räknas inga poäng. Utan bomb står antalet rätt.
+    $('poang-tal').hidden = !!spel.bomb;
+    $('poang-tal').textContent = spel.bomb ? '' : `· ${sp.ratt} rätt`;
+    $('poang-fraga').textContent = spel.bomb ? `Runda ${S.rundNr(spel)}` : `Fråga ${spel.runda} av ${spel.totalt}`; // S4
+    document.querySelector('#poang .forlopp').hidden = !!spel.bomb;
     // U9: spelarens val med ord. Siffran hör till tecknets nivå i omfånget och visas inte för spelaren.
     $('poang-niva').textContent = sp.grupp || '';
     if (sp.grupp) { const d = document.createElement('span'); d.className = 'sr'; d.textContent = 'Nivå '; $('poang-niva').prepend(d); }
@@ -1350,7 +1369,6 @@ function starta() {
     const liv = S.livText(sp);
     $('poang-liv').hidden = !liv;
     $('bomb-rad').hidden = !spel.bomb;
-    visaFrikort();
     if (liv) {
       $('poang-liv').textContent = sp.ute ? 'Ute' : liv;
       if (!sp.ute) $('poang-liv').prepend(ikonSpan('hjarta'));
@@ -1358,25 +1376,6 @@ function starta() {
       $('poang-liv').classList.toggle('ute', !!sp.ute);
     }
   }
-
-  // G1: frikortsknappen visar antalet och är inaktiv när det är 0 eller frågan är besvarad.
-  function visaFrikort() {
-    const f = spel.fraga;
-    const sp = f ? spel.spelare[f.spelare] : S.aktuellSpelare(spel);
-    const n = sp && sp.frikort > 0 ? sp.frikort : 0;
-    const k = $('frikort');
-    k.textContent = `Frikort (${n})`;
-    k.setAttribute('aria-label', `Använd frikort, ${n} kvar`);
-    k.disabled = n === 0 || !f || f.svarat !== null;
-  }
-  $('frikort').addEventListener('click', () => {
-    const res = S.anvandFrikort(spel);
-    if (!res) return;
-    // L2: facit visas först. Spelaren håller mobilen (och bomben) tills Nästa, som efter ett svar.
-    spel.haller = spel.fraga.spelare;
-    spara();
-    visaUtanSvar('Frikort! Mobilen går vidare', 'Frikort!');
-  });
 
   // U1: rundstarten. visa = true före matchens första fråga, annars töms den.
   function visaRundstart(visa) {
@@ -1387,9 +1386,9 @@ function starta() {
       if (matchSorter.length > 1) rader.push(`Ni blandar ${matchSorter.length} sorter. Här står vilken som kommer.`);
       else rader.push(info ? `${info.namn}: ${info.beskrivning}` : 'Titta på tecknet och välj rätt ord bland fyra.');
       if (spel.bomb) {
-        rader.push(`En bomb tickar medan ni svarar. Ni har ${spel.liv} liv var, och den som har mobilen när den smäller förlorar ett.`);
-        rader.push('Flest liv vinner. Har flera lika många avgör poängen.');
-      } else rader.push(`Ingen bomb. Flest poäng efter ${spel.rundor} frågor var vinner.`);
+        rader.push('Svara rätt och skicka mobilen till den vars namn visas. Svarar du fel har du bomben kvar.');
+        rader.push(`Den som har mobilen när det smäller förlorar ett av sina ${spel.liv} liv. Sist kvar vinner.`);
+      } else rader.push(`Ingen bomb. Alla får ${spel.rundor} frågor var, och flest rätt vinner.`);
     }
     ul.replaceChildren(...rader.map((r) => { const li = document.createElement('li'); li.textContent = r; return li; }));
     ul.hidden = !visa;
@@ -1398,76 +1397,101 @@ function starta() {
     if (visa) $('redo').setAttribute('aria-describedby', 'rundstart');
   }
 
-  // S3: bomben tickar bara medan en fråga väntar på svar. Den står still under facit, när mobilen
-  // lämnas över, i pausrutan, i feedbackrutan och när fliken är dold.
-  // S7: i de långa sorterna (Sorter: lang) börjar bomben ticka först när tecknaren har visat allt en gång.
-  // I Svara i tecken står den still medan domaren tänker.
+  // S1: bomben tickar hela rundan, också medan mobilen skickas och medan facit visas efter ett fel svar. Den
+  // står still på smällskärmen och före rundstarten, i pausrutan, i feedbackrutan och när fliken är dold.
+  // S7: i de långa sorterna (Sorter: lang) står den still tills tecknaren har visat allt en gång, och i
+  // Svara i tecken medan domaren tänker. bombVantar gäller också när en sparad match öppnas.
   let bombVantar = false;
+  const iSmallen = () => !$('smallhuvud').hidden;
   function bombFarTicka() {
-    return !!spel && !!spel.bomb && !bombVantar && !$('spelvy').hidden && !facitVisas && !!spel.fraga && spel.fraga.svarat === null
-      && !fbDialog.open && !pausDialog.open && !document.hidden;
+    if (!spel || !spel.bomb || spel.klart || bombVantar || fbDialog.open || pausDialog.open || document.hidden) return false;
+    return $('spelvy').hidden ? !$('passa').hidden && spel.bomb.stubin !== null : !iSmallen() && !!spel.fraga;
   }
   function tandBomben() { if (bombFarTicka()) S.startaBomb(spel, performance.now()); }
+  function visaPassaBomb() {
+    $('passa-bomb').hidden = !spel.bomb || spel.bomb.stubin === null || S.arSlut(spel);
+    $('passa-bomb-text').textContent = bombVantar ? 'Bomben står still' : 'Bomben tickar!';
+  }
 
   // S4: skärmen före första frågan i en ny runda (bomben är inte tänd än) och sista varvet.
   function visaRundnytt() {
     const igang = !S.arSlut(spel) && spel.runda > 0;
     const nyRund = igang && !!spel.bomb && !!spel.smallar && spel.bomb.stubin === null;
     const kvar = spel.spelare.filter((x) => !x.ute);
-    const sista = igang && spel.spelare.length > 1 && spel.totalt - spel.runda <= kvar.length;
+    const sista = igang && !spel.bomb && spel.spelare.length > 1 && spel.totalt - spel.runda <= kvar.length;
     $('rundnytt').hidden = !nyRund && !sista;
-    if (nyRund) $('passa-bomb').hidden = true;
     $('rundnr').textContent = nyRund ? `Runda ${S.rundNr(spel)}` : 'Sista varvet';
-    const kortare = nyRund && S.rundFaktor(S.rundNr(spel)) < S.rundFaktor(S.rundNr(spel) - 1);
-    $('rundtext').textContent = sista ? (nyRund ? 'Sista varvet!' : 'Snart är frågorna slut.')
+    $('rundtext').textContent = sista ? 'Snart är frågorna slut.'
       : kvar.length === 2 && spel.spelare.length > 2 ? `Bara ${kvar[0].namn} och ${kvar[1].namn} är kvar!`
-        : kortare ? 'Ny bomb med kortare stubin.' : 'Ny bomb.';
+        : 'Ny bomb med kortare stubin.';
     if (nyRund && rundSort) $('rundtext').textContent += ` Hela rundan: ${sortInfo(rundSort).namn}.`;
     if ($('rundnytt').hidden) $('redo').removeAttribute('aria-describedby');
     else $('redo').setAttribute('aria-describedby', 'rundnytt');
   }
 
-  // text = besked på passa-skärmen (efter ett frikort), annars tom.
-  let redoAtgard = nyRunda;
+  /** Skärmen där mobilen skickas. text = besked om förra svaret ('Rätt! …'), annars tom. */
+  const SKICKA_VANTA = 500; // ms innan knappen tar emot tryck, så att den som just svarade inte råkar trycka
+  let redoAtgard = nyRunda, redoTimer = null;
+  function sparraRedo(ms) {
+    clearTimeout(redoTimer);
+    if (!ms) { $('redo').removeAttribute('aria-disabled'); return; }
+    $('redo').setAttribute('aria-disabled', 'true');
+    redoTimer = setTimeout(() => sparraRedo(0), ms);
+  }
   function fore(text = '') {
-    $('passa-bomb').hidden = !spel.bomb || spel.runda === 0 || S.arSlut(spel);
+    if (S.arSlut(spel)) { spel.klart = true; visaSlut(); return; }
+    const nasta = S.nastaSpelare(spel);
+    const rundstart = !!spel.bomb && spel.bomb.stubin === null;
     $('smallText').textContent = text;
+    $('smallText').className = 'smalltext ratt';
     visaRundnytt();
     visaRundstart(spel.runda === 0);
-    if (S.arSlut(spel)) {
-      spel.klart = true;
-      if (!text) { visaSlut(); return; }
-      $('avatar').textContent = '!';
-      $('passaText').textContent = 'Spelet är slut';
-      $('passa-sort').hidden = true;
-      $('redo').textContent = 'Se resultat';
-      redoAtgard = visaSlut;
-      visaVy('passa');
-      popaTurkort(); // R10: turkortet poppar in
-      $('redo').focus({ preventScroll: true });
-      return;
-    }
-    const nasta = S.nastaSpelare(spel);
-    S.passa(spel);
     if (spel.runda > 0) draSort(); // S7: nästa frågas sort
     spara();
-    if (spel.spelare.length >= 2 || text) {
-      $('avatar').textContent = (String(nasta).trim()[0] || '?').toUpperCase();
-      $('passaText').textContent = spel.spelare.length >= 2 ? `Ge mobilen till ${nasta}` : 'Redo för nästa tecken?';
-      $('redo').textContent = `Jag är ${nasta} – visa ${sortInfo(sortId) ? sortInfo(sortId).visa : 'tecknet'}`; // U13
-      // U13: med flera sorter står det vilken som kommer, medan bomben står still.
-      const nastaSort = matchSorter.length > 1 ? sortInfo(sortId) : null;
-      $('passa-sort').textContent = nastaSort ? `${nastaSort.namn}: ${nastaSort.kort}` : '';
-      $('passa-sort').hidden = !nastaSort;
-      redoAtgard = nyRunda;
-      visaVy('passa');
-      popaTurkort(); // R10: turkortet poppar in
-      $('redo').focus({ preventScroll: true });
-    } else nyRunda();
+    if (spel.spelare.length < 2) { nyRunda(); return; }
+    $('avatar').textContent = (String(nasta).trim()[0] || '?').toUpperCase();
+    $('passaText').textContent = rundstart ? `${nasta} börjar` : spel.bomb ? `Skicka till ${nasta}` : `Ge mobilen till ${nasta}`;
+    $('redo').textContent = rundstart ? 'Tänd stubinen!' : `Jag är ${nasta} – visa ${sortInfo(sortId) ? sortInfo(sortId).visa : 'tecknet'}`; // U13
+    // U13: med flera sorter står det vilken som kommer.
+    const nastaSort = matchSorter.length > 1 ? sortInfo(sortId) : null;
+    $('passa-sort').textContent = nastaSort ? `${nastaSort.namn}: ${nastaSort.kort}` : '';
+    $('passa-sort').hidden = !nastaSort;
+    redoAtgard = nyRunda;
+    visaVy('passa');
+    visaPassaBomb();
+    popaTurkort(); // R10: turkortet poppar in
+    sparraRedo(text ? SKICKA_VANTA : 0);
+    $('redo').focus({ preventScroll: true });
   }
-  $('redo').addEventListener('click', () => redoAtgard());
+  /** S1: rätt svar eller frikort. Mobilen skickas direkt, och bomben tickar vidare. */
+  function skickaVidare(text) {
+    if (window.Ljud) window.Ljud.spela('ratt');
+    blixtra('ratt', 'SKICKA!', 450);
+    fore(text);
+  }
+  /** S8: ungefär var tionde fråga är ett frikort. */
+  function visaFrikort() {
+    $('smallText').textContent = 'Frikort! Du slipper svara.';
+    $('smallText').className = 'smalltext ratt';
+    $('rundnytt').hidden = true;
+    visaRundstart(false);
+    $('avatar').replaceChildren(ikonSpan('stjarna'));
+    $('passaText').textContent = 'Skicka vidare direkt';
+    $('passa-sort').hidden = true;
+    $('redo').textContent = 'Skicka vidare!';
+    $('redo').removeAttribute('aria-describedby');
+    redoAtgard = () => { if (S.anvandFrikort(spel)) skickaVidare(''); };
+    visaVy('passa');
+    visaPassaBomb();
+    tandBomben();
+    popaTurkort();
+    sparraRedo(SKICKA_VANTA);
+    $('redo').focus({ preventScroll: true });
+  }
+  $('redo').addEventListener('click', () => { if ($('redo').getAttribute('aria-disabled') !== 'true') redoAtgard(); });
 
-  // G1/S3: bomben smäller alltid på en öppen fråga. Smällskärmen visar vem det gällde, facit och allas liv.
+  // S3: smällskärmen visar vem det gällde, facit och allas liv. S1: bomben kan smälla medan mobilen skickas,
+  // och då visas förra frågans tecken.
   const SMALL_VANTA = 900; // ms innan Nästa tar emot tryck, så att den som just svarade inte hoppar förbi
   let nastaTimer = null;
   function sparraNasta(ms) {
@@ -1483,13 +1507,14 @@ function starta() {
     if (installningar.vibration) S.vibrera(navigator, [200, 80, 300]);
     if (window.Ljud) window.Ljud.spela('small');
     spara();
+    visaVy('spelvy');
     visaSmall(res);
     visaPoang();
   }
   function visaSmall(res) {
     const namnet = document.createElement('strong');
     namnet.textContent = res.namn;
-    $('small-vem').replaceChildren(namnet, res.ute ? ' är ute!' : ' tappade ett liv');
+    $('small-vem').replaceChildren(namnet, res.ute ? ' är ute!' : ' tappade ett liv', res.overlamnas ? '. Den small på vägen!' : '');
     $('small-liv').replaceChildren(...spel.spelare.map((sp) => {
       const li = document.createElement('li');
       const n = document.createElement('span'); n.className = 'namn'; n.textContent = sp.namn;
@@ -1505,9 +1530,10 @@ function starta() {
       return li;
     }));
     visaSmallvy(true);
+    felTills = null;
     rundSort = null;
     visaValjsort(res);
-    visaUtanSvar('', '');
+    visaFacitEfterSmall();
     // Fokus ligger på Nästa, så skärmläsare får beskedet som knappens beskrivning.
     $('nasta').setAttribute('aria-describedby', 'small-vem');
     sparraNasta(SMALL_VANTA);
@@ -1525,7 +1551,6 @@ function starta() {
   // Vid minskad rörelse spelas det en gång. Pausa-knappen stoppar slingan (WCAG 2.2.2).
   const FACIT_FART = 0.75, FACIT_VILA = 0.6;
   let facitVisas = false, facitPausad = false, facitVila = 0, facitVarv = 0;
-  let efterText = ''; // texten till passa-skärmen när Nästa trycks efter frikort
   const facitSlingar = () => facitVisas && !facitPausad && !(lugnRorelse && lugnRorelse.matches);
   // Tecknet upprepas också medan frågan väntar på svar, med en kort vila mellan varven. Vid minskad rörelse
   // spelas det en gång.
@@ -1557,21 +1582,31 @@ function starta() {
     const erbjud = !!res && !res.klart && matchSorter.length > 1 && spel.spelare.length > 1;
     $('valjsort').hidden = !erbjud;
     if (!erbjud) { $('valjsort-val').replaceChildren(); return; }
-    $('valjsort-rubrik').textContent = `${res.namn} väljer nästa runda`;
+    $('valjsort-rubrik').textContent = `${res.borjar} väljer nästa runda`;
     // Högst tre sorter att välja på, så att skärmen ryms på en liten mobil.
     sortRadior($('valjsort-val'), 'valjsort', [[null, 'Blandat'], ...nagraSorter(matchSorter)], (id) => { rundSort = id; spara(); });
+  }
+  // S1: efter ett fel svar visas facit medan bomben tickar, och sedan kommer en ny fråga till samma spelare.
+  // felTills är bombens återstående tid (ms) då den kommer, så att spärren pausas när bomben gör det.
+  let felTills = null;
+  function borjaFel() {
+    $('tillsammans').textContent = 'Du har bomben kvar!';
+    $('tillsammans').hidden = false;
+    $('facitPaus').hidden = true;
+    bombVantar = false;
+    tandBomben();
+    felTills = S.bombKvar(spel, performance.now()) - S.FEL_MS;
   }
   function nollstallFacit() {
     $('tillsammans').hidden = true;
     facitVisas = false; facitPausad = false; facitVila = 0; facitVarv = 0;
-    efterText = '';
+    felTills = null;
     $('facitPaus').hidden = true;
     $('facitPaus').textContent = 'Pausa';
     visaSmallvy(false);
   }
   function startaFacit() {
     const f = spel.fraga;
-    S.pausaBomb(spel, performance.now()); // S3: ingen smäll under facit
     facitVisas = true; facitPausad = false; facitVila = 0; facitVarv = 0;
     t = 0;
     visaTillsammans(f);
@@ -1586,22 +1621,23 @@ function starta() {
     if (!facitPausad) vackRitning();
   });
 
-  // L2: facit för en fråga som inte besvarades (frikort eller smäll). text visas sedan på passa-skärmen (frikort).
-  function visaUtanSvar(text, utrop) {
+  // L2: facit på smällskärmen, för frågan som avbröts eller den senaste.
+  function visaFacitEfterSmall() {
     const f = spel.fraga;
-    efterText = text;
     $('seIgen').disabled = true;
-    $('frikort').disabled = true;
     $('spelvy').classList.add('besvarad');
     for (const b of $('svar').children) {
       b.disabled = true;
-      if (!f.svaraitecken && b.dataset.id === f.tecken) markera(b, true);
+      if (!f.svaraitecken && b.dataset.id === f.tecken && !b.classList.contains('ratt')) markera(b, true);
     }
     if (f.pussla) uppdateraPussel();
-    $('aterkoppling').textContent = `${utrop} ${facitText(f)}`.trim();
-    if (f.small) $('aterkoppling').className = 'fel';
+    $('aterkoppling').textContent = facitText(f);
+    $('aterkoppling').className = 'fel';
     visaNivaOchLank(f);
     startaFacit();
+    visaNasta();
+  }
+  function visaNasta() {
     $('nasta').textContent = spel.klart ? 'Se resultat' : 'Nästa';
     $('nasta').hidden = false;
     $('nasta').focus({ preventScroll: true });
@@ -1640,9 +1676,9 @@ function starta() {
   }
   setInterval(() => {
     if (!spel || !spel.bomb || spel.klart || document.hidden) return;
-    if ($('spelvy').hidden) return;
-    const res = S.tickaBomb(spel, performance.now());
+    const nu = performance.now(), res = S.tickaBomb(spel, nu);
     if (res) bombSmall(res);
+    else if (felTills !== null && S.bombKvar(spel, nu) <= felTills) { nollstallFacit(); draSort(); nyRunda(); }
   }, 250);
 
   // G2/U7: medan bomben tickar pulserar skärmens kant (tätare mot slutet), och
@@ -1651,7 +1687,6 @@ function starta() {
   let pulsTimer = null, slagTimer = null;
   function bombGar() {
     if (!spel || !spel.bomb || spel.klart || document.hidden) return false;
-    if ($('spelvy').hidden) return false;
     return spel.bomb.startad !== null && S.bombKvar(spel, performance.now()) > 0;
   }
   function stoppaPuls() {
@@ -1663,12 +1698,11 @@ function starta() {
   function pulsSlag() {
     pulsTimer = null;
     if (!bombGar()) { stoppaPuls(); return; }
-    const kvar = S.bombKvar(spel, performance.now());
-    const total = spel.bomb.stubin || kvar;
+    const andel = S.bombAndel(spel, performance.now());
     const lugn = !!(lugnRorelse && lugnRorelse.matches);
     document.body.classList.add('bomb-aktiv');
     document.body.classList.toggle('puls-lugn', lugn);
-    document.body.style.setProperty('--bomb-andel', String(Math.min(1, Math.max(0, 1 - kvar / total)).toFixed(3)));
+    document.body.style.setProperty('--bomb-andel', andel.toFixed(3));
     if (!lugn) {
       document.body.classList.add('puls');
       clearTimeout(slagTimer);
@@ -1676,7 +1710,7 @@ function starta() {
     }
     if (installningar.vibration) S.vibrera(navigator, 40); // U7: egen inställning, på från början
     if (window.Ljud) window.Ljud.spela('slag'); // tyst om ljudet är av
-    pulsTimer = setTimeout(pulsSlag, S.pulsIntervall(kvar, total));
+    pulsTimer = setTimeout(pulsSlag, S.pulsIntervall(andel));
   }
   setInterval(() => {
     if (bombGar()) { if (pulsTimer === null) pulsSlag(); }
@@ -1689,6 +1723,8 @@ function starta() {
   });
 
   function nyRunda() {
+    bombVantar = false;
+    if (S.provaFrikort(spel)) { visaFrikort(); return; }
     const f = S.nastaFraga(spel);
     if (!f) { visaSlut(); return; }
     // H3: med Udda fågeln väljs rundans fyra tecken; finns inga lämpliga blir rundan vanlig.
@@ -1993,14 +2029,14 @@ function starta() {
       const vem = f.svaraitecken.svarare || 'Svararen';
       const domare = f.svaraitecken.domare || 'Domaren';
       const fraga = f.svaraitecken.svenska ? ` Frågan var «${f.svaraitecken.svenska}».` : '';
-      a.textContent = res.ratt ? `Rätt! ${domare} dömde att ${vem} svarade rätt. +${res.poang} p.${fraga}`
+      a.textContent = res.ratt ? `Rätt! ${domare} dömde att ${vem} svarade rätt.${fraga}`
         : `Fel. ${domare} dömde att ${vem} svarade fel.${fraga}`;
     }
     else if (f && f.udda) {
       // H3: beskedet säger vilken bokstav som var udda och vad som skilde den från de andra.
       const bokstav = BOKSTAVER[f.alternativ.indexOf(res.facit)];
       const varfor = `${uddaText(f)} än de andra`;
-      a.textContent = res.ratt ? `Rätt! ${bokstav} har ${varfor}. +${res.poang} p`
+      a.textContent = res.ratt ? `Rätt! ${bokstav} har ${varfor}.`
         : `Fel, det udda var ${bokstav} («${recept[res.facit].ord || res.facit}»), som har ${varfor}`;
       for (const b of $('svar').children) {
         const i = f.alternativ.indexOf(b.dataset.id);
@@ -2012,7 +2048,7 @@ function starta() {
     } else if (f && f.vadsager) {
       // H8: beskedet säger vilken översättning som var rätt.
       const rattText = f.vadsager.svenska[f.vadsager.ratt];
-      a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel, tecknaren sa «${rattText}»`;
+      a.textContent = res.ratt ? `Rätt!` : `Fel, tecknaren sa «${rattText}»`;
     }
     else if (f && f.fragaellerinte) {
       // H9: beskedet säger om meningen var en fråga och visar den svenska frågan.
@@ -2020,36 +2056,36 @@ function starta() {
       const svenska = m && m.svenska ? ` («${m.svenska}»)` : '';
       const varfor = f.fragaellerinte.fraga ? `Det var en fråga${svenska}: ögonbrynen var lyfta`
         : `Det var ingen fråga: ansiktet var neutralt. Som fråga blir det${svenska}`;
-      a.textContent = res.ratt ? `Rätt! ${varfor}. +${res.poang} p` : `Fel. ${varfor}.`;
+      a.textContent = res.ratt ? `Rätt! ${varfor}.` : `Fel. ${varfor}.`;
     }
     else if (f && f.pussla) {
       // H10: beskedet säger den rätta ordningen.
-      a.textContent = res.ratt ? `Rätt ordning! +${res.poang} p` : `Fel ordning, rätt är «${pusselFacit(f)}»`;
+      a.textContent = res.ratt ? `Rätt ordning!` : `Fel ordning, rätt är «${pusselFacit(f)}»`;
     }
     else if (f && f.baraMunnen) {
       // H2: beskedet säger vilket ord munnen sa.
-      a.textContent = res.ratt ? `Rätt! Munnen sa «${recept[res.facit].ord || res.facit}». +${res.poang} p` : `Fel, munnen sa «${recept[res.facit].ord || res.facit}»`;
+      a.textContent = res.ratt ? `Rätt! Munnen sa «${recept[res.facit].ord || res.facit}».` : `Fel, munnen sa «${recept[res.facit].ord || res.facit}»`;
     }
     else if (f && f.hurmanga) {
       // B12: beskedet säger vilket tal som tecknades.
-      a.textContent = res.ratt ? `Rätt! Det var ${f.hurmanga.tal}. +${res.poang} p` : `Fel, det var ${f.hurmanga.tal}`;
+      a.textContent = res.ratt ? `Rätt! Det var ${f.hurmanga.tal}.` : `Fel, det var ${f.hurmanga.tal}`;
     }
     else if (f && f.bokstavera) {
       // B11: beskedet säger vilket ord som stavades.
-      a.textContent = res.ratt ? `Rätt! Det stavades «${f.bokstavera.ord}». +${res.poang} p` : `Fel, det stavades «${f.bokstavera.ord}»`;
+      a.textContent = res.ratt ? `Rätt! Det stavades «${f.bokstavera.ord}».` : `Fel, det stavades «${f.bokstavera.ord}»`;
     }
-    else a.textContent = res.ratt ? `Rätt! +${res.poang} p` : `Fel, det var «${recept[res.facit].ord}»`;
+    else a.textContent = res.ratt ? `Rätt! Det var «${recept[res.facit].ord}».` : `Fel, det var «${recept[res.facit].ord}»`;
+    const besked = a.textContent;
     a.prepend(ikonSpan(res.ratt ? 'ratt' : 'fel'));
     a.className = res.ratt ? 'ratt' : 'fel';
+    if (res.ratt && spel.bomb) { skickaVidare(besked); return; } // S1
     if (window.Ljud) window.Ljud.spela(res.ratt ? 'ratt' : 'fel'); // R10: tyst om ljudet är av
     visaBlixt(res.ratt); // R10: kort blixt, ingen vid minskad rörelse
     if (!res.ratt) skaka(); // R10: kortet skakar kort vid fel, inte vid minskad rörelse
     if (f) visaNivaOchLank(f);
     startaFacit(); // L2
     visaPoang();
-    $('nasta').textContent = spel.klart ? 'Se resultat' : 'Nästa';
-    $('nasta').hidden = false;
-    $('nasta').focus({ preventScroll: true });
+    if (spel.bomb) borjaFel(); else visaNasta();
   }
 
   function visaSlut() {
@@ -2057,7 +2093,7 @@ function starta() {
     glomMatch();
     const l = S.topplista(spel);
     const vinnare = l.filter((s) => s.placering === 1).map((s) => s.namn);
-    $('slutText').textContent = l.length === 1 ? `Du fick ${l[0].poang} poäng`
+    $('slutText').textContent = l.length === 1 ? `Du fick ${l[0].ratt} rätt`
       : vinnare.length > 1 ? `Delad seger: ${vinnare.join(' och ')}!` : `${vinnare[0]} vann!`;
     visaAvslut(l, vinnare);
     const ol = $('topplista');
@@ -2081,13 +2117,13 @@ function starta() {
         if (rad.forst) m.prepend(ikonSpan('stjarna')); // R10: stjärnan är en ikon, texten säger Vinnare
         namnDel.append(m);
       }
-      const poang = span('poang', `${rad.poang} p`);
-      poang.append(span('rattantal', `${rad.ratt} rätt`));
+      const poang = span('poang', '');
+      if (!rad.livText) poang.append(`${rad.ratt} rätt`);
       // G1: liv eller 'ute' per spelare, som text (hjärtat är en ikon, R10).
       if (rad.livText) {
         const lr = span('livrad', rad.ute ? 'Ute' : rad.livText);
         if (!rad.ute) lr.prepend(ikonSpan('hjarta'));
-        poang.append(lr);
+        poang.append(lr, span('rattantal', `${rad.ratt} rätt`));
       }
       li.append(plats, namnDel, poang);
       ol.append(li);
@@ -2239,8 +2275,10 @@ function starta() {
     if (!oppen) S.passa(spel);
     const vem = spel.spelare[oppen ? f.spelare : spel.haller] || spel.spelare[0];
     visaRundstart(false);
-    $('passa-bomb').hidden = !spel.bomb;
+    bombVantar = true; // bomben tickar igen när spelaren trycker
+    visaPassaBomb();
     $('smallText').textContent = 'Matchen är pausad';
+    $('smallText').className = 'smalltext';
     $('avatar').textContent = (String(vem.namn).trim()[0] || '?').toUpperCase();
     $('passaText').textContent = spel.spelare.length >= 2 ? `Ge mobilen till ${vem.namn}` : 'Redo att fortsätta?';
     $('redo').textContent = `Jag är ${vem.namn} – fortsätt`;
@@ -2251,10 +2289,8 @@ function starta() {
   }
   $('nasta').addEventListener('click', () => {
     if ($('nasta').getAttribute('aria-disabled') === 'true') return; // S3
-    const text = efterText;
     nollstallFacit();
-    if (spel.klart && !text) { visaSlut(); return; }
-    fore(text);
+    fore();
   });
   $('igen').addEventListener('click', () => startaSpel(spel));
   $('nyaSpelare').addEventListener('click', () => { namn = []; grupper = []; visaStart(); });

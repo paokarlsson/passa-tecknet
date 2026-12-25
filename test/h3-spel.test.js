@@ -109,7 +109,7 @@ const lasRunda = (sida) => sida.evaluate(() => ({
   knappar: [...document.querySelectorAll('#svar button')].map((b) => ({ text: b.textContent.trim(), id: b.dataset.id, namn: b.getAttribute('aria-label') })),
   uddaRadDold: document.getElementById('udda-rad').hidden,
   sortText: document.getElementById('poang-sort').textContent,
-  poang: window.__spel.spelare[window.__spel.fraga.spelare].poang,
+  ratt: window.__spel.spelare[window.__spel.fraga.spelare].ratt,
 }));
 
 test('H3: sortvalet har Udda fågeln och spelet använder RUNDSORTER.udda', () => {
@@ -136,7 +136,7 @@ test('H3: Udda fågeln går att välja och dess beskrivning visas', async (t) =>
   await sida.context().close();
 });
 
-test('H3: en udda-runda visar A–D, spelar tecknen i följd och rätt val ger poäng', async (t) => {
+test('H3: en udda-runda visar A–D, spelar tecknen i följd och rätt val räknas', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaUdda();
   const r = await lasRunda(sida);
@@ -162,15 +162,14 @@ test('H3: en udda-runda visar A–D, spelar tecknen i följd och rätt val ger p
   const index = r.udda.tecken.indexOf(r.udda.udda);
   await sida.click(`#svar button:nth-child(${index + 1})`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang + 2, 'rätt svar ger poäng som en vanlig runda');
-  const besked = await sida.textContent('#aterkoppling');
+  assert.strictEqual(efter.ratt, r.ratt + 1);
+  const besked = await sida.textContent('#smallText');
   assert.match(besked, new RegExp(`Rätt! ${'ABCD'[index]} har (en annan|ett annat)`));
-  assert.match(besked, /\+2 p/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
 
-test('H3: fel val i Udda fågeln säger vilken bokstav som var udda och ger ingen poäng', async (t) => {
+test('H3: fel val i Udda fågeln säger vilken bokstav som var udda och räknas inte som rätt', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaUdda();
   const r = await lasRunda(sida);
@@ -178,7 +177,7 @@ test('H3: fel val i Udda fågeln säger vilken bokstav som var udda och ger inge
   const fel = (index + 1) % 4;
   await sida.click(`#svar button:nth-child(${fel + 1})`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang);
+  assert.strictEqual(efter.ratt, r.ratt);
   assert.match(await sida.textContent('#aterkoppling'), new RegExp(`Fel, det udda var ${'ABCD'[index]}`));
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
@@ -195,8 +194,8 @@ test('H3: utan fyra lämpliga tecken blir rundan vanlig', async (t) => {
   assert.ok(r.fraga.alternativ.includes(r.fraga.tecken));
   await sida.click(`#svar button[data-id="${r.fraga.tecken}"]`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang + 2);
-  assert.match(await sida.textContent('#aterkoppling'), /Rätt! \+2 p/);
+  assert.strictEqual(efter.ratt, r.ratt + 1);
+  assert.match(await sida.textContent('#smallText'), /Rätt!/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });

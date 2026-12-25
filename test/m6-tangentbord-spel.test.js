@@ -109,9 +109,10 @@ async function till(sida, sel, tangent = 'Tab', max = 40) {
 
 const aktivt = (sida) => sida.evaluate(() => document.activeElement && document.activeElement.id);
 
-test('M6 Spel (390x844): en tur från startskärmen till nästa spelare med enbart tangentbord och synligt fokus', async (t) => {
+for (const tidsgrans of ['vanlig', 'av']) test(`M6 Spel (390x844, tidsgräns ${tidsgrans}): en tur från startskärmen till nästa spelare med enbart tangentbord och synligt fokus`, async (t) => {
   if (skal) return t.skip(skal);
   const ctx = await webblasare.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  await ctx.addInitScript((v) => localStorage.setItem('passa-tecknet-tidsgrans', v), tidsgrans);
   const sida = await ctx.newPage();
   const fel = [];
   sida.on('pageerror', (e) => fel.push(String(e)));
@@ -144,43 +145,48 @@ test('M6 Spel (390x844): en tur från startskärmen till nästa spelare med enba
     await tryck(sida, 'Shift+Tab');
     await till(sida, '#starta', 'Tab', 3);
     await kb.press('Enter');
-    await sida.waitForSelector('#redo:visible, #spelvy:not([hidden])', { timeout: 15000 });
-    if (await sida.isVisible('#redo')) {
-      assert.strictEqual(await aktivt(sida), 'redo', 'fokus ligger på Jag är …');
-      assert.ok(/Jag är Anna/.test(await sida.textContent('#redo')), 'Anna börjar');
-      kontrollera(await rapport(sida), 'Jag är Anna');
-      await kb.press('Enter');
-    }
+    await sida.waitForSelector('#redo:visible', { timeout: 15000 });
+    // S1: vem som börjar lottas.
+    const forst = await sida.evaluate(() => window.__spel.spelare[window.__spel.haller].namn), sedan = forst === 'Anna' ? 'Bo' : 'Anna';
+    const bomb = tidsgrans !== 'av';
+    await sida.evaluate(() => { window.__spel.frikortChans = 0; });
+    assert.strictEqual(await aktivt(sida), 'redo', 'fokus ligger på knappen');
+    assert.strictEqual(await sida.textContent('#passaText'), bomb ? `${forst} börjar` : `Ge mobilen till ${forst}`);
+    assert.match(await sida.textContent('#redo'), bomb ? /^Tänd stubinen!$/ : new RegExp(`^Jag är ${forst}`));
+    kontrollera(await rapport(sida), 'knappen före första frågan');
+    await kb.press('Enter');
     await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 15000 });
     if (!(await sida.isVisible('#prickar'))) return t.skip('WebGL saknas, figuren och svarsknapparna visas inte');
-    assert.strictEqual(await sida.textContent('#poang-namn'), 'Anna', 'Annas tur');
+    assert.strictEqual(await sida.textContent('#poang-namn'), forst);
 
-    // Välj ett svar: Tab till första svarsknappen, Enter.
+    // Svara rätt: Tab till knappen, Enter.
     await sida.waitForSelector('#svar button.svarsknapp', { timeout: 5000 });
-    await till(sida, '#svar button.svarsknapp', 'Tab', 15);
+    await till(sida, `#svar button[data-id="${await sida.evaluate(() => window.__spel.fraga.tecken)}"]`, 'Tab', 15);
     await kb.press('Enter');
-    const ater = await sida.textContent('#aterkoppling');
-    assert.ok(/^\s*(Rätt|Fel)/.test(ater), `rätt eller fel visas: ${ater}`);
-    assert.strictEqual(await sida.locator('#svar button.svarsknapp:disabled').count(), await sida.locator('#svar button.svarsknapp').count(), 'svarsknapparna är låsta');
+    if (!bomb) {
+      assert.match(await sida.textContent('#aterkoppling'), /^\s*Rätt/);
+      assert.strictEqual(await sida.locator('#svar button.svarsknapp:disabled').count(), await sida.locator('#svar button.svarsknapp').count(), 'svarsknapparna är låsta');
+      // Efter svaret har Nästa fokus och syns. Shift+Tab och Tab tillbaka, sedan Enter.
+      assert.strictEqual(await aktivt(sida), 'nasta', 'fokus flyttas till Nästa');
+      kontrollera(await rapport(sida), 'Nästa efter svaret');
+      await tryck(sida, 'Shift+Tab');
+      kontrollera(await tryck(sida, 'Tab'), 'Tab till Nästa');
+      assert.strictEqual(await aktivt(sida), 'nasta');
+      await kb.press('Enter');
+    }
 
-    // Efter svaret har Nästa fokus och syns. Shift+Tab och Tab tillbaka, sedan Enter.
-    assert.strictEqual(await aktivt(sida), 'nasta', 'fokus flyttas till Nästa');
-    kontrollera(await rapport(sida), 'Nästa efter svaret');
-    await tryck(sida, 'Shift+Tab');
-    kontrollera(await tryck(sida, 'Tab'), 'Tab till Nästa');
-    assert.strictEqual(await aktivt(sida), 'nasta');
-    await kb.press('Enter');
-
-    // Passa vidare: mobilen ska gå till Bo och Jag är Bo har fokus. Enter visar Bos tur.
+    // Mobilen går till den andra, och knappen har fokus.
     await sida.waitForSelector('#passa:not([hidden])', { timeout: 5000 });
-    assert.ok(/Ge mobilen till Bo/.test(await sida.textContent('#passaText')), 'mobilen går till Bo');
-    assert.strictEqual(await aktivt(sida), 'redo', 'fokus ligger på Jag är Bo');
-    kontrollera(await rapport(sida), 'Jag är Bo');
-    assert.ok(/Jag är Bo/.test(await sida.textContent('#redo')));
+    if (bomb) assert.match(await sida.textContent('#smallText'), /^Rätt!/);
+    assert.strictEqual(await sida.textContent('#passaText'), `${bomb ? 'Skicka' : 'Ge mobilen'} till ${sedan}`);
+    assert.strictEqual(await aktivt(sida), 'redo', 'fokus ligger på Jag är …');
+    kontrollera(await rapport(sida), 'Jag är …');
+    assert.ok((await sida.textContent('#redo')).startsWith(`Jag är ${sedan}`));
+    await sida.waitForSelector('#redo:not([aria-disabled])');
     await kb.press(' ');
     await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 15000 });
-    assert.strictEqual(await sida.textContent('#poang-namn'), 'Bo', 'nästa tur är Bos');
-    // Och Bo kan fortsätta med tangentbordet: Tab når en svarsknapp med synligt fokus.
+    assert.strictEqual(await sida.textContent('#poang-namn'), sedan, 'nästa tur är den andras');
+    // Den kan fortsätta med tangentbordet: Tab når en svarsknapp med synligt fokus.
     await sida.waitForSelector('#svar button.svarsknapp:not([disabled])', { timeout: 5000 });
     await till(sida, '#svar button.svarsknapp', 'Tab', 15);
     assert.deepStrictEqual(fel, []);

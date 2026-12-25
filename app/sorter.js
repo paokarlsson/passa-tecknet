@@ -461,7 +461,7 @@
       uppgift: 'Är det en fråga? Titta på ansiktet.',
       visa: 'meningen',
       lang: true,
-      beskrivning: 'Titta på ansiktet. Svara ja om det är en fråga, annars nej. Rätt svar ger 1 poäng.',
+      beskrivning: 'Titta på ansiktet. Svara ja om det är en fråga, annars nej.',
       valj: fragaEllerInte,
     }),
     // H12: app/index.html har 'svaraitecken' i sortvalet. valj får meningarna; tecknaren ställer

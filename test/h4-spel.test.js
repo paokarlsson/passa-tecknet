@@ -117,7 +117,7 @@ test('H4: med Vanlig ritas tecknet som i dag (ingen spegel, nivåns vinkel och f
   await sida.waitForTimeout(300);
   const v = await lasVisning(sida);
   assert.strictEqual(v.sort, 'vanlig');
-  assert.strictEqual(v.spegel, false);
+  assert.strictEqual(v.spegel, v.vansterhant, 'bara den vänsterhänta tecknaren är spegelvänd');
   assert.strictEqual(v.vy, v.niva.vinkel);
   assert.strictEqual(v.fart, v.niva.fart);
   assert.strictEqual(v.sortDold, true, 'Vanlig visar ingen sortrad');
@@ -132,8 +132,7 @@ test('H4: Spegeln ritar spelvyn spegelvänd eller från sidan (vinkel 50) och vi
   const a = await lasVisning(sida);
   assert.strictEqual(a.sort, 'spegeln');
   assert.ok(a.spegel === true || a.sortVinkel === 50, `varken spegel eller vinkel 50: ${JSON.stringify(a)}`);
-  if (a.spegel) assert.strictEqual(a.vy, a.niva.vinkel);
-  else assert.strictEqual(a.vy, a.niva.vinkel + 50);
+  assert.strictEqual(a.vy, a.niva.vinkel + a.sortVinkel);
   assert.strictEqual(a.fart, a.niva.fart);
   assert.strictEqual(a.sortDold, false);
   assert.match(a.sortText, /Spegeln/);
@@ -158,7 +157,7 @@ test('H4: Snabbare och snabbare ökar farten över tid, och Se igen ger fortfara
   assert.ok(b.sortFart > a.sortFart, `farten ökar: ${a.sortFart} -> ${b.sortFart}`);
   assert.ok(b.fart > a.fart);
   assert.ok(Math.abs(b.fart - b.niva.fart * b.sortFart) < 1e-9, 'sortens fart multipliceras med nivåns');
-  assert.strictEqual(b.spegel, false);
+  assert.strictEqual(b.spegel, b.vansterhant);
   assert.strictEqual(b.vy, b.niva.vinkel);
   assert.match(b.sortText, /Snabbare och snabbare/);
   // Se igen: halv nivåfart gånger sortens fart (som börjar om).

@@ -11,6 +11,7 @@ const path = require('node:path');
 const { execSync } = require('node:child_process');
 const { createRequire } = require('node:module');
 
+const { svaraRatt } = require('./hjalp/match.js');
 const ROT = path.join(__dirname, '..');
 const S = require('../app/spel.js');
 const HTML = fs.readFileSync(path.join(ROT, 'app', 'index.html'), 'utf8');
@@ -71,19 +72,17 @@ test('U1: talen i Så spelar man stämmer med spelets regler', () => {
   const recept = Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((id) => [id, { ord: id }]));
   const nytt = () => S.nyttSpel({ recept, spelare: ['Ada', 'Bo'], statistikLagring: null });
   const spel = nytt();
-  const vanlig = S.svara(spel, S.nastaFraga(spel).tecken).poang;
-  const f = S.nastaFraga(spel);
-  S.seIgen(spel);
-  const efterSeIgen = S.svara(spel, f.tecken).poang;
-  assert.match(ruta, new RegExp(`Rätt svar ger ${vanlig} poäng`));
-  assert.match(ruta, new RegExp(`då ger rätt svar ${efterSeIgen} poäng`));
+  assert.match(ruta, new RegExp(`visas i ${S.FEL_MS / 1000} sekunder`));
+  assert.match(ruta, new RegExp(`smäller efter ${S.STUBIN.min / 60000}–${S.STUBIN.max / 60000} minuter`));
   assert.match(ruta, new RegExp(`börjar med ${spel.liv} liv`));
-  assert.match(ruta, new RegExp(`Alla har ${spel.frikort} frikort`));
-  assert.match(ruta, new RegExp(`efter ${spel.rundor} frågor var`));
-  // Flest liv vinner, före poäng.
+  assert.strictEqual(S.FRIKORT_CHANS, 0.1);
+  assert.match(ruta, /var tionde fråga är ett frikort/);
+  assert.match(ruta, new RegExp(`Alla får ${spel.rundor} frågor var`));
+  assert.doesNotMatch(ruta, /poäng/);
+  // Sist kvar vinner, oavsett antal rätt.
   const slutspel = nytt();
-  Object.assign(slutspel.spelare[0], { liv: 1, poang: 18 });
-  Object.assign(slutspel.spelare[1], { liv: 2, poang: 8 });
+  Object.assign(slutspel.spelare[0], { liv: 0, ute: true, ratt: 9 });
+  Object.assign(slutspel.spelare[1], { liv: 1, ratt: 4 });
   assert.strictEqual(S.topplista(slutspel)[0].namn, 'Bo');
 });
 
@@ -102,12 +101,12 @@ test('U1: rundstarten visas bara före första frågan, och bomben tickar inte d
   if (skal) return t.skip(skal);
   const sida = await upplagg();
   await sida.click('#starta');
-  assert.match(await sida.textContent('#rundstart'), /3 liv var/);
+  assert.match(await sida.textContent('#rundstart'), /ett av sina 3 liv\. Sist kvar vinner/);
   assert.strictEqual(await sida.getAttribute('#redo', 'aria-describedby'), 'rundstart');
   assert.strictEqual(await sida.evaluate(() => window.__spel.bomb.startad), null);
   await sida.click('#redo');
-  await sida.click('#svar button');
-  await sida.click('#nasta');
+  await svaraRatt(sida);
+  assert.ok(await sida.isVisible('#passa'));
   assert.ok(await sida.isHidden('#rundstart'));
   assert.strictEqual(await sida.getAttribute('#redo', 'aria-describedby'), null);
   await slut(sida);

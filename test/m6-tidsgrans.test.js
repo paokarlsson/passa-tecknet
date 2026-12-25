@@ -29,28 +29,16 @@ test('Bomb av ger ett spel utan bomb (bomb: null) som spara/läs klarar', () => 
   assert.strictEqual(laddat.bomb, null);
 });
 
-test('Vanlig (och utan val) ger stubin inom nivåns intervall', () => {
-  const s = S.svarighetForNiva(3, null);
-  for (const val of [{ tidsgrans: 'vanlig' }, {}]) {
-    for (const slump of [0, 0.5, 1]) {
-      const spel = spelMed({ ...val, slump: () => slump });
-      assert.ok(spel.bomb);
-      const st = S.lottaStubin(spel);
-      assert.ok(st >= s.stubinMin && st <= s.stubinMax, `stubin ${st}`);
-    }
-  }
+/** Stubinen i första rundan när slumpen ger v. */
+const stubin = (v, extra) => S.lottaStubin(Object.assign(spelMed(extra), { slump: () => v }));
+
+test('Vanlig (och utan val) ger en första stubin på 2 till 4 minuter', () => {
+  for (const val of [{ tidsgrans: 'vanlig' }, {}]) assert.deepStrictEqual([0, 0.5, 1].map((v) => stubin(v, val)), [120000, 180000, 240000]);
 });
 
-test('Mer tid ger en stubin inom dubbla intervallet (fast slump)', () => {
-  const s = S.svarighetForNiva(3, null);
-  const lagsta = S.lottaStubin(spelMed({ tidsgrans: 'mer', slump: () => 0 }));
-  const hogsta = S.lottaStubin(spelMed({ tidsgrans: 'mer', slump: () => 1 }));
-  const mitt = S.lottaStubin(spelMed({ tidsgrans: 'mer', slump: () => 0.5 }));
-  assert.strictEqual(lagsta, s.stubinMin * 2);
-  assert.strictEqual(hogsta, s.stubinMax * 2);
-  assert.strictEqual(mitt, Math.round(s.stubinMin * 2 + 0.5 * (s.stubinMax * 2 - s.stubinMin * 2)));
-  const bomb = S.startaBomb(spelMed({ tidsgrans: 'mer', slump: () => 0 }), 0);
-  assert.strictEqual(bomb.stubin, s.stubinMin * 2);
+test('Mer tid ger dubbla stubinen', () => {
+  assert.deepStrictEqual([0, 0.5, 1].map((v) => stubin(v, { tidsgrans: 'mer' })), [240000, 360000, 480000]);
+  assert.strictEqual(S.startaBomb(spelMed({ tidsgrans: 'mer', slump: () => 0 }), 0).stubin, 240000);
 });
 
 test('Mer tid följer med när matchen sparas och läses', () => {
@@ -59,7 +47,7 @@ test('Mer tid följer med när matchen sparas och läses', () => {
   assert.strictEqual(data.tidsgrans, 'mer');
   const laddat = S.laddaSpel(data, { recept: recept(), slump: () => 0 });
   assert.strictEqual(laddat.tidsgrans, 'mer');
-  assert.strictEqual(S.lottaStubin(laddat), S.svarighetForNiva(3, null).stubinMin * 2);
+  assert.strictEqual(S.lottaStubin(laddat), S.STUBIN.min * 2);
 });
 
 test('Valet sparas i localStorage och ogiltiga värden blir Vanlig', () => {
@@ -92,7 +80,7 @@ test('U7: pulsSlag vibrerar när inställningen är på, oavsett ljudet (körs m
       'clearTimeout', 'setTimeout', `let pulsTimer = null, slagTimer = null; ${kropp}; pulsSlag(); return pulsTimer;`);
     const nav = { vibrate: (ms) => anrop.push(ms) };
     const spel = { bomb: { stubin: 10000 } };
-    fn({ bombKvar: () => 5000, pulsIntervall: () => 500, vibrera: (n, ms) => n.vibrate(ms) }, nav,
+    fn({ bombKvar: () => 5000, bombAndel: () => 0.5, pulsIntervall: () => 500, vibrera: (n, ms) => n.vibrate(ms) }, nav,
       ljudPa === undefined ? {} : { Ljud: { paSlaget: () => ljudPa, spela: () => ljudPa } }, document, spel, { now: () => 0 }, null,
       () => true, () => {}, { vibration }, () => {}, () => 1);
     return anrop;
