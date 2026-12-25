@@ -224,12 +224,12 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 
 | ID | Uppgift | Fas | Prio | Status | Storlek | Klart när | Beror på |
 |---|---|---|---|---|---|---|---|
-| I1 | Lådschemat från kort.js | 2 Prototyp | Måste | Klar | S | Schemat med lådor 0–6 används för tecken. | L1 |
+| I1 | Lådschemat från kort.js | 2 Prototyp | Måste | Klar | S | Schemat med lådor 0–6 används för tecken. Varje tecken har ett kort som båda hållen flyttar (sedan 2026-12-25). | L1 |
 | I2 | Kort åt båda håll | 2 Prototyp | Måste | Klar | M | Tecken till ord, och ord till val mellan fyra tecken. | I1 |
 | I3 | Teckna själv | 2 Prototyp | Måste | Klar | M | Se ordet, teckna, se facit och bedöm dig själv: rätt, nästan eller fel. | I1 |
 | I4 | Kategorier som ämnen | 2 Prototyp | Måste | Klar | S | Ämnena på startskärmen är teckenkategorierna. | A5 |
 | I5 | Påminnelse om repetition | 2 Prototyp | Måste | Klar | S | Appen visar när kort är på tur, utan konto. | I1 |
-| I6 | Pluggkortsskärmen | 2 Prototyp | Måste | Klar | M | Startskärm där man kryssar i kategorier och ser per kategori hur många tecken som sitter, är på tur och är nya. En omgång har paus efter 20 kort, och Öva ändå ger de svagaste korten när inget är på tur. Allt sparas i webbläsaren, som i Kluriga kartan. | I1 |
+| I6 | Pluggkortsskärmen | 2 Prototyp | Måste | Klar | M | Startskärm där man kryssar i kategorier och ser per kategori hur många tecken man kan (ändrat 2026-12-25, tidigare sitter, på tur och nya). En omgång har paus efter 20 kort, och Öva ändå ger de svagaste korten när inget är på tur. Allt sparas i webbläsaren, som i Kluriga kartan. | I1 |
 | I7 | Troliga felsvar | 2 Prototyp | Måste | Klar | S | När man väljer mellan fyra tecken kommer felsvaren från samma kategori eller liknar rätt tecken i handform eller rörelse, som grannlandskapen i Kluriga kartan. Två kort om samma tecken kommer inte tätt efter varandra som nya. | I2 |
 | I8 | Nivån följs automatiskt i pluggläget | 2 Prototyp | Måste | Klar | M | Pluggläget har ingen nivåväljare. Nivån räknas fram ur lådorna: nya kort tas från den lägsta nivån där de flesta tecknen inte sitter ännu, och nästa nivå öppnas när minst 80 % av nivåns tecken ligger i låda 2 eller högre. Pluggkortsskärmen visar nuvarande nivå och hur långt det är kvar till nästa. Regeln testas i Node. Spärren togs bort 2026-12-21: alla nivåer är öppna och nivån styr bara ordningen på nya kort. | I1, I6, J1 |
 | I9 | Fyra ordalternativ på pluggkorten | 2 Prototyp | Måste | Klar | S | När kortet visar tecknet väljer man rätt ord bland fyra knappar i stället för att bara bedöma sig själv med Kunde och Kunde inte. Felsvaren är troliga ord: samma kategori eller liknande tecken, som i I7. Rätt val blir grönt och fel val rött med rätt ord markerat, och svaret flyttar kortet i lådschemat automatiskt. Fungerar med tangentbord och skärmläsare, testas i Node och i Playwright på 390x844. | I2, I7 |
