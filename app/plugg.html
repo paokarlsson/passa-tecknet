@@ -326,13 +326,13 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     let rutnat = null; // I11: TeckenRutnat för ord-tecken, skapas första gången det behövs
     try { scen = new TeckenScen(duk, {}); } catch (e) { scen = null; duk.hidden = true; $('plugg-webgl').hidden = false; }
     // K3: tecknaren byts vid varje nytt kort, aldrig samma två gånger i rad.
-    // K8: tecknaren är en av de sex personerna (motor/personer.js), klädd efter kortets kategori.
+    // K8: tecknaren är en av de tio personerna (motor/personer.js). Bakgrunden följer kortets kategori.
     let forraTecknare = null;
     let kortKategori; // K8: kategorin för kortet som visas (sätts i visaKort)
     let kortTeckenId; // K8: tecken-id för kortet som visas (resa eller väder inom resa-vader)
     let rutPersoner = []; // I11: personen i varje ruta när kortet frågar Vem säger ordet?
     function bytTecknare() {
-      const namn = Pers.nastaInomSex(forraTecknare ? forraTecknare.id : null, Math.random);
+      const namn = Pers.nastaPerson(forraTecknare ? forraTecknare.id : null, Math.random);
       visaTecknare(Pers.personISituation(namn, kortKategori, kortTeckenId));
     }
     /** Sätter personen i den stora figuren, med namn, bakgrund och rekvisita. */
@@ -352,7 +352,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       // Måtten följer tecknaren, så tidslinjerna kompileras om för den nya figuren efter bytet.
       for (const k of Object.keys(tidslinjer)) delete tidslinjer[k];
     }
-    /** I11: fyra olika personer, en per ruta, klädda efter kortets kategori som den stora figuren. */
+    /** I11: fyra olika personer, en per ruta, var och en i sina egna kläder. */
     function valjRutPersoner() {
       rutPersoner = Pers.olikaPersoner(4, Math.random).map((namn) => Pers.personISituation(namn, kortKategori, kortTeckenId));
     }
