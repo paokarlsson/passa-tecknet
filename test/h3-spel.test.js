@@ -164,7 +164,7 @@ test('H3: en udda-runda visar A–D, spelar tecknen i följd och rätt val ger p
   const efter = await lasRunda(sida);
   assert.strictEqual(efter.poang, r.poang + 2, 'rätt svar ger poäng som en vanlig runda');
   const besked = await sida.textContent('#aterkoppling');
-  assert.match(besked, new RegExp(`Rätt! ${'ABCD'[index]} har annan`));
+  assert.match(besked, new RegExp(`Rätt! ${'ABCD'[index]} har (en annan|ett annat)`));
   assert.match(besked, /\+2 p/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();

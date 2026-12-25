@@ -104,11 +104,17 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #valjsort label{display:inline-flex;align-items:center;gap:var(--s-1);min-height:44px;box-sizing:border-box;padding:0 var(--s-3);background:var(--kort);color:var(--black);border:2px solid var(--black);border-radius:999px;font-weight:700;font-size:var(--t-1);cursor:pointer}
 #valjsort label:has(input:checked){background:var(--sol)}
 #valjsort input{width:1.3em;height:1.3em;min-width:24px;min-height:24px;margin:0;accent-color:var(--black)}
+#poang-niva{white-space:nowrap}
+#passa-sort{margin:calc(-1 * var(--s-4)) 0 var(--s-4);font-weight:600}
+#passa-sort[hidden]{display:none}
+#uppgift{margin:var(--s-1) 0 0;text-align:center;font-weight:700;color:var(--text)}
+#uppgift[hidden],#spelvy.besvarad #uppgift{display:none}
+@media (max-height:640px){#spelvy:not(.besvarad):has(#udda-rad:not([hidden])) #duk{width:10rem}#spelvy:not(.besvarad):has(#udda-rad:not([hidden])) .svarsknapp{min-height:44px;padding-top:0;padding-bottom:0}#udda-rad{margin:var(--s-1) 0 0;line-height:1.3}}
 #passa .passabomb{display:flex;margin:0 auto var(--s-3);font-style:normal;font-weight:800;width:fit-content}
 /* S3: smällskärmen. Spelvyn byter skepnad: PANG!, vem det gällde, det avbrutna tecknet i slinga och allas liv. */
 body.smallt{background-color:var(--korall)}
 #spelvy.smallt{text-align:center}
-#spelvy.smallt :is(.pill,#poang-liv,#bomb-rad,.rad,.forlopp),#spelvy.smallt>:is(.hjalprad,#svar,#udda-rad,#niva-rad){display:none}
+#spelvy.smallt :is(.pill,#poang-liv,#bomb-rad,.rad,.forlopp),#spelvy.smallt>:is(.hjalprad,#uppgift,#svar,#udda-rad,#niva-rad){display:none}
 #spelvy.smallt #poang{position:absolute;top:var(--s-3);right:var(--s-4);z-index:2;margin:0;padding:0;border:0;background:none;box-shadow:none}
 .pang{position:relative;display:grid;place-items:center;width:min(15rem,70vw);margin:0 auto -.4rem}
 .pang svg{grid-area:1/1;width:100%;height:auto;display:block}
@@ -130,6 +136,7 @@ body.smallt{background-color:var(--korall)}
 /* L5: tecken att öva på slutskärmen. */
 /* U25: länkar under resultatet. */
 .slutlankar{margin:var(--s-4) 0 0;text-align:center}
+.slutlankar{display:flex;flex-wrap:wrap;justify-content:center;column-gap:var(--s-5)}
 .slutlankar a{display:inline-flex;align-items:center;min-height:44px;color:var(--text);font-weight:700}
 #attova{margin-top:var(--s-4);text-align:center}
 #attova h3{margin:0 0 var(--s-1);font-size:var(--t-2)}
@@ -344,6 +351,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <div id="rundnytt" class="rundnytt" hidden><h2 id="rundnr"></h2><p id="rundtext"></p></div>
     <div id="avatar" class="avatar" aria-hidden="true">?</div>
     <p id="passaText">Ge mobilen till …</p>
+    <p id="passa-sort" hidden></p>
     <!-- U1: det viktigaste om reglerna, bara före matchens första fråga. Bomben tickar inte än. -->
     <ul id="rundstart" class="rundstart" hidden></ul>
     <button id="redo" class="stor" type="button">Jag är … – visa tecknet</button>
@@ -379,7 +387,9 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <p id="utkast-rad" class="utkastrad" hidden><span class="utkastmarke">Utkast</span> <a id="lexlank" target="_blank" rel="noopener" hidden>Se tecknet i Svenskt teckenspråkslexikon</a><span class="sr">Maskinomvandlat och ogranskat.</span></p>
     </div>
     <!-- H3: Udda fågeln visar fyra tecken i följd, märkta A–D. -->
-    <p id="udda-rad" class="fragetext" hidden><span id="udda-fraga">Vilket tecken sticker ut?</span> <span id="udda-visar"></span></p>
+    <!-- U13: vad man ska göra i sorten. -->
+    <p id="uppgift" class="fragetext" hidden></p>
+    <p id="udda-rad" class="fragetext" hidden><span id="udda-fraga">Vilket tecken har en annan handform?</span> <span id="udda-visar"></span></p>
     <div class="hjalprad">
       <button id="seIgen" class="sekundar" type="button" aria-label="Se igen i halv fart. Rätt svar ger då 1 poäng." title="Se igen i halv fart. Rätt svar ger då 1 poäng.">Se igen · halv fart</button>
       <button id="frikort" class="sekundar" type="button" aria-label="Använd frikort, 1 kvar">Frikort (1)</button>
@@ -450,7 +460,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <a id="attova-plugga" class="knapp sekundar" href="./plugg.html#missade">Plugga de här</a>
     </section>
     <!-- U25: vägen till Tyck till efter en match. -->
-    <p class="slutlankar"><a href="./tycktill.html">Tyck till om spelet</a></p>
+    <p class="slutlankar"><a href="./tycktill.html">Tyck till om spelet</a><a href="./om.html#kurs">Vill du lära dig mer? Hitta en kurs</a></p>
   </div>
 </main>
 <!-- R10: blixten vid rätt och fel; texten är dold för skärmläsare (beskedet står i #aterkoppling). -->
@@ -487,7 +497,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 <div id="bombkant" class="bombkant" aria-hidden="true"></div>
 <!-- Källor, licens, Om din data, testsidan och versionen står på om.html, så att startskärmen hålls kort. -->
 <footer class="sidfot">
-  <p>Svenskt teckenspråk (STS). Tecknen är ogranskade utkast. <a href="./om.html#kallor">Källor och din data</a></p>
+  <p>Svenskt teckenspråk (STS), inte TAKK. Tecknen är ogranskade utkast. <a href="./om.html#kallor">Källor och din data</a></p>
+  <p>Spelet ersätter inte en kurs. <a href="./om.html#kurs">Så hittar du en kurs</a></p>
   <!-- M6: synlig länk till sidan Om, längst ner på startskärmen. -->
   <nav class="om-lank" aria-label="Mer om projektet">
     <a href="./personer.html">Möt tecknarna</a>
@@ -964,6 +975,7 @@ function starta() {
   function ritasTecken(f) {
     return f.udda ? f.alternativ[Math.min(uddaVisar, f.alternativ.length - 1)] : f.tecken;
   }
+  const uddaText = (f) => (f.udda.egenskap === 'läge' ? 'ett annat läge' : `en annan ${f.udda.egenskap}`);
   function visaUddaVisar() {
     $('udda-visar').textContent = `Nu visas ${BOKSTAVER[uddaVisar]} (${uddaVisar + 1} av 4)`;
   }
@@ -1279,7 +1291,9 @@ function starta() {
     $('poang-namn').textContent = sp.namn;
     $('poang-tal').textContent = `${sp.poang} p`;
     $('poang-fraga').textContent = spel.bomb ? `Runda ${S.rundNr(spel)}, fråga ${spel.runda}` : `Fråga ${spel.runda} av ${spel.totalt}`; // S4
-    $('poang-niva').textContent = spel.niva !== null ? `Nivå ${spel.niva}` : '';
+    // U9: spelarens val med ord. Siffran hör till tecknets nivå i omfånget och visas inte för spelaren.
+    $('poang-niva').textContent = sp.grupp || '';
+    if (sp.grupp) { const d = document.createElement('span'); d.className = 'sr'; d.textContent = 'Nivå '; $('poang-niva').prepend(d); }
     $('poang-stapel').style.setProperty('--andel', String(spel.totalt ? spel.runda / spel.totalt : 0));
     // G1: liven som symbol plus text, inte bara färg. Stubinen är dold (synlig puls hör till G2).
     const liv = S.livText(sp);
@@ -1319,7 +1333,7 @@ function starta() {
     const rader = [];
     if (visa) {
       const info = matchSorter.length === 1 && sortId !== 'vanlig' ? sortInfo(sortId) : null;
-      if (matchSorter.length > 1) rader.push(`Ni blandar ${matchSorter.length} sorter. Ovanför tecknaren står vilken det är.`);
+      if (matchSorter.length > 1) rader.push(`Ni blandar ${matchSorter.length} sorter. Här står vilken som kommer.`);
       else rader.push(info ? `${info.namn}: ${info.beskrivning}` : 'Titta på tecknet och välj rätt ord bland fyra.');
       if (spel.bomb) {
         rader.push(`En bomb tickar medan ni svarar. Ni har ${spel.liv} liv var, och den som har mobilen när den smäller förlorar ett.`);
@@ -1374,6 +1388,7 @@ function starta() {
       if (!text) { visaSlut(); return; }
       $('avatar').textContent = '!';
       $('passaText').textContent = 'Spelet är slut';
+      $('passa-sort').hidden = true;
       $('redo').textContent = 'Se resultat';
       redoAtgard = visaSlut;
       visaVy('passa');
@@ -1388,7 +1403,11 @@ function starta() {
     if (spel.spelare.length >= 2 || text) {
       $('avatar').textContent = (String(nasta).trim()[0] || '?').toUpperCase();
       $('passaText').textContent = spel.spelare.length >= 2 ? `Ge mobilen till ${nasta}` : 'Redo för nästa tecken?';
-      $('redo').textContent = `Jag är ${nasta} – visa tecknet`;
+      $('redo').textContent = `Jag är ${nasta} – visa ${sortInfo(sortId) ? sortInfo(sortId).visa : 'tecknet'}`; // U13
+      // U13: med flera sorter står det vilken som kommer, medan bomben står still.
+      const nastaSort = matchSorter.length > 1 ? sortInfo(sortId) : null;
+      $('passa-sort').textContent = nastaSort ? `${nastaSort.namn}: ${nastaSort.kort}` : '';
+      $('passa-sort').hidden = !nastaSort;
       redoAtgard = nyRunda;
       visaVy('passa');
       popaTurkort(); // R10: turkortet poppar in
@@ -1552,7 +1571,8 @@ function starta() {
   // H8: en meningsrunda har ingen nivå eller lexikonlänk för ett enskilt tecken.
   function visaNivaOchLank(f) {
     if (f.vadsager || f.pussla || f.fragaellerinte || f.svaraitecken || f.bokstavera || f.hurmanga) return; // H9, H10
-    $('niva-rad').textContent = S.nivaText(omfang, f.tecken);
+    const amne = S.nivaForTecken(omfang, f.tecken);
+    $('niva-rad').textContent = amne ? `Ämne: ${amne.kategori}` : ''; // U9
     // F4: länk till lexikonet (ny flik, ingen film bäddas in).
     const lank = S.arUtkast(granskning, f.tecken) ? S.lexikonLank(recept[f.tecken].lex) : null;
     if (lank) { $('lexlank').href = lank; $('lexlank').hidden = false; }
@@ -1647,7 +1667,12 @@ function starta() {
       && (sortId !== 'pussla' || f.pussla) && (sortId !== 'fragaellerinte' || f.fragaellerinte)
       && (sortId !== 'svaraitecken' || f.svaraitecken) && (sortId !== 'bokstavera' || f.bokstavera) && (sortId !== 'hurmanga' || f.hurmanga) && (sortId !== 'baramunnen' || f.baraMunnen) ? sortInfo(sortId) : null;
     const sortNamn = info ? info.namn : '';
-    $('poang-sort').textContent = sortNamn ? `Sort: ${sortNamn}` : '';
+    $('poang-sort').textContent = sortNamn;
+    // U13: uppgiften står under tecknaren. Udda fågeln har en egen rad.
+    const uppgift = f.udda ? '' : info ? info.uppgift : matchSorter.length > 1 && sortInfo('vanlig') ? sortInfo('vanlig').uppgift : '';
+    $('uppgift').textContent = uppgift;
+    $('uppgift').hidden = !uppgift;
+    if (f.udda) $('udda-fraga').textContent = `Vilket tecken har ${uddaText(f)}?`;
     $('poang-sort').hidden = !sortNamn;
     uddaVisar = 0;
     $('udda-rad').hidden = !f.udda;
@@ -1909,7 +1934,7 @@ function starta() {
     else if (f && f.udda) {
       // H3: beskedet säger vilken bokstav som var udda och vad som skilde den från de andra.
       const bokstav = BOKSTAVER[f.alternativ.indexOf(res.facit)];
-      const varfor = `annan ${f.udda.egenskap} än de andra`;
+      const varfor = `${uddaText(f)} än de andra`;
       a.textContent = res.ratt ? `Rätt! ${bokstav} har ${varfor}. +${res.poang} p`
         : `Fel, det udda var ${bokstav} («${recept[res.facit].ord || res.facit}»), som har ${varfor}`;
       for (const b of $('svar').children) {

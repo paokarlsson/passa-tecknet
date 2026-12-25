@@ -65,6 +65,10 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | S6 (delvis) | Under facit står Gör tecknet tillsammans!, så att alla är med. När flera sorter är valda väljer den som förlorade rundan om nästa runda ska vara en viss sort eller blandad. Slumpad mottagare och ett lugnt läge är ägarens val. |
 | L5 | Ett tecken som blev fel, hoppades över eller avbröts av bomben kommer tillbaka till samma spelare två egna frågor senare, högst två gånger. Slutskärmen har rutan Tecken att öva, och Plugga de här går rakt in i en omgång med dem. Annars kommer de först nästa gång man öppnar Pluggkort. |
 | L6 | Varje tecken har ett kort som båda hållen flyttar. Ett missat kort kommer igen efter tre andra, ett nytt en gång till efter fyra, och högst fem tecken är under inlärning samtidigt. Öva ändå flyttar inte upp något. Med en omgång om dagen kommer alla 215 tecken med på omkring 55 dagar (förr 150) om allt blir rätt, och 100 dagar vid 90 % rätt. |
+| U9 | Toppraden visar spelarens val med ord, till exempel Medel. Efter svaret visas tecknets ämne utan siffra. |
+| U13 | Uppgiften står under tecknaren i varje sort. Överlämningsknappen säger tecknet, meningen, ordet eller vad som kommer, och med flera sorter står det vilken sort det blir. |
+| U15 | Om-sidan listar allt som sparas, säger var tidsgränsen finns och medger att det inte finns någon kontaktadress än. Ägaren behöver välja en. |
+| L13 | Startsidan säger STS, inte TAKK, och att spelet inte ersätter en kurs. Startsidan och slutskärmen länkar till Så hittar du en kurs på Om-sidan. |
 | L7 | Under facit står Gör tecknet tillsammans! (S6). I Pluggkort spelas tecknet igen efter ett fel, med uppmaningen att göra det själv. Om-sidan och konceptet säger att appen övar att känna igen tecken, inte att göra dem. Inget nytt läge. |
 | L8 (delvis) | Schemat förklaras i tre korta meningar på startsidan, och efter varje svar står när kortet kommer igen. Någon bild av framstegen över tid finns inte. |
 | U18 (delvis) | Räknaren visar "Kort 5 · 3 rätt · 1 fel". Sammanfattningen efter omgången återstår. |
