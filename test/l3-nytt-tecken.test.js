@@ -127,17 +127,14 @@ test('L3: första kortet visar tecknet och ordet, utan svarsknappar, och kommer 
   await slut(sida);
 });
 
-test('L3: tecknet går i slinga tills man pausar, och med minskad rörelse spelas det en gång', async (t) => {
+test('L3: tecknet går i slinga utan knapp, och med minskad rörelse spelas det en gång', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await oppna();
-  if (!(await sida.isVisible('#seigen'))) { await slut(sida); return t.skip('WebGL saknas, figuren visas inte'); }
-  assert.strictEqual(await sida.getAttribute('#seigen', 'aria-label'), 'Pausa');
-  await sida.click('#seigen');
-  assert.strictEqual(await sida.getAttribute('#seigen', 'aria-label'), 'Spela');
-  await sida.click('#seigen');
-  assert.strictEqual(await sida.getAttribute('#seigen', 'aria-label'), 'Pausa');
+  if (!(await sida.isVisible('#prickar'))) { await slut(sida); return t.skip('WebGL saknas, figuren visas inte'); }
+  assert.ok(await sida.isHidden('#seigen'), 'ingen knapp när tecknet går i slinga');
   await slut(sida);
   const lugn = await oppna({ reducedMotion: 'reduce' });
+  assert.ok(await lugn.isVisible('#seigen'));
   assert.strictEqual(await lugn.getAttribute('#seigen', 'aria-label'), 'Visa tecknet igen');
   await slut(lugn);
 });
