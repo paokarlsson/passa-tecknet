@@ -925,7 +925,9 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
         }
       }
       $('kortord').hidden = false;
-      $('kortinstruktion').textContent = svar.ratt ? 'Rätt!' : `Fel, rätt svar är ${ord}.`;
+      // L7: efter ett fel spelas tecknet igen, så att man kan göra det själv medan man ser det.
+      $('kortinstruktion').textContent = svar.ratt ? 'Rätt!' : `Fel, rätt svar är ${ord}. Gör tecknet själv.`;
+      if (!svar.ratt) spela(aktuellt.id);
       bokfor(svar.bedomning === 'kunde');
       $('nastakort').hidden = false;
       $('nastakort').focus();

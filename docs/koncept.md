@@ -21,6 +21,8 @@ Lär dig rätt liten del av tecknen och klara vardagsmötet.
   vardagsmöte, inte att följa ett samtal i full fart.
 - Den som formar tecknet med egna händer minns det bättre, och nybörjare har
   lättast för ikoniska tecken.
+- Appen övar i dag bara att känna igen tecken. Att göra dem själv uppmuntras när facit visas
+  (Gör tecknet tillsammans!), men appen rättar det inte (analysens L7).
 
 ## Material och källor
 
