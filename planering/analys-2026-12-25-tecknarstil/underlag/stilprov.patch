@@ -1,0 +1,235 @@
+diff --git a/motor/rita/grund.js b/motor/rita/grund.js
+index 7c35ba5..cc47ea2 100644
+--- a/motor/rita/grund.js
++++ b/motor/rita/grund.js
+@@ -3,20 +3,38 @@
+ import * as THREE from './three.js';
+ import { V } from '../engine.js';
+ 
+-export const KONTURFARG = '#2a2136';
++/* PROV: stilen väljs i adressen, ?stil=bild (som förlagan) eller ?stil=bland. Utan stil ritas som i dag. */
++const STILAR = {
++  bild: { farg: '#0b0a0e', kontur: 0.0088, hand: 0.0078, trappa: [176, 232, 255, 255], kant: 0.22, tvaton: false, naglar: false, mun: 1.45, kind: 0 },
++  bland: { farg: '#120e1a', kontur: 0.0068, hand: 0.0042, trappa: [160, 222, 255, 255], kant: 0.2, tvaton: true, naglar: true, mun: 1.35, kind: 0.5 },
++};
++export const STIL = STILAR[new URLSearchParams(globalThis.location ? location.search : '').get('stil')] || null;
++export const KONTURFARG = STIL ? STIL.farg : '#2a2136';
+ /** Konturens tjocklek i meter, för kroppen och för händerna. */
+-export const KONTUR = 0.0042, KONTUR_HAND = 0.0027;
++export const KONTUR = STIL ? STIL.kontur : 0.0042, KONTUR_HAND = STIL ? STIL.hand : 0.0027;
+ 
+ // ------------------------------------------------------------------ material
+ function trappa() {                       // ljussteg för tecknad skuggning
+-  const tex = new THREE.DataTexture(new Uint8Array([150, 208, 255, 255]), 4, 1, THREE.RedFormat);
++  const tex = new THREE.DataTexture(new Uint8Array(STIL ? STIL.trappa : [150, 208, 255, 255]), 4, 1, THREE.RedFormat);
+   tex.minFilter = tex.magFilter = THREE.NearestFilter;
+   tex.needsUpdate = true;
+   return tex;
+ }
+ const steg = trappa();
+ /** Tecknad skuggning i färgen farg. extra är fler materialval, till exempel { side }. */
+-export const toon = (farg, extra) => new THREE.MeshToonMaterial(Object.assign({ color: farg, gradientMap: steg }, extra));
++export const toon = (farg, extra) => ljuskant(new THREE.MeshToonMaterial(Object.assign({ color: farg, gradientMap: steg }, extra)));
++/** PROV: en smal ljus kant längs formens övre vänstra sida, som i förlagan. */
++function ljuskant(m) {
++  if (!STIL) return m;
++  m.onBeforeCompile = (s) => {
++    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
++      float kantN = 1.0 - abs(dot(normal, normalize(vViewPosition)));
++      float kantL = dot(normal, normalize(vec3(-0.8, 0.6, 0.0)));
++      outgoingLight += (diffuseColor.rgb * 0.6 + 0.12) * ${STIL.kant.toFixed(2)} * smoothstep(0.42, 0.5, kantN) * smoothstep(0.42, 0.5, kantL);
++      #include <opaque_fragment>`);
++  };
++  return m;
++}
+ /* Mönstren som en ruta på 32 x 32 punkter som upprepas: är punkten (x, y) i mönstrets färg?
+  * matt är rutans sida i meter på tyget. */
+ const RUTA = 32;
+@@ -53,7 +71,7 @@ export function medMonster(obj) {
+   return obj;
+ }
+ /** Tecknad skuggning där färgen ligger i hörnen (tvåfärgad hud). */
+-export const toonVertex = () => new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: steg, vertexColors: true });
++export const toonVertex = () => ljuskant(new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: steg, vertexColors: true }));
+ /** En platt färg utan skuggning. */
+ export const plan = (farg) => new THREE.MeshBasicMaterial({ color: farg });
+ 
+diff --git a/motor/rita/hand.js b/motor/rita/hand.js
+index cf971b0..cccc907 100644
+--- a/motor/rita/hand.js
++++ b/motor/rita/hand.js
+@@ -1,7 +1,7 @@
+ /* Armen och handen: bygget av delarna och hur de ställs efter en pose. */
+ import * as THREE from './three.js';
+ import { V, HAND, handGeom, armbage, kroppAxel } from '../engine.js';
+-import { KONTUR, KONTUR_HAND, toon, tygMaterial, medMonster, toonVertex, klot, ladaGeo, del, kapsel, stall, skuggad } from './grund.js';
++import { STIL, KONTURFARG, plan, KONTUR, KONTUR_HAND, toon, tygMaterial, medMonster, toonVertex, klot, ladaGeo, del, kapsel, stall, skuggad } from './grund.js';
+ 
+ /** Så böjt (grundled + mellanled, i radianer) ett finger ska vara för att räknas som knutet. */
+ const KNUTET = 2.4;
+@@ -10,7 +10,7 @@ const VECK_L = 0.03;   // längden på vecket mellan tumme och pekfinger, i mete
+ /** En arm med hand för utseendet L: { grupp, flata, finger, tum, veck, handled, overarm, underarm, … }. */
+ export function byggArm(L) {
+   const figur = L.figur, S = figur.handskala, F = L.farg, K = L.kropp;
+-  const ton = [new THREE.Color(F.hud), new THREE.Color(F.hudLjus)];
++  const ton = [new THREE.Color(F.hud), new THREE.Color(STIL && !STIL.tvaton ? F.hud : F.hudLjus)];
+   const hud = toonVertex(), nagelMat = toon(F.nagel);
+   const h = { grupp: new THREE.Group(), finger: [], fyll: [], tum: [] };
+   // handflatan: smalare mot handleden
+@@ -21,7 +21,13 @@ export function byggArm(L) {
+   };
+   h.flata = del(ladaGeo([hx, hy, hz], r, forma(0), ton), hud, ladaGeo([hx, hy, hz], r, forma(KONTUR_HAND)));
+   h.grupp.add(h.flata);
+-  const nagel = (d, L3, r1) => {                            // nagel på ryggsidan
++  if (STIL) {                                               // PROV: livslinjen i handflatan
++    const kurva = new THREE.QuadraticBezierCurve3(new THREE.Vector3(hx * 0.62, hy * 1.2, 0), new THREE.Vector3(hx * 0.02, hy * 1.15, 0), new THREE.Vector3(-hx * 0.02, hy * 0.45, 0));
++    const linje = new THREE.Mesh(new THREE.TubeGeometry(kurva, 14, 0.0013, 6), plan(F.hudSkugga));
++    linje.position.z = hz * 1.06; h.flata.add(linje);
++  }
++  const nagel = (d, L3, r1) => {
++    if (STIL && !STIL.naglar) return;                            // nagel på ryggsidan
+     const n = new THREE.Mesh(klot, nagelMat);
+     n.scale.set(r1 * 0.78, L3 * 0.36, r1 * 0.32); n.position.set(0, L3 * 0.66, -r1 * 0.76); d.add(n);
+   };
+@@ -54,6 +60,7 @@ export function byggArm(L) {
+   for (const d of [h.overarm, h.underarm]) medMonster(d);
+   h.grupp.add(h.overarm, h.underarm, h.handled, h.veck);
+   if (kort) { h.arm = medMonster(kapsel(0.061 * a, 0.055 * a, figur.overarm * 0.46, tyg, KONTUR)); h.grupp.add(h.arm); }
++  else if (STIL) { h.mansch = del(new THREE.CylinderGeometry(0.0425 * a, 0.0435 * a, 0.04, 28), toon(F.overdelDetalj), new THREE.CylinderGeometry(0.0425 * a + KONTUR, 0.0435 * a + KONTUR, 0.04 + 2 * KONTUR, 28)); h.grupp.add(h.mansch); }
+   else { h.mansch = kapsel(0.0385 * a, 0.0385 * a, 0.012, toon(F.overdelDetalj), KONTUR); h.grupp.add(h.mansch); }
+   return h;
+ }
+diff --git a/motor/rita/huvud.js b/motor/rita/huvud.js
+index 34a30f7..18d679a 100644
+--- a/motor/rita/huvud.js
++++ b/motor/rita/huvud.js
+@@ -1,6 +1,6 @@
+ /* Huvudet och ansiktet: bygget, och hur ögon, bryn, huvud och mun ställs för en bildruta. */
+ import * as THREE from './three.js';
+-import { KONTUR, KONTURFARG, toon, plan, konturMat, klot, kapselGeo, klotDel, boll, mellan, skuggad } from './grund.js';
++import { STIL, KONTUR, KONTURFARG, toon, plan, konturMat, klot, kapselGeo, klotDel, boll, mellan, skuggad } from './grund.js';
+ import { byggHar, byggHuvudbonad } from './har.js';
+ import { MUN, ritaMun } from './mun.js';
+ 
+@@ -29,17 +29,18 @@ export function byggHuvud(L) {
+ 
+   const taktHar = ['page', 'långt', 'afro', 'lockigt'].includes(P.har) || P.huvudbonad === 'sjal';
+   for (const s of [-1, 1]) {
+-    if (!taktHar) { const ora = boll([0.013, 0.025, 0.014], toon(F.hudSkugga), KONTUR); ora.position.set(s * R[0] * 0.99 * bredd(0), -0.004, -0.012); hv.add(ora); }
+-    const ex = s * 0.034, ey = 0.013, og = A.oga;
+-    const oga = new THREE.Group(); oga.position.set(ex, ey, pa(ex, ey) - 0.001);
+-    const vita = new THREE.Mesh(klot, plan('#fffdf8')); vita.scale.set(0.0118 * og, 0.0142 * og, 0.004);
+-    const rand = new THREE.Mesh(klot, plan(KONTURFARG)); rand.scale.set(0.0132 * og, 0.0156 * og, 0.0032);
+-    const pupill = new THREE.Mesh(klot, plan(KONTURFARG)); pupill.scale.set(0.0078 * og, 0.0102 * og, 0.003); pupill.position.z = 0.0026;
++    if (!taktHar) { const ora = boll(STIL ? [0.019, 0.029, 0.013] : [0.013, 0.025, 0.014], toon(STIL ? F.hud : F.hudSkugga), KONTUR); ora.position.set(s * R[0] * (STIL ? 1.03 : 0.99) * bredd(0), STIL ? -0.012 : -0.004, -0.012); hv.add(ora);
++      if (STIL) { const inre = new THREE.Mesh(klot, toon(F.hudSkugga)); inre.scale.set(0.0095, 0.018, 0.004); inre.position.set(s * R[0] * 1.07 * bredd(0), -0.012, 0); hv.add(inre); } }
++    const ex = s * (STIL ? 0.037 : 0.034), ey = STIL ? 0.009 : 0.013, og = A.oga * (STIL ? 1.14 : 1);
++    const oga = new THREE.Group(); oga.position.set(ex, ey, pa(ex, ey) + (STIL ? 0.0006 : -0.001)); if (STIL) oga.rotation.y = s * 0.36;
++    const vita = new THREE.Mesh(klot, plan('#fffdf8')); vita.scale.set((STIL ? 0.0142 : 0.0118) * og, 0.0142 * og, 0.004);
++    const rand = new THREE.Mesh(klot, plan(KONTURFARG)); rand.scale.set((STIL ? 0.0148 : 0.0132) * og, (STIL ? 0.0147 : 0.0156) * og, 0.0032); if (STIL) rand.position.y = 0.0012;
++    const pupill = new THREE.Mesh(klot, plan(KONTURFARG)); pupill.scale.set((STIL ? 0.0086 : 0.0078) * og, (STIL ? 0.0096 : 0.0102) * og, 0.003); pupill.position.z = 0.0026;
+     const blank = new THREE.Mesh(klot, plan('#ffffff')); blank.scale.set(0.0024, 0.0028, 0.0015); blank.position.set(-0.0026, 0.004, 0.0052);
+     oga.add(rand, vita, pupill, blank);
+     pupill.userData.bas = { x: pupill.position.x, y: pupill.position.y }; blank.userData.bas = { x: blank.position.x, y: blank.position.y };
+     hv.add(oga); ansikte.ogon.push([oga, blank, pupill]);
+-    const bryn = new THREE.Mesh(kapselGeo(A.brynR * 1.06, A.brynR * 0.86, 0.026), plan(F.bryn));
++    const bryn = new THREE.Mesh(STIL ? brynbage(A.brynR * 1.35, 0.032, s) : kapselGeo(A.brynR * 1.06, A.brynR * 0.86, 0.026), plan(F.bryn));
+     bryn.position.set(s * 0.022, ey + 0.027 * (0.9 + 0.1 * og), pa(s * 0.034, ey + 0.03) + 0.001);
+     bryn.rotation.z = s * -(Math.PI / 2 + 0.03);
+     bryn.userData.y0 = bryn.position.y;
+@@ -47,12 +48,15 @@ export function byggHuvud(L) {
+     hv.add(bryn); ansikte.bryn.push(bryn);
+     const kx = s * 0.057, ky = -0.03, kz = pa(kx, ky);
+     const ut = new THREE.Vector3(kx / R[0] ** 2, ky / R[1] ** 2, kz / R[2] ** 2).normalize();
+-    const kind = new THREE.Mesh(new THREE.CircleGeometry(0.0155, 20), new THREE.MeshBasicMaterial({ color: F.kind, transparent: true, opacity: A.kind, depthWrite: false }));
++    const kind = new THREE.Mesh(new THREE.CircleGeometry(0.0155, 20), new THREE.MeshBasicMaterial({ color: F.kind, transparent: true, opacity: A.kind * (STIL ? STIL.kind : 1), depthWrite: false }));
+     kind.position.set(kx, ky, kz).addScaledVector(ut, 0.0016);
+     kind.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), ut);
+     hv.add(kind);
+   }
+-  const nasa = new THREE.Mesh(klot, toon(F.hudSkugga)); nasa.scale.set(0.0105, 0.012, 0.012); nasa.position.set(0, -0.016, pa(0, -0.016) - 0.001);
++  if (STIL) {                                                // PROV: näsan i hudfärg med en linje under
++    const linje = new THREE.Mesh(klot, plan(KONTURFARG)); linje.scale.set(0.0142, 0.0108, 0.009); linje.position.set(0, -0.0208, pa(0, -0.02) - 0.001); hv.add(linje);
++  }
++  const nasa = new THREE.Mesh(klot, toon(STIL ? F.hud : F.hudSkugga)); nasa.scale.set(STIL ? 0.0128 : 0.0105, 0.012, 0.012); nasa.position.set(0, -0.016, pa(0, -0.016) - 0.001);
+   hv.add(nasa);
+ 
+   // fasta ansiktsdetaljer på en duk över ansiktet
+@@ -75,7 +79,7 @@ export function byggHuvud(L) {
+   hinna.scale.set(R[0] * 1.007, R[1] * 1.007, R[2] * 1.007);
+   hinna.renderOrder = 2;
+   hv.add(hinna);
+-  ansikte.mun = { ctx: duk.getContext('2d'), tex, nyckel: '', farg: { linje: F.mun, lapp: F.lapp } };
++  ansikte.mun = { ctx: duk.getContext('2d'), tex, nyckel: '', farg: { linje: STIL ? KONTURFARG : F.mun, lapp: F.lapp, tjock: STIL ? STIL.mun : 1 } };
+ 
+   if (A.glasogon) {
+     const mat = toon(F.glas), z = pa(0.035, 0.013) + 0.013;
+@@ -91,6 +95,13 @@ export function byggHuvud(L) {
+   return { grupp: hv, ansikte };
+ }
+ 
++/** PROV: ett tjockare, välvt ögonbryn för sidan s. */
++function brynbage(r, len, s) {
++  const g = kapselGeo(r, r * 0.8, len), p = g.attributes.position;
++  for (let i = 0; i < p.count; i++) { const u = Math.max(0, Math.min(1, p.getY(i) / len)); p.setX(i, p.getX(i) - s * 0.05 * u * (1 - u) + s * 0.001 * u); }
++  return g;
++}
++
+ /** Rynkor, ögonfransar och skägg. Ritas en gång per utseende. */
+ function ritaDetaljer(c, L, bredd) {
+   const R = L.figur.huvudR, A = L.ansikte, F = L.farg;
+diff --git a/motor/rita/kropp.js b/motor/rita/kropp.js
+index 67d08b9..eae504d 100644
+--- a/motor/rita/kropp.js
++++ b/motor/rita/kropp.js
+@@ -1,7 +1,7 @@
+ /* Bålen, benen, skorna och rullstolen, och hur överkroppen lutas och vrids. */
+ import * as THREE from './three.js';
+ import { V, KROPP_HOFT } from '../engine.js';
+-import { KONTUR, KONTURFARG, toon, tygMaterial, medMonster, del, kapsel, boll, lada, ladaGeo, mellan } from './grund.js';
++import { STIL, KONTUR, KONTURFARG, toon, tygMaterial, medMonster, del, kapsel, boll, lada, ladaGeo, mellan } from './grund.js';
+ 
+ /**
+  * Kroppen för utseendet L: { grupp, ov, golv, rullstol }. ov är överkroppen (bål, hals, kragar,
+@@ -35,13 +35,13 @@ export function byggKropp(L) {
+   const yta = (x, y) => mitt[2] + formaB(0)([x, y - mitt[1], hb[2]])[2];       // bålens framsida i världen
+ 
+   const hals = kapsel(K.halsR + 0.001, K.halsR - 0.001, 0.11, toon(F.hudSkugga), KONTUR);
+-  hals.position.set(0, 0.2, -0.008);
++  hals.position.set(0, STIL ? 0.226 : 0.2, -0.008);
+   ov.add(hals);
+   const krage = (radie, tjock, y, mat) => {
+     const k = del(new THREE.TorusGeometry(radie, tjock, 10, 28), mat, new THREE.TorusGeometry(radie, tjock + KONTUR, 10, 28));
+     k.position.set(0, y, -0.006); k.rotation.x = Math.PI / 2 - 0.18; ov.add(k);
+   };
+-  if (P.overdel === 'tröja') krage(K.halsR + 0.01, 0.0135, 0.214, detalj);
++  if (P.overdel === 'tröja') krage(K.halsR + (STIL ? 0.02 : 0.01), STIL ? 0.0175 : 0.0135, STIL ? 0.196 : 0.214, detalj);
+   if (P.overdel === 't-shirt') krage(K.halsR + 0.017, 0.008, 0.207, detalj);
+   if (P.overdel === 'huvtröja') {
+     krage(K.halsR + 0.014, 0.017, 0.212, tyg);
+diff --git a/motor/rita/mun.js b/motor/rita/mun.js
+index 3b15201..9fe7c93 100644
+--- a/motor/rita/mun.js
++++ b/motor/rita/mun.js
+@@ -9,7 +9,7 @@ export function ritaMun(c, p, farg) {
+   c.setTransform(MUN.px, 0, 0, MUN.px, 0, 0);
+   c.clearRect(0, 0, B, H);
+   const cx = B / 2, y0 = H * MUN.mittY;
+-  const hw = 27 * p.b, oppen = 34 * p.o, lyft = 3 * p.le, lapp = 1.9 * p.lt;
++  const hw = 27 * p.b, oppen = 34 * p.o, lyft = 3 * p.le, lapp = 1.9 * p.lt * (farg.tjock || 1);
+   const yh = y0 - lyft;                                  // mungipornas höjd
+   c.lineCap = 'round'; c.lineJoin = 'round';
+   if (oppen < 1) {                                       // sluten mun: en linje
+diff --git a/motor/utseende.js b/motor/utseende.js
+index 6892746..e444b42 100644
+--- a/motor/utseende.js
++++ b/motor/utseende.js
+@@ -32,7 +32,7 @@ export const TYG = {
+ /** Två riktigt mörka tyger, för att personer med mörk hud ska kunna ha annat än svart: händerna når
+  * minst 2,6:1 mot dem också med hudton 4. De ligger utanför TYG och TROJTYG, så att slumpade
+  * tecknare med ett visst frö inte ändras. */
+-export const MORKTYG = { natt: '#17284f', plommon: '#451a3f', skog: '#0f3225' };
++export const MORKTYG = { natt: '#17284f', plommon: '#451a3f', skog: '#0f3225', petrol: '#0c5a62' };
+ /** Färgen för ett tygnamn i TYG eller MORKTYG, annars undefined. */
+ export const tygFarg = (namn) => TYG[namn] || MORKTYG[namn];
+ /** Tygfärger som får bli tröja (överdel) hos färdiga och slumpade tecknare: alla utom vitt. */
