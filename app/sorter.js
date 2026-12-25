@@ -339,7 +339,7 @@
   /**
    * Bokstavera: väljer ett ord som går att stava med handalfabetet (data/handalfabet.json) och
    * fyra alternativ med Bokstavera.skapaFraga. Returnerar {ord, bokstaver, alternativ, ratt} eller
-   * null när det inte går (alfabetet eller app/bokstavera.js saknas). Valfri lista (K8: de sex
+   * null när det inte går (alfabetet eller app/bokstavera.js saknas). Valfri lista (K8: de tio
    * personernas namn) ersätter ordlistan.
    */
   function bokstavera(alfabet, slump, lista) {

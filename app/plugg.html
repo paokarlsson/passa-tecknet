@@ -128,22 +128,6 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 /* K8: personens namn i hörnet vid figuren. Läses inte upp (aria-hidden), ingår inte i frågan. */
 .personnamn{position:absolute;top:var(--s-1);left:var(--s-1);padding:2px 8px;border-radius:var(--rund-liten);background:#ffffff;color:#1d2430;font-size:.85rem;font-weight:700;border:1px solid #c9d1da;pointer-events:none}
 .personnamn[hidden]{display:none}
-/* Storskärmen: hela figuren är en knapp som öppnar den, och #plugg-duk flyttas in i dialogen. Bara där går det att snurra. */
-#oppna-stor{z-index:1;position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;padding:var(--s-2);border:0;border-radius:var(--rund);background:transparent;color:#1d2430;cursor:zoom-in;touch-action:manipulation}
-#oppna-stor[hidden]{display:none}
-#oppna-stor span{font-size:1.5rem;line-height:1}
-#storskarm{box-sizing:border-box;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#ffffff;color:#1d2430;overflow:hidden}
-#storskarm[open]{display:flex;flex-direction:column}
-#storskarm-duk{flex:1 1 0;min-height:0;position:relative}
-#storskarm-duk #plugg-duk{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;margin:0;border:0;border-radius:0;cursor:grab;touch-action:none}
-#storskarm-duk #plugg-duk:active{cursor:grabbing}
-#storskarm-stang{z-index:2;position:absolute;top:calc(var(--s-3) + env(safe-area-inset-top,0px));right:var(--s-3);width:52px;height:52px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--black);background:#ffffff;color:var(--black);--kontur:var(--black);cursor:pointer}
-#storskarm-stang svg{width:26px;height:26px}
-#storskarm-rad{flex:0 0 auto;display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-3) calc(var(--s-2) + env(safe-area-inset-bottom,0px))}
-#storskarm-rad label{flex:0 0 auto;font-weight:700}
-#snurra{flex:1 1 auto;min-width:0;min-height:44px;margin:0}
-#storskarm-igen{flex:0 0 auto}
-#storskarm-igen[hidden]{display:none}
 /* K8: situationens rekvisita i dukens nedre vänstra hörn (ren dekor, som i spelet). */
 .rekvisita{position:absolute;left:var(--s-1);bottom:var(--s-1);display:block;width:44px;height:44px;pointer-events:none;animation:none;transition:none}
 .rekvisita svg{display:block;width:100%;height:100%}
@@ -171,11 +155,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 <main id="plugg">
   <a id="tillbaka-start" class="knapp tillbakapil" href="./" aria-label="Tillbaka till startskärmen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg></a>
   <header class="titelblock">
-    <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <rect x="6" y="14" width="34" height="34" rx="12" fill="var(--accent-ljus)" stroke="var(--accent)" stroke-width="2"/>
-      <rect x="22" y="8" width="36" height="36" rx="14" fill="var(--accent)" opacity=".9" transform="rotate(12 40 26)"/>
-      <circle cx="40" cy="26" r="5" fill="var(--accent-ljus)"/>
-    </svg>
+    <img class="emblem" src="ikoner/emblem.svg" width="144" height="120" alt="">
     <h1>Pluggkort</h1>
   </header>
   <!-- J3, U17: ett tal och en definition. Man kan ett tecken när grundkortet är i låda 2 eller högre. Uppdateras efter varje svar. -->
@@ -224,7 +204,6 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
         <canvas id="plugg-duk" role="img" aria-label="Tecknaren visar ett tecken"></canvas>
         <span class="personnamn" id="personnamn" aria-hidden="true" hidden></span>
         <span id="rekvisita" class="rekvisita" aria-hidden="true" hidden></span>
-        <button type="button" id="oppna-stor" hidden aria-label="Visa tecknet i storskärm" aria-haspopup="dialog" aria-controls="storskarm" title="Storskärm"><span aria-hidden="true">⤢</span></button>
         <button type="button" id="seigen" hidden aria-label="Visa tecknet igen" title="Visa tecknet igen"></button>
         <button type="button" id="prickar" hidden aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut"></button>
       </div>
@@ -274,16 +253,6 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
       </div>
     </div>
   </section>
-  <!-- Storskärmen: tecknet fyller skärmen och figuren går att snurra med fingret eller reglaget. -->
-  <dialog id="storskarm" aria-label="Tecknet i storskärm">
-    <div id="storskarm-duk"></div>
-    <button type="button" id="storskarm-stang" aria-label="Stäng storskärmen" title="Stäng"></button>
-    <div id="storskarm-rad">
-      <label for="snurra">Snurra</label>
-      <input type="range" id="snurra" min="-180" max="180" step="5" value="0">
-      <button type="button" class="sekundar" id="storskarm-igen" hidden>Se igen</button>
-    </div>
-  </dialog>
   <dialog id="feedbackDialog" aria-labelledby="feedback-rubrik">
     <form method="dialog" id="feedbackForm">
       <h2 id="feedback-rubrik">Tecknet ser fel ut</h2>
@@ -331,6 +300,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 <script src="./smart.js"></script>
 <script src="./plugg.js"></script>
 <script src="./ritpaus.js"></script>
+<script src="./storskarm.js"></script>
 <script type="module">
 // I2: tecknen visas som 3D-figur i kortet (samma motor som spelet i index.html).
 import { TeckenScen, TeckenRutnat } from '../motor/render3d.js';
@@ -367,13 +337,13 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     let rutnat = null; // I11: TeckenRutnat för ord-tecken, skapas första gången det behövs
     try { scen = new TeckenScen(duk, {}); } catch (e) { scen = null; duk.hidden = true; $('plugg-webgl').hidden = false; }
     // K3: tecknaren byts vid varje nytt kort, aldrig samma två gånger i rad.
-    // K8: tecknaren är en av de sex personerna (motor/personer.js), klädd efter kortets kategori.
+    // K8: tecknaren är en av de tio personerna (motor/personer.js). Bakgrunden följer kortets kategori.
     let forraTecknare = null;
     let kortKategori; // K8: kategorin för kortet som visas (sätts i visaKort)
     let kortTeckenId; // K8: tecken-id för kortet som visas (resa eller väder inom resa-vader)
     let rutPersoner = []; // I11: personen i varje ruta när kortet frågar Vem säger ordet?
     function bytTecknare() {
-      const namn = Pers.nastaInomSex(forraTecknare ? forraTecknare.id : null, Math.random);
+      const namn = Pers.nastaPerson(forraTecknare ? forraTecknare.id : null, Math.random);
       visaTecknare(Pers.personISituation(namn, kortKategori, kortTeckenId));
     }
     /** Sätter personen i den stora figuren, med namn, bakgrund och rekvisita. */
@@ -393,7 +363,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       // Måtten följer tecknaren, så tidslinjerna kompileras om för den nya figuren efter bytet.
       for (const k of Object.keys(tidslinjer)) delete tidslinjer[k];
     }
-    /** I11: fyra olika personer, en per ruta, klädda efter kortets kategori som den stora figuren. */
+    /** I11: fyra olika personer, en per ruta, var och en i sina egna kläder. */
     function valjRutPersoner() {
       rutPersoner = Pers.olikaPersoner(4, Math.random).map((namn) => Pers.personISituation(namn, kortKategori, kortTeckenId));
     }
@@ -416,8 +386,9 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     function visaPrickar() {
       $('prickar').hidden = !P.prickarSyns({ webgl: !!scen, visat: visatTecken, rutnat: !$('plugg-rutnat').hidden });
     }
-    const storskarm = $('storskarm');
-    let snurr = 0, bildforhallande = 1; // figurens vridning i grader, bara i storskärmen
+    const stor = scen ? window.Storskarm.skapa({
+      duk, rita: () => vackRitning(), igen: () => (slingar() ? null : () => $('seigen').click()),
+    }) : null;
     let vackRitning = () => {}; // L5: startar ritslingan igen (sätts när figuren finns)
     // L8: vänsterhänt och fart läses från och sparas med app/installningar.js.
     const Inst = window.Installningar;
@@ -443,7 +414,6 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       vackRitning(); // L5: nytt innehåll, slingan ritar igen
       uppspelningsFart = 1; // I11: Långsamt i förstoringen sätter LANGSAM_FART efter spela
       if (scen) duk.hidden = !id;
-      $('oppna-stor').hidden = !(scen && id);
       // F8: prickarna syns när figuren visar ett tecken, och (I11) även medan rutnätet visas.
       $('prickar').hidden = !(scen && id) && !P.prickarSyns({ webgl: !!scen, rutnat: !$('plugg-rutnat').hidden });
       $('seigen').hidden = !(scen && id) || slingar() || forstoradRuta >= 0; // förstoringen har en egen Se igen-knapp
@@ -454,8 +424,8 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     }
     if (scen) {
       new ResizeObserver(([e]) => {
-        const w = Math.round(e.contentRect.width), h = storskarm.open ? Math.round(e.contentRect.height) : w;
-        if (w > 0 && h > 0) { bildforhallande = w / h; scen.storlek(w, h); vackRitning(); } // L5: ny storlek ritas om en gång
+        const w = Math.round(e.contentRect.width), h = stor.hojd(e.contentRect);
+        if (w > 0) { scen.storlek(w, h); vackRitning(); } // L5: ny storlek ritas om en gång
       }).observe(duk);
       // L5: slingan begär inga bildrutor när sidan är dold, när inget tecken visas eller när tecknet har
       // spelats klart vid minskad rörelse
@@ -474,11 +444,10 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
           // L8: inställningens fart multiplicerar uppspelningstiden.
           tid = Math.min(slut, tid + dt * installningar.fart);
           if (slingar() && tid >= slut) { vila += dt; if (vila >= NYTT_VILA) { tid = 0; vila = 0; } }
-          // Kameran mäter på höjden. I en stående storskärm zoomas den ut så att bredden får plats.
-          const val = { zoom: 0.96 * Math.min(1, bildforhallande), vy: -snurr, huvudUndan: Kontroll.huvudUndan(recept[visatTecken]) };
+          const val = { zoom: 0.96, huvudUndan: Kontroll.huvudUndan(recept[visatTecken]) };
           // L8: vänsterhänt speglar med samma val.spegel (Tecken.speglaPose) som Spegeln-sorten.
           if (installningar.vansterhant) val.spegel = true;
-          scen.visa(tl, tid, val);
+          scen.visa(tl, tid, stor.val(val));
         }
         if (RP.behoverRita({ dold: document.hidden, slut, t: tl && slingar() ? 0 : tid })) requestAnimationFrame(slinga);
         else ritar = false;
@@ -1090,40 +1059,6 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     });
     $('sluta').addEventListener('click', sluta);
 
-    // --- Storskärmen: tryck på figuren. Där snurrar man figuren genom att dra i sidled eller med reglaget. ---
-    function vridTill(grader) {
-      snurr = grader > 180 ? grader - 360 : grader < -180 ? grader + 360 : grader; // hela varv när man drar
-      $('snurra').value = String(snurr);
-      vackRitning();
-    }
-    $('oppna-stor').addEventListener('click', () => {
-      if (!scen || !visatTecken || typeof storskarm.showModal !== 'function') return;
-      $('storskarm-duk').append(duk);
-      $('storskarm-igen').hidden = slingar();
-      storskarm.showModal();
-      vridTill(0);
-    });
-    $('storskarm-stang').addEventListener('click', () => storskarm.close());
-    storskarm.addEventListener('close', () => { // även Escape och telefonens bakåtknapp
-      $('tecknarram').prepend(duk);
-      vridTill(0);
-      $('oppna-stor').focus();
-    });
-    $('snurra').addEventListener('input', () => vridTill(Number($('snurra').value)));
-    $('storskarm-igen').addEventListener('click', () => $('seigen').click());
-    let dragX = null;
-    duk.addEventListener('pointerdown', (e) => {
-      if (!storskarm.open || !e.isPrimary) return;
-      dragX = e.clientX;
-      duk.setPointerCapture(e.pointerId);
-    });
-    duk.addEventListener('pointermove', (e) => {
-      if (dragX === null || !e.isPrimary) return;
-      vridTill(snurr + (e.clientX - dragX) * 0.6);
-      dragX = e.clientX;
-    });
-    for (const h of ['pointerup', 'pointercancel']) duk.addEventListener(h, () => { dragX = null; });
-
     // --- F8: tre prickar vid tecknaren -> 'Tecknet ser fel ut'. Sparas bara i webbläsaren. ---
     const FB = window.Feedback;
     const dialog = $('feedbackDialog');
@@ -1159,7 +1094,6 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     // R10: prickarna är meny-ikonen från ikoner.js (aria-hidden), knappen heter fortfarande Mer.
     if (window.Ikoner) $('prickar').innerHTML = window.Ikoner.svg('meny');
     if (window.Ikoner) $('seigen').innerHTML = window.Ikoner.svg('seIgen');
-    if (window.Ikoner) $('storskarm-stang').innerHTML = window.Ikoner.svg('stang');
     if (window.Ikoner) $('avbryt').innerHTML = window.Ikoner.svg('stang');
     $('prickar').addEventListener('click', () => oppnaFeedback(aktuellt));
     $('feedback-spara').addEventListener('click', () => {

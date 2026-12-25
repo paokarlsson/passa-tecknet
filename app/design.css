@@ -100,7 +100,8 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .rad{display:flex;gap:var(--s-2);margin:var(--s-2) 0}
 .rad > *{flex:1}
 .hint{color:var(--text-2);font-size:var(--t-1);margin:var(--s-2) 0 0}
-.emblem{display:block;width:4rem;height:4rem;margin:0 auto var(--s-2)}
+.emblem{display:block;width:9rem;height:7.5rem;margin:0 auto var(--s-2)}
+@media (max-height:640px){.emblem{width:6rem;height:5rem}}
 .titelblock{text-align:center;margin:var(--s-2) 0 var(--s-4)}
 .sidfot{font-size:var(--t-1);color:var(--text-2);text-align:center;border-top:3px dashed var(--kant)}
 .sidfot a{color:var(--text-2)}
@@ -293,3 +294,21 @@ label.kryss{display:flex;align-items:center;gap:var(--s-2);min-height:44px}
 /* M6: nivåvalet på spelarraden bryts i 320 px bredd i stället för att ge vågrät scroll (WCAG 1.4.10). */
 #namnlista .spelarniva{max-width:100%;min-width:0;flex-wrap:wrap}
 .topplista li.spelare.forst{border:3px solid var(--accent);border-left-width:.75rem;border-left-color:var(--accent);background:var(--accent-ljus)}
+
+/* Storskärmen (storskarm.js): figurens duk flyttas in i dialogen. Bara där går det att snurra. */
+#oppna-stor{z-index:1;position:absolute;right:var(--s-2);width:44px;height:44px;margin:-48px 0 0;padding:0;border:0;border-radius:var(--rund-liten);background:transparent;color:#1d2430;box-shadow:none;font-size:1.5rem;line-height:1;cursor:zoom-in;touch-action:manipulation}
+canvas[hidden]+#oppna-stor{display:none}
+canvas:has(+#oppna-stor){cursor:zoom-in}
+#storskarm{box-sizing:border-box;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#ffffff;color:#1d2430;overflow:hidden}
+#storskarm[open]{display:flex;flex-direction:column}
+#storskarm #storskarm-duk{flex:1 1 0;min-height:0;position:relative}
+#storskarm #storskarm-duk canvas{position:absolute;inset:0;width:100%;height:100%;min-width:0;aspect-ratio:auto;margin:0;border:0;border-radius:0;cursor:grab;touch-action:none}
+#storskarm #storskarm-duk canvas:active{cursor:grabbing}
+#storskarm-text{position:absolute;z-index:2;top:calc(var(--s-3) + env(safe-area-inset-top,0px));left:var(--s-3);margin:0;padding:var(--s-1) var(--s-2);border-radius:var(--rund-liten);background:#ffffff;font-weight:700}
+#storskarm-text[hidden],#storskarm-igen[hidden]{display:none}
+#storskarm-stang{z-index:2;position:absolute;top:calc(var(--s-3) + env(safe-area-inset-top,0px));right:var(--s-3);width:52px;height:52px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--black);background:#ffffff;color:var(--black);--kontur:var(--black);cursor:pointer}
+#storskarm-stang svg{width:26px;height:26px}
+#storskarm-rad{flex:0 0 auto;display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-3) calc(var(--s-2) + env(safe-area-inset-bottom,0px))}
+#storskarm-rad label{flex:0 0 auto;font-weight:700}
+#snurra{flex:1 1 auto;min-width:0;min-height:44px;margin:0}
+#storskarm-igen{flex:0 0 auto}
