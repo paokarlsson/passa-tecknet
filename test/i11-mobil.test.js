@@ -158,11 +158,13 @@ test('I11 mobil (390x844): svara med enbart Tab och Enter eller mellanslag', asy
       fokus: document.activeElement.id,
     }));
     assert.strictEqual(svar.ratt.length, 1, 'exakt en ruta är markerad som rätt');
-    assert.ok(/^(Rätt!|Fel, rätt svar är tecken [A-D]\.)$/.test(svar.text), `rätt eller fel visas: ${svar.text}`);
-    if (svar.ratt[0] === '1') { assert.strictEqual(svar.text, 'Rätt!'); assert.deepStrictEqual(svar.fel, []); }
+    // L8: efter rätt eller fel står när kortet kommer igen.
+    const [, besked] = /^(Rätt!|Fel, rätt svar är tecken [A-D]\.) Kortet kommer (?:snart igen|igen .+)\.$/.exec(svar.text) || [];
+    assert.ok(besked, `rätt eller fel visas: ${svar.text}`);
+    if (svar.ratt[0] === '1') { assert.strictEqual(besked, 'Rätt!'); assert.deepStrictEqual(svar.fel, []); }
     else {
       assert.deepStrictEqual(svar.fel, ['1']);
-      assert.strictEqual(svar.text, `Fel, rätt svar är tecken ${'ABCD'[Number(svar.ratt[0])]}.`);
+      assert.strictEqual(besked, `Fel, rätt svar är tecken ${'ABCD'[Number(svar.ratt[0])]}.`);
     }
     assert.ok(svar.nasta, 'Nästa visas');
     assert.strictEqual(svar.fokus, 'nastakort', 'fokus flyttas till Nästa');

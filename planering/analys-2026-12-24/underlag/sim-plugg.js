@@ -1,3 +1,5 @@
+// Kördes mot appen som den var 2026-12-24 (b9bdb3a). Schemat byggdes om 2026-12-25 (L6), så skriptet går inte att köra mot nyare versioner.
+// Samma mätning på det nya schemat finns i test/l6-schema.test.js.
 // Fortsättning: hur länge dröjer det tills alla 215 tecken har mötts som tecken → ord (fått grundkort)?
 const path = require('path');
 const ROT = path.join(__dirname, '..', '..', '..');

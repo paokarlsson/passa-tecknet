@@ -5,9 +5,8 @@
  * app/plugg.js). Inget konto och inget nätverk. Samma regel som Pluggkort.paTur
  * i app/kort.js: ett kort är på tur när nasta <= nu. Ett kort räknas bara om det
  * har ett id (text), en giltig låda (0–6) och en ändlig tid, som i tolkaSparat.
- * Bara tecknets grundkort räknas (id utan riktningssuffix '|ord-tecken'), eftersom
- * Pluggkorts kö byggs av grundkorten. Annars kunde startsidan visa kort på tur medan
- * Pluggkort säger att inget är på tur. Gamla '|teckna'-kort (Teckna själv, borttaget
+ * Varje tecken har ett kort (L6). Ett gammalt 'id|ord-tecken' räknas bara när tecknet saknar
+ * kort, precis som i tolkaSparat, så att startsidan och Pluggkort säger samma sak. Gamla '|teckna'-kort (Teckna själv, borttaget
  * i I10) ignoreras också, som i PluggSkarm.tolkaSparat, och räknas aldrig.
  *
  * antalPaTur(sparatText, nu) -> heltal >= 0. Trasig JSON, null eller inga kort ger 0.
@@ -18,15 +17,16 @@
 (function (root) {
   const NYCKEL = 'pluggkort-v1';
   const LADOR = [0, 1, 2, 3, 4, 5, 6];
-  const RIKTNINGSSUFFIX = /\|(ord-tecken|teckna)$/;
+  const GAMMALT_SUFFIX = /\|ord-tecken$/;
 
   function antalPaTur(sparatText, nu) {
     if (typeof sparatText !== 'string' || typeof nu !== 'number' || !Number.isFinite(nu)) return 0;
     let d = null;
     try { d = JSON.parse(sparatText); } catch (e) { return 0; }
     if (!d || !Array.isArray(d.lador)) return 0;
-    return d.lador.filter((k) => k && typeof k.id === 'string' && !RIKTNINGSSUFFIX.test(k.id) && LADOR.includes(k.lada)
-      && Number.isFinite(k.nasta) && k.nasta <= nu).length;
+    const kort = d.lador.filter((k) => k && typeof k.id === 'string' && !k.id.endsWith('|teckna') && LADOR.includes(k.lada) && Number.isFinite(k.nasta));
+    const har = new Set(kort.map((k) => k.id));
+    return kort.filter((k) => k.nasta <= nu && !(GAMMALT_SUFFIX.test(k.id) && har.has(k.id.replace(GAMMALT_SUFFIX, '')))).length;
   }
 
   function etikett(n) {

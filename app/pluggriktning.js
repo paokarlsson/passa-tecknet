@@ -7,8 +7,8 @@
  *   'ord-tecken'  kortet frågar vem som säger ordet och du väljer bland fyra personer med var sitt tecken.
  *   fraga(riktning, ord) -> frågan. I 'ord-tecken' står ordet i frågan: 'Vem säger ”hej”?'.
  *
- * Varje riktning har en egen låda i lådschemat (I1, app/kort.js). Därför sparas korten
- * under en kortnyckel per tecken och riktning:
+ * Båda riktningarna hör till samma kort i lådschemat (L6). Förr hade ord-tecken ett eget kort, och nycklarna
+ * nedan läser sådana gamla kort (PluggSkarm.tolkaSparat gör om dem):
  *   nyckel(id, 'tecken-ord') -> 'id'              (bakåtkompatibelt med sparade lådor)
  *   nyckel(id, 'ord-tecken') -> 'id|ord-tecken'
  *   tolkaNyckel(n)           -> { id, riktning }. Äldre nycklar utan riktning blir 'tecken-ord'.

@@ -81,7 +81,7 @@ test('Pluggkort (390x844): övningskortet är avskalat och krysset uppe till hö
       assert.ok(x.x > vy.x + vy.width - 80 && x.y + x.height <= fraga.y + 1, 'krysset ligger uppe till höger, ovanför frågan');
 
       await sida.click('#alternativ button');
-      assert.match(await sida.textContent('#kortinstruktion'), /^(Rätt!|Fel, rätt svar är .+\.)$/, 'svaret visas på raden');
+      assert.match(await sida.textContent('#kortinstruktion'), /^(Rätt!|Fel, rätt svar är .+\.) Kortet kommer (snart igen|igen .+)\.$/, 'svaret visas på raden');
       await sida.click('#nastakort');
     }
     assert.strictEqual(sett.size, 2, 'båda riktningarna provades');

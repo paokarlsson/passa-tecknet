@@ -146,7 +146,7 @@ test('U17: talet överst är summan av ämnenas tal, och de gamla orden är bort
   assert.strictEqual(tal.reduce((n, [a]) => n + a, 0), kan);
   assert.strictEqual(tal.reduce((n, [, a]) => n + a, 0), antalTecken);
   const paTur = lador.filter((k) => k.nasta <= nu).length;
-  assert.strictEqual(await sida.textContent('#borja-hint'), `Omgången har 20 kort: ${paTur} att repetera och ${20 - paTur} nya.`);
+  assert.strictEqual(await sida.textContent('#borja-hint'), `${paTur} kort att repetera, sedan nya tecken.`);
   assert.doesNotMatch(await sida.locator('#plugg').innerText(), /sitter|på tur/i);
 });
 
@@ -154,7 +154,8 @@ test('U16: valda ämnen styr omgången, och utan ämnen går den inte att starta
   if (skal) return t.skip(skal);
   const minst = medTecken.slice().sort((a, b) => a.tecken.length - b.tecken.length)[0];
   const sida = await oppna(t, 390, 844, { valda: [minst.id], lador: [] });
-  assert.strictEqual(await sida.textContent('#borja-hint'), `Omgången har ${minst.tecken.length} kort, alla nya.`);
+  assert.strictEqual(await sida.locator('.amnesrad input:checked').count(), 1);
+  assert.match(await sida.textContent('#borja-hint'), /^Nya tecken/);
   await sida.click(`#amnesnamn-${minst.id}`); // hela raden går att trycka på
   assert.ok(await sida.isDisabled('#borja'));
   assert.match(await sida.textContent('#borja-hint'), /Kryssa i minst ett ämne/);

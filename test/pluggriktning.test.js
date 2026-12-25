@@ -81,17 +81,15 @@ test('fyraAlternativ klarar listor med färre än 4 tecken och dubbletter', () =
   assert.ok(fyra.includes('z'));
 });
 
-test('lådorna hålls isär per riktning i lådschemat (I1)', () => {
+test('L6: ett gammalt kort för ord till tecken blir tecknets kort om det inte har något, annars gäller grundkortet', () => {
   const nu = Date.UTC(2026, 11, 20, 12);
-  let lador = [{ id: 'hund', lada: 3, nasta: nu + K.DAG_MS }]; // äldre sparat kort utan riktning
-  const ny = K.svara(K.nyttKort(R.nyckel('hund', 'ord-tecken'), nu), false, nu);
-  lador = P.uppdateraLador(lador, ny);
-  assert.strictEqual(lador.length, 2);
-  assert.strictEqual(lador.find((k) => k.id === 'hund').lada, 3);
-  assert.strictEqual(lador.find((k) => k.id === 'hund|ord-tecken').lada, 0);
-  // Det sparade överlever en tur genom lagringen.
-  const tillbaka = P.tolkaSparat(P.sparatTillText({ valda: [], lador }));
-  assert.strictEqual(tillbaka.lador.length, 2);
+  const lador = [
+    { id: 'hund|ord-tecken', lada: 0, nasta: nu }, { id: 'hund', lada: 3, nasta: nu + K.DAG_MS },
+    { id: 'katt|ord-tecken', lada: 4, nasta: nu + 2 * K.DAG_MS },
+  ];
+  const ut = P.tolkaSparat(JSON.stringify({ valda: [], lador })).lador;
+  assert.deepStrictEqual(ut, [{ id: 'hund', lada: 3, nasta: nu + K.DAG_MS }, { id: 'katt', lada: 4, nasta: nu + 2 * K.DAG_MS }]);
+  assert.deepStrictEqual(P.tolkaSparat(P.sparatTillText({ valda: [], lador: ut })).lador, ut);
 });
 
 test('fyraAlternativ tål slump utanför [0, 1) och utan slump, och ändrar inte indatalistan', () => {

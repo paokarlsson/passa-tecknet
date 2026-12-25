@@ -179,13 +179,13 @@ test('M6 Pluggkort (390x844): ett helt kort med enbart tangentbord, synligt foku
           ratt: document.querySelectorAll('#plugg-rutnat .rutmarke.ratt').length,
         }));
         assert.strictEqual(svar.ratt, 1, 'exakt en ruta är rätt');
-        assert.ok(/^(Rätt!|Fel, rätt svar är tecken [A-D]\.)$/.test(svar.text), `rätt eller fel visas: ${svar.text}`);
+        assert.ok(/^(Rätt!|Fel, rätt svar är tecken [A-D]\.) Kortet kommer .+\.$/.test(svar.text), `rätt eller fel visas: ${svar.text}`);
       } else {
         if (!menyProvad) { await provaMenyn(sida, 'Tab'); menyProvad = true; }
         await till(sida, '#alternativ button');
         await kb.press(kort % 2 ? ' ' : 'Enter');
         const text = await sida.textContent('#kortinstruktion');
-        assert.ok(/^(Rätt!|Fel, rätt svar är .+\.)$/.test(text), `rätt eller fel visas: ${text}`);
+        assert.ok(/^(Rätt!|Fel, rätt svar är .+\.) Kortet kommer .+\.$/.test(text), `rätt eller fel visas: ${text}`);
         assert.ok(await sida.isVisible('#kortord'), 'ordet visas efter svaret');
       }
 
@@ -197,7 +197,7 @@ test('M6 Pluggkort (390x844): ett helt kort med enbart tangentbord, synligt foku
       kontrollera(await tryck(sida, 'Tab'), 'Tab till Nästa');
       assert.strictEqual(await aktivt(sida), 'nastakort');
       await kb.press(kort % 2 ? ' ' : 'Enter');
-      await sida.waitForFunction((n) => /Kort \d+ av/.test(document.getElementById('kortnr').textContent) && !document.getElementById('kortvy').hidden && document.getElementById('kortnr').textContent.includes(`Kort ${n + 2} `), kort);
+      await sida.waitForFunction((n) => /Kort\s\d+ · /.test(document.getElementById('kortnr').textContent) && !document.getElementById('kortvy').hidden && document.getElementById('kortnr').textContent.startsWith(`Kort\u00a0${n + 2} `), kort);
       // Fokus ska ha flyttats till det nya kortet och synas.
       assert.ok(await sida.evaluate(() => document.activeElement.closest('#kortvy') !== null), 'fokus ligger i nästa kort');
     }

@@ -35,7 +35,9 @@ html{scroll-padding-bottom:8.5rem}
 #startvy #borja{width:100%}
 /* Kortets översta rad: vilket kort det är, utkastmärket och krysset som slutar plugga. */
 .korthuvud{display:flex;align-items:center;gap:var(--s-2)}
-.korthuvud #kortnr{margin:0}
+.korthuvud #kortnr{margin:0;line-height:1.3}
+.korthuvud .utkastmarke{white-space:nowrap}
+.korthuvud #kortinfo{flex:0 0 auto}
 #avbryt{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;margin-left:auto;padding:0;border:var(--linje);border-radius:50%;background:var(--kort);color:var(--text);--kontur:var(--text);font-size:1.5rem;line-height:1;cursor:pointer}
 #avbryt svg{width:22px;height:22px}
 #teckenlistor details{margin-left:var(--s-3)}
@@ -153,7 +155,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
   </header>
   <!-- J3, U17: ett tal och en definition. Man kan ett tecken när grundkortet är i låda 2 eller högre. Uppdateras efter varje svar. -->
   <p id="kan-raknare" role="status" aria-live="polite"></p>
-  <p class="ingress" id="ingress">Du kan ett tecken när du har valt rätt ord till det två gånger i rad. Kort du missar kommer snart igen. Kort du kan kommer allt mer sällan.</p>
+  <p class="ingress" id="ingress">Du kan ett tecken när du har svarat rätt på det två gånger i rad. Kort du missar kommer snart igen. Kort du kan kommer allt mer sällan.</p>
   <p id="laddfel" role="alert" hidden>Tecknen gick inte att läsa in. Ladda om sidan.</p>
   <form id="kategoriform" onsubmit="return false">
     <fieldset id="kategorier">
@@ -707,9 +709,10 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     }
 
     // --- Övningen (I6): omgång om högst 20 kort, paus efter 20, Öva ändå när inget är på tur. ---
-    let ko = [];
-    let svarade = 0;
-    let ovaAnda = false; // Öva ändå: kön fylls på med de svagaste tills pausen.
+    // L6: nästa kort väljs efter varje svar, så att ett missat kort kommer snart igen (P.nastaKort).
+    let pass = P.nyttPass();
+    let antalRatt = 0, antalFel = 0; // i omgången, visas i räknaren
+    let ovaAnda = false; // Öva ändå: inget är på tur, så de svagaste korten kommer ett varv.
     let aktuellt = null;
     let vald = null; // ord-tecken: tecknet man har tryckt på
     let bokfort = false; // I9: svaret på aktuellt kort är redan inlagt i lådschemat
@@ -717,7 +720,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     // L6: bara tecken i ämnen vars recept är hämtade kan övas.
     const valdaTecken = () => P.lattaForst(tecken).filter((t) => valda.has(t.kategori) && pl.laddad(t.kategori));
     const allaKort = (nu) => P.kortForTecken(valdaTecken(), sparat.lador, nu);
-    const paTurNu = (nu) => P.omgang(allaKort(nu), nu, aktiva());
+    const paTurNu = (nu) => P.omgang(allaKort(nu), nu, aktiva(), Infinity);
 
     function visaVy(id) {
       for (const v of ['startvy', 'kortvy', 'pausruta']) $(v).hidden = v !== id;
@@ -738,28 +741,27 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       }
       knapp.disabled = false;
       const kort = paTurNu(Date.now());
+      const nya = kort.filter((k) => k.ny).length;
       knapp.textContent = kort.length ? 'Starta omgång' : 'Öva ändå';
-      hint.textContent = P.omgangText(kort);
+      hint.textContent = P.omgangText({ rep: kort.length - nya, nya });
     }
 
-    /** Fyller kön: först korten på tur, annars de svagaste (Öva ändå). */
-    function fyllKo(tillatSvagaste) {
+    /** Nästa kort, eller null. Med tillatSvagaste börjar Öva ändå när inget är på tur. */
+    function valjKort(tillatSvagaste) {
       const nu = Date.now();
-      ko = paTurNu(nu);
-      if (!ko.length && tillatSvagaste) { ko = P.svagaste(allaKort(nu), P.OMGANG); ovaAnda = true; }
-      // I7: samma tecken står aldrig två gånger i följd bland de nya korten.
-      ko = P.spridNya(ko);
+      if (tillatSvagaste && !paTurNu(nu).length) { ovaAnda = true; pass.sedda.clear(); }
+      return P.nastaKort(allaKort(nu), nu, aktiva(), pass, ovaAnda);
     }
 
-    function visaKort() {
-      aktuellt = ko[0];
+    function visaKort(kort) {
+      aktuellt = kort;
       kortKategori = kategoriFor(aktuellt.id); // K8: personen kläs efter kortets kategori
       kortTeckenId = aktuellt.id; // K8: och inom resa-vader efter kortets tecken
       bytTecknare(); // K3: ny tecknare för varje kort
-      // I10: varannat kort tecken-ord och ord-tecken. I7: utan WebGL blir ord-tecken tecken-ord.
-      riktning = P.riktningIOmgang(svarade, !!scen);
+      // I10: båda hållen omväxlande. I7: utan WebGL blir ord-tecken tecken-ord.
+      riktning = P.riktningIPass(pass, aktuellt.id, !!scen);
       const r = recept[aktuellt.id] || {};
-      $('kortnr').textContent = P.kortRaknare(svarade, ko.length); // R8: 'Kort 1 av N'
+      $('kortnr').textContent = P.kortRaknare(pass.svarade, antalRatt, antalFel); // U18
       $('kortfraga').textContent = R.fraga(riktning, r.ord || aktuellt.id);
       const ordTecken = riktning === R.ORD_TECKEN;
       const teckenOrd = !ordTecken; // I9: fyra ordknappar
@@ -877,8 +879,10 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       $('nastakort').focus();
     }
 
+    function nyttPass() { pass = P.nyttPass(); antalRatt = 0; antalFel = 0; ovaAnda = false; }
+
     function sluta() {
-      ko = []; svarade = 0; aktuellt = null; ovaAnda = false; vald = null;
+      nyttPass(); aktuellt = null; vald = null;
       spela(null);
       visaRutnat(null);
       visaVy('startvy');
@@ -886,13 +890,6 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       // U16: överst syns hur många tecken man kan. Knappen ligger fast i nederkanten och syns ändå.
       window.scrollTo(0, 0);
       $('borja').focus({ preventScroll: getComputedStyle($('startvy')).position === 'sticky' });
-    }
-
-    /** Kortet i lådschemat för aktuellt tecken och riktning (egen låda per riktning, I2). */
-    function riktningsKort() {
-      const n = P.kortNyckel(aktuellt.id, riktning);
-      if (n === aktuellt.id) return aktuellt;
-      return sparat.lador.find((k) => k.id === n) || K.nyttKort(n, Date.now());
     }
 
     /** ratt: true eller false. */
@@ -905,33 +902,34 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     /** Flyttar aktuellt kort i lådschemat och sparar (en gång per kort). */
     function bokfor(ratt) {
       bokfort = true;
-      const nytt = K.svara(riktningsKort(), ratt, Date.now());
+      if (ratt) antalRatt++; else antalFel++;
+      const nytt = P.svaraIPass(pass, aktuellt, riktning, ratt, Date.now());
       sparat.lador = P.uppdateraLador(sparat.lador, nytt);
       spara(sparat);
       visaKan(); // J3: räknaren uppdateras efter varje svar
+      $('kortnr').textContent = P.kortRaknare(pass.svarade - 1, antalRatt, antalFel); // samma kort, med svaret inräknat
+      $('kortinstruktion').textContent += ` Kortet kommer ${K.narText(nytt.nasta, Date.now())}.`; // L8
     }
 
     function gaVidare() {
       if (!aktuellt) return;
-      ko.shift();
-      svarade++;
       visa();
-      if (P.behoverPaus(svarade)) {
-        $('paustext').textContent = `Du har övat ${svarade} kort. Vila en stund eller fortsätt.`;
+      if (P.behoverPaus(pass.svarade)) {
+        $('paustext').textContent = `Du har övat ${pass.svarade} kort. Vila en stund eller fortsätt.`;
         visaVy('pausruta');
         $('paus-rubrik').focus();
         return;
       }
-      if (!ko.length) fyllKo(ovaAnda);
-      if (ko.length) visaKort();
+      const nasta = valjKort(false);
+      if (nasta) visaKort(nasta);
       else { sluta(); $('borja-hint').textContent = 'Bra jobbat! Inget mer att repetera just nu.'; }
     }
 
     $('borja').addEventListener('click', async () => {
       await laddaMer(); // L6: recepten för valda ämnen finns innan omgången byggs
-      svarade = 0; ovaAnda = false;
-      fyllKo(true);
-      if (ko.length) visaKort();
+      nyttPass();
+      const forsta = valjKort(true);
+      if (forsta) visaKort(forsta);
     });
     $('visaord').addEventListener('click', () => {
       $('kortord').hidden = false;
@@ -947,8 +945,9 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     $('avbryt').addEventListener('click', sluta);
     $('seigen').addEventListener('click', () => { if (visatTecken) spela(visatTecken); });
     $('fortsatt').addEventListener('click', () => {
-      if (!ko.length) fyllKo(true);
-      if (ko.length) visaKort(); else sluta();
+      antalRatt = 0; antalFel = 0;
+      const nasta = valjKort(true);
+      if (nasta) visaKort(nasta); else sluta();
     });
     $('sluta').addEventListener('click', sluta);
 
