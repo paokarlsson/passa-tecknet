@@ -114,6 +114,9 @@ body.smallt{background-color:var(--korall)}
 #nasta[aria-disabled="true"]{cursor:default}
 @media (max-height:640px){.pang{width:9.5rem;margin-bottom:-.3rem}.pang h2{font-size:1.75rem}#spelvy.smallt #tecknarkort{margin-bottom:0}#spelvy.smallt #aterkoppling{font-size:var(--t-2);margin:var(--s-1) 0}#small-vem{margin-bottom:var(--s-2)}#small-vem strong{font-size:var(--t-2)}#small-liv{gap:var(--s-1);margin-bottom:var(--s-2)}}
 /* L5: tecken att öva på slutskärmen. */
+/* U25: länkar under resultatet. */
+.slutlankar{margin:var(--s-4) 0 0;text-align:center}
+.slutlankar a{display:inline-flex;align-items:center;min-height:44px;color:var(--text);font-weight:700}
 #attova{margin-top:var(--s-4);text-align:center}
 #attova h3{margin:0 0 var(--s-1);font-size:var(--t-2)}
 #attova p{margin:0 0 var(--s-3);line-height:1.4}
@@ -197,7 +200,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 @media (prefers-reduced-motion: reduce){.blixt,.blixt.ratt,.blixt.fel,.blixt.small{animation:none;display:none}}
 [hidden]{display:none!important}
 /* G9: dagens tecken på vinnarkortet. */
-.om-lank{margin:0}
+.om-lank{margin:0;display:flex;flex-wrap:wrap;justify-content:center;column-gap:var(--s-4)}
 .om-lank a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .dagens{margin-top:var(--s-4);text-align:center}
 .dagens h3{font-size:var(--t-1);margin:0 0 var(--s-2)}
@@ -417,6 +420,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <p id="attova-ord"></p>
       <a id="attova-plugga" class="knapp sekundar" href="./plugg.html#missade">Plugga de här</a>
     </section>
+    <!-- U25: vägen till Tyck till efter en match. -->
+    <p class="slutlankar"><a href="./tycktill.html">Tyck till om spelet</a></p>
   </div>
 </main>
 <!-- R10: blixten vid rätt och fel; texten är dold för skärmläsare (beskedet står i #aterkoppling). -->
@@ -455,7 +460,12 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 <footer class="sidfot">
   <p>Svenskt teckenspråk (STS). Tecknen är ogranskade utkast. <a href="./om.html#kallor">Källor och din data</a></p>
   <!-- M6: synlig länk till sidan Om, längst ner på startskärmen. -->
-  <p class="om-lank"><a id="om-lank" href="./om.html">Om Passa tecknet</a></p>
+  <nav class="om-lank" aria-label="Mer om projektet">
+    <a href="./personer.html">Möt tecknarna</a>
+    <a href="./svarast.html">Svåraste tecknen</a>
+    <a href="./tycktill.html">Tyck till</a>
+    <a id="om-lank" href="./om.html">Om Passa tecknet</a>
+  </nav>
 </footer>
 <script src="./paminnelse.js"></script>
 <script>

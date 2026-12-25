@@ -19,9 +19,32 @@
 #granska .alternativ label{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:0 .6rem;cursor:pointer}
 #granska .alternativ input{width:24px;height:24px;margin:0}
 .bilder{display:flex;flex-wrap:wrap;gap:var(--s-3);margin:var(--s-3) 0}
-.bilder figure{margin:0;flex:1 1 12rem;max-width:20rem}
+.bilder figure{margin:0;flex:1 1 16rem;max-width:20rem;min-width:0}
+.bilder figure + figure{flex:0 1 9rem}
 .bilder canvas{display:block;width:100%;aspect-ratio:1/1;border:var(--linje);border-radius:var(--rund);box-sizing:border-box;background:#f6efe2}
 .bilder canvas[hidden]{display:none}
+/* U25: tecknen bläddras med stora knappar under väljaren. */
+#granska .bladdra{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2) var(--s-3);align-items:center}
+#granska .bladdra label,#granska .bladdra select,#granska .bladdra #nastaKvar{grid-column:1/-1}
+#granska .bladdra label{font-weight:700}
+#granska .bladdra select{width:100%}
+#granska .knapp{padding-left:var(--s-2);padding-right:var(--s-2)}
+#granska .knapp[hidden]{display:none}
+#granska .knapp .ikon{flex:0 0 auto;width:1.5em;height:1.5em}
+/* U25: reglagen för uppspelningen, fel att kryssa i och stora beslutsknappar. */
+#granska .uppspelning{display:flex;gap:var(--s-3);align-items:center;margin-bottom:var(--s-2)}
+#granska .uppspelning button{flex:0 0 auto;min-width:7.5rem}
+#granska .uppspelning input{flex:1 1 0;min-width:0;height:44px;margin:0;accent-color:var(--black)}
+#granska .reglage{margin:0 0 var(--s-2)}
+#granska .reglage legend{font-size:1rem;margin-bottom:0}
+#granska .beslut{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
+#granska .beslut button{min-height:64px;gap:var(--s-1);padding-left:2px;padding-right:2px}
+#granska .beslut #skickaom{grid-column:1/-1;font-size:inherit;min-height:48px}
+#godkann{background:var(--mint)}
+#underkann{background:var(--korall)}
+#granska .beslut button:disabled{opacity:.5}
+#framsteg{font-weight:700}
+#filval{font:inherit;max-width:100%;min-height:44px}
 #omgranskning{padding-left:1.2rem}
 #omgranskning button{text-align:left}
 </style>
@@ -31,7 +54,7 @@
   <header class="titelblock">
     <h1>Granska tecknen</h1>
   </header>
-  <p class="ingress">Här bedömer döva granskare tecknen. Godkänn eller underkänn varje tecken och bedöm munnen för sig. Svaren sparas bara i din webbläsare tills du delar dem.</p>
+  <p class="ingress">Titta på tecknet. Godkänn eller underkänn. Bedöm munnen för sig. Svaren sparas bara i din webbläsare tills du delar dem.</p>
   <p class="hint" id="laddfel" role="alert" hidden>Tecknen kunde inte läsas in.</p>
 
   <div class="falt">
@@ -42,36 +65,71 @@
 
   <section aria-labelledby="tecknrubrik">
     <h2 id="tecknrubrik">Tecknet</h2>
-    <div class="rad">
-      <button type="button" id="forra">Förra tecknet</button>
+    <div class="bladdra">
       <label for="tecknval">Välj tecken</label>
       <select id="tecknval"></select>
-      <button type="button" id="nasta">Nästa tecken</button>
+      <button type="button" class="knapp" id="forra">Förra tecknet</button>
+      <button type="button" class="knapp" id="nasta">Nästa tecken</button>
+      <button type="button" class="knapp" id="nastaKvar">Nästa som är kvar</button>
     </div>
+    <p id="framsteg"></p>
     <p id="tecknstatus"></p>
     <p id="utkast-rad" class="utkastrad" hidden><span class="utkastmarke">Utkast</span> <a id="lexlank" target="_blank" rel="noopener" hidden>Se tecknet i Svenskt teckenspråkslexikon</a></p>
     <div class="bilder">
       <figure>
-        <canvas id="helfigur" width="320" height="320" role="img" aria-label="Tecknet i helfigur"></canvas>
-        <figcaption>Helfigur</figcaption>
+        <canvas id="helfigur" width="320" height="320" role="img" aria-label="Tecknet"></canvas>
+        <figcaption>Tecknet, som i spelet</figcaption>
       </figure>
       <figure>
         <canvas id="munbild" width="320" height="320" role="img" aria-label="Munnen i närbild"></canvas>
         <figcaption>Munnen i närbild</figcaption>
       </figure>
     </div>
+    <!-- U25: paus, plats i tecknet, fart och vinkel. -->
+    <div class="uppspelning">
+      <button type="button" class="knapp" id="paus"></button>
+      <input type="range" id="plats" min="0" max="100" value="0" aria-label="Plats i tecknet, procent">
+    </div>
+    <fieldset class="reglage">
+      <legend>Fart</legend>
+      <div class="alternativ">
+        <label><input type="radio" name="fart" value="0.25"> 25 %</label>
+        <label><input type="radio" name="fart" value="0.5"> 50 %</label>
+        <label><input type="radio" name="fart" value="1" checked> 100 %</label>
+      </div>
+    </fieldset>
+    <fieldset class="reglage">
+      <legend>Vinkel</legend>
+      <div class="alternativ">
+        <label><input type="radio" name="vinkel" value="0" checked> Framifrån</label>
+        <label><input type="radio" name="vinkel" value="45"> Snett</label>
+        <label><input type="radio" name="vinkel" value="90"> Från sidan</label>
+      </div>
+    </fieldset>
   </section>
 
   <section aria-labelledby="beslutrubrik">
     <h2 id="beslutrubrik">Ditt beslut om tecknet</h2>
+    <!-- U25: felen kan kryssas i, så att den som hellre tecknar än skriver svenska slipper skriva. De läggs först i kommentaren. -->
+    <fieldset>
+      <legend>Vad är fel?</legend>
+      <div class="alternativ" id="felval">
+        <label><input type="checkbox" name="fel" value="Handen"> Handen</label>
+        <label><input type="checkbox" name="fel" value="Platsen"> Platsen</label>
+        <label><input type="checkbox" name="fel" value="Rörelsen"> Rörelsen</label>
+        <label><input type="checkbox" name="fel" value="Farten"> Farten</label>
+        <label><input type="checkbox" name="fel" value="Ansiktet"> Ansiktet</label>
+        <label><input type="checkbox" name="fel" value="Fel tecken för ordet"> Fel tecken för ordet</label>
+      </div>
+    </fieldset>
     <div class="falt">
-      <label class="rubrik" for="kommentar">Kommentar (krävs när du underkänner)</label>
+      <label class="rubrik" for="kommentar">Kommentar (krävs när du underkänner, om du inte har kryssat i vad som är fel)</label>
       <textarea id="kommentar" name="kommentar" maxlength="1000" rows="3"></textarea>
     </div>
-    <p class="rad">
-      <button type="button" id="godkann">Godkänn</button>
-      <button type="button" id="underkann">Underkänn</button>
-      <button type="button" id="skickaom" hidden>Skicka till omgranskning</button>
+    <p class="beslut">
+      <button type="button" class="knapp" id="godkann">Godkänn</button>
+      <button type="button" class="knapp" id="underkann">Underkänn</button>
+      <button type="button" class="knapp" id="skickaom" hidden>Skicka till omgranskning</button>
     </p>
     <p id="omgranskas" class="hint" tabindex="-1" hidden></p>
   </section>
@@ -89,7 +147,7 @@
       <label class="rubrik" for="munkommentar">Kommentar om munnen (krävs vid nej)</label>
       <textarea id="munkommentar" name="munkommentar" maxlength="1000" rows="2"></textarea>
     </div>
-    <p><button type="button" id="bedommun">Spara munbedömningen</button></p>
+    <p><button type="button" class="knapp" id="bedommun">Spara munbedömningen</button></p>
   </section>
 
   <p id="meddelande" role="status" aria-live="polite"></p>
@@ -108,10 +166,17 @@
 
   <section aria-labelledby="delarubrik">
     <h2 id="delarubrik">Dela dina svar</h2>
+    <p>Skicka filen till den som bad dig granska.</p>
+    <!-- Projektet läser in filen i data/granskning.json med: node verktyg/granskning-in.mjs <fil> -->
     <p class="rad">
-      <button type="button" id="exportera">Ladda ner som JSON-fil</button>
-      <button type="button" id="dela">Dela</button>
+      <button type="button" class="knapp" id="exportera">Ladda ner som JSON-fil</button>
+      <button type="button" class="knapp" id="dela">Dela</button>
     </p>
+    <div class="falt">
+      <label class="rubrik" for="filval">Läs in en fil</label>
+      <p class="hint" id="filhjalp">Fortsätt med svar från en annan mobil eller dator. Dina svar här finns kvar.</p>
+      <input type="file" id="filval" accept="application/json,.json" aria-describedby="filhjalp">
+    </div>
   </section>
 </main>
 <footer class="sidfot">
@@ -121,6 +186,7 @@
     <a href="./plugg.html">Till Pluggkort</a>
   </nav>
 </footer>
+<script src="ikoner.js"></script>
 <script src="spel.js"></script>
 <script src="granska.js"></script>
 <script type="module">
@@ -157,7 +223,15 @@ function fyllPoster() {
 function namn() { return $('namn').value.trim(); }
 
 // --- Ritning: två scener, helfigur och munnen i närbild (samma sikte som motor/qa.html). ---
-let hel = null, mun = null, tl = null, start = 0;
+// U25: tid är platsen i tecknet i sekunder. Med prefers-reduced-motion börjar tecknet pausat.
+let hel = null, mun = null, tl = null, tid = 0, forraNu = 0, fart = 1, vinkel = 0;
+let pausad = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const VILA = 0.6;
+const ikon = (namnet) => (window.Ikoner ? window.Ikoner.svg(namnet) : '');
+function visaPaus() {
+  $('paus').innerHTML = ikon(pausad ? 'seIgen' : 'paus');
+  $('paus').append(pausad ? 'Spela' : 'Pausa');
+}
 function undan(r, val) {
   return Object.assign({ huvudUndan: Kontroll.huvudUndan(r) }, val);
 }
@@ -173,13 +247,18 @@ function skapaScener() {
 function rita(nu) {
   if (hel && mun && tl) {
     const r = recept[ids[aktuell]];
-    const langd = tl.total + 0.6;
-    const t = ((nu - start) / 1000) % langd;
+    const langd = tl.total + VILA;
+    if (!pausad) {
+      tid = (tid + Math.min(0.1, Math.max(0, (nu - forraNu) / 1000)) * fart) % langd;
+      $('plats').value = String(Math.round(Math.min(1, tid / tl.total) * 100));
+    }
+    const t = tid;
     try {
-      hel.visa(tl, t, undan(r, { helfigur: true }));
-      mun.visa(tl, t, undan(r, { sikte: [0, 0.37, 0.05], zoom: 3.4 }));
+      hel.visa(tl, t, undan(r, { zoom: 0.96, vy: vinkel }));
+      mun.visa(tl, t, undan(r, { sikte: [0, 0.37, 0.05], zoom: 3.4, vy: vinkel }));
     } catch (e) { /* ritfel stoppar inte granskningen */ }
   }
+  forraNu = nu;
   requestAnimationFrame(rita);
 }
 
@@ -190,13 +269,15 @@ function visaTecken(i) {
   const id = ids[aktuell];
   $('tecknval').value = id;
   const ord = recept[id].ord || id;
-  $('helfigur').setAttribute('aria-label', 'Tecknet ' + ord + ' i helfigur');
+  $('helfigur').setAttribute('aria-label', 'Tecknet ' + ord);
   $('munbild').setAttribute('aria-label', 'Munnen i närbild för tecknet ' + ord);
   try { tl = Tecken.kompilera(recept[id], { figur: hel ? hel.L.figur : undefined }); } catch (e) { tl = null; }
-  start = performance.now();
+  tid = 0;
+  $('plats').value = '0';
   const p = g.tecken[id];
   $('kommentar').value = '';
   $('munkommentar').value = '';
+  rensaFel();
   for (const r of document.querySelectorAll('input[name="mun"]')) r.checked = false;
   visaStatus();
   if (p && p.mun) { $(p.mun.ok ? 'mun-ok' : 'mun-fel').checked = true; }
@@ -210,6 +291,7 @@ function visaStatus() {
   if (p.kommentar) text += '. Kommentar: ' + p.kommentar;
   if (p.mun) text += '. Munnen: ' + (p.mun.ok ? 'stämmer' : 'stämmer inte' + (p.mun.kommentar ? ' – ' + p.mun.kommentar : ''));
   $('tecknstatus').textContent = text;
+  $('framsteg').textContent = ids.filter(beslutat).length + ' av ' + ids.length + ' tecken har ett beslut.';
   // Samma utkastmärke och lexikonlänk som spelvyn (app/spel.js).
   const S = window.PassaSpel;
   if (S) {
@@ -220,6 +302,39 @@ function visaStatus() {
   visaOmgranskning();
   uppdateraOmgranskas();
   visaHistorik();
+}
+
+/** U25: felen som är ikryssade och kommentaren, till exempel «Handen, Rörelsen. Knuten hand.» */
+function felkommentar() {
+  const fel = [...document.querySelectorAll('input[name="fel"]:checked')].map((x) => x.value).join(', ');
+  const text = $('kommentar').value.trim();
+  return fel && text ? fel + '. ' + text : fel || text;
+}
+function rensaFel() { for (const x of document.querySelectorAll('input[name="fel"]')) x.checked = false; }
+
+const beslutat = (id) => { const p = g.tecken[id] || {}; return p.status === 'godkant' || p.status === 'underkant'; };
+/** Går till nästa tecken utan beslut, räknat från det som visas. */
+function nastaKvar() {
+  for (let i = 1; i <= ids.length; i++) {
+    const j = (aktuell + i) % ids.length;
+    if (!beslutat(ids[j])) { visaTecken(j); return; }
+  }
+  meddela('Alla tecken har ett beslut.');
+}
+
+/** Läser in en delad fil och slår ihop den med svaren här (Granska.slaIhop). */
+async function lasIn(fil) {
+  if (!fil) return;
+  let ny = null;
+  try { ny = JSON.parse(await fil.text()); } catch (e) { ny = null; }
+  const giltig = ny && ny.version === 1 && ny.tecken && typeof ny.tecken === 'object' && !Array.isArray(ny.tecken)
+    && Object.values(ny.tecken).every((p) => p && typeof p === 'object' && egen(STATUSTEXT, p.status) && (p.historik === undefined || Array.isArray(p.historik)));
+  if (!giltig) { meddela('Filen går inte att läsa. Välj en fil som är nedladdad från den här sidan.'); return; }
+  const kanda = Object.fromEntries(Object.entries(ny.tecken).filter(([id]) => ids.includes(id)));
+  g = G.slaIhop([g, { version: 1, tecken: kanda }]);
+  sparaLokalt();
+  visaStatus();
+  meddela('Filen är inläst: ' + Object.keys(kanda).length + ' tecken.');
 }
 
 const BESLUTSTEXT = {
@@ -297,15 +412,16 @@ function beslut(fn, vad) {
   if (!kravNamn()) return;
   const id = ids[aktuell];
   try {
-    g = fn(g, id, { av: namn(), kommentar: $('kommentar').value });
+    g = fn(g, id, { av: namn(), kommentar: fn === G.underkann ? felkommentar() : $('kommentar').value });
   } catch (e) {
-    meddela(e.message.includes('kommentar') ? 'Skriv en kommentar om varför tecknet underkänns.' : e.message);
+    meddela(e.message.includes('kommentar') ? 'Kryssa i vad som är fel, eller skriv en kommentar.' : e.message);
     if (e.message.includes('kommentar')) $('kommentar').focus();
     return;
   }
   sparaLokalt();
   visaStatus();
   $('kommentar').value = '';
+  rensaFel();
   meddela('Tecknet ' + (recept[id].ord || id) + ' är ' + vad + '.');
 }
 
@@ -378,6 +494,14 @@ async function starta() {
   val.addEventListener('change', () => visaTecken(ids.indexOf(val.value)));
   $('forra').addEventListener('click', () => visaTecken(aktuell - 1));
   $('nasta').addEventListener('click', () => visaTecken(aktuell + 1));
+  $('nastaKvar').addEventListener('click', nastaKvar);
+  $('paus').addEventListener('click', () => { pausad = !pausad; visaPaus(); });
+  $('plats').addEventListener('input', () => { if (!tl) return; pausad = true; visaPaus(); tid = tl.total * Number($('plats').value) / 100; });
+  for (const r of document.querySelectorAll('input[name="fart"]')) r.addEventListener('change', () => { fart = Number(r.value); });
+  for (const r of document.querySelectorAll('input[name="vinkel"]')) r.addEventListener('change', () => { vinkel = Number(r.value); });
+  $('filval').addEventListener('change', async () => { await lasIn($('filval').files[0]); $('filval').value = ''; });
+  for (const [id, namnet, text] of [['godkann', 'ratt', 'Godkänn'], ['underkann', 'fel', 'Underkänn']]) $(id).innerHTML = ikon(namnet) + text;
+  visaPaus();
   $('godkann').addEventListener('click', () => beslut(G.godkann, 'godkänt'));
   $('underkann').addEventListener('click', () => beslut(G.underkann, 'underkänt'));
   $('bedommun').addEventListener('click', bedomMun);
@@ -391,7 +515,7 @@ async function starta() {
   document.body.dataset.klar = 'ja';
 }
 
-window.GranskaSida = { granskning: () => g, exportText };
+window.GranskaSida = { granskning: () => g, exportText, uppspelning: () => ({ tid, fart, vinkel, pausad }) };
 starta();
 </script>
 </body>
