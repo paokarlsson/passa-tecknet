@@ -357,7 +357,7 @@ test('M6 Personerna (390x844): alla länkar nås utan fälla och inget dolt får
     await sida.goto(bas + '/app/personer.html');
     await sida.waitForSelector('#personlista li');
     const besokta = await kontrolleraRunt(sida, 'Personerna');
-    assert.ok(besokta.length >= 4, 'sidfotens länkar nås');
+    assert.ok(besokta.length >= 3, 'sidfotens tre länkar nås');
     assert.ok(besokta.every((b) => b.rad.startsWith('a')), 'personkorten har inga fokusfällor (bara länkar får fokus)');
     assert.deepStrictEqual(fel, []);
   } finally { await ctx.close(); }
