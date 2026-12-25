@@ -1,4 +1,4 @@
-// K8 (sprint 80, tredje delen): sidan Möt tecknarna (app/personer.html) presenterar de sex
+// K8 (sprint 80, tredje delen): sidan Möt tecknarna (app/personer.html) presenterar de tio
 // återkommande personerna ur motor/personer.js.
 const test = require('node:test');
 const assert = require('node:assert');
@@ -11,9 +11,9 @@ const las = (f) => fs.readFileSync(path.join(rot, f), 'utf8');
 /** Personerna ur motor/personer.js. */
 const personer = () => require('../motor/personer.js');
 
-test('K8-sida: personer.js exporterar alla sex med namn, ålder, gillar och presentation', () => {
+test('K8-sida: personer.js exporterar alla tio med namn, ålder, gillar och presentation', () => {
   const P = personer();
-  assert.strictEqual(P.NAMN.length, 6);
+  assert.strictEqual(P.NAMN.length, 10);
   for (const namn of P.NAMN) {
     const p = P.person(namn);
     assert.strictEqual(p.namn, namn);

@@ -17,6 +17,41 @@ function trappa() {                       // ljussteg för tecknad skuggning
 const steg = trappa();
 /** Tecknad skuggning i färgen farg. extra är fler materialval, till exempel { side }. */
 export const toon = (farg, extra) => new THREE.MeshToonMaterial(Object.assign({ color: farg, gradientMap: steg }, extra));
+/* Mönstren som en ruta på 32 x 32 punkter som upprepas: är punkten (x, y) i mönstrets färg?
+ * matt är rutans sida i meter på tyget. */
+const RUTA = 32;
+const MONSTERRUTA = {
+  ränder: { matt: 0.09, i: (x, y) => y < 13 },
+  lodräta: { matt: 0.082, i: (x) => x >= 9 && x < 23 },
+  rutor: { matt: 0.085, i: (x, y) => (x < 11) !== (y < 11) },
+  prickar: { matt: 0.052, i: (x, y) => (x - 15.5) ** 2 + (y - 15.5) ** 2 < 49 },
+};
+/** Tyg i färgen farg med mönstret namn i monsterFarg. Utan mönster är det toon(farg). */
+export function tygMaterial(farg, namn, monsterFarg) {
+  const m = MONSTERRUTA[namn];
+  if (!m) return toon(farg);
+  const [a, b] = [farg, monsterFarg].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+  const data = new Uint8Array(RUTA * RUTA * 4);
+  for (let y = 0; y < RUTA; y++) for (let x = 0; x < RUTA; x++) data.set([...(m.i(x, y) ? b : a), 255], (y * RUTA + x) * 4);
+  const tex = new THREE.DataTexture(data, RUTA, RUTA, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true;
+  tex.repeat.set(1 / m.matt, 1 / m.matt);
+  tex.offset.set(0.5, 0);                                  // mönstret är symmetriskt kring mittlinjen
+  tex.needsUpdate = true;
+  return toon('#ffffff', { map: tex });
+}
+/** Lägg mönstret på en del: texturens läge är punktens x och y i delens egna koordinater. Returnerar delen. */
+export function medMonster(obj) {
+  obj.traverse((o) => {
+    if (!o.material || !o.material.map) return;
+    const p = o.geometry.attributes.position, uv = new Float32Array(p.count * 2);
+    for (let i = 0; i < p.count; i++) { uv[2 * i] = p.getX(i); uv[2 * i + 1] = p.getY(i); }
+    o.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  });
+  return obj;
+}
 /** Tecknad skuggning där färgen ligger i hörnen (tvåfärgad hud). */
 export const toonVertex = () => new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: steg, vertexColors: true });
 /** En platt färg utan skuggning. */

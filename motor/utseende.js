@@ -29,6 +29,12 @@ export const TYG = {
   marin: '#34467d', grön: '#2f6b5e', vinröd: '#7a2f45', grafit: '#3d3d49', svart: '#26242b', jeans: '#3f5f8f', brun: '#7a5a3e',
   röd: '#c8473d', gul: '#9c7a0e', vanilj: '#a86b2a', mint: '#3d8b62', rosa: '#b45f6c', ljusblå: '#4d78e0', vit: '#f3f1ec', beige: '#8e7a5d',
 };
+/** Två riktigt mörka tyger, för att personer med mörk hud ska kunna ha annat än svart: händerna når
+ * minst 2,6:1 mot dem också med hudton 4. De ligger utanför TYG och TROJTYG, så att slumpade
+ * tecknare med ett visst frö inte ändras. */
+export const MORKTYG = { natt: '#17284f', plommon: '#451a3f', skog: '#0f3225' };
+/** Färgen för ett tygnamn i TYG eller MORKTYG, annars undefined. */
+export const tygFarg = (namn) => TYG[namn] || MORKTYG[namn];
 /** Tygfärger som får bli tröja (överdel) hos färdiga och slumpade tecknare: alla utom vitt. */
 export const TROJTYG = Object.keys(TYG).filter((t) => t !== 'vit');
 export const VAL = {
@@ -45,6 +51,9 @@ export const VAL = {
   huvudbonad: ['ingen', 'mössa', 'keps', 'hatt', 'sjal', 'turban', 'pannband'],
   tyg: Object.keys(TYG),
 };
+/** Mönster på överdelen. Valfria fält i ett utseende: monster med monsterFarg, och hangslen
+ *  ('hängslen' eller 'hängselbyxor') med hangslenFarg (hängselbyxor har underdelens färg). */
+export const MONSTER = ['ränder', 'lodräta', 'rutor', 'prickar'];
 export const STANDARD = {
   hud: 1, har: 'kort', harfarg: 'mörkbrun', kon: 'neutral', alder: 'vuxen', kropp: 'medel', skagg: 'inget', glasogon: false,
   overdel: 'tröja', overdelFarg: 'auto', underdel: 'byxor', underdelFarg: 'grafit', skor: 'sneakers', skorFarg: 'vit',
@@ -125,7 +134,7 @@ export function los(u) {
   const balB = axelbredd + 0.012 * B.b, balD = 0.1 * B.d * (u.kon === 'kvinna' ? 0.95 : 1);
   const byst = barn ? 0 : K.byst, mage = B.mage;
   const overdelNamn = u.overdelFarg === 'auto' ? autoFarg(u.hud) : u.overdelFarg;
-  const overdel = TYG[overdelNamn] || TYG.marin, underdel = TYG[u.underdelFarg] || TYG.grafit;
+  const overdel = tygFarg(overdelNamn) || TYG.marin, underdel = TYG[u.underdelFarg] || TYG.grafit;
   const skor = TYG[u.skorFarg] || TYG.vit, bonad = TYG[u.huvudbonadFarg] || TYG.vinröd;
   const har = HARFARG[u.harfarg] || HARFARG.mörkbrun;
   const huvudSkala = A.huvud, handSkala = K.hand * A.hand * (0.94 + 0.06 * B.arm);
@@ -151,13 +160,15 @@ export function los(u) {
       kake: barn ? -0.04 : K.kake + B.ansikte * 0.6, bredd: K.bredd + B.ansikte, oga: A.oga, brynR: K.brynR * (barn ? 0.85 : 1),
       fransar: K.fransar, rynkor: A.rynkor, skagg, glasogon: !!u.glasogon, kind: barn ? 0.5 : 0.38,
     },
-    plagg: { overdel: u.overdel, underdel: u.underdel, skor: u.skor, huvudbonad: u.huvudbonad, har: u.har },
+    plagg: { overdel: u.overdel, underdel: u.underdel, skor: u.skor, huvudbonad: u.huvudbonad, har: u.har, ...(u.monster ? { monster: u.monster } : {}), ...(u.hangslen ? { hangslen: u.hangslen } : {}) },
     farg: {
       hud: hud.hud, hudLjus: hud.ljus, hudSkugga: hud.skugga, nagel: hud.nagel, kind: hud.kind, mun: hud.mun, lapp: hud.lapp,
       har, bryn: ljushet(har) > 0.35 ? blanda(har, '#3b2a20', 0.45) : har,
       overdel, overdelDetalj: detalj(overdel), underdel, underdelDetalj: detalj(underdel),
       skor, sula: ljushet(skor) > 0.6 ? '#b9b3a8' : '#f1ede6', huvudbonad: bonad, huvudbonadDetalj: detalj(bonad),
       glas: '#2a2136',
+      ...(u.monster ? { monster: tygFarg(u.monsterFarg) || detalj(overdel) } : {}),
+      ...(u.hangslen ? { hangslen: u.hangslen === 'hängselbyxor' ? underdel : tygFarg(u.hangslenFarg) || underdel } : {}),
     },
     // Tecken syns bäst när händerna bryter av mot överdelen.
     handkontrast: kontrast(hud.hud, overdel),

@@ -1154,7 +1154,7 @@ function starta() {
   try { lagring = window.localStorage; } catch (e) { /* ingen lagring */ }
   S.rensaAldrar(lagring);
   // K3: tecknaren byts vid varje ny fråga på alla nivåer, aldrig samma två gånger i rad.
-  // K8: tecknaren är en av de sex personerna (motor/personer.js), klädd efter frågans kategori.
+  // K8: tecknaren är en av de tio personerna (motor/personer.js). Bakgrunden följer frågans kategori.
   const Pers = TeckenPersoner;
   let forraTecknare = null;
   let fragaKategori; // K8: kategorin för frågan som visas (sätts före bytTecknare, som plugg.html)
@@ -1169,7 +1169,7 @@ function starta() {
   try { lagring.removeItem('passa-tecknet-egentecknare'); } catch (e) { /* ingen lagring */ }
   function bytTecknare() {
     if (!scen) return;
-    const namn = Pers.nastaInomSex(forraTecknare ? forraTecknare.id : null, Math.random);
+    const namn = Pers.nastaPerson(forraTecknare ? forraTecknare.id : null, Math.random);
     forraTecknare = Pers.personISituation(namn, fragaKategori, fragaTeckenId);
     duk.style.background = $('tecknarkort').style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
     const etikett = $('personnamn');
