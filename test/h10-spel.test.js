@@ -70,6 +70,16 @@ async function nySida() {
   return sida;
 }
 
+/** U12: sorten är dold tills den är lagad. Testet öppnar valet så att koden fortsätter att prövas. */
+async function oppnaPussla(sida) {
+  assert.ok(await sida.evaluate(() => {
+    const o = document.getElementById('sort-pussla');
+    const dold = o.hidden && o.disabled;
+    o.hidden = false; o.disabled = false;
+    return dold;
+  }), 'Pussla meningen är dold');
+}
+
 async function startaPussla({ utanMeningar = false } = {}) {
   const sida = await nySida();
   if (utanMeningar) await sida.route('**/data/meningar.json', (r) => r.fulfill({ status: 404, body: '' }));
@@ -77,6 +87,7 @@ async function startaPussla({ utanMeningar = false } = {}) {
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
+  await oppnaPussla(sida);
   await sida.selectOption('#sort', 'pussla');
   await sida.click('#starta');
   if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
@@ -165,6 +176,7 @@ test('H10: Pussla meningen går att välja och dess beskrivning visas', async (t
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
+  await oppnaPussla(sida);
   await sida.selectOption('#sort', 'pussla');
   assert.strictEqual(await sida.inputValue('#sort'), 'pussla');
   assert.match(await sida.textContent('#sort-text'), /rätt ordning/);

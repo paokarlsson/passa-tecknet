@@ -153,30 +153,56 @@ after(async () => {
   if (server) await new Promise((r) => server.close(r));
 });
 
-test('B12: Hur många? går att välja, och utan sifferrecept blir rundan vanlig utan fel', async (t) => {
-  if (skal) return t.skip(skal);
+async function upplagg(medTal) {
   const ctx = await webblasare.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   const sida = await ctx.newPage();
-  const fel = [];
-  sida.on('pageerror', (e) => fel.push(String(e)));
-  sida.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) fel.push(m.text()); });
+  sida.fel = [];
+  sida.on('pageerror', (e) => sida.fel.push(String(e)));
+  sida.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) sida.fel.push(m.text()); });
+  await sida.route('**/data/tecken.json', (r) => {
+    const data = JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'tecken.json'), 'utf8'));
+    const lista = data.recept || data;
+    const mall = lista[Object.keys(lista)[0]];
+    for (let n = 0; n <= 20; n++) { if (medTal) lista[n] = mall; else delete lista[n]; }
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) });
+  });
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
+  return sida;
+}
+
+test('U4: Hur många? är dold tills alla tal 0–20 har recept', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await upplagg(false);
+  assert.ok(await sida.isDisabled('#sort-hurmanga'));
+  assert.ok(await sida.evaluate(() => document.getElementById('sort-hurmanga').hidden));
+  assert.deepStrictEqual(sida.fel, []);
+  await sida.context().close();
+});
+
+test('B12: med sifferrecept öppnas Hur många? och rundan frågar efter ett tal', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await upplagg(true);
   await sida.selectOption('#sort', 'hurmanga');
-  assert.strictEqual(await sida.inputValue('#sort'), 'hurmanga');
   assert.match(await sida.textContent('#sort-text'), /tal/);
   await sida.click('#starta');
-  if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
+  await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
-  const r = await sida.evaluate(() => ({
-    h: window.__hurmanga,
-    knappar: document.querySelectorAll('#svar button').length,
-    sortText: document.getElementById('poang-sort').textContent,
-  }));
-  assert.strictEqual(r.h, null);
-  assert.strictEqual(r.sortText, '');
-  assert.strictEqual(r.knappar, 4);
-  assert.deepStrictEqual(fel, []);
-  await ctx.close();
+  assert.ok(await sida.evaluate(() => !!window.__hurmanga));
+  const svar = await sida.$$eval('#svar button', (b) => b.map((x) => x.textContent.trim()));
+  assert.strictEqual(svar.length, 4);
+  for (const s of svar) assert.match(s, /^\d+$/);
+  assert.deepStrictEqual(sida.fel, []);
+  await sida.context().close();
+});
+
+test('U4: hurMangaGarAttSpela kräver att inget tal saknas', () => {
+  const alla = Object.fromEntries(Array.from({ length: 21 }, (_, n) => [n, {}]));
+  assert.strictEqual(Sorter.hurMangaGarAttSpela(alla), true);
+  for (let n = 0; n <= 20; n++) {
+    const utan = { ...alla }; delete utan[n];
+    assert.strictEqual(Sorter.hurMangaGarAttSpela(utan), false, `utan ${n}`);
+  }
+  assert.strictEqual(Sorter.hurMangaGarAttSpela(null), false);
 });

@@ -140,6 +140,9 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .poangkort .fragetext{color:var(--text-2);font-size:var(--t-1)}
 .forlopp{height:.75rem;border-radius:999px;background:var(--yta-2);border:2px solid var(--kant-stark);overflow:hidden}
 .forlopp > span{display:block;height:100%;width:calc(var(--andel, 0) * 100%);background:var(--mint);border-radius:inherit;transition:width .3s ease}
+/* U11: delas av Pluggkort och rutan Tecknet ser fel ut i spelet. */
+.knapp.ja{background:var(--accent);color:var(--accent-text);border:2px solid var(--accent)}
+.lanklik{background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;min-height:44px;padding:0 var(--s-2);cursor:pointer}
 .svarsknapp{display:flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:56px;padding:var(--s-2) var(--s-3);font:inherit;font-size:var(--t-3);font-weight:800;border-radius:var(--rund);border:3px solid var(--kant);background:var(--kort);color:var(--text);box-shadow:var(--skugga);cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .08s ease,box-shadow .08s ease}
 .svarsknapp.ratt{background:var(--ratt-ljus);border-color:var(--ratt);border-style:double;border-width:5px}
 .svarsknapp.fel{background:var(--fel-ljus);border-color:var(--fel);border-style:dashed}

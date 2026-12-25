@@ -51,7 +51,7 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #feedbackDialog label.val{display:flex;gap:var(--s-2);align-items:center;min-height:44px;cursor:pointer}
 #feedbackDialog input[type=checkbox]{width:1.4rem;height:1.4rem;flex:0 0 auto}
 #feedbackDialog textarea{width:100%;min-height:5rem;font:inherit;margin-top:var(--s-1)}
-#feedbackDialog .knapprad{grid-template-columns:1fr 1fr}
+#feedbackDialog .knapprad{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:var(--s-3) 0}
 #feedback-stang{grid-column:1/-1}
 /* K8: personens namn vid figuren. Läses inte upp (aria-hidden), ingår inte i frågan. */
 .personnamn{position:absolute;top:var(--s-3);right:var(--s-3);z-index:1;padding:2px 8px;border-radius:var(--rund-liten);background:#ffffff;color:#1d2430;font-size:.85rem;font-weight:700;border:1px solid #c9d1da;pointer-events:none}
@@ -224,16 +224,19 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <option value="udda">Udda fågeln</option>
         <!-- H8: Vad säger tecknaren? (Sorter.RUNDSORTER.vadsager) tecknar en hel mening. -->
         <option value="vadsager">Vad säger tecknaren?</option>
-        <!-- H10: Pussla meningen (Sorter.RUNDSORTER.pussla) tecknar en mening som spelaren ordnar. -->
-        <option value="pussla">Pussla meningen</option>
+        <!-- H10: Pussla meningen (Sorter.RUNDSORTER.pussla) tecknar en mening som spelaren ordnar.
+             Dold (U12): layouten går sönder på mobil, och meningar med två tecken visas alltid omvända.
+             Ta bort disabled och hidden när det är lagat. -->
+        <option value="pussla" id="sort-pussla" disabled hidden>Pussla meningen</option>
         <!-- H9: Fråga eller inte? (Sorter.RUNDSORTER.fragaellerinte) tecknar en mening med eller utan frågeansikte. -->
         <option value="fragaellerinte">Fråga eller inte?</option>
         <!-- H12: Svara i tecken (Sorter.RUNDSORTER.svaraitecken): frågan besvaras med huvudet och nästa spelare dömer. -->
         <option value="svaraitecken">Svara i tecken</option>
         <!-- B11: Bokstavera (Sorter.RUNDSORTER.bokstavera): tecknaren stavar ett ord med handalfabetet. -->
         <option value="bokstavera">Bokstavera</option>
-        <!-- B12: Hur många? (Sorter.RUNDSORTER.hurmanga): tecknaren tecknar ett tal, spelaren väljer bland fyra. -->
-        <option value="hurmanga">Hur många?</option>
+        <!-- B12: Hur många? (Sorter.RUNDSORTER.hurmanga): tecknaren tecknar ett tal, spelaren väljer bland fyra.
+             Valet öppnas av skriptet först när alla tal går att teckna (U4). -->
+        <option value="hurmanga" id="sort-hurmanga" disabled hidden>Hur många?</option>
         <!-- H2: Bara munnen (Sorter.RUNDSORTER.baramunnen): munnen i närbild utan händer. Valet öppnas av
              skriptet först när granskare har godkänt munnen för minst fyra tecken (L10). -->
         <option value="baramunnen" id="sort-baramunnen" disabled hidden>Bara munnen</option>
@@ -520,13 +523,12 @@ function starta() {
     : harEgen(Sort.RUNDSORTER, id) ? Sort.RUNDSORTER[id] : null);
   // H2/L10: Bara munnen kan väljas först när granskare har godkänt munnen för tillräckligt många tecken.
   const munRecept = window.BaraMunnen ? window.BaraMunnen.godkanda(recept, granskning) : {};
-  {
-    const val = $('sort-baramunnen');
-    const gar = !!Sort && Sort.baraMunnenGarAttSpela(munRecept);
-    if (val) { val.disabled = !gar; val.hidden = !gar; }
-  }
+  const oppnaSort = (id, gar) => { const val = $(id); val.disabled = !gar; val.hidden = !gar; };
+  oppnaSort('sort-baramunnen', !!Sort && Sort.baraMunnenGarAttSpela(munRecept));
+  // B12/U4: utan recept för siffrorna blir Hur många? tyst en vanlig runda, så då visas sorten inte.
+  oppnaSort('sort-hurmanga', !!Sort && Sort.hurMangaGarAttSpela(recept));
   const visaSortText = () => {
-    if (!sortInfo(sortVal.value) || (sortVal.value === 'baramunnen' && $('sort-baramunnen').disabled)) sortVal.value = 'vanlig';
+    if (!sortInfo(sortVal.value) || sortVal.selectedOptions[0].disabled) sortVal.value = 'vanlig';
     const info = sortInfo(sortVal.value);
     $('sort-text').textContent = info ? info.beskrivning : '';
   };
@@ -1255,7 +1257,7 @@ function starta() {
   document.addEventListener('visibilitychange', () => {
     if (!spel || !spel.bomb) return;
     if (document.hidden) { S.pausaBomb(spel, performance.now()); spara(); }
-    else if (spel.bomb.stubin !== null && (!$('spelvy').hidden || !$('passa').hidden)) S.startaBomb(spel, performance.now());
+    else if (spel.bomb.stubin !== null && !fbDialog.open && (!$('spelvy').hidden || !$('passa').hidden)) S.startaBomb(spel, performance.now());
   });
 
   function nyRunda() {
@@ -1383,10 +1385,14 @@ function starta() {
     for (const b of fbDialog.querySelectorAll('input[name="fel"]')) b.checked = false;
     $('feedback-kommentar').value = '';
     $('feedback-status').textContent = '';
+    // U11: bomben står still medan rutan är öppen, så att spelet inte byter skärm bakom den.
+    S.pausaBomb(spel, performance.now());
     if (typeof fbDialog.showModal === 'function') fbDialog.showModal(); else fbDialog.setAttribute('open', '');
   }
   function stangFeedback() {
     if (typeof fbDialog.close === 'function') fbDialog.close(); else fbDialog.removeAttribute('open');
+    // Efter en smäll finns ingen stubin; då startar bomben med nästa fråga.
+    if (spel.bomb && spel.bomb.stubin !== null) S.startaBomb(spel, performance.now());
     $('prickar').focus();
   }
   $('prickar').addEventListener('click', oppnaFeedback);

@@ -392,6 +392,12 @@
     return !!B && !!recept && B.garAttSpela(recept);
   }
 
+  /** U4: går Hur många? att spela? Sant när alla tal som kan lottas har recept för sina delar. */
+  function hurMangaGarAttSpela(recept) {
+    for (let i = 0; i < 200; i++) if (!hurManga(recept, () => ((i * 0.6180339887) % 1))) return false;
+    return true;
+  }
+
   /**
    * Sorter som väljer rundans tecken i stället för att ändra visningen. Ligger utanför SORTER
    * eftersom de saknar visning(t, slump); visningen i spelet görs separat.
@@ -467,7 +473,7 @@
     hamtaSort, visningFor, valjSpegelVy, snabbareFart, spelaOm,
     uddaFageln, receptForm, receptLage, vadSagerTecknaren,
     pusslaMeningen, teckenId, fragaEllerInte, svaraITecken, bokstavera,
-    baraMunnen, baraMunnenGarAttSpela, hurManga,
+    baraMunnen, baraMunnenGarAttSpela, hurManga, hurMangaGarAttSpela,
   };
   root.Sorter = Sorter;
   if (typeof module !== 'undefined' && module.exports) module.exports = Sorter;
