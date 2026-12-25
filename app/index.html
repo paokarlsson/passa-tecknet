@@ -95,6 +95,15 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 .rundnytt[hidden]{display:none}
 .rundnytt h2{margin:0;font-family:var(--rubrik);font-weight:400;font-size:var(--t-4);line-height:1.1}
 .rundnytt p{margin:var(--s-1) 0 0;font-weight:700}
+/* S6, L7: uppmaningen under facit, och valet av nästa sort på smällskärmen. */
+#tillsammans{margin:var(--s-2) 0 0;text-align:center;font-weight:800;font-size:var(--t-2)}
+#tillsammans[hidden],#valjsort[hidden]{display:none}
+#valjsort{margin:var(--s-2) 0 var(--s-3);padding:0;border:0;min-width:0;text-align:center}
+#valjsort legend{width:100%;padding:0;font-weight:800;margin-bottom:var(--s-1)}
+#valjsort-val{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-2)}
+#valjsort label{display:inline-flex;align-items:center;gap:var(--s-1);min-height:44px;box-sizing:border-box;padding:0 var(--s-3);background:var(--kort);color:var(--black);border:2px solid var(--black);border-radius:999px;font-weight:700;font-size:var(--t-1);cursor:pointer}
+#valjsort label:has(input:checked){background:var(--sol)}
+#valjsort input{width:1.3em;height:1.3em;min-width:24px;min-height:24px;margin:0;accent-color:var(--black)}
 #passa .passabomb{display:flex;margin:0 auto var(--s-3);font-style:normal;font-weight:800;width:fit-content}
 /* S3: smällskärmen. Spelvyn byter skepnad: PANG!, vem det gällde, det avbrutna tecknet i slinga och allas liv. */
 body.smallt{background-color:var(--korall)}
@@ -180,6 +189,14 @@ body.smallt{background-color:var(--korall)}
 #utkast-rad .utkastmarke{position:absolute;top:var(--s-2);left:var(--s-2)}
 #utkast-rad a{color:var(--black)}
 /* Låga skärmar: nivåraden finns kvar för skärmläsare men tar ingen plats. */
+/* S6: raden Gör tecknet tillsammans! får plats på låga skärmar utan att figuren krymper. */
+@media (max-height:640px){
+  #spelvy.smallt #tillsammans,#spelvy.smallt:has(#valjsort:not([hidden])) #utkast-rad{display:none}
+  #spelvy.smallt:has(#valjsort:not([hidden])) #duk{width:8.5rem;min-width:0}
+  #spelvy.smallt:has(#valjsort:not([hidden])) #tecknarkort{width:16.5rem}
+  #valjsort{margin:var(--s-1) 0 var(--s-2)}#valjsort-val{gap:var(--s-1)}#valjsort label{padding:0 var(--s-2)}
+}
+@media (max-height:740px){#tillsammans{margin-top:var(--s-1);font-size:var(--t-1);line-height:1.2}#spelvy.besvarad:not(.smallt) .svarsknapp{min-height:44px}#spelvy.besvarad:not(.smallt) #nasta{min-height:48px}}
 @media (max-height:740px){#spelvy.besvarad #niva-rad{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0)}}
 /* Lexikonlänken ska få plats på en rad även innan typsnittet har laddats (reservtypsnittet kan vara brett). */
 @media (max-width:380px){#utkast-rad a{font-size:.8rem;white-space:nowrap}}
@@ -266,7 +283,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <li><strong>Bomben tickar</strong> medan någon svarar. Skärmens kant blinkar, snabbare ju mindre tid som är kvar. När den smäller förlorar den som har mobilen ett liv, och en ny runda börjar med kortare stubin. Bomben står still när svaret visas och när mobilen skickas vidare. Visas en hel mening eller flera tecken börjar den ticka när allt har visats.</li>
         <li><strong>Liv.</strong> Alla börjar med 3 liv. Den som inte har några kvar är ute.</li>
         <li><strong>Frikort.</strong> Alla har 1 frikort. Med det hoppar du över en fråga, utan poäng.</li>
-        <li><strong>Tecknet igen.</strong> Efter svaret visas tecknet om och om igen. Gör det gärna tillsammans innan ni trycker på Nästa.</li>
+        <li><strong>Tecknet igen.</strong> Efter svaret visas tecknet om och om igen. Vänd mobilen mot de andra och gör tecknet tillsammans innan ni trycker på Nästa.</li>
+        <li><strong>Flera sorter.</strong> Den som förlorar ett liv väljer vad nästa runda blir.</li>
         <li><strong>Vem vinner?</strong> Matchen är slut när bara en är kvar, eller efter 10 frågor var. Flest liv vinner. Har flera lika många liv avgör poängen.</li>
       </ol>
       <p class="hint">Vill ni spela lugnare? Välj Mer tid eller Bomb av under Fler inställningar. Utan bomb finns inga liv, och flest poäng vinner.</p>
@@ -366,10 +384,14 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <button id="seIgen" class="sekundar" type="button" aria-label="Se igen i halv fart. Rätt svar ger då 1 poäng." title="Se igen i halv fart. Rätt svar ger då 1 poäng.">Se igen · halv fart</button>
       <button id="frikort" class="sekundar" type="button" aria-label="Använd frikort, 1 kvar">Frikort (1)</button>
     </div>
+    <!-- S6, L7: under facit gör alla tecknet, också de som inte hade mobilen. -->
+    <p id="tillsammans" hidden></p>
     <div id="svar"></div>
     <p id="aterkoppling" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="niva-rad" hidden></p>
     <ul id="small-liv" aria-label="Liv kvar" hidden></ul>
+    <!-- S6: med flera sorter väljer den som förlorade rundan vad nästa runda blir. -->
+    <fieldset id="valjsort" hidden><legend id="valjsort-rubrik"></legend><div id="valjsort-val"></div></fieldset>
     <button id="nasta" class="stor" hidden>Nästa</button>
     <dialog id="feedbackDialog" aria-labelledby="feedback-rubrik">
       <form method="dialog" id="feedbackForm">
@@ -660,6 +682,7 @@ function starta() {
   visaBrickor();
   /** Drar sorten för nästa fråga ur påsen. */
   function draSort() {
+    if (rundSort && matchSorter.includes(rundSort)) { sortId = rundSort; return; } // S6
     if (!Sort || matchSorter.length === 1) { sortId = matchSorter[0] || 'vanlig'; return; }
     const n = Sort.nastaSort(matchSorter, sortPase, sortId, Math.random);
     sortId = n.id; sortPase = n.pase;
@@ -1138,13 +1161,14 @@ function starta() {
     return inp;
   }
   // G8: finns en giltig sparad match visas Fortsätt match. Ogiltigt data tas bort tyst.
-  let sparad = null, sparadSort = null, sparadSorter = null;
+  let sparad = null, sparadSort = null, sparadSorter = null, sparadRundSort = null;
   function provaSparad() {
     const data = lasMatch();
     sparad = data ? S.laddaSpel(data, { recept, slump: Math.random, kategorier, omfang }) : null;
     if (data && (!sparad || S.arSlut(sparad))) { sparad = null; glomMatch(); }
     sparadSort = sparad ? data.sort : null; // U6: matchen fortsätter med samma sorter
     sparadSorter = sparad ? data.sorter : null;
+    sparadRundSort = sparad ? data.rundSort : null; // S6
     $('fortsatt-kort').hidden = !sparad;
     if (sparad) {
       const namnLista = sparad.spelare.map((s) => s.namn).join(', ');
@@ -1154,7 +1178,7 @@ function starta() {
   function spara() {
     if (!spel || spel.klart) return false;
     try {
-      localStorage.setItem(MATCHNYCKEL, JSON.stringify(Object.assign(S.sparaSpel(spel, performance.now()), { sort: sortId, sorter: matchSorter })));
+      localStorage.setItem(MATCHNYCKEL, JSON.stringify(Object.assign(S.sparaSpel(spel, performance.now()), { sort: sortId, sorter: matchSorter, rundSort })));
       return true;
     } catch (e) { return false; /* full eller avstängd lagring */ }
   }
@@ -1333,6 +1357,7 @@ function starta() {
     $('rundtext').textContent = sista ? (nyRund ? 'Sista varvet!' : 'Snart är frågorna slut.')
       : kvar.length === 2 && spel.spelare.length > 2 ? `Bara ${kvar[0].namn} och ${kvar[1].namn} är kvar!`
         : kortare ? 'Ny bomb med kortare stubin.' : 'Ny bomb.';
+    if (nyRund && rundSort) $('rundtext').textContent += ` Hela rundan: ${sortInfo(rundSort).namn}.`;
     if ($('rundnytt').hidden) $('redo').removeAttribute('aria-describedby');
     else $('redo').setAttribute('aria-describedby', 'rundnytt');
   }
@@ -1410,6 +1435,8 @@ function starta() {
       return li;
     }));
     visaSmallvy(true);
+    rundSort = null;
+    visaValjsort(res);
     visaUtanSvar('', '');
     // Fokus ligger på Nästa, så skärmläsare får beskedet som knappens beskrivning.
     $('nasta').setAttribute('aria-describedby', 'small-vem');
@@ -1421,7 +1448,7 @@ function starta() {
     document.body.classList.toggle('smallt', pa);
     $('smallhuvud').hidden = !pa;
     $('small-liv').hidden = !pa;
-    if (!pa) { $('nasta').removeAttribute('aria-describedby'); sparraNasta(0); }
+    if (!pa) { visaValjsort(null); $('nasta').removeAttribute('aria-describedby'); sparraNasta(0); }
   }
 
   // L2: tecknet spelas i slinga under facit, i lugn fart och rakt framifrån, tills Nästa trycks.
@@ -1430,7 +1457,33 @@ function starta() {
   let facitVisas = false, facitPausad = false, facitVila = 0, facitVarv = 0;
   let efterText = ''; // texten till passa-skärmen när Nästa trycks efter frikort
   const facitSlingar = () => facitVisas && !facitPausad && !(lugnRorelse && lugnRorelse.matches);
+  /** S6, L7: uppmaningen medan tecknet går i slinga. Ensam spelare gör det själv. */
+  function visaTillsammans(f) {
+    const vem = spel.spelare.length > 1 ? 'tillsammans' : 'själv';
+    $('tillsammans').textContent = f.vadsager || f.pussla || f.fragaellerinte ? `Gör meningen ${vem}!`
+      : f.svaraitecken ? `Gör frågan ${vem}!` : f.bokstavera ? `Stava ordet ${vem}!` : `Gör tecknet ${vem}!`;
+    $('tillsammans').hidden = !scen;
+  }
+  // S6: sorten som den som förlorade förra rundan valde. null = blandat.
+  let rundSort = null;
+  function visaValjsort(res) {
+    const erbjud = !!res && !res.klart && matchSorter.length > 1 && spel.spelare.length > 1;
+    $('valjsort').hidden = !erbjud;
+    if (!erbjud) { $('valjsort-val').replaceChildren(); return; }
+    $('valjsort-rubrik').textContent = `${res.namn} väljer nästa runda`;
+    // Högst tre sorter att välja på, så att skärmen ryms på en liten mobil.
+    const nagra = matchSorter.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    $('valjsort-val').replaceChildren(...[null, ...nagra].map((id) => {
+      const lab = document.createElement('label');
+      const val = document.createElement('input');
+      val.type = 'radio'; val.name = 'valjsort'; val.value = id || ''; val.checked = id === null;
+      val.addEventListener('change', () => { rundSort = id; spara(); });
+      lab.append(val, id ? sortInfo(id).namn : 'Blandat');
+      return lab;
+    }));
+  }
   function nollstallFacit() {
+    $('tillsammans').hidden = true;
     facitVisas = false; facitPausad = false; facitVila = 0; facitVarv = 0;
     efterText = '';
     $('facitPaus').hidden = true;
@@ -1442,6 +1495,7 @@ function starta() {
     S.pausaBomb(spel, performance.now()); // S3: ingen smäll under facit
     facitVisas = true; facitPausad = false; facitVila = 0; facitVarv = 0;
     t = 0;
+    visaTillsammans(f);
     if (f.udda) { uddaVisar = Math.max(0, f.alternativ.indexOf(f.tecken)); visaUddaVisar(); } // det udda tecknet
     $('facitPaus').hidden = !scen || !!(lugnRorelse && lugnRorelse.matches);
     vackRitning();
@@ -2017,7 +2071,7 @@ function starta() {
 
   function startaSpel() {
     sparad = null;
-    matchSorter = valdaSorter(); sortPase = []; draSort(); // H4, S7
+    matchSorter = valdaSorter(); sortPase = []; rundSort = null; draSort(); // H4, S7
     // F4: 'Dölj utkast' filtrerar ordlistan, men aldrig till en tom lista.
     const urval = S.filtreraUtkast(recept, granskning, doljUtkast.checked);
     $('utkast-notis').textContent = urval.notis || '';
@@ -2044,6 +2098,7 @@ function starta() {
     const sorter = Array.isArray(sparadSorter) ? sparadSorter : [sparadSort];
     if (sorter.some((id) => brickor[id] && !brickor[id].disabled)) valjSorter(sorter);
     matchSorter = valdaSorter(); sortPase = [];
+    rundSort = matchSorter.length > 1 && matchSorter.includes(sparadRundSort) ? sparadRundSort : null;
     if (matchSorter.includes(sparadSort)) sortId = sparadSort; else draSort();
     markeraHistorik(); // U8
     namn = spel.spelare.map((s) => s.namn);
