@@ -8,6 +8,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { harSettAlla } = require('./hjalp/plugg.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -163,6 +164,7 @@ test('M6: vinnarskärmen klarar axe', async (t) => {
 test('M6: plugg.html (listan och ett övningskort) klarar axe', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida();
+  await harSettAlla(sida);
   await sida.goto(bas + '/app/plugg.html');
   await sida.waitForSelector('#borja:not([disabled])', { timeout: 8000 });
   await korAxe(sida, 'plugglista');

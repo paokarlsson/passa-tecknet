@@ -169,7 +169,10 @@ test('L5: slutskärmen visar tecknen att öva, och Plugga de här går rakt till
   assert.strictEqual(await sida.textContent('#attova-ord'), ord);
   await sida.click('#attova-plugga');
   await sida.waitForSelector('#kortvy:not([hidden])');
-  assert.strictEqual(await sida.textContent('#kortord'), ord);
+  assert.strictEqual(await sida.textContent('#kortfraga'), `Nytt tecken: ${ord}`); // L3: visas innan det förhörs
+  await sida.click('#nastakort');
+  await sida.waitForFunction((id) => !!document.querySelector(`#alternativ button[data-tecken="${id}"]`) || document.getElementById('kortvy').classList.contains('nytt'), ratt);
+  while (await sida.evaluate(() => document.getElementById('kortvy').classList.contains('nytt'))) await sida.click('#nastakort');
   await sida.click(`#alternativ button[data-tecken="${ratt}"]`);
   await sida.waitForSelector('#nastakort:not([hidden])');
   assert.deepStrictEqual(await sida.evaluate(() => window.Statistik.missade()), []);

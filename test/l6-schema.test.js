@@ -4,6 +4,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { harSettAlla } = require('./hjalp/plugg.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -164,6 +165,7 @@ test('Pluggkort: ett missat kort kommer igen som kort 5, och raden säger när',
   const ctx = await webblasare.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   t.after(() => ctx.close());
   const sida = await ctx.newPage();
+  await harSettAlla(sida);
   await sida.goto(bas + '/app/plugg.html');
   await sida.click('#borja:not([disabled])');
   const lador = () => sida.evaluate(() => JSON.parse(localStorage.getItem('pluggkort-v1') || '{"lador":[]}').lador);

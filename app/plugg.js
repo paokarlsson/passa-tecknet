@@ -240,11 +240,12 @@
   // --- L6: passet. Nästa kort väljs efter varje svar. ---
   const VANTA_FEL = 3; // andra kort innan ett missat kort kommer igen
   const VANTA_NYTT = 4; // andra kort innan ett tecken som blev rätt första gången kommer igen
+  const VANTA_VISAT = 2; // andra kort mellan att ett nytt tecken visas och att det förhörs (L3)
   const MAX_INLARNING = 5; // tecken under inlärning samtidigt innan nya släpps in
 
-  /** extra: L5, tecken som får vara med i passet även om ämnet inte är valt (Plugga de här). */
+  /** steg räknar alla kort i passet, svarade bara dem man har svarat på. extra: L5, tecken som får vara med i passet även om ämnet inte är valt (Plugga de här). */
   function nyttPass(extra = []) {
-    return { extra: new Set(extra), svarade: 0, vanta: Object.create(null), riktning: Object.create(null), sista: null, sedda: new Set() };
+    return { extra: new Set(extra), svarade: 0, steg: 0, vanta: Object.create(null), riktning: Object.create(null), sista: null, sedda: new Set() };
   }
 
   function nastaKort(kortlista, nu, valdaKategorier, pass, ovaAnda = false) {
@@ -253,7 +254,7 @@
     const paTur = omgang(iPasset, nu, iPasset.map((k) => k.kategori || OVRIGT), Infinity);
     const lar = paTur.filter((k) => !k.ny && !kanKort(k));
     // De som väntat klart i passet först, i tur och ordning, sedan de som är kvar från en tidigare gång.
-    const klara = lar.filter((k) => k.id !== pass.sista && !(pass.vanta[k.id] > pass.svarade))
+    const klara = lar.filter((k) => k.id !== pass.sista && !(pass.vanta[k.id] > pass.steg))
       .sort((a, b) => (pass.vanta[a.id] || Infinity) - (pass.vanta[b.id] || Infinity) || 0);
     if (klara.length) return klara[0];
     // L5: tecken som missades i spelet kommer före repetitionen.
@@ -273,13 +274,23 @@
     return vantar.find((k) => k.id !== pass.sista) || vantar[0] || null;
   }
 
+  /** L3: ett nytt tecken har visats. Kortet hamnar i låda 0 och förhörs efter VANTA_VISAT andra kort. */
+  function visaIPass(pass, kort, nu) {
+    pass.steg++;
+    pass.sista = kort.id;
+    pass.sedda.add(kort.id);
+    pass.vanta[kort.id] = pass.steg + VANTA_VISAT;
+    return Pluggkort.nyttKort(kort.id, nu);
+  }
+
   function svaraIPass(pass, kort, riktning, ratt, nu) {
     const nytt = Pluggkort.svara({ id: kort.id, lada: kort.lada, nasta: kort.nasta }, ratt, nu);
     pass.svarade++;
+    pass.steg++;
     pass.sista = kort.id;
     pass.sedda.add(kort.id);
     pass.riktning[kort.id] = riktning;
-    if (!kanKort(nytt)) pass.vanta[kort.id] = pass.svarade + (ratt ? VANTA_NYTT : VANTA_FEL);
+    if (!kanKort(nytt)) pass.vanta[kort.id] = pass.steg + (ratt ? VANTA_NYTT : VANTA_FEL);
     else delete pass.vanta[kort.id];
     return nytt;
   }
@@ -662,7 +673,7 @@
     NIVANAMN, nivaGrupp, teckenMedNiva, lattaForst,
     NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, omgangText, kortRaknare, tolkaSparat, sparatTillText,
     kortForTecken, omgang, svagaste, behoverPaus, uppdateraLador, kandaKort, vilandeKort,
-    antalKan, VANTA_FEL, VANTA_NYTT, MAX_INLARNING, nyttPass, nastaKort, svaraIPass, riktningIPass,
+    antalKan, VANTA_FEL, VANTA_NYTT, VANTA_VISAT, MAX_INLARNING, nyttPass, nastaKort, visaIPass, svaraIPass, riktningIPass,
   };
   root.PluggSkarm = PluggSkarm;
   if (typeof module !== 'undefined' && module.exports) module.exports = PluggSkarm;

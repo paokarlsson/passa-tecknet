@@ -7,6 +7,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { harSettAlla } = require('./hjalp/plugg.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -139,6 +140,7 @@ test('M6 Pluggkort (390x844): ett helt kort med enbart tangentbord, synligt foku
   const fel = [];
   sida.on('pageerror', (e) => fel.push(String(e)));
   try {
+    await harSettAlla(sida);
     await sida.goto(bas + '/app/plugg.html');
     await sida.waitForSelector('#borja:not([disabled])', { timeout: 15000 });
     const kb = sida.keyboard;

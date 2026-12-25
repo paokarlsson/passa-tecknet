@@ -5,6 +5,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { harSettAlla } = require('./hjalp/plugg.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -59,6 +60,7 @@ test('Pluggkort (390x844): övningskortet är avskalat och krysset uppe till hö
   const ctx = await webblasare.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   const sida = await ctx.newPage();
   try {
+    await harSettAlla(sida);
     await sida.goto(bas + '/app/plugg.html');
     await sida.waitForSelector('#borja:not([disabled])', { timeout: 15000 });
     assert.ok(await sida.isVisible('#kan-raknare'), 'räknaren finns kvar i ämneslistan');
@@ -99,6 +101,7 @@ test('Pluggkort (390x844): sidfoten är dold under en omgång och tecknet kan sp
   const ctx = await webblasare.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   const sida = await ctx.newPage();
   try {
+    await harSettAlla(sida);
     await sida.goto(bas + '/app/plugg.html');
     await sida.waitForSelector('#borja:not([disabled])', { timeout: 15000 });
     assert.ok(await sida.isVisible('.sidfot'), 'källor och licens finns kvar vid ämneslistan');

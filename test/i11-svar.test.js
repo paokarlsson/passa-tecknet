@@ -6,6 +6,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { harSettAlla } = require('./hjalp/plugg.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -117,6 +118,7 @@ async function oppna(ctxVal, initSkript) {
   const sida = await ctx.newPage();
   sida.konsolfel = [];
   sida.on('pageerror', (e) => sida.konsolfel.push(String(e)));
+  await harSettAlla(sida);
   await sida.goto(bas + '/app/plugg.html');
   await sida.waitForSelector('#borja:not([disabled])', { timeout: 15000 });
   await sida.click('#borja');

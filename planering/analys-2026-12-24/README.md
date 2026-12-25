@@ -59,6 +59,7 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | U6 (delvis) | En pausad match behåller sin sort, och turen börjar inte om hos första spelaren. Att vald sort glöms mellan besök återstår. |
 | U16 | Pluggkorts startsida har en tät rad per ämne, och Starta omgång ligger fast i nederkanten. Inställningar och listan över alla tecken är hopfällda. |
 | U17 | Ett tal och en definition: "Du kan N av 215 tecken". Ämnenas tal räknas likadant, och "sitter" och "på tur" är borta. Under knappen står vad omgången innehåller. |
+| L3 | Pluggkort visar ett nytt tecken i slinga med ordet och uppmaningen att göra det själv. Först två andra kort senare kommer det som fråga. I spelet räcker facit (L2). |
 | L5 | Ett tecken som blev fel, hoppades över eller avbröts av bomben kommer tillbaka till samma spelare två egna frågor senare, högst två gånger. Slutskärmen har rutan Tecken att öva, och Plugga de här går rakt in i en omgång med dem. Annars kommer de först nästa gång man öppnar Pluggkort. |
 | L6 | Varje tecken har ett kort som båda hållen flyttar. Ett missat kort kommer igen efter tre andra, ett nytt en gång till efter fyra, och högst fem tecken är under inlärning samtidigt. Öva ändå flyttar inte upp något. Med en omgång om dagen kommer alla 215 tecken med på omkring 55 dagar (förr 150) om allt blir rätt, och 100 dagar vid 90 % rätt. |
 | L8 (delvis) | Schemat förklaras i tre korta meningar på startsidan, och efter varje svar står när kortet kommer igen. Någon bild av framstegen över tid finns inte. |

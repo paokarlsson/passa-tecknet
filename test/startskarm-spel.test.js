@@ -4,6 +4,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { harSettAlla } = require('./hjalp/plugg.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -148,6 +149,7 @@ test('Tillbakapilen ligger uppe till vänster i båda vyerna och leder till star
 test('Tillbakapilen är dold under en omgång i Pluggkort', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida();
+  await harSettAlla(sida);
   await sida.goto(bas + '/app/plugg.html');
   await sida.waitForSelector('#borja:not([disabled])');
   await sida.click('#borja');

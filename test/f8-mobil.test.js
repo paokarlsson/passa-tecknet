@@ -8,6 +8,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { harSettAlla } = require('./hjalp/plugg.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -108,6 +109,7 @@ test('F8 Pluggkort (390x844): tre prickar, tv√• kategorier, kommentar, spara, l√
   if (skal) return t.skip(skal);
   const { ctx, sida, fel } = await nyttSida();
   try {
+    await harSettAlla(sida);
     await sida.goto(bas + '/app/plugg.html');
     await sida.waitForSelector('#borja:not([disabled])', { timeout: 15000 });
     await sida.click('#borja');
