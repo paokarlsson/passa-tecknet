@@ -100,7 +100,8 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .rad{display:flex;gap:var(--s-2);margin:var(--s-2) 0}
 .rad > *{flex:1}
 .hint{color:var(--text-2);font-size:var(--t-1);margin:var(--s-2) 0 0}
-.emblem{display:block;width:4rem;height:4rem;margin:0 auto var(--s-2)}
+.emblem{display:block;width:9rem;height:7.5rem;margin:0 auto var(--s-2)}
+@media (max-height:640px){.emblem{width:6rem;height:5rem}}
 .titelblock{text-align:center;margin:var(--s-2) 0 var(--s-4)}
 .sidfot{font-size:var(--t-1);color:var(--text-2);text-align:center;border-top:3px dashed var(--kant)}
 .sidfot a{color:var(--text-2)}
