@@ -59,6 +59,7 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | U16 | Pluggkorts startsida har en tät rad per ämne, och Starta omgång ligger fast i nederkanten. Inställningar och listan över alla tecken är hopfällda. |
 | U17 | Ett tal och en definition: "Du kan N av 215 tecken". Ämnenas tal räknas likadant, och "sitter" och "på tur" är borta. Under knappen står vad omgången innehåller. |
 | L8 (delvis) | Schemat förklaras i två meningar på startsidan. När kortet kommer igen kan stå efter svaret först när schemat är lagat (L6). Rätt och fel efter omgången återstår (U18). |
+| Kategorier | Ägarens önskemål 2026-12-25: namn man förstår (Räddning heter Hälsa och be om hjälp), Ja och nej ihop med Frågor, och mamma, pappa, glad och där flyttade dit man letar. |
 | Mörkt läge | Borttaget 2026-12-25. Det som analysen säger om mörkt läge (fokusringen, platshållartexten och testerna) gäller därför inte längre. |
 
 ## Det som bara människor kan lösa

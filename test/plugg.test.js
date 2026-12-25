@@ -169,8 +169,8 @@ test('kortForTecken ger nya kort för nya tecken och uppdateraLador sparar utan 
 
 // --- I4: teckenkategorierna är pluggets ämnen ---
 // A5:s kategorilista (docs/backlogg.csv, A5) i den ordning den står där.
-const A5 = ['Räddning', 'Pekningar och personer', 'Frågor', 'Ja och nej', 'Känslor', 'Familj', 'Mat och fika',
-  'Tid', 'Siffror', 'Färger', 'Djur', 'Hemma, skola och jobb', 'Resa och väder', 'Vardagsverb', 'Beskrivande ord'];
+const A5 = ['Hälsa och be om hjälp', 'Jag, du och andra', 'Frågor och svar', 'Känslor', 'Familj', 'Mat och fika',
+  'Tid', 'Siffror', 'Färger', 'Djur', 'Hemma, skola och jobb', 'Resa, väder och natur', 'Saker man gör', 'Beskrivande ord'];
 
 test('I4: kategorierna i omfang.json är A5:s lista i A5:s ordning', () => {
   const omfang = require('../data/omfang.json');

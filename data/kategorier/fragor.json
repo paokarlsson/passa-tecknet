@@ -138,5 +138,168 @@
     "tid": 0.1
    }
   ]
+ },
+ "ja": {
+  "ord": "ja",
+  "lex": "09027",
+  "mun": {
+   "segment": [
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
+  "form": "flattum",
+  "rikt": "upp",
+  "vrid": "vänster",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "form",
+    "till": "A",
+    "tid": 0.2
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "nej": {
+  "ord": "nej",
+  "lex": "00274",
+  "mun": {
+   "segment": [
+    "tunga",
+    "utdragen"
+   ]
+  },
+  "munKalla": "auto",
+  "form": "flat",
+  "rikt": "upp",
+  "vrid": "fram",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "slå",
+      "hall": "vänster",
+      "grader": 40,
+      "tid": 0.22
+     },
+     {
+      "typ": "slå",
+      "hall": "höger",
+      "grader": 40,
+      "tid": 0.22
+     }
+    ]
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "inte": {
+  "ord": "inte",
+  "lex": "00646",
+  "mun": {
+   "segment": [
+    "utdragen",
+    "tunga",
+    "utdragen"
+   ]
+  },
+  "munKalla": "auto",
+  "form": "flat",
+  "rikt": "fram",
+  "vrid": "upp",
+  "V": {
+   "form": "flat",
+   "rikt": "fram",
+   "vrid": "upp",
+   "start": {
+    "lage": "neutralmitt"
+   },
+   "steg": []
+  },
+  "start": {
+   "lage": "neutralmitt"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.12,
+    "tid": 0.3,
+    "tvahand": "divergera"
+   },
+   {
+    "typ": "slå",
+    "hall": "fram",
+    "grader": 40,
+    "tid": 0.22
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "där": {
+  "ord": "där",
+  "lex": "04726",
+  "mun": {
+   "segment": [
+    "tunga",
+    "halvöppen"
+   ]
+  },
+  "munKalla": "auto",
+  "form": "pek",
+  "rikt": "fram",
+  "vrid": "ned",
+  "start": {
+   "lage": "neutral"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "för",
+    "langd": 0.06,
+    "tid": 0.3,
+    "hall": "fram"
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ],
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
+   "granskad": false
+  }
  }
 }

@@ -47,7 +47,7 @@ P2;Demofilm;Lansering;5 Lansering;Bör;Att göra;M;En film gjord med app-demo-fi
 O5;Tack till granskarna;Juridik och etik;5 Lansering;Måste;AI klar;S;Granskarna står med namn i appen om de vill.;F1
 A4;Gissbarhet per tecken;Urval och ordlista;2 Prototyp;Bör;Att göra;M;Varje tecken har betyg 1–5 för hur lätt nybörjare gissar det, satt av provspelare utan STS.;E3
 A3;Följ STS-LEX och byt till deras data;Urval och ordlista;3 Innehåll;Bör;Att göra;S;Frekvens och ikonicitet från SU:s STS-LEX ersätter egna uppskattningar när databasen släpps.;A2
-A5;Kategorilistan;Urval och ordlista;1 Grund;Måste;Klar;S;Räddning, pekningar och personer, frågor, ja och nej, känslor, familj, mat och fika, tid, siffror, färger, djur, hemma, skola och jobb, resa och väder, vardagsverb, beskrivande ord.;A1
+A5;Kategorilistan;Urval och ordlista;1 Grund;Måste;Klar;S;Hälsa och be om hjälp, jag, du och andra, frågor och svar, känslor, familj, mat och fika, tid, siffror, färger, djur, hemma, skola och jobb, resa, väder och natur, saker man gör, beskrivande ord. Namnen ändrades 2026-12-25: räddning och pekningar var interna ord, och ja och nej gick ihop med frågor.;A1
 A6;Räddningspaketet;Urval och ordlista;1 Grund;Måste;Klar;S;Igen, långsamt, förstår inte, vad betyder, bokstavera, tack och förlåt är valda och ligger först i trappan.;A5
 A10;Test: meningar med bara inlärda tecken;Urval och ordlista;3 Innehåll;Bör;Struken;S;Inbakad i A9: Meningslistan med nivåkontroll;A9, J1
 B1;Grundmotor: recept till rörelse;Motorn;1 Grund;Måste;Klar;L;Handform, riktning, vridning, läge och rörelse blir fingrar, armar och tidslinje. Sex tecken jämförda mot film.;

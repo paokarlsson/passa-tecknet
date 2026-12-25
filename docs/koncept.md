@@ -82,9 +82,9 @@ Steg 1–5 är ett femtiotal tecken och räcker till en första spelkväll.
 
 ## Innehåll i första versionen
 
-Cirka 300 tecken i 15 kategorier och 60 meningar: räddning, pekningar och
-personer, frågor, ja och nej, känslor, familj, mat och fika, tid, siffror,
-färger, djur, hemma, skola och jobb, resa och väder, vardagsverb och beskrivande ord.
+Cirka 300 tecken i 14 kategorier och 60 meningar: hälsa och be om hjälp, jag, du
+och andra, frågor och svar, känslor, familj, mat och fika, tid, siffror, färger, djur,
+hemma, skola och jobb, resa, väder och natur, saker man gör och beskrivande ord.
 
 ## Öppna frågor
 

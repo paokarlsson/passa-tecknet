@@ -6,8 +6,11 @@
 // - Nivå 5 (kategorin tid) och nivå 6:s siffror har inga tecken ännu (data/kategorier/tid.json och
 //   siffror.json är tomma). Omfånget vill ha 6 meningar på nivå 5, men det går inte att bygga dem utan
 //   att bryta mot nivåregeln, så nivå 5 är tom. De 6 meningarna ligger i stället på andra nivåer.
-// - Nivå 1–4 har fler meningar än omfånget vill ha (nivå 1: 0, 2: 2, 3: 4), eftersom de äldre
+// - Nivå 1–4 hade fler meningar än omfånget vill ha (nivå 1: 0, 2: 2, 3: 4), eftersom de äldre
 //   meningarna redan låg där. Nivå 4 har en mening över.
+// - Mamma och pappa flyttades till Familj (nivå 4) och glad till Känslor (nivå 3) 2026-12-25, så att tecknen
+//   ligger där man letar. Tre meningar gick då till nivå 4 och en från nivå 10 till nivå 3. Nivå 10 har
+//   därför en mening mindre än omfånget vill ha.
 // När tid fylls på ska FORVANTAT nedan uppdateras och nivå 5 få sina meningar.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -24,7 +27,7 @@ const ANTAL = 68;
 const OMFANG = 60;
 
 // Faktisk fördelning per nivå.
-const FORVANTAT = { 1: 8, 2: 3, 3: 6, 4: 9, 5: 0, 6: 8, 7: 8, 8: 8, 9: 9, 10: 9 };
+const FORVANTAT = { 1: 7, 2: 2, 3: 6, 4: 12, 5: 0, 6: 8, 7: 8, 8: 8, 9: 9, 10: 8 };
 
 function perNiva(meningar) {
   const r = {};
@@ -75,13 +78,13 @@ test('A9: fördelningen per nivå är den förväntade, jämförd med omfang.jso
   assert.deepEqual(faktisk, FORVANTAT);
 });
 
-test('A9: nivåer med tecken når målet, eller ligger över det; bara nivå 5 faller kort', () => {
+test('A9: nivåer med tecken når målet, eller ligger över det; bara nivå 5 och 10 faller kort', () => {
   const faktisk = perNiva(data.meningar);
   const kort = [];
   for (const n of omfang.nivaer) {
     if (faktisk[n.niva] < n.meningar) kort.push(n.niva);
   }
-  assert.deepEqual(kort, [5], `nivåer under omfang.json: ${kort.join(', ')}`);
+  assert.deepEqual(kort, [5, 10], `nivåer under omfang.json: ${kort.join(', ')}`);
 });
 
 test('A9: nivå 5 är tom för att kategorin tid saknar tecken', () => {
@@ -91,10 +94,10 @@ test('A9: nivå 5 är tom för att kategorin tid saknar tecken', () => {
   assert.equal(perNiva(data.meningar)[5], 0);
 });
 
-test('A9: nivåer över omfånget är nivåer som äldre meningar redan låg på (1–4)', () => {
+test('A9: nivåer över omfånget är nivåer som äldre meningar redan låg på (1, 3 och 4)', () => {
   const faktisk = perNiva(data.meningar);
   const over = omfang.nivaer.filter((n) => faktisk[n.niva] > n.meningar).map((n) => n.niva);
-  assert.deepEqual(over, [1, 2, 3, 4]);
+  assert.deepEqual(over, [1, 3, 4]);
 });
 
 test('A9: meningarna VAD HETER DU och JAG VILL HA KAFFE finns', () => {

@@ -665,7 +665,7 @@ function starta() {
   /** Gör om frågan till en Bokstavera-runda. Returnerar false (vanlig runda) när det inte går. */
   function gorBokstavera(f) {
     const s = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.bokstavera ? Sort.RUNDSORTER.bokstavera : null;
-    // K8: i kategorin Pekningar och personer stavas personernas namn (versaler), annars ordlistan.
+    // K8: i kategorin Jag, du och andra (pekningar-personer) stavas personernas namn (versaler), annars ordlistan.
     const namn = fragansKategori(f) === 'pekningar-personer'
       ? TeckenPersoner.NAMN.map((n) => n.toLocaleUpperCase('sv')) : undefined;
     const r = s && handalfabet ? s.valj(handalfabet, Math.random, namn) : null;

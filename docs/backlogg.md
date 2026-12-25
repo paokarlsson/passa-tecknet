@@ -65,7 +65,7 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 | A2 | Frekvenslista ur korpusen | 1 Grund | Måste | AI klar | M | De 300 vanligaste tecknen med andel, ur Börstell m.fl. 2016 och korpusens öppna listor. |  |
 | A3 | Följ STS-LEX och byt till deras data | 3 Innehåll | Bör | Att göra | S | Frekvens och ikonicitet från SU:s STS-LEX ersätter egna uppskattningar när databasen släpps. | A2 |
 | A4 | Gissbarhet per tecken | 2 Prototyp | Bör | Att göra | M | Varje tecken har betyg 1–5 för hur lätt nybörjare gissar det, satt av provspelare utan STS. | E3 |
-| A5 | Kategorilistan | 1 Grund | Måste | Klar | S | Räddning, pekningar och personer, frågor, ja och nej, känslor, familj, mat och fika, tid, siffror, färger, djur, hemma, skola och jobb, resa och väder, vardagsverb, beskrivande ord. | A1 |
+| A5 | Kategorilistan | 1 Grund | Måste | Klar | S | Hälsa och be om hjälp, jag, du och andra, frågor och svar, känslor, familj, mat och fika, tid, siffror, färger, djur, hemma, skola och jobb, resa, väder och natur, saker man gör, beskrivande ord. Namnen ändrades 2026-12-25: räddning och pekningar var interna ord, och ja och nej gick ihop med frågor. | A1 |
 | A6 | Räddningspaketet | 1 Grund | Måste | Klar | S | Igen, långsamt, förstår inte, vad betyder, bokstavera, tack och förlåt är valda och ligger först i trappan. | A5 |
 | A7 | Limpaketet | 1 Grund | Måste | AI klar | S | De 50 vanligaste funktionstecknen i korpusen (jag, du, men, ha, vill, kan, bra, inte …) är valda. | A2 |
 | A8 | Regler för varianter | 1 Grund | Måste | Pågår | S | En variant per tecken är vald, och datat säger vilken och varför. Granskarna får tycka till. | F1 |

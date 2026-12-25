@@ -1,4 +1,80 @@
 {
+ "mamma": {
+  "ord": "mamma",
+  "lex": "00188",
+  "synonymer": [
+   "mor"
+  ],
+  "mun": {
+   "segment": [
+    "bilabial",
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
+  "form": "flat",
+  "rikt": "vänster",
+  "vrid": "in",
+  "start": {
+   "kontakt": "bröst",
+   "lyft": 0.04
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "håll",
+    "vrid": "fram",
+    "tid": 0.1
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "haka",
+    "tid": 0.45
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
+ "pappa": {
+  "ord": "pappa",
+  "lex": "02557",
+  "synonymer": [
+   "far"
+  ],
+  "mun": {
+   "segment": [
+    "bilabial",
+    "öppen"
+   ]
+  },
+  "munKalla": "auto",
+  "form": "pek",
+  "rikt": "vänster",
+  "vrid": "ned",
+  "start": {
+   "kontakt": "panna"
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "haka",
+    "tid": 0.45
+   },
+   {
+    "typ": "håll",
+    "tid": 0.1
+   }
+  ]
+ },
  "barn": {
   "ord": "barn",
   "lex": "00257",

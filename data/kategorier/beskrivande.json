@@ -178,63 +178,6 @@
    }
   ]
  },
- "glad": {
-  "ord": "glad",
-  "lex": "05136",
-  "synonymer": [
-   "lycklig"
-  ],
-  "mun": {
-   "segment": [
-    "tunga",
-    "öppen",
-    "tunga"
-   ]
-  },
-  "munKalla": "auto",
-  "form": "flat",
-  "rikt": "vänster",
-  "vrid": "in",
-  "V": {
-   "form": "flat",
-   "rikt": "vänster",
-   "vrid": "in",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
-  },
-  "start": {
-   "kontakt": "andra"
-  },
-  "steg": [
-   {
-    "typ": "håll",
-    "tid": 0.1
-   },
-   {
-    "typ": "upprepa",
-    "n": 2,
-    "steg": [
-     {
-      "typ": "för",
-      "hall": "fram",
-      "langd": 0.04,
-      "tid": 0.15
-     },
-     {
-      "typ": "kontakt",
-      "kontakt": "andra",
-      "tid": 0.15
-     }
-    ]
-   },
-   {
-    "typ": "håll",
-    "tid": 0.1
-   }
-  ]
- },
  "kort": {
   "ord": "kort",
   "lex": "01121",

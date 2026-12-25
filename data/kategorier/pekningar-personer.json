@@ -230,82 +230,6 @@
    }
   ]
  },
- "mamma": {
-  "ord": "mamma",
-  "lex": "00188",
-  "synonymer": [
-   "mor"
-  ],
-  "mun": {
-   "segment": [
-    "bilabial",
-    "öppen"
-   ]
-  },
-  "munKalla": "auto",
-  "form": "flat",
-  "rikt": "vänster",
-  "vrid": "in",
-  "start": {
-   "kontakt": "bröst",
-   "lyft": 0.04
-  },
-  "steg": [
-   {
-    "typ": "håll",
-    "tid": 0.1
-   },
-   {
-    "typ": "håll",
-    "vrid": "fram",
-    "tid": 0.1
-   },
-   {
-    "typ": "kontakt",
-    "kontakt": "haka",
-    "tid": 0.45
-   },
-   {
-    "typ": "håll",
-    "tid": 0.1
-   }
-  ]
- },
- "pappa": {
-  "ord": "pappa",
-  "lex": "02557",
-  "synonymer": [
-   "far"
-  ],
-  "mun": {
-   "segment": [
-    "bilabial",
-    "öppen"
-   ]
-  },
-  "munKalla": "auto",
-  "form": "pek",
-  "rikt": "vänster",
-  "vrid": "ned",
-  "start": {
-   "kontakt": "panna"
-  },
-  "steg": [
-   {
-    "typ": "håll",
-    "tid": 0.1
-   },
-   {
-    "typ": "kontakt",
-    "kontakt": "haka",
-    "tid": 0.45
-   },
-   {
-    "typ": "håll",
-    "tid": 0.1
-   }
-  ]
- },
  "du": {
   "ord": "du",
   "lex": "02817",
@@ -846,44 +770,6 @@
   "variant": {
    "regel": "tydlig-3d",
    "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
-   "granskad": false
-  }
- },
- "där": {
-  "ord": "där",
-  "lex": "04726",
-  "mun": {
-   "segment": [
-    "tunga",
-    "halvöppen"
-   ]
-  },
-  "munKalla": "auto",
-  "form": "pek",
-  "rikt": "fram",
-  "vrid": "ned",
-  "start": {
-   "lage": "neutral"
-  },
-  "steg": [
-   {
-    "typ": "håll",
-    "tid": 0.1
-   },
-   {
-    "typ": "för",
-    "langd": 0.06,
-    "tid": 0.3,
-    "hall": "fram"
-   },
-   {
-    "typ": "håll",
-    "tid": 0.1
-   }
-  ],
-  "variant": {
-   "regel": "tydlig-3d",
-   "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
    "granskad": false
   }
  },

@@ -1,4 +1,4 @@
-// K8: de sex namnen bokstaveras i kategorin Pekningar och personer, och spelet visar situationen resa.
+// K8: de sex namnen bokstaveras i kategorin Jag, du och andra, och spelet visar situationen resa.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
