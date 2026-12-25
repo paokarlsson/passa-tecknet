@@ -32,7 +32,10 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 #namnlista li input{flex:1 1 8em;min-width:0}
 #namnlista .spelarniva{display:flex;align-items:center;gap:var(--s-1);flex:0 0 auto}
 #namnlista li::before{content:counter(spelare) ".";min-width:1.6em;font-weight:700;color:var(--accent);text-align:right}
-#starta-fot{padding:var(--s-3) 0 var(--s-2)}
+/* U3: Starta ligger kvar i nederkanten, så att den alltid är nära. På låga skärmar ligger den sist i sidan. */
+#starta-fot{position:sticky;bottom:0;z-index:3;margin:var(--s-3) calc(-1 * var(--s-4)) 0;padding:var(--s-2) var(--s-4) var(--s-3);background:var(--yta);border-top:var(--linje)}
+html:has(#spelinstallning:not([hidden])){scroll-padding-bottom:6rem}
+@media (max-height:480px){#starta-fot{position:static}html:has(#spelinstallning:not([hidden])){scroll-padding-bottom:0}}
 /* Duken är kvadratisk men krymper på låga skärmar, så att svaren och Nästa ryms utan scroll. */
 #duk{display:block;width:min(100%,max(11rem,calc(100dvh - 24.5rem)));margin:0 auto;aspect-ratio:1/1;background:var(--duk-yta);border:0}
 #tecknarkort{position:relative;padding:var(--s-1);margin-bottom:var(--s-2);background:var(--duk-yta)}
@@ -64,6 +67,7 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 .tidsrad{display:flex;flex-wrap:wrap;column-gap:var(--s-3)}
 .tidsgrans .hint{margin:0}
 .tidsgrans .tidsrad .tidsval{display:flex;margin:0;gap:var(--s-2);align-items:center;min-height:44px;cursor:pointer}
+#niva-val .kryss[hidden]{display:none}
 #niva-val .tidsval{display:flex;margin:0} /* går före #niva-val label */
 .tidsgrans .tidsval input{flex:0 0 auto;width:1.5em;height:1.5em;min-width:24px;min-height:24px;margin:0}
 .pausknapp{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:44px;min-height:44px;padding:0;border-radius:var(--radie-rund);background:var(--duk-yta);color:var(--black);border:var(--linje);border-color:var(--black);box-shadow:2px 2px 0 var(--black);cursor:pointer;--kontur:var(--black)}
@@ -294,7 +298,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <li><strong>Flera sorter.</strong> Den som förlorar ett liv väljer vad nästa runda blir.</li>
         <li><strong>Vem vinner?</strong> Matchen är slut när bara en är kvar, eller efter 10 frågor var. Flest liv vinner. Har flera lika många liv avgör poängen.</li>
       </ol>
-      <p class="hint">Vill ni spela lugnare? Välj Mer tid eller Bomb av under Fler inställningar. Utan bomb finns inga liv, och flest poäng vinner.</p>
+      <p class="hint">Vill ni spela lugnare? Välj Mer tid eller Bomb av under Tidsgräns. Utan bomb finns inga liv, och flest poäng vinner.</p>
     </details>
     <section class="kort" aria-labelledby="spelare-rubrik">
       <h2 id="spelare-rubrik" tabindex="-1">Spelare</h2>
@@ -334,7 +338,8 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <label class="kryss" for="ljud"><input type="checkbox" id="ljud"> Ljud</label>
         <label class="kryss" for="vibration"><input type="checkbox" id="vibration" checked aria-describedby="vibration-hint"> Vibration</label>
         <p class="hint" id="vibration-hint">Mobilen vibrerar i takt med bomben.</p>
-        <label class="kryss" for="doljUtkast"><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
+        <!-- U5: visas först när det finns granskade tecken, annars gör valet ingenting. -->
+        <label class="kryss" for="doljUtkast" id="doljUtkast-rad" hidden><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
         <p class="hint" id="utkast-notis" role="status" hidden></p>
       </details>
     </section>
@@ -1048,7 +1053,9 @@ function starta() {
     }
   }
   const doljUtkast = $('doljUtkast');
-  try { doljUtkast.checked = localStorage.getItem(UTKASTNYCKEL) === '1'; } catch (e) { /* ingen lagring */ }
+  const harGranskade = Object.keys(recept || {}).some((id) => !S.arUtkast(granskning, id));
+  $('doljUtkast-rad').hidden = !harGranskade;
+  try { doljUtkast.checked = harGranskade && localStorage.getItem(UTKASTNYCKEL) === '1'; } catch (e) { /* ingen lagring */ }
   doljUtkast.addEventListener('change', () => {
     try { localStorage.setItem(UTKASTNYCKEL, doljUtkast.checked ? '1' : '0'); } catch (e) { /* ingen lagring */ }
     visaUtkastNotis();

@@ -65,6 +65,8 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | S6 (delvis) | Under facit står Gör tecknet tillsammans!, så att alla är med. När flera sorter är valda väljer den som förlorade rundan om nästa runda ska vara en viss sort eller blandad. Slumpad mottagare och ett lugnt läge är ägarens val. |
 | L5 | Ett tecken som blev fel, hoppades över eller avbröts av bomben kommer tillbaka till samma spelare två egna frågor senare, högst två gånger. Slutskärmen har rutan Tecken att öva, och Plugga de här går rakt in i en omgång med dem. Annars kommer de först nästa gång man öppnar Pluggkort. |
 | L6 | Varje tecken har ett kort som båda hållen flyttar. Ett missat kort kommer igen efter tre andra, ett nytt en gång till efter fyra, och högst fem tecken är under inlärning samtidigt. Öva ändå flyttar inte upp något. Med en omgång om dagen kommer alla 215 tecken med på omkring 55 dagar (förr 150) om allt blir rätt, och 100 dagar vid 90 % rätt. |
+| U3 | Starta ligger kvar i nederkanten medan man rullar i inställningarna. På mycket låga skärmar ligger den sist i sidan. Sorterna är brickor sedan S7. |
+| U5 | Dölj utkast visas först när det finns granskade tecken. |
 | U9 | Toppraden visar spelarens val med ord, till exempel Medel. Efter svaret visas tecknets ämne utan siffra. |
 | U13 | Uppgiften står under tecknaren i varje sort. Överlämningsknappen säger tecknet, meningen, ordet eller vad som kommer, och med flera sorter står det vilken sort det blir. |
 | U15 | Om-sidan listar allt som sparas, säger var tidsgränsen finns och medger att det inte finns någon kontaktadress än. Ägaren behöver välja en. |
