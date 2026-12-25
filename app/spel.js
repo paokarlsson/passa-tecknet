@@ -581,7 +581,8 @@
     f.svarat = id;
     const ratt = id === f.tecken;
     const sp = spel.spelare[f.spelare];
-    const poang = ratt ? (f.seIgen ? 1 : 2) : 0;
+    // S7: med två alternativ (Fråga eller inte?) är hälften rätt på en chansning, så rätt svar ger 1 poäng.
+    const poang = ratt ? (f.seIgen || f.fragaellerinte ? 1 : 2) : 0;
     if (ratt) { sp.poang += poang; sp.svit += 1; sp.ratt += 1; } else sp.svit = 0;
     spel.poang = spel.spelare.reduce((s, x) => s + x.poang, 0);
     spel.svit = sp.svit;

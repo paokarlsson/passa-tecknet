@@ -5,6 +5,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort, valdSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -79,7 +80,7 @@ async function startaSvara({ utanMeningar = false } = {}) {
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
-  await sida.selectOption('#sort', 'svaraitecken');
+  await valjSort(sida, 'svaraitecken');
   await sida.click('#starta');
   if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
@@ -168,8 +169,8 @@ test('H12: Svara i tecken går att välja och dess beskrivning visas', async (t)
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
-  await sida.selectOption('#sort', 'svaraitecken');
-  assert.strictEqual(await sida.inputValue('#sort'), 'svaraitecken');
+  await valjSort(sida, 'svaraitecken');
+  assert.strictEqual(await valdSort(sida), 'svaraitecken');
   assert.match(await sida.textContent('#sort-text'), /Nästa spelare dömer/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
@@ -180,7 +181,8 @@ test('H12: en runda visar frågan och domarknapparna, Rätt ger poäng och medde
   const sida = await startaSvara();
   const r = await lasRunda(sida);
   assert.ok(r.sv, 'rundan är en Svara i tecken-runda');
-  assert.deepStrictEqual(r.knappar.map((k) => k.text), ['Rätt', 'Fel']);
+  assert.deepStrictEqual(r.knappar.map((k) => k.text), ['Jag har svarat', 'Rätt', 'Fel']);
+  assert.ok(await sida.isHidden('#svar button[data-id="svara-ratt"]'), 'S7: domaren väntar tills svaret är gjort');
   assert.match(r.sortText, /Svara i tecken/);
   const mening = MENINGAR.meningar.find((m) => m.id === r.sv.mening);
   assert.ok(SvaraITecken.fragor([mening]).length === 1, 'frågan är en ja/nej-fråga');
@@ -190,6 +192,9 @@ test('H12: en runda visar frågan och domarknapparna, Rätt ger poäng och medde
     const v = await sida.evaluate(() => window.__visning.mening);
     assert.strictEqual(v.id, r.sv.mening);
   }
+  await sida.click('#svara-visa');
+  assert.ok((await sida.textContent('#svara-instruktion')).includes(mening.svenska), 'domaren ser frågan');
+  assert.strictEqual(await sida.evaluate(() => window.__spel.bomb.startad), null, 'bomben står still medan domaren tänker');
   await sida.click('#svar button[data-id="svara-ratt"]');
   const efter = await lasRunda(sida);
   assert.strictEqual(efter.poang, r.poang + 2);
@@ -203,6 +208,7 @@ test('H12: Fel ger ingen poäng och en hel match går att spela till slut', asyn
   if (skal) return t.skip(skal);
   const sida = await startaSvara();
   const r = await lasRunda(sida);
+  await sida.click('#svara-visa');
   await sida.click('#svar button[data-id="svara-fel"]');
   const efter = await lasRunda(sida);
   assert.strictEqual(efter.poang, r.poang);
@@ -213,6 +219,7 @@ test('H12: Fel ger ingen poäng och en hel match går att spela till slut', asyn
     if (await sida.isVisible('#slut')) break;
     if (await sida.isVisible('#redo').catch(() => false)) { await sida.click('#redo'); continue; }
     if (await sida.isVisible('#nasta')) { await sida.click('#nasta'); continue; }
+    if (await sida.isVisible('#svara-visa')) await sida.click('#svara-visa', { timeout: 2000 }).catch(() => {});
     await sida.click('#svar button[data-id="svara-ratt"]', { timeout: 2000 }).catch(() => {});
   }
   await sida.waitForSelector('#slut:not([hidden])', { timeout: 5000 });

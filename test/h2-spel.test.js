@@ -5,6 +5,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort, valdSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -77,7 +78,7 @@ async function startaBaraMunnen() {
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
-  await sida.selectOption('#sort', 'baramunnen');
+  await valjSort(sida, 'baramunnen');
   await sida.click('#starta');
   if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
@@ -129,8 +130,8 @@ test('H2: Bara munnen går att välja och dess beskrivning visas', async (t) => 
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   assert.strictEqual(await sida.isDisabled('#sort-baramunnen'), false);
-  await sida.selectOption('#sort', 'baramunnen');
-  assert.strictEqual(await sida.inputValue('#sort'), 'baramunnen');
+  await valjSort(sida, 'baramunnen');
+  assert.strictEqual(await valdSort(sida), 'baramunnen');
   assert.match(await sida.textContent('#sort-text'), /munnen/i);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();

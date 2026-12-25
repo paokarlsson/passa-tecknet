@@ -4,6 +4,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -62,7 +63,7 @@ async function starta({ spelare = ['Ada', 'Bo'], bredd = 390, hojd = 844, sort =
   await sida.waitForTimeout(300);
   while (await sida.locator('#namnlista li').count() < spelare.length) await sida.click('#laggTill');
   for (const [i, n] of spelare.entries()) await sida.locator('#namnlista li input').nth(i).fill(n);
-  if (sort) await sida.selectOption('#sort', sort);
+  if (sort) await valjSort(sida, sort);
   await sida.click('#starta');
   await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])');
@@ -152,7 +153,7 @@ test('S3: smällen som avgör matchen säger att spelaren är ute och leder till
 test('S3: smällskärmen fungerar i varje sort och klarar axe', async (t) => {
   if (skal) return t.skip(skal);
   const forsta = await starta();
-  const sorter = await forsta.$$eval('#sort option:not([disabled])', (o) => o.map((x) => x.value));
+  const sorter = await forsta.$$eval('#sort input:not([disabled])', (o) => o.map((x) => x.value));
   await slut(forsta);
   await Promise.all(sorter.map(async (sort) => {
     const sida = await starta({ sort });

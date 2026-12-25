@@ -5,6 +5,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort, valdSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -74,7 +75,7 @@ async function startaVadSager({ utanMeningar = false } = {}) {
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
-  await sida.selectOption('#sort', 'vadsager');
+  await valjSort(sida, 'vadsager');
   await sida.click('#starta');
   if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
@@ -148,8 +149,8 @@ test('H8: Vad säger tecknaren? går att välja och dess beskrivning visas', asy
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
-  await sida.selectOption('#sort', 'vadsager');
-  assert.strictEqual(await sida.inputValue('#sort'), 'vadsager');
+  await valjSort(sida, 'vadsager');
+  assert.strictEqual(await valdSort(sida), 'vadsager');
   assert.match(await sida.textContent('#sort-text'), /Välj rätt översättning/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();

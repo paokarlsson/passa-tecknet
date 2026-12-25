@@ -9,7 +9,7 @@
  * Sorter: 'vanlig' (neutral visning), 'spegeln' (vänsterhänt eller från sidan, lottas en gång per runda)
  * och 'snabbare' (Snabbare och snabbare: farten börjar i kvarts fart och fördubblas var 4:e sekund
  * upp till normal fart; tecknet spelas om tills det har spelats klart en gång i normal fart, se spelaOm).
- * H4: app/index.html har sortvalet (#sort) på startskärmen och använder visningFor i ritslingan:
+ * H4: app/index.html har sorterna som brickor (#sort) i upplägget och använder visningFor i ritslingan:
  * spegel och vinkel går till render-valen och farten multipliceras med nivåns fart.
  * Ren logik utan DOM, så att den går att testa i Node.
  * Sätter root.Sorter i webbläsaren och module.exports i Node.
@@ -22,10 +22,13 @@
   /** Sekunder tills farten fördubblas i Snabbare och snabbare. */
   const FORDUBBLING = 4;
 
+  /** S7: snett från sidan. Med nivåns vinkel blir det högst omkring 70 grader, så ansiktet och båda händerna syns. */
+  const SIDVINKEL = 50;
+
   /** De två vyerna i Spegeln. */
   const SPEGEL_VYER = Object.freeze([
     Object.freeze({ namn: 'vänsterhänt', spegel: true, vinkel: 0 }),
-    Object.freeze({ namn: 'från sidan', spegel: false, vinkel: 90 }),
+    Object.freeze({ namn: 'från sidan', spegel: false, vinkel: SIDVINKEL }),
   ]);
 
   function neutral() {
@@ -65,6 +68,7 @@
     vanlig: Object.freeze({
       id: 'vanlig',
       namn: 'Vanlig',
+      kort: 'Vilket ord är tecknet?',
       beskrivning: 'Tecknet visas framifrån i normal fart, omväxlande höger- och vänsterhänt.',
       visning: function () {
         return neutral();
@@ -73,6 +77,7 @@
     spegeln: Object.freeze({
       id: 'spegeln',
       namn: 'Spegeln',
+      kort: 'Vänsterhänt eller från sidan',
       beskrivning: 'Tecknet visas vänsterhänt eller från sidan. Vyn lottas en gång per runda.',
       visning: function (t, slump) {
         const vy = valjSpegelVy(slump);
@@ -82,6 +87,8 @@
     snabbare: Object.freeze({
       id: 'snabbare',
       namn: 'Snabbare och snabbare',
+      kort: 'Börjar långsamt, går allt fortare',
+      lang: true,
       beskrivning: 'Tecknet börjar i kvarts fart och spelas om allt snabbare, tills det går i normal fart.',
       visning: function (t) {
         return { spegel: false, vinkel: 0, fart: snabbareFart(t) };
@@ -408,6 +415,8 @@
     udda: Object.freeze({
       id: 'udda',
       namn: 'Udda fågeln',
+      kort: 'Vilket av fyra tecken avviker?',
+      lang: true,
       beskrivning: 'Fyra tecken visas. Tre har samma handform och ett avviker. Hitta det udda tecknet.',
       valj: uddaFageln,
     }),
@@ -416,6 +425,8 @@
     vadsager: Object.freeze({
       id: 'vadsager',
       namn: 'Vad säger tecknaren?',
+      kort: 'Översätt en hel mening',
+      lang: true,
       beskrivning: 'Tecknaren tecknar en hel mening. Välj rätt översättning bland fyra.',
       valj: vadSagerTecknaren,
     }),
@@ -424,6 +435,8 @@
     pussla: Object.freeze({
       id: 'pussla',
       namn: 'Pussla meningen',
+      kort: 'Lägg tecknen i rätt ordning',
+      lang: true,
       beskrivning: 'Tecknaren tecknar en hel mening. Lägg tecknen i rätt ordning.',
       valj: pusslaMeningen,
     }),
@@ -432,7 +445,9 @@
     fragaellerinte: Object.freeze({
       id: 'fragaellerinte',
       namn: 'Fråga eller inte?',
-      beskrivning: 'Tecknaren tecknar en mening med eller utan frågeansikte. Svara ja om det är en fråga, annars nej.',
+      kort: 'Titta på ansiktet: är det en fråga?',
+      lang: true,
+      beskrivning: 'Titta på ansiktet. Svara ja om det är en fråga, annars nej. Rätt svar ger 1 poäng.',
       valj: fragaEllerInte,
     }),
     // H12: app/index.html har 'svaraitecken' i sortvalet. valj får meningarna; tecknaren ställer
@@ -440,13 +455,17 @@
     svaraitecken: Object.freeze({
       id: 'svaraitecken',
       namn: 'Svara i tecken',
-      beskrivning: 'Tecknaren ställer en ja/nej-fråga. Svara ja eller nej med huvudet. Nästa spelare dömer om svaret stämde.',
+      kort: 'Svara med huvudet, nästa dömer',
+      lang: true,
+      beskrivning: 'Tecknaren ställer en ja/nej-fråga. Svara med huvudet. Nästa spelare dömer om svaret passade.',
       valj: svaraITecken,
     }),
     // B11: ännu inte i index.html. valj får handalfabetet (data/handalfabet.json), inte meningarna.
     bokstavera: Object.freeze({
       id: 'bokstavera',
       namn: 'Bokstavera',
+      kort: 'Vilket ord stavas?',
+      lang: true,
       beskrivning: 'Tecknaren stavar ett ord med handalfabetet. Välj rätt ord bland fyra.',
       valj: bokstavera,
     }),
@@ -455,6 +474,8 @@
     hurmanga: Object.freeze({
       id: 'hurmanga',
       namn: 'Hur många?',
+      kort: 'Vilket tal tecknas?',
+      lang: true,
       beskrivning: 'Tecknaren tecknar ett tal. Välj rätt tal bland fyra.',
       valj: hurManga,
     }),
@@ -463,13 +484,31 @@
     baramunnen: Object.freeze({
       id: 'baramunnen',
       namn: 'Bara munnen',
+      kort: 'Vilket ord säger munnen?',
       beskrivning: 'Bara munnen visas i närbild, utan händer. Välj rätt ord bland fyra.',
       valj: baraMunnen,
     }),
   });
 
+  /** Ordningen på brickorna i upplägget. */
+  const ORDNING = Object.freeze(['vanlig', 'spegeln', 'snabbare', 'udda', 'vadsager', 'fragaellerinte', 'svaraitecken', 'bokstavera', 'hurmanga', 'baramunnen', 'pussla']);
+
+  /**
+   * S7: nästa sort när flera är valda. pase är sorterna som är kvar i påsen; när den är tom läggs alla valda
+   * i igen, så att varje sort kommer lika ofta. forra (sorten i frågan innan) kommer inte direkt igen om det
+   * går. Returnerar { id, pase }.
+   */
+  function nastaSort(valda, pase, forra, slump) {
+    const s = standardSlump(slump);
+    let kvar = (pase || []).filter((id) => valda.includes(id));
+    if (!kvar.length) kvar = blanda(valda, s);
+    let i = kvar.findIndex((id) => id !== forra);
+    if (i < 0) i = 0;
+    return { id: kvar[i], pase: kvar.filter((_, j) => j !== i) };
+  }
+
   const Sorter = {
-    SORTER, SPEGEL_VYER, START_FART, FORDUBBLING, RUNDSORTER,
+    ORDNING, nastaSort, SORTER, SPEGEL_VYER, START_FART, FORDUBBLING, RUNDSORTER,
     hamtaSort, visningFor, valjSpegelVy, snabbareFart, spelaOm,
     uddaFageln, receptForm, receptLage, vadSagerTecknaren,
     pusslaMeningen, teckenId, fragaEllerInte, svaraITecken, bokstavera,

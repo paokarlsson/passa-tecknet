@@ -5,6 +5,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort, valdSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -88,7 +89,7 @@ async function startaPussla({ utanMeningar = false } = {}) {
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
   await oppnaPussla(sida);
-  await sida.selectOption('#sort', 'pussla');
+  await valjSort(sida, 'pussla');
   await sida.click('#starta');
   if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
@@ -177,8 +178,8 @@ test('H10: Pussla meningen går att välja och dess beskrivning visas', async (t
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await oppnaPussla(sida);
-  await sida.selectOption('#sort', 'pussla');
-  assert.strictEqual(await sida.inputValue('#sort'), 'pussla');
+  await valjSort(sida, 'pussla');
+  assert.strictEqual(await valdSort(sida), 'pussla');
   assert.match(await sida.textContent('#sort-text'), /rätt ordning/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();

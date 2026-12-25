@@ -5,6 +5,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort, valdSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -72,7 +73,7 @@ async function startaBokstavera({ utanAlfabet = false } = {}) {
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
-  await sida.selectOption('#sort', 'bokstavera');
+  await valjSort(sida, 'bokstavera');
   await sida.click('#starta');
   if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
@@ -98,8 +99,8 @@ test('B11: Bokstavera går att välja och dess beskrivning visas', async (t) => 
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
-  await sida.selectOption('#sort', 'bokstavera');
-  assert.strictEqual(await sida.inputValue('#sort'), 'bokstavera');
+  await valjSort(sida, 'bokstavera');
+  assert.strictEqual(await valdSort(sida), 'bokstavera');
   assert.match(await sida.textContent('#sort-text'), /handalfabetet/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();

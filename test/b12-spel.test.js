@@ -5,6 +5,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -184,7 +185,7 @@ test('U4: Hur många? är dold tills alla tal 0–20 har recept', async (t) => {
 test('B12: med sifferrecept öppnas Hur många? och rundan frågar efter ett tal', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await upplagg(true);
-  await sida.selectOption('#sort', 'hurmanga');
+  await valjSort(sida, 'hurmanga');
   assert.match(await sida.textContent('#sort-text'), /tal/);
   await sida.click('#starta');
   await sida.click('#redo');

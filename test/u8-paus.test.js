@@ -3,6 +3,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -57,7 +58,7 @@ async function oppna({ viewport = { width: 390, height: 844 }, sort = 'vanlig' }
   sida.on('pageerror', (e) => sida.konsolfel.push(String(e)));
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
-  await sida.selectOption('#sort', sort);
+  await valjSort(sida, sort);
   await sida.click('#starta');
   return sida;
 }

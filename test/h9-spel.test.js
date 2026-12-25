@@ -5,6 +5,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort, valdSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -77,7 +78,7 @@ async function startaFraga({ utanMeningar = false } = {}) {
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
-  await sida.selectOption('#sort', 'fragaellerinte');
+  await valjSort(sida, 'fragaellerinte');
   await sida.click('#starta');
   if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
@@ -171,8 +172,8 @@ test('H9: Fråga eller inte? går att välja och dess beskrivning visas', async 
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
-  await sida.selectOption('#sort', 'fragaellerinte');
-  assert.strictEqual(await sida.inputValue('#sort'), 'fragaellerinte');
+  await valjSort(sida, 'fragaellerinte');
+  assert.strictEqual(await valdSort(sida), 'fragaellerinte');
   assert.match(await sida.textContent('#sort-text'), /Svara ja om det är en fråga/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
@@ -199,10 +200,10 @@ test('H9: en runda visar en mening, ja/nej-knappar och rätt svar ger poäng', a
   }
   await sida.click(`#svar button[data-id="${r.fraga.tecken}"]`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang + 2);
+  assert.strictEqual(efter.poang, r.poang + 1, 'S7: två alternativ ger 1 poäng');
   const besked = await sida.textContent('#aterkoppling');
   assert.match(besked, /Rätt!/);
-  assert.match(besked, /\+2 p/);
+  assert.match(besked, /\+1 p/);
   assert.ok(besked.includes(original.svenska), besked);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();

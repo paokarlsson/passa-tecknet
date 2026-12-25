@@ -7,6 +7,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -94,7 +95,7 @@ async function oppnaStart(sida, { namn = ['Anna', 'Bo'], sort } = {}) {
   while ((await sida.locator('#namnlista input[type="text"]').count()) < namn.length) await sida.click('#laggTill');
   const falt = sida.locator('#namnlista input[type="text"]');
   for (const [i, n] of namn.entries()) await falt.nth(i).fill(n);
-  if (sort) await sida.selectOption('#sort', sort);
+  if (sort) await valjSort(sida, sort);
 }
 
 /** Startar matchen och går förbi passa-skärmen till spelvyn (om den visas). */

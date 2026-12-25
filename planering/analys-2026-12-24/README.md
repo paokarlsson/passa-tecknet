@@ -51,12 +51,13 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | U7 | Skärmens kant pulserar medan bomben tickar. Vibrationen har en egen inställning som är på från början, och smällen visar PANG!. |
 | S3 | Smällen har en egen skärm: PANG!, vem som tappade ett liv eller är ute, det avbrutna tecknet i slinga med ordet, och allas hjärtan. Bomben tickar bara medan en fråga väntar på svar. Den står still under facit och överlämning, så stubinen på 20–45 sekunder är tänketid. |
 | U11 | Bomben står still medan rutan Tecknet ser fel ut är öppen, så spelet byter inte skärm bakom den. Knapparna i rutan är minst 44 px höga. |
+| S7, U3 (delvis) | Sorterna är brickor med en rad om vad man gör. Flera kan väljas och blandas fråga för fråga, och valet finns kvar till nästa gång. När en hel mening eller flera tecken visas börjar bomben ticka först när allt har visats. Spegelns sidovy är 50 grader, så ansiktet syns. Fråga eller inte? ger 1 poäng. Meningar och ord kommer inte tillbaka förrän de andra har visats, och Bokstavera stavar mest ord i stället för namn. I Svara i tecken visas frågan på svenska för domaren när svaret är gjort. Att Starta ligger långt ner återstår (U3). |
 | U4 | Hur många? är dold tills alla tal 0–20 har recept, och öppnas då av sig själv. |
 | U12 | Pussla meningen är dold. Layouten och de alltid omvända meningarna med två tecken är inte lagade. |
 | L4 | Minst två av tre felsvar kommer ur samma kategori som rätt svar, på alla nivåer. På de högre nivåerna väljs det tredje efter hur tecknet ser ut. |
 | U8 | Pausknapp på varje skärm i matchen, med Fortsätt, tidsgräns, ljud, vibration och Avsluta match. Bakåtknappen öppnar samma ruta. Matchen sparas, och en ny match skriver inte över den utan fråga. |
 | U22 | Tidsgränsen ligger öppet i upplägget och i pausrutan, med tiderna utskrivna, och ett byte gäller direkt. |
-| U6 (delvis) | En pausad match behåller sin sort, och turen börjar inte om hos första spelaren. Att vald sort glöms mellan besök återstår. |
+| U6 | En pausad match behåller sin sort, och turen börjar inte om hos första spelaren. Valda sorter finns kvar mellan besök (S7). |
 | U16 | Pluggkorts startsida har en tät rad per ämne, och Starta omgång ligger fast i nederkanten. Inställningar och listan över alla tecken är hopfällda. |
 | U17 | Ett tal och en definition: "Du kan N av 215 tecken". Ämnenas tal räknas likadant, och "sitter" och "på tur" är borta. Under knappen står vad omgången innehåller. |
 | L3 | Pluggkort visar ett nytt tecken i slinga med ordet och uppmaningen att göra det själv. Först två andra kort senare kommer det som fråga. I spelet räcker facit (L2). |

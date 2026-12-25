@@ -29,7 +29,7 @@ test('spegeln ger vänsterhänt eller från sidan, och båda förekommer över f
       assert.equal(v.vinkel, 0);
       sett.add('vänsterhänt');
     } else {
-      assert.equal(v.vinkel, 90);
+      assert.equal(v.vinkel, 50);
       sett.add('från sidan');
     }
   }

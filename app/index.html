@@ -118,6 +118,24 @@ body.smallt{background-color:var(--korall)}
 #attova h3{margin:0 0 var(--s-1);font-size:var(--t-2)}
 #attova p{margin:0 0 var(--s-3);line-height:1.4}
 #attova a{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:48px;text-decoration:none}
+/* S7, U3: sorterna som brickor. */
+.sorter{margin:0 0 var(--s-3);padding:0;border:0;min-width:0}
+.sorter legend{padding:0;margin-bottom:var(--s-2);font-family:var(--rubrik);font-size:var(--t-2)}
+.sorter #sort-text{margin:var(--s-2) 0 0}
+.sortbrickor{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.2rem,100%),1fr));gap:var(--s-2)}
+#niva-val .sortbricka{display:grid;grid-template-columns:auto 1fr;align-content:start;column-gap:var(--s-2);row-gap:2px;margin:0;padding:var(--s-2);min-height:64px;box-sizing:border-box;border:2px solid var(--black);border-radius:var(--rund-liten);background:var(--kort);color:var(--black);cursor:pointer}
+#niva-val .sortbricka[hidden]{display:none}
+.sortbricka input{width:1.35em;height:1.35em;min-width:24px;min-height:24px;margin:0;align-self:center;accent-color:var(--black)}
+.sortnamn{font-weight:800;line-height:1.15;align-self:center;overflow-wrap:anywhere;hyphens:auto}
+.sortkort{grid-column:1/-1;font-size:var(--t-1);font-weight:500;line-height:1.25}
+.sortbricka:has(input:checked){box-shadow:3px 3px 0 var(--black)}
+#niva-val .sortbricka:nth-child(4n+1):has(input:checked){background:var(--sol)}
+#niva-val .sortbricka:nth-child(4n+2):has(input:checked){background:var(--mint)}
+#niva-val .sortbricka:nth-child(4n+3):has(input:checked){background:var(--lila)}
+#niva-val .sortbricka:nth-child(4n+4):has(input:checked){background:var(--korall)}
+.sortbricka:has(input:focus-visible){outline:3px solid var(--black);outline-offset:2px}
+#svara-visa,#svara-instruktion{grid-column:1/-1}
+#svara-instruktion{margin:0;text-align:center}
 /* U1: Så spelar man i upplägget och rundstarten före första frågan. */
 #regler summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding:var(--s-2) 0;box-sizing:border-box}
 #regler ol{margin:var(--s-2) 0;padding-left:1.4em}
@@ -237,7 +255,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <ol>
         <li><strong>Titta och svara.</strong> Den som har mobilen ser ett tecken och väljer rätt ord bland fyra. Sedan går mobilen vidare.</li>
         <li><strong>Poäng.</strong> Rätt svar ger 2 poäng. Med Se igen visas tecknet en gång till i halv fart, men då ger rätt svar 1 poäng.</li>
-        <li><strong>Bomben tickar</strong> medan någon svarar. Skärmens kant blinkar, snabbare ju mindre tid som är kvar. När den smäller förlorar den som har mobilen ett liv. Bomben står still när svaret visas och när mobilen skickas vidare.</li>
+        <li><strong>Bomben tickar</strong> medan någon svarar. Skärmens kant blinkar, snabbare ju mindre tid som är kvar. När den smäller förlorar den som har mobilen ett liv. Bomben står still när svaret visas och när mobilen skickas vidare. Visas en hel mening eller flera tecken börjar den ticka när allt har visats.</li>
         <li><strong>Liv.</strong> Alla börjar med 3 liv. Den som inte har några kvar är ute.</li>
         <li><strong>Frikort.</strong> Alla har 1 frikort. Med det hoppar du över en fråga, utan poäng.</li>
         <li><strong>Tecknet igen.</strong> Efter svaret visas tecknet om och om igen. Gör det gärna tillsammans innan ni trycker på Nästa.</li>
@@ -257,34 +275,12 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       </div>
     </section>
     <section class="kort" id="niva-val">
-      <!-- H4: sort som ändrar visningen (app/sorter.js). Vanlig är förval. -->
-      <label for="sort">Sort</label>
-      <select id="sort" aria-describedby="sort-text">
-        <option value="vanlig" selected>Vanlig</option>
-        <option value="spegeln">Spegeln</option>
-        <option value="snabbare">Snabbare och snabbare</option>
-        <!-- H3: Udda fågeln (Sorter.RUNDSORTER.udda) väljer rundans fyra tecken. -->
-        <option value="udda">Udda fågeln</option>
-        <!-- H8: Vad säger tecknaren? (Sorter.RUNDSORTER.vadsager) tecknar en hel mening. -->
-        <option value="vadsager">Vad säger tecknaren?</option>
-        <!-- H10: Pussla meningen (Sorter.RUNDSORTER.pussla) tecknar en mening som spelaren ordnar.
-             Dold (U12): layouten går sönder på mobil, och meningar med två tecken visas alltid omvända.
-             Ta bort disabled och hidden när det är lagat. -->
-        <option value="pussla" id="sort-pussla" disabled hidden>Pussla meningen</option>
-        <!-- H9: Fråga eller inte? (Sorter.RUNDSORTER.fragaellerinte) tecknar en mening med eller utan frågeansikte. -->
-        <option value="fragaellerinte">Fråga eller inte?</option>
-        <!-- H12: Svara i tecken (Sorter.RUNDSORTER.svaraitecken): frågan besvaras med huvudet och nästa spelare dömer. -->
-        <option value="svaraitecken">Svara i tecken</option>
-        <!-- B11: Bokstavera (Sorter.RUNDSORTER.bokstavera): tecknaren stavar ett ord med handalfabetet. -->
-        <option value="bokstavera">Bokstavera</option>
-        <!-- B12: Hur många? (Sorter.RUNDSORTER.hurmanga): tecknaren tecknar ett tal, spelaren väljer bland fyra.
-             Valet öppnas av skriptet först när alla tal går att teckna (U4). -->
-        <option value="hurmanga" id="sort-hurmanga" disabled hidden>Hur många?</option>
-        <!-- H2: Bara munnen (Sorter.RUNDSORTER.baramunnen): munnen i närbild utan händer. Valet öppnas av
-             skriptet först när granskare har godkänt munnen för minst fyra tecken (L10). -->
-        <option value="baramunnen" id="sort-baramunnen" disabled hidden>Bara munnen</option>
-      </select>
-      <p class="hint" id="sort-text"></p>
+      <!-- S7, U3: sorterna som brickor (app/sorter.js, byggs av visaBrickor). Flera kan väljas och blandas fråga för fråga. -->
+      <fieldset id="sort" class="sorter" aria-describedby="sort-text">
+        <legend>Vad vill ni spela?</legend>
+        <div id="sortbrickor" class="sortbrickor"></div>
+        <p class="hint" id="sort-text" role="status"></p>
+      </fieldset>
       <!-- M6 (WCAG 2.2.1), U22: bomben kan stängas av eller få dubbel tid. Samma val finns i pausrutan. -->
       <fieldset id="tidsgrans" class="tidsgrans" aria-describedby="tidsgrans-hint">
         <legend>Tidsgräns</legend>
@@ -589,24 +585,81 @@ function starta() {
   let rundVanster = false;
   // K-0059: varvFart är sortens fart när tecknets uppspelning började, sortVarv antal omspelningar.
   let varvFart = 1, sortVarv = 0;
-  const sortVal = $('sort');
   // H3: sorten finns i SORTER (ändrar visningen) eller RUNDSORTER (väljer rundans tecken, t.ex. udda).
   const harEgen = (o, id) => !!o && Object.prototype.hasOwnProperty.call(o, id);
   const sortInfo = (id) => (!Sort ? null : harEgen(Sort.SORTER, id) ? Sort.SORTER[id]
     : harEgen(Sort.RUNDSORTER, id) ? Sort.RUNDSORTER[id] : null);
   // H2/L10: Bara munnen kan väljas först när granskare har godkänt munnen för tillräckligt många tecken.
   const munRecept = window.BaraMunnen ? window.BaraMunnen.godkanda(recept, granskning) : {};
-  const oppnaSort = (id, gar) => { const val = $(id); val.disabled = !gar; val.hidden = !gar; };
-  oppnaSort('sort-baramunnen', !!Sort && Sort.baraMunnenGarAttSpela(munRecept));
-  // B12/U4: utan recept för siffrorna blir Hur många? tyst en vanlig runda, så då visas sorten inte.
-  oppnaSort('sort-hurmanga', !!Sort && Sort.hurMangaGarAttSpela(recept));
-  const visaSortText = () => {
-    if (!sortInfo(sortVal.value) || sortVal.selectedOptions[0].disabled) sortVal.value = 'vanlig';
-    const info = sortInfo(sortVal.value);
-    $('sort-text').textContent = info ? info.beskrivning : '';
-  };
-  sortVal.addEventListener('change', visaSortText);
-  visaSortText();
+  // Sorter som inte går att spela än visas inte som brickor.
+  const STANGDA = new Set();
+  if (!Sort || !Sort.baraMunnenGarAttSpela(munRecept)) STANGDA.add('baramunnen');
+  // B12/U4: utan recept för siffrorna blir Hur många? tyst en vanlig runda.
+  if (!Sort || !Sort.hurMangaGarAttSpela(recept)) STANGDA.add('hurmanga');
+  // U12: Pussla meningens layout går sönder på mobil, och meningar med två tecken visas alltid omvända.
+  STANGDA.add('pussla');
+  const SORTNYCKEL = 'passa-tecknet-sorter';
+  const brickor = {}; // id -> kryssrutan
+  let matchSorter = ['vanlig'], sortPase = []; // S7: matchens sorter och påsen som de dras ur
+  const valdaSorter = () => Object.keys(brickor).filter((id) => brickor[id].checked && !brickor[id].disabled);
+  function visaSortText() {
+    const v = valdaSorter();
+    $('sort-text').textContent = v.length === 1 ? sortInfo(v[0]).beskrivning : `${v.length} sorter valda. De blandas fråga för fråga.`;
+  }
+  /** Kryssar i sorterna. Finns ingen av dem som bricka gäller Vanlig. */
+  function valjSorter(lista) {
+    for (const id of Object.keys(brickor)) brickor[id].checked = !brickor[id].disabled && lista.includes(id);
+    if (!valdaSorter().length) brickor.vanlig.checked = true;
+    visaSortText();
+  }
+  function visaBrickor() {
+    for (const id of Sort ? Sort.ORDNING : ['vanlig']) {
+      const info = sortInfo(id) || { namn: 'Vanlig', kort: '', beskrivning: '' };
+      const bricka = document.createElement('label');
+      bricka.className = 'sortbricka';
+      const box = document.createElement('input');
+      box.type = 'checkbox'; box.name = 'sort'; box.value = id; box.id = `sort-${id}`;
+      const text = document.createElement('span');
+      text.id = `sortnamn-${id}`; text.className = 'sortnamn'; text.textContent = info.namn;
+      const kort = document.createElement('span');
+      kort.id = `sortkort-${id}`; kort.className = 'sortkort'; kort.textContent = info.kort;
+      box.setAttribute('aria-labelledby', text.id);
+      box.setAttribute('aria-describedby', kort.id);
+      box.disabled = box.hidden = bricka.hidden = STANGDA.has(id);
+      box.addEventListener('change', () => {
+        if (!valdaSorter().length) box.checked = true; // minst en sort är alltid vald
+        visaSortText();
+        // U6: valet finns kvar nästa gång.
+        try { localStorage.setItem(SORTNYCKEL, JSON.stringify(valdaSorter())); } catch (e) { /* ingen lagring */ }
+      });
+      bricka.append(box, text, kort);
+      $('sortbrickor').append(bricka);
+      brickor[id] = box;
+    }
+    let sparade = null;
+    try { sparade = JSON.parse(localStorage.getItem(SORTNYCKEL)); } catch (e) { sparade = null; }
+    valjSorter(Array.isArray(sparade) ? sparade : ['vanlig']);
+  }
+  visaBrickor();
+  /** Drar sorten för nästa fråga ur påsen. */
+  function draSort() {
+    if (!Sort || matchSorter.length === 1) { sortId = matchSorter[0] || 'vanlig'; return; }
+    const n = Sort.nastaSort(matchSorter, sortPase, sortId, Math.random);
+    sortId = n.id; sortPase = n.pase;
+  }
+  // S7: samma mening eller ord kommer inte tillbaka förrän de andra har visats (så långt slumpen räcker).
+  const setta = {};
+  function nyVariant(sort, dra, nyckel) {
+    const sedda = setta[sort] || (setta[sort] = new Set());
+    let r = null;
+    for (let i = 0; i < 25; i++) {
+      r = dra();
+      if (!r) return r;
+      if (!sedda.has(nyckel(r))) { sedda.add(nyckel(r)); return r; }
+    }
+    sedda.clear(); sedda.add(nyckel(r));
+    return r;
+  }
   function sortVisning() {
     if (!Sort || !harEgen(Sort.SORTER, sortId)) return { spegel: false, vinkel: 0, fart: 1 };
     return Sort.visningFor(sortId, sortT, () => rundSlump);
@@ -617,7 +670,7 @@ function starta() {
   /** Gör om frågan till en udda-runda. Returnerar false (vanlig runda) när uddaFageln ger null. */
   function gorUdda(f) {
     const valj = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.udda ? Sort.RUNDSORTER.udda.valj : null;
-    const u = valj ? valj(spel.recept, Math.random) : null;
+    const u = valj ? nyVariant('udda', () => valj(spel.recept, Math.random), (x) => x.udda) : null;
     if (!u || !Array.isArray(u.tecken) || u.tecken.length !== 4) { delete f.udda; return false; }
     f.tecken = u.udda;
     f.alternativ = u.tecken.slice();
@@ -631,7 +684,7 @@ function starta() {
   /** Gör om frågan till en meningsrunda. Returnerar false (vanlig runda) när det inte går. */
   function gorVadSager(f) {
     const valj = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.vadsager ? Sort.RUNDSORTER.vadsager.valj : null;
-    const v = valj ? valj(meningar, Math.random) : null;
+    const v = valj ? nyVariant('vadsager', () => valj(meningar, Math.random), (x) => x.mening && x.mening.id) : null;
     if (!v || !Array.isArray(v.alternativ) || v.alternativ.length !== 4) { delete f.vadsager; return false; }
     try { meningsTidslinje(v.mening); } catch (e) { delete f.vadsager; return false; }
     f.alternativ = v.alternativ.map((_, i) => VS_ID(i));
@@ -663,7 +716,7 @@ function starta() {
   /** Gör om frågan till en Fråga eller inte?-runda. Returnerar false (vanlig runda) när det inte går. */
   function gorFragaEllerInte(f) {
     const s = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.fragaellerinte ? Sort.RUNDSORTER.fragaellerinte : null;
-    const r = s && window.FragaEllerInte ? s.valj(meningar, Math.random) : null;
+    const r = s && window.FragaEllerInte ? nyVariant('fragaellerinte', () => s.valj(meningar, Math.random), (x) => x.original) : null;
     if (!r || !r.mening) { delete f.fragaellerinte; return false; }
     try { meningsTidslinje(r.mening); } catch (e) { delete f.fragaellerinte; return false; }
     f.alternativ = [FRAGA_JA, FRAGA_NEJ];
@@ -680,7 +733,7 @@ function starta() {
   /** Gör om frågan till en Svara i tecken-runda. Returnerar false (vanlig runda) när det inte går. */
   function gorSvaraITecken(f) {
     const s = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.svaraitecken ? Sort.RUNDSORTER.svaraitecken : null;
-    const r = s && window.SvaraITecken ? s.valj(meningar, Math.random, svaraSenaste) : null;
+    const r = s && window.SvaraITecken ? nyVariant('svaraitecken', () => s.valj(meningar, Math.random, svaraSenaste), (x) => x.mening && x.mening.id) : null;
     if (!r || !r.mening) { delete f.svaraitecken; return false; }
     try { meningsTidslinje(r.mening); } catch (e) { delete f.svaraitecken; return false; }
     const n = spel.spelare.length;
@@ -703,10 +756,10 @@ function starta() {
   /** Gör om frågan till en Bokstavera-runda. Returnerar false (vanlig runda) när det inte går. */
   function gorBokstavera(f) {
     const s = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.bokstavera ? Sort.RUNDSORTER.bokstavera : null;
-    // K8: i kategorin Jag, du och andra (pekningar-personer) stavas personernas namn (versaler), annars ordlistan.
-    const namn = fragansKategori(f) === 'pekningar-personer'
+    // K8, S7: i var femte fråga stavas en av personernas namn (versaler), annars ett ord ur ordlistan.
+    const namn = Math.random() < 0.2
       ? TeckenPersoner.NAMN.map((n) => n.toLocaleUpperCase('sv')) : undefined;
-    const r = s && handalfabet ? s.valj(handalfabet, Math.random, namn) : null;
+    const r = s && handalfabet ? nyVariant('bokstavera', () => s.valj(handalfabet, Math.random, namn), (x) => x.ord) : null;
     if (!r || !Array.isArray(r.alternativ) || r.alternativ.length !== 4 || !r.ord) { delete f.bokstavera; return false; }
     try { bokstaveraTidslinje(r.ord); } catch (e) { delete f.bokstavera; return false; }
     f.alternativ = r.alternativ.slice();
@@ -1068,12 +1121,13 @@ function starta() {
     return inp;
   }
   // G8: finns en giltig sparad match visas Fortsätt match. Ogiltigt data tas bort tyst.
-  let sparad = null, sparadSort = null;
+  let sparad = null, sparadSort = null, sparadSorter = null;
   function provaSparad() {
     const data = lasMatch();
     sparad = data ? S.laddaSpel(data, { recept, slump: Math.random, kategorier, omfang }) : null;
     if (data && (!sparad || S.arSlut(sparad))) { sparad = null; glomMatch(); }
-    sparadSort = sparad ? data.sort : null; // U6: matchen fortsätter med samma sort
+    sparadSort = sparad ? data.sort : null; // U6: matchen fortsätter med samma sorter
+    sparadSorter = sparad ? data.sorter : null;
     $('fortsatt-kort').hidden = !sparad;
     if (sparad) {
       const namnLista = sparad.spelare.map((s) => s.namn).join(', ');
@@ -1083,7 +1137,7 @@ function starta() {
   function spara() {
     if (!spel || spel.klart) return false;
     try {
-      localStorage.setItem(MATCHNYCKEL, JSON.stringify(Object.assign(S.sparaSpel(spel, performance.now()), { sort: sortId })));
+      localStorage.setItem(MATCHNYCKEL, JSON.stringify(Object.assign(S.sparaSpel(spel, performance.now()), { sort: sortId, sorter: matchSorter })));
       return true;
     } catch (e) { return false; /* full eller avstängd lagring */ }
   }
@@ -1223,8 +1277,9 @@ function starta() {
     const ul = $('rundstart');
     const rader = [];
     if (visa) {
-      const info = sortId !== 'vanlig' ? sortInfo(sortId) : null;
-      rader.push(info ? `${info.namn}: ${info.beskrivning}` : 'Titta på tecknet och välj rätt ord bland fyra.');
+      const info = matchSorter.length === 1 && sortId !== 'vanlig' ? sortInfo(sortId) : null;
+      if (matchSorter.length > 1) rader.push(`Ni blandar ${matchSorter.length} sorter. Ovanför tecknaren står vilken det är.`);
+      else rader.push(info ? `${info.namn}: ${info.beskrivning}` : 'Titta på tecknet och välj rätt ord bland fyra.');
       if (spel.bomb) {
         rader.push(`En bomb tickar medan ni svarar. Ni har ${spel.liv} liv var, och den som har mobilen när den smäller förlorar ett.`);
         rader.push('Flest liv vinner. Har flera lika många avgör poängen.');
@@ -1240,8 +1295,11 @@ function starta() {
 
   // S3: bomben tickar bara medan en fråga väntar på svar. Den står still under facit, när mobilen
   // lämnas över, i pausrutan, i feedbackrutan och när fliken är dold.
+  // S7: i de långa sorterna (Sorter: lang) börjar bomben ticka först när tecknaren har visat allt en gång.
+  // I Svara i tecken står den still medan domaren tänker.
+  let bombVantar = false;
   function bombFarTicka() {
-    return !!spel && !!spel.bomb && !$('spelvy').hidden && !facitVisas && !!spel.fraga && spel.fraga.svarat === null
+    return !!spel && !!spel.bomb && !bombVantar && !$('spelvy').hidden && !facitVisas && !!spel.fraga && spel.fraga.svarat === null
       && !fbDialog.open && !pausDialog.open && !document.hidden;
   }
   function tandBomben() { if (bombFarTicka()) S.startaBomb(spel, performance.now()); }
@@ -1266,6 +1324,7 @@ function starta() {
     }
     const nasta = S.nastaSpelare(spel);
     S.passa(spel);
+    if (spel.runda > 0) draSort(); // S7: nästa frågas sort
     spara();
     if (spel.spelare.length >= 2 || text) {
       $('avatar').textContent = (String(nasta).trim()[0] || '?').toUpperCase();
@@ -1488,7 +1547,6 @@ function starta() {
   let vackRitning = () => {};
 
   function visaFraga(f) {
-    S.startaBomb(spel, performance.now());
     // J2: nivåns svårighet styr fart, vinkel och tecknare.
     if (!f.svarighet) f.svarighet = { fart: 1, vinkel: 0, tecknare: 'fast', likhet: 1 };
     t = 0; fart = f.svarighet.fart; vinkel = f.svarighet.vinkel;
@@ -1532,8 +1590,20 @@ function starta() {
       p.id = 'svara-instruktion';
       const vem = f.svaraitecken.svarare || 'Du';
       const domare = f.svaraitecken.domare || 'en annan spelare';
-      p.textContent = `${vem}: svara ja (nicka) eller nej (skaka på huvudet). ${domare}: döm svaret.`;
-      svar.append(p);
+      p.textContent = `${vem}: svara ja (nicka) eller nej (skaka på huvudet).`;
+      // S7: domaren får se frågan på svenska först när svaret är gjort, och bomben står still medan domaren tänker.
+      const visa = document.createElement('button');
+      visa.type = 'button'; visa.id = 'svara-visa'; visa.className = 'stor';
+      visa.textContent = 'Jag har svarat';
+      visa.addEventListener('click', () => {
+        S.pausaBomb(spel, performance.now()); bombVantar = true;
+        visa.remove();
+        p.textContent = `Frågan var «${f.svaraitecken.svenska}» ${domare}: passade svaret?`;
+        for (const b of svar.querySelectorAll('.svarsknapp')) b.hidden = false;
+        const forsta = svar.querySelector('.svarsknapp');
+        if (forsta) forsta.focus({ preventScroll: true });
+      });
+      svar.append(p, visa);
     }
     if (!f.pussla) for (const [i, id] of f.alternativ.entries()) {
       const b = document.createElement('button');
@@ -1547,6 +1617,7 @@ function starta() {
       // Långa ord får mindre text så att de inte bryts mitt i.
       if (Math.max(...b.textContent.split(/\s+/).map((o) => o.length)) > 7) b.classList.add('langt');
       b.dataset.id = id;
+      b.hidden = !!f.svaraitecken; // S7: domarens knappar kommer när svaret är gjort
       b.addEventListener('click', () => valt(id, b));
       svar.append(b);
     }
@@ -1567,6 +1638,8 @@ function starta() {
     nollstallFacit();
     visaVy('spelvy');
     visaPoang();
+    bombVantar = !!scen && !!info && !!info.lang;
+    tandBomben();
     vackRitning(); // L5: nytt tecken, slingan ritar igen
   }
 
@@ -1910,7 +1983,7 @@ function starta() {
 
   function startaSpel() {
     sparad = null;
-    sortId = sortVal.value || 'vanlig'; // H4
+    matchSorter = valdaSorter(); sortPase = []; draSort(); // H4, S7
     // F4: 'Dölj utkast' filtrerar ordlistan, men aldrig till en tom lista.
     const urval = S.filtreraUtkast(recept, granskning, doljUtkast.checked);
     $('utkast-notis').textContent = urval.notis || '';
@@ -1933,10 +2006,11 @@ function starta() {
   function fortsattSparad() {
     if (!sparad) return;
     spel = sparad; sparad = null;
-    // U6: matchen fortsätter med sin sort. Är den dold eller okänd gäller valet på startskärmen.
-    const val = [...sortVal.options].find((o) => o.value === sparadSort);
-    if (val && !val.disabled) { sortVal.value = sparadSort; visaSortText(); }
-    sortId = sortVal.value || 'vanlig';
+    // U6: matchen fortsätter med sina sorter. Är de dolda eller okända gäller Vanlig.
+    const sorter = Array.isArray(sparadSorter) ? sparadSorter : [sparadSort];
+    if (sorter.some((id) => brickor[id] && !brickor[id].disabled)) valjSorter(sorter);
+    matchSorter = valdaSorter(); sortPase = [];
+    if (matchSorter.includes(sparadSort)) sortId = sparadSort; else draSort();
     markeraHistorik(); // U8
     namn = spel.spelare.map((s) => s.namn);
     grupper = spel.spelare.map((s) => s.grupp || 'Medel');
@@ -2000,6 +2074,7 @@ function starta() {
         slut = tl.total + 0.35;
         if (t === 0) varvFart = sv.fart;
         if (!(facitVisas && facitPausad)) t = Math.min(slut, t + dt * totFart);
+        if (bombVantar && t >= slut && (!spel.fraga.udda || uddaVisar >= spel.fraga.alternativ.length - 1)) { bombVantar = false; tandBomben(); }
         if (t >= slut && !facitVisas && Sort && Sort.spelaOm(sortId, varvFart)) { t = 0; sortVarv += 1; }
         if (t >= slut && facitSlingar()) {
           facitVila += dt;

@@ -5,6 +5,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort, valdSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -75,7 +76,7 @@ async function startaMed(sort) {
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
-  if (sort !== null) await sida.selectOption('#sort', sort);
+  if (sort !== null) await valjSort(sida, sort);
   await sida.click('#starta');
   if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
@@ -93,12 +94,18 @@ test('H4: sortvalet har ett tillgängligt namn och går att byta med tangentbord
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
-  assert.strictEqual(await sida.inputValue('#sort'), 'vanlig');
-  await sida.getByLabel('Sort', { exact: true }).focus();
-  assert.strictEqual(await sida.evaluate(() => document.activeElement.id), 'sort');
-  assert.ok(await sida.evaluate(() => document.getElementById('sort').tabIndex >= 0));
-  await sida.keyboard.press('ArrowDown');
-  assert.strictEqual(await sida.inputValue('#sort'), 'spegeln');
+  assert.strictEqual(await valdSort(sida), 'vanlig');
+  assert.strictEqual(await sida.getByRole('group', { name: 'Vad vill ni spela?' }).count(), 1);
+  await sida.getByRole('checkbox', { name: 'Vanlig', exact: true }).focus();
+  await sida.keyboard.press('Space');
+  assert.strictEqual(await valdSort(sida), 'vanlig', 'minst en sort är alltid vald');
+  await sida.keyboard.press('Tab');
+  await sida.keyboard.press('Space');
+  assert.strictEqual(await valdSort(sida), 'vanlig,spegeln');
+  assert.match(await sida.textContent('#sort-text'), /^2 sorter valda/);
+  await sida.keyboard.press('Shift+Tab');
+  await sida.keyboard.press('Space');
+  assert.strictEqual(await valdSort(sida), 'spegeln');
   assert.match(await sida.textContent('#sort-text'), /vänsterhänt eller från sidan/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
@@ -118,15 +125,15 @@ test('H4: med Vanlig ritas tecknet som i dag (ingen spegel, nivåns vinkel och f
   await sida.context().close();
 });
 
-test('H4: Spegeln ritar spelvyn spegelvänd eller från sidan (vinkel 90) och visar sortens namn', async (t) => {
+test('H4: Spegeln ritar spelvyn spegelvänd eller från sidan (vinkel 50) och visar sortens namn', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaMed('spegeln');
   await sida.waitForTimeout(300);
   const a = await lasVisning(sida);
   assert.strictEqual(a.sort, 'spegeln');
-  assert.ok(a.spegel === true || a.sortVinkel === 90, `varken spegel eller vinkel 90: ${JSON.stringify(a)}`);
+  assert.ok(a.spegel === true || a.sortVinkel === 50, `varken spegel eller vinkel 50: ${JSON.stringify(a)}`);
   if (a.spegel) assert.strictEqual(a.vy, a.niva.vinkel);
-  else assert.strictEqual(a.vy, a.niva.vinkel + 90);
+  else assert.strictEqual(a.vy, a.niva.vinkel + 50);
   assert.strictEqual(a.fart, a.niva.fart);
   assert.strictEqual(a.sortDold, false);
   assert.match(a.sortText, /Spegeln/);

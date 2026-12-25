@@ -4,6 +4,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -115,7 +116,7 @@ test('U1: rundstarten visas bara före första frågan, och bomben tickar inte d
 test('U1: utan bomb nämns inga liv, och en vald sort beskrivs', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await upplagg({ tidsgrans: 'av' });
-  await sida.selectOption('#sort', 'udda');
+  await valjSort(sida, 'udda');
   await sida.click('#starta');
   const text = await sida.textContent('#rundstart');
   assert.match(text, /Udda fågeln: /);
@@ -128,8 +129,8 @@ test('U1: rundstarten ryms utan scroll på 320x568, för varje sort', async (t) 
   if (skal) return t.skip(skal);
   const sida = await upplagg({ bredd: 320, hojd: 568 });
   await sida.locator('#namnlista li input').first().fill('Alexandra-Marie');
-  for (const sort of await sida.$$eval('#sort option:not([disabled])', (o) => o.map((x) => x.value))) {
-    await sida.selectOption('#sort', sort);
+  for (const sort of await sida.$$eval('#sort input:not([disabled])', (o) => o.map((x) => x.value))) {
+    await valjSort(sida, sort);
     await sida.click('#starta');
     const hojd = await sida.evaluate(() => document.documentElement.scrollHeight);
     assert.ok(hojd <= 568, `${sort}: sidan är ${hojd} px hög`);

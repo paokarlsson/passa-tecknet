@@ -5,6 +5,7 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
+const { valjSort, valdSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -95,7 +96,7 @@ async function startaUdda({ utanUdda = false } = {}) {
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
   await sida.waitForTimeout(300);
-  await sida.selectOption('#sort', 'udda');
+  await valjSort(sida, 'udda');
   await sida.click('#starta');
   if (await sida.isVisible('#redo').catch(() => false)) await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])', { timeout: 5000 });
@@ -128,8 +129,8 @@ test('H3: Udda fågeln går att välja och dess beskrivning visas', async (t) =>
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
-  await sida.selectOption('#sort', 'udda');
-  assert.strictEqual(await sida.inputValue('#sort'), 'udda');
+  await valjSort(sida, 'udda');
+  assert.strictEqual(await valdSort(sida), 'udda');
   assert.match(await sida.textContent('#sort-text'), /Hitta det udda tecknet/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
