@@ -48,7 +48,8 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | L1, S5 | Lätt ger tecken ur nivå 1–3, Medel 1–6 och Svår 1–10, och tecknen blir svårare under matchen. Rundsorterna tar ännu inte hänsyn till nivå. |
 | L10 | Bara munnen är dold tills granskare har godkänt munnen för minst fyra tecken. Fråga eller inte? väljer bara riktiga frågor. Pussla meningen är dold (U12), och granskningen väntar på F1. |
 | U1 | Så spelar man ligger i upplägget, och skärmen före första frågan säger det viktigaste. |
-| U7 | Skärmens kant pulserar medan bomben tickar, också vid överlämningen. Vibrationen har en egen inställning som är på från början, och smällen visar PANG!. En egen smällskärm återstår (S3). |
+| U7 | Skärmens kant pulserar medan bomben tickar. Vibrationen har en egen inställning som är på från början, och smällen visar PANG!. |
+| S3 | Smällen har en egen skärm: PANG!, vem som tappade ett liv eller är ute, det avbrutna tecknet i slinga med ordet, och allas hjärtan. Bomben tickar bara medan en fråga väntar på svar. Den står still under facit och överlämning, så stubinen på 20–45 sekunder är tänketid. |
 | U11 | Bomben står still medan rutan Tecknet ser fel ut är öppen, så spelet byter inte skärm bakom den. Knapparna i rutan är minst 44 px höga. |
 | U4 | Hur många? är dold tills alla tal 0–20 har recept, och öppnas då av sig själv. |
 | U12 | Pussla meningen är dold. Layouten och de alltid omvända meningarna med två tecken är inte lagade. |

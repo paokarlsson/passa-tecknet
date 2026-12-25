@@ -686,13 +686,6 @@
     return { small: true, spelare: idx, namn: sp.namn, livKvar: sp.liv, ute: !!sp.ute, klart: spel.klart };
   }
 
-  /** G1: text för passa-skärmen efter en smäll. */
-  function smallText(res) {
-    if (!res) return '';
-    return res.ute ? `Bomben smällde hos ${res.namn}, ${res.namn} är ute`
-      : `Bomben smällde hos ${res.namn}, ${res.namn} har ${res.livKvar} liv kvar`;
-  }
-
   /** G1: livet som text för poängraden och topplistan: '3 liv' eller 'ute'. */
   function livText(sp) {
     if (!sp || sp.liv === undefined || sp.liv === null) return '';
@@ -889,7 +882,7 @@
     aktuellSpelare, nastaSpelare, topplista, topplisteRader,
     anvandFrikort, sparaSpel, laddaSpel, SPARVERSION,
     TIDSGRANSER, TIDSGRANS_NYCKEL, tolkaTidsgrans, sparaTidsgrans, laddaTidsgrans,
-    nastaTur, arSlut, lottaStubin, startaBomb, pausaBomb, bytTidsgrans, bombKvar, passa, tickaBomb, smallText, livText,
+    nastaTur, arSlut, lottaStubin, startaBomb, pausaBomb, bytTidsgrans, bombKvar, passa, tickaBomb, livText,
     rensaAldrar, pulsIntervall, vibrera, PULS_LANGSAM, PULS_SNABB,
   };
   root.PassaSpel = PassaSpel;

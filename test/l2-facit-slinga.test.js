@@ -1,5 +1,5 @@
 'use strict';
-// L2: tecknet spelas i slinga under facit, också efter frikort och smäll (app/index.html).
+// L2: tecknet spelas i slinga under facit, också efter frikort (app/index.html).
 // Playwright-delen följer test/h2-spel.test.js och hoppar över där webbläsaren saknas.
 
 const { test, before, after } = require('node:test');
@@ -122,27 +122,4 @@ test('L2: frikort visar facit innan mobilen går vidare', async (t) => {
   await slut(sida);
 });
 
-test('L2: smäller bomben på en öppen fråga visas facit, sedan passa-skärmen', async (t) => {
-  if (skal) return t.skip(skal);
-  const sida = await starta({ tidsgrans: 'vanlig' });
-  await sida.evaluate(() => { window.__spel.bomb.kvar = 0; window.__spel.bomb.stubin = 1; window.__spel.bomb.startad = 0; });
-  await sida.waitForSelector('#nasta:not([hidden])');
-  assert.match(await sida.textContent('#aterkoppling'), /^Bomben smällde! Det var «/);
-  await sida.click('#nasta');
-  assert.match(await sida.textContent('#smallText'), /Bomben smällde/);
-  await slut(sida);
-});
-
-test('L2: smäller bomben under facit står facit kvar', async (t) => {
-  if (skal) return t.skip(skal);
-  const sida = await starta({ tidsgrans: 'vanlig' });
-  await sida.click('#svar button');
-  const besked = await sida.textContent('#aterkoppling');
-  await sida.evaluate(() => { window.__spel.bomb.kvar = 0; window.__spel.bomb.stubin = 1; window.__spel.bomb.startad = 0; });
-  await sida.waitForFunction(() => /smällde/.test(document.getElementById('aterkoppling').textContent));
-  assert.ok(await sida.isVisible('#spelvy'));
-  assert.strictEqual(await sida.textContent('#aterkoppling'), `${besked} Bomben smällde!`);
-  await sida.click('#nasta');
-  assert.match(await sida.textContent('#smallText'), /Bomben smällde/);
-  await slut(sida);
-});
+// Facit efter en smäll prövas i test/s3-small.test.js.

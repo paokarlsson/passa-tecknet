@@ -179,7 +179,7 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 #namnlista li.spelare input,#namnlista li.spelare button{min-width:24px;min-height:24px}
 /* G2/U7: bombens puls. JS sätter .bomb-aktiv på body medan bomben tickar och .puls kort vid varje slag;
    slagen kommer tätare mot slutet (pulsIntervall i spel.js, högst 2,5 i sekunden enligt WCAG 2.3.1).
-   Pulsen syns i skärmens kant (#bombkant) och på bombpillen, både i spelvyn och när mobilen lämnas över.
+   Pulsen syns i skärmens kant (#bombkant) och på bombpillen, i spelvyn. När mobilen lämnas över står bomben still (S3).
    Kanten syns svagt mellan slagen och blir tjockare när tiden går. */
 .bombkant{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 calc(6px + 8px * var(--bomb-andel,0)) var(--fel);transition:opacity .25s ease-out}
 .bomb-aktiv .bombkant{opacity:.3}

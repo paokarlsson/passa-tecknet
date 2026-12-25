@@ -630,7 +630,6 @@ test('G1: bomben tickar vidare när mobilen passas, pausen räknas inte, och den
   const res = S.tickaBomb(spel, 50000000 + 10);
   assert.deepStrictEqual(res, { small: true, spelare: 1, namn: 'Bo', livKvar: 2, ute: false, klart: false });
   assert.deepStrictEqual(spel.bomb, { stubin: null, startad: null, kvar: null });
-  assert.strictEqual(S.smallText(res), 'Bomben smällde hos Bo, Bo har 2 liv kvar');
   assert.strictEqual(S.tickaBomb(spel, 99999999), null, 'ingen ny smäll innan en ny stubin startas');
 });
 
@@ -656,7 +655,6 @@ test('G1: utslagna hoppas över i turordningen och spelet slutar när en har liv
   nu += spel.bomb.stubin;
   const res = S.tickaBomb(spel, nu);
   assert.deepStrictEqual([res.namn, res.ute, res.klart], ['Bo', true, false]);
-  assert.strictEqual(S.smallText(res), 'Bomben smällde hos Bo, Bo är ute');
   assert.strictEqual(S.livText(spel.spelare[1]), 'ute');
   const turer = [];
   for (let i = 0; i < 4; i++) { const g = S.nastaFraga(spel); turer.push(g.spelare); S.svara(spel, g.tecken); }
@@ -732,7 +730,6 @@ test('G1: smäll på passa-skärmen drar liv från mottagaren, som behåller sin
   assert.strictEqual(res.namn, 'Bo');
   assert.deepStrictEqual(spel.spelare.map((s) => s.liv), [3, 2, 3]);
   assert.strictEqual(spel.fraga.small, undefined, 'den besvarade frågan hos Ada rörs inte');
-  assert.strictEqual(S.smallText(res), 'Bomben smällde hos Bo, Bo har 2 liv kvar');
   assert.strictEqual(S.nastaSpelare(spel), 'Bo');
   assert.strictEqual(S.nastaFraga(spel).spelare, 1);
   assert.strictEqual(spel.bomb.stubin, null, 'ny stubin lottas först när bomben startas igen');
