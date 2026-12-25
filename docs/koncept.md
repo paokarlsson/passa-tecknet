@@ -53,6 +53,8 @@ dold timer, och den som håller den när det smäller förlorar ett liv.
 
 - **Förstå:** mobilen tecknar, du väljer betydelse och skickar vidare när du har rätt.
   Svarar du fel har du bomben kvar. Sist kvar vinner. Reglerna är de i Passa flaggan.
+- **Hemlig omröstning:** det lugna läget, också från Passa flaggan. Alla svarar i smyg på samma
+  tecken och satsar 1–3 poäng. Sedan visas allas svar, och alla gör tecknet tillsammans.
 - **Stafett:** du ser tecknet, lägger ner mobilen och tecknar för nästa
   spelare, som tar mobilen och svarar. Händerna behövs, så mobilen ligger på bordet.
 - **Bomben syns:** pulsen syns i skärmens kant och vibrerar, så spelet går

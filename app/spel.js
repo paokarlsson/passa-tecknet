@@ -582,16 +582,16 @@
   /**
    * L5: ett tecken som blev fel, hoppades över eller avbröts av bomben kommer tillbaka till samma spelare
    * två frågor senare (tidigare om matchen snart är slut). Det hamnar också i spel.missade, som
-   * slutskärmen visar, och bland dem som Pluggkort tar först.
+   * slutskärmen visar, och bland dem som Pluggkort tar först. igen = false: det kommer inte tillbaka i matchen.
    */
-  function missat(spel) {
+  function missat(spel, igen = true) {
     const f = spel.fraga;
     if (!provarTecken(f)) return;
     if (!Array.isArray(spel.missade)) spel.missade = [];
     if (!spel.missade.includes(f.tecken)) spel.missade.push(f.tecken);
     const St = root.Statistik;
     if (St && typeof St.missa === 'function') { try { St.missa(spel.statistikLagring, f.tecken); } catch (e) { /* frivilligt */ } }
-    if (!spel.nivaPerSpelare) return; // utan egen lek går det inte att styra vem som får tecknet
+    if (!igen || !spel.nivaPerSpelare) return; // utan egen lek går det inte att styra vem som får tecknet
     const sp = spel.spelare[f.spelare];
     const kvar = spel.bomb ? Infinity : spel.rundor - (sp.turer || 0);
     if (!Array.isArray(sp.lek) || kvar < 1) return;
@@ -641,6 +641,28 @@
     loggaSvar(spel, f, id, ratt);
     if (!ratt) missat(spel);
     return { ratt, facit: f.tecken };
+  }
+
+  /**
+   * I6: Hemlig omröstning. Alla har svarat på samma fråga, och svaren (valda id:n) räknas var för sig i
+   * statistiken och loggen. Tecknet hamnar bland de missade om någon hade fel. Ger facit, eller null om
+   * frågan redan är besvarad.
+   */
+  function svaraAlla(spel, val) {
+    const f = spel.fraga;
+    if (!f || f.svarat !== null) return null;
+    f.svarat = f.tecken;
+    spel.skaPassa = false;
+    const St = root.Statistik;
+    for (const v of val) {
+      const ratt = v === f.tecken;
+      if (provarTecken(f) && St && typeof St.registrera === 'function') {
+        try { St.registrera(spel.statistikLagring, f.tecken, ratt); } catch (e) { /* statistik är frivillig */ }
+      }
+      loggaSvar(spel, f, v, ratt);
+    }
+    if (val.some((v) => v !== f.tecken)) missat(spel, false);
+    return f.tecken;
   }
 
   function aktuellSpelare(spel) { return spel.spelare[spel.tur]; }
@@ -872,7 +894,7 @@
       const delad = antal[s.placering] > 1;
       const forst = s.placering === 1 && lista.length > 1;
       return {
-        placering: s.placering, namn: s.namn, ratt: s.ratt, forst, delad,
+        placering: s.placering, namn: s.namn, ratt: s.ratt, forst, delad, ...(s.poang === undefined ? {} : { poang: s.poang }),
         liv: s.liv === undefined ? null : s.liv, ute: !!s.ute, livText: livText(s),
         markering: forst ? (delad ? 'Vinnare (delad)' : 'Vinnare') : (delad ? 'Delad placering' : ''),
         platsText: `Plats ${s.placering}${delad ? ' (delad)' : ''}`,
@@ -1029,7 +1051,7 @@
     NIVAGRUPPER, nivaForGrupp, sparaSpelarniva, lasSpelarniva, sparaGrupp, laddaGrupp, NIVANYCKEL, sattNivaForTur,
     arUtkast, lexikonLank, filtreraUtkast, LEXIKON_BAS,
     SVARIGHET, svarighetTabell, svarighetForNiva, lekForNiva, lekForGrupp, nivaHint,
-    skapaSlump, likhet, kategoriKarta, nivaForTecken, teckenTillNiva, nivaText, sorteraPaNiva, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, vansterhantFraga, seIgen, svara,
+    skapaSlump, likhet, kategoriKarta, nivaForTecken, teckenTillNiva, nivaText, sorteraPaNiva, rangordnaFelsvar, blanda, valjAlternativ, skapaSpelare, nyttSpel, nastaFraga, vansterhantFraga, seIgen, svara, svaraAlla,
     aktuellSpelare, nastaSpelare, topplista, topplisteRader, vinstskal, kvallsstallning, KVALLNYCKEL, fortsattLekar,
     anvandFrikort, sparaSpel, laddaSpel, SPARVERSION,
     TIDSGRANSER, TIDSGRANS_NYCKEL, tolkaTidsgrans, sparaTidsgrans, laddaTidsgrans,

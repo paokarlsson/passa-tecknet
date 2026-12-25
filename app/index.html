@@ -89,6 +89,58 @@ html:has(#spelinstallning:not([hidden])){scroll-padding-bottom:6rem}
 .spelruta .hint{text-align:center}
 .spelruta .tidsgrans .hint{text-align:left}
 #aterkoppling.ratt{color:var(--ratt)}#aterkoppling.fel{color:var(--fel)}
+/* I6: Hemlig omröstning. Mint medan mobilen går runt, sol när den läggs i mitten och lila när svaren visas. */
+.lagesnamn{display:block;font-family:var(--rubrik);font-weight:400;font-size:var(--t-3);line-height:1.2}
+.lageskort.rost{background:var(--mint)}
+.lageikon svg{display:block;width:1.2em;height:1.2em}
+body[data-lage="rost"][data-skarm="passa"]{background:var(--mint)}
+body[data-lage="rost"][data-skarm="passa"][data-klara]{background:var(--sol)}
+body:has(#spelvy.rostat:not([hidden])){background:var(--lila)}
+.rostmarke{width:fit-content;max-width:calc(100% - 112px);box-sizing:border-box;margin:0 auto var(--s-3);padding:2px var(--s-3);line-height:1.35;border:2px solid var(--black);border-radius:var(--radie-rund);background:var(--kort);color:var(--black);font-weight:800;font-size:var(--t-1)}
+#passa-titta{margin:var(--s-3) 0 0;color:var(--text-2);font-weight:600}
+#insats{margin-top:var(--s-2)}
+.insatsrad{margin:0 0 var(--s-1);text-align:left;line-height:1.3}
+#insats-hint{color:var(--text-2);font-size:var(--t-1)}
+#insatser{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2)}
+.insats{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;padding:2px;font:inherit;font-size:var(--t-1);font-weight:800;line-height:1.15;color:var(--black);border:var(--linje);border-color:var(--black);border-radius:var(--rund-liten);box-shadow:3px 3px 0 var(--black);cursor:pointer}
+.insats strong{font-family:var(--rubrik);font-weight:400;font-size:var(--t-3);line-height:1}
+.insats:nth-child(1){background:#9fe3ff}.insats:nth-child(2){background:var(--sol)}.insats:nth-child(3){background:var(--korall)}
+.insats:disabled{background:var(--kort);color:var(--text-2);border-color:var(--kant-stark);box-shadow:none;cursor:not-allowed}
+.insats:active:not(:disabled){transform:translate(3px,3px);box-shadow:none}
+/* Det valda svaret har tjock ram och bock, de andra är vita. */
+#svar:has(.vald) .svarsknapp:not(.vald){background:var(--kort)}
+.svarsknapp.vald{outline:4px solid var(--black);outline-offset:2px}
+#spelvy.rostat>:is(.hjalprad,#uppgift,#svar,#udda-rad),#spelvy.rostat .poangkort :is(.rad,.forlopp){display:none}
+#spelvy.rostat #tecknarkort{width:fit-content;max-width:100%;box-sizing:border-box;margin-left:auto;margin-right:auto}
+#spelvy.rostat #duk{width:min(17rem,70vw,calc(100dvh - 24rem));min-width:min(9.5rem,60vw)}
+#spelvy.rostat #aterkoppling{color:var(--black);font-size:var(--t-3);font-weight:800;line-height:1.25;margin:var(--s-2) 0}
+#spelvy.rostat #nasta{position:sticky;bottom:var(--s-2);z-index:2}
+#roster{display:flex;flex-direction:column;gap:var(--s-2);margin:0 0 var(--s-3);padding:0;list-style:none}
+#roster li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:var(--s-2);padding:var(--s-1) var(--s-3);text-align:left;line-height:1.3;color:var(--black);background:var(--kort);border:2px solid var(--black);border-radius:var(--rund-liten);box-shadow:3px 3px 0 var(--black)}
+#roster li.ratt{background:var(--mint)}
+#roster .namn{font-weight:800;font-size:var(--t-2);overflow-wrap:anywhere}
+#roster .val{display:flex;align-items:center;gap:var(--s-1);min-width:0;overflow-wrap:anywhere}
+#roster .fel .val>span:last-child{text-decoration:line-through}
+#roster .andring{font-family:var(--rubrik);font-size:var(--t-3);line-height:1.1;text-align:right}
+#roster .summa{font-size:var(--t-1);text-align:right}
+/* Små skärmar: insatserna ska synas under svaren utan att rulla. */
+@media (max-height:740px){
+  body[data-lage="rost"] #spelvy:not(.besvarad) #duk{width:min(100%,max(11rem,calc(100dvh - 28.5rem)))}
+  body[data-lage="rost"] #spelvy:not(.besvarad) .svarsknapp{min-height:46px;padding-top:0;padding-bottom:0}
+  body[data-lage="rost"] #spelvy .forlopp{display:none}
+  .insats{min-height:46px}.insats strong{font-size:var(--t-2)}
+}
+@media (max-height:600px){#passa.forsta .rostmarke{display:none}#passa-titta{margin-top:var(--s-2);font-size:var(--t-1)}}
+@media (max-width:15em){
+  .rostmarke{max-width:100%;margin-top:56px}
+  body[data-lage="rost"] #passa.forsta #passaText{padding:0;margin-top:56px}
+  #poang-niva,#spelvy.rostat .pill .namn{white-space:normal}
+  #spelvy.rostat #nasta{position:static}
+  #spelvy.rostat #tecknarkort #utkast-rad a{white-space:normal}
+  #insatser{grid-template-columns:minmax(0,1fr)}
+  .lageskort.lageskort{grid-template-columns:minmax(0,1fr);grid-template-areas:"ikon" "namn" "text" "antal"}
+}
+.blixt.last{background:var(--sol);animation:blixt-in-ut 400ms ease-out forwards}
 #niva-rad{text-align:center;font-size:var(--t-1);color:var(--text-2);margin:0 0 var(--s-2)}
 #webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
 #passa{text-align:center;padding-top:var(--s-6)}
@@ -233,8 +285,8 @@ body.smallt{background-color:var(--korall)}
   #spelvy{display:grid;grid-template-columns:minmax(0,1fr) clamp(17rem,46%,24rem);grid-template-rows:repeat(14,auto) minmax(0,1fr);column-gap:var(--s-4);align-items:start}
   #spelvy>*{grid-column:2;min-width:0}
   #spelvy>#tecknarkort{grid-column:1;grid-row:1/-1;margin:0;width:auto;position:sticky;top:var(--s-2)}
-  #spelvy #duk,#spelvy.smallt #duk,#spelvy:not(.besvarad):has(#udda-rad:not([hidden])) #duk,#spelvy.smallt:has(#valjsort:not([hidden])) #duk{width:min(100%,calc(100dvh - 2.5rem));min-width:0}
-  #spelvy.smallt #tecknarkort,#spelvy.smallt:has(#valjsort:not([hidden])) #tecknarkort{width:auto;margin:0}
+  #spelvy #duk,#spelvy.rostat #duk,#spelvy.smallt #duk,#spelvy:not(.besvarad):has(#udda-rad:not([hidden])) #duk,#spelvy.smallt:has(#valjsort:not([hidden])) #duk{width:min(100%,calc(100dvh - 2.5rem));min-width:0}
+  #spelvy.rostat #tecknarkort,#spelvy.smallt #tecknarkort,#spelvy.smallt:has(#valjsort:not([hidden])) #tecknarkort{width:auto;margin:0}
 }
 /* Liggande mobil: raderna till höger är låga så att alla svar syns utan att rulla. */
 @media (orientation:landscape) and (min-width:33em) and (max-height:30em){
@@ -247,6 +299,10 @@ body.smallt{background-color:var(--korall)}
   #spelvy .hjalprad{margin-top:0}
   #spelvy .hjalprad .sekundar{min-height:44px;padding:0 var(--s-2);font-size:var(--t-1)}
   #spelvy #nasta{position:sticky;bottom:var(--s-1);z-index:2}
+  body[data-lage="rost"] #spelvy:not(.besvarad) #duk{width:min(100%,calc(100dvh - 2.5rem))}
+  body[data-lage="rost"] #spelvy:not(.besvarad) .svarsknapp,.insats{min-height:44px}
+  body[data-lage="rost"] #spelvy .rad{margin-bottom:0}
+  body[data-lage="rost"] #spelvy #svar{margin-top:0}#insats{margin-top:0}.insatsrad{margin-bottom:0}
   body[data-vy="spelvy"] footer{display:none}
   #spelvy.besvarad #udda-rad{display:none}
   #spelvy.besvarad .svarsknapp,#spelvy.besvarad .svarsknapp:where(.ratt,.fel):not(.langt){font-size:var(--t-1)}
@@ -271,7 +327,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 .blixt.fel{background:var(--korall);animation:blixt-in-ut 400ms ease-out forwards}
 .blixt.small{background:var(--korall);animation:blixt-in-ut 900ms ease-out forwards}
 @keyframes blixt-in-ut{0%{opacity:0;transform:scale(.92)}30%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.04)}}
-@media (prefers-reduced-motion: reduce){.blixt,.blixt.ratt,.blixt.fel,.blixt.small{animation:none;display:none}}
+@media (prefers-reduced-motion: reduce){.blixt,.blixt.ratt,.blixt.fel,.blixt.small,.blixt.last{animation:none;display:none}}
 [hidden]{display:none!important}
 /* G9: dagens tecken på slutskärmen. */
 .om-lank{margin:0;display:flex;flex-wrap:wrap;justify-content:center;column-gap:var(--s-4)}
@@ -311,6 +367,12 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <span class="lagenamn">Passa tecknet</span>
         <span class="lagetext" id="lage-spel-text">Sällskapsspel för 2–8</span>
       </button>
+      <!-- I6: det lugna läget, som i Passa flaggan (app/omrostning.js). -->
+      <button id="lage-rost" class="lageskort rost" type="button" aria-describedby="lage-rost-text">
+        <span class="lageikon" id="lage-rost-ikon" aria-hidden="true"></span>
+        <span class="lagenamn">Hemlig omröstning</span>
+        <span class="lagetext" id="lage-rost-text">Lugnare: alla svarar i smyg och satsar poäng</span>
+      </button>
       <h2 class="lagen-rubrik">Plugga själv</h2>
       <a class="lageskort plugg" href="./plugg.html">
         <span class="lageikon" aria-hidden="true">📚</span>
@@ -325,11 +387,21 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     </div>
     <div id="spelinstallning" hidden>
     <button id="tillbaka-start" class="knapp tillbakapil" type="button" aria-label="Tillbaka till startskärmen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg></button>
-    <p class="ingress">Ett sällskapsspel med en mobil. En tecknare visar ett tecken, och ni gissar i tur och ordning vad det betyder.</p>
+    <p id="ingress-rost" class="ingress" hidden><strong class="lagesnamn">Hemlig omröstning</strong> Svara i smyg, satsa på hur säker du är och avslöja allt samtidigt.</p>
+    <p id="ingress-bomb" class="ingress">Ett sällskapsspel med en mobil. En tecknare visar ett tecken, och ni gissar i tur och ordning vad det betyder.</p>
     <!-- U1: reglerna. Talen (liv, frikort, sekunder, frågor) kontrolleras mot app/spel.js i test/u1-regler.test.js. -->
     <details id="regler" class="kort">
       <summary>Så spelar man</summary>
-      <ol>
+      <!-- I6: talen kontrolleras mot app/omrostning.js i test/i6-omrostning.test.js. -->
+      <ol id="regler-rost" hidden>
+        <li><strong>Samma tecken till alla.</strong> Mobilen går runt, och var och en ser tecknet och svarar i hemlighet. Titta inte när någon annan svarar.</li>
+        <li><strong>Satsa 1–3 poäng</strong> på hur säker du är. Rätt svar ger insatsen, fel svar drar av den.</li>
+        <li><strong>Alla svar på en gång.</strong> När alla har svarat läggs mobilen i mitten, och allas svar visas samtidigt.</li>
+        <li><strong>Gör tecknet tillsammans.</strong> Tecknet visas om och om igen. Gör det tillsammans innan ni trycker på Nästa fråga.</li>
+        <li><strong>Turordning.</strong> Den som svarar först byts varje fråga. Det finns ingen bomb och ingen tidsgräns.</li>
+        <li><strong>Vem vinner?</strong> Den som har flest poäng efter sista frågan. Vid lika många poäng delar ni på segern.</li>
+      </ol>
+      <ol id="regler-bomb">
         <li><strong>Titta och svara.</strong> Den som har mobilen ser ett tecken och väljer rätt ord bland fyra.</li>
         <li><strong>Rätt svar.</strong> Skicka mobilen till den vars namn visas. Ordningen är slumpad, men alla får en tur per varv.</li>
         <li><strong>Fel svar.</strong> Du har bomben kvar. Rätt svar visas i 4 sekunder medan bomben tickar, och sedan får du en ny fråga.</li>
@@ -340,7 +412,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <li><strong>Ny runda.</strong> Den som förlorade ett liv börjar nästa runda, och väljer vad den blir om ni spelar flera sorter.</li>
         <li><strong>Vem vinner?</strong> Den som är sist kvar.</li>
       </ol>
-      <p class="hint">Vill ni spela lugnare? Välj Mer tid eller Bomb av under Tidsgräns. Utan bomb finns inga liv. Alla får 10 frågor var, och flest rätt vinner.</p>
+      <p id="regler-hint" class="hint">Vill ni spela lugnare? Prova Hemlig omröstning på startskärmen, eller välj Mer tid eller Bomb av under Tidsgräns. Utan bomb finns inga liv. Alla får 10 frågor var, och flest rätt vinner.</p>
     </details>
     <section class="kort" aria-labelledby="spelare-rubrik">
       <h2 id="spelare-rubrik" tabindex="-1">Spelare</h2>
@@ -370,6 +442,15 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         </div>
         <p class="hint" id="tidsgrans-hint"></p>
       </fieldset>
+      <!-- I6: längden på en match i Hemlig omröstning. -->
+      <fieldset id="antal-fragor" class="tidsgrans" hidden>
+        <legend>Antal frågor</legend>
+        <div class="tidsrad">
+          <label class="tidsval" for="antal-5"><input type="radio" name="antal-fragor" id="antal-5" value="5"> 5</label>
+          <label class="tidsval" for="antal-10"><input type="radio" name="antal-fragor" id="antal-10" value="10" checked> 10</label>
+          <label class="tidsval" for="antal-15"><input type="radio" name="antal-fragor" id="antal-15" value="15"> 15</label>
+        </div>
+      </fieldset>
       <!-- Standardvalen räcker för att starta. Resten ligger hopfällt, och raden visar vad som gäller. -->
       <details id="installningar">
         <summary><span>Fler inställningar</span> <span class="hint" id="installningar-nu"></span></summary>
@@ -396,12 +477,15 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <p id="passa-bomb" class="bombrad passabomb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikon" style="stroke:var(--kontur, #000);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="10.5" cy="14" r="6.5" style="fill:var(--black, #111)"/><path d="M15 9.5l2.5-2.5" style="fill:none"/><path d="M17.5 7l1-1M19.5 4.5v1.5M21 6.5h-1.5" style="fill:none"/></svg> <span id="passa-bomb-text">Bomben tickar</span></p>
     <!-- S4: ny runda efter en smäll, och sista varvet. -->
     <div id="rundnytt" class="rundnytt" hidden><h2 id="rundnr"></h2><p id="rundtext"></p></div>
+    <!-- I6: vilken fråga det är och hur många som har svarat. -->
+    <p id="passa-rost" class="rostmarke" hidden></p>
     <div id="avatar" class="avatar" aria-hidden="true">?</div>
     <p id="passaText">Ge mobilen till …</p>
     <p id="passa-sort" hidden></p>
     <!-- U1: det viktigaste om reglerna, bara före matchens första fråga. Bomben tickar inte än. -->
     <ul id="rundstart" class="rundstart" hidden></ul>
     <button id="redo" class="stor" type="button">Jag är … – visa tecknet</button>
+    <p id="passa-titta" hidden></p>
    </div>
   </div>
   <div id="spelvy" hidden>
@@ -443,7 +527,14 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <!-- S6, L7: under facit gör alla tecknet, också de som inte hade mobilen. -->
     <p id="tillsammans" hidden></p>
     <div id="svar" role="group" aria-label="Svar" tabindex="-1"></div>
+    <!-- I6: insatsen låser svaret. Knapparna byggs från Omrostning.INSATSER. -->
+    <div id="insats" role="group" aria-labelledby="insats-rubrik" hidden>
+      <p class="insatsrad"><strong id="insats-rubrik">Hur säker är du?</strong> <span id="insats-hint" role="status"></span></p>
+      <div id="insatser"></div>
+    </div>
     <p id="aterkoppling" role="status" aria-live="polite" aria-atomic="true"></p>
+    <!-- I6: allas svar, insats och poäng när mobilen ligger i mitten. -->
+    <ul id="roster" aria-label="Allas svar" hidden></ul>
     <p id="niva-rad" hidden></p>
     <ul id="small-liv" aria-label="Liv kvar" hidden></ul>
     <!-- S6: med flera sorter väljer den som förlorade rundan vad nästa runda blir. -->
@@ -584,6 +675,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script defer src="./statistik.js"></script>
 <script defer src="./larlogg.js"></script>
 <script defer src="./spel.js"></script>
+<script defer src="./omrostning.js"></script>
 <script defer src="./fragaellerinte.js"></script>
 <script defer src="./svaraitecken.js"></script>
 <script defer src="./bokstavera.js"></script>
@@ -703,6 +795,14 @@ function starta() {
   STANGDA.add('pussla');
   const SORTNYCKEL = 'passa-tecknet-sorter';
   const brickor = {}; // id -> kryssrutan
+  // I6: läget som ställs in: 'bomb' (Passa tecknet) eller 'rost' (Hemlig omröstning). En pågående omröstning
+  // ligger i spel.omrostning (app/omrostning.js), och spel har då en enda spelare med lekens gemensamma nivå.
+  const O = window.Omrostning;
+  let lage = 'bomb';
+  const rost = () => (spel && spel.omrostning) || null;
+  const slutPa = (s) => (s.omrostning ? s.omrostning.fas === 'slut' : S.arSlut(s));
+  // I Svara i tecken dömer en annan spelare öppet, så den går inte att spela i hemlighet.
+  const sortDold = (id) => STANGDA.has(id) || (lage === 'rost' && id === 'svaraitecken');
   let matchSorter = ['vanlig'], sortPase = []; // S7: matchens sorter och påsen som de dras ur
   const valdaSorter = () => Object.keys(brickor).filter((id) => brickor[id].checked && !brickor[id].disabled);
   function visaSortText() {
@@ -728,7 +828,6 @@ function starta() {
       kort.id = `sortkort-${id}`; kort.className = 'sortkort'; kort.textContent = info.kort;
       box.setAttribute('aria-labelledby', text.id);
       box.setAttribute('aria-describedby', kort.id);
-      box.disabled = box.hidden = bricka.hidden = STANGDA.has(id);
       box.addEventListener('change', () => {
         if (!valdaSorter().length) box.checked = true; // minst en sort är alltid vald
         visaSortText();
@@ -739,6 +838,11 @@ function starta() {
       $('sortbrickor').append(bricka);
       brickor[id] = box;
     }
+    laddaSorter();
+  }
+  /** Visar sorterna som går att spela i läget, med de sparade ikryssade. */
+  function laddaSorter() {
+    for (const id of Object.keys(brickor)) brickor[id].disabled = brickor[id].hidden = brickor[id].parentElement.hidden = sortDold(id);
     let sparade = null;
     try { sparade = JSON.parse(localStorage.getItem(SORTNYCKEL)); } catch (e) { sparade = null; }
     valjSorter(Array.isArray(sparade) ? sparade : ['vanlig']);
@@ -1137,7 +1241,26 @@ function starta() {
   fartreglage.value = String(installningar.fart);
   // U7: vibrationen har en egen inställning. Till exempel Safari på iPhone kan inte vibrera.
   const kanVibrera = typeof navigator.vibrate === 'function';
-  if (!kanVibrera) $('vibration-hint').textContent = 'Den här webbläsaren kan inte vibrera.';
+  /** I6: upplägget för Passa tecknet eller Hemlig omröstning. Spelare och sorter är gemensamma. */
+  function sattLage(nytt) {
+    lage = nytt;
+    const r = lage === 'rost';
+    for (const id of ['ingress-rost', 'regler-rost', 'antal-fragor']) $(id).hidden = !r;
+    for (const id of ['ingress-bomb', 'regler-bomb', 'regler-hint', 'tidsgrans']) $(id).hidden = r;
+    $('spelare-hint').textContent = r ? 'Varje spelare väljer nivå. Alla får samma tecken, från en nivå mitt emellan era. Tecknen blir svårare under matchen.'
+      : 'Varje spelare väljer nivå. Lätt har få tecken i lugn fart. Medel och Svår har fler tecken och går fortare. Tecknen blir svårare under matchen.';
+    $('vibration-hint').textContent = !kanVibrera ? 'Den här webbläsaren kan inte vibrera.'
+      : r ? 'Mobilen vibrerar när svaret låses.' : 'Mobilen vibrerar i takt med bomben.';
+    laddaSorter();
+  }
+  sattLage('bomb');
+  {
+    let lagring = null;
+    try { lagring = window.localStorage; } catch (e) { /* ingen lagring */ }
+    $(`antal-${O.laddaAntal(lagring)}`).checked = true;
+    for (const r of document.querySelectorAll('input[name="antal-fragor"]')) r.addEventListener('change', () => O.sparaAntal(lagring, r.value));
+  }
+  if (window.Ikoner) $('lage-rost-ikon').innerHTML = window.Ikoner.svg('valurna');
   // U8: ljud och vibration finns både i Fler inställningar och i pausrutan.
   function visaLjudOchVibration() {
     for (const id of ['ljud', 'paus-ljud']) $(id).checked = !!window.Ljud && window.Ljud.paSlaget();
@@ -1244,24 +1367,54 @@ function starta() {
   function provaSparad() {
     const data = lasMatch();
     sparad = data ? S.laddaSpel(data, { recept, slump: Math.random, kategorier, omfang }) : null;
-    if (data && (!sparad || S.arSlut(sparad))) { sparad = null; glomMatch(); }
+    if (sparad && data.omrostning) sparad = laddaRost(sparad, data.omrostning);
+    if (data && (!sparad || slutPa(sparad))) { sparad = null; glomMatch(); }
     sparadSort = sparad ? data.sort : null; // U6: matchen fortsätter med samma sorter
     sparadSorter = sparad ? data.sorter : null;
     sparadRundSort = sparad ? data.rundSort : null; // S6
     $('fortsatt-kort').hidden = !sparad;
     if (sparad) {
-      const namnLista = sparad.spelare.map((s) => s.namn).join(', ');
-      $('fortsatt-text').textContent = `${namnLista} · ${sparad.bomb ? `runda ${S.rundNr(sparad)}` : `fråga ${sparad.runda} av ${sparad.totalt}`}`;
+      const o = sparad.omrostning;
+      const namnLista = (o || sparad).spelare.map((s) => s.namn).join(', ');
+      $('fortsatt-text').textContent = `${namnLista} · ${o ? `Hemlig omröstning, fråga ${o.nr} av ${o.totalt}` : sparad.bomb ? `runda ${S.rundNr(sparad)}` : `fråga ${sparad.runda} av ${sparad.totalt}`}`;
     }
   }
   function spara() {
-    if (!spel || spel.klart) return false;
+    if (!spel || spel.klart || slutPa(spel)) return false;
+    const o = rost();
     try {
-      localStorage.setItem(MATCHNYCKEL, JSON.stringify(Object.assign(S.sparaSpel(spel, performance.now()), { sort: sortId, sorter: matchSorter, rundSort })));
+      localStorage.setItem(MATCHNYCKEL, JSON.stringify(Object.assign(S.sparaSpel(spel, performance.now()), { sort: sortId, sorter: matchSorter, rundSort },
+        o ? { omrostning: Object.assign({}, o, { fraga: spel.fraga }) } : {})));
       return true;
     } catch (e) { return false; /* full eller avstängd lagring */ }
   }
+  /**
+   * I6: en sparad omröstning. Hela frågan sparas (också meningar och ord), eftersom flera redan kan ha svarat på
+   * den. Går den inte att visa längre drar alla en ny fråga med samma nummer.
+   */
+  function laddaRost(s, d) {
+    const o = O.ladda(d);
+    if (!o) return null;
+    const f = d.fraga, gar = fraganGar(f);
+    if (!gar) {
+      if (o.fas === 'visa') { O.nasta(o); if (o.fas === 'slut') return null; } else O.borjaOm(o);
+    }
+    s.omrostning = o;
+    s.fraga = gar ? Object.assign({}, f, { seIgen: false }) : null;
+    s.runda = s.spelare[0].turer = gar ? o.nr : o.nr - 1;
+    s.skaPassa = false;
+    return s;
+  }
+  function fraganGar(f) {
+    try {
+      if (!f || typeof f.tecken !== 'string' || !Array.isArray(f.alternativ) || !f.alternativ.includes(f.tecken)) return false;
+      if (f.bokstavera) return !!bokstaveraTidslinje(f.bokstavera.ord);
+      if (f.vadsager || f.fragaellerinte || f.hurmanga) return !!ritasTidslinje(f);
+      return f.alternativ.every((id) => harEgen(recept, id) && !!tidslinjer[id]);
+    } catch (e) { return false; }
+  }
   function visaStart() {
+    document.body.dataset.lage = '';
     provaSparad();
     $('namnlista').replaceChildren();
     const forval = namn.length ? namn : ['', ''];
@@ -1272,7 +1425,8 @@ function starta() {
   }
   // R6: spelkortet leder till spelarinställningen.
   // K-0115: formuläret visas först efter tryck på Passa tecknet; hidden döljer det för skärmläsare.
-  $('lage-spel').addEventListener('click', () => {
+  for (const [id, nytt] of [['lage-spel', 'bomb'], ['lage-rost', 'rost']]) $(id).addEventListener('click', () => {
+    sattLage(nytt);
     $('startkort').hidden = true;
     $('spelinstallning').hidden = false;
     $('spelare-rubrik').focus();
@@ -1280,7 +1434,7 @@ function starta() {
   $('tillbaka-start').addEventListener('click', () => {
     $('spelinstallning').hidden = true;
     $('startkort').hidden = false;
-    $('lage-spel').focus();
+    $(lage === 'rost' ? 'lage-rost' : 'lage-spel').focus();
   });
   $('laggTill').addEventListener('click', () => { const i = laggTillFalt(); if (i) i.focus(); });
   $('starta').addEventListener('click', () => {
@@ -1308,7 +1462,8 @@ function starta() {
   function oppnaPaus() {
     if (!iMatch() || pausDialog.open) return;
     S.pausaBomb(spel, performance.now());
-    const slut = S.arSlut(spel);
+    const slut = slutPa(spel) || (!rost() && S.arSlut(spel));
+    $('paus-tidsgrans').hidden = !!rost(); // I6: ingen bomb och ingen tidsgräns
     $('paus-hint').textContent = spel.runda === 0 ? 'Matchen har inte börjat än.'
       : slut ? 'Det här är sista frågan, så ni kommer till resultatet.'
       : spara() ? 'Matchen sparas, så ni kan fortsätta den senare.'
@@ -1330,7 +1485,7 @@ function starta() {
     stoppaPuls();
     nollstallFacit();
     if (spel.runda === 0) glomMatch();
-    else if (S.arSlut(spel)) { spel.klart = true; visaSlut(); return; }
+    else if (!rost() && S.arSlut(spel)) { spel.klart = true; visaSlut(); return; }
     else spara();
     spel = null;
     visaStart();
@@ -1353,6 +1508,18 @@ function starta() {
   });
 
   function visaPoang() {
+    const o = rost();
+    if (o) { // I6
+      const nr = `Fråga ${o.nr} av ${o.totalt}`, svarar = o.fas === 'svara';
+      $('poang-namn').textContent = svarar ? O.valjare(o).namn : nr;
+      $('poang-tal').hidden = true;
+      $('poang-fraga').textContent = nr;
+      $('poang-niva').textContent = 'Svarar i hemlighet';
+      $('poang-liv').hidden = $('bomb-rad').hidden = true;
+      document.querySelector('#poang .forlopp').hidden = false;
+      $('poang-stapel').style.setProperty('--andel', String(o.nr / o.totalt));
+      return;
+    }
     const sp = S.aktuellSpelare(spel);
     // R3: poängkortet skriver till under-element; #poang har kvar aria-live.
     $('poang-namn').textContent = sp.namn;
@@ -1381,7 +1548,11 @@ function starta() {
   function visaRundstart(visa) {
     const ul = $('rundstart');
     const rader = [];
-    if (visa) {
+    if (visa && rost()) {
+      if (matchSorter.length > 1) rader.push(`Ni blandar ${matchSorter.length} sorter. Här står vilken som kommer.`);
+      rader.push('Alla får samma fråga. Svara i hemlighet och satsa 1–3 poäng på hur säker du är.');
+      rader.push(`Rätt ger insatsen, fel drar av den. Flest poäng efter ${rost().totalt} frågor vinner.`);
+    } else if (visa) {
       const info = matchSorter.length === 1 && sortId !== 'vanlig' ? sortInfo(sortId) : null;
       if (matchSorter.length > 1) rader.push(`Ni blandar ${matchSorter.length} sorter. Här står vilken som kommer.`);
       else rader.push(info ? `${info.namn}: ${info.beskrivning}` : 'Titta på tecknet och välj rätt ord bland fyra.');
@@ -1439,6 +1610,9 @@ function starta() {
     redoTimer = setTimeout(() => sparraRedo(0), ms);
   }
   function fore(text = '') {
+    document.body.dataset.lage = rost() ? 'rost' : '';
+    if (rost()) { foreRost(); return; }
+    for (const id of ['passa-rost', 'passa-titta']) $(id).hidden = true;
     if (S.arSlut(spel)) { spel.klart = true; visaSlut(); return; }
     const nasta = S.nastaSpelare(spel);
     const rundstart = !!spel.bomb && spel.bomb.stubin === null;
@@ -1463,6 +1637,106 @@ function starta() {
     sparraRedo(text ? SKICKA_VANTA : 0);
     $('redo').focus({ preventScroll: true });
   }
+  // --- I6: Hemlig omröstning. Skärmarna är spelets egna: #passa medan mobilen går runt, #spelvy för frågan och svaren. ---
+  let rostVal = null; // svaret som är valt men inte låst
+  $('insatser').append(...O.INSATSER.map(({ poang, namn: text }) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'insats'; b.dataset.insats = String(poang);
+    const tal = document.createElement('strong'); tal.textContent = String(poang);
+    const vad = document.createElement('span'); vad.textContent = text;
+    b.append(tal, ' ', vad);
+    b.addEventListener('click', () => lasRost(poang));
+    return b;
+  }));
+  /** Skärmen där mobilen lämnas till nästa som svarar, eller läggs i mitten när alla har svarat. */
+  function foreRost() {
+    const o = rost();
+    if (o.fas === 'slut') { visaSlut(); return; }
+    if (o.fas === 'visa') { visaRoster(); return; }
+    if (!spel.fraga || spel.fraga.svarat !== null) { if (spel.runda > 0) draSort(); dragFraga(); }
+    spara();
+    const klara = o.fas === 'klara', svarat = O.antalSvar(o), n = o.spelare.length;
+    const vem = klara ? '' : O.valjare(o).namn;
+    document.body.toggleAttribute('data-klara', klara);
+    $('smallText').textContent = '';
+    $('smallText').className = 'smalltext';
+    $('rundnytt').hidden = true;
+    $('redo').removeAttribute('aria-describedby');
+    visaRundstart(o.nr === 1 && svarat === 0);
+    $('passa-rost').textContent = `Fråga ${o.nr} av ${o.totalt}`;
+    $('passa-rost').hidden = false;
+    if (klara) $('avatar').replaceChildren(ikonSpan('valurna'));
+    else $('avatar').textContent = (vem.trim()[0] || '?').toUpperCase();
+    $('passaText').textContent = klara ? 'Alla har svarat!' : svarat ? `Ge mobilen till ${vem}` : `${vem} svarar först`;
+    const info = !klara && matchSorter.length > 1 ? sortInfo(sortId) : null;
+    $('passa-sort').textContent = info ? `${info.namn}: ${info.kort}` : '';
+    $('passa-sort').hidden = !info;
+    $('passa-titta').textContent = klara ? 'Lägg mobilen i mitten så att alla ser.' : `${svarat ? `${svarat} av ${n} har svarat. ` : ''}Titta inte när någon annan svarar.`;
+    $('passa-titta').hidden = false;
+    $('redo').textContent = klara ? 'Visa svaren!' : `Jag är ${vem} – visa ${sortInfo(sortId) ? sortInfo(sortId).visa : 'tecknet'}`;
+    if (klara) $('redo').setAttribute('aria-describedby', 'passa-titta');
+    redoAtgard = klara ? avslojaRoster : () => { O.visaFragan(o); spel.fraga.seIgen = false; visaFraga(spel.fraga); };
+    visaVy('passa');
+    visaPassaBomb();
+    popaTurkort();
+    sparraRedo(svarat ? SKICKA_VANTA : 0);
+    window.scrollTo(0, 0);
+    $('redo').focus({ preventScroll: true });
+  }
+  /** Insatserna går att trycka på först när ett svar är valt. */
+  function visaInsats(id) {
+    rostVal = id;
+    for (const b of $('insatser').children) b.disabled = id === null;
+    $('insats-hint').textContent = id === null ? 'Välj ett svar först' : 'Satsa och lås';
+    for (const b of $('svar').querySelectorAll('.svarsknapp')) {
+      const vald = b.dataset.id === id;
+      b.classList.toggle('vald', vald);
+      b.setAttribute('aria-pressed', String(vald));
+    }
+  }
+  function lasRost(insats) {
+    if (!O.las(rost(), rostVal, insats)) return;
+    rostVal = null;
+    if (window.Ljud) window.Ljud.spela('kort');
+    if (installningar.vibration) S.vibrera(navigator, 60);
+    // Sol, inte mint: låst säger inget om svaret var rätt.
+    blixtra('last', 'LÅST!', 450);
+    foreRost();
+  }
+  function avslojaRoster() {
+    const o = rost();
+    if (!O.avsloja(o, spel.fraga.tecken)) return;
+    S.svaraAlla(spel, o.resultat.map((r) => r.val));
+    if (installningar.vibration) S.vibrera(navigator, [60, 40, 60]);
+    spara();
+    visaRoster();
+  }
+  /** Allas svar under tecknet, som går i slinga tills någon trycker på Nästa fråga. */
+  function visaRoster() {
+    const o = rost(), f = spel.fraga;
+    visaFraga(f);
+    $('spelvy').classList.add('besvarad', 'rostat');
+    $('insats').hidden = true;
+    $('seIgen').disabled = true;
+    $('aterkoppling').textContent = facitText(f);
+    $('roster').replaceChildren(...o.resultat.map((r) => {
+      const del = (klass, ...barn) => { const e = document.createElement('span'); e.className = klass; e.append(...barn); return e; };
+      const li = document.createElement('li');
+      li.className = r.ratt ? 'ratt' : 'fel';
+      li.append(del('namn', o.spelare[r.spelare].namn), del('andring', O.andringText(r.poang)),
+        del('val', ikonSpan(r.ratt ? 'ratt' : 'fel'), del('dold', r.ratt ? 'rätt: ' : 'fel: '), del('', svarsText(f, r.val, true))),
+        del('summa', `${O.poangText(o.spelare[r.spelare].poang)} p`));
+      return li;
+    }));
+    $('roster').hidden = false;
+    visaNivaOchLank(f);
+    startaFacit();
+    visaNasta();
+    $('nasta').textContent = O.sista(o) ? 'Se vinnaren!' : 'Nästa fråga';
+    $('nasta').setAttribute('aria-describedby', 'roster');
+    sparraNasta(SMALL_VANTA); // så att ett dubbeltryck på Visa svaren! inte hoppar förbi
+  }
+
   /** S1: rätt svar eller frikort. Mobilen skickas direkt, och bomben tickar vidare. */
   function skickaVidare(text) {
     if (window.Ljud) window.Ljud.spela('ratt');
@@ -1554,7 +1828,7 @@ function starta() {
   const facitSlingar = () => facitVisas && !facitPausad && !(lugnRorelse && lugnRorelse.matches);
   /** S6, L7: uppmaningen medan tecknet går i slinga. Ensam spelare gör det själv. */
   function visaTillsammans(f) {
-    const vem = spel.spelare.length > 1 ? 'tillsammans' : 'själv';
+    const vem = rost() || spel.spelare.length > 1 ? 'tillsammans' : 'själv';
     $('tillsammans').textContent = f.vadsager || f.pussla || f.fragaellerinte ? `Gör meningen ${vem}!`
       : f.svaraitecken ? `Gör frågan ${vem}!` : f.bokstavera ? `Stava ordet ${vem}!` : `Gör tecknet ${vem}!`;
     $('tillsammans').hidden = !scen;
@@ -1720,8 +1994,15 @@ function starta() {
   function nyRunda() {
     bombVantar = false;
     if (S.provaFrikort(spel)) { visaFrikort(); return; }
-    const f = S.nastaFraga(spel);
+    const f = dragFraga();
     if (!f) { visaSlut(); return; }
+    visaFraga(f);
+    spara();
+  }
+  /** Nästa fråga i sorten som gäller, eller null när frågorna är slut. */
+  function dragFraga() {
+    const f = S.nastaFraga(spel);
+    if (!f) return null;
     // H3: med Udda fågeln väljs rundans fyra tecken; finns inga lämpliga blir rundan vanlig.
     if (sortId === 'udda') gorUdda(f);
     // H8: med Vad säger tecknaren? tecknas en mening; utan meningar blir rundan vanlig.
@@ -1738,8 +2019,13 @@ function starta() {
     if (sortId === 'hurmanga') gorHurManga(f);
     // H2: med Bara munnen visas munnen i närbild utan händer; utan tecken med mun blir rundan vanlig.
     if (sortId === 'baramunnen') gorBaraMunnen(f);
-    visaFraga(f);
-    spara();
+    return f;
+  }
+  /** Texten på ett svarsalternativ. medOrd: i Udda fågeln också vilket tecken bokstaven stod för. */
+  function svarsText(f, id, medOrd) {
+    const i = f.alternativ.indexOf(id), ord = (recept[id] && recept[id].ord) || id;
+    return f.bokstavera || f.hurmanga ? id : f.svaraitecken ? SVARA_TEXT[id] : f.fragaellerinte ? FRAGA_TEXT[id]
+      : f.vadsager ? f.vadsager.svenska[i] : f.udda ? BOKSTAVER[i] + (medOrd ? ` · ${ord}` : '') : ord;
   }
 
   // L5: startar ritslingan igen (sätts när figuren finns, annars gör den inget).
@@ -1750,6 +2036,9 @@ function starta() {
     if (!f.svarighet) f.svarighet = { fart: 1, vinkel: 0, tecknare: 'fast', likhet: 1 };
     t = 0; fart = f.svarighet.fart; vinkel = f.svarighet.vinkel;
     sortT = 0; sortVarv = 0; rundSlump = Math.random(); // H4: Spegelns vy lottas en gång per runda
+    // I6: alla ska se samma fråga på samma sätt, så vyn och tecknaren gäller för hela frågan.
+    const sammaIgen = !!rost() && !!f.rostVy;
+    if (rost()) { if (!f.rostVy) f.rostVy = { slump: rundSlump }; rundSlump = f.rostVy.slump; }
     rundVanster = sortId !== 'spegeln' && S.vansterhantFraga(spel); // Spegeln lottar sin egen vy
     // H3: en udda-runda som föll tillbaka till vanlig visar ingen sortrad.
     // H8: likaså en vadsager-runda som föll tillbaka.
@@ -1781,7 +2070,7 @@ function starta() {
     if (window.Feedback) $('prickar').hidden = !window.Feedback.spelIndata({ fraga: f, ritas: ritasTecken(f), recept: recept[ritasTecken(f)], tecknare: null });
     fragaTeckenId = fragansTeckenId(f); // K8: tecken om att resa ger situationen resa
     fragaKategori = fragansKategori(f); // K8: personen kläs efter frågans kategori
-    bytTecknare(); // K3: ny tecknare för varje tecken
+    if (!sammaIgen) bytTecknare(); // K3: ny tecknare för varje tecken
     bokstaveraTl = null;
     if (f.bokstavera) { try { bokstaveraTl = bokstaveraTidslinje(f.bokstavera.ord); } catch (e) { bokstaveraTl = null; } }
     const svar = $('svar');
@@ -1817,7 +2106,7 @@ function starta() {
       // H3: i Udda fågeln heter alternativen A–D (orden skulle avslöja tecknen).
       // H8: i Vad säger tecknaren? är alternativen svenska översättningar.
       // H9: i Fråga eller inte? är alternativen ja och nej.
-      b.textContent = f.bokstavera || f.hurmanga ? id : f.svaraitecken ? SVARA_TEXT[id] : f.fragaellerinte ? FRAGA_TEXT[id] : f.vadsager ? f.vadsager.svenska[i] : f.udda ? BOKSTAVER[i] : (recept[id].ord || id);
+      b.textContent = svarsText(f, id);
       if (f.udda) b.setAttribute('aria-label', `Tecken ${BOKSTAVER[i]}`);
       // Långa ord får mindre text så att de inte bryts mitt i.
       if (Math.max(...b.textContent.split(/\s+/).map((o) => o.length)) > 7) b.classList.add('langt');
@@ -1838,7 +2127,10 @@ function starta() {
     $('niva-rad').hidden = true;
     if (window.Ljud) window.Ljud.spela('kort'); // R10: nytt kort
     $('nasta').hidden = true;
-    $('spelvy').classList.remove('besvarad');
+    $('spelvy').classList.remove('besvarad', 'rostat');
+    $('roster').hidden = true;
+    $('insats').hidden = !rost();
+    if (rost()) visaInsats(null);
     $('seIgen').disabled = !!f.seIgen;
     nollstallFacit();
     visaVy('spelvy');
@@ -2004,6 +2296,7 @@ function starta() {
   }
 
   function valt(id, knapp) {
+    if (rost()) { visaInsats(id); return; } // I6: svaret låses med insatsen
     const res = S.svara(spel, id);
     if (!res) return;
     spara();
@@ -2086,7 +2379,8 @@ function starta() {
   function visaSlut() {
     S.pausaBomb(spel, performance.now());
     glomMatch();
-    const l = S.topplista(spel);
+    const o = rost();
+    const l = o ? O.topplista(o) : S.topplista(spel);
     const vinnare = l.filter((s) => s.placering === 1).map((s) => s.namn);
     $('slutText').textContent = l.length === 1 ? `Du fick ${l[0].ratt} rätt`
       : vinnare.length > 1 ? `Delad seger: ${vinnare.join(' och ')}!` : `${vinnare[0]} vann!`;
@@ -2113,7 +2407,8 @@ function starta() {
         namnDel.append(m);
       }
       const poang = span('poang', '');
-      if (!rad.livText) poang.append(`${rad.ratt} rätt`);
+      if (rad.poang !== undefined) poang.append(`${O.poangText(rad.poang)} p`, span('rattantal', `${rad.ratt} rätt`)); // I6
+      else if (!rad.livText) poang.append(`${rad.ratt} rätt`);
       // G1: liv eller 'ute' per spelare, som text (hjärtat är en ikon, R10).
       if (rad.livText) {
         const lr = span('livrad', rad.ute ? 'Ute' : rad.livText);
@@ -2137,7 +2432,7 @@ function starta() {
   let revanschSort = null; // vald sort till revanschen, eller null för samma som nyss
   function visaAvslut(l, vinnare) {
     const flera = l.length > 1;
-    const skal = S.vinstskal(l);
+    const skal = rost() ? O.vinstskal(l) : S.vinstskal(l);
     $('slutSkal').textContent = skal;
     $('slutSkal').hidden = !skal;
     let lagring = null;
@@ -2147,7 +2442,7 @@ function starta() {
     $('kvallen').textContent = flera ? `Vinster i dag: ${rader.map((r) => `${r.namn} ${r.vinster}`).join(rader.length === 2 ? ' – ' : ', ')}` : '';
     $('igen').textContent = flera ? 'Revansch' : 'Spela igen';
     revanschSort = null;
-    const andra = (Sort ? Sort.ORDNING : []).filter((id) => !STANGDA.has(id) && !(matchSorter.length === 1 && matchSorter[0] === id));
+    const andra = (Sort ? Sort.ORDNING : []).filter((id) => !sortDold(id) && !(matchSorter.length === 1 && matchSorter[0] === id));
     $('revansch').hidden = !flera || !andra.length;
     const sist = l.filter((s) => s.placering === l[l.length - 1].placering && s.placering > 1).map((s) => s.namn);
     $('revansch-rubrik').textContent = sist.length ? `${sist.join(' och ')} väljer sort till revanschen` : 'Välj sort till revanschen';
@@ -2230,11 +2525,16 @@ function starta() {
     const urval = S.filtreraUtkast(recept, granskning, doljUtkast.checked);
     $('utkast-notis').textContent = urval.notis || '';
     $('utkast-notis').hidden = !urval.notis;
-    spel = S.nyttSpel({ recept: urval.recept, slump: Math.random, rundor: 10, spelare: namn, kategorier, omfang,
-      nivaPerSpelare: grupper.length === namn.length ? grupper : namn.map(() => 'Medel'),
-      tidsgrans: valdTidsgrans() });
+    const nivaer = grupper.length === namn.length ? grupper : namn.map(() => 'Medel');
+    if (lage === 'rost') { // I6: en gemensam lek, och spelarna i spel.omrostning
+      const fragor = O.tolkaAntal(document.querySelector('input[name="antal-fragor"]:checked').value);
+      spel = S.nyttSpel({ recept: urval.recept, slump: Math.random, rundor: fragor, spelare: ['Alla'], kategorier, omfang,
+        nivaPerSpelare: [O.gemensamGrupp(nivaer, S.NIVAGRUPPER)], tidsgrans: 'av' });
+      spel.omrostning = O.ny({ spelare: S.skapaSpelare(namn).map((s, i) => ({ namn: s.namn, grupp: nivaer[i] })), fragor });
+    } else spel = S.nyttSpel({ recept: urval.recept, slump: Math.random, rundor: 10, spelare: namn, kategorier, omfang,
+      nivaPerSpelare: nivaer, tidsgrans: valdTidsgrans() });
     if (forra) S.fortsattLekar(spel, forra);
-    namn = spel.spelare.map((s) => s.namn);
+    namn = (rost() || spel).spelare.map((s) => s.namn);
     window.__spel = spel;
     fragaTeckenId = fragansTeckenId(spel.fraga);
     fragaKategori = fragansKategori(spel.fraga);
@@ -2249,6 +2549,7 @@ function starta() {
   function fortsattSparad() {
     if (!sparad) return;
     spel = sparad; sparad = null;
+    sattLage(rost() ? 'rost' : 'bomb');
     // U6: matchen fortsätter med sina sorter. Är de dolda eller okända gäller Vanlig.
     const sorter = Array.isArray(sparadSorter) ? sparadSorter : [sparadSort];
     if (sorter.some((id) => brickor[id] && !brickor[id].disabled)) valjSorter(sorter);
@@ -2256,12 +2557,13 @@ function starta() {
     rundSort = matchSorter.length > 1 && matchSorter.includes(sparadRundSort) ? sparadRundSort : null;
     if (matchSorter.includes(sparadSort)) sortId = sparadSort; else draSort();
     markeraHistorik(); // U8
-    namn = spel.spelare.map((s) => s.namn);
-    grupper = spel.spelare.map((s) => s.grupp || 'Medel');
+    namn = (rost() || spel).spelare.map((s) => s.namn);
+    grupper = (rost() || spel).spelare.map((s) => s.grupp || 'Medel');
     window.__spel = spel;
     fragaTeckenId = fragansTeckenId(spel.fraga);
     fragaKategori = fragansKategori(spel.fraga);
     bytTecknare();
+    if (rost()) { fore(); return; }
     const f = spel.fraga;
     const oppen = f && f.svarat === null;
     if (!oppen) S.passa(spel);
@@ -2282,6 +2584,7 @@ function starta() {
   $('nasta').addEventListener('click', () => {
     if ($('nasta').getAttribute('aria-disabled') === 'true') return; // S3
     nollstallFacit();
+    if (rost()) O.nasta(rost());
     fore();
   });
   $('igen').addEventListener('click', () => startaSpel(spel));

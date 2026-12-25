@@ -62,7 +62,7 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | U17 | Ett tal och en definition: "Du kan N av 215 tecken". Ämnenas tal räknas likadant, och "sitter" och "på tur" är borta. Under knappen står vad omgången innehåller. |
 | L3 | Pluggkort visar ett nytt tecken i slinga med ordet och uppmaningen att göra det själv. Först två andra kort senare kommer det som fråga. I spelet räcker facit (L2). |
 | S4 | Matchen är delad i rundor. En runda slutar när bomben smäller, och nästa stubin är 15 procent kortare. Ny runda och två kvar ropas ut. Stubinernas längd kommer nu från S1. |
-| S6 (delvis) | Under facit står Gör tecknet tillsammans!, så att alla är med. När flera sorter är valda väljer den som förlorade rundan om nästa runda ska vara en viss sort eller blandad. Mottagaren är slumpad sedan S1. Ett lugnt läge är ägarens val. |
+| S6 (delvis) | Under facit står Gör tecknet tillsammans!, så att alla är med. När flera sorter är valda väljer den som förlorade rundan om nästa runda ska vara en viss sort eller blandad. Mottagaren är slumpad sedan S1. Det lugna läget finns som Hemlig omröstning (I6). |
 | L5 | Ett tecken som blev fel, hoppades över eller avbröts av bomben kommer tillbaka till samma spelare två egna frågor senare, högst två gånger. Slutskärmen har rutan Tecken att öva, och Plugga de här går rakt in i en omgång med dem. Annars kommer de först nästa gång man öppnar Pluggkort. |
 | L6 | Varje tecken har ett kort som båda hållen flyttar. Ett missat kort kommer igen efter tre andra, ett nytt en gång till efter fyra, och högst fem tecken är under inlärning samtidigt. Öva ändå flyttar inte upp något. Med en omgång om dagen kommer alla 215 tecken med på omkring 55 dagar (förr 150) om allt blir rätt, och 100 dagar vid 90 % rätt. |
 | U3 | Starta ligger kvar i nederkanten medan man rullar i inställningarna. På mycket låga skärmar ligger den sist i sidan. Sorterna är brickor sedan S7. |
@@ -86,6 +86,7 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | U25 | Granskningssidan har paus, fart, tre vinklar och ett reglage för platsen i tecknet. Vanliga fel kryssas i, så att man slipper skriva svenska. Nästa som är kvar hoppar till nästa tecken utan beslut, och en delad fil går att läsa in på sidan. Projektet läser in filen med `verktyg/granskning-in.mjs`. Slutskärmen länkar till Tyck till, startsidan till Möt tecknarna och Svåraste tecknen, och Om-sidan till granskningen. Instruktioner på teckenspråk återstår. |
 | S1, S2, S8, S10, U2, U10 | Ägarens val 2026-12-25: bomben fungerar som i systerspelet Passa flaggan. Rätt svar skickar mobilen vidare i slumpad ordning, fel svar visar facit i 4 sekunder och ger en ny fråga till samma spelare. Bomben tickar hela rundan, också medan mobilen skickas. Första stubinen är 2–4 minuter och den kortaste 30 sekunder. Ungefär var tionde fråga är ett frikort som kommer av sig självt. Sist kvar vinner och poängen är borta. I 1 500 simulerade matcher med fyra spelare som svarar rätt i 95, 70, 50 och 25 procent av frågorna vann de 53, 29, 15 och 2 procent, mot 22, 24, 27 och 28 förut. En sådan match tar ungefär 19 minuter i simuleringen. Tiderna är inte prövade i provspel. |
 | Kategorier | Ägarens önskemål 2026-12-25: namn man förstår (Räddning heter Hälsa och be om hjälp), Ja och nej ihop med Frågor, och mamma, pappa, glad och där flyttade dit man letar. |
+| I6 | Ägarens val 2026-12-25: läget Hemlig omröstning, som i Passa flaggan (`app/omrostning.js`). Mobilen går runt, alla svarar i hemlighet på samma fråga och satsar 1–3 poäng. Sedan läggs mobilen i mitten och allas svar visas, med tecknet i slinga och Gör tecknet tillsammans! 5, 10 eller 15 frågor, ingen bomb och ingen tidsgräns. Skillnader mot förlagan: alla får fyra alternativ, frågorna kommer från snittet av spelarnas nivåer (avrundat nedåt), och sorten Svara i tecken är inte med, eftersom en annan spelare dömer öppet där. |
 | Mörkt läge | Borttaget 2026-12-25. Det som analysen säger om mörkt läge (fokusringen, platshållartexten och testerna) gäller därför inte längre. |
 
 ## Det som bara människor kan lösa
@@ -101,7 +102,7 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 ## Frågor till ägaren
 
 1. **Ska bomben kopplas till svaret?** Det ändrar spelets kärna. Se spelrapporten S1 och inspiration I1. Besvarad 2026-12-25: ja, som i Passa flaggan.
-2. **Ett läge eller två?** Ett lugnt läge där alla svarar på samma tecken passar lärandet bäst, men går emot beslutet 2026-12-21. Se inspiration I6.
+2. **Ett läge eller två?** Ett lugnt läge där alla svarar på samma tecken passar lärandet bäst, men går emot beslutet 2026-12-21. Se inspiration I6. Besvarad 2026-12-25: två, det lugna som Hemlig omröstning i Passa flaggan.
 3. **Ska någon teckna själv?** Stafett och Teckna själv är borttagna. Lärrapporten L7 föreslår lättare varianter inom dagens läge.
 4. **Ska ensamspelet finnas?** Texten lovar det, logiken finns, men det går inte att nå. Se S10. Texten lovar det inte längre, utan länkar till Pluggkort.
 5. **Ska Bara munnen döljas tills munrörelserna är granskade?** Se L10.
