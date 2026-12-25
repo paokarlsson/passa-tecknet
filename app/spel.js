@@ -158,14 +158,27 @@
    * Väljer antal alternativ: rätt svar plus antal-1 felsvar, i blandad ordning.
    * J2: likhet (0–1) väljer ett fönster i listan med felsvar (mest lika först). likhet=1 ger de
    * mest lika, likhet=0 de minst lika.
+   * L4: med kända kategorier kommer minst två av tre felsvar ur samma kategori som rätt svar, på alla
+   * nivåer. Annars räcker det att ana vad tecknet handlar om, och med bara ett sådant felsvar skulle
+   * orden själva peka ut svaret. Fönstret gäller då inom kategorin. Från halva likheten väljs det
+   * sista felsvaret efter tecknets utseende: det mest lika som är kvar, oavsett kategori.
    */
   function valjAlternativ(recept, ratt, slump, antal = 4, kategorier = null, likhetsGrad = 1) {
     const rang = rangordnaFelsvar(recept, ratt, slump, kategorier);
     const k = Math.max(0, antal - 1);
     const l = Number.isFinite(likhetsGrad) ? Math.min(1, Math.max(0, likhetsGrad)) : 1;
-    const start = Math.round((1 - l) * Math.max(0, rang.length - k));
-    const ovriga = rang.slice(start, start + k).map((x) => x.id);
-    return blanda(ovriga.concat([ratt]), slump);
+    const fonster = (lista, n) => {
+      const start = Math.round((1 - l) * Math.max(0, lista.length - n));
+      return lista.slice(start, start + n);
+    };
+    const kr = kategoriFor(kategorier, ratt);
+    const samma = kr === null ? [] : rang.filter((x) => kategoriFor(kategorier, x.id) === kr);
+    const valda = fonster(samma, l < 0.5 ? k : Math.max(0, k - 1));
+    const kvar = rang.filter((x) => !valda.includes(x));
+    const fyll = k - valda.length;
+    // Utan kategori gäller fönstret alla felsvar, som före L4.
+    valda.push(...(samma.length && l >= 0.5 ? kvar.slice(0, fyll) : fonster(kvar, fyll)));
+    return blanda(valda.map((x) => x.id).concat([ratt]), slump);
   }
 
   /**

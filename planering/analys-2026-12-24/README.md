@@ -52,6 +52,7 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | U11 | Bomben står still medan rutan Tecknet ser fel ut är öppen, så spelet byter inte skärm bakom den. Knapparna i rutan är minst 44 px höga. |
 | U4 | Hur många? är dold tills alla tal 0–20 har recept, och öppnas då av sig själv. |
 | U12 | Pussla meningen är dold. Layouten och de alltid omvända meningarna med två tecken är inte lagade. |
+| L4 | Minst två av tre felsvar kommer ur samma kategori som rätt svar, på alla nivåer. På de högre nivåerna väljs det tredje efter hur tecknet ser ut. |
 
 ## Det som bara människor kan lösa
 

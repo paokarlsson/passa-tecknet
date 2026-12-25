@@ -193,7 +193,7 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 | G2 | Bomb som syns | 2 Prototyp | Måste | AI klar | M | Pulsen syns i skärmens kant och känns som vibration, så att spelet går att spela helt tyst. Kanten och en egen inställning för vibration är byggda (U7), vibrationen ska provas på en fysisk mobil. | G1 |
 | G3 | Läget Förstå | 2 Prototyp | Måste | Klar | M | Mobilen tecknar, spelaren väljer betydelse och skickar vidare. | G1, B3 |
 | G4 | Läget Stafett | 2 Prototyp | Måste | Struken | L | Borttagen 2026-12-21: spelet har bara läget Passa tecknet. Spelaren ser tecknet, lägger ner mobilen och tecknar för nästa, som tar mobilen och svarar. | G3 |
-| G5 | Felsvar som liknar | 2 Prototyp | Måste | Klar | M | Felsvaren räknas ur recepten: samma handform, läge eller kategori, och mer lika högre upp. | B3 |
+| G5 | Felsvar som liknar | 2 Prototyp | Måste | Klar | M | Felsvaren räknas ur recepten: samma handform, läge eller kategori, och mer lika högre upp. Minst två av tre kommer ur samma kategori på alla nivåer (L4). | B3 |
 | G6 | Se igen | 2 Prototyp | Bör | Klar | S | Spelaren kan se tecknet en gång till i halv fart, och det kostar sekunder. | G3 |
 | G7 | Startskärmen | 2 Prototyp | Måste | Klar | M | Spelare med alias och ålder, nivå och kategorier, som i Kluriga kartan. | G1 |
 | G8 | Sparad match | 2 Prototyp | Måste | Klar | S | Stängs appen mitt i en runda fortsätter den pausad. | G1 |

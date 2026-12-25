@@ -980,3 +980,39 @@ test('G2: vibrera anropar navigator.vibrate om den finns och hoppar över utan f
   assert.strictEqual(S.vibrera(undefined), false);
   assert.strictEqual(S.vibrera({ vibrate: () => { throw new Error('nej'); } }), false);
 });
+
+// L4: felsvaren ska inte gå att sålla bort genom att ana vad tecknet handlar om.
+test('L4: minst två felsvar kommer ur samma kategori som rätt svar, på alla nivåer', async () => {
+  const r = await recept();
+  const kat = S.kategoriKarta(omfang());
+  for (const rad of Object.values(S.SVARIGHET)) for (const ratt of Object.keys(r)) {
+    const finns = S.rangordnaFelsvar(r, ratt, S.skapaSlump(1), kat).filter((x) => kat[x.id] === kat[ratt]).length;
+    for (let fro = 1; fro <= 3; fro++) {
+      const alt = S.valjAlternativ(r, ratt, S.skapaSlump(fro), 4, kat, rad.likhet);
+      assert.strictEqual(new Set(alt).size, 4);
+      assert.ok(alt.includes(ratt));
+      const samma = alt.filter((id) => id !== ratt && kat[id] === kat[ratt]).length;
+      assert.ok(samma >= Math.min(2, finns), `${ratt}, nivå ${rad.niva}: ${alt.join(', ')}`);
+    }
+  }
+});
+
+test('L4: på de högre nivåerna liknar något felsvar också tecknets utseende', async () => {
+  const r = await recept();
+  const kat = S.kategoriKarta(omfang());
+  const bast = (id, x) => S.likhet(r[id], r[x]);
+  for (const ratt of Object.keys(r)) {
+    const alt = S.valjAlternativ(r, ratt, S.skapaSlump(4), 4, kat, 0.6).filter((id) => id !== ratt);
+    assert.ok(Math.max(...alt.map((x) => bast(ratt, x))) >= 1, `${ratt}: ${alt.join(', ')}`);
+  }
+});
+
+test('L4: samma tecken får olika felsvar i olika matcher', async () => {
+  const r = await recept();
+  const kat = S.kategoriKarta(omfang());
+  for (const grad of [0, 0.333, 0.667]) {
+    const olika = new Set();
+    for (let fro = 1; fro <= 30; fro++) for (const x of S.valjAlternativ(r, 'hund', S.skapaSlump(fro), 4, kat, grad)) olika.add(x);
+    assert.ok(olika.size >= 8, `likhet ${grad}: bara ${olika.size} ord`);
+  }
+});
