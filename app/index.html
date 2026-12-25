@@ -348,6 +348,11 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     </svg>
     <h1>Passa tecknet</h1>
   </header>
+  <div id="laddar" class="laddar" role="status">
+    <span class="laddbollar" aria-hidden="true"><span></span><span></span><span></span></span>
+    <p>Hämtar tecknen …</p>
+    <p class="hint laddhint">Första gången tar det lite längre.</p>
+  </div>
   <div id="laddfel" role="alert" hidden>
     <p>Kunde inte ladda tecknen. Kontrollera anslutningen och ladda om sidan.</p>
     <button id="laddaOm" class="stor" type="button">Ladda om</button>
@@ -687,7 +692,8 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script defer src="./ritpaus.js"></script>
 <script defer src="./storskarm.js"></script>
 <script defer src="./dagens.js"></script>
-<script type="module">
+<script src="./laddning.js"></script>
+<script type="module" onerror="Laddning.fel()">
 import { TeckenScen } from '../motor/render3d.js';
 import { Tecken, Mening, Bokstavera as BokstaveraMotor, Kontroll as TeckenKontroll, Validering as ReceptValidering,
   Personer as TeckenPersoner, laddaRecept } from '../motor/index.js';
@@ -707,15 +713,24 @@ const visaVy = (vy) => { for (const v of VYER) $(v).hidden = v !== vy; document.
 
 // G8: matchen sparas bara i den här mobilen (localStorage), aldrig över nätet.
 const MATCHNYCKEL = 'passa-tecknet-match';
-let recept = null;
-try { recept = (await laddaRecept()).recept; } catch (e) { recept = null; }
-// G5: kategorierna gör felsvaren mer lika rätt svar. Går hämtningen fel spelar man utan kategori.
-// J1: omfang ger också nivåerna, så att leken börjar med de lägsta nivåerna.
-let kategorier = null, omfang = null;
-try {
-  const svar = await fetch('../data/omfang.json');
-  if (svar.ok) { omfang = await svar.json(); kategorier = S.kategoriKarta(omfang); }
-} catch (e) { kategorier = null; omfang = null; }
+// Filerna hämtas samtidigt. Går en av dem inte att hämta blir den null.
+const hamta = async (fil) => {
+  try { const svar = await fetch('../data/' + fil); return svar.ok ? await svar.json() : null; } catch (e) { return null; }
+};
+const [recept, omfang, granskning, meningar, handalfabet] = await Promise.all([
+  laddaRecept().then((r) => r.recept, () => null),
+  // G5: kategorierna gör felsvaren mer lika rätt svar. Utan dem spelar man utan kategori.
+  // J1: omfang ger också nivåerna, så att leken börjar med de lägsta nivåerna.
+  hamta('omfang.json'),
+  // F3: granskningsstatus per tecken. Utan den visas alla som utkast.
+  hamta('granskning.json'),
+  // H8: meningarna till Vad säger tecknaren?. Utan dem blir de rundorna vanliga.
+  hamta('meningar.json'),
+  // B11: handalfabetet till Bokstavera. Utan det blir de rundorna vanliga.
+  hamta('handalfabet.json'),
+]);
+let kategorier = null;
+try { if (omfang) kategorier = S.kategoriKarta(omfang); } catch (e) { kategorier = null; }
 // R6 (sprint 73): pluggkortet visar hur många tecken som finns att lära, med samma urval som
 // plugg.html (kategori ur omfang.json och de ämnen som är ikryssade i pluggläget).
 {
@@ -726,31 +741,13 @@ try {
   if (antal > 0) el.textContent = antal + ' tecken att lära';
   else el.hidden = true;
 }
-// F3: granskningsstatus per tecken. Går hämtningen fel visas alla som utkast.
-let granskning = null;
-try {
-  const svar = await fetch('../data/granskning.json');
-  if (svar.ok) granskning = await svar.json();
-} catch (e) { granskning = null; }
-// H8: meningarna till Vad säger tecknaren?. Går hämtningen fel blir de rundorna vanliga.
-let meningar = null;
-try {
-  const svar = await fetch('../data/meningar.json');
-  if (svar.ok) meningar = await svar.json();
-} catch (e) { meningar = null; }
-// B11: handalfabetet till Bokstavera. Går hämtningen fel blir de rundorna vanliga.
-let handalfabet = null;
-try {
-  const svar = await fetch('../data/handalfabet.json');
-  if (svar.ok) handalfabet = await svar.json();
-} catch (e) { handalfabet = null; }
 const laddat = !!recept && Object.keys(recept).length >= 2;
 if (!laddat) {
   visaVy(null);
-  $('laddfel').hidden = false;
-  $('laddaOm').addEventListener('click', () => location.reload());
+  window.Laddning.fel();
 } else {
   starta();
+  window.Laddning.klar();
 }
 
 function lasMatch() {
@@ -772,9 +769,9 @@ function starta() {
 
   // Tidslinjerna gäller för tecknaren som visas: de kompileras för scenens figur och görs om när den byts.
   const figuren = () => (scen ? scen.L.figur : undefined);
+  // Varje tecken kompileras först när det behövs. Alla på en gång tar runt en sekund på en långsam mobil.
   const tidslinjer = {};
-  const kompileraAlla = () => { for (const id of Object.keys(recept)) tidslinjer[id] = Tecken.kompilera(recept[id], { figur: figuren() }); };
-  kompileraAlla();
+  const tidslinje = (id) => tidslinjer[id] || (recept[id] ? (tidslinjer[id] = Tecken.kompilera(recept[id], { figur: figuren() })) : undefined);
   let spel = null, t = 0, fart = 1, forraTid = 0, namn = [], grupper = [], vinkel = 0;
   // H4: vald sort (app/sorter.js). sortT är sekunder sedan tecknet började visas, rundSlump lottas
   // en gång per runda så att Spegelns vy står still under rundan.
@@ -1011,7 +1008,7 @@ function starta() {
     const s = Sort && Sort.RUNDSORTER && Sort.RUNDSORTER.baramunnen ? Sort.RUNDSORTER.baramunnen : null;
     const r = s ? s.valj(munRecept, Math.random) : null;
     if (!r || !r.facit || !Array.isArray(r.alternativ) || r.alternativ.length !== 4
-      || !r.alternativ.every((x) => recept[x.id]) || !tidslinjer[r.facit.id]) { delete f.baraMunnen; return false; }
+      || !r.alternativ.every((x) => recept[x.id]) || !tidslinje(r.facit.id)) { delete f.baraMunnen; return false; }
     f.alternativ = r.alternativ.map((x) => x.id);
     f.tecken = r.facit.id;
     f.baraMunnen = { facit: r.facit.id, ord: r.facit.ord };
@@ -1137,7 +1134,7 @@ function starta() {
     if (f.hurmanga) { // B12: talets delar tecknas efter varandra
       try { return meningsTidslinje(hurMangaMening(f.hurmanga.tal, f.hurmanga.delar)); } catch (e) { /* tecknets tidslinje nedan */ }
     }
-    return tidslinjer[ritasTecken(f)];
+    return tidslinje(ritasTecken(f));
   }
   /** Tecknet som ritas nu: i en udda-runda det tecken (A–D) som står på tur. */
   function ritasTecken(f) {
@@ -1182,7 +1179,7 @@ function starta() {
     scen.utseende(forraTecknare);
     window.__tecknare = { id: forraTecknare.id };
     // Måtten följer tecknaren, så tidslinjerna kompileras om för den nya figuren (som motor/index.html).
-    kompileraAlla();
+    for (const id of Object.keys(tidslinjer)) delete tidslinjer[id];
     for (const id of Object.keys(meningsTidslinjer)) delete meningsTidslinjer[id];
   }
 
@@ -1415,7 +1412,7 @@ function starta() {
       if (!f || typeof f.tecken !== 'string' || !Array.isArray(f.alternativ) || !f.alternativ.includes(f.tecken)) return false;
       if (f.bokstavera) return !!bokstaveraTidslinje(f.bokstavera.ord);
       if (f.vadsager || f.fragaellerinte || f.hurmanga) return !!ritasTidslinje(f);
-      return f.alternativ.every((id) => harEgen(recept, id) && !!tidslinjer[id]);
+      return f.alternativ.every((id) => harEgen(recept, id) && !!tidslinje(id));
     } catch (e) { return false; }
   }
   function visaStart() {
@@ -2478,7 +2475,7 @@ function starta() {
   // mitt i tecknet, och knappen spelar tecknet först när någon trycker. Glosan står alltid som text.
   let dagensScen = null, dagensVal = null, dagensT = 0, dagensForra = 0, dagensRitar = false, dagensSyns = false, dagensVakt = null;
   function dagensRita(t) {
-    const tl = tidslinjer[dagensVal.id];
+    const tl = tidslinje(dagensVal.id);
     const w = Math.round($('dagens-duk').clientWidth);
     if (w > 0) dagensScen.storlek(w, w);
     const val = { zoom: 0.96, vy: 0 };
@@ -2495,7 +2492,7 @@ function starta() {
       const dt = dagensForra ? Math.min(0.1, (nu - dagensForra) / 1000) : 0;
       dagensForra = nu;
       dagensT += dt * installningar.fart;
-      const tl = tidslinjer[dagensVal.id];
+      const tl = tidslinje(dagensVal.id);
       const slinga = dagensSyns && !(lugnRorelse && lugnRorelse.matches);
       if (slinga && dagensT >= tl.total + 0.35 + FRAGA_VILA) dagensT = 0;
       dagensRita(dagensT);
@@ -2507,7 +2504,7 @@ function starta() {
   function visaDagens() {
     const ruta = $('dagens');
     dagensVal = window.Dagens ? window.Dagens.dagensTecken(recept, new Date(), granskning) : null;
-    if (!dagensVal || !tidslinjer[dagensVal.id]) { ruta.hidden = true; return; }
+    if (!dagensVal || !tidslinje(dagensVal.id)) { ruta.hidden = true; return; }
     $('dagens-glosa').textContent = dagensVal.glosa;
     ruta.hidden = false;
     window.__dagens = dagensVal;
@@ -2520,7 +2517,7 @@ function starta() {
     dagensSyns = false;
     if (!dagensScen) return;
     if (forraTecknare) dagensScen.utseende(forraTecknare); // samma mått som tidslinjerna kompilerades med
-    dagensRita(lugn ? tidslinjer[dagensVal.id].total / 2 : 0);
+    dagensRita(lugn ? tidslinje(dagensVal.id).total / 2 : 0);
     if (lugn) return;
     // Rutan ligger under resultatet. Tecknet spelas bara medan den syns.
     if (!window.IntersectionObserver) { dagensSyns = true; dagensSpela(); return; }

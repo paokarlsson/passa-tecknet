@@ -163,7 +163,13 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
   <form id="kategoriform" onsubmit="return false">
     <fieldset id="kategorier">
       <legend>Välj ämnen</legend>
-      <div class="kort" id="amneslista"></div>
+      <div class="kort" id="amneslista">
+        <div id="laddar" class="laddar">
+          <span class="laddbollar" aria-hidden="true"><span></span><span></span><span></span></span>
+          <p>Hämtar ämnen och tecken …</p>
+          <p class="hint laddhint">Första gången tar det lite längre.</p>
+        </div>
+      </div>
     </fieldset>
     <!-- L8: inställningar som sparas med app/installningar.js (samma som i spelet). -->
     <details id="installningar">
@@ -291,7 +297,8 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 <script src="./plugg.js"></script>
 <script src="./ritpaus.js"></script>
 <script src="./storskarm.js"></script>
-<script type="module">
+<script src="./laddning.js"></script>
+<script type="module" onerror="Laddning.fel();document.getElementById('borja-hint').textContent=''">
 // I2: tecknen visas som 3D-figur i kortet (samma motor som spelet i index.html).
 import { TeckenScen, TeckenRutnat } from '../motor/render3d.js';
 import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
@@ -318,7 +325,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       let text = null;
       try { text = localStorage.getItem(P.NYCKEL); } catch (e) { text = null; }
       pl = await P.starta({ hamta, text });
-    } catch (e) { $('laddfel').hidden = false; return; }
+    } catch (e) { window.Laddning.fel(); $('borja-hint').textContent = ''; return; }
     const { recept, omfang, granskning } = pl;
 
     // --- 3D-figuren (I2). Utan WebGL visas en text i stället för figuren. ---
@@ -638,12 +645,16 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     /** L6: hämtar recepten för valda ämnen som ännu inte är laddade, och ritar om. */
     function laddaMer() {
       if (!aktiva().some((k) => !pl.laddad(k))) return Promise.resolve();
-      return pl.laddaAktiva().then(() => { receptKat = P.receptMedKategori(recept, omfang); visa(); }, () => {
+      $('borja').setAttribute('aria-busy', 'true');
+      $('borja-hint').textContent = 'Hämtar tecknen …';
+      return pl.laddaAktiva().then(() => { $('borja').removeAttribute('aria-busy'); receptKat = P.receptMedKategori(recept, omfang); visa(); }, () => {
+        $('borja').removeAttribute('aria-busy');
         $('borja-hint').textContent = 'Ämnet gick inte att hämta. Försök igen.';
       });
     }
 
     const falt = $('amneslista');
+    window.Laddning.klar();
     const rader = {};
     const aktiva = () => kategorier.filter((k) => valda.has(k));
     /** J3, U17: texten i räknaren, till exempel 'Du kan 12 av 215 tecken'. */
@@ -703,7 +714,10 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       if (pl.laddad(kat)) fyllLista();
       else det.addEventListener('toggle', () => {
         if (!det.open || pl.laddad(kat)) return;
-        pl.laddare.laddaKategori(kat).then(() => { receptKat = P.receptMedKategori(recept, omfang); fyllLista(); }, () => {});
+        lista.textContent = 'Hämtar tecknen …';
+        pl.laddare.laddaKategori(kat).then(() => { receptKat = P.receptMedKategori(recept, omfang); fyllLista(); }, () => {
+          lista.textContent = 'Tecknen gick inte att hämta. Stäng listan och öppna den igen.';
+        });
       });
       det.append(sum, lista);
       $('teckenlistor').append(det);
