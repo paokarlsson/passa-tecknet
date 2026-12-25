@@ -685,6 +685,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script defer src="./vadsager.js"></script>
 <script defer src="./sorter.js"></script>
 <script defer src="./ritpaus.js"></script>
+<script defer src="./storskarm.js"></script>
 <script defer src="./dagens.js"></script>
 <script type="module">
 import { TeckenScen } from '../motor/render3d.js';
@@ -765,6 +766,9 @@ function starta() {
   const duk = $('duk');
   let scen = null;
   try { scen = new TeckenScen(duk, {}); } catch (e) { duk.hidden = true; $('webgl').hidden = false; }
+  // Storskärmen: ett tryck på figuren. Bomben tickar vidare där, så pulsen i kanten följer med in.
+  const stor = scen ? window.Storskarm.skapa({ duk, rita: () => vackRitning(), folj: [$('bombkant')] }) : null;
+  const stangStor = () => { if (stor) stor.stang(); };
 
   // Tidslinjerna gäller för tecknaren som visas: de kompileras för scenens figur och görs om när den byts.
   const figuren = () => (scen ? scen.L.figur : undefined);
@@ -1142,6 +1146,7 @@ function starta() {
   const uddaText = (f) => (f.udda.egenskap === 'läge' ? 'ett annat läge' : `en annan ${f.udda.egenskap}`);
   function visaUddaVisar() {
     $('udda-visar').textContent = `Nu visas ${BOKSTAVER[uddaVisar]} (${uddaVisar + 1} av 4)`;
+    if (stor) stor.text($('udda-visar').textContent);
   }
 
   // G7: nivån väljs per spelare (Lätt/Medel/Svår) i stället för en gemensam rullista.
@@ -1461,6 +1466,7 @@ function starta() {
   function iMatch() { return !!spel && (!$('spelvy').hidden || !$('passa').hidden); }
   function oppnaPaus() {
     if (!iMatch() || pausDialog.open) return;
+    stangStor();
     S.pausaBomb(spel, performance.now());
     const slut = slutPa(spel) || (!rost() && S.arSlut(spel));
     $('paus-tidsgrans').hidden = !!rost(); // I6: ingen bomb och ingen tidsgräns
@@ -1504,6 +1510,7 @@ function starta() {
   window.addEventListener('popstate', () => {
     if (!iMatch()) return;
     if (fbDialog.open) stangFeedback();
+    if (stor && stor.oppen) { stangStor(); markeraHistorik(); return; } // bakåt lämnar storskärmen, inte matchen
     oppnaPaus();
   });
 
@@ -1775,6 +1782,7 @@ function starta() {
     nastaTimer = setTimeout(() => sparraNasta(0), ms);
   }
   function bombSmall(res) {
+    stangStor();
     stoppaPuls();
     // U7: smällen syns, känns och hörs (om ljudet är på). Beskedet läses upp ur texten, inte ur blixten.
     blixtra('small', 'PANG!', 950);
@@ -2037,6 +2045,8 @@ function starta() {
   let vackRitning = () => {};
 
   function visaFraga(f) {
+    stangStor();
+    if (stor) stor.text(''); // Udda fågeln skriver vilket av de fyra tecknen som visas
     // J2: nivåns svårighet styr fart, vinkel och tecknare.
     if (!f.svarighet) f.svarighet = { fart: 1, vinkel: 0, tecknare: 'fast', likhet: 1 };
     t = 0; fart = f.svarighet.fart; vinkel = f.svarighet.vinkel;
@@ -2601,7 +2611,7 @@ function starta() {
   if (scen) {
     new ResizeObserver(([e]) => {
       const w = Math.round(e.contentRect.width);
-      if (w > 0) { scen.storlek(w, w); vackRitning(); } // L5: ny storlek ritas om en gång
+      if (w > 0) { scen.storlek(w, stor.hojd(e.contentRect)); vackRitning(); } // L5: ny storlek ritas om en gång
     }).observe(duk);
     // L5: slingan begär inga bildrutor när sidan är dold eller när tecknet har spelats klart
     // (Ritpaus.behoverRita). vackRitning startar den igen vid nytt innehåll och när sidan syns.
@@ -2651,7 +2661,7 @@ function starta() {
         if (spel.fraga.baraMunnen) window.__visning.baraMunnen = { facit: spel.fraga.baraMunnen.facit, ritad: !!val.baraMunnen };
         if (spel.fraga.hurmanga) window.__visning.hurmanga = { tal: spel.fraga.hurmanga.tal, total: tl.total, t };
         if (spel.fraga.bokstavera) window.__visning.bokstavera = { ord: spel.fraga.bokstavera.ord, total: tl.total, t };
-        scen.visa(tl, t, Object.assign(val, undan));
+        scen.visa(tl, t, stor.val(Object.assign(val, undan)));
         // H3: när ett av A–C har spelats klart börjar nästa från början.
         if (spel.fraga.udda && !facitVisas && t >= slut && uddaVisar < spel.fraga.alternativ.length - 1) {
           uddaVisar += 1; t = 0; sortT = 0;
