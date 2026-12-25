@@ -43,7 +43,13 @@ test('I11: rutnatsLista ger fyra figurer till TeckenRutnat.visa, i alternativens
   assert.strictEqual(lista.length, 4);
   assert.deepStrictEqual(lista.map((x) => x.tl), [tl.a, tl.b, tl.c, tl.d]);
   assert.deepStrictEqual(lista.map((x) => x.val.id), ['a', 'b', 'c', 'd']);
-  assert.deepStrictEqual(lista.map((x) => x.t), [1, 1.5, 1.5, 1.5]);
+  // Förskjuten start: varje ruta ligger RUTNAT_FORSKJUTNING sekunder efter den förra.
+  const f = P.RUTNAT_FORSKJUTNING;
+  assert.ok(f >= 0.3 && f <= 1, `märkbar men kort förskjutning (${f})`);
+  const vid = (t) => P.rutnatsLista(['a', 'b', 'c', 'd'], (id) => ({ total: 4 }), t, {}).map((x) => x.t);
+  assert.deepStrictEqual(vid(0), [0, 0, 0, 0]);
+  assert.deepStrictEqual(vid(f / 2), [f / 2, 0, 0, 0], 'bara A har börjat');
+  vid(3).forEach((t, i) => assert.ok(Math.abs(t - (3 - i * f)) < 1e-9, `ruta ${i}: ${t}`));
   // ett tecken utan tidslinje lämnar sin ruta tom men flyttar inte de andra
   const glapp = P.rutnatsLista(['a', 'x', 'c'], (id) => tl[id] || null, 0, { zoom: 1 });
   assert.deepStrictEqual(glapp.map((x) => x && x.tl), [tl.a, null, tl.c]);

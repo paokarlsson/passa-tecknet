@@ -108,7 +108,7 @@ const overst = (sida, sel) => sida.evaluate((sel) => {
   return !!t && (t === el || el.contains(t));
 }, sel);
 
-test('I11 förstoring (390x844): knapp, Se igen, Långsamt, Stäng, Välj och prickarna', async (t) => {
+test('I11 förstoring (390x844): knapp, Långsamt, Stäng, Välj och prickarna', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await tillRutnat();
   if (!(await sida.isVisible('#plugg-rutnat'))) return t.skip('WebGL saknas, rutnätet visas inte');
@@ -131,17 +131,18 @@ test('I11 förstoring (390x844): knapp, Se igen, Långsamt, Stäng, Välj och pr
     assert.ok(!k.namn.includes(ord));
   }
 
-  // Knappen öppnar förstoringen med Se igen, Långsamt och Stäng.
+  // Knappen öppnar förstoringen med Långsamt och Stäng. Tecknet upprepas, så ingen knapp spelar det igen.
   await sida.click('#plugg-rutnat .forstora[data-ruta="2"]');
   assert.ok(await sida.isVisible('#forstoring'));
   assert.ok(await sida.isHidden('#plugg-rutnat'));
   assert.ok(await sida.isVisible('#plugg-duk'), 'tecknet visas stort i figuren');
   assert.strictEqual(await sida.textContent('#forstoring-rubrik'), 'Tecken C');
-  for (const id of ['#forstoring-igen', '#forstoring-langsamt', '#forstoring-stang']) assert.ok(await sida.isVisible(id), id);
+  for (const id of ['#forstoring-langsamt', '#forstoring-stang']) assert.ok(await sida.isVisible(id), id);
   assert.ok(await sida.isVisible('#prickar'), 'prickarna syns i förstoringen');
   await sida.click('#forstoring-langsamt');
   assert.strictEqual(await sida.getAttribute('#forstoring', 'data-fart'), '0.5');
-  await sida.click('#forstoring-igen');
+  assert.strictEqual(await sida.textContent('#forstoring-langsamt'), 'Normal fart');
+  await sida.click('#forstoring-langsamt'); // ett tryck till ger normal fart
   assert.strictEqual(await sida.getAttribute('#forstoring', 'data-fart'), '1');
 
   // Stäng: rutnätet är tillbaka och fokus står på samma rutas förstoringsknapp.

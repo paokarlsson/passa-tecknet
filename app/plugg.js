@@ -96,7 +96,8 @@
  * (TeckenRutnat i motor/render3d.js), märkta A–D som svarsknapparna Tecken A–D.
  * rutnatsAlternativ(alternativ) -> [{ id, ruta, bokstav, etikett }]: ruta i = alternativ i = bokstav 'ABCD'[i].
  * loopTid(t, total, paus) -> tiden i tecknet när det spelas i loop med en kort paus mellan varven.
- * rutnatsLista(alternativ, tidslinje, t, val) -> listan till TeckenRutnat.visa.
+ * rutnatsLista(alternativ, tidslinje, t, val) -> listan till TeckenRutnat.visa. Ruta i börjar i * RUTNAT_FORSKJUTNING
+ *     sekunder efter ruta A, så att alla fyra inte sätter igång på samma gång.
  * Förstoring: forstoringsEtikett(bokstav) -> 'Förstora tecken A'; forstoringsKnappar(alternativ);
  * prickarSyns({ webgl, visat, rutnat });
  * LANGSAM_FART är farten för Långsamt.
@@ -471,6 +472,8 @@
   const RUTNAT_BOKSTAVER = Object.freeze(['A', 'B', 'C', 'D']);
   /** Paus (s) efter tecknet innan det börjar om i rutan. */
   const RUTNAT_PAUS = 0.6;
+  /** Förskjutning (s) mellan rutornas första start: A börjar direkt, sedan B, C och D. */
+  const RUTNAT_FORSKJUTNING = 0.6;
 
   /** rutnatsAlternativ(alternativ) -> [{ id, ruta, bokstav, etikett }] en post per alternativ (högst fyra).
    *  Ruta i får bokstaven RUTNAT_BOKSTAVER[i] och svarsknappen 'Tecken ' + bokstaven. */
@@ -489,12 +492,13 @@
   }
 
   /** rutnatsLista(alternativ, tidslinje, t, val) -> listan till TeckenRutnat.visa: { tl, t, val } per ruta
-   *  (null när tecknet saknar tidslinje). Alla fyra tecknar i loop med loopTid. */
+   *  (null när tecknet saknar tidslinje). Alla fyra tecknar i loop med loopTid, med förskjuten start:
+   *  en ruta står i tecknets början tills det är dess tur. */
   function rutnatsLista(alternativ, tidslinje, t, val) {
     return rutnatsAlternativ(alternativ).map((a) => {
       const tl = typeof tidslinje === 'function' ? tidslinje(a.id) : null;
       const v = typeof val === 'function' ? val(a.id) : val;
-      return tl ? { tl, t: loopTid(t, tl.total), val: Object.assign({}, v || {}) } : null;
+      return tl ? { tl, t: loopTid(t - a.ruta * RUTNAT_FORSKJUTNING, tl.total), val: Object.assign({}, v || {}) } : null;
     });
   }
 
@@ -666,7 +670,7 @@
     kategoriFil, skapaLaddare, starta,
     MINSKAD_RORELSE, minskadRorelse, rutnatsListaStilla, enGangKlar, svarsMarkering,
     LANGSAM_FART, forstoringsEtikett, forstoringsKnappar, prickarSyns,
-    RUTNAT_BOKSTAVER, RUTNAT_PAUS, rutnatsAlternativ, loopTid, rutnatsLista,
+    RUTNAT_BOKSTAVER, RUTNAT_PAUS, RUTNAT_FORSKJUTNING, rutnatsAlternativ, loopTid, rutnatsLista,
     feedbackIndata, feedbackMal, sparaTeckenFeedback,
     receptMedKategori, riktningUtanWebGL,
     arIgnoreradNyckel, tolkaKortnyckel, riktningIOmgang, ordSvar,

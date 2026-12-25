@@ -98,7 +98,7 @@ test('U24: spelvyn före svaret klarar axe med wcag21a, även på 320x568', asyn
   }
 });
 
-test('U24: Se igen har ett namn som börjar med den synliga texten', async (t) => {
+test('U24: Halv fart har ett namn som börjar med den synliga texten', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await tillFragan();
   const [namn, text] = await sida.locator('#seIgen').evaluate((e) => [e.getAttribute('aria-label'), e.textContent.trim()]);
@@ -123,7 +123,7 @@ test('U23: med 150 och 200 % text ryms spelvyn på bredden', async (t) => {
         assert.strictEqual(fore.rot, `${px}px`);
         assert.ok(fore.bredd <= bredd, `${px} px, ${bredd}: sidan är ${fore.bredd} px bred`);
         assert.deepStrictEqual(fore.utanfor, [], `${px} px, ${bredd}`);
-        assert.ok(fore.hog < 200, `Se igen är ${fore.hog} px hög`);
+        assert.ok(fore.hog < 200, `Halv fart är ${fore.hog} px hög`);
         await sida.click('#svar .svarsknapp');
         const efter = await mat();
         assert.ok(efter.bredd <= bredd, `${px} px, ${bredd}: facit är ${efter.bredd} px brett`);
