@@ -68,7 +68,7 @@ async function upplagg({ tidsgrans = 'vanlig', bredd = 390, hojd = 844 } = {}) {
 const slut = async (sida) => { assert.deepStrictEqual(sida.konsolfel, []); await sida.context().close(); };
 
 test('U1: talen i Så spelar man stämmer med spelets regler', () => {
-  const ruta = HTML.slice(HTML.indexOf('<details id="regler"'), HTML.indexOf('</details>', HTML.indexOf('<details id="regler"')));
+  const ruta = HTML.slice(HTML.indexOf('<ol id="regler-bomb"'), HTML.indexOf('</details>', HTML.indexOf('<ol id="regler-bomb"')));
   const recept = Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((id) => [id, { ord: id }]));
   const nytt = () => S.nyttSpel({ recept, spelare: ['Ada', 'Bo'], statistikLagring: null });
   const spel = nytt();
@@ -90,10 +90,10 @@ test('U1: Så spelar man är hopfälld från början och öppnas med tangentbord
   if (skal) return t.skip(skal);
   const sida = await upplagg();
   assert.ok(await sida.isVisible('#regler summary'));
-  assert.ok(await sida.isHidden('#regler ol'));
+  assert.ok(await sida.isHidden('#regler-bomb'));
   await sida.focus('#regler summary');
   await sida.keyboard.press('Enter');
-  assert.ok(await sida.isVisible('#regler ol'));
+  assert.ok(await sida.isVisible('#regler-bomb'));
   await slut(sida);
 });
 

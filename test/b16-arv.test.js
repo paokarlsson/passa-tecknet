@@ -6,10 +6,14 @@ const Tecken = require('../motor/engine.js');
 const RV = require('../motor/validera.js');
 const { losUppArv, slaIhop } = require('../motor/arv.js');
 const TeckenRecept = require('./hjalp/data.js').recept;
-const alla = require('../data/tecken.json');
 
 const kopia = (x) => JSON.parse(JSON.stringify(x));
-const grund = kopia(alla.ja);
+// Fast grundrecept, så att testet inte ändras när ett riktigt tecken skrivs om.
+const grund = {
+  ord: 'ja', lex: '09027', mun: { segment: ['öppen'] }, munKalla: 'auto',
+  form: 'flattum', rikt: 'upp', vrid: 'vänster', start: { lage: 'neutral' },
+  steg: [{ typ: 'håll', tid: 0.1 }, { typ: 'form', till: 'A', tid: 0.2 }, { typ: 'håll', tid: 0.1 }],
+};
 
 test('ett ärvt recept blir grunden med ändringarna pålagda', () => {
   const nyaSteg = [{ typ: 'för', hall: 'fram', tid: 0.3 }];

@@ -23,6 +23,13 @@ const FIGURCACHE = 14;
  */
 const BARA_MUNNEN_ZOOM = 5.5;
 const KAMERA_AVSTAND = 3.3;
+/**
+ * Kameran ser tecknaren något uppifrån (grader). Rakt framifrån blir en hand som pekar framåt bara
+ * fingertoppar; så här syns handryggen och hur händerna ligger mot varandra.
+ */
+const KAMERA_HOJD = 13;
+/** Skuggans upplösning i bildpunkter. */
+const SKUGGA_PX = 1024;
 const VILORECEPT = { ord: '', form: 'flat', rikt: 'upp', vrid: 'fram', steg: [] };
 const BLICK_FRAM = { x: 0, y: 0 }, BRYN_VILA = { lyft: 0, ihop: 0 }, HUVUD_RAKT = { nick: 0, vrid: 0, luta: 0, fram: 0 };
 
@@ -61,8 +68,13 @@ export class TeckenScen {
     this.scen = new THREE.Scene();
     this.kamera = new THREE.PerspectiveCamera(21, 1, 0.5, 14);
     this.scen.add(new THREE.HemisphereLight(0xffffff, 0xcdbfae, 1.55));
-    const sol = new THREE.DirectionalLight(0xffffff, 2.3); sol.position.set(-1.4, 2.2, 3.2);
+    const sol = new THREE.DirectionalLight(0xffffff, 2.3); sol.position.set(-0.9, 2, 3.4);
     this.scen.add(sol);
+    // Skuggan av händerna på kroppen och på varandra visar vad som är närmast.
+    if (this.renderer.shadowMap) { this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
+    sol.castShadow = true; sol.shadow.mapSize.set(SKUGGA_PX, SKUGGA_PX);
+    Object.assign(sol.shadow.camera, { left: -0.75, right: 0.75, top: 0.75, bottom: -0.75, near: 1.5, far: 6 });
+    sol.shadow.normalBias = 0.014; sol.shadow.bias = -0.0015; sol.shadow.radius = 7; sol.shadow.intensity = 0.55;
     this._figurer = new Map();    // byggda figurer per utseende, senast använd sist
     this.byggda = 0;              // antal hela figurbyggen, för test och mätning
     this.utseende(val.utseende || {});
@@ -106,7 +118,7 @@ export class TeckenScen {
    *   blickLage anges ospeglad och vänds här när val.spegel är satt.
    *   bryn och brynIhop (tal) går före brynLage. blink (0–1) är scenens korta tickblinkning.
    *   huvudUndan { bratte, skarm, harBak } flyttar undan hatt och hår (huvudUndan i kontroll.js).
-   *   vy (grader runt figuren), zoom, sikte [x, y, z], helfigur, och baraMunnen: närbild på
+   *   vy (grader runt figuren), kameraHojd (grader uppifrån), zoom, sikte [x, y, z], helfigur, och baraMunnen: närbild på
    *   munnen med händer och armar dolda.
    */
   visaPoser(poser, val = {}) {
@@ -134,7 +146,8 @@ export class TeckenScen {
       const hs = hv.scale.x, hp = hv.position;
       sikte = [hp.x * s, (hp.y - 0.056 * hs) * s, (hp.z + this.L.figur.huvudR[2] * 0.9 * hs) * s];
     }
-    this.kamera.position.set(sikte[0] + Math.sin(vy) * KAMERA_AVSTAND, sikte[1] + (bara ? 0 : 0.03), sikte[2] + Math.cos(vy) * KAMERA_AVSTAND);
+    const hojd = (bara ? 0 : val.kameraHojd == null ? KAMERA_HOJD : val.kameraHojd) * Math.PI / 180;
+    this.kamera.position.set(sikte[0] + Math.sin(vy) * Math.cos(hojd) * KAMERA_AVSTAND, sikte[1] + Math.sin(hojd) * KAMERA_AVSTAND, sikte[2] + Math.cos(vy) * Math.cos(hojd) * KAMERA_AVSTAND);
     this.kamera.zoom = (val.zoom || 1) * (bara ? BARA_MUNNEN_ZOOM : hel ? 0.6 : 1.22);
     this.kamera.lookAt(sikte[0], sikte[1], sikte[2]);
     this.kamera.updateProjectionMatrix();

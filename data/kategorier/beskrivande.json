@@ -9,11 +9,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "tum",
-  "rikt": "upp",
-  "vrid": "in",
+  "rikt": [
+   0.25,
+   1,
+   0
+  ],
+  "vrid": [
+   0,
+   0,
+   -1
+  ],
   "start": {
-   "lage": "neutral"
+   "kontakt": "neutralmitt",
+   "del": "knogar",
+   "flytt": [
+    -0.07,
+    0.25,
+    -0.09
+   ]
   },
   "steg": [
    {
@@ -23,22 +38,33 @@
    {
     "typ": "form",
     "till": "lang",
-    "tid": 0.2
+    "tid": 0.12
    },
    {
-    "typ": "slå",
-    "hall": "fram",
-    "grader": 40,
-    "tid": 0.22
-   },
-   {
-    "typ": "form",
-    "till": "A",
-    "tid": 0.2
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.13,
+     0.13,
+     0.03
+    ],
+    "tid": 0.36,
+    "rikt": [
+     0.1,
+     0.8,
+     0.6
+    ],
+    "vrid": [
+     0,
+     0.6,
+     -0.8
+    ],
+    "form": "A"
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ]
  },
@@ -53,20 +79,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "flat",
-  "rikt": "fram",
-  "vrid": "vänster",
-  "V": {
-   "form": "flat",
-   "rikt": "fram",
-   "vrid": "vänster",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
-  },
+  "rikt": [
+   0.05,
+   0.55,
+   0.85
+  ],
+  "vrid": [
+   1,
+   0,
+   0
+  ],
   "start": {
-   "lage": "neutralmitt"
+   "kontakt": "neutralmitt",
+   "del": "flata",
+   "flytt": [
+    -0.09,
+    0.07,
+    0
+   ]
   },
   "steg": [
    {
@@ -74,16 +106,32 @@
     "tid": 0.1
    },
    {
-    "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "tvahand": "divergera"
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.25,
+     0.04,
+     -0.02
+    ],
+    "tid": 0.42,
+    "rikt": [
+     -0.05,
+     0.55,
+     0.85
+    ],
+    "vrid": [
+     1,
+     0,
+     0.1
+    ]
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ]
+  ],
+  "hander": "båda"
  },
  "liten": {
   "ord": "liten",
@@ -96,20 +144,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "flat",
-  "rikt": "fram",
-  "vrid": "vänster",
-  "V": {
-   "form": "flat",
-   "rikt": "fram",
-   "vrid": "vänster",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
-  },
+  "rikt": [
+   0.1,
+   0.65,
+   0.75
+  ],
+  "vrid": [
+   1,
+   0,
+   0
+  ],
   "start": {
-   "lage": "neutralmitt"
+   "kontakt": "neutralmitt",
+   "del": "flata",
+   "flytt": [
+    -0.14,
+    0.05,
+    0
+   ]
   },
   "steg": [
    {
@@ -118,27 +172,34 @@
    },
    {
     "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "tvahand": "konvergera"
+    "hall": "vänster",
+    "langd": 0.09,
+    "tid": 0.2
    },
    {
-    "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "tvahand": "divergera"
-   },
-   {
-    "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "tvahand": "konvergera"
+    "typ": "upprepa",
+    "n": 2,
+    "steg": [
+     {
+      "typ": "för",
+      "hall": "höger",
+      "langd": 0.03,
+      "tid": 0.13
+     },
+     {
+      "typ": "för",
+      "hall": "vänster",
+      "langd": 0.03,
+      "tid": 0.13
+     }
+    ]
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ]
+  ],
+  "hander": "båda"
  },
  "gammal": {
   "ord": "gammal",
@@ -154,11 +215,26 @@
    ]
   },
   "munKalla": "auto",
+  "bekvam": 0.25,
   "form": "fyra",
-  "rikt": "vänster",
-  "vrid": "ned",
+  "rikt": [
+   1,
+   0.1,
+   0.08
+  ],
+  "vrid": [
+   0,
+   -1,
+   0
+  ],
   "start": {
-   "kontakt": "panna"
+   "kontakt": "panna",
+   "del": "toppar",
+   "flytt": [
+    0.06,
+    0,
+    0.02
+   ]
   },
   "steg": [
    {
@@ -167,14 +243,19 @@
    },
    {
     "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "hall": "höger",
-    "fingrar": "spela"
+    "hall": [
+     -1,
+     0.05,
+     0.12
+    ],
+    "langd": 0.15,
+    "tid": 0.8,
+    "fingrar": "spela",
+    "takt": 3
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ]
  },
@@ -188,11 +269,31 @@
    ]
   },
   "munKalla": "auto",
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Enhandsvarianten syns tydligt; av flera omärkta varianter valdes en kort och enkel rörelse.",
+   "granskad": false
+  },
+  "bekvam": 0.25,
   "form": "vinkel",
-  "rikt": "upp",
-  "vrid": "vänster",
+  "rikt": [
+   0.1,
+   0.95,
+   0.3
+  ],
+  "vrid": [
+   1,
+   0,
+   0
+  ],
   "start": {
-   "lage": "neutral"
+   "kontakt": "neutralmitt",
+   "del": "flata",
+   "flytt": [
+    -0.13,
+    0.14,
+    0
+   ]
   },
   "steg": [
    {
@@ -201,20 +302,20 @@
    },
    {
     "typ": "för",
-    "langd": 0.06,
-    "tid": 0.3,
-    "hall": "ned"
+    "hall": "ned",
+    "langd": 0.08,
+    "tid": 0.28,
+    "mjuk": "ut"
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
+   },
+   {
+    "typ": "håll",
+    "tid": 0.12
    }
-  ],
-  "variant": {
-   "regel": "tydlig-3d",
-   "varfor": "Enhandsvarianten syns tydligt; av flera omärkta varianter valdes en kort och enkel rörelse.",
-   "granskad": false
-  }
+  ]
  },
  "lång": {
   "ord": "lång",
@@ -227,11 +328,31 @@
    ]
   },
   "munKalla": "auto",
+  "variant": {
+   "regel": "vanligast",
+   "varfor": "Av två omärkta varianter som motorn kan visa valdes den med lägst lexikonnummer.",
+   "granskad": false
+  },
+  "bekvam": 0.25,
   "form": "flat",
-  "rikt": "fram",
-  "vrid": "ned",
+  "rikt": [
+   0.35,
+   -0.3,
+   0.9
+  ],
+  "vrid": [
+   0,
+   -1,
+   0
+  ],
   "start": {
-   "lage": "neutral"
+   "kontakt": "neutralmitt",
+   "del": "flata",
+   "flytt": [
+    -0.12,
+    -0.04,
+    -0.02
+   ]
   },
   "steg": [
    {
@@ -239,27 +360,31 @@
     "tid": 0.1
    },
    {
-    "typ": "för",
-    "langd": 0.06,
-    "tid": 0.3,
-    "hall": "upp"
-   },
-   {
-    "typ": "slå",
-    "hall": "upp",
-    "grader": 40,
-    "tid": 0.22
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.2,
+     0.35,
+     -0.07
+    ],
+    "tid": 0.85,
+    "rikt": [
+     0.05,
+     1,
+     0.1
+    ],
+    "vrid": [
+     0,
+     0,
+     1
+    ]
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ],
-  "variant": {
-   "regel": "vanligast",
-   "varfor": "Av två omärkta varianter som motorn kan visa valdes den med lägst lexikonnummer.",
-   "granskad": false
-  }
+  ]
  },
  "god": {
   "ord": "god",
@@ -271,12 +396,31 @@
    ]
   },
   "munKalla": "auto",
+  "variant": {
+   "regel": "vanligast",
+   "varfor": "Av varianterna som motorn kan visa och som klarar kontrollen för alla tecknare valdes den med lägst lexikonnummer.",
+   "granskad": false
+  },
+  "bekvam": 0.25,
   "form": "flat",
-  "rikt": "vänster",
-  "vrid": "in",
+  "rikt": [
+   0.95,
+   0.2,
+   0.05
+  ],
+  "vrid": [
+   0,
+   0,
+   -1
+  ],
   "start": {
    "kontakt": "bröst",
-   "lyft": 0.04
+   "del": "flata",
+   "flytt": [
+    -0.02,
+    0.08,
+    0.006
+   ]
   },
   "steg": [
    {
@@ -284,21 +428,25 @@
     "tid": 0.1
    },
    {
-    "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "hall": "ned"
+    "typ": "håll",
+    "tid": 0.08
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "bröst",
+    "tid": 0.55,
+    "del": "flata",
+    "flytt": [
+     -0.02,
+     -0.1,
+     0.006
+    ]
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ],
-  "variant": {
-   "regel": "vanligast",
-   "varfor": "Av varianterna som motorn kan visa och som klarar kontrollen för alla tecknare valdes den med lägst lexikonnummer.",
-   "granskad": false
-  }
+  ]
  },
  "dålig": {
   "ord": "dålig",
@@ -314,20 +462,31 @@
    ]
   },
   "munKalla": "auto",
-  "form": "D",
-  "rikt": "fram",
-  "vrid": "ned",
-  "V": {
-   "form": "D",
-   "rikt": "fram",
-   "vrid": "ned",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
+  "variant": {
+   "regel": "vanligast",
+   "varfor": "Av varianterna som motorn kan visa och som klarar kontrollen för alla tecknare valdes den med lägst lexikonnummer.",
+   "granskad": false
   },
+  "bekvam": 0.25,
+  "form": "D",
+  "rikt": [
+   0.12,
+   0.05,
+   1
+  ],
+  "vrid": [
+   0,
+   -1,
+   0
+  ],
   "start": {
-   "kontakt": "andra"
+   "kontakt": "neutralmitt",
+   "del": "flata",
+   "flytt": [
+    -0.1,
+    0.09,
+    0
+   ]
   },
   "steg": [
    {
@@ -340,27 +499,30 @@
     "steg": [
      {
       "typ": "för",
-      "hall": "fram",
-      "langd": 0.04,
-      "tid": 0.15
+      "hall": "vänster",
+      "langd": 0.05,
+      "tid": 0.16
      },
      {
-      "typ": "kontakt",
-      "kontakt": "andra",
-      "tid": 0.15
+      "typ": "för",
+      "hall": "höger",
+      "langd": 0.05,
+      "tid": 0.16
      }
     ]
    },
    {
+    "typ": "för",
+    "hall": "vänster",
+    "langd": 0.05,
+    "tid": 0.16
+   },
+   {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ],
-  "variant": {
-   "regel": "vanligast",
-   "varfor": "Av varianterna som motorn kan visa och som klarar kontrollen för alla tecknare valdes den med lägst lexikonnummer.",
-   "granskad": false
-  }
+  "hander": "båda"
  },
  "fin": {
   "ord": "fin",
@@ -377,20 +539,31 @@
    ]
   },
   "munKalla": "auto",
-  "form": "storNyp",
-  "rikt": "upp",
-  "vrid": "fram",
-  "V": {
-   "form": "storNyp",
-   "rikt": "upp",
-   "vrid": "fram",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Enda varianten som motorn kan visa utan lucka; de andra saknar stöd i motorn än.",
+   "granskad": false
   },
+  "bekvam": 0.35,
+  "form": "storNyp",
+  "rikt": [
+   0.05,
+   1,
+   0.1
+  ],
+  "vrid": [
+   0,
+   0,
+   1
+  ],
   "start": {
-   "kontakt": "andra"
+   "kontakt": "neutralmitt",
+   "del": "grepp",
+   "flytt": [
+    -0.014,
+    0.12,
+    -0.01
+   ]
   },
   "steg": [
    {
@@ -398,21 +571,21 @@
     "tid": 0.1
    },
    {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
     "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "tvahand": "divergera"
+    "hall": "höger",
+    "langd": 0.17,
+    "tid": 0.42
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ],
-  "variant": {
-   "regel": "tydlig-3d",
-   "varfor": "Enda varianten som motorn kan visa utan lucka; de andra saknar stöd i motorn än.",
-   "granskad": false
-  }
+  "hander": "båda"
  },
  "ful": {
   "ord": "ful",
@@ -425,12 +598,31 @@
    ]
   },
   "munKalla": "auto",
+  "variant": {
+   "regel": "vanligast",
+   "varfor": "Av varianterna som motorn kan visa och som klarar kontrollen för alla tecknare valdes den med lägst lexikonnummer.",
+   "granskad": false
+  },
+  "bekvam": 0.25,
   "form": "L",
-  "rikt": "vänster",
-  "vrid": "in",
+  "rikt": [
+   0.95,
+   0.15,
+   0.05
+  ],
+  "vrid": [
+   0,
+   0,
+   -1
+  ],
   "start": {
    "kontakt": "haka",
-   "lyft": 0.04
+   "del": "peksida",
+   "flytt": [
+    0,
+    -0.022,
+    0
+   ]
   },
   "steg": [
    {
@@ -438,21 +630,35 @@
     "tid": 0.1
    },
    {
-    "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "hall": "fram"
+    "typ": "håll",
+    "tid": 0.12
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "knogar",
+    "flytt": [
+     -0.07,
+     0.12,
+     0.03
+    ],
+    "tid": 0.45,
+    "rikt": [
+     0.85,
+     0.1,
+     0.5
+    ],
+    "vrid": [
+     0,
+     0.85,
+     -0.5
+    ]
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ],
-  "variant": {
-   "regel": "vanligast",
-   "varfor": "Av varianterna som motorn kan visa och som klarar kontrollen för alla tecknare valdes den med lägst lexikonnummer.",
-   "granskad": false
-  }
+  ]
  },
  "tung": {
   "ord": "tung",
@@ -465,20 +671,31 @@
    ]
   },
   "munKalla": "auto",
-  "form": "knuten",
-  "rikt": "fram",
-  "vrid": "upp",
-  "V": {
-   "form": "knuten",
-   "rikt": "fram",
-   "vrid": "upp",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Enda varianten som motorn kan visa utan lucka; de andra saknar stöd i motorn än.",
+   "granskad": false
   },
+  "bekvam": 0.25,
+  "form": "knuten",
+  "rikt": [
+   0.05,
+   0.75,
+   0.65
+  ],
+  "vrid": [
+   0,
+   0.65,
+   -0.75
+  ],
   "start": {
-   "lage": "neutralmitt"
+   "kontakt": "neutralmitt",
+   "del": "flata",
+   "flytt": [
+    -0.11,
+    0.15,
+    -0.04
+   ]
   },
   "steg": [
    {
@@ -486,21 +703,32 @@
     "tid": 0.1
    },
    {
-    "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "hall": "ned"
+    "typ": "kontakt",
+    "kontakt": "neutralmitt",
+    "del": "flata",
+    "flytt": [
+     -0.13,
+     -0.04,
+     0
+    ],
+    "tid": 0.55,
+    "rikt": [
+     0,
+     0.1,
+     1
+    ],
+    "vrid": [
+     0,
+     1,
+     0
+    ]
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ],
-  "variant": {
-   "regel": "tydlig-3d",
-   "varfor": "Enda varianten som motorn kan visa utan lucka; de andra saknar stöd i motorn än.",
-   "granskad": false
-  }
+  "hander": "båda"
  },
  "lätt": {
   "ord": "lätt",
@@ -513,20 +741,31 @@
    ]
   },
   "munKalla": "auto",
-  "form": "flat",
-  "rikt": "fram",
-  "vrid": "upp",
-  "V": {
-   "form": "flat",
-   "rikt": "fram",
-   "vrid": "upp",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
+  "variant": {
+   "regel": "vanligast",
+   "varfor": "Av varianterna som motorn kan visa och som klarar kontrollen för alla tecknare valdes den med lägst lexikonnummer.",
+   "granskad": false
   },
+  "bekvam": 0.25,
+  "form": "flat",
+  "rikt": [
+   -0.35,
+   0.15,
+   0.92
+  ],
+  "vrid": [
+   0,
+   1,
+   0
+  ],
   "start": {
-   "lage": "neutralmitt"
+   "kontakt": "neutralmitt",
+   "del": "flata",
+   "flytt": [
+    -0.18,
+    0.02,
+    -0.01
+   ]
   },
   "steg": [
    {
@@ -534,27 +773,29 @@
     "tid": 0.1
    },
    {
-    "typ": "upprepa",
-    "n": 2,
-    "steg": [
-     {
-      "typ": "för",
-      "langd": 0.12,
-      "tid": 0.3,
-      "hall": "upp"
-     }
-    ]
+    "typ": "för",
+    "hall": "upp",
+    "langd": 0.09,
+    "tid": 0.2
+   },
+   {
+    "typ": "för",
+    "hall": "ned",
+    "langd": 0.06,
+    "tid": 0.18
+   },
+   {
+    "typ": "för",
+    "hall": "upp",
+    "langd": 0.06,
+    "tid": 0.18
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ],
-  "variant": {
-   "regel": "vanligast",
-   "varfor": "Av varianterna som motorn kan visa och som klarar kontrollen för alla tecknare valdes den med lägst lexikonnummer.",
-   "granskad": false
-  }
+  "hander": "båda"
  },
  "sur": {
   "ord": "sur",
@@ -566,12 +807,31 @@
    ]
   },
   "munKalla": "auto",
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Enda varianten som motorn kan visa utan lucka; de andra saknar stöd i motorn än.",
+   "granskad": false
+  },
+  "bekvam": 0.25,
   "form": "matt",
-  "rikt": "vänster",
-  "vrid": "in",
+  "rikt": [
+   0.85,
+   0.5,
+   0
+  ],
+  "vrid": [
+   0,
+   0,
+   -1
+  ],
   "start": {
    "kontakt": "haka",
-   "lyft": 0.04
+   "del": "grepp",
+   "flytt": [
+    0,
+    -0.005,
+    0.012
+   ]
   },
   "steg": [
    {
@@ -579,21 +839,25 @@
     "tid": 0.1
    },
    {
+    "typ": "håll",
+    "tid": 0.12
+   },
+   {
     "typ": "för",
+    "hall": [
+     "ned",
+     "ned",
+     "ned",
+     "fram"
+    ],
     "langd": 0.06,
-    "tid": 0.3,
-    "hall": "ned"
+    "tid": 0.3
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ],
-  "variant": {
-   "regel": "tydlig-3d",
-   "varfor": "Enda varianten som motorn kan visa utan lucka; de andra saknar stöd i motorn än.",
-   "granskad": false
-  }
+  ]
  },
  "söt": {
   "ord": "söt",
@@ -606,12 +870,31 @@
    ]
   },
   "munKalla": "auto",
+  "variant": {
+   "regel": "vanligast",
+   "varfor": "Av varianterna som motorn kan visa och som klarar kontrollen för alla tecknare valdes den med lägst lexikonnummer.",
+   "granskad": false
+  },
+  "bekvam": 0.25,
   "form": "pek",
-  "rikt": "upp",
-  "vrid": "vänster",
+  "rikt": [
+   0.25,
+   0.96,
+   0
+  ],
+  "vrid": [
+   0.9,
+   -0.25,
+   -0.3
+  ],
   "start": {
    "kontakt": "haka",
-   "lyft": 0.04
+   "del": "pektopp",
+   "flytt": [
+    0,
+    0.012,
+    0.012
+   ]
   },
   "steg": [
    {
@@ -624,22 +907,29 @@
     "steg": [
      {
       "typ": "för",
-      "langd": 0.12,
-      "tid": 0.3,
-      "hall": "ned"
+      "hall": "ned",
+      "langd": 0.05,
+      "tid": 0.17
+     },
+     {
+      "typ": "för",
+      "hall": "upp",
+      "langd": 0.05,
+      "tid": 0.17
      }
     ]
    },
    {
+    "typ": "för",
+    "hall": "ned",
+    "langd": 0.05,
+    "tid": 0.17
+   },
+   {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ],
-  "variant": {
-   "regel": "vanligast",
-   "varfor": "Av varianterna som motorn kan visa och som klarar kontrollen för alla tecknare valdes den med lägst lexikonnummer.",
-   "granskad": false
-  }
+  ]
  },
  "rolig": {
   "ord": "rolig",
@@ -656,12 +946,31 @@
    ]
   },
   "munKalla": "auto",
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
+  },
+  "bekvam": 0.25,
   "form": "tum",
-  "rikt": "vänster",
-  "vrid": "ned",
+  "rikt": [
+   0.9,
+   0.25,
+   0.2
+  ],
+  "vrid": [
+   0,
+   -1,
+   0
+  ],
   "start": {
-   "kontakt": "mage",
-   "lyft": 0.04
+   "kontakt": "bröst",
+   "del": "tumtopp",
+   "flytt": [
+    0,
+    0,
+    0.05
+   ]
   },
   "steg": [
    {
@@ -673,28 +982,45 @@
     "n": 2,
     "steg": [
      {
-      "typ": "för",
-      "hall": "fram",
-      "langd": 0.04,
-      "tid": 0.15
+      "typ": "kontakt",
+      "kontakt": "bröst",
+      "tid": 0.17,
+      "del": "tumtopp",
+      "flytt": [
+       0,
+       0,
+       0.012
+      ]
      },
      {
       "typ": "kontakt",
-      "kontakt": "mage",
-      "tid": 0.15
+      "kontakt": "bröst",
+      "tid": 0.17,
+      "del": "tumtopp",
+      "flytt": [
+       0,
+       0,
+       0.05
+      ]
      }
     ]
    },
    {
+    "typ": "kontakt",
+    "kontakt": "bröst",
+    "tid": 0.17,
+    "del": "tumtopp",
+    "flytt": [
+     0,
+     0,
+     0.012
+    ]
+   },
+   {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
-  ],
-  "variant": {
-   "regel": "tydlig-3d",
-   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
-   "granskad": false
-  }
+  ]
  },
  "tråkig": {
   "ord": "tråkig",
@@ -707,20 +1033,31 @@
    ]
   },
   "munKalla": "auto",
-  "form": "tum",
-  "rikt": "vänster",
-  "vrid": "in",
-  "V": {
-   "form": "tum",
-   "rikt": "vänster",
-   "vrid": "in",
-   "start": {
-    "lage": "neutralmitt"
-   },
-   "steg": []
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
+   "granskad": false
   },
+  "bekvam": 0.25,
+  "form": "tum",
+  "rikt": [
+   0.75,
+   0.35,
+   0.45
+  ],
+  "vrid": [
+   0,
+   0,
+   -1
+  ],
   "start": {
-   "kontakt": "andra"
+   "kontakt": "bröstsida",
+   "del": "flata",
+   "flytt": [
+    -0.01,
+    0.06,
+    0.035
+   ]
   },
   "steg": [
    {
@@ -728,20 +1065,20 @@
     "tid": 0.1
    },
    {
+    "typ": "håll",
+    "tid": 0.05
+   },
+   {
     "typ": "för",
-    "langd": 0.12,
-    "tid": 0.3,
-    "hall": "ned"
+    "hall": "ned",
+    "langd": 0.19,
+    "tid": 0.8
    },
    {
     "typ": "håll",
-    "tid": 0.1
+    "tid": 0.12
    }
   ],
-  "variant": {
-   "regel": "tydlig-3d",
-   "varfor": "Första varianten i lexikonets ordning som motorn visar utan fel i kontrollerna.",
-   "granskad": false
-  }
+  "hander": "båda"
  }
 }

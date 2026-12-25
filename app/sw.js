@@ -6,6 +6,7 @@ const FILER = [
   './',
   './index.html',
   './spel.js',
+  './omrostning.js',
   './sorter.js',
   './vadsager.js',
   './pussla.js',

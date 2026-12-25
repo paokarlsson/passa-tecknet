@@ -131,7 +131,7 @@ export const HANDFORM = {
   // Dubbelkroken (U+10C93D, B31): pek- och långfinger i krok och lite isär, ring- och lillfinger knutna, tummen som i V
   dubbelkrok: { f: [sp(F.krok, 9), sp(F.krok, -7), F.knuten, F.knuten], t: [47, 55, 47, 54] },
   // Stora nyphanden (932, B31): pekfingret och tummen bildar en stor öppen nyp med glipa, rundare än nyp, de andra knutna
-  storNyp: { f: [[34, 44, 22, 0], F.knuten, F.knuten, F.knuten], t: [46, 58, 8, 12] },
+  storNyp: { f: [[34, 44, 22, 0], [16, 18, 10, 0], sp([12, 14, 8, 0], -8), sp([8, 12, 8, 0], -17)], t: [46, 58, 8, 12] },
   // 4-handen (9AA, B31): fyra raka fingrar som spretar lite, tummen inböjd mot handflatan
   fyra: { f: [sp(F.rak, 8), sp(F.rak, 2), sp(F.rak, -6), sp(F.rak, -14)], t: [60, 40, 20, 20] },
   // Långfingret (U+10C92C, B32): långfingret rakt, de andra knutna, tummen som i pek

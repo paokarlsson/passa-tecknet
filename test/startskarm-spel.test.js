@@ -70,7 +70,7 @@ test('K-0115: vid laddning är formuläret dolt och korten syns', async (t) => {
   await sida.goto(bas + '/app/index.html');
   await sida.waitForSelector('#lage-spel:visible');
   for (const sel of ['#lage-spel', '#om-lank', '.lageskort.plugg']) assert.ok(await sida.isVisible(sel), `${sel} ska synas`);
-  for (const sel of ['#spelare-rubrik', '#sort', '#starta', '#namnlista', '.ingress']) assert.ok(await sida.isHidden(sel), `${sel} ska vara dolt`);
+  for (const sel of ['#spelare-rubrik', '#sort', '#starta', '#namnlista', '#ingress-bomb']) assert.ok(await sida.isHidden(sel), `${sel} ska vara dolt`);
   assert.strictEqual(await sida.getAttribute('#spelinstallning', 'hidden') !== null, true);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
@@ -98,7 +98,7 @@ test('K-0115: Passa tecknet visar formuläret och ger rubriken fokus', async (t)
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta:visible');
-  for (const sel of ['#spelare-rubrik', '#sort', '#starta', '#tillbaka-start', '.ingress']) assert.ok(await sida.isVisible(sel), `${sel} ska synas`);
+  for (const sel of ['#spelare-rubrik', '#sort', '#starta', '#tillbaka-start', '#ingress-bomb']) assert.ok(await sida.isVisible(sel), `${sel} ska synas`);
   for (const sel of ['#lage-spel', '.lageskort.plugg']) assert.ok(await sida.isHidden(sel), `${sel} ska vara dolt`);
   assert.strictEqual(await fokus(sida), 'spelare-rubrik');
   assert.deepStrictEqual(sida.konsolfel, []);
