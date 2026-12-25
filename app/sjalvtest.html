@@ -29,6 +29,11 @@
 <main id="sjalvtest">
   <header class="titelblock"><h1>Självtest</h1></header>
   <p><a class="tillbaka" href="./">Tillbaka till spelet</a></p>
+  <div id="laddar" class="laddar" role="status">
+    <span class="laddbollar" aria-hidden="true"><span></span><span></span><span></span></span>
+    <p>Hämtar tecknen …</p>
+    <p class="hint laddhint">Första gången tar det lite längre.</p>
+  </div>
   <p id="laddfel" role="alert" hidden>Tecknen gick inte att läsa in. Ladda om sidan.</p>
 
   <section id="start" class="kort" aria-labelledby="start-rubrik" hidden>
@@ -66,7 +71,8 @@
   </nav>
 </footer>
 <script src="./larlogg.js"></script>
-<script type="module">
+<script src="./laddning.js"></script>
+<script type="module" onerror="Laddning.fel()">
 import { TeckenScen } from '../motor/render3d.js';
 import { Tecken, Kontroll, laddaRecept } from '../motor/index.js';
 
@@ -84,7 +90,7 @@ const datum = (ms) => new Date(ms).toLocaleDateString('sv-SE', { weekday: 'long'
     const niva = new Set(omfang.nivaer.filter((n) => n.niva <= 3).flatMap((n) => n.kategorier || []));
     latta = omfang.kategorier.filter((k) => niva.has(k.id)).flatMap((k) => k.tecken).filter((id) => recept[id]);
     if (latta.length < L.ANTAL) latta = Object.keys(recept);
-  } catch (e) { $('laddfel').hidden = false; return; }
+  } catch (e) { window.Laddning.fel(); return; }
 
   // --- Figuren spelar tecknet en gång och står sedan still. ---
   const duk = $('test-duk');
@@ -173,6 +179,7 @@ const datum = (ms) => new Date(ms).toLocaleDateString('sv-SE', { weekday: 'long'
   });
   $('kunde').addEventListener('click', () => svara(true));
   $('kunde-inte').addEventListener('click', () => svara(false));
+  window.Laddning.klar();
   visaStart(false);
   document.body.dataset.klar = 'ja';
 })();

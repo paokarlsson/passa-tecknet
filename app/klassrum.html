@@ -33,6 +33,11 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
     <h1>Klassrum</h1>
   </header>
   <p class="ingress" id="ingress">Visa tecknen stort på en storskärm. Välj ämnen och bläddra med knapparna, piltangenterna eller mellanslag.</p>
+  <div id="laddar" class="laddar" role="status">
+    <span class="laddbollar" aria-hidden="true"><span></span><span></span><span></span></span>
+    <p>Hämtar tecknen …</p>
+    <p class="hint laddhint">Första gången tar det lite längre.</p>
+  </div>
   <p id="laddfel" role="alert" hidden>Tecknen gick inte att läsa in. Ladda om sidan.</p>
   <form id="kategoriform" onsubmit="return false">
     <fieldset id="kategorier">
@@ -66,7 +71,8 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
   </nav>
 </footer>
 <script src="./klassrum.js"></script>
-<script type="module">
+<script src="./laddning.js"></script>
+<script type="module" onerror="Laddning.fel()">
 // P5: tecknen visas med samma 3D-motor (TeckenScen) som övriga vyer. Bara granskade tecken visas,
 // så sidan har inget utkastmärke (se Klassrum.farVisas).
 import { TeckenScen } from '../motor/render3d.js';
@@ -97,7 +103,8 @@ import { Tecken, Kontroll } from '../motor/index.js';
       const fran = K.paramTillKat(location.search).filter((k) => kategorier.some((x) => x.id === k));
       for (const id of (fran.length ? fran : kategorier.map((k) => k.id))) valda.add(id);
       await laddare.laddaValda([...valda]);
-    } catch (e) { $('laddfel').hidden = false; return; }
+    } catch (e) { window.Laddning.fel(); return; }
+    window.Laddning.klar();
 
     // --- Figuren. Utan WebGL visas en text i stället. ---
     const duk = $('klassrum-duk');

@@ -192,7 +192,7 @@ test('N1: tycktill.html (formuläret Tyck till) klarar axe', async (t) => {
 const OVRIGA = [
   { namn: 'om', url: '/app/om.html', vanta: '#om' },
   { namn: 'svarast', url: '/app/svarast.html', vanta: '#svarast' },
-  { namn: 'personer', url: '/app/personer.html', vanta: '#personlista li, #personfel:not([hidden])' },
+  { namn: 'personer', url: '/app/personer.html', vanta: '#personlista li, #laddfel:not([hidden])' },
   { namn: 'sjalvtest', url: '/app/sjalvtest.html', vanta: '#start:not([hidden])' },
 ];
 

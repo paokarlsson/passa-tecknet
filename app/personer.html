@@ -19,7 +19,7 @@
 /* Figurens duk har situationens ljusa bakgrund i båda färglägena, som i Pluggkort. */
 .personfigur{display:block;width:100%;aspect-ratio:1/1;border:var(--linje);border-radius:var(--rund);box-sizing:border-box;margin-bottom:var(--s-2)}
 .personfigur[hidden]{display:none}
-#personfel[hidden]{display:none}
+#laddfel[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -28,7 +28,12 @@
     <h1>Möt tecknarna</h1>
   </header>
   <p class="ingress">Tio personer tecknar i spelet och i Pluggkort. Här kan du lära känna dem. Tecknen de visar är ogranskade utkast.</p>
-  <p class="hint" id="personfel" role="status" hidden>Tecknarna kunde inte läsas in.</p>
+  <div id="laddar" class="laddar" role="status">
+    <span class="laddbollar" aria-hidden="true"><span></span><span></span><span></span></span>
+    <p>Hämtar tecknarna …</p>
+    <p class="hint laddhint">Första gången tar det lite längre.</p>
+  </div>
+  <p class="hint" id="laddfel" role="status" hidden>Tecknarna kunde inte läsas in.</p>
   <ul id="personlista" aria-label="Tecknarna"></ul>
 </main>
 <footer class="sidfot">
@@ -38,7 +43,8 @@
     <a href="./plugg.html">Pluggkort</a>
   </nav>
 </footer>
-<script type="module">
+<script src="./laddning.js"></script>
+<script type="module" onerror="Laddning.fel()">
 // K8: personlistan kommer från motor/personer.js, inget namn står i sidan.
 // Figuren ritas med samma TeckenScen som Pluggkort, i personens standardsituation.
 import { TeckenScen } from '../motor/render3d.js';
@@ -80,13 +86,20 @@ function ritaFigur(duk, namn) {
 }
 
 if (!Pers || !Pers.NAMN || !Pers.person) {
-  document.getElementById('personfel').hidden = false;
+  window.Laddning.fel();
 } else {
+  const figurer = [];
   for (const namn of Pers.NAMN) {
     const info = Pers.person(namn);
     if (!info) continue;
     const { li, duk } = personkort(info);
     lista.append(li);
+    figurer.push([duk, namn]);
+  }
+  window.Laddning.klar();
+  // Texten visas direkt. Figurerna ritas en i taget, så att sidan går att läsa och rulla under tiden.
+  for (const [duk, namn] of figurer) {
+    await new Promise((klar) => setTimeout(klar, 0));
     ritaFigur(duk, namn);
   }
 }
