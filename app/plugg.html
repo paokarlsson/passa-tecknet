@@ -12,28 +12,35 @@
 <style>
 fieldset{border:0;margin:0;padding:0}
 legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
-.amneskort{padding:var(--s-3) var(--s-4)}
-.chips{display:flex;flex-wrap:wrap;gap:var(--s-1);margin:var(--s-1) 0 0 calc(1.4rem + var(--s-2));padding:0}
-.chip{padding:.1rem .6rem;border-radius:999px;border:2px solid var(--black);color:var(--black);font-size:var(--t-1);font-weight:700}
-.chip.sitter{background:var(--mint)}
-.chip.patur{background:var(--sol)}
-.chip.nya{background:var(--lila)}
+/* U16: ämnena är täta rader i ett enda kort: kryssruta, namn, hur många man kan och en stapel. */
+#amneslista{padding:var(--s-1) var(--s-3);margin:0}
+.amnesrad{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--s-3);row-gap:3px;align-items:center;min-height:48px;padding:5px 0;cursor:pointer}
+.amnesrad + .amnesrad{border-top:2px solid var(--yta-2)}
+.amnesrad input{width:1.5rem;height:1.5rem;margin:0;grid-row:1/3}
+.amnesnamn{line-height:1.2}
+.amneskan{font-size:var(--t-1);line-height:1.2;color:var(--text-2);white-space:nowrap}
+.amnesrad .forlopp{grid-column:2/4;height:.5rem}
+#kategoriform>details{margin:var(--s-2) 0 0}
+#kategoriform summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+#kategoriform summary::before{content:"▸";margin-right:var(--s-2)}
+#kategoriform details[open]>summary::before{content:"▾"}
 input[type=checkbox]{accent-color:var(--lila)}
-#startvy{padding:var(--s-2) 0 var(--s-3)}
+/* U16: knappen ligger fast i nederkanten medan ämnena rullar. På en mycket låg skärm (stor zoom) skulle den
+   täcka för mycket, så där ligger den sist i stället. scroll-padding: det som har fokus hamnar inte bakom den. */
+#startvy{position:sticky;bottom:0;z-index:3;margin:var(--s-3) calc(-1 * var(--s-4)) 0;padding:var(--s-2) var(--s-4) var(--s-3);background:var(--yta);border-top:var(--linje)}
 #startvy[hidden]{display:none}
-#startvy .hint{margin-top:var(--s-1)}
+html{scroll-padding-bottom:8.5rem}
+@media (max-height:26rem){#startvy{position:static}html{scroll-padding-bottom:0}}
+#startvy .hint{margin:var(--s-2) 0 0;text-align:center}
 #startvy #borja{width:100%}
 /* Kortets översta rad: vilket kort det är, utkastmärket och krysset som slutar plugga. */
 .korthuvud{display:flex;align-items:center;gap:var(--s-2)}
 .korthuvud #kortnr{margin:0}
 #avbryt{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;margin-left:auto;padding:0;border:var(--linje);border-radius:50%;background:var(--kort);color:var(--text);--kontur:var(--text);font-size:1.5rem;line-height:1;cursor:pointer}
 #avbryt svg{width:22px;height:22px}
-.katrad label{display:flex;gap:var(--s-2);align-items:center;min-height:44px;cursor:pointer}
-.katrad input{width:1.4rem;height:1.4rem;flex:0 0 auto}
-.katrad details{margin:0 0 0 calc(1.4rem + var(--s-2));font-size:var(--t-1);color:var(--text-2)}
-.katrad summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
-.katrad ul{margin:0;padding:0;list-style:none}
-.katrad li{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-2);align-items:center;margin:var(--s-1) 0}
+#teckenlistor details{margin-left:var(--s-3)}
+#teckenlistor ul{margin:0;padding:0 0 0 var(--s-3);list-style:none}
+#teckenlistor li{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-2);align-items:center;margin:var(--s-1) 0}
 #borja:disabled{opacity:.55;cursor:not-allowed}
 #ovning{margin-top:var(--s-4)}
 /* R8: under en omgång är ämneslistan dold och övningskortet är en egen vy. */
@@ -47,7 +54,7 @@ main.ovar .tillbakapil{display:none}
 main.ovar~.sidfot{display:none}
 main.ovar{padding-top:var(--s-3);padding-bottom:var(--s-3)}
 /* Räknaren hör till ämneslistan och visas inte under en omgång. */
-main.ovar #sitter-raknare{display:none}
+main.ovar #kan-raknare{display:none}
 main.ovar .kort{padding-top:var(--s-3);padding-bottom:var(--s-3);margin-bottom:var(--s-2)}
 main.ovar .tecknamn{font-size:var(--t-3);margin:var(--s-2) 0 var(--s-1)}
 #kortinfo:empty{display:none}
@@ -123,7 +130,14 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 #feedbackDialog .knapprad{grid-template-columns:1fr 1fr}
 #feedback-stang{grid-column:1/-1}
 /* J3: räknaren överst. */
-#sitter-raknare{font-weight:700;font-size:var(--t-2);margin:0 0 var(--s-2)}
+#kan-raknare{font-weight:700;font-size:var(--t-3);line-height:1.25;text-align:center;margin:0 0 var(--s-2)}
+#ingress{margin:0 0 var(--s-3);text-align:center;font-size:var(--t-1);line-height:1.4}
+/* U16: utan emblem får fler ämnen plats ovanför knappen. Rubriken står bredvid tillbakapilen, med plats för den på båda sidor. */
+#plugg .emblem{display:none}
+#plugg:not(.ovar) .titelblock{min-height:52px;display:flex;align-items:center;justify-content:center;margin-bottom:var(--s-2);padding:0 56px}
+/* Stor text på smal skärm: rubriken står under pilen, och antalet under ämnets namn. */
+@media (max-width:18rem){#plugg:not(.ovar) .titelblock{padding:56px 0 0}#plugg h1{font-size:1.7rem}.amnesrad{grid-template-columns:auto 1fr}.amnesrad input{grid-row:1/4}.amneskan,.amnesrad .forlopp{grid-column:2}}
+#kategorier{margin:0}
 </style>
 </head>
 <body>
@@ -137,24 +151,27 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
     </svg>
     <h1>Pluggkort</h1>
   </header>
-  <!-- J3: räknaren för tecken som sitter (låda 2+). Uppdateras efter varje svar. -->
-  <p id="sitter-raknare" role="status" aria-live="polite"></p>
-  <p class="ingress" id="ingress">Plugga tecken på egen hand. Välj ämnen, se hur många tecken som sitter, är på tur och är nya, och öva 20 kort i taget.</p>
+  <!-- J3, U17: ett tal och en definition. Man kan ett tecken när grundkortet är i låda 2 eller högre. Uppdateras efter varje svar. -->
+  <p id="kan-raknare" role="status" aria-live="polite"></p>
+  <p class="ingress" id="ingress">Du kan ett tecken när du har valt rätt ord till det två gånger i rad. Kort du missar kommer snart igen. Kort du kan kommer allt mer sällan.</p>
   <p id="laddfel" role="alert" hidden>Tecknen gick inte att läsa in. Ladda om sidan.</p>
   <form id="kategoriform" onsubmit="return false">
-    <fieldset id="kategorier" aria-describedby="amnen-hint">
-      <legend>Ämnen</legend>
-      <p class="hint" id="amnen-hint">Välj vilka ämnen du vill plugga.</p>
+    <fieldset id="kategorier">
+      <legend>Välj ämnen</legend>
+      <div class="kort" id="amneslista"></div>
     </fieldset>
-    <p class="hint" id="summa" role="status"></p>
     <!-- L8: inställningar som sparas med app/installningar.js (samma som i spelet). -->
-    <fieldset id="installningar">
-      <legend>Inställningar</legend>
+    <details id="installningar">
+      <summary>Inställningar</summary>
       <label class="kryss" for="vansterhant"><input type="checkbox" id="vansterhant"> Vänsterhänt</label>
       <label for="fartreglage">Fart <output id="fart-varde" for="fartreglage">100 %</output></label>
       <input type="range" id="fartreglage" min="0.5" max="1.5" step="0.25" value="1" aria-describedby="fart-hint">
       <p class="hint" id="fart-hint">Lägre fart visar tecknen långsammare.</p>
-    </fieldset>
+    </details>
+    <!-- F4: alla tecken i varje ämne, med utkastmärke och länk till lexikonet. -->
+    <details id="teckenlistor">
+      <summary>Alla tecken, ämne för ämne</summary>
+    </details>
   </form>
   <div id="startvy">
     <button type="button" class="stor" id="borja" disabled aria-describedby="borja-hint">Starta omgång</button>
@@ -601,31 +618,43 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     function laddaMer() {
       if (!aktiva().some((k) => !pl.laddad(k))) return Promise.resolve();
       return pl.laddaAktiva().then(() => { receptKat = P.receptMedKategori(recept, omfang); visa(); }, () => {
-        $('summa').textContent = 'Ämnet gick inte att hämta. Försök igen.';
+        $('borja-hint').textContent = 'Ämnet gick inte att hämta. Försök igen.';
       });
     }
 
-    const falt = $('kategorier');
+    const falt = $('amneslista');
     const rader = {};
     const aktiva = () => kategorier.filter((k) => valda.has(k));
-    /** J3: texten i räknaren, till exempel '12 tecken sitter'. */
-    const sitterText = (n) => `${n} tecken sitter`;
-    function visaSitter() {
-      $('sitter-raknare').textContent = sitterText(P.antalSomSitter(sparat.lador, tecken));
+    /** J3, U17: texten i räknaren, till exempel 'Du kan 12 av 215 tecken'. */
+    const kanText = (n, av) => `Du kan ${n} av ${av} tecken`;
+    function visaKan() {
+      $('kan-raknare').textContent = kanText(P.antalKan(sparat.lador, tecken), tecken.length);
     }
     for (const kat of kategorier) {
-      // R8: varje ämne är ett vitt kort med kontur och tre chips (sitter, på tur, nya).
-      const rad = document.createElement('div');
-      rad.className = 'kort katrad amneskort';
-      const lab = document.createElement('label');
+      // U16: en rad per ämne. Hela raden går att trycka på.
+      const rad = document.createElement('label');
+      rad.className = 'amnesrad';
       const box = document.createElement('input');
       box.type = 'checkbox'; box.name = 'kategori'; box.value = kat; box.checked = valda.has(kat);
+      box.id = 'amne-' + kat;
       const text = document.createElement('span');
-      lab.append(box, text);
+      text.className = 'amnesnamn'; text.id = 'amnesnamn-' + kat;
+      text.textContent = namn[kat] || kat;
+      const kan = document.createElement('span');
+      kan.className = 'amneskan'; kan.id = 'amneskan-' + kat;
+      const stapel = document.createElement('span');
+      stapel.className = 'forlopp'; stapel.setAttribute('aria-hidden', 'true');
+      stapel.append(document.createElement('span'));
+      // Skärmläsaren säger ämnet som namn och 'Kan 3 av 24' som beskrivning.
+      box.setAttribute('aria-labelledby', text.id);
+      box.setAttribute('aria-describedby', kan.id);
+      rad.append(box, text, kan, stapel);
+      falt.append(rad);
+      rader[kat] = { kan, stapel };
       // F4: varje tecken som är utkast får märket och lexikonlänken.
       const det = document.createElement('details');
       const sum = document.createElement('summary');
-      sum.textContent = 'Visa tecknen';
+      sum.textContent = namn[kat] || kat;
       const lista = document.createElement('ul');
       // L6: listan fylls när receptfilen finns: direkt för laddade ämnen, annars när detaljerna öppnas.
       const fyllLista = () => {
@@ -656,14 +685,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
         pl.laddare.laddaKategori(kat).then(() => { receptKat = P.receptMedKategori(recept, omfang); fyllLista(); }, () => {});
       });
       det.append(sum, lista);
-      const chips = document.createElement('p');
-      chips.className = 'chips';
-      chips.id = 'chips-' + kat;
-      box.setAttribute('aria-describedby', chips.id);
-      rad.append(lab, chips, det);
-      falt.append(rad);
-      text.textContent = namn[kat] || kat;
-      rader[kat] = chips;
+      $('teckenlistor').append(det);
       box.addEventListener('change', () => {
         if (box.checked) valda.add(kat); else valda.delete(kat);
         sparat.valda = kategorier.filter((k) => valda.has(k));
@@ -674,24 +696,13 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     }
 
     function visa() {
-      visaSitter();
-      const r = P.raknaPerKategori(tecken, sparat.lador, Date.now());
-      let paTur = 0, nya = 0;
+      visaKan();
+      const r = P.raknaPerKategori(tecken, sparat.lador);
       for (const kat of kategorier) {
-        r[kat] = r[kat] || { sitter: 0, paTur: 0, nya: 0 };
-        const chips = rader[kat];
-        chips.textContent = '';
-        for (const c of P.kategoriChips(r[kat])) {
-          const el = document.createElement('span');
-          el.className = 'chip ' + c.klass;
-          el.textContent = c.text;
-          chips.append(el, ' ');
-        }
-        if (valda.has(kat)) { paTur += r[kat].paTur; nya += r[kat].nya; }
+        const { kan, antal } = r[kat];
+        rader[kat].kan.textContent = `Kan ${kan} av ${antal}`;
+        rader[kat].stapel.style.setProperty('--andel', String(kan / antal));
       }
-      $('summa').textContent = aktiva().length
-        ? `Valt: ${paTur} på tur och ${nya} nya.`
-        : 'Kryssa i minst ett ämne.';
       visaStart();
     }
 
@@ -726,14 +737,9 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
         return;
       }
       knapp.disabled = false;
-      const n = paTurNu(Date.now()).length;
-      if (n) {
-        knapp.textContent = 'Starta omgång';
-        hint.textContent = `${n} kort på tur. En omgång är högst ${P.OMGANG} kort.`;
-      } else {
-        knapp.textContent = 'Öva ändå';
-        hint.textContent = 'Inget på tur – öva de svagaste';
-      }
+      const kort = paTurNu(Date.now());
+      knapp.textContent = kort.length ? 'Starta omgång' : 'Öva ändå';
+      hint.textContent = P.omgangText(kort);
     }
 
     /** Fyller kön: först korten på tur, annars de svagaste (Öva ändå). */
@@ -877,7 +883,9 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       visaRutnat(null);
       visaVy('startvy');
       visa();
-      $('borja').focus();
+      // U16: överst syns hur många tecken man kan. Knappen ligger fast i nederkanten och syns ändå.
+      window.scrollTo(0, 0);
+      $('borja').focus({ preventScroll: getComputedStyle($('startvy')).position === 'sticky' });
     }
 
     /** Kortet i lådschemat för aktuellt tecken och riktning (egen låda per riktning, I2). */
@@ -900,7 +908,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       const nytt = K.svara(riktningsKort(), ratt, Date.now());
       sparat.lador = P.uppdateraLador(sparat.lador, nytt);
       spara(sparat);
-      visaSitter(); // J3: räknaren uppdateras efter varje svar
+      visaKan(); // J3: räknaren uppdateras efter varje svar
     }
 
     function gaVidare() {
@@ -916,7 +924,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       }
       if (!ko.length) fyllKo(ovaAnda);
       if (ko.length) visaKort();
-      else { sluta(); $('borja-hint').textContent = `Bra jobbat! Inget mer på tur just nu.`; }
+      else { sluta(); $('borja-hint').textContent = 'Bra jobbat! Inget mer att repetera just nu.'; }
     }
 
     $('borja').addEventListener('click', async () => {

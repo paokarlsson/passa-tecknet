@@ -20,7 +20,7 @@ test('L9: ett kort med ändrat recept men samma id behåller låda och nästa ti
   const kort = P.kortForTecken(tecken, sparat.lador, NU).find((k) => k.id === 'katt');
   assert.strictEqual(kort.lada, 3);
   assert.strictEqual(kort.nasta, NU + 2 * DAG);
-  assert.deepStrictEqual(P.raknaPerKategori(tecken, sparat.lador, NU), { djur: { sitter: 1, paTur: 0, nya: 2 } });
+  assert.deepStrictEqual(P.raknaPerKategori(tecken, sparat.lador), { djur: { kan: 1, antal: 3 } });
   assert.deepStrictEqual(P.kandaKort(sparat.lador, nyttRecept), [katt]);
 });
 
@@ -33,7 +33,7 @@ test('L9: kort för tecken som saknas räknas inte men överlever uppdateraLador
 
   const utanKo = { katt: GAMMALT.katt, hund: GAMMALT.hund };
   const tecken = P.teckenMedKategori(utanKo, OMFANG);
-  assert.deepStrictEqual(P.raknaPerKategori(tecken, sparat.lador, NU), { djur: { sitter: 1, paTur: 0, nya: 1 } });
+  assert.deepStrictEqual(P.raknaPerKategori(tecken, sparat.lador), { djur: { kan: 0, antal: 2 } });
   assert.deepStrictEqual(P.vilandeKort(sparat.lador, utanKo), [ko, koOT]);
   assert.deepStrictEqual(P.kandaKort(sparat.lador, tecken), [hund]);
   const kort = P.kortForTecken(tecken, sparat.lador, NU);
@@ -53,6 +53,6 @@ test('L9: kort för tecken som saknas räknas inte men överlever uppdateraLador
   const tillbaka = P.kortForTecken(medKo, sparat.lador, NU).find((k) => k.id === 'ko');
   assert.strictEqual(tillbaka.lada, 4);
   assert.strictEqual(tillbaka.nasta, NU - DAG);
-  assert.deepStrictEqual(P.raknaPerKategori(medKo, sparat.lador, NU), { djur: { sitter: 2, paTur: 1, nya: 0 } });
+  assert.deepStrictEqual(P.raknaPerKategori(medKo, sparat.lador), { djur: { kan: 1, antal: 3 } });
   assert.deepStrictEqual(P.vilandeKort(sparat.lador, medKo), []);
 });

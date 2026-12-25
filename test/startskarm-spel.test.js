@@ -135,7 +135,8 @@ test('Tillbakapilen ligger uppe till vänster i båda vyerna och leder till star
       const rubrik = await sida.locator('h1').boundingBox();
       assert.ok(ruta.x < 32 && ruta.y < 32, `${vy} ${bredd}: pilen ska ligga i vänstra hörnet (${ruta.x}, ${ruta.y})`);
       assert.ok(ruta.width >= 44 && ruta.height >= 44, `${vy} ${bredd}: pilen ska vara lätt att träffa`);
-      assert.ok(ruta.y + ruta.height <= rubrik.y, `${vy} ${bredd}: pilen ska inte täcka rubriken`);
+      // Rubriken står under pilen (spelet) eller bredvid den (Pluggkort, U16).
+      assert.ok(ruta.y + ruta.height <= rubrik.y || ruta.x + ruta.width <= rubrik.x, `${vy} ${bredd}: pilen ska inte täcka rubriken`);
       await pil.click();
       await sida.waitForSelector('#lage-spel:visible');
     }

@@ -75,8 +75,8 @@ test('samma regel som Pluggkort.paTur på det som tolkaSparat läser', () => {
 
 test('etiketten', () => {
   assert.strictEqual(P.etikett(0), '');
-  assert.strictEqual(P.etikett(1), '1 kort på tur');
-  assert.strictEqual(P.etikett(3), '3 kort på tur');
+  assert.strictEqual(P.etikett(1), '1 kort att repetera');
+  assert.strictEqual(P.etikett(3), '3 kort att repetera');
   assert.strictEqual(P.etikett(-1), '');
   assert.strictEqual(P.etikett(NaN), '');
 });

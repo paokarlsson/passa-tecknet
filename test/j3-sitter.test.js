@@ -1,4 +1,4 @@
-// J3: antalSomSitter i app/plugg.js.
+// J3: antalKan i app/plugg.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const P = require('../app/plugg.js');
@@ -10,35 +10,35 @@ const tecken = [
   { id: 'c1', kategori: 'c' },
 ];
 
-test('antalSomSitter: tom lagring ger 0', () => {
-  assert.equal(P.antalSomSitter([]), 0);
-  assert.equal(P.antalSomSitter(undefined), 0);
-  assert.equal(P.antalSomSitter({}), 0);
-  assert.equal(P.antalSomSitter(P.tolkaSparat(null).lador), 0);
+test('antalKan: tom lagring ger 0', () => {
+  assert.equal(P.antalKan([]), 0);
+  assert.equal(P.antalKan(undefined), 0);
+  assert.equal(P.antalKan({}), 0);
+  assert.equal(P.antalKan(P.tolkaSparat(null).lador), 0);
 });
 
-test('antalSomSitter räknar grundkort i låda 2 eller högre, lista eller karta', () => {
+test('antalKan räknar grundkort i låda 2 eller högre, lista eller karta', () => {
   const lador = [kort('a1', 0), kort('a2', 1), kort('a3', 2), kort('a4', 5), kort('b1|ord-tecken', 3)];
-  assert.equal(P.antalSomSitter(lador), 2);
+  assert.equal(P.antalKan(lador), 2);
   const karta = Object.fromEntries(lador.map((k) => [k.id, k]));
-  assert.equal(P.antalSomSitter(karta), 2);
+  assert.equal(P.antalKan(karta), 2);
 });
 
-test('antalSomSitter: ett tecken som sitter åt båda hållen räknas en gång', () => {
+test('antalKan: ett tecken man kan åt båda hållen räknas en gång', () => {
   const lador = [kort('a1', 2), kort('a1|ord-tecken', 3)];
-  assert.equal(P.antalSomSitter(lador), 1);
-  assert.equal(P.antalSomSitter(lador, tecken), 1);
+  assert.equal(P.antalKan(lador), 1);
+  assert.equal(P.antalKan(lador, tecken), 1);
   const karta = Object.fromEntries(lador.map((k) => [k.id, k]));
-  assert.equal(P.antalSomSitter(karta), 1);
+  assert.equal(P.antalKan(karta), 1);
   // Bara ord-tecken i låda 2+ räknas inte.
-  assert.equal(P.antalSomSitter([kort('a1', 1), kort('a1|ord-tecken', 4)]), 0);
+  assert.equal(P.antalKan([kort('a1', 1), kort('a1|ord-tecken', 4)]), 0);
   // Siffran blir aldrig större än antalet tecken.
   const alla = tecken.flatMap((t) => [kort(t.id, 3), kort(`${t.id}|ord-tecken`, 3)]);
-  assert.equal(P.antalSomSitter(alla, tecken), tecken.length);
+  assert.equal(P.antalKan(alla, tecken), tecken.length);
 });
 
-test('antalSomSitter: tecken som inte längre finns räknas inte när tecknen ges', () => {
+test('antalKan: tecken som inte längre finns räknas inte när tecknen ges', () => {
   const lador = [kort('a1', 3), kort('borta', 4), kort('borta|ord-tecken', 4)];
-  assert.equal(P.antalSomSitter(lador), 2);
-  assert.equal(P.antalSomSitter(lador, tecken), 1);
+  assert.equal(P.antalKan(lador), 2);
+  assert.equal(P.antalKan(lador, tecken), 1);
 });

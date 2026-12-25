@@ -61,7 +61,7 @@ test('Pluggkort (390x844): övningskortet är avskalat och krysset uppe till hö
   try {
     await sida.goto(bas + '/app/plugg.html');
     await sida.waitForSelector('#borja:not([disabled])', { timeout: 15000 });
-    assert.ok(await sida.isVisible('#sitter-raknare'), 'räknaren finns kvar i ämneslistan');
+    assert.ok(await sida.isVisible('#kan-raknare'), 'räknaren finns kvar i ämneslistan');
     await sida.click('#borja');
     await sida.waitForSelector('#kortvy:not([hidden])', { timeout: 5000 });
     if (!(await sida.isVisible('#prickar'))) return t.skip('WebGL saknas, figuren visas inte');
@@ -70,7 +70,7 @@ test('Pluggkort (390x844): övningskortet är avskalat och krysset uppe till hö
     for (let kort = 0; kort < 4 && sett.size < 2; kort++) {
       const rutnat = await sida.isVisible('#plugg-rutnat');
       sett.add(rutnat ? 'ord-tecken' : 'tecken-ord');
-      assert.ok(await sida.isHidden('#sitter-raknare'), 'räknaren visas inte under en omgång');
+      assert.ok(await sida.isHidden('#kan-raknare'), 'räknaren visas inte under en omgång');
       assert.ok(await sida.isVisible('#kortfraga'), 'frågan står ovanför figuren');
       assert.strictEqual(await sida.textContent('#kortinstruktion'), '', 'ingen andra fråga under figuren');
       assert.strictEqual(await sida.locator('#kortvy a').count(), 0, 'ingen lexikonlänk i kortet');

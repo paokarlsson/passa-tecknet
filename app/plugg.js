@@ -4,14 +4,11 @@
  *
  * teckenMedKategori(recept, omfang) -> [{ id, kategori }] för varje tecken i data/tecken.json.
  *     Kategorin hämtas ur data/omfang.json (kategorier[].tecken). Tecken utan kategori får 'ovrigt'.
- * raknaPerKategori(tecken, lador, nu) -> { kategori: { sitter, paTur, nya } }
+ * raknaPerKategori(tecken, lador) -> { kategori: { kan, antal } } (U17)
  *     tecken: [{ id, kategori }]. lador: korten från lådschemat (app/kort.js), som lista
  *     [{ id, lada, nasta }] eller som karta { id: kort }.
- *     nya   = tecken utan kort i lådorna,
- *     paTur = tecken vars kort är på tur enligt Pluggkort.paTur (nasta <= nu),
- *     sitter = tecken som har ett kort i lådorna men inte är på tur.
- * kategoriEtikett(namn, r) -> 'Namn – X sitter, Y på tur, Z nya'
- * kategoriChips(r) -> [{ klass, antal, text }] sitter, på tur, nya (R8)
+ *     kan = tecken man kan, med samma definition som antalKan. Summan av kan är alltså antalKan.
+ * omgangText(kort) -> 'Omgången har 20 kort: 7 att repetera och 13 nya.' (U17)
  * kortRaknare(svarade, kvar) -> 'Kort 1 av N' (R8)
  * tolkaSparat(text) / sparatTillText(sparat) -> läser och skriver det som sparas under NYCKEL.
  *
@@ -28,7 +25,7 @@
  *
  * Ny version av datat (L9): lådorna knyts bara till tecken-id, inte till receptet. Ett kort
  * vars id finns kvar behåller låda och nästa tid även om receptet ändrats. Ett kort vars tecken
- * saknas räknas inte (sitter, på tur, nya, övningen) men tolkaSparat, uppdateraLador och
+ * saknas räknas inte (varken i det man kan eller i övningen) men tolkaSparat, uppdateraLador och
  * sparatTillText behåller det, så att det kommer tillbaka med samma låda om tecknet återkommer.
  * kandaKort(lador, tecken) / vilandeKort(lador, tecken) -> korten vars tecken finns / saknas.
  *     tecken: [{ id }], id-lista eller receptkarta. 'id|ord-tecken' hör till tecknet id.
@@ -41,9 +38,9 @@
  *     receptkartan ur data/tecken.json, som då först görs om med teckenMedKategori.
  *     Tomma ämnen tas inte med.
  *
- * Tecken som sitter (J3):
- * antalSomSitter(lador, tecken?) -> antal tecken vars grundkort (nyckel id) ligger i låda 2
- *     eller högre; 'id|ord-tecken' räknas inte, så varje tecken räknas en gång. Med tecken
+ * Tecken man kan (J3, U17). Det här är appens enda definition:
+ * antalKan(lador, tecken?) -> antal tecken vars grundkort (nyckel id) ligger i låda 2
+ *     eller högre, alltså där man har valt rätt ord minst två gånger i rad; 'id|ord-tecken' räknas inte, så varje tecken räknas en gång. Med tecken
  *     räknas bara kort vars tecken finns kvar (kandaKort).
  *
  * Alla ämnen och alla tecken är öppna från början. Nivån styr bara ordningen på nya kort:
@@ -68,7 +65,7 @@
  *
  * Kortsorter (I10): bara tecken-ord (fyra ordalternativ) och ord-tecken (Tecken A–D).
  * Teckna själv (I3) är borttaget. Gamla sparade nycklar 'id|teckna' ignoreras: tolkaSparat
- * tar bort dem utan fel, så att de inte räknas i sitter, på tur, nya eller nivån.
+ * tar bort dem utan fel, så att de inte räknas någonstans.
  * kortNyckel(id, riktning) -> 'id' (tecken-ord) eller 'id|ord-tecken' (egen låda).
  * tolkaKortnyckel(n) -> { id, riktning }; för den gamla 'id|teckna' { id, riktning: null, ignorera: true }.
  * arIgnoreradNyckel(n) -> true för gamla 'id|teckna'-nycklar.
@@ -153,23 +150,27 @@
     return ut;
   }
 
-  function raknaPerKategori(tecken, lador, nu) {
+  function raknaPerKategori(tecken, lador) {
     const kort = kortKarta(lador);
     const ut = {};
     for (const t of tecken || []) {
       if (!t || typeof t.id !== 'string') continue;
       const kat = t.kategori || OVRIGT;
-      const r = ut[kat] || (ut[kat] = { sitter: 0, paTur: 0, nya: 0 });
-      const k = kort[t.id];
-      if (!k) r.nya++;
-      else if (Pluggkort.paTur([k], nu).length) r.paTur++;
-      else r.sitter++;
+      const r = ut[kat] || (ut[kat] = { kan: 0, antal: 0 });
+      r.antal++;
+      if (kanKort(kort[t.id])) r.kan++;
     }
     return ut;
   }
 
-  function kategoriEtikett(namn, r) {
-    return `${namn} – ${r.sitter} sitter, ${r.paTur} på tur, ${r.nya} nya`;
+  /** Texten vid startknappen: vad omgången innehåller. Tom lista = inget att repetera och inget nytt. */
+  function omgangText(kort) {
+    const alla = (kort || []).length;
+    if (!alla) return 'Inget att repetera just nu. Du får de tecken du kan sämst.';
+    const nya = kort.filter((k) => k.ny).length;
+    const rep = alla - nya;
+    const delar = !rep ? (nya === 1 ? 'nytt' : 'alla nya') : !nya ? 'alla att repetera' : `${rep} att repetera och ${nya} ${nya === 1 ? 'nytt' : 'nya'}`;
+    return `Omgången har ${alla} kort${rep && nya ? ': ' : ', '}${delar}.`;
   }
 
   /** Läser det sparade valet. Trasig eller saknad data ger ett tomt val. */
@@ -215,16 +216,6 @@
       .slice(0, Math.max(0, n));
   }
 
-  /** R8: chipsen på ämneskortet: sitter (mint), på tur (sol) och nya (lila). Texten läses av skärmläsare. */
-  function kategoriChips(r) {
-    const v = r || {};
-    return [
-      { klass: 'sitter', antal: v.sitter || 0, text: `${v.sitter || 0} sitter` },
-      { klass: 'patur', antal: v.paTur || 0, text: `${v.paTur || 0} på tur` },
-      { klass: 'nya', antal: v.nya || 0, text: `${v.nya || 0} nya` },
-    ];
-  }
-
   /** R8: 'Kort 1 av N' inom omgången (högst OMGANG kort mellan pauserna).
    *  svarade: kort som redan är besvarade, kvar: kort kvar i kön inklusive det aktuella. */
   function kortRaknare(svarade, kvar) {
@@ -264,23 +255,23 @@
     return (lador || []).filter((k) => k && typeof k.id === 'string' && !idn.has(tolkaKortnyckel(k.id).id));
   }
 
-  // --- J3: tecken som sitter. ---
-  const SITTER_FRAN_LADA = 2;
+  // --- J3, U17: tecken man kan. ---
+  const KAN_FRAN_LADA = 2;
 
   /** Sant när kortet ligger i låda 2 eller högre. */
-  function kortSitter(k) {
-    return !!k && Number.isFinite(k.lada) && k.lada >= SITTER_FRAN_LADA;
+  function kanKort(k) {
+    return !!k && Number.isFinite(k.lada) && k.lada >= KAN_FRAN_LADA;
   }
 
-  /** Antal tecken som sitter: tecknets grundkort (nyckel id) i låda 2 eller högre.
+  /** Antal tecken man kan: tecknets grundkort (nyckel id) i låda 2 eller högre.
    *  'id|ord-tecken' räknas inte, så varje tecken räknas en gång. Med tecken räknas bara
    *  kort vars tecken finns kvar. */
-  function antalSomSitter(lador, tecken) {
+  function antalKan(lador, tecken) {
     let kort = Object.values(kortKarta(lador));
     if (tecken !== undefined) kort = kandaKort(kort, tecken);
     const idn = new Set();
     for (const k of kort) {
-      if (!kortSitter(k) || typeof k.id !== 'string') continue;
+      if (!kanKort(k) || typeof k.id !== 'string') continue;
       const n = tolkaKortnyckel(k.id);
       if (!n.ignorera && n.id === k.id) idn.add(k.id);
     }
@@ -631,9 +622,9 @@
     spridNya, receptMedKategori, riktningUtanWebGL,
     arIgnoreradNyckel, kortNyckel, tolkaKortnyckel, riktningIOmgang, ordSvar,
     NIVANAMN, nivaGrupp, teckenMedNiva, lattaForst,
-    NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, kategoriEtikett, kategoriChips, kortRaknare, tolkaSparat, sparatTillText,
+    NYCKEL, OVRIGT, OMGANG, teckenMedKategori, amnen, raknaPerKategori, omgangText, kortRaknare, tolkaSparat, sparatTillText,
     kortForTecken, omgang, svagaste, behoverPaus, uppdateraLador, kandaKort, vilandeKort,
-    antalSomSitter,
+    antalKan,
   };
   root.PluggSkarm = PluggSkarm;
   if (typeof module !== 'undefined' && module.exports) module.exports = PluggSkarm;

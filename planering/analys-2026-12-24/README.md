@@ -56,6 +56,9 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | U8 | Pausknapp på varje skärm i matchen, med Fortsätt, tidsgräns, ljud, vibration och Avsluta match. Bakåtknappen öppnar samma ruta. Matchen sparas, och en ny match skriver inte över den utan fråga. |
 | U22 | Tidsgränsen ligger öppet i upplägget och i pausrutan, med tiderna utskrivna, och ett byte gäller direkt. |
 | U6 (delvis) | En pausad match behåller sin sort, och turen börjar inte om hos första spelaren. Att vald sort glöms mellan besök återstår. |
+| U16 | Pluggkorts startsida har en tät rad per ämne, och Starta omgång ligger fast i nederkanten. Inställningar och listan över alla tecken är hopfällda. |
+| U17 | Ett tal och en definition: "Du kan N av 215 tecken". Ämnenas tal räknas likadant, och "sitter" och "på tur" är borta. Under knappen står vad omgången innehåller. |
+| L8 (delvis) | Schemat förklaras i två meningar på startsidan. När kortet kommer igen kan stå efter svaret först när schemat är lagat (L6). Rätt och fel efter omgången återstår (U18). |
 | Mörkt läge | Borttaget 2026-12-25. Det som analysen säger om mörkt läge (fokusringen, platshållartexten och testerna) gäller därför inte längre. |
 
 ## Det som bara människor kan lösa
@@ -83,7 +86,7 @@ Under arbetet syntes några punkter där backloggen eller appens egna texter int
 - **M1, Spelbart helt utan ljud (Klar):** bomben har inget ljud, men den syns knappt heller, och vibrationen kräver att ljudet är på (U7).
 - **M3, större text bryter inte sidan (Klar):** vid 150–200 % blir det vågrät rullning i spelvyn (U23).
 - **R7 beskriver en pausknapp** i toppremsan. Den finns sedan 2026-12-25 (U8).
-- **R8 säger att Starta omgång följer med** när man rullar. Knappen är inte fäst (U16).
+- **R8 säger att Starta omgång följer med** när man rullar. Det gör den sedan 2026-12-25 (U16).
 - **Om-sidan** nämner en topplista som inte sparas och saknar kontaktväg (U15).
 - **Axe-testerna** saknar taggen `wcag21a`, så ett verkligt fel går igenom (U24).
 

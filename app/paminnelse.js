@@ -11,7 +11,7 @@
  * i I10) ignoreras också, som i PluggSkarm.tolkaSparat, och räknas aldrig.
  *
  * antalPaTur(sparatText, nu) -> heltal >= 0. Trasig JSON, null eller inga kort ger 0.
- * etikett(n)                 -> '' för 0, annars '1 kort på tur' / 'n kort på tur'.
+ * etikett(n)                 -> '' för 0, annars '1 kort att repetera' / 'n kort att repetera' (samma ord som i Pluggkort, U17).
  *
  * Sätter globalThis.Paminnelse (webbläsaren: window.Paminnelse) och module.exports.
  */
@@ -30,7 +30,7 @@
   }
 
   function etikett(n) {
-    return Number.isInteger(n) && n > 0 ? `${n} kort på tur` : '';
+    return Number.isInteger(n) && n > 0 ? `${n} kort att repetera` : '';
   }
 
   const api = { NYCKEL, antalPaTur, etikett };
