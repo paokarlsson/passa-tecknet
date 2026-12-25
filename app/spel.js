@@ -358,6 +358,7 @@
       } : null,
       bomb: b ? { stubin: b.stubin, kvar: b.stubin === null ? null : kvar, startad: null } : null,
       tidsgrans: b ? tolkaTidsgrans(spel.tidsgrans) : 'av',
+      ...(!f && Number.isInteger(spel.forraSpelare) ? { forraSpelare: spel.forraSpelare } : {}),
     };
   }
 
@@ -421,6 +422,17 @@
       spel.runda = data.runda;
       spel.klart = !!data.klart;
       spel.lek = Array.isArray(data.lek) ? data.lek.filter(har) : [];
+      if (!f) {
+        const g = data.fraga;
+        if (g && g.svarat === null) {
+          // Frågan var öppen: samma spelare får en ny, och den räknas inte två gånger.
+          spel.forraSpelare = (g.spelare + n - 1) % n;
+          spel.runda = Math.max(0, spel.runda - 1);
+          const sp = spel.spelare[g.spelare];
+          if (sp.turer > 0) sp.turer -= 1;
+        } else if (g) spel.forraSpelare = g.spelare;
+        else if (Number.isInteger(data.forraSpelare) && data.forraSpelare >= 0 && data.forraSpelare < n) spel.forraSpelare = data.forraSpelare;
+      }
       spel.poang = spel.spelare.reduce((s, x) => s + x.poang, 0);
       spel.svit = spel.spelare[spel.tur].svit;
       spel.fraga = f ? {
@@ -559,10 +571,12 @@
   /**
    * G1: index för nästa spelare i turordningen. Utan utslagna blir det 0,1,2,0,1,2 …
    * Spelare som är ute hoppas över. Är alla ute ges förra spelaren.
+   * U8: forraSpelare gäller när en sparad fråga inte gick att bygga upp (laddaSpel), så att turen inte
+   * börjar om hos den första spelaren.
    */
   function nastaTur(spel) {
     const n = spel.spelare.length;
-    const forra = spel.fraga ? spel.fraga.spelare : -1;
+    const forra = spel.fraga ? spel.fraga.spelare : Number.isInteger(spel.forraSpelare) ? spel.forraSpelare : -1;
     for (let k = 1; k <= n; k++) {
       const i = (((forra + k) % n) + n) % n;
       if (!spel.spelare[i].ute) return i;
@@ -590,6 +604,31 @@
     const faktor = spel.tidsgrans === 'mer' ? 2 : 1; // M6: Mer tid = dubbel stubin
     const min = s.stubinMin * faktor, max = Math.max(s.stubinMin, s.stubinMax) * faktor;
     return Math.round(min + spel.slump() * (max - min));
+  }
+
+  /**
+   * U22: byter tidsgräns mitt i en match (pausrutan). Mer tid förlänger också den stubin som redan
+   * brinner, och Vanlig kortar den. Bomb av tar bort bomben och liven: alla är med igen och flest
+   * poäng vinner. Slås bomben på igen får alla nya liv. Returnerar det valda läget.
+   */
+  function bytTidsgrans(spel, val, nu) {
+    const ny = tolkaTidsgrans(val), forra = spel.bomb ? tolkaTidsgrans(spel.tidsgrans) : 'av';
+    if (ny === forra) return ny;
+    if (ny === 'av') {
+      spel.bomb = null; spel.liv = null;
+      for (const s of spel.spelare) { delete s.liv; delete s.ute; }
+    } else if (forra === 'av') {
+      spel.liv = 3;
+      spel.bomb = { stubin: null, startad: null, kvar: null };
+      for (const s of spel.spelare) { s.liv = spel.liv; s.ute = false; }
+    } else if (spel.bomb.stubin !== null) {
+      const b = spel.bomb, faktor = ny === 'mer' ? 2 : 0.5;
+      b.kvar = Math.round(bombKvar(spel, nu) * faktor);
+      b.stubin = Math.round(b.stubin * faktor);
+      if (b.startad !== null) b.startad = nu;
+    }
+    spel.tidsgrans = ny;
+    return ny;
   }
 
   /**
@@ -850,7 +889,7 @@
     aktuellSpelare, nastaSpelare, topplista, topplisteRader,
     anvandFrikort, sparaSpel, laddaSpel, SPARVERSION,
     TIDSGRANSER, TIDSGRANS_NYCKEL, tolkaTidsgrans, sparaTidsgrans, laddaTidsgrans,
-    nastaTur, arSlut, lottaStubin, startaBomb, pausaBomb, bombKvar, passa, tickaBomb, smallText, livText,
+    nastaTur, arSlut, lottaStubin, startaBomb, pausaBomb, bytTidsgrans, bombKvar, passa, tickaBomb, smallText, livText,
     rensaAldrar, pulsIntervall, vibrera, PULS_LANGSAM, PULS_SNABB,
   };
   root.PassaSpel = PassaSpel;

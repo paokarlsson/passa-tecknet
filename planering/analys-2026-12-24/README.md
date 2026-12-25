@@ -53,6 +53,9 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | U4 | Hur många? är dold tills alla tal 0–20 har recept, och öppnas då av sig själv. |
 | U12 | Pussla meningen är dold. Layouten och de alltid omvända meningarna med två tecken är inte lagade. |
 | L4 | Minst två av tre felsvar kommer ur samma kategori som rätt svar, på alla nivåer. På de högre nivåerna väljs det tredje efter hur tecknet ser ut. |
+| U8 | Pausknapp på varje skärm i matchen, med Fortsätt, tidsgräns, ljud, vibration och Avsluta match. Bakåtknappen öppnar samma ruta. Matchen sparas, och en ny match skriver inte över den utan fråga. |
+| U22 | Tidsgränsen ligger öppet i upplägget och i pausrutan, med tiderna utskrivna, och ett byte gäller direkt. |
+| U6 (delvis) | En pausad match behåller sin sort, och turen börjar inte om hos första spelaren. Att vald sort glöms mellan besök återstår. |
 
 ## Det som bara människor kan lösa
 
@@ -78,7 +81,7 @@ Under arbetet syntes några punkter där backloggen eller appens egna texter int
 
 - **M1, Spelbart helt utan ljud (Klar):** bomben har inget ljud, men den syns knappt heller, och vibrationen kräver att ljudet är på (U7).
 - **M3, större text bryter inte sidan (Klar):** vid 150–200 % blir det vågrät rullning i spelvyn (U23).
-- **R7 beskriver en pausknapp** i toppremsan. Den finns inte (U8).
+- **R7 beskriver en pausknapp** i toppremsan. Den finns sedan 2026-12-25 (U8).
 - **R8 säger att Starta omgång följer med** när man rullar. Knappen är inte fäst (U16).
 - **Om-sidan** nämner en topplista som inte sparas och saknar kontaktväg (U15).
 - **Axe-testerna** saknar taggen `wcag21a`, så ett verkligt fel går igenom (U24).

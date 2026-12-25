@@ -82,7 +82,7 @@
     snabbare: Object.freeze({
       id: 'snabbare',
       namn: 'Snabbare och snabbare',
-      beskrivning: 'Tecknet spelas om och om igen, först i kvarts fart och sedan allt snabbare. Efter åtta sekunder går det i normal fart, och när det har spelats en gång i normal fart står det still.',
+      beskrivning: 'Tecknet börjar i kvarts fart och spelas om allt snabbare, tills det går i normal fart.',
       visning: function (t) {
         return { spegel: false, vinkel: 0, fart: snabbareFart(t) };
       },

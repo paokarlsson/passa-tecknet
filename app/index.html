@@ -62,11 +62,30 @@ body[data-skarm="passa"] #passa .avatar{width:9rem;height:9rem;font-size:calc(va
 .rekvisita svg{display:block;width:100%;height:100%}
 .rekvisita[hidden]{display:none}
 #aterkoppling{min-height:1.6em;text-align:center;font-weight:600;margin:var(--s-3) 0 var(--s-1)}
-.tidsgrans .tidsval{display:flex;gap:var(--s-2);align-items:center;min-height:44px;cursor:pointer}
+.tidsgrans{margin:var(--s-4) 0 var(--s-2);padding:var(--s-1) var(--s-2) var(--s-2);border:2px solid var(--kant);border-radius:var(--rund-liten)}
+.tidsrad{display:flex;flex-wrap:wrap;column-gap:var(--s-3)}
+.tidsgrans .hint{margin:0}
+.tidsgrans .tidsrad .tidsval{display:flex;margin:0;gap:var(--s-2);align-items:center;min-height:44px;cursor:pointer}
+#niva-val .tidsval{display:flex;margin:0} /* går före #niva-val label */
 .tidsgrans .tidsval input{flex:0 0 auto;width:1.5em;height:1.5em;min-width:24px;min-height:24px;margin:0}
-.ljudknapp{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;margin-left:auto;padding:0;border-radius:var(--radie-rund);background:var(--duk-yta);color:var(--black);border:var(--linje);border-color:var(--black);box-shadow:2px 2px 0 var(--black);cursor:pointer;--kontur:var(--black)}
-.ljudknapp .ikon{width:24px;height:24px}
-.ljudknapp[aria-pressed="true"]{background:var(--sol)}
+.pausknapp{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:44px;min-height:44px;padding:0;border-radius:var(--radie-rund);background:var(--duk-yta);color:var(--black);border:var(--linje);border-color:var(--black);box-shadow:2px 2px 0 var(--black);cursor:pointer;--kontur:var(--black)}
+.pausknapp .ikon{width:24px;height:24px}
+#passa .kort{position:relative}
+/* Texten får inte gå in under pausknappen. */
+#passa #smallText{padding:0 3rem}
+@media (max-height:600px){#passa.forsta #passaText{padding:0 2.75rem 0 0}}
+#paus-passa{position:absolute;top:var(--s-3);right:var(--s-3);z-index:1}
+/* U8: pausrutan och frågan om att ersätta en pausad match. Bakgrunden är tät, så att tecknet inte går att studera under pausen. */
+.spelruta{max-width:24rem;width:calc(100% - 2rem);box-sizing:border-box;border:var(--linje);border-radius:var(--rund);background:var(--kort);color:var(--text);padding:var(--s-4)}
+.spelruta::backdrop{background:var(--yta)}
+.spelruta h2{margin:0 0 var(--s-3);text-align:center}
+.spelruta .sekundar,.spelruta .lanklik{width:100%;margin-top:var(--s-3)}
+.spelruta .sekundar{background:var(--kort);color:var(--text)}
+.spelruta .kryssrad{display:flex;flex-wrap:wrap;column-gap:var(--s-5)}
+.spelruta .kryss{display:flex;align-items:center;gap:var(--s-2);min-height:44px;margin:0;cursor:pointer}
+.spelruta .kryss input{width:1.5em;height:1.5em;margin:0;flex:0 0 auto}
+.spelruta .hint{text-align:center}
+.spelruta .tidsgrans .hint{text-align:left}
 #aterkoppling.ratt{color:var(--ratt)}#aterkoppling.fel{color:var(--fel)}
 #niva-rad{text-align:center;font-size:var(--t-1);color:var(--text-2);margin:0 0 var(--s-2)}
 #webgl{padding:var(--s-4);background:var(--varning-ljus);border-radius:var(--rund);text-align:center}
@@ -242,20 +261,24 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <option value="baramunnen" id="sort-baramunnen" disabled hidden>Bara munnen</option>
       </select>
       <p class="hint" id="sort-text"></p>
-      <!-- Standardvalen räcker för att starta. Resten ligger hopfällt, och raden visar vad som gäller. -->
-      <details id="installningar">
-        <summary><span>Fler inställningar</span> <span class="hint" id="installningar-nu"></span></summary>
-        <!-- M6 (WCAG 2.2.1): bomben kan stängas av eller få dubbel tid. Valet sparas i localStorage. -->
-        <fieldset id="tidsgrans" class="tidsgrans">
-          <legend>Tidsgräns (bomben)</legend>
+      <!-- M6 (WCAG 2.2.1), U22: bomben kan stängas av eller få dubbel tid. Samma val finns i pausrutan. -->
+      <fieldset id="tidsgrans" class="tidsgrans" aria-describedby="tidsgrans-hint">
+        <legend>Tidsgräns</legend>
+        <div class="tidsrad">
           <label class="tidsval" for="tidsgrans-vanlig"><input type="radio" name="tidsgrans" id="tidsgrans-vanlig" value="vanlig" checked> Vanlig</label>
           <label class="tidsval" for="tidsgrans-mer"><input type="radio" name="tidsgrans" id="tidsgrans-mer" value="mer"> Mer tid</label>
           <label class="tidsval" for="tidsgrans-av"><input type="radio" name="tidsgrans" id="tidsgrans-av" value="av"> Bomb av</label>
-        </fieldset>
+        </div>
+        <p class="hint" id="tidsgrans-hint"></p>
+      </fieldset>
+      <!-- Standardvalen räcker för att starta. Resten ligger hopfällt, och raden visar vad som gäller. -->
+      <details id="installningar">
+        <summary><span>Fler inställningar</span> <span class="hint" id="installningar-nu"></span></summary>
         <!-- L8: farten sparas med app/installningar.js. -->
         <label for="fartreglage">Fart <output id="fart-varde" for="fartreglage">100 %</output></label>
         <input type="range" id="fartreglage" min="0.5" max="1.5" step="0.25" value="1" aria-describedby="fart-hint">
         <p class="hint" id="fart-hint">Lägre fart visar tecknen långsammare.</p>
+        <label class="kryss" for="ljud"><input type="checkbox" id="ljud"> Ljud</label>
         <label class="kryss" for="vibration"><input type="checkbox" id="vibration" checked aria-describedby="vibration-hint"> Vibration</label>
         <p class="hint" id="vibration-hint">Mobilen vibrerar i takt med bomben.</p>
         <label class="kryss" for="doljUtkast"><input type="checkbox" id="doljUtkast"> Dölj utkast</label>
@@ -267,6 +290,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
   </div>
   <div id="passa" hidden>
    <div class="kort">
+    <button id="paus-passa" class="pausknapp" type="button" aria-label="Pausa" aria-haspopup="dialog" title="Pausa"></button>
     <p id="smallText" class="smalltext" role="status" aria-live="assertive"></p>
     <!-- U7: syns medan bomben tickar, alltså inte före första frågan. -->
     <p id="passa-bomb" class="bombrad passabomb"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikon" style="stroke:var(--kontur, #000);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="10.5" cy="14" r="6.5" style="fill:var(--black, #111)"/><path d="M15 9.5l2.5-2.5" style="fill:none"/><path d="M17.5 7l1-1M19.5 4.5v1.5M21 6.5h-1.5" style="fill:none"/></svg> Bomben tickar!</p>
@@ -283,9 +307,9 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
       <div class="toppremsa">
         <span class="pill" id="spelarpill"><span id="poang-namn" class="namn">Spelare</span><span class="pillsteg" aria-hidden="true"> · </span><span id="poang-tal" class="poangtal">0 p</span></span>
         <span id="poang-liv" class="livtext" hidden></span>
-        <!-- R10 (sprint 78): valfritt ljud, avstängt från början. ljud.js sätter ikonen och aria-pressed. -->
-        <button id="ljudknapp" class="ljudknapp" type="button" aria-pressed="false" aria-label="Ljud" title="Ljud av"><span aria-hidden="true">♪</span></button>
         <span id="bomb-rad" class="bombrad" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="ikon" style="stroke:var(--kontur, #000);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="10.5" cy="14" r="6.5" style="fill:var(--black, #111)"/><path d="M15 9.5l2.5-2.5" style="fill:none"/><path d="M17.5 7l1-1M19.5 4.5v1.5M21 6.5h-1.5" style="fill:none"/></svg><span class="sr">Bomben tickar</span></span>
+        <!-- U8: ljudet ligger i pausrutan och i Fler inställningar. -->
+        <button id="paus" class="pausknapp" type="button" aria-label="Pausa" aria-haspopup="dialog" title="Pausa"></button>
       </div>
       <div class="rad"><span id="poang-fraga" class="fragetext">Fråga 0 av 10</span><span id="poang-niva" class="fragetext"></span><span id="poang-sort" class="fragetext" hidden></span></div>
       <div class="forlopp" aria-hidden="true"><span id="poang-stapel" style="--andel:0"></span></div>
@@ -364,6 +388,34 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
   </div>
 </main>
 <!-- R10: blixten vid rätt och fel; texten är dold för skärmläsare (beskedet står i #aterkoppling). -->
+<!-- U8: pausrutan. Bomben och figuren står still medan den är öppen, och tecknet döljs bakom den. -->
+<dialog id="pausDialog" class="spelruta" aria-labelledby="paus-rubrik">
+  <h2 id="paus-rubrik">Pausat</h2>
+  <button type="button" class="stor" id="paus-fortsatt">Fortsätt</button>
+  <fieldset id="paus-tidsgrans" class="tidsgrans" aria-describedby="paus-tidsgrans-hint">
+    <legend>Tidsgräns</legend>
+    <div class="tidsrad">
+      <label class="tidsval" for="paus-tidsgrans-vanlig"><input type="radio" name="paus-tidsgrans" id="paus-tidsgrans-vanlig" value="vanlig" checked> Vanlig</label>
+      <label class="tidsval" for="paus-tidsgrans-mer"><input type="radio" name="paus-tidsgrans" id="paus-tidsgrans-mer" value="mer"> Mer tid</label>
+      <label class="tidsval" for="paus-tidsgrans-av"><input type="radio" name="paus-tidsgrans" id="paus-tidsgrans-av" value="av"> Bomb av</label>
+    </div>
+    <p class="hint" id="paus-tidsgrans-hint"></p>
+  </fieldset>
+  <div class="kryssrad">
+    <label class="kryss" for="paus-ljud"><input type="checkbox" id="paus-ljud"> Ljud</label>
+    <label class="kryss" for="paus-vibration"><input type="checkbox" id="paus-vibration"> Vibration</label>
+  </div>
+  <button type="button" class="sekundar" id="paus-avsluta" aria-describedby="paus-hint">Avsluta match</button>
+  <p class="hint" id="paus-hint"></p>
+</dialog>
+<!-- U8: en pausad match skrivs inte över utan fråga. -->
+<dialog id="ersattDialog" class="spelruta" aria-labelledby="ersatt-rubrik" aria-describedby="ersatt-text">
+  <h2 id="ersatt-rubrik">Ni har en pausad match</h2>
+  <p id="ersatt-text"></p>
+  <button type="button" class="stor" id="ersatt-fortsatt">Fortsätt den</button>
+  <button type="button" class="sekundar" id="ersatt-ny">Starta ny match</button>
+  <button type="button" class="lanklik" id="ersatt-avbryt">Avbryt</button>
+</dialog>
 <div id="blixt" class="blixt" aria-hidden="true" hidden></div>
 <!-- U7: bombens puls i skärmens kant (design.css). Bomben finns också som text i båda vyerna. -->
 <div id="bombkant" class="bombkant" aria-hidden="true"></div>
@@ -389,21 +441,6 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 </script>
 <script src="./ikoner.js"></script>
 <script src="./ljud.js"></script>
-<script>
-// R10: högtalarknappen. Namnet är alltid "Ljud", aria-pressed säger om det är på.
-(function () {
-  const knapp = document.getElementById('ljudknapp');
-  if (!knapp || !window.Ljud) return;
-  const visa = () => {
-    const pa = window.Ljud.paSlaget();
-    knapp.setAttribute('aria-pressed', pa ? 'true' : 'false');
-    knapp.title = pa ? 'Ljud på' : 'Ljud av';
-    if (window.Ikoner) knapp.innerHTML = window.Ikoner.svg(pa ? 'ljudPa' : 'ljudAv');
-  };
-  knapp.addEventListener('click', () => { window.Ljud.vaxla(); visa(); });
-  visa();
-})();
-</script>
 <!-- Motorn är ES-moduler och importeras i modulskriptet längst ned. Ett av de klassiska skripten
      (hurmanga.js) läser motorns tabeller när det laddas: bryggan lägger
      dem på window, och skripten efter den har defer så att de körs efter bryggan, i samma ordning. -->
@@ -842,15 +879,31 @@ function starta() {
   // F4: inställningen 'Dölj utkast' sparas i localStorage.
   const UTKASTNYCKEL = 'passa-tecknet-dolj-utkast';
   // M6: tidsgränsen (Bomb av / Vanlig / Mer tid) sparas i localStorage som sorten.
-  const tidsval = Array.from(document.querySelectorAll('input[name="tidsgrans"]'));
-  function valdTidsgrans() { const v = tidsval.find((r) => r.checked); return S.tolkaTidsgrans(v ? v.value : null); }
+  // U22: samma val finns i upplägget och i pausrutan, och i en pågående match gäller det direkt.
+  const TIDSTEXT = {
+    vanlig: 'Bomben smäller efter 20 till 45 sekunder.',
+    mer: 'Bomben får dubbelt så lång tid, 40 till 90 sekunder.',
+    av: 'Ingen bomb och inga liv. Flest poäng vinner.',
+  };
+  const TIDSFALT = ['tidsgrans', 'paus-tidsgrans'];
+  function valdTidsgrans() { return S.tolkaTidsgrans(document.querySelector('input[name="tidsgrans"]:checked').value); }
+  function visaTidsgrans(v) {
+    for (const f of TIDSFALT) { $(`${f}-${v}`).checked = true; $(`${f}-hint`).textContent = TIDSTEXT[v]; }
+  }
   {
     let lagring = null;
     try { lagring = window.localStorage; } catch (e) { /* ingen lagring */ }
-    const sparad = S.laddaTidsgrans(lagring);
-    for (const r of tidsval) {
-      r.checked = r.value === sparad;
-      r.addEventListener('change', () => { S.sparaTidsgrans(lagring, valdTidsgrans()); visaInstallningarNu(); });
+    visaTidsgrans(S.laddaTidsgrans(lagring));
+    for (const f of TIDSFALT) for (const r of document.querySelectorAll(`input[name="${f}"]`)) {
+      r.addEventListener('change', () => {
+        S.sparaTidsgrans(lagring, r.value);
+        visaTidsgrans(r.value);
+        if (iMatch()) {
+          S.bytTidsgrans(spel, r.value, performance.now());
+          visaPoang();
+          if (!$('rundstart').hidden) visaRundstart(true);
+        }
+      });
     }
   }
   const doljUtkast = $('doljUtkast');
@@ -875,21 +928,30 @@ function starta() {
   const visaFart = () => { $('fart-varde').textContent = Math.round(installningar.fart * 100) + ' %'; };
   fartreglage.value = String(installningar.fart);
   // U7: vibrationen har en egen inställning. Till exempel Safari på iPhone kan inte vibrera.
-  $('vibration').checked = installningar.vibration;
-  if (typeof navigator.vibrate !== 'function') {
-    $('vibration').checked = false; $('vibration').disabled = true;
-    $('vibration-hint').textContent = 'Den här webbläsaren kan inte vibrera.';
+  const kanVibrera = typeof navigator.vibrate === 'function';
+  if (!kanVibrera) $('vibration-hint').textContent = 'Den här webbläsaren kan inte vibrera.';
+  // U8: ljud och vibration finns både i Fler inställningar och i pausrutan.
+  function visaLjudOchVibration() {
+    for (const id of ['ljud', 'paus-ljud']) $(id).checked = !!window.Ljud && window.Ljud.paSlaget();
+    for (const id of ['vibration', 'paus-vibration']) { $(id).checked = kanVibrera && installningar.vibration; $(id).disabled = !kanVibrera; }
   }
-  $('vibration').addEventListener('change', () => {
-    const v = $('vibration').checked;
-    installningar = Inst ? Inst.spara(undefined, { vibration: v }) : Object.assign(installningar, { vibration: v });
+  for (const id of ['ljud', 'paus-ljud']) $(id).addEventListener('change', () => {
+    if (window.Ljud) { if ($(id).checked) window.Ljud.slaPa(); else window.Ljud.slaAv(); }
+    visaLjudOchVibration();
   });
+  for (const id of ['vibration', 'paus-vibration']) $(id).addEventListener('change', () => {
+    const v = $(id).checked;
+    installningar = Inst ? Inst.spara(undefined, { vibration: v }) : Object.assign(installningar, { vibration: v });
+    visaLjudOchVibration();
+  });
+  visaLjudOchVibration();
   visaFart();
   /** Raden vid Fler inställningar: visar vad som gäller även när rutan är hopfälld. */
   function visaInstallningarNu() {
-    const delar = [{ vanlig: 'Vanlig tid', mer: 'Mer tid', av: 'Bomb av' }[valdTidsgrans()], 'fart ' + $('fart-varde').textContent];
+    const delar = ['fart ' + $('fart-varde').textContent];
     if (doljUtkast.checked) delar.push('utkast dolda');
-    $('installningar-nu').textContent = delar.join(' · ');
+    const nu = delar.join(' · ');
+    $('installningar-nu').textContent = nu[0].toUpperCase() + nu.slice(1);
   }
   visaInstallningarNu();
   fartreglage.addEventListener('input', () => {
@@ -970,11 +1032,12 @@ function starta() {
     return inp;
   }
   // G8: finns en giltig sparad match visas Fortsätt match. Ogiltigt data tas bort tyst.
-  let sparad = null;
+  let sparad = null, sparadSort = null;
   function provaSparad() {
     const data = lasMatch();
     sparad = data ? S.laddaSpel(data, { recept, slump: Math.random, kategorier, omfang }) : null;
     if (data && (!sparad || S.arSlut(sparad))) { sparad = null; glomMatch(); }
+    sparadSort = sparad ? data.sort : null; // U6: matchen fortsätter med samma sort
     $('fortsatt-kort').hidden = !sparad;
     if (sparad) {
       const namnLista = sparad.spelare.map((s) => s.namn).join(', ');
@@ -982,8 +1045,11 @@ function starta() {
     }
   }
   function spara() {
-    if (!spel || spel.klart) return;
-    try { localStorage.setItem(MATCHNYCKEL, JSON.stringify(S.sparaSpel(spel, performance.now()))); } catch (e) { /* full eller avstängd lagring */ }
+    if (!spel || spel.klart) return false;
+    try {
+      localStorage.setItem(MATCHNYCKEL, JSON.stringify(Object.assign(S.sparaSpel(spel, performance.now()), { sort: sortId })));
+      return true;
+    } catch (e) { return false; /* full eller avstängd lagring */ }
   }
   function visaStart() {
     provaSparad();
@@ -1016,7 +1082,65 @@ function starta() {
     for (const r of rader) S.sparaGrupp(lagring, r.namn, r.grupp);
     namn = rader.map((r) => r.namn);
     grupper = rader.map((r) => r.grupp);
+    // U8: en pausad match skrivs inte över utan fråga.
+    if (sparad) { $('ersatt-text').textContent = `${$('fortsatt-text').textContent}. Startar ni en ny match försvinner den.`; oppnaRuta(ersattDialog); return; }
     startaSpel();
+  });
+  const ersattDialog = $('ersattDialog'), pausDialog = $('pausDialog');
+  const oppnaRuta = (d) => { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); };
+  const stangRuta = (d) => { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); };
+  $('ersatt-avbryt').addEventListener('click', () => stangRuta(ersattDialog));
+  $('ersatt-ny').addEventListener('click', () => { stangRuta(ersattDialog); startaSpel(); });
+  $('ersatt-fortsatt').addEventListener('click', () => { stangRuta(ersattDialog); fortsattSparad(); });
+
+  // U8: pausrutan. Bomben, figuren och tiden står still medan den är öppen.
+  function iMatch() { return !!spel && (!$('spelvy').hidden || !$('passa').hidden); }
+  function oppnaPaus() {
+    if (!iMatch() || pausDialog.open) return;
+    S.pausaBomb(spel, performance.now());
+    const slut = S.arSlut(spel);
+    $('paus-hint').textContent = spel.runda === 0 ? 'Matchen har inte börjat än.'
+      : slut ? 'Det här är sista frågan, så ni kommer till resultatet.'
+      : spara() ? 'Matchen sparas, så ni kan fortsätta den senare.'
+      : 'Matchen går inte att spara här. Den försvinner om ni avslutar.';
+    visaTidsgrans(spel.bomb ? S.tolkaTidsgrans(spel.tidsgrans) : 'av');
+    visaLjudOchVibration();
+    oppnaRuta(pausDialog);
+  }
+  function stangPaus() {
+    stangRuta(pausDialog);
+    // Bomben tickar vidare om den brann, eller om en öppen fråga väntar (bomben kan ha slagits på nyss).
+    const oppen = !$('spelvy').hidden && spel.fraga && spel.fraga.svarat === null;
+    if (spel.bomb && (spel.bomb.stubin !== null || oppen)) S.startaBomb(spel, performance.now());
+    spara();
+    markeraHistorik();
+    vackRitning();
+  }
+  function avslutaMatch() {
+    stangRuta(pausDialog);
+    stoppaPuls();
+    nollstallFacit();
+    if (spel.runda === 0) glomMatch();
+    else if (S.arSlut(spel)) { spel.klart = true; visaSlut(); return; }
+    else spara();
+    spel = null;
+    visaStart();
+    (sparad ? $('fortsatt') : $('lage-spel')).focus();
+  }
+  if (window.Ikoner) for (const id of ['paus', 'paus-passa']) $(id).innerHTML = window.Ikoner.svg('paus');
+  for (const id of ['paus', 'paus-passa']) $(id).addEventListener('click', oppnaPaus);
+  $('paus-fortsatt').addEventListener('click', stangPaus);
+  $('paus-avsluta').addEventListener('click', avslutaMatch);
+  pausDialog.addEventListener('cancel', (e) => { e.preventDefault(); stangPaus(); });
+  // Bakåt öppnar pausrutan i stället för att lämna appen. Matchen har ett eget steg i historiken, som
+  // läggs tillbaka när rutan stängs. Trycker man bakåt en gång till lämnar man appen, med matchen sparad.
+  function markeraHistorik() {
+    try { if (!(history.state && history.state.match)) history.pushState({ match: true }, ''); } catch (e) { /* ingen historik */ }
+  }
+  window.addEventListener('popstate', () => {
+    if (!iMatch()) return;
+    if (fbDialog.open) stangFeedback();
+    oppnaPaus();
   });
 
   function visaPoang() {
@@ -1257,7 +1381,7 @@ function starta() {
   document.addEventListener('visibilitychange', () => {
     if (!spel || !spel.bomb) return;
     if (document.hidden) { S.pausaBomb(spel, performance.now()); spara(); }
-    else if (spel.bomb.stubin !== null && !fbDialog.open && (!$('spelvy').hidden || !$('passa').hidden)) S.startaBomb(spel, performance.now());
+    else if (spel.bomb.stubin !== null && !fbDialog.open && !pausDialog.open && (!$('spelvy').hidden || !$('passa').hidden)) S.startaBomb(spel, performance.now());
   });
 
   function nyRunda() {
@@ -1699,6 +1823,7 @@ function starta() {
   $('dagens-igen').addEventListener('click', dagensSpela);
 
   function startaSpel() {
+    sparad = null;
     sortId = sortVal.value || 'vanlig'; // H4
     // F4: 'Dölj utkast' filtrerar ordlistan, men aldrig till en tom lista.
     const urval = S.filtreraUtkast(recept, granskning, doljUtkast.checked);
@@ -1712,15 +1837,21 @@ function starta() {
     fragaTeckenId = fragansTeckenId(spel.fraga);
     fragaKategori = fragansKategori(spel.fraga);
     bytTecknare(); // K3: tecknaren byts också vid varje fråga (visaFraga)
+    markeraHistorik(); // U8
     fore();
   }
 
   // G8: en inläst match öppnar passa-skärmen med bomben pausad. Bomben startar när spelaren
   // trycker på knappen. En obesvarad fråga visas igen, annars dras en ny.
-  $('fortsatt').addEventListener('click', () => {
+  $('fortsatt').addEventListener('click', fortsattSparad);
+  function fortsattSparad() {
     if (!sparad) return;
     spel = sparad; sparad = null;
-    sortId = sortVal.value || 'vanlig'; // H4: sorten sparas inte i matchen, valet på startskärmen gäller
+    // U6: matchen fortsätter med sin sort. Är den dold eller okänd gäller valet på startskärmen.
+    const val = [...sortVal.options].find((o) => o.value === sparadSort);
+    if (val && !val.disabled) { sortVal.value = sparadSort; visaSortText(); }
+    sortId = sortVal.value || 'vanlig';
+    markeraHistorik(); // U8
     namn = spel.spelare.map((s) => s.namn);
     grupper = spel.spelare.map((s) => s.grupp || 'Medel');
     window.__spel = spel;
@@ -1740,7 +1871,7 @@ function starta() {
     visaVy('passa');
     popaTurkort(); // R10: turkortet poppar in
     $('redo').focus({ preventScroll: true });
-  });
+  }
   $('nasta').addEventListener('click', () => {
     const text = efterText;
     nollstallFacit();
@@ -1760,6 +1891,7 @@ function starta() {
     const RP = window.Ritpaus;
     let ritar = false;
     const loop = (nu) => {
+      if (pausDialog.open) { ritar = false; return; } // U8: stangPaus startar slingan igen
       const dt = forraTid ? Math.min(0.1, (nu - forraTid) / 1000) : 0;
       forraTid = nu;
       let slut = null;

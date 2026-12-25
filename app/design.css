@@ -269,13 +269,13 @@ body[data-vy="spelvy"] .titelblock{position:absolute;width:1px;height:1px;margin
 .toppremsa .pill{min-width:0;margin-right:auto}
 .toppremsa .pill .namn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toppremsa .pill .poangtal,.toppremsa .livtext{white-space:nowrap}
-.toppremsa .ljudknapp{margin-left:0;flex:0 0 auto}
 .pill{display:inline-flex;align-items:baseline;gap:.35em;min-height:40px;padding:var(--s-1) var(--s-3);border-radius:var(--radie-rund);background:var(--sol);color:var(--black);border:var(--linje);border-color:var(--black);box-shadow:2px 2px 0 var(--black);font-weight:800}
 .poangkort .pill .namn,.poangkort .pill .poangtal{color:var(--black);font-size:var(--t-2)}
 .poangkort .toppremsa .livtext{flex:0 0 auto}
 .bombrad{display:inline-flex;align-items:center;gap:var(--s-1);padding:var(--s-1) var(--s-3);border-radius:var(--radie-rund);background:var(--lila);color:var(--black);border:2px solid var(--black);box-shadow:2px 2px 0 var(--black);font-style:normal;font-weight:800;font-size:var(--t-1)}
 .bombrad{position:relative;flex:0 0 auto}
 .bombrad .ikon{width:1.6em;height:1.6em;flex:0 0 auto}
+@media (max-width:350px){.toppremsa .bombrad{padding:var(--s-1) var(--s-2)}.toppremsa .pill{padding-left:var(--s-2);padding-right:var(--s-2)}}
 .bombrad[hidden],.livtext[hidden]{display:none}
 #svar{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);padding:6px;margin-top:var(--s-3);overflow:visible}
 :where(#svar) .svarsknapp{min-height:64px;border-width:3px;border-color:var(--black);box-shadow:4px 4px 0 var(--black);color:var(--black)}

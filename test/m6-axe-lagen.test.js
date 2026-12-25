@@ -148,3 +148,20 @@ test('M6: feedbackformuläret i spelet klarar axe när det är öppet', async (t
   await korAxe(sida, 'feedback', 'efter Spara');
   await sida.context().close();
 });
+
+test('U8: pausrutan och frågan om att ersätta en pausad match klarar axe', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida();
+  await oppnaStart(sida);
+  await tillSpelvy(sida);
+  await sida.click('#paus');
+  await sida.waitForSelector('#pausDialog[open]');
+  await korAxe(sida, 'paus', 'öppen ruta');
+  await sida.click('#paus-avsluta');
+  await sida.click('#lage-spel');
+  await sida.click('#starta');
+  await sida.waitForSelector('#ersattDialog[open]');
+  await korAxe(sida, 'paus', 'frågan om pausad match');
+  assert.deepStrictEqual(sida.konsolfel, []);
+  await sida.context().close();
+});

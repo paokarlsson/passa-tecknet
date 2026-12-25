@@ -133,7 +133,8 @@ test('U1: rundstarten ryms utan scroll på 320x568, för varje sort', async (t) 
     await sida.click('#starta');
     const hojd = await sida.evaluate(() => document.documentElement.scrollHeight);
     assert.ok(hojd <= 568, `${sort}: sidan är ${hojd} px hög`);
-    await sida.reload();
+    await sida.click('#paus-passa');
+    await sida.click('#paus-avsluta');
     await sida.click('#lage-spel');
     await sida.waitForTimeout(200);
   }
