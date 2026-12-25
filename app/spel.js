@@ -9,15 +9,12 @@
  * J2: spelaren väljer nivå. Nivån styr fart, vinkel, tecknare och hur lika felsvaren är (SVARIGHET,
  * svarighetForNiva), och leken innehåller bara tecken upp till nivån (alla om färre än 4 matchar).
  * Svårighetsvärdena är utkast som ska justeras efter provspel (J5).
- * G1 (första delen): bomben. En dold stubin lottas inom nivåns intervall (SVARIGHET.stubinMin/Max, ms)
- * och tickar medan mobilen går runt, även på passa-skärmen. Tiden injiceras (nu i ms), så logiken är
- * testbar. Den som håller mobilen när bomben smäller förlorar ett liv (3 som standard); den som har
- * 0 liv är ute och hoppas över i turordningen. Spelet slutar när högst en spelare har liv kvar
- * (solo: när liven är slut) eller när rundorna är slut. bomb: false ger spelet utan bomb.
- * G1 (klar): frikort och sparad match. Varje spelare har frikort (1 som standard, 0 stänger av).
- * anvandFrikort hoppar över ett svårt tecken utan poäng och skickar mobilen vidare medan stubinen
- * tickar. sparaSpel ger ett rent JSON-objekt med bomben pausad, och laddaSpel bygger upp spelet igen
- * (G8 sparar det i mobilen). G2: pulsIntervall styr den synliga pulsen i kanten och vibrationen.
+ * G1, S1, S2: bomben följer systerspelet Passa flaggan. En dold stubin (STUBIN, kortare för varje runda)
+ * tickar hela rundan, också medan mobilen skickas. Rätt svar skickar mobilen vidare i slumpad ordning
+ * (nyttVarv, nastaTur), och fel svar gör att man behåller den. Den som håller mobilen när det smäller
+ * förlorar ett liv. Sist kvar vinner. bomb: false ger lika många frågor var, och flest rätt vinner.
+ * Tiden injiceras (nu i ms), så logiken är testbar. sparaSpel ger ett rent JSON-objekt med bomben pausad,
+ * och laddaSpel bygger upp spelet igen (G8). G2: pulsIntervall styr pulsen i kanten och vibrationen.
  * Felsvaren är bara spellogik; teckenrecepten är fortfarande ogranskade utkast.
  * Ren logik utan DOM, så att den går att testa i Node.
  * Sätter root.PassaSpel i webbläsaren och module.exports i Node.
@@ -186,12 +183,17 @@
    * omfang.json, så att tabellen följer nivåerna utan att hårdkoda antalet. Utkast (J5).
    * tecknare: alltid 'blandad' (K3): tecknaren byts för varje tecken på alla nivåer.
    */
-  // S4: stubinMin och stubinMax gäller första rundan. Sedan blir stubinen kortare (rundFaktor).
-  const SVARIGHET_LAG = Object.freeze({ fart: 0.75, vinkel: 0, likhet: 0, stubinMin: 32000, stubinMax: 58000 });
-  const SVARIGHET_HOG = Object.freeze({ fart: 1.25, vinkel: 35, likhet: 1, stubinMin: 20000, stubinMax: 39000 });
-  const RUND_KORTARE = 0.85, RUND_MINST = 0.45;
-  /** S4: hur lång stubinen är i runda n (1, 2 …) jämfört med första rundan. 15 procent kortare per runda, ner till 45 procent. */
-  function rundFaktor(n) { return Math.max(RUND_MINST, RUND_KORTARE ** Math.max(0, (n | 0) - 1)); }
+  const SVARIGHET_LAG = Object.freeze({ fart: 0.75, vinkel: 0, likhet: 0 });
+  const SVARIGHET_HOG = Object.freeze({ fart: 1.25, vinkel: 35, likhet: 1 });
+  // S1: bomben följer Passa flaggan. Första stubinen är 2–4 minuter, varje runda blir 15 procent kortare,
+  // ner till 30 sekunder. Den tickar hela rundan, också medan mobilen skickas.
+  const STUBIN = Object.freeze({ min: 120000, max: 240000, minst: 30000 });
+  const RUND_KORTARE = 0.85;
+  // Ett fel svar kostar lika mycket som i Passa flaggan (1 s spärr och 3 s avdrag), men tiden går åt till facit.
+  const FEL_MS = 4000;
+  const FRIKORT_CHANS = 0.1; // ungefär var tionde fråga
+  /** S4: hur lång stubinen är i runda n (1, 2 …) jämfört med första rundan. */
+  function rundFaktor(n) { return RUND_KORTARE ** Math.max(0, (n | 0) - 1); }
   /** S4: matchens runda. En runda slutar när bomben smäller. */
   function rundNr(spel) { return 1 + (spel && Number.isInteger(spel.smallar) && spel.smallar > 0 ? spel.smallar : 0); }
   const RESERV_NIVAER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -210,9 +212,6 @@
         vinkel: Math.round(SVARIGHET_LAG.vinkel + a * (SVARIGHET_HOG.vinkel - SVARIGHET_LAG.vinkel)),
         tecknare: 'blandad', // K3: ny tecknare för varje tecken på alla nivåer
         likhet: avrunda(SVARIGHET_LAG.likhet + a * (SVARIGHET_HOG.likhet - SVARIGHET_LAG.likhet), 3),
-        // G1: stubinens intervall i ms (utkast, J5).
-        stubinMin: Math.round(SVARIGHET_LAG.stubinMin + a * (SVARIGHET_HOG.stubinMin - SVARIGHET_LAG.stubinMin)),
-        stubinMax: Math.round(SVARIGHET_LAG.stubinMax + a * (SVARIGHET_HOG.stubinMax - SVARIGHET_LAG.stubinMax)),
       });
     }));
   }
@@ -238,7 +237,6 @@
     }
     return Object.freeze({
       niva: rad.niva, fart: rad.fart, vinkel: rad.vinkel, tecknare: rad.tecknare, likhet: rad.likhet,
-      stubinMin: rad.stubinMin, stubinMax: rad.stubinMax,
     });
   }
 
@@ -251,7 +249,7 @@
       let namnet = n, k = 2;
       while (anvanda.has(namnet)) namnet = `${n} ${k++}`;
       anvanda.add(namnet);
-      return { namn: namnet, poang: 0, svit: 0, ratt: 0 };
+      return { namn: namnet, svit: 0, ratt: 0 };
     });
   }
 
@@ -267,8 +265,8 @@
     try { return tolkaTidsgrans(lagring ? lagring.getItem(TIDSGRANS_NYCKEL) : null); } catch (e) { return 'vanlig'; }
   }
 
-  /** Nytt spel. `rundor` är antal frågor per spelare. */
-  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null, niva = null, liv = 3, bomb = true, tidsgrans = null, frikort = 1, nivaPerSpelare = null, statistikLagring = undefined }) {
+  /** Nytt spel. `rundor` är antal frågor per spelare och gäller bara utan bomb. Med bomb vinner den som är sist kvar. */
+  function nyttSpel({ recept, slump = Math.random, rundor = 10, spelare, kategorier = null, omfang = null, niva = null, liv = 3, bomb = true, tidsgrans = null, nivaPerSpelare = null, statistikLagring = undefined }) {
     // M6 (WCAG 2.2.1): tidsgränsen kan stängas av ('av' ger bomb: null) eller förlängas ('mer' = dubbel stubin).
     const grans = tolkaTidsgrans(tidsgrans);
     if (grans === 'av') bomb = false;
@@ -276,24 +274,24 @@
     // G7: nivågrupp per spelare (Lätt/Medel/Svår). Utan listan gäller den gemensamma nivån.
     const perSpelare = Array.isArray(nivaPerSpelare) && nivaPerSpelare.length > 0;
     if (perSpelare) lista.forEach((sp, i) => { sp.grupp = giltigGrupp(nivaPerSpelare[i]); });
-    const startFrikort = tolkaFrikort(frikort);
-    for (const sp of lista) sp.frikort = startFrikort;
     const startLiv = Number.isFinite(Number(liv)) && Number(liv) >= 1 ? Math.floor(Number(liv)) : 3;
     if (bomb) for (const sp of lista) { sp.liv = startLiv; sp.ute = false; }
     const harNiva = niva !== null && niva !== undefined && niva !== '' && Number.isFinite(Number(niva));
     const spel = {
       niva: harNiva ? Number(niva) : null,
       svarighet: harNiva ? svarighetForNiva(Number(niva), omfang) : null,
-      recept, slump, kategorier: kategorier || null, omfang: omfang || null, lek: [], runda: 0, poang: 0, svit: 0, rundor, fraga: null, klart: false, forra: null,
+      recept, slump, kategorier: kategorier || null, omfang: omfang || null, lek: [], runda: 0, svit: 0, rundor, fraga: null, klart: false, forra: null,
       spelare: lista, tur: 0, totalt: rundor * lista.length,
       // G1: bomben. stubin = lottad längd (ms), startad = när den senast startades, kvar = ms kvar vid start.
       bomb: bomb ? { stubin: null, startad: null, kvar: null } : null,
-      liv: bomb ? startLiv : null, haller: 0, frikort: startFrikort,
+      liv: bomb ? startLiv : null, haller: 0,
       tidsgrans: bomb ? grans : 'av',
       nivaPerSpelare: perSpelare,
       // N1: lagring för statistiken (undefined = localStorage om den finns, null = ingen lagring).
       statistikLagring,
     };
+    nyttVarv(spel, Math.floor(slump() * lista.length));
+    spel.tur = spel.haller;
     if (perSpelare) sattNivaForTur(spel);
     return spel;
   }
@@ -309,33 +307,25 @@
     spel.svarighet = svarighetForNiva(niva, spel.omfang);
   }
 
-  /** G1: antal frikort per spelare. 0 stänger av; ogiltigt eller negativt ger 1. */
-  function tolkaFrikort(v) {
-    const n = Number(v);
-    return v !== null && v !== '' && Number.isFinite(n) && n >= 0 ? Math.floor(n) : 1;
-  }
-
   /**
-   * G1: frikort. Hoppar över aktuell obesvarad fråga utan poäng; rätt, fel och svit ändras inte.
-   * Turen går vidare som vid passa och bomben tickar vidare (stubinen nollställs inte).
-   * Returnerar { hoppade: true, kvar } eller null (slut, inga frikort eller ingen öppen fråga).
+   * S8: frikort som i Passa flaggan. Ungefär var tionde fråga byts mot ett frikort, aldrig matchens första
+   * och aldrig två i rad. Bara med bomb: utan den får alla lika många frågor. Sant när ett frikort kom.
    */
+  function provaFrikort(spel) {
+    const chans = spel.frikortChans === undefined ? FRIKORT_CHANS : spel.frikortChans;
+    spel.frikortNu = !!spel.bomb && !arSlut(spel) && spel.runda > 0 && !spel.frikortNu && spel.slump() < chans;
+    return spel.frikortNu;
+  }
+  /** Frikortet används: mobilen (och bomben) går vidare utan fråga. */
   function anvandFrikort(spel) {
-    if (!spel || spel.klart || arSlut(spel)) return null;
-    const f = spel.fraga;
-    if (!f || f.svarat !== null) return null;
-    const sp = spel.spelare[f.spelare];
-    if (!sp || !(sp.frikort > 0)) return null;
-    sp.frikort -= 1;
-    f.svarat = '';
-    f.hoppad = true;
-    missat(spel);
+    if (!spel.frikortNu || arSlut(spel)) return false;
+    spel.skaPassa = true;
     passa(spel);
-    return { hoppade: true, kvar: sp.frikort };
+    return true;
   }
 
   /** G1/G8: versionen på sparat data. Höjs när formatet ändras. */
-  const SPARVERSION = 1;
+  const SPARVERSION = 2; // 2: utan poäng, med varv i slumpad ordning (S1)
 
   const arTal = (x) => typeof x === 'number' && Number.isFinite(x);
 
@@ -350,24 +340,25 @@
     return {
       version: SPARVERSION,
       spelare: spel.spelare.map((s) => ({
-        namn: s.namn, poang: s.poang, svit: s.svit, ratt: s.ratt,
-        liv: s.liv === undefined ? null : s.liv, ute: !!s.ute, frikort: s.frikort | 0, turer: s.turer | 0,
+        namn: s.namn, svit: s.svit, ratt: s.ratt,
+        liv: s.liv === undefined ? null : s.liv, ute: !!s.ute, turer: s.turer | 0,
+        ...(s.uteRunda ? { uteRunda: s.uteRunda } : {}),
         ...(spel.nivaPerSpelare && s.grupp ? { grupp: s.grupp } : {}),
         // L1: spelarens lek sparas så att trappan fortsätter där matchen pausades.
         ...(spel.nivaPerSpelare && Array.isArray(s.lek) ? { lek: s.lek.slice() } : {}),
       })),
       tur: spel.tur, haller: spel.haller, runda: spel.runda, rundor: spel.rundor, niva: spel.niva,
-      liv: spel.liv, frikort: spel.frikort === undefined ? 1 : spel.frikort, klart: !!spel.klart,
+      liv: spel.liv, klart: !!spel.klart, varv: spel.varv.slice(), varvKlara: spel.varvKlara, skaPassa: !!spel.skaPassa,
+      totalt: spel.totalt,
       lek: Array.isArray(spel.lek) ? spel.lek.slice() : [],
       ...(Array.isArray(spel.missade) && spel.missade.length ? { missade: spel.missade.slice() } : {}),
       fraga: f ? {
         tecken: f.tecken, alternativ: f.alternativ.slice(), spelare: f.spelare,
         svarat: f.svarat, seIgen: !!f.seIgen,
       } : null,
-      bomb: b ? { stubin: b.stubin, kvar: b.stubin === null ? null : kvar, startad: null } : null,
+      bomb: b ? { stubin: b.stubin, kvar: b.stubin === null ? null : kvar, startad: null, ...(b.lugnKvar ? { lugnKvar: b.lugnKvar } : {}) } : null,
       tidsgrans: b ? tolkaTidsgrans(spel.tidsgrans) : 'av',
       ...(b && spel.smallar ? { smallar: spel.smallar } : {}),
-      ...(!f && Number.isInteger(spel.forraSpelare) ? { forraSpelare: spel.forraSpelare } : {}),
     };
   }
 
@@ -387,7 +378,7 @@
       const harBomb = !!data.bomb;
       for (const s of sl) {
         if (!s || typeof s.namn !== 'string' || !s.namn) return null;
-        if (![s.poang, s.svit, s.ratt, s.frikort].every((x) => arTal(x) && x >= 0)) return null;
+        if (![s.svit, s.ratt].every((x) => arTal(x) && x >= 0)) return null;
         if (harBomb && !(arTal(s.liv) && s.liv >= 0)) return null;
       }
       const n = sl.length;
@@ -412,13 +403,13 @@
       const spel = nyttSpel({
         recept, slump: (ctx && ctx.slump) || Math.random, rundor: data.rundor, spelare: sl.map((s) => s.namn),
         kategorier: ctx.kategorier || null, omfang: ctx.omfang || null, niva: data.niva,
-        liv: arTal(data.liv) ? data.liv : 3, bomb: harBomb, tidsgrans: data.tidsgrans, frikort: arTal(data.frikort) ? data.frikort : 1,
+        liv: arTal(data.liv) ? data.liv : 3, bomb: harBomb, tidsgrans: data.tidsgrans,
         nivaPerSpelare: sl.every((s) => typeof s.grupp === 'string') ? sl.map((s) => s.grupp) : null,
       });
       spel.spelare = sl.map((s) => {
-        const sp = { namn: s.namn, poang: s.poang, svit: s.svit, ratt: s.ratt, frikort: Math.floor(s.frikort) };
+        const sp = { namn: s.namn, svit: s.svit, ratt: s.ratt };
         if (Number.isInteger(s.turer) && s.turer > 0) sp.turer = s.turer;
-        if (harBomb) { sp.liv = Math.floor(s.liv); sp.ute = !!s.ute || sp.liv === 0; }
+        if (harBomb) { sp.liv = Math.floor(s.liv); sp.ute = !!s.ute || sp.liv === 0; if (Number.isInteger(s.uteRunda)) sp.uteRunda = s.uteRunda; }
         if (spel.nivaPerSpelare) {
           sp.grupp = giltigGrupp(s.grupp);
           if (Array.isArray(s.lek)) sp.lek = s.lek.filter(har);
@@ -428,6 +419,11 @@
       spel.tur = data.tur;
       sattNivaForTur(spel);
       spel.haller = Number.isInteger(data.haller) && data.haller >= 0 && data.haller < n ? data.haller : data.tur;
+      const arSpelare = (i) => Number.isInteger(i) && i >= 0 && i < n;
+      spel.varv = Array.isArray(data.varv) ? data.varv.filter(arSpelare) : [];
+      spel.varvKlara = arTal(data.varvKlara) ? data.varvKlara : 0;
+      spel.skaPassa = !!data.skaPassa;
+      if (arTal(data.totalt) && data.totalt > 0) spel.totalt = data.totalt;
       spel.runda = data.runda;
       if (harBomb && Number.isInteger(data.smallar) && data.smallar > 0) spel.smallar = data.smallar;
       spel.klart = !!data.klart;
@@ -437,20 +433,19 @@
         const g = data.fraga;
         if (g && g.svarat === null) {
           // Frågan var öppen: samma spelare får en ny, och den räknas inte två gånger.
-          spel.forraSpelare = (g.spelare + n - 1) % n;
+          spel.haller = g.spelare;
+          spel.skaPassa = false;
           spel.runda = Math.max(0, spel.runda - 1);
           const sp = spel.spelare[g.spelare];
           if (sp.turer > 0) sp.turer -= 1;
-        } else if (g) spel.forraSpelare = g.spelare;
-        else if (Number.isInteger(data.forraSpelare) && data.forraSpelare >= 0 && data.forraSpelare < n) spel.forraSpelare = data.forraSpelare;
+        }
       }
-      spel.poang = spel.spelare.reduce((s, x) => s + x.poang, 0);
       spel.svit = spel.spelare[spel.tur].svit;
       spel.fraga = f ? {
         tecken: f.tecken, alternativ: f.alternativ.slice(), spelare: f.spelare,
         svarat: typeof f.svarat === 'string' ? f.svarat : null, seIgen: !!f.seIgen, svarighet: spel.svarighet,
       } : null;
-      if (harBomb) spel.bomb = { stubin: data.bomb.stubin, kvar: data.bomb.stubin === null ? null : data.bomb.kvar, startad: null };
+      if (harBomb) spel.bomb = { stubin: data.bomb.stubin, kvar: data.bomb.stubin === null ? null : data.bomb.kvar, startad: null, ...(arTal(data.bomb.lugnKvar) ? { lugnKvar: data.bomb.lugnKvar } : {}) };
       return spel;
     } catch (e) {
       return null;
@@ -468,8 +463,8 @@
    */
   function nastaFraga(spel) {
     if (arSlut(spel)) { spel.klart = true; return null; }
-    spel.tur = nastaTur(spel);
-    spel.haller = spel.tur;
+    spel.tur = passa(spel);
+    spel.overlamnas = false;
     sattNivaForTur(spel);
     const forra = spel.fraga ? spel.fraga.tecken : null;
     // G7: med nivå per spelare har varje spelare en egen kortlek för sin nivå.
@@ -479,15 +474,16 @@
       let lek = spel.nivaPerSpelare ? lekForGrupp(spel, agare.grupp) : lekForNiva(spel);
       blanda(lek, spel.slump);
       if (spel.omfang) {
-        lek = spel.nivaPerSpelare ? trappa(spel.omfang, lek, spel.rundor) : sorteraPaNiva(spel.omfang, lek);
+        lek = spel.nivaPerSpelare && spel.bomb ? lek : spel.nivaPerSpelare ? trappa(spel.omfang, lek, spel.rundor) : sorteraPaNiva(spel.omfang, lek);
         // Byt plats med nästa tecken så att nivåordningen störs så lite som möjligt.
         if (lek.length > 1 && lek[0] === forra) [lek[0], lek[1]] = [lek[1], lek[0]];
       } else if (lek.length > 1 && lek[0] === forra) lek.push(lek.shift());
       agare.lek = lek;
     }
-    let tecken = agare.lek.shift();
+    const nasta = () => agare.lek.splice(spel.bomb && spel.nivaPerSpelare ? forstaInomTaket(spel, agare, forra) : 0, 1)[0];
+    let tecken = nasta();
     // Samma tecken två gånger i rad undviks även när en annan spelares lek gav förra tecknet.
-    if (tecken === forra && agare.lek.length) { agare.lek.push(tecken); tecken = agare.lek.shift(); }
+    if (tecken === forra && agare.lek.length) { const om = tecken; tecken = nasta(); agare.lek.push(om); }
     const svarighet = spel.svarighet || null;
     spel.fraga = {
       tecken, alternativ: valjAlternativ(spel.recept, tecken, spel.slump, 4, spel.kategorier, svarighet ? svarighet.likhet : 1),
@@ -541,6 +537,29 @@
     return ut;
   }
 
+  /**
+   * S1: med bomb följer svårigheten rundorna, som i Passa flaggan: första rundan är lättast och sista möjliga
+   * rundan (liv gånger spelare minus ett, högst tio) når gruppens högsta nivå. Leken är blandad, och det
+   * första kortet inom rundans tak dras. Finns inget tas det lättaste som är kvar.
+   */
+  const TRAPPSTEG = 10;
+  function rundansTak(spel, grupp) {
+    const nivaer = sorteradeNivaer(spel.omfang).map((n) => n.niva).filter((n) => n <= nivaForGrupp(grupp, spel.omfang.nivaer).max);
+    const steg = Math.max(2, Math.min(TRAPPSTEG, (spel.liv || 1) * spel.spelare.length - 1));
+    const d = Math.min(1, (rundNr(spel) - 1) / (steg - 1));
+    return nivaer[Math.round(d * (nivaer.length - 1))];
+  }
+  const nivaTal = (spel, id) => { const n = nivaForTecken(spel.omfang, id); return n ? n.niva : Infinity; };
+  function forstaInomTaket(spel, agare, forra) {
+    if (!spel.omfang || !agare.lek.length) return 0;
+    const tak = rundansTak(spel, agare.grupp);
+    const i = agare.lek.findIndex((id) => id !== forra && nivaTal(spel, id) <= tak);
+    if (i >= 0) return i;
+    let bast = 0;
+    agare.lek.forEach((id, k) => { if (nivaTal(spel, id) < nivaTal(spel, agare.lek[bast])) bast = k; });
+    return bast;
+  }
+
   /** "Se igen i halv fart": en gång per obesvarad fråga. Returnerar {fart:0.5} eller null. */
   function seIgen(spel) {
     const f = spel.fraga;
@@ -574,12 +593,20 @@
     if (St && typeof St.missa === 'function') { try { St.missa(spel.statistikLagring, f.tecken); } catch (e) { /* frivilligt */ } }
     if (!spel.nivaPerSpelare) return; // utan egen lek går det inte att styra vem som får tecknet
     const sp = spel.spelare[f.spelare];
-    const kvar = spel.rundor - (sp.turer || 0);
+    const kvar = spel.bomb ? Infinity : spel.rundor - (sp.turer || 0);
     if (!Array.isArray(sp.lek) || kvar < 1) return;
     if (!sp.igen) sp.igen = {};
     if ((sp.igen[f.tecken] || 0) >= MISSAT_MAX) return;
     sp.igen[f.tecken] = (sp.igen[f.tecken] || 0) + 1;
-    sp.lek.splice(Math.min(MISSAT_OM, kvar - 1), 0, f.tecken);
+    let plats = Math.min(MISSAT_OM, kvar - 1);
+    if (spel.bomb && spel.omfang) {
+      // Efter det andra kortet som rundans tak släpper fram, så att det dröjer två egna frågor.
+      const tak = rundansTak(spel, sp.grupp);
+      let n = 0;
+      plats = sp.lek.findIndex((id) => nivaTal(spel, id) <= tak && ++n > MISSAT_OM);
+      if (plats < 0) plats = sp.lek.length;
+    }
+    sp.lek.splice(plats, 0, f.tecken);
   }
 
   /**
@@ -601,12 +628,11 @@
     f.svarat = id;
     const ratt = id === f.tecken;
     const sp = spel.spelare[f.spelare];
-    // S7: med två alternativ (Fråga eller inte?) är hälften rätt på en chansning, så rätt svar ger 1 poäng.
-    const poang = ratt ? (f.seIgen || f.fragaellerinte ? 1 : 2) : 0;
-    if (ratt) { sp.poang += poang; sp.svit += 1; sp.ratt += 1; } else sp.svit = 0;
-    spel.poang = spel.spelare.reduce((s, x) => s + x.poang, 0);
+    if (ratt) { sp.svit += 1; sp.ratt += 1; } else sp.svit = 0;
+    // S1: med bomb skickar bara ett rätt svar mobilen vidare. Utan bomb får alla lika många frågor.
+    spel.skaPassa = ratt || !spel.bomb;
     spel.svit = sp.svit;
-    if (spel.runda >= spel.totalt) spel.klart = true;
+    if (arSlut(spel)) spel.klart = true;
     // N1: rätt/fel per tecken. Utan spel.statistikLagring används localStorage om den finns.
     const St = root.Statistik;
     if (provarTecken(f) && St && typeof St.registrera === 'function') {
@@ -614,67 +640,76 @@
     }
     loggaSvar(spel, f, id, ratt);
     if (!ratt) missat(spel);
-    return { ratt, facit: f.tecken, poang };
+    return { ratt, facit: f.tecken };
   }
 
   function aktuellSpelare(spel) { return spel.spelare[spel.tur]; }
 
-  /** Namnet på den som står på tur för nästa fråga, eller null om spelet är klart. */
+  /** Namnet på den som ska ha mobilen för nästa fråga, eller null om spelet är klart. */
   function nastaSpelare(spel) {
     if (arSlut(spel)) return null;
-    return spel.spelare[nastaTur(spel)].namn;
+    return spel.spelare[passa(spel)].namn;
   }
 
   /**
-   * G1: index för nästa spelare i turordningen. Utan utslagna blir det 0,1,2,0,1,2 …
-   * Spelare som är ute hoppas över. Är alla ute ges förra spelaren.
-   * U8: forraSpelare gäller när en sparad fråga inte gick att bygga upp (laddaSpel), så att turen inte
-   * börjar om hos den första spelaren.
+   * S1: slumpad turordning som i Passa flaggan. Alla får en tur per varv, och ingen får mobilen två gånger i
+   * rad. nyttVarv börjar en runda hos starter, som då har fått sin tur i första varvet.
    */
+  const iSpel = (spel) => spel.spelare.map((s, i) => i).filter((i) => !spel.spelare[i].ute);
+  function nyttVarv(spel, starter) {
+    spel.haller = starter;
+    spel.varv = blanda(iSpel(spel).filter((i) => i !== starter), spel.slump);
+    spel.varvKlara = 0;
+    spel.skaPassa = false;
+    spel.overlamnas = false;
+  }
   function nastaTur(spel) {
-    const n = spel.spelare.length;
-    const forra = spel.fraga ? spel.fraga.spelare : Number.isInteger(spel.forraSpelare) ? spel.forraSpelare : -1;
-    for (let k = 1; k <= n; k++) {
-      const i = (((forra + k) % n) + n) % n;
-      if (!spel.spelare[i].ute) return i;
+    const med = iSpel(spel), nu = spel.haller;
+    if (med.length < 2) return med.length ? med[0] : nu;
+    spel.varv = spel.varv.filter((i) => i !== nu && med.includes(i));
+    if (!spel.varv.length) {
+      spel.varvKlara += 1;
+      spel.varv = blanda(med.slice(), spel.slump);
+      // Ett nytt varv börjar inte hos den som håller mobilen.
+      if (spel.varv[0] === nu) spel.varv.push(spel.varv.shift());
     }
-    return Math.max(0, forra);
+    return spel.varv.shift();
   }
 
   /** G1: antal spelare som har liv kvar (alla om spelet saknar bomb). */
   function medLiv(spel) { return spel.spelare.filter((s) => !s.ute).length; }
 
   /**
-   * G1: sant när spelet är slut: markerat klart, rundorna slut, eller (med bomb) högst en spelare
-   * med liv kvar i flerspel och inga liv kvar i solospel.
+   * G1, S2: sant när spelet är slut. Med bomb: när bara en spelare har liv kvar (ingen, i solospel).
+   * Utan bomb: när frågorna är slut.
    */
   function arSlut(spel) {
-    if (spel.klart || spel.runda >= spel.totalt) return true;
-    if (!spel.bomb) return false;
+    if (spel.klart) return true;
+    if (!spel.bomb) return spel.runda >= spel.totalt;
     const kvar = medLiv(spel);
     return spel.spelare.length > 1 ? kvar <= 1 : kvar === 0;
   }
 
-  /** G1: lottar en ny stubin inom nivåns intervall med spelets slump. Returnerar längden i ms. */
+  /** S1: lottar en ny stubin för rundan med spelets slump. Mer tid ger dubbel stubin (M6). Returnerar ms. */
   function lottaStubin(spel) {
-    const s = spel.svarighet || svarighetForNiva(spel.niva, spel.omfang);
-    // M6: Mer tid = dubbel stubin. S4: kortare för varje runda.
-    const faktor = (spel.tidsgrans === 'mer' ? 2 : 1) * rundFaktor(rundNr(spel));
-    const min = s.stubinMin * faktor, max = Math.max(s.stubinMin, s.stubinMax) * faktor;
-    return Math.round(min + spel.slump() * (max - min));
+    const bas = STUBIN.min + spel.slump() * (STUBIN.max - STUBIN.min);
+    return Math.round(Math.max(STUBIN.minst, bas * rundFaktor(rundNr(spel))) * (spel.tidsgrans === 'mer' ? 2 : 1));
   }
 
   /**
    * U22: byter tidsgräns mitt i en match (pausrutan). Mer tid förlänger också den stubin som redan
-   * brinner, och Vanlig kortar den. Bomb av tar bort bomben och liven: alla är med igen och flest
-   * poäng vinner. Slås bomben på igen får alla nya liv. Returnerar det valda läget.
+   * brinner, och Vanlig kortar den. Bomb av tar bort bomben och liven: alla är med igen, får
+   * lika många nya frågor och börjar om på noll rätt, och flest rätt vinner. Slås bomben på får alla nya liv. Returnerar det valda läget.
    */
   function bytTidsgrans(spel, val, nu) {
     const ny = tolkaTidsgrans(val), forra = spel.bomb ? tolkaTidsgrans(spel.tidsgrans) : 'av';
     if (ny === forra) return ny;
     if (ny === 'av') {
       spel.bomb = null; spel.liv = null;
-      for (const s of spel.spelare) { delete s.liv; delete s.ute; }
+      for (const s of spel.spelare) { delete s.liv; delete s.ute; delete s.uteRunda; s.ratt = 0; }
+      const f = spel.fraga, oppen = !!f && f.svarat === null;
+      spel.totalt = spel.runda - (oppen ? 1 : 0) + spel.rundor * spel.spelare.length;
+      nyttVarv(spel, oppen ? f.spelare : spel.haller);
     } else if (forra === 'av') {
       spel.liv = 3;
       spel.bomb = { stubin: null, startad: null, kvar: null };
@@ -683,6 +718,7 @@
       const b = spel.bomb, faktor = ny === 'mer' ? 2 : 0.5;
       b.kvar = Math.round(bombKvar(spel, nu) * faktor);
       b.stubin = Math.round(b.stubin * faktor);
+      if (b.lugnKvar) b.lugnKvar = Math.round(b.lugnKvar * faktor);
       if (b.startad !== null) b.startad = nu;
     }
     spel.tidsgrans = ny;
@@ -717,32 +753,59 @@
     return b.startad === null ? b.kvar : Math.max(0, b.kvar - Math.max(0, nu - b.startad));
   }
 
-  /** G1: mobilen passas vidare. Den som står på tur håller nu mobilen (och bomben). */
+  /**
+   * S1: mobilen skickas vidare om den ska det (rätt svar, frikort, eller utan bomb varje svar). Mottagaren
+   * håller då bomben, även innan frågan visas. Upprepade anrop ändrar inget. Ger den som håller mobilen.
+   */
   function passa(spel) {
-    if (!arSlut(spel)) spel.haller = nastaTur(spel);
+    if (spel.skaPassa && !arSlut(spel)) {
+      spel.haller = nastaTur(spel);
+      spel.skaPassa = false;
+      spel.overlamnas = true;
+    }
     return spel.haller;
   }
 
   /**
+   * S1: hur långt det har gått mot smällen, 0–1, för pulsen. De första varven är lugna (två varv, eller ett
+   * med fem spelare eller fler), dock högst halva stubinen. Sedan går det jämnt upp till 1.
+   */
+  function bombAndel(spel, nu) {
+    const b = spel.bomb, kvar = bombKvar(spel, nu);
+    if (kvar === null) return 0;
+    if (!b.lugnKvar) {
+      if (kvar > b.stubin / 2 && spel.varvKlara < (spel.spelare.length >= 5 ? 1 : 2)) return 0;
+      b.lugnKvar = Math.max(1, kvar, b.stubin / 2);
+    }
+    return Math.min(1, Math.max(0, 1 - kvar / b.lugnKvar));
+  }
+
+  /**
    * G1: kör bomben fram till tiden nu. Returnerar null om den inte smäller, annars
-   * { small: true, spelare, namn, livKvar, ute, klart }. Vid smäll förlorar den som håller mobilen
-   * ett liv, en obesvarad fråga hos den spelaren avbryts, och stubinen nollställs.
+   * { small: true, spelare, namn, livKvar, ute, klart, overlamnas, borjar }. Vid smäll förlorar den som håller
+   * mobilen ett liv, en obesvarad fråga hos den spelaren avbryts, och stubinen nollställs. overlamnas: det
+   * small medan mobilen skickades. Den som förlorade börjar nästa runda; är den ute lottas någon annan.
    */
   function tickaBomb(spel, nu) {
     const b = spel.bomb;
     if (!b || b.startad === null || arSlut(spel)) return null;
     if (bombKvar(spel, nu) > 0) return null;
-    const idx = Math.min(Math.max(0, spel.haller | 0), spel.spelare.length - 1);
+    const idx = passa(spel), overlamnas = spel.overlamnas;
     const sp = spel.spelare[idx];
     sp.liv = Math.max(0, (sp.liv || 0) - 1);
-    if (sp.liv === 0) sp.ute = true;
+    if (sp.liv === 0) { sp.ute = true; sp.uteRunda = rundNr(spel); }
     sp.svit = 0;
     const f = spel.fraga;
     if (f && f.svarat === null && f.spelare === idx) { f.svarat = ''; f.small = true; missat(spel); }
-    b.stubin = null; b.startad = null; b.kvar = null;
+    b.stubin = null; b.startad = null; b.kvar = null; delete b.lugnKvar;
+    spel.frikortNu = false;
     spel.smallar = rundNr(spel); // S4: nästa runda
     if (arSlut(spel)) spel.klart = true;
-    return { small: true, spelare: idx, namn: sp.namn, livKvar: sp.liv, ute: !!sp.ute, klart: spel.klart };
+    else {
+      const med = iSpel(spel);
+      nyttVarv(spel, sp.ute ? med[Math.floor(spel.slump() * med.length)] : idx);
+    }
+    return { small: true, spelare: idx, namn: sp.namn, livKvar: sp.liv, ute: !!sp.ute, klart: spel.klart, overlamnas, borjar: spel.spelare[spel.haller].namn };
   }
 
   /** G1: livet som text för poängraden och topplistan: '3 liv' eller 'ute'. */
@@ -752,32 +815,22 @@
   }
 
   /**
-   * Topplista: kopia sorterad på poäng och sedan antal rätt. Lika resultat delar placering.
-   * G1: med bomb sorteras utslagna sist, sedan på liv, poäng och rätt.
+   * Topplista. S2: med bomb är den sist kvar som vinner, och de andra kommer i den ordning de åkte ut (sist ute
+   * först). Utan bomb vinner flest rätt. Lika resultat delar placering.
    */
   function topplista(spel) {
-    const liv = (s) => (s.liv === undefined ? 0 : s.liv);
-    const l = spel.spelare.map((s) => ({ ...s })).sort((a, b) =>
-      (a.ute ? 1 : 0) - (b.ute ? 1 : 0) || liv(b) - liv(a) || b.poang - a.poang || b.ratt - a.ratt);
-    l.forEach((s, i) => {
-      const f = l[i - 1];
-      const lika = f && !!f.ute === !!s.ute && liv(f) === liv(s) && f.poang === s.poang && f.ratt === s.ratt;
-      s.placering = lika ? f.placering : i + 1;
-    });
+    const jfr = spel.bomb ? (a, b) => (b.liv || 0) - (a.liv || 0) || (b.uteRunda || 0) - (a.uteRunda || 0) : (a, b) => b.ratt - a.ratt;
+    const l = spel.spelare.map((s) => ({ ...s })).sort(jfr);
+    l.forEach((s, i) => { s.placering = i && jfr(l[i - 1], s) === 0 ? l[i - 1].placering : i + 1; });
     return l;
   }
 
-  /** U14: varför vinnaren vann, med samma ordning som i topplista: liv, poäng, rätt. Tom text för en ensam spelare. */
+  /** U14: varför vinnaren vann. Tom text för en ensam spelare. */
   function vinstskal(lista) {
     if (!Array.isArray(lista) || lista.length < 2) return '';
-    const v = lista[0], tvaan = lista.find((s) => s.placering > 1);
-    const harLiv = v.liv !== undefined;
-    if (!tvaan) return `Ni fick lika många ${harLiv ? 'liv, poäng' : 'poäng'} och rätt.`;
-    if (harLiv && tvaan.ute && !v.ute) return `Sist kvar i spelet, med ${livText(v)}.`;
-    if (harLiv && v.liv !== tvaan.liv) return `Flest liv kvar: ${v.liv}.`;
-    const lika = harLiv ? 'Lika många liv, men flest' : 'Flest';
-    if (v.poang !== tvaan.poang) return `${lika} poäng: ${v.poang}.`;
-    return `Lika många poäng, men flest rätt: ${v.ratt}.`;
+    const v = lista[0];
+    if (v.liv !== undefined) return `Sist kvar, med ${livText(v)}.`;
+    return lista[1].placering === 1 ? 'Ni fick lika många rätt.' : `Flest rätt: ${v.ratt}.`;
   }
 
   /**
@@ -819,7 +872,7 @@
       const delad = antal[s.placering] > 1;
       const forst = s.placering === 1 && lista.length > 1;
       return {
-        placering: s.placering, namn: s.namn, poang: s.poang, ratt: s.ratt, forst, delad,
+        placering: s.placering, namn: s.namn, ratt: s.ratt, forst, delad,
         liv: s.liv === undefined ? null : s.liv, ute: !!s.ute, livText: livText(s),
         markering: forst ? (delad ? 'Vinnare (delad)' : 'Vinnare') : (delad ? 'Delad placering' : ''),
         platsText: `Plats ${s.placering}${delad ? ' (delad)' : ''}`,
@@ -925,16 +978,14 @@
   }
 
   /**
-   * G2: bombens puls. Intervallet mellan två slag (ms) går linjärt från 1000 ms när hela tiden är
-   * kvar till 400 ms när tiden är slut, och blir aldrig kortare än 400 ms. Ogiltiga värden ger 1000.
-   * 400 ms ger högst 2,5 slag i sekunden: skärmens kant blinkar, och WCAG 2.3.1 tillåter högst tre.
+   * G2: bombens puls. Intervallet mellan två slag (ms) går linjärt från 1000 ms i de lugna varven (andel 0,
+   * se bombAndel) till 400 ms vid smällen. Ogiltiga värden ger 1000. 400 ms ger högst 2,5 slag i sekunden:
+   * skärmens kant blinkar, och WCAG 2.3.1 tillåter högst tre.
    */
   const PULS_LANGSAM = 1000, PULS_SNABB = 400;
-  function pulsIntervall(kvarMs, totalMs) {
-    const kvar = Number(kvarMs), total = Number(totalMs);
-    if (!Number.isFinite(kvar) || !Number.isFinite(total) || total <= 0) return PULS_LANGSAM;
-    const andel = Math.min(1, Math.max(0, kvar / total));
-    return Math.max(PULS_SNABB, Math.round(PULS_SNABB + (PULS_LANGSAM - PULS_SNABB) * andel));
+  function pulsIntervall(andel) {
+    const a = Number.isFinite(andel) ? Math.min(1, Math.max(0, andel)) : 0;
+    return Math.round(PULS_LANGSAM + (PULS_SNABB - PULS_LANGSAM) * a);
   }
   /** G2: vibrerar kort om navigator.vibrate finns. Saknas den eller blir det fel hoppas den över. */
   function vibrera(nav, ms = 40) {
@@ -982,7 +1033,7 @@
     aktuellSpelare, nastaSpelare, topplista, topplisteRader, vinstskal, kvallsstallning, KVALLNYCKEL, fortsattLekar,
     anvandFrikort, sparaSpel, laddaSpel, SPARVERSION,
     TIDSGRANSER, TIDSGRANS_NYCKEL, tolkaTidsgrans, sparaTidsgrans, laddaTidsgrans,
-    nastaTur, arSlut, rundFaktor, rundNr, lottaStubin, startaBomb, pausaBomb, bytTidsgrans, bombKvar, passa, tickaBomb, livText,
+    nastaTur, arSlut, rundFaktor, rundNr, lottaStubin, startaBomb, pausaBomb, bytTidsgrans, bombKvar, bombAndel, rundansTak, provaFrikort, STUBIN, FEL_MS, FRIKORT_CHANS, passa, tickaBomb, livText,
     rensaAldrar, pulsIntervall, vibrera, PULS_LANGSAM, PULS_SNABB,
   };
   root.PassaSpel = PassaSpel;

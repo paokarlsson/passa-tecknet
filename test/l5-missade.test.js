@@ -61,29 +61,29 @@ const fel = (f) => f.alternativ.find((id) => id !== f.tecken);
 
 test('L5: ett missat tecken kommer tillbaka till samma spelare två egna frågor senare', () => {
   const spel = nytt();
-  const missat = S.nastaFraga(spel).tecken;
+  const { tecken: missat, spelare: vem } = S.nastaFraga(spel);
   S.svara(spel, fel(spel.fraga));
   const adas = [];
   while (adas.length < 4) {
     const f = S.nastaFraga(spel);
-    if (f.spelare === 0) adas.push(f.tecken);
+    if (f.spelare === vem) adas.push(f.tecken);
     S.svara(spel, f.tecken);
   }
   assert.deepStrictEqual(adas.map((id) => id === missat), [false, false, true, false]);
   assert.deepStrictEqual(spel.missade, [missat]);
 });
 
-test('L5: frikort och smäll räknas också som missat, och nära slutet kommer tecknet tidigare', () => {
-  const spel = nytt({ rundor: 2 });
-  const ada = S.nastaFraga(spel).tecken;
-  S.anvandFrikort(spel);
-  const bo = S.nastaFraga(spel).tecken;
+test('L5: en smäll räknas också som missat, och nära slutet kommer tecknet tidigare', () => {
+  const spel = nytt();
+  const id = S.nastaFraga(spel).tecken;
   S.startaBomb(spel, 0);
   S.tickaBomb(spel, spel.bomb.stubin);
-  assert.deepStrictEqual(spel.missade, [ada, bo]);
-  assert.strictEqual(S.nastaFraga(spel).tecken, ada);
-  S.svara(spel, ada);
-  assert.strictEqual(S.nastaFraga(spel).tecken, bo);
+  assert.deepStrictEqual(spel.missade, [id]);
+  // Utan bomb är antalet frågor känt. Då kommer tecknet i spelarens sista fråga.
+  const utan = nytt({ rundor: 2, bomb: false });
+  const missat = {};
+  for (let i = 0; i < 2; i++) { const f = S.nastaFraga(utan); missat[f.spelare] = f.tecken; S.svara(utan, fel(f)); }
+  for (let i = 0; i < 2; i++) { const f = S.nastaFraga(utan); assert.strictEqual(f.tecken, missat[f.spelare]); S.svara(utan, f.tecken); }
 });
 
 test('L5: samma tecken kommer tillbaka högst två gånger, och ett rätt svar ger ingen ny gång', () => {
@@ -113,7 +113,7 @@ test('L5: missade tecken följer med en sparad match', () => {
   S.svara(spel, fel(spel.fraga));
   const laddat = S.laddaSpel(JSON.parse(JSON.stringify(S.sparaSpel(spel, 0))), { recept: RECEPT });
   assert.deepStrictEqual(laddat.missade, [id]);
-  assert.strictEqual(laddat.spelare[0].lek[2], id);
+  assert.strictEqual(laddat.spelare[spel.fraga.spelare].lek[2], id);
 });
 
 test('L5: Statistik håller listan över missade, senaste först, utan dubbletter och med tak', () => {
@@ -155,6 +155,7 @@ test('L5: slutskärmen visar tecknen att öva, och Plugga de här går rakt till
   const sida = await ctx.newPage();
   const konsolfel = [];
   sida.on('pageerror', (e) => konsolfel.push(String(e)));
+  await sida.addInitScript(() => localStorage.setItem('passa-tecknet-tidsgrans', 'av'));
   await sida.addInitScript(() => { if (!localStorage.getItem('pluggkort-v1')) localStorage.setItem('pluggkort-v1', JSON.stringify({ valda: ['djur'], lador: [] })); });
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
@@ -185,6 +186,7 @@ test('L5: utan missade tecken visas ingen lista', async (t) => {
   if (skal) return t.skip(skal);
   const ctx = await webblasare.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   const sida = await ctx.newPage();
+  await sida.addInitScript(() => localStorage.setItem('passa-tecknet-tidsgrans', 'av'));
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForTimeout(300);

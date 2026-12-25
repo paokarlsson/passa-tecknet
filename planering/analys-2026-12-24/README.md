@@ -44,12 +44,12 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 
 | Fynd | Vad som är gjort |
 |---|---|
-| L2 | Tecknet spelas i slinga under facit, också efter frikort och smäll. Orden under tecknen i Pluggkorts rutnät återstår. |
+| L2 | Tecknet spelas i slinga under facit, också efter en smäll. Med bomb visas facit i 4 sekunder efter ett fel svar (S1). Orden under tecknen i Pluggkorts rutnät återstår. |
 | L1, S5 | Lätt ger tecken ur nivå 1–3, Medel 1–6 och Svår 1–10, och tecknen blir svårare under matchen. Rundsorterna tar ännu inte hänsyn till nivå. |
 | L10 | Bara munnen är dold tills granskare har godkänt munnen för minst fyra tecken. Fråga eller inte? väljer bara riktiga frågor. Pussla meningen är dold (U12), och granskningen väntar på F1. |
 | U1 | Så spelar man ligger i upplägget, och skärmen före första frågan säger det viktigaste. |
 | U7 | Skärmens kant pulserar medan bomben tickar. Vibrationen har en egen inställning som är på från början, och smällen visar PANG!. |
-| S3 | Smällen har en egen skärm: PANG!, vem som tappade ett liv eller är ute, det avbrutna tecknet i slinga med ordet, och allas hjärtan. Bomben tickar bara medan en fråga väntar på svar. Den står still under facit och överlämning, så stubinen på 20–45 sekunder är tänketid. |
+| S3 | Smällen har en egen skärm: PANG!, vem som tappade ett liv eller är ute, det avbrutna tecknet i slinga med ordet, och allas hjärtan. Att bomben stod still under facit och överlämning ersattes av S1. |
 | U11 | Bomben står still medan rutan Tecknet ser fel ut är öppen, så spelet byter inte skärm bakom den. Knapparna i rutan är minst 44 px höga. |
 | S7, U3 (delvis) | Sorterna är brickor med en rad om vad man gör. Flera kan väljas och blandas fråga för fråga, och valet finns kvar till nästa gång. När en hel mening eller flera tecken visas börjar bomben ticka först när allt har visats. Spegelns sidovy är 50 grader, så ansiktet syns. Fråga eller inte? ger 1 poäng. Meningar och ord kommer inte tillbaka förrän de andra har visats, och Bokstavera stavar mest ord i stället för namn. I Svara i tecken visas frågan på svenska för domaren när svaret är gjort. Att Starta ligger långt ner återstår (U3). |
 | U4 | Hur många? är dold tills alla tal 0–20 har recept, och öppnas då av sig själv. |
@@ -61,8 +61,8 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | U16 | Pluggkorts startsida har en tät rad per ämne, och Starta omgång ligger fast i nederkanten. Inställningar och listan över alla tecken är hopfällda. |
 | U17 | Ett tal och en definition: "Du kan N av 215 tecken". Ämnenas tal räknas likadant, och "sitter" och "på tur" är borta. Under knappen står vad omgången innehåller. |
 | L3 | Pluggkort visar ett nytt tecken i slinga med ordet och uppmaningen att göra det själv. Först två andra kort senare kommer det som fråga. I spelet räcker facit (L2). |
-| S4 | Matchen är delad i rundor. En runda slutar när bomben smäller, och nästa stubin är 15 procent kortare, ner till 45 procent av den första. Första stubinen är 30 procent längre än förut. Ny runda, två kvar och sista varvet ropas ut på skärmen där mobilen lämnas över. Tiderna är inte prövade i provspel. |
-| S6 (delvis) | Under facit står Gör tecknet tillsammans!, så att alla är med. När flera sorter är valda väljer den som förlorade rundan om nästa runda ska vara en viss sort eller blandad. Slumpad mottagare och ett lugnt läge är ägarens val. |
+| S4 | Matchen är delad i rundor. En runda slutar när bomben smäller, och nästa stubin är 15 procent kortare. Ny runda och två kvar ropas ut. Stubinernas längd kommer nu från S1. |
+| S6 (delvis) | Under facit står Gör tecknet tillsammans!, så att alla är med. När flera sorter är valda väljer den som förlorade rundan om nästa runda ska vara en viss sort eller blandad. Mottagaren är slumpad sedan S1. Ett lugnt läge är ägarens val. |
 | L5 | Ett tecken som blev fel, hoppades över eller avbröts av bomben kommer tillbaka till samma spelare två egna frågor senare, högst två gånger. Slutskärmen har rutan Tecken att öva, och Plugga de här går rakt in i en omgång med dem. Annars kommer de först nästa gång man öppnar Pluggkort. |
 | L6 | Varje tecken har ett kort som båda hållen flyttar. Ett missat kort kommer igen efter tre andra, ett nytt en gång till efter fyra, och högst fem tecken är under inlärning samtidigt. Öva ändå flyttar inte upp något. Med en omgång om dagen kommer alla 215 tecken med på omkring 55 dagar (förr 150) om allt blir rätt, och 100 dagar vid 90 % rätt. |
 | U3 | Starta ligger kvar i nederkanten medan man rullar i inställningarna. På mycket låga skärmar ligger den sist i sidan. Sorterna är brickor sedan S7. |
@@ -78,12 +78,13 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | U21 | När frågan visas ligger fokus på svaren, och ett tryck på Tab når det första. Det ligger inte på själva knappen, för då skulle ett nedtryckt Enter svara direkt. |
 | U23 | Med 150 och 200 % text bryts raderna i spelvyn i stället för att gå utanför skärmen. |
 | U24 | Axe-testerna kör även wcag21a, spelvyn före svaret och 320 × 568. Namnet på Se igen börjar nu med den synliga texten. |
-| U14 | Slutskärmen säger varför vinnaren vann, till exempel Flest liv kvar: 2. Revansch och Nya spelare syns alltid. |
+| U14 | Slutskärmen säger varför vinnaren vann, till exempel Sist kvar, med 2 liv. Revansch och Nya spelare syns alltid. |
 | S9 | Den som kom sist väljer sort till revanschen, och tecknen fortsätter där förra matchen slutade. Dagens vinster visas och sparas i webbläsaren i tolv timmar. |
 | L7 | Under facit står Gör tecknet tillsammans! (S6). I Pluggkort spelas tecknet igen efter ett fel, med uppmaningen att göra det själv. Om-sidan och konceptet säger att appen övar att känna igen tecken, inte att göra dem. Inget nytt läge. |
 | L8 (delvis) | Schemat förklaras i tre korta meningar på startsidan, och efter varje svar står när kortet kommer igen. Någon bild av framstegen över tid finns inte. |
 | U18 | Räknaren visar "Kort 5 · 3 rätt · 1 fel". Pausen och slutet visar antal rätt och fel, hur många tecken man kan och vilka ord som blev fel. |
 | U25 | Granskningssidan har paus, fart, tre vinklar och ett reglage för platsen i tecknet. Vanliga fel kryssas i, så att man slipper skriva svenska. Nästa som är kvar hoppar till nästa tecken utan beslut, och en delad fil går att läsa in på sidan. Projektet läser in filen med `verktyg/granskning-in.mjs`. Slutskärmen länkar till Tyck till, startsidan till Möt tecknarna och Svåraste tecknen, och Om-sidan till granskningen. Instruktioner på teckenspråk återstår. |
+| S1, S2, S8, S10, U2, U10 | Ägarens val 2026-12-25: bomben fungerar som i systerspelet Passa flaggan. Rätt svar skickar mobilen vidare i slumpad ordning, fel svar visar facit i 4 sekunder och ger en ny fråga till samma spelare. Bomben tickar hela rundan, också medan mobilen skickas. Första stubinen är 2–4 minuter och den kortaste 30 sekunder. Ungefär var tionde fråga är ett frikort som kommer av sig självt. Sist kvar vinner och poängen är borta. I 1 500 simulerade matcher med fyra spelare som svarar rätt i 95, 70, 50 och 25 procent av frågorna vann de 53, 29, 15 och 2 procent, mot 22, 24, 27 och 28 förut. En sådan match tar ungefär 19 minuter i simuleringen. Tiderna är inte prövade i provspel. |
 | Kategorier | Ägarens önskemål 2026-12-25: namn man förstår (Räddning heter Hälsa och be om hjälp), Ja och nej ihop med Frågor, och mamma, pappa, glad och där flyttade dit man letar. |
 | Mörkt läge | Borttaget 2026-12-25. Det som analysen säger om mörkt läge (fokusringen, platshållartexten och testerna) gäller därför inte längre. |
 
@@ -99,10 +100,10 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 
 ## Frågor till ägaren
 
-1. **Ska bomben kopplas till svaret?** Det ändrar spelets kärna. Se spelrapporten S1 och inspiration I1.
+1. **Ska bomben kopplas till svaret?** Det ändrar spelets kärna. Se spelrapporten S1 och inspiration I1. Besvarad 2026-12-25: ja, som i Passa flaggan.
 2. **Ett läge eller två?** Ett lugnt läge där alla svarar på samma tecken passar lärandet bäst, men går emot beslutet 2026-12-21. Se inspiration I6.
 3. **Ska någon teckna själv?** Stafett och Teckna själv är borttagna. Lärrapporten L7 föreslår lättare varianter inom dagens läge.
-4. **Ska ensamspelet finnas?** Texten lovar det, logiken finns, men det går inte att nå. Se S10.
+4. **Ska ensamspelet finnas?** Texten lovar det, logiken finns, men det går inte att nå. Se S10. Texten lovar det inte längre, utan länkar till Pluggkort.
 5. **Ska Bara munnen döljas tills munrörelserna är granskade?** Se L10.
 
 ## Backloggen och appen säger olika

@@ -50,8 +50,9 @@ after(async () => {
 });
 
 const { valjSort } = require('./hjalp/sort.js');
+const { utanFrikort, svaraRatt, taMobilen } = require('./hjalp/match.js');
 
-async function spela({ sorter = [], bredd = 390, hojd = 844  } = {}) {
+async function spela({ sorter = [], bredd = 390, hojd = 844, bomb = true } = {}) {
   const ctx = await webblasare.newContext({ viewport: { width: bredd, height: hojd }, serviceWorkers: 'block' });
   const sida = await ctx.newPage();
   sida.konsolfel = [];
@@ -62,7 +63,9 @@ async function spela({ sorter = [], bredd = 390, hojd = 844  } = {}) {
   await sida.waitForTimeout(300);
   if (sorter.length) await valjSort(sida, sorter[0]);
   for (const s of sorter.slice(1)) await sida.check(`#sort-${s}`);
+  if (!bomb) await sida.click('#tidsgrans-av');
   await sida.click('#starta');
+  await utanFrikort(sida);
   if (await sida.isVisible('#redo')) await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])');
   return sida;
@@ -77,14 +80,14 @@ const harFigur = (sida) => sida.evaluate(() => !!window.__visning);
 
 test('S6: Gör tecknet tillsammans syns under facit, men inte under frågan', async (t) => {
   if (skal) return t.skip(skal);
-  const sida = await spela();
+  const sida = await spela({ bomb: false });
   await sida.waitForTimeout(400);
   if (!(await harFigur(sida))) { await slut(sida); return t.skip('WebGL saknas'); }
   assert.ok(await sida.isHidden('#tillsammans'));
   await sida.click('#svar .svarsknapp');
   assert.strictEqual(await sida.textContent('#tillsammans'), 'Gör tecknet tillsammans!');
   assert.ok(await sida.isVisible('#tillsammans'));
-  const liten = await spela({ bredd: 320, hojd: 568 });
+  const liten = await spela({ bredd: 320, hojd: 568, bomb: false });
   await liten.click('#svar .svarsknapp');
   const n = await liten.locator('#nasta').boundingBox();
   assert.ok(n.y + n.height <= 568, `Nästa slutar vid ${n.y + n.height}`);
@@ -105,14 +108,14 @@ test('S6: med flera sorter väljer den som förlorade vad hela nästa runda blir
   await sida.click('#nasta:not([aria-disabled])');
   assert.match(await sida.textContent('#rundtext'), /Hela rundan: Bokstavera\./);
   for (let i = 0; i < 4; i++) {
-    await sida.click('#redo');
+    await taMobilen(sida);
     assert.ok(await sida.evaluate(() => !!window.__spel.fraga.bokstavera), `fråga ${i}`);
-    await sida.click('#svar .svarsknapp');
-    await sida.click('#nasta');
+    await svaraRatt(sida);
+    assert.ok(await sida.isVisible('#passa'));
   }
   // Valet följer med när matchen pausas.
   assert.strictEqual(await sida.evaluate(() => JSON.parse(localStorage.getItem('passa-tecknet-match') || '{}').rundSort || null), 'bokstavera');
-  await sida.click('#redo');
+  await taMobilen(sida);
   await small(sida);
   await sida.click('#nasta:not([aria-disabled])');
   assert.doesNotMatch(await sida.textContent('#rundtext'), /Hela rundan/, 'nästa runda är blandad igen');

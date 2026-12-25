@@ -34,7 +34,7 @@ test('ikonerna som används finns i ikoner.js och är aria-hidden', () => {
 });
 
 test('spel.js ger texterna Vinnare och liv utan glyfer', () => {
-  const l = S.topplista({ spelare: [{ namn: 'A', poang: 5, ratt: 1, liv: 2 }, { namn: 'B', poang: 3, ratt: 1, liv: 0, ute: true }] });
+  const l = S.topplista({ spelare: [{ namn: 'A', ratt: 1, liv: 2 }, { namn: 'B', ratt: 1, liv: 0, ute: true }], bomb: {} });
   const rader = S.topplisteRader(l);
   assert.strictEqual(rader[0].markering, 'Vinnare');
   assert.strictEqual(rader[0].livText, '2 liv');

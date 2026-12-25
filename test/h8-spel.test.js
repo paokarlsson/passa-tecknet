@@ -87,7 +87,7 @@ const lasRunda = (sida) => sida.evaluate(() => ({
   fraga: { tecken: window.__spel.fraga.tecken, alternativ: window.__spel.fraga.alternativ.slice() },
   knappar: [...document.querySelectorAll('#svar button')].map((b) => ({ text: b.textContent.trim(), id: b.dataset.id })),
   sortText: document.getElementById('poang-sort').textContent,
-  poang: window.__spel.spelare[window.__spel.fraga.spelare].poang,
+  ratt: window.__spel.spelare[window.__spel.fraga.spelare].ratt,
 }));
 
 test('H8: sortvalet har Vad säger tecknaren? och spelet använder RUNDSORTER.vadsager och motor/mening.js', () => {
@@ -156,7 +156,7 @@ test('H8: Vad säger tecknaren? går att välja och dess beskrivning visas', asy
   await sida.context().close();
 });
 
-test('H8: en runda spelar meningen, visar fyra översättningar och rätt val ger poäng', async (t) => {
+test('H8: en runda spelar meningen, visar fyra översättningar och rätt val räknas', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaVadSager();
   const r = await lasRunda(sida);
@@ -176,20 +176,20 @@ test('H8: en runda spelar meningen, visar fyra översättningar och rätt val ge
   }
   await sida.click(`#svar button:nth-child(${r.vs.ratt + 1})`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang + 2);
-  assert.match(await sida.textContent('#aterkoppling'), /Rätt! \+2 p/);
+  assert.strictEqual(efter.ratt, r.ratt + 1);
+  assert.match(await sida.textContent('#smallText'), /Rätt!/);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
 
-test('H8: fel översättning ger ingen poäng och visar vad tecknaren sa', async (t) => {
+test('H8: fel översättning räknas inte som rätt och visar vad tecknaren sa', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaVadSager();
   const r = await lasRunda(sida);
   const fel = (r.vs.ratt + 1) % 4;
   await sida.click(`#svar button:nth-child(${fel + 1})`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang);
+  assert.strictEqual(efter.ratt, r.ratt);
   const besked = await sida.textContent('#aterkoppling');
   assert.ok(besked.includes(`Fel, tecknaren sa «${r.vs.svenska[r.vs.ratt]}»`), besked);
   assert.deepStrictEqual(sida.konsolfel, []);
@@ -205,7 +205,7 @@ test('H8: utan meningar blir rundan vanlig', async (t) => {
   assert.ok(r.fraga.alternativ.includes(r.fraga.tecken));
   await sida.click(`#svar button[data-id="${r.fraga.tecken}"]`);
   const efter = await lasRunda(sida);
-  assert.strictEqual(efter.poang, r.poang + 2);
+  assert.strictEqual(efter.ratt, r.ratt + 1);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });

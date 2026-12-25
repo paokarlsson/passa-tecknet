@@ -66,12 +66,13 @@ async function starta({ reducedMotion = 'no-preference', vibration = true } = {}
   await sida.click('#starta');
   return sida;
 }
+const { svaraRatt } = require('./hjalp/match.js');
 const slut = async (sida) => { assert.deepStrictEqual(sida.konsolfel, []); await sida.context().close(); };
 const kant = (sida) => sida.evaluate(() => Number(getComputedStyle(document.getElementById('bombkant')).opacity));
 /** Låter bomben ha lite tid kvar av en lång stubin. */
 const kort = (sida, kvar) => sida.evaluate((k) => { Object.assign(window.__spel.bomb, { stubin: 30000, kvar: k, startad: performance.now() }); }, kvar);
 
-test('U7: kanten syns när bomben tickar, men inte före första frågan eller när mobilen lämnas över (S3)', async (t) => {
+test('U7: kanten syns när bomben tickar, också när mobilen skickas (S1), men inte före första frågan', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await starta();
   await sida.waitForTimeout(400);
@@ -80,11 +81,12 @@ test('U7: kanten syns när bomben tickar, men inte före första frågan eller n
   await sida.click('#redo');
   await sida.waitForSelector('body.bomb-aktiv');
   await sida.waitForFunction(() => Number(getComputedStyle(document.getElementById('bombkant')).opacity) > 0.8, null, { polling: 20 });
-  await sida.click('#svar button');
-  await sida.click('#nasta');
-  assert.strictEqual((await sida.textContent('#passa-bomb')).trim(), 'Bomben står still');
+  await svaraRatt(sida);
+  assert.strictEqual((await sida.textContent('#passa-bomb')).trim(), 'Bomben tickar!');
   assert.ok(await sida.isVisible('#passa-bomb'));
-  await sida.waitForFunction(() => Number(getComputedStyle(document.getElementById('bombkant')).opacity) === 0, null, { polling: 20 });
+  await sida.waitForTimeout(400);
+  assert.ok(await sida.evaluate(() => document.body.classList.contains('bomb-aktiv')));
+  await sida.waitForFunction(() => Number(getComputedStyle(document.getElementById('bombkant')).opacity) > 0.8, null, { polling: 20 });
   assert.ok((await sida.evaluate(() => window.__vibrationer)).includes(40), 'vibrerar fast ljudet är av');
   await slut(sida);
 });

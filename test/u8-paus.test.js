@@ -51,7 +51,9 @@ after(async () => {
 
 const S = require('../app/spel.js');
 
-async function oppna({ viewport = { width: 390, height: 844 }, sort = 'vanlig' } = {}) {
+const { utanFrikort, svaraRatt, taMobilen } = require('./hjalp/match.js');
+
+async function oppna({ viewport = { width: 390, height: 844 }, sort = 'vanlig', bomb = true } = {}) {
   const ctx = await webblasare.newContext({ viewport, serviceWorkers: 'block' });
   const sida = await ctx.newPage();
   sida.konsolfel = [];
@@ -59,7 +61,9 @@ async function oppna({ viewport = { width: 390, height: 844 }, sort = 'vanlig' }
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await valjSort(sida, sort);
+  if (!bomb) await sida.click('#tidsgrans-av');
   await sida.click('#starta');
+  await utanFrikort(sida);
   return sida;
 }
 async function fraga(val) {
@@ -95,7 +99,14 @@ test('U22: Bomb av tar bort liven och släpper in utslagna, och på igen ger nya
   S.bytTidsgrans(spel, 'av', 0);
   assert.strictEqual(spel.bomb, null);
   assert.ok(spel.spelare.every((s) => !s.ute && S.livText(s) === ''));
-  assert.strictEqual(S.nastaTur(spel), 1);
+  // Den som var ute får frågor igen, och alla får lika många.
+  const lika = nytt({ tidsgrans: 'vanlig' });
+  S.nastaFraga(lika);
+  Object.assign(lika.spelare[(lika.fraga.spelare + 1) % 3], { liv: 0, ute: true });
+  S.bytTidsgrans(lika, 'av', 0);
+  const turer = [0, 0, 0];
+  while (!lika.klart) { if (lika.fraga.svarat !== null) S.nastaFraga(lika); turer[lika.fraga.spelare] += 1; S.svara(lika, lika.fraga.tecken); }
+  assert.deepStrictEqual(turer, [4, 4, 4]);
   assert.ok(S.laddaSpel(JSON.parse(JSON.stringify(S.sparaSpel(spel, 0))), { recept: recept() }));
   S.bytTidsgrans(spel, 'mer', 0);
   assert.ok(spel.spelare.every((s) => s.liv === 3 && !s.ute));
@@ -104,13 +115,9 @@ test('U22: Bomb av tar bort liven och släpper in utslagna, och på igen ger nya
 
 test('U22: tiderna i texten stämmer med stubinen', () => {
   const html = fs.readFileSync(path.join(ROT, 'app', 'index.html'), 'utf8');
-  const omfang = JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'omfang.json'), 'utf8'));
-  const rader = S.NIVAGRUPPER.map((g) => S.svarighetForNiva(S.nivaForGrupp(g, omfang.nivaer).start, omfang));
-  const lag = Math.min(...rader.map((r) => r.stubinMin)) / 1000, hog = Math.max(...rader.map((r) => r.stubinMax)) / 1000;
-  for (const [fran, till, faktor] of [[...html.match(/smäller efter (\d+) till (\d+) sekunder/).slice(1), 1], [...html.match(/lång tid, (\d+) till (\d+) sekunder/).slice(1), 2]]) {
-    assert.ok(Math.abs(fran - lag * faktor) <= 2 * faktor, `${fran} mot ${lag * faktor}`);
-    assert.ok(Math.abs(till - hog * faktor) <= 2 * faktor, `${till} mot ${hog * faktor}`);
-  }
+  const [min, max] = [S.STUBIN.min / 60000, S.STUBIN.max / 60000];
+  assert.ok(html.includes(`Första bomben smäller efter ${min}–${max} minuter.`));
+  assert.ok(html.includes(`dubbelt så lång tid, ${2 * min}–${2 * max} minuter i första rundan`));
 });
 
 test('U8: en öppen fråga som inte går att spara ges om till samma spelare', () => {
@@ -120,13 +127,14 @@ test('U8: en öppen fråga som inte går att spara ges om till samma spelare', (
   let laddat = S.laddaSpel(JSON.parse(JSON.stringify(S.sparaSpel(spel, 0))), { recept: recept() });
   // Turen överlever även att matchen sparas en gång till innan nästa fråga.
   laddat = S.laddaSpel(JSON.parse(JSON.stringify(S.sparaSpel(laddat, 0))), { recept: recept() });
+  const vem = spel.fraga.spelare;
   const f = S.nastaFraga(laddat);
-  assert.strictEqual(f.spelare, 1);
+  assert.strictEqual(f.spelare, vem);
   assert.strictEqual(laddat.runda, 2);
   // Var frågan besvarad går turen vidare.
-  spel.fraga.svarat = 'x';
+  spel.fraga.svarat = 'x'; spel.skaPassa = true;
   laddat = S.laddaSpel(JSON.parse(JSON.stringify(S.sparaSpel(spel, 0))), { recept: recept() });
-  assert.strictEqual(S.nastaFraga(laddat).spelare, 2);
+  assert.notStrictEqual(S.nastaFraga(laddat).spelare, vem);
   assert.strictEqual(laddat.runda, 3);
 });
 
@@ -191,7 +199,7 @@ test('U8: Avsluta före första frågan sparar ingen match', async (t) => {
 
 test('U8: Avsluta på sista frågan visar resultatet', async (t) => {
   if (skal) return t.skip(skal);
-  const sida = await fraga();
+  const sida = await fraga({ bomb: false });
   await sida.evaluate(() => { window.__spel.runda = window.__spel.totalt; });
   await sida.click('#paus');
   assert.match(await sida.textContent('#paus-hint'), /resultatet/);
@@ -247,15 +255,16 @@ test('U8: ljud i pausrutan och i upplägget är samma inställning', async (t) =
 test('U6: en pausad match i Bokstavera fortsätter i Bokstavera hos samma spelare, även efter omladdning', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await fraga({ sort: 'bokstavera' });
-  await sida.click('#svar .svarsknapp');
-  await sida.click('#nasta');
-  await sida.click('#redo');
+  const forst = (await runda(sida)).spelare;
+  await svaraRatt(sida);
+  await taMobilen(sida);
   const fore = await runda(sida);
-  assert.deepStrictEqual(fore, { runda: 2, spelare: 1 });
+  assert.deepStrictEqual(fore, { runda: 2, spelare: 1 - forst });
   await sida.click('#paus');
   await sida.click('#paus-avsluta');
   await sida.reload();
   await sida.click('#fortsatt');
+  await utanFrikort(sida);
   await sida.click('#redo');
   assert.deepStrictEqual(await runda(sida), fore);
   assert.match(await sida.textContent('#poang-sort'), /Bokstavera/);

@@ -50,6 +50,7 @@ after(async () => {
   if (server) await new Promise((r) => server.close(r));
 });
 
+const { utanFrikort, svaraRatt, svaraFel, haller } = require('./hjalp/match.js');
 const TAGGAR = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 async function starta({ spelare = ['Ada', 'Bo'], bredd = 390, hojd = 844, sort = null, reducedMotion = 'no-preference' } = {}) {
@@ -65,6 +66,7 @@ async function starta({ spelare = ['Ada', 'Bo'], bredd = 390, hojd = 844, sort =
   for (const [i, n] of spelare.entries()) await sida.locator('#namnlista li input').nth(i).fill(n);
   if (sort) await valjSort(sida, sort);
   await sida.click('#starta');
+  await utanFrikort(sida);
   await sida.click('#redo');
   await sida.waitForSelector('#spelvy:not([hidden])');
   return sida;
@@ -77,23 +79,24 @@ const small = async (sida) => {
 };
 const nasta = async (sida) => { await sida.waitForSelector('#nasta:not([aria-disabled])'); await sida.click('#nasta'); };
 
-test('S3: smällen visar namnet, facit och allas liv, och sedan går mobilen vidare', async (t) => {
+test('S3: smällen visar namnet, facit och allas liv, och den som förlorade börjar nästa runda', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await starta({ spelare: ['Ada', 'Bo', 'Cem'] });
   const ord = await sida.evaluate(() => document.querySelector(`#svar button[data-id="${window.__spel.fraga.tecken}"]`).textContent);
+  const vem = await haller(sida);
   await small(sida);
   assert.ok(await sida.isVisible('#smallhuvud h2'));
-  assert.strictEqual(await sida.textContent('#small-vem'), 'Ada tappade ett liv');
+  assert.strictEqual(await sida.textContent('#small-vem'), `${vem} tappade ett liv`);
   assert.strictEqual(await sida.textContent('#aterkoppling'), `Det var «${ord}»`);
-  assert.deepStrictEqual(await sida.$$eval('#small-liv li', (l) => l.map((x) => x.textContent)), ['Ada2 liv', 'Bo3 liv', 'Cem3 liv']);
+  assert.deepStrictEqual(await sida.$$eval('#small-liv li', (l) => l.map((x) => x.textContent)), ['Ada', 'Bo', 'Cem'].map((n) => `${n}${n === vem ? 2 : 3} liv`));
   assert.strictEqual(await sida.locator('#small-liv .borta').count(), 1);
-  for (const id of ['#svar', '#seIgen', '#frikort', '#poang-liv']) assert.ok(await sida.isHidden(id), id);
+  for (const id of ['#svar', '#seIgen', '#poang-liv']) assert.ok(await sida.isHidden(id), id);
   assert.ok(await sida.isVisible('#duk'));
   assert.ok(await sida.isVisible('#paus'));
   assert.strictEqual(await sida.evaluate(() => document.activeElement.id), 'nasta');
   assert.strictEqual(await sida.getAttribute('#nasta', 'aria-describedby'), 'small-vem');
   await nasta(sida);
-  assert.strictEqual(await sida.textContent('#passaText'), 'Ge mobilen till Bo');
+  assert.strictEqual(await sida.textContent('#passaText'), `${vem} börjar`);
   assert.strictEqual(await sida.textContent('#smallText'), '');
   assert.strictEqual(await sida.evaluate(() => document.body.classList.contains('smallt')), false);
   await sida.click('#redo');
@@ -114,39 +117,73 @@ test('S3: ett tryck i samma ögonblick som smällen hoppar inte förbi skärmen'
   await slut(sida);
 });
 
-test('S3: bomben står still under facit och överlämning, och tickar vidare när nästa tecken visas', async (t) => {
+test('S1: bomben tickar medan mobilen skickas, och smäller den då förlorar mottagaren', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await starta();
-  await sida.evaluate(() => Object.assign(window.__spel.bomb, { stubin: 30000, kvar: 1500, startad: performance.now() }));
-  await sida.click('#svar button');
-  const kvar = (await bomb(sida)).kvar;
-  assert.ok(kvar > 0 && kvar <= 1500);
-  await sida.waitForTimeout(1800);
-  assert.ok(await sida.isHidden('#smallhuvud'), 'ingen smäll under facit');
-  // Pausrutan och feedbackrutan startar inte bomben under facit.
-  await sida.click('#paus'); await sida.click('#paus-fortsatt');
-  assert.strictEqual((await bomb(sida)).startad, null);
-  await sida.click('#nasta');
-  await sida.click('#paus-passa'); await sida.click('#paus-fortsatt');
-  await sida.waitForTimeout(1800);
-  assert.ok(await sida.isVisible('#passa'), 'ingen smäll under överlämningen');
-  assert.deepStrictEqual(await bomb(sida), { stubin: 30000, kvar, startad: null });
-  await sida.click('#redo');
+  const forst = await haller(sida);
+  await svaraRatt(sida);
+  assert.ok(await sida.isVisible('#passa'));
+  assert.strictEqual((await sida.textContent('#passa-bomb')).trim(), 'Bomben tickar!');
   assert.notStrictEqual((await bomb(sida)).startad, null);
-  await sida.waitForSelector('#spelvy.smallt');
-  assert.strictEqual(await sida.textContent('#small-vem'), 'Bo tappade ett liv');
+  // I pausrutan står den still.
+  await sida.click('#paus-passa');
+  const { kvar, startad } = await bomb(sida);
+  assert.strictEqual(startad, null);
+  await sida.waitForTimeout(400);
+  assert.strictEqual((await bomb(sida)).kvar, kvar);
+  await sida.click('#paus-fortsatt');
+  assert.notStrictEqual((await bomb(sida)).startad, null);
+  await small(sida);
+  const tog = forst === 'Ada' ? 'Bo' : 'Ada';
+  assert.strictEqual(await sida.textContent('#small-vem'), `${tog} tappade ett liv. Den small på vägen!`);
+  assert.match(await sida.textContent('#aterkoppling'), /^Det var «/);
+  await nasta(sida);
+  assert.strictEqual(await sida.textContent('#passaText'), `${tog} börjar`);
+  await slut(sida);
+});
+
+test('S1: ett fel svar visar facit medan bomben tickar, och sedan får samma spelare en ny fråga', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await starta();
+  const forst = await haller(sida), fraga = () => sida.evaluate(() => [window.__spel.runda, window.__spel.fraga.tecken]);
+  const fore = await fraga();
+  const start = await sida.evaluate(() => window.PassaSpel.bombKvar(window.__spel, performance.now()));
+  await svaraFel(sida);
+  assert.match(await sida.textContent('#aterkoppling'), /^Fel, det var «/);
+  assert.strictEqual(await sida.textContent('#tillsammans'), 'Du har bomben kvar!');
+  assert.ok(await sida.isHidden('#nasta'));
+  assert.ok(await sida.isHidden('#facitPaus'), 'facit visas i fyra sekunder, så ingen paus behövs (WCAG 2.2.2)');
+  // Pausrutan fryser även väntan.
+  await sida.click('#paus');
+  await sida.waitForTimeout(4500);
+  assert.deepStrictEqual(await fraga(), fore);
+  await sida.click('#paus-fortsatt');
+  await sida.waitForFunction((r) => window.__spel.runda > r, fore[0], { timeout: 10000 });
+  const gick = start - await sida.evaluate(() => window.PassaSpel.bombKvar(window.__spel, performance.now()));
+  assert.ok(gick >= 4000 && gick < 9000, `bomben tickade ${gick} ms`);
+  assert.strictEqual(await haller(sida), forst);
+  assert.ok(await sida.isVisible('#svar button:not([disabled])'));
+  assert.ok(await sida.isHidden('#tillsammans'));
+  assert.notStrictEqual((await fraga())[1], fore[1]);
+  // Smäller det under facit visas smällskärmen, och ingen ny fråga kommer av sig själv.
+  await svaraFel(sida);
+  await small(sida);
+  await sida.waitForTimeout(700);
+  assert.ok(await sida.isVisible('#spelvy.smallt'));
+  assert.strictEqual(await sida.textContent('#small-vem'), `${forst} tappade ett liv`);
   await slut(sida);
 });
 
 test('S3: smällen som avgör matchen säger att spelaren är ute och leder till resultatet', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await starta();
-  await sida.evaluate(() => { window.__spel.spelare[0].liv = 1; });
+  const vem = await haller(sida);
+  await sida.evaluate(() => { window.__spel.spelare[window.__spel.haller].liv = 1; });
   await small(sida);
-  assert.strictEqual(await sida.textContent('#small-vem'), 'Ada är ute!');
+  assert.strictEqual(await sida.textContent('#small-vem'), `${vem} är ute!`);
   assert.strictEqual(await sida.textContent('#nasta'), 'Se resultat');
   await nasta(sida);
-  assert.strictEqual(await sida.textContent('#slutText'), 'Bo vann!');
+  assert.strictEqual(await sida.textContent('#slutText'), `${vem === 'Ada' ? 'Bo' : 'Ada'} vann!`);
   await slut(sida);
 });
 

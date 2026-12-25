@@ -51,7 +51,8 @@ rörelserna till tecknarens kropp. Se [motor/](../motor/).
 **Passa tecknet** bygger på bomben i Kluriga kartan: mobilen är en bomb med
 dold timer, och den som håller den när det smäller förlorar ett liv.
 
-- **Förstå:** mobilen tecknar, du väljer betydelse och skickar vidare.
+- **Förstå:** mobilen tecknar, du väljer betydelse och skickar vidare när du har rätt.
+  Svarar du fel har du bomben kvar. Sist kvar vinner. Reglerna är de i Passa flaggan.
 - **Stafett:** du ser tecknet, lägger ner mobilen och tecknar för nästa
   spelare, som tar mobilen och svarar. Händerna behövs, så mobilen ligger på bordet.
 - **Bomben syns:** pulsen syns i skärmens kant och vibrerar, så spelet går

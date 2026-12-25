@@ -53,11 +53,12 @@ const S = require('../app/spel.js');
 const recept = () => Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((id) => [id, { ord: id, form: id }]));
 const nytt = (extra) => S.nyttSpel({ recept: recept(), slump: () => 0.5, rundor: 20, spelare: ['Ada', 'Bo', 'Cy'], ...extra });
 
-test('S4: stubinen blir kortare för varje runda och stannar vid en gräns', () => {
+test('S4: stubinen blir kortare för varje runda ner till 30 sekunder', () => {
   const f = [1, 2, 3, 4, 5, 6, 7, 20].map(S.rundFaktor);
   assert.strictEqual(f[0], 1);
   for (let i = 1; i < 5; i++) assert.ok(Math.abs(f[i] / f[i - 1] - 0.85) < 1e-9);
-  assert.strictEqual(f[7], 0.45);
+  assert.strictEqual(S.lottaStubin(nytt({ slump: () => 0 })), S.STUBIN.min);
+  assert.strictEqual(S.lottaStubin(Object.assign(nytt(), { smallar: 40 })), 30000);
   const spel = nytt({ liv: 9 });
   let nu = 0, forra = Infinity;
   for (let r = 1; r <= 5; r++) {
@@ -70,9 +71,6 @@ test('S4: stubinen blir kortare för varje runda och stannar vid en gräns', () 
   }
 });
 
-test('S4: även på högsta nivån finns minst åtta sekunder i en sen runda', () => {
-  for (const rad of S.SVARIGHET) assert.ok(rad.stubinMin * S.rundFaktor(99) >= 8000, `nivå ${rad.niva}`);
-});
 
 test('S4: rundan överlever en paus', () => {
   const spel = nytt();
@@ -83,6 +81,7 @@ test('S4: rundan överlever en paus', () => {
   assert.strictEqual(S.rundNr(laddat), 2);
 });
 
+const { utanFrikort, svaraRatt } = require('./hjalp/match.js');
 async function spela({ namn = ['Ada', 'Bo', 'Cy'], bredd = 390, hojd = 844, bomb = true } = {}) {
   const ctx = await webblasare.newContext({ viewport: { width: bredd, height: hojd }, serviceWorkers: 'block' });
   const sida = await ctx.newPage();
@@ -95,6 +94,7 @@ async function spela({ namn = ['Ada', 'Bo', 'Cy'], bredd = 390, hojd = 844, bomb
   for (const [i, n] of namn.entries()) await sida.locator('#namnlista input[type="text"]').nth(i).fill(n);
   if (!bomb) await sida.click('#tidsgrans-av');
   await sida.click('#starta');
+  await utanFrikort(sida);
   await sida.click('#redo');
   await sida.waitForSelector('#svar .svarsknapp');
   return sida;
@@ -109,17 +109,17 @@ const small = async (sida) => {
 test('S4: efter en smäll visas Runda 2, och nästa överlämning är vanlig', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await spela();
-  assert.strictEqual(await sida.textContent('#poang-fraga'), 'Runda 1, fråga 1');
+  assert.strictEqual(await sida.textContent('#poang-fraga'), 'Runda 1');
   await small(sida);
   assert.strictEqual(await sida.textContent('#rundnr'), 'Runda 2');
   assert.match(await sida.textContent('#rundtext'), /kortare stubin/);
   assert.ok(await sida.isVisible('#rundnytt'));
   await sida.click('#redo');
-  assert.strictEqual(await sida.textContent('#poang-fraga'), 'Runda 2, fråga 2');
-  await sida.click('#svar .svarsknapp');
-  await sida.click('#nasta');
+  assert.strictEqual(await sida.textContent('#poang-fraga'), 'Runda 2');
+  await svaraRatt(sida);
+  assert.ok(await sida.isVisible('#passa'));
   assert.ok(await sida.isHidden('#rundnytt'));
-  await sida.click('#redo');
+  await sida.click('#redo:not([aria-disabled])');
   // När två är kvar av tre sägs det.
   await sida.evaluate(() => { const s = window.__spel; s.spelare[s.fraga.spelare].liv = 1; });
   await small(sida);
@@ -127,18 +127,16 @@ test('S4: efter en smäll visas Runda 2, och nästa överlämning är vanlig', a
   await slut(sida);
 });
 
-test('S4: sista varvet ropas ut, och skärmen ryms på 320x568', async (t) => {
+test('S4: utan bomb ropas sista varvet ut, och skärmen ryms på 320x568', async (t) => {
   if (skal) return t.skip(skal);
-  const sida = await spela({ namn: ['Alexandra-Marie', 'Bo'], bredd: 320, hojd: 568 });
+  const sida = await spela({ namn: ['Alexandra-Marie', 'Bo'], bredd: 320, hojd: 568, bomb: false });
   await sida.evaluate(() => { const s = window.__spel; s.runda = s.totalt - 2; });
-  await small(sida);
-  assert.strictEqual(await sida.textContent('#rundtext'), 'Sista varvet!');
-  const hojd = await sida.evaluate(() => document.documentElement.scrollHeight);
-  assert.ok(hojd <= 568, `${hojd} px`);
-  await sida.click('#redo');
   await sida.click('#svar .svarsknapp');
   await sida.click('#nasta');
   assert.strictEqual(await sida.textContent('#rundnr'), 'Sista varvet');
+  assert.strictEqual(await sida.textContent('#rundtext'), 'Snart är frågorna slut.');
+  const hojd = await sida.evaluate(() => document.documentElement.scrollHeight);
+  assert.ok(hojd <= 568, `${hojd} px`);
   await slut(sida);
 });
 
