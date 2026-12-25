@@ -88,7 +88,7 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 | B9 | Fler lägen på kroppen | 3 Innehåll | Bör | Klar | M | Överarm, underarm, handled, armbåge, handrygg, axel och höft går att sikta på. | B1 |
 | B10 | Händer mot varandra: rörlig vänsterhand och ovanpå | 2 Prototyp | Måste | Klar | M | Kontakt mot 'andra' fungerar när vänsterhanden har steg (stegV). B20 är grön med kontaktfel högst 10 mm. Symbolerna för ovanpå och grepp i symboler.json byts från lucka B10 till token. | B20, B26 |
 | B11 | Handalfabetet och sorten Bokstavera | 2 Prototyp | Måste | AI klar | L | Alla bokstäver i svenska handalfabetet finns som recept, och ett ord bokstaveras i jämn takt. I sorten Bokstavera läser spelaren ett bokstaverat namn eller ord och väljer svar. | B6 |
-| B12 | Siffror och tid: recept för tal, tecknen för tid och dagar, och sorten Hur många? | 2 Prototyp | Måste | Pågår | L | 0–20, tiotal, hundra och tusen finns som recept, och ett tal byggs ihop av delarna. Ordlistan för tid, dagar och siffror (cirka 35 tecken) är körd med npm run tecken. Gröna tecken ligger som utkast med lexikonlänk och är klara för granskning, och resten står parkerade med lucka-kod. I sorten Hur många? läser spelaren en siffra eller ett tal och väljer svar. | B6 |
+| B12 | Siffror och tid: recept för tal, tecknen för tid och dagar, och sorten Hur många? | 2 Prototyp | Måste | Pågår | L | 0–20, tiotal, hundra och tusen finns som recept, och ett tal byggs ihop av delarna. Ordlistan för tid, dagar och siffror (cirka 35 tecken) är körd med npm run tecken. Gröna tecken ligger som utkast med lexikonlänk och är klara för granskning, och resten står parkerade med lucka-kod. I sorten Hur många? läser spelaren en siffra eller ett tal och väljer svar. Sorten är dold tills alla tal 0–20 har recept, och öppnas då av sig själv. | B6 |
 | B13 | Övergångar mellan tecken | 3 Innehåll | Måste | Klar | L | Tecken i följd glider ihop utan att händerna går tillbaka till vila emellan. | B1 |
 | B14 | Kollision med hår, hatt och kropp | 3 Innehåll | Bör | Klar | M | En hand genom hatten på en tecknare med huvudbonad ger fel i test/kontroll.test.js. Avsiktlig kontakt mot pannan ger inte fel. K4 kan sedan stängas med ett närbildsark. | B20 |
 | B15 | Tempo och betoning | 3 Innehåll | Bör | Klar | S | Ett recept kan säga lugn, snabb eller betonad, och upprepningar kan krympa. | B1 |
@@ -216,7 +216,7 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 | H7 | Hur många? | 3 Innehåll | Måste | Struken | S | Inbakad i B12: Siffror och tid: recept för tal, tecknen för tid och dagar, och sorten Hur många? | B12 |
 | H8 | Vad säger tecknaren? | 3 Innehåll | Måste | Klar | M | Se en mening och välj rätt översättning. | D4 |
 | H9 | Fråga eller inte? | 3 Innehåll | Bör | Klar | S | Samma tecken med olika ansikte. Är det en fråga? | C7 |
-| H10 | Pussla meningen | 3 Innehåll | Bör | Klar | M | Lägg tecknen i rätt ordning så att meningen stämmer. | D1 |
+| H10 | Pussla meningen | 3 Innehåll | Bör | Klar | M | Lägg tecknen i rätt ordning så att meningen stämmer. Sorten är dold sedan 2026-12-25 tills layouten på mobil är lagad (U12). | D1 |
 | H11 | Ny tecknare | 3 Innehåll | Måste | Klar | S | Samma tecken, en okänd tecknare varje gång (klar i sprint 60). | K3 |
 | H12 | Svara i tecken | 4 Provspel | Kan | Klar | M | Tecknaren frågar, spelaren svarar ja eller nej med huvudet och nästa spelare dömer. | C7 |
 
