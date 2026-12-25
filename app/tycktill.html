@@ -20,6 +20,10 @@
 #tycktill input[type=radio]{accent-color:var(--accent)}
 .tillbaka{display:inline-flex;align-items:center;min-height:44px}
 #dela{width:100%;margin-top:var(--s-3)}
+.kryssrad{display:flex;align-items:center;gap:var(--s-2);min-height:44px;cursor:pointer}
+.kryssrad input{width:1.5em;height:1.5em;flex:0 0 auto;accent-color:var(--accent)}
+#summering[hidden]{display:none}
+#summeringstext{white-space:pre-line;margin-top:0}
 </style>
 </head>
 <body>
@@ -68,6 +72,11 @@
       <label class="fraga" for="kommentar">Något mer du vill säga?</label>
       <textarea id="kommentar" name="kommentar" maxlength="1000" rows="4"></textarea>
     </p>
+    <!-- L12: en sammanfattning utan namn, som syns innan man delar. -->
+    <div id="summering" hidden>
+      <label class="kryssrad" for="medsummering"><input type="checkbox" id="medsummering" checked> Ta med hur det har gått när jag delar</label>
+      <p class="hint" id="summeringstext"></p>
+    </div>
     <p>
       <button type="submit" id="spara" class="knapp knapp-primar">Skicka/spara</button>
       <button type="button" id="dela" class="knapp">Dela</button>
@@ -80,9 +89,11 @@
   <nav aria-label="Mer om projektet">
     <a href="./">Till spelet Passa tecknet</a> ·
     <a href="./svarast.html">Svåraste tecknen</a> ·
+    <a href="./sjalvtest.html">Självtest</a> ·
     <a href="./om.html">Om Passa tecknet</a>
   </nav>
 </footer>
+<script src="larlogg.js"></script>
 <script src="tycktill.js"></script>
 <script>
 /* N1: sidan Tyck till. TyckTillSida.lasFormular(doc) hämtar svaret ur formuläret,
@@ -125,6 +136,12 @@
   const doc = root.document;
   if (doc && doc.getElementById && doc.getElementById('formular')) {
     const status = doc.getElementById('status');
+    const L = root.Larlogg;
+    const summering = L ? L.sammanfattning(L.las(), L.lasTest()) : [];
+    if (summering.length) {
+      doc.getElementById('summeringstext').textContent = 'Det här tas med, utan namn:\n' + summering.join('\n');
+      doc.getElementById('summering').hidden = false;
+    }
     doc.getElementById('formular').addEventListener('submit', (e) => {
       if (e && e.preventDefault) e.preventDefault();
       const svar = lasFormular(doc);
@@ -142,7 +159,8 @@
     doc.getElementById('dela').addEventListener('click', async () => {
       const lista = T.las(root.localStorage);
       if (!lista.length) { status.textContent = 'Spara ett svar först, så finns det något att dela.'; return; }
-      const satt = await dela(root.navigator, T.delningstext(lista));
+      const satt = await dela(root.navigator, T.delningstext(lista)
+        + (summering.length && doc.getElementById('medsummering').checked ? '\n\nSå har det gått\n' + summering.join('\n') : ''));
       status.textContent = satt === 'kopierad' ? 'Texten är kopierad.'
         : satt === 'misslyckad' ? 'Det gick inte att dela eller kopiera.' : '';
     });

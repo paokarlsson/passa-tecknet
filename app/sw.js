@@ -25,6 +25,8 @@ const FILER = [
   './installningar.js',
   './ritpaus.js',
   './statistik.js',
+  './larlogg.js',
+  './sjalvtest.html',
   './matning.html',
   './matning.js',
   './hurmanga.js',

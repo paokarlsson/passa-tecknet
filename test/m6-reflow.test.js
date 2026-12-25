@@ -154,6 +154,7 @@ const OVRIGA = [
   { namn: 'om', url: '/app/om.html', vanta: '#om' },
   { namn: 'svarast', url: '/app/svarast.html', vanta: '#svarast' },
   { namn: 'personer', url: '/app/personer.html', vanta: '#personlista li, #personfel:not([hidden])' },
+  { namn: 'sjalvtest', url: '/app/sjalvtest.html', vanta: '#start:not([hidden])' },
 ];
 
 for (const s of OVRIGA) {

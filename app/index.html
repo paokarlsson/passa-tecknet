@@ -544,6 +544,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
   <nav class="om-lank" aria-label="Mer om projektet">
     <a href="./personer.html">Möt tecknarna</a>
     <a href="./svarast.html">Svåraste tecknen</a>
+    <a href="./sjalvtest.html">Självtest</a>
     <a href="./tycktill.html">Tyck till</a>
     <a id="om-lank" href="./om.html">Om Passa tecknet</a>
   </nav>
@@ -571,6 +572,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 <script defer src="./installningar.js"></script>
 <script defer src="./feedback.js"></script>
 <script defer src="./statistik.js"></script>
+<script defer src="./larlogg.js"></script>
 <script defer src="./spel.js"></script>
 <script defer src="./fragaellerinte.js"></script>
 <script defer src="./svaraitecken.js"></script>
@@ -1720,6 +1722,7 @@ function starta() {
       && (sortId !== 'pussla' || f.pussla) && (sortId !== 'fragaellerinte' || f.fragaellerinte)
       && (sortId !== 'svaraitecken' || f.svaraitecken) && (sortId !== 'bokstavera' || f.bokstavera) && (sortId !== 'hurmanga' || f.hurmanga) && (sortId !== 'baramunnen' || f.baraMunnen) ? sortInfo(sortId) : null;
     const sortNamn = info ? info.namn : '';
+    f.sort = info ? sortId : 'vanlig'; // L12: till svarsloggen
     $('poang-sort').textContent = sortNamn;
     // U13: uppgiften står under tecknaren. Udda fågeln har en egen rad.
     const uppgift = f.udda ? '' : info ? info.uppgift : matchSorter.length > 1 && sortInfo('vanlig') ? sortInfo('vanlig').uppgift : '';

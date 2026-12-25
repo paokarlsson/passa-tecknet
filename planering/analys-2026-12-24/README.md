@@ -70,6 +70,7 @@ Bokstaven visar rapporten: U för UX, S för spelupplevelse, L för lärande. In
 | U9 | Toppraden visar spelarens val med ord, till exempel Medel. Efter svaret visas tecknets ämne utan siffra. |
 | U13 | Uppgiften står under tecknaren i varje sort. Överlämningsknappen säger tecknet, meningen, ordet eller vad som kommer, och med flera sorter står det vilken sort det blir. |
 | U15 | Om-sidan listar allt som sparas, säger var tidsgränsen finns och medger att det inte finns någon kontaktadress än. Ägaren behöver välja en. |
+| L12 | Ett frivilligt självtest visar tio tecken utan alternativ, och samma tio en vecka senare. Varje svar loggas lokalt med tid, sort eller riktning och valt svar. Dela i Tyck till kan ta med en sammanfattning utan namn. Svåraste tecknen säger osäkert under tio försök. |
 | L13 | Startsidan säger STS, inte TAKK, och att spelet inte ersätter en kurs. Startsidan och slutskärmen länkar till Så hittar du en kurs på Om-sidan. |
 | U19 | Ordkorten i Pluggkort visar rätt och fel med bock, kryss och olika ramar, inte bara med färg. |
 | U20 | På liggande mobil, surfplatta och dator står tecknaren till vänster och svaren till höger. Tecknaren växer med skärmen. |

@@ -582,6 +582,18 @@
     sp.lek.splice(Math.min(MISSAT_OM, kvar - 1), 0, f.tecken);
   }
 
+  /**
+   * L12: varje svar loggas lokalt med tid, sort, facit och valt svar, även i meningssorterna. f.sort sätts av
+   * sidan; utan den gäller 'vanlig'. Inga namn sparas.
+   */
+  function loggaSvar(spel, f, valt, ratt) {
+    const Lo = root.Larlogg;
+    if (!Lo || typeof Lo.lagg !== 'function') return;
+    const m = f.vadsager || f.pussla || f.svaraitecken || (f.fragaellerinte && f.fragaellerinte.mening && { mening: f.fragaellerinte.mening.id });
+    const id = m ? m.mening : f.bokstavera ? f.bokstavera.ord : f.hurmanga ? f.hurmanga.tal : f.tecken;
+    try { Lo.lagg(spel.statistikLagring, { var: 'spel', typ: f.sort || 'vanlig', id: String(id), valt: String(valt), ratt }); } catch (e) { /* loggen är frivillig */ }
+  }
+
   /** Svara på aktuell fråga. Ett andra svar på samma fråga ignoreras (returnerar null). */
   function svara(spel, id) {
     const f = spel.fraga;
@@ -600,6 +612,7 @@
     if (provarTecken(f) && St && typeof St.registrera === 'function') {
       try { St.registrera(spel.statistikLagring, f.tecken, ratt); } catch (e) { /* statistik är frivillig */ }
     }
+    loggaSvar(spel, f, id, ratt);
     if (!ratt) missat(spel);
     return { ratt, facit: f.tecken, poang };
   }

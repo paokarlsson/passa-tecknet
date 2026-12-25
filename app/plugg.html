@@ -277,6 +277,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
   <p>Valda ämnen och dina lådor sparas bara i den här webbläsaren. Inget skickas någonstans.</p>
   <nav aria-label="Mer om projektet">
     <a href="./">Till spelet Passa tecknet</a> ·
+    <a href="./sjalvtest.html">Självtest</a> ·
     <a href="./personer.html">Möt tecknarna</a>
   </nav>
 </footer>
@@ -284,6 +285,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 <script src="./installningar.js"></script>
 <script src="./kort.js"></script>
 <script src="./statistik.js"></script>
+<script src="./larlogg.js"></script>
 <script src="./spel.js"></script>
 <script src="./pluggriktning.js"></script>
 <script src="./feedback.js"></script>
@@ -610,7 +612,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       const ratt = marken.find((x) => x.markering === 'ratt');
       $('kortinstruktion').textContent = svar.ratt ? 'Rätt!' : `Fel, rätt svar är tecken ${ratt ? ratt.bokstav : ''}.`;
       $('valj').hidden = true;
-      bokfor(svar.bedomning === 'kunde');
+      bokfor(svar.bedomning === 'kunde', valtId);
       $('nastakort').hidden = false;
       $('nastakort').focus();
     }
@@ -937,7 +939,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       // L7: efter ett fel spelas tecknet igen, så att man kan göra det själv medan man ser det.
       $('kortinstruktion').textContent = svar.ratt ? 'Rätt!' : `Fel, rätt svar är ${ord}. Gör tecknet själv.`;
       if (!svar.ratt) spela(aktuellt.id);
-      bokfor(svar.bedomning === 'kunde');
+      bokfor(svar.bedomning === 'kunde', valtId);
       $('nastakort').hidden = false;
       $('nastakort').focus();
     }
@@ -973,13 +975,15 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     /** ratt: true eller false. */
     function svara(ratt) {
       if (!aktuellt) return;
-      if (!bokfort) bokfor(ratt);
+      if (!bokfort) bokfor(ratt, vald);
       gaVidare();
     }
 
     /** Flyttar aktuellt kort i lådschemat och sparar (en gång per kort). */
-    function bokfor(ratt) {
+    function bokfor(ratt, valt) {
       bokfort = true;
+      // L12: tid, riktning och valt svar, lokalt.
+      if (window.Larlogg) window.Larlogg.lagg(undefined, { var: 'plugg', typ: String(riktning), id: aktuellt.id, valt: valt || '', ratt });
       if (ratt) antalRatt++; else antalFel++;
       if (!ratt && !felOrd.includes(ordFor(aktuellt.id))) felOrd.push(ordFor(aktuellt.id));
       const nytt = P.svaraIPass(pass, aktuellt, riktning, ratt, Date.now());

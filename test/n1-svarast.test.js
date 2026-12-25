@@ -64,10 +64,15 @@ test('sidan med fejkad statistik listar tecken med andel rätt, svåraste först
     hej: { ratt: 3, totalt: 4 }, tack: { ratt: 1, totalt: 3 }, bil: { ratt: 0, totalt: 1 },
   });
   const rader = doc.el.lista.barn.map((b) => b.textContent);
-  assert.deepEqual(rader, ['tack: 33 % rätt (1 av 3)', 'hej: 75 % rätt (3 av 4)']);
+  assert.deepEqual(rader, ['tack: 33 % rätt (1 av 3), osäkert', 'hej: 75 % rätt (3 av 4), osäkert']);
   assert.equal(doc.el.lista.hidden, false);
   assert.equal(doc.el.tom.hidden, true);
   assert.equal(doc.el.dela.hidden, false);
+});
+
+test('L12: från tio försök står det inte osäkert', async () => {
+  const { doc } = await laddaSida({ hej: { ratt: 7, totalt: 10 } });
+  assert.deepEqual(doc.el.lista.barn.map((b) => b.textContent), ['hej: 70 % rätt (7 av 10)']);
 });
 
 test('utan statistik visas den tomma texten och ingen lista', async () => {
