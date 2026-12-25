@@ -171,33 +171,35 @@ test('H4: Snabbare och snabbare ökar farten över tid, och Se igen ger fortfara
   await sida.context().close();
 });
 
-test('K-0059: i Snabbare och snabbare spelas tecknet om tills sortFart når 1, sedan står det still', async (t) => {
+test('K-0059: i Snabbare och snabbare spelas tecknet om tills sortFart når 1, sedan upprepas det i normal fart', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await startaMed('snabbare');
   await sida.waitForFunction(() => window.__visning && window.__visning.sortFart === 1, null, { timeout: UPPSPELNING_MS });
   const a = await lasVisning(sida);
   assert.strictEqual(a.sortFart, 1);
   assert.ok(a.varv >= 1, `tecknet har spelats om (${a.varv} varv)`);
-  // Ett helt varv i normal fart, sedan står figuren still i slutläget.
+  // Ett helt varv i normal fart, sedan en kort vila och nya varv i normal fart.
   await sida.waitForFunction(() => window.__visning.t >= window.__visning.slut, null, { timeout: UPPSPELNING_MS });
   const b = await lasVisning(sida);
-  await sida.waitForTimeout(500);
+  await sida.waitForFunction(() => window.__visning.t < window.__visning.slut, null, { timeout: UPPSPELNING_MS });
   const c = await lasVisning(sida);
-  assert.strictEqual(c.t, c.slut);
-  assert.strictEqual(c.varv, b.varv, 'inga fler omspelningar');
+  assert.strictEqual(c.sortFart, 1, 'farten börjar inte om');
+  assert.strictEqual(c.varv, b.varv);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
 
-test('K-0059: med Vanlig och Spegeln spelas tecknet en gång och står sedan still', async (t) => {
+test('Med Vanlig och Spegeln upprepas tecknet tills man svarar', async (t) => {
   if (skal) return t.skip(skal);
   for (const sort of [null, 'spegeln']) {
     const sida = await startaMed(sort);
     await sida.waitForFunction(() => window.__visning.t >= window.__visning.slut, null, { timeout: UPPSPELNING_MS });
-    await sida.waitForTimeout(500);
-    const v = await lasVisning(sida);
-    assert.strictEqual(v.t, v.slut);
-    assert.strictEqual(v.varv, 0, `${v.sort} spelas inte om`);
+    // Två varv till: tecknet börjar om och når slutet igen.
+    for (let i = 0; i < 2; i++) {
+      await sida.waitForFunction(() => window.__visning.t < window.__visning.slut, null, { timeout: UPPSPELNING_MS });
+      await sida.waitForFunction(() => window.__visning.t >= window.__visning.slut, null, { timeout: UPPSPELNING_MS });
+    }
+    assert.strictEqual(await sida.evaluate(() => window.__spel.fraga.svarat), null);
     assert.deepStrictEqual(sida.konsolfel, []);
     await sida.context().close();
   }

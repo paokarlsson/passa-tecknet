@@ -106,7 +106,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 #forstoring[hidden]{display:none}
 #forstoring h3{margin:var(--s-2) 0;font-size:var(--t-2)}
 #forstoring .knapprad{grid-template-columns:1fr 1fr}
-#forstoring-valj,#forstoring-stang{grid-column:1/-1}
+#forstoring-langsamt,#forstoring-valj,#forstoring-stang{grid-column:1/-1}
 #forstoring-valj[hidden]{display:none}
 #pausruta .knapp[hidden]{display:none}
 #pausruta .knapprad:has(#fortsatt[hidden]){grid-template-columns:1fr}
@@ -114,7 +114,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 #tecknarram{position:relative}
 #prickar{z-index:2;position:absolute;top:var(--s-1);right:var(--s-1);min-width:44px;min-height:44px;font-size:1.5rem;line-height:1;border-radius:var(--rund-liten);border:2px solid var(--black);background:#ffffff;color:var(--black);--kontur:var(--black);cursor:pointer}
 #prickar[hidden]{display:none}
-/* Spelar kortets tecken igen. Ligger i vänsterkanten, ovanför rekvisitan i hörnet. */
+/* Pausar ett nytt tecken. Med minskad rörelse spelar den tecknet igen. Ligger i vänsterkanten, ovanför rekvisitan i hörnet. */
 #seigen{z-index:2;position:absolute;left:var(--s-1);bottom:calc(var(--s-1) + 44px + var(--s-2));display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;padding:0;border-radius:50%;border:2px solid var(--black);background:#ffffff;color:var(--black);--kontur:var(--black);cursor:pointer;touch-action:manipulation}
 #seigen[hidden]{display:none}
 #seigen svg{width:30px;height:30px}
@@ -195,7 +195,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
         <canvas id="plugg-duk" role="img" aria-label="Tecknaren visar ett tecken"></canvas>
         <span class="personnamn" id="personnamn" aria-hidden="true" hidden></span>
         <span id="rekvisita" class="rekvisita" aria-hidden="true" hidden></span>
-        <button type="button" id="seigen" hidden aria-label="Visa tecknet igen" title="Visa tecknet igen"></button>
+        <button type="button" id="seigen" hidden aria-label="Pausa" title="Pausa"></button>
         <button type="button" id="prickar" hidden aria-label="Mer" aria-haspopup="dialog" aria-controls="feedbackDialog" title="Tecknet ser fel ut"></button>
       </div>
       <!-- I11: Vem säger ordet? Fyra olika personer tecknar var sitt alternativ samtidigt och man svarar genom
@@ -219,7 +219,6 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
       <div id="forstoring" role="group" aria-labelledby="forstoring-rubrik" hidden>
         <h3 id="forstoring-rubrik" tabindex="-1">Tecken A</h3>
         <div class="knapprad">
-          <button type="button" class="sekundar" id="forstoring-igen">Se igen</button>
           <button type="button" class="sekundar" id="forstoring-langsamt">Långsamt</button>
           <button type="button" class="knapp ja" id="forstoring-valj">Välj tecken A</button>
           <button type="button" class="sekundar" id="forstoring-stang">Stäng</button>
@@ -367,11 +366,11 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       return tidslinjer[id];
     }
     let visatTecken = null, tid = 0, forraTid = 0, uppspelningsFart = 1;
-    // L3: när ett nytt tecken visas spelas det i slinga med en kort vila, tills man pausar eller går vidare.
-    // Med minskad rörelse spelas det en gång, och knappen spelar det igen.
-    const NYTT_FART = 0.75, NYTT_VILA = 0.8;
-    let iSlinga = false, slingaPausad = false, vila = 0;
-    const slingar = () => iSlinga && !slingaPausad && !P.minskadRorelse(window);
+    // Alla tecken i figuren spelas i slinga med en kort vila, tills man går vidare. L3: ett nytt tecken går att pausa.
+    // Med minskad rörelse spelas tecknet en gång, och knappen spelar det igen.
+    const NYTT_FART = 0.75, SLING_VILA = 0.8;
+    let slingaPausad = false, vila = 0;
+    const slingar = () => !!visatTecken && !slingaPausad && !P.minskadRorelse(window);
     /** F8/I11: prickarna syns när figuren visar ett tecken och även medan rutnätet visas. */
     function visaPrickar() {
       $('prickar').hidden = !P.prickarSyns({ webgl: !!scen, visat: visatTecken, rutnat: !$('plugg-rutnat').hidden });
@@ -397,14 +396,13 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     });
     /** Spelar ett tecken i figuren från början (null visar inget tecken). */
     function spela(id) {
-      visatTecken = id; tid = 0; vila = 0;
-      if (!id) iSlinga = false;
+      visatTecken = id; tid = 0; vila = 0; slingaPausad = false;
       vackRitning(); // L5: nytt innehåll, slingan ritar igen
       uppspelningsFart = 1; // I11: Långsamt i förstoringen sätter LANGSAM_FART efter spela
       if (scen) duk.hidden = !id;
       // F8: prickarna syns när figuren visar ett tecken, och (I11) även medan rutnätet visas.
       $('prickar').hidden = !(scen && id) && !P.prickarSyns({ webgl: !!scen, rutnat: !$('plugg-rutnat').hidden });
-      $('seigen').hidden = !(scen && id) || forstoradRuta >= 0; // förstoringen har en egen Se igen-knapp
+      visaSeIgen();
       $('personnamn').hidden = !(scen && id); // K8: namnet syns bara med figuren
       // K8: rekvisitan syns bara med figuren och bara när situationen har någon.
       const rekv = $('rekvisita');
@@ -426,17 +424,17 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
         const tl = visatTecken && !$('kortvy').hidden ? tidslinje(visatTecken) : null;
         let slut = null;
         if (tl) {
-          // L5: tecknet spelas en gång och figuren står sedan still i slutläget.
+          // Tecknet spelas om efter en kort vila. Med minskad rörelse står figuren still i slutläget (L5).
           slut = tl.total + 0.35;
           // L8: inställningens fart multiplicerar uppspelningstiden.
-          if (!(iSlinga && slingaPausad)) tid = Math.min(slut, tid + dt * installningar.fart);
-          if (slingar() && tid >= slut) { vila += dt; if (vila >= NYTT_VILA) { tid = 0; vila = 0; } }
+          if (!slingaPausad) tid = Math.min(slut, tid + dt * installningar.fart);
+          if (slingar() && tid >= slut) { vila += dt; if (vila >= SLING_VILA) { tid = 0; vila = 0; } }
           const val = { zoom: 0.96, huvudUndan: Kontroll.huvudUndan(recept[visatTecken]) };
           // L8: vänsterhänt speglar med samma val.spegel (Tecken.speglaPose) som Spegeln-sorten.
           if (installningar.vansterhant) val.spegel = true;
           scen.visa(tl, tid, val);
         }
-        if (iSlinga && slingaPausad) ritar = false;
+        if (slingaPausad) ritar = false;
         else if (RP.behoverRita({ dold: document.hidden, slut, t: tl && slingar() ? 0 : tid })) requestAnimationFrame(slinga);
         else ritar = false;
       };
@@ -451,7 +449,8 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     }
 
     // --- I11: Vem säger ordet? Fyra olika personer i en WebGL-duk (TeckenRutnat), märkta A–D. ---
-    // Ruta i visar alternativ i och hör ihop med knappen Tecken 'ABCD'[i], som ligger över rutan. Alla fyra tecknar i loop.
+    // Ruta i visar alternativ i och hör ihop med knappen Tecken 'ABCD'[i], som ligger över rutan. Alla fyra tecknar i loop,
+    // och de börjar en i taget (P.RUTNAT_FORSKJUTNING).
     const rutnatDuk = $('rutnat-duk');
     let rutnatAlt = null, rutnatTid = 0, rutnatForra = 0, rutnatRitar = false;
     // I11: med prefers-reduced-motion loopar ingen ruta; bara den tryckta rutan spelas en gång.
@@ -532,7 +531,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       return !!rutnatAlt;
     }
 
-    // --- I11: förstoring av en ruta. Tecknet visas stort i figuren med Se igen, Långsamt, Välj och Stäng. ---
+    // --- I11: förstoring av en ruta. Tecknet visas stort i figuren i slinga, med Långsamt, Välj och Stäng. ---
     let forstoradRuta = -1;
     /** Öppnar förstoringen för ruta i. */
     function forstora(i) {
@@ -543,10 +542,16 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       $('forstoring-valj').textContent = 'Välj tecken ' + P.RUTNAT_BOKSTAVER[i];
       $('forstoring-valj').hidden = bokfort; // efter svaret kan man bara titta
       $('forstoring').hidden = false;
-      $('forstoring').dataset.fart = '1';
       visaTecknare(rutPersoner[i]); // samma person stort som i rutan
-      spela(rutnatAlt[i]);
+      spelaForstorad(1);
       $('forstoring-rubrik').focus();
+    }
+    /** Spelar det förstorade tecknet från början i farten 1 eller LANGSAM_FART. */
+    function spelaForstorad(fart) {
+      $('forstoring').dataset.fart = String(fart);
+      $('forstoring-langsamt').textContent = fart === 1 ? 'Långsamt' : 'Normal fart'; // knappen säger vad ett tryck ger
+      spela(rutnatAlt[forstoradRuta]);
+      uppspelningsFart = fart;
     }
     /** Stänger förstoringen: rutnätet visas igen och fokus går till samma rutas förstoringsknapp. */
     function stangForstoring() {
@@ -564,16 +569,9 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     for (const k of document.querySelectorAll('#plugg-rutnat .forstora')) {
       k.addEventListener('click', () => forstora(Number(k.dataset.ruta)));
     }
-    $('forstoring-igen').addEventListener('click', () => {
-      if (forstoradRuta < 0) return;
-      $('forstoring').dataset.fart = '1';
-      spela(rutnatAlt[forstoradRuta]);
-    });
     $('forstoring-langsamt').addEventListener('click', () => {
       if (forstoradRuta < 0) return;
-      $('forstoring').dataset.fart = String(P.LANGSAM_FART);
-      spela(rutnatAlt[forstoradRuta]);
-      uppspelningsFart = P.LANGSAM_FART;
+      spelaForstorad(uppspelningsFart === 1 ? P.LANGSAM_FART : 1); // ett tryck till ger normal fart
     });
     $('forstoring-stang').addEventListener('click', stangForstoring);
     $('forstoring-valj').addEventListener('click', () => { if (forstoradRuta >= 0) bekraftaRuta(rutnatAlt[forstoradRuta]); });
@@ -789,16 +787,18 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       $('alternativ').hidden = true;
       visaRutnat(null);
       spela(aktuellt.id);
-      iSlinga = true; slingaPausad = false; uppspelningsFart = NYTT_FART;
-      visaSeIgen();
+      uppspelningsFart = NYTT_FART;
       if (!scen) $('plugg-webgl').hidden = false;
       $('kortinstruktion').textContent = scen ? 'Gör tecknet själv ett par gånger. Snart kommer det som fråga.' : 'Snart kommer tecknet som fråga.';
       $('nastakort').hidden = false;
     }
-    /** Knappen vid figuren: Pausa och Spela medan ett nytt tecken går i slinga, annars Visa tecknet igen. */
+    /** Knappen vid figuren. Ett nytt tecken har Pausa och Spela. Med minskad rörelse går inget i slinga, och
+     *  då spelar knappen tecknet igen. Annars upprepas tecknet av sig självt och knappen är dold. */
     function visaSeIgen() {
       const pausa = slingar();
-      const namn = pausa ? 'Pausa' : iSlinga && slingaPausad ? 'Spela' : 'Visa tecknet igen';
+      const namn = pausa ? 'Pausa' : slingaPausad ? 'Spela' : 'Visa tecknet igen';
+      const stilla = P.minskadRorelse(window);
+      $('seigen').hidden = !(scen && visatTecken) || forstoradRuta >= 0 || !(visarNytt || stilla);
       $('seigen').setAttribute('aria-label', namn);
       $('seigen').title = namn;
       if (window.Ikoner) $('seigen').innerHTML = window.Ikoner.svg(pausa ? 'paus' : 'seIgen');
@@ -813,7 +813,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
 
     function visaKort(kort) {
       aktuellt = kort;
-      visarNytt = false; iSlinga = false; $('kortvy').classList.remove('nytt');
+      visarNytt = false; $('kortvy').classList.remove('nytt');
       kortKategori = kategoriFor(aktuellt.id); // K8: personen kläs efter kortets kategori
       kortTeckenId = aktuellt.id; // K8: och inom resa-vader efter kortets tecken
       bytTecknare(); // K3: ny tecknare för varje kort
@@ -841,7 +841,6 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       spela(ordTecken ? null : aktuellt.id);
       // Utan WebGL: reservtexten visas bara när figuren skulle ha visats.
       if (!scen) $('plugg-webgl').hidden = ordTecken;
-      visaSeIgen();
       const alt = $('alternativ');
       alt.textContent = '';
       if (kort.ny) visaNytt();
@@ -1030,7 +1029,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     $('avbryt').addEventListener('click', sluta);
     $('seigen').addEventListener('click', () => {
       if (!visatTecken) return;
-      if (!iSlinga || P.minskadRorelse(window)) { const f = uppspelningsFart; spela(visatTecken); if (iSlinga) uppspelningsFart = f; return; }
+      if (P.minskadRorelse(window)) { const f = uppspelningsFart; spela(visatTecken); uppspelningsFart = f; return; }
       slingaPausad = !slingaPausad;
       visaSeIgen();
       vackRitning();
@@ -1076,7 +1075,6 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     }
     // R10: prickarna är meny-ikonen från ikoner.js (aria-hidden), knappen heter fortfarande Mer.
     if (window.Ikoner) $('prickar').innerHTML = window.Ikoner.svg('meny');
-    if (window.Ikoner) $('seigen').innerHTML = window.Ikoner.svg('seIgen');
     if (window.Ikoner) $('avbryt').innerHTML = window.Ikoner.svg('stang');
     $('prickar').addEventListener('click', () => oppnaFeedback(aktuellt));
     $('feedback-spara').addEventListener('click', () => {

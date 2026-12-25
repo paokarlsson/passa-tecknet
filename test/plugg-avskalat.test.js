@@ -96,7 +96,7 @@ test('Pluggkort (390x844): övningskortet är avskalat och krysset uppe till hö
   }
 });
 
-test('Pluggkort (390x844): sidfoten är dold under en omgång och tecknet kan spelas igen', async (t) => {
+test('Pluggkort (390x844): sidfoten är dold under en omgång och tecknet upprepas', async (t) => {
   if (skal) return t.skip(skal);
   const ctx = await webblasare.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   const sida = await ctx.newPage();
@@ -116,27 +116,26 @@ test('Pluggkort (390x844): sidfoten är dold under en omgång och tecknet kan sp
       await sida.click('#alternativ button');
       await sida.click('#nastakort');
     }
-    const knapp = sida.getByRole('button', { name: 'Visa tecknet igen' });
-    const ruta = await knapp.boundingBox();
-    assert.ok(ruta.width >= 44 && ruta.height >= 44, 'knappen är minst 44x44');
+    assert.ok(await sida.isHidden('#seigen'), 'tecknet upprepas och behöver ingen knapp');
 
-    // Vänta tills tecknet har spelats klart (två lika bilder), tryck, och se att figuren rör sig igen.
-    await knapp.focus(); // samma fokusram i alla bilder
+    // Figuren börjar om av sig själv: den står still en stund mellan varven och rör sig sedan igen, två gånger.
     const bild = async () => (await sida.locator('#plugg-duk').screenshot()).toString('base64');
     /** Tar bilder tills villkoret stämmer för förra och nya bilden. Ger den sista bilden. */
-    const vantaBild = async (villkor, forra, text) => {
+    const vantaBild = async (villkor, text) => {
       const slut = Date.now() + 60000;
+      let forra = await bild();
       while (Date.now() < slut) {
-        await sida.waitForTimeout(300);
+        await sida.waitForTimeout(100);
         const ny = await bild();
         if (villkor(forra, ny)) return ny;
         forra = ny;
       }
       throw new Error(text);
     };
-    const stilla = await vantaBild((a, b) => a === b, '', 'tecknet spelades aldrig klart');
-    await knapp.press('Enter');
-    await vantaBild((a, b) => b !== stilla, stilla, 'figuren rörde sig inte efter trycket');
+    for (let i = 0; i < 2; i++) {
+      await vantaBild((x, y) => x === y, 'tecknet spelades aldrig klart');
+      await vantaBild((x, y) => x !== y, 'tecknet började inte om');
+    }
 
     await sida.click('#avbryt');
     assert.ok(await sida.isVisible('.sidfot'), 'sidfoten är tillbaka vid ämneslistan');
