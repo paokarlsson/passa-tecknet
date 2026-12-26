@@ -158,6 +158,8 @@ const SIDOR = [
   { namn: 'klassrum (storskärmen)', oppna: (s) => oppnaKlassrum(s, true) },
   { namn: 'matning', oppna: async (s) => { await s.goto(bas + '/app/matning.html'); await s.waitForSelector('#start', { timeout: 8000 }); await s.waitForTimeout(300); } },
   { namn: 'tycktill', oppna: async (s) => { await s.goto(bas + '/app/tycktill.html'); await s.waitForSelector('#formular', { timeout: 8000 }); await s.waitForTimeout(300); } },
+  { namn: 'meningar (en mening)', oppna: async (s) => { await s.goto(bas + '/app/meningar.html'); await s.check('input[value=lang]'); await s.click('#borja'); await s.waitForSelector('#alternativ button', { timeout: 8000 }); } },
+  { namn: 'personer (Ingrid berättar)', oppna: async (s) => { await s.goto(bas + '/app/personer.html'); await s.click('text=Träffa Ingrid', { timeout: 20000 }); await s.click('#nasta'); } },
 ];
 
 async function oppna(lage, sidaInfo) {

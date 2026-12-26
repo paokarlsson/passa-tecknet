@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meningar – Passa tecknet</title>
+<meta name="description" content="Meningar: läs flera tecken på raken i svenskt teckenspråk (STS). Meningarna är ogranskade utkast.">
+<meta name="theme-color" content="#7ad3ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design.css">
+<style>
+fieldset{border:0;margin:0 0 var(--s-4);padding:0}
+legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
+[hidden]{display:none!important}
+.titelblock{min-height:52px;display:flex;align-items:center;justify-content:center;margin-bottom:var(--s-3);padding:0 56px}
+@media (max-width:18rem){.titelblock{padding:56px 0 0}h1{font-size:1.7rem!important}}
+.langd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--s-3);align-items:center;min-height:52px;cursor:pointer}
+.langd + .langd{border-top:2px solid var(--yta-2)}
+.langd input{width:1.5rem;height:1.5rem;margin:0;accent-color:var(--lila)}
+.langd .antal{font-size:var(--t-1);color:var(--text-2)}
+#langder{padding:var(--s-1) var(--s-3);margin:0}
+#borja{width:100%}
+#fraga{margin:var(--s-2) 0;text-align:center;font-weight:700;line-height:1.3;min-height:1.3em}
+#alternativ{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+#alternativ button{min-height:50px;font-size:var(--t-2)}
+#facit{margin:var(--s-1) 0 var(--s-2);text-align:center}
+#nasta{width:100%}
+#slutvy ul{margin:var(--s-2) 0;padding-left:1.2rem}
+#slutvy h2{margin:0 0 var(--s-2);font-size:var(--t-3)}
+#slutknappar{display:grid;gap:var(--s-2);margin-top:var(--s-4)}
+#webgl{padding:var(--s-4);background:var(--varning-ljus);border:var(--linje);border-radius:var(--rund);text-align:center}
+</style>
+</head>
+<body>
+<main id="meningar">
+  <a class="knapp tillbakapil" href="./" aria-label="Tillbaka till startskärmen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg></a>
+  <header class="titelblock"><h1>Meningar</h1></header>
+  <div id="laddar" class="laddar">
+    <span class="laddbollar" aria-hidden="true"><span></span><span></span><span></span></span>
+    <p>Hämtar meningar och tecken …</p>
+    <p class="hint laddhint">Första gången tar det lite längre.</p>
+  </div>
+  <p id="laddfel" role="alert" hidden>Meningarna gick inte att läsa in. Ladda om sidan.</p>
+  <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så meningarna kan inte visas här.</p>
+
+  <form id="startvy" onsubmit="return false" hidden>
+    <p class="ingress">Tecknaren tecknar en hel mening. Du läser den ett tecken i taget. Små ord som är och en tecknas sällan, och ordningen kan vara en annan än på svenska.</p>
+    <fieldset>
+      <legend>Hur långa meningar?</legend>
+      <div class="kort" id="langder"></div>
+    </fieldset>
+    <button type="button" class="stor" id="borja">Starta</button>
+    <p class="hint">Meningar med tecken du kan i Pluggkort kommer först.</p>
+  </form>
+
+  <section class="kort laskort" id="lasvy" aria-labelledby="fraga" hidden>
+    <div class="korthuvud">
+      <p class="hint" id="raknare"></p>
+      <span class="utkastmarke">Utkast</span>
+      <button type="button" id="avbryt" aria-label="Sluta läsa" title="Sluta läsa">×</button>
+    </div>
+    <div class="lasram">
+      <canvas id="duk" class="lasduk" role="img" aria-label="Tecknaren tecknar en mening"></canvas>
+    </div>
+    <ol id="rutor" class="meningsrutor" aria-label="Meningens tecken"></ol>
+    <div class="styr">
+      <button type="button" id="hela" aria-pressed="true">Hela meningen</button>
+      <button type="button" id="langsamt" aria-pressed="false">Långsamt</button>
+    </div>
+    <p id="fraga" role="status" tabindex="-1"></p>
+    <div id="alternativ" role="group" aria-labelledby="fraga"></div>
+    <div id="besked" hidden>
+      <p id="svenska" class="svenska" tabindex="-1"></p>
+      <p id="facit" class="hint"></p>
+      <button type="button" class="knapp ja" id="nasta">Nästa mening</button>
+    </div>
+  </section>
+
+  <section class="kort" id="slutvy" aria-labelledby="slut-rubrik" hidden>
+    <h2 id="slut-rubrik" tabindex="-1"></h2>
+    <p id="slut-text"></p>
+    <div id="slut-missade" hidden>
+      <p>De här tecknen missade du:</p>
+      <ul id="slut-lista"></ul>
+    </div>
+    <div id="slutknappar">
+      <a class="knapp sekundar" id="plugga" href="./plugg.html#missade" hidden>Plugga de här</a>
+      <button type="button" class="knapp ja" id="igen">Nya meningar</button>
+      <button type="button" class="lanklik" id="klar">Klar</button>
+    </div>
+  </section>
+</main>
+<footer class="sidfot">
+  <p>Svenskt teckenspråk (STS), inte TAKK. Tecknen, ordföljden och ansiktsuttrycken är <span class="utkastmarke">Utkast</span> tills döva granskare har godkänt dem. Läget ersätter inte en kurs eller döva lärare.</p>
+  <p>Tecknen är maskinomvandlade utkast med underlag från <a href="https://teckensprakslexikon.su.se/" target="_blank" rel="noopener">Svenskt teckenspråkslexikon, Stockholms universitet</a>. Teckendatat får användas under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (ingen kommersiell användning).</p>
+  <nav aria-label="Mer om projektet">
+    <a href="./">Till startskärmen</a>
+    <a href="./plugg.html">Pluggkort</a>
+  </nav>
+</footer>
+<script src="./ikoner.js"></script>
+<script src="./installningar.js"></script>
+<script src="./kort.js"></script>
+<script src="./statistik.js"></script>
+<script src="./spel.js"></script>
+<script src="./pluggriktning.js"></script>
+<script src="./plugg.js"></script>
+<script src="./meningar.js"></script>
+<script src="./ritpaus.js"></script>
+<script src="./storskarm.js"></script>
+<script src="./meningsspelare.js"></script>
+<script src="./laddning.js"></script>
+<script type="module" onerror="Laddning.fel()">
+import { TeckenScen } from '../motor/render3d.js';
+import { Mening, Personer } from '../motor/index.js';
+
+const M = window.Meningslage, P = window.PluggSkarm;
+const $ = (id) => document.getElementById(id);
+const SPARR = 350; // ms: ett dubbeltryck ska inte svara på två tecken
+
+async function hamta(fil) {
+  const r = await fetch('../data/' + fil);
+  if (!r.ok) throw new Error(fil);
+  return r.json();
+}
+
+let data = null;
+try { data = await Promise.all(['tecken.json', 'omfang.json', 'meningar.json', 'handalfabet.json'].map(hamta)); } catch (e) { window.Laddning.fel(); }
+if (data) starta(...data);
+
+function starta(rena, omfang, meningar, alfabet) {
+  const recept = P.receptMedKategori(rena, omfang); // felsvaren tas ur samma ämne
+  let scen = null;
+  try { scen = new TeckenScen($('duk'), {}); } catch (e) { scen = null; }
+  window.Laddning.klar();
+  if (!scen) { $('webgl').hidden = false; return; }
+
+  $('avbryt').innerHTML = window.Ikoner.svg('stang');
+
+  // --- Startsidan ---
+  let langd = M.las().langd;
+  for (const l of M.LANGDER) {
+    const rad = document.createElement('label');
+    rad.className = 'langd';
+    const val = document.createElement('input');
+    val.type = 'radio'; val.name = 'langd'; val.value = l.id; val.checked = l.id === langd;
+    val.addEventListener('change', () => { langd = l.id; M.spara(undefined, { langd }); });
+    const namn = document.createElement('span');
+    namn.textContent = l.namn;
+    const antal = document.createElement('span');
+    antal.className = 'antal';
+    antal.textContent = { blandat: 'börjar kort', kort: '2 tecken', mellan: '3 tecken', lang: '4 tecken eller fler' }[l.id];
+    rad.append(val, namn, antal);
+    $('langder').append(rad);
+  }
+
+  function visaVy(id) {
+    for (const v of ['startvy', 'lasvy', 'slutvy']) $(v).hidden = v !== id;
+    $('meningar').classList.toggle('laser', id === 'lasvy');
+    window.scrollTo(0, 0);
+  }
+
+  const spelare = window.Meningsspelare.skapa({
+    duk: $('duk'), scen, rutor: $('rutor'), hela: $('hela'), sakta: $('langsamt'), synlig: () => !$('lasvy').hidden,
+  });
+
+  // --- Passet ---
+  let pass = [], rundor = [], runda = null, sparrTill = 0, person = null;
+  function kanTecken() {
+    let text = null;
+    try { text = localStorage.getItem(P.NYCKEL); } catch (e) { text = null; }
+    return new Set(P.tolkaSparat(text).lador.filter((k) => P.antalKan([k]) === 1).map((k) => k.id));
+  }
+  function nyttPass() {
+    pass = M.skapaPass(meningar, { langd, kan: kanTecken(), senaste: M.las().senaste });
+    rundor = [];
+    visaVy('lasvy');
+    visaMening();
+  }
+  function visaMening() {
+    const mening = pass[rundor.length];
+    runda = M.nyRunda(mening, recept, Personer.NAMN);
+    rundor.push(runda);
+    person = Personer.personISituation(Personer.nastaPerson(person && person.id, Math.random), 'standard');
+    scen.utseende(person);
+    $('duk').style.background = person.bakgrund.farg;
+    const tl = Mening.tidslinje(mening, { recept: rena, alfabet, figur: scen.L.figur });
+    $('raknare').textContent = `Mening\u00a0${rundor.length} av\u00a0${pass.length}`;
+    $('rutor').replaceChildren(...runda.rutor.map(() => {
+      const li = document.createElement('li'), knapp = document.createElement('button');
+      knapp.type = 'button'; knapp.className = 'ruta';
+      li.append(knapp);
+      return li;
+    }));
+    $('alternativ').replaceChildren(...[0, 1, 2, 3].map((i) => {
+      const knapp = document.createElement('button');
+      knapp.type = 'button'; knapp.className = 'svarsknapp';
+      knapp.addEventListener('click', () => svara(i));
+      return knapp;
+    }));
+    $('alternativ').hidden = false;
+    $('besked').hidden = true;
+    ritaRutor('');
+    spelare.ladda(tl);
+    $('fraga').focus({ preventScroll: true });
+  }
+  /** Rutorna, frågan och svarsorden efter läget i rundan. besked: vad som hände med förra svaret. */
+  function ritaRutor(besked) {
+    const n = runda.rutor.length;
+    $('rutor').querySelectorAll('.ruta').forEach((knapp, i) => {
+      const r = runda.rutor[i], last = r.ratt !== null, aktiv = i === runda.aktiv;
+      knapp.classList.toggle('aktiv', aktiv);
+      knapp.classList.toggle('ratt', r.ratt === true);
+      knapp.classList.toggle('fel', r.ratt === false);
+      const nr = document.createElement('span');
+      nr.className = 'nr'; nr.textContent = last ? (r.ratt ? '✓' : '✗') : String(i + 1);
+      knapp.replaceChildren(nr, last ? r.ord : '?');
+      knapp.setAttribute('aria-label', `Tecken ${i + 1}${last ? ` ${r.ord}, ${r.ratt ? 'rätt' : 'fel'}` : ''}, visa bara det`);
+    });
+    if (runda.aktiv >= n) return;
+    $('fraga').textContent = `${besked}${besked ? ' ' : ''}Vilket ord är tecken ${runda.aktiv + 1}?`;
+    const alt = runda.rutor[runda.aktiv].alternativ;
+    [...$('alternativ').children].forEach((knapp, i) => {
+      knapp.hidden = !alt[i];
+      if (!alt[i]) return;
+      knapp.textContent = alt[i].ord;
+      knapp.classList.toggle('langt', alt[i].ord.length > 10);
+    });
+  }
+  function svara(i) {
+    if (performance.now() < sparrTill) return;
+    sparrTill = performance.now() + SPARR;
+    const s = M.svara(runda, runda.rutor[runda.aktiv].alternativ[i].id);
+    // Missade tecken kommer först i Pluggkort nästa gång, som efter en match.
+    if (!s.ratt && !s.ruta.bokstaverad) window.Statistik.missa(undefined, s.ruta.id);
+    ritaRutor(s.ratt ? 'Rätt!' : `Det var ${s.ruta.ord}.`);
+    if (!s.klar) return;
+    M.spara(undefined, { last: runda.mening.id });
+    const rattAntal = runda.rutor.filter((r) => r.ratt).length;
+    $('fraga').textContent = rattAntal === runda.rutor.length ? 'Du läste hela meningen!' : `${rattAntal} av ${runda.rutor.length} tecken rätt.`;
+    $('svenska').textContent = runda.mening.svenska;
+    $('facit').textContent = 'Titta en gång till och teckna meningen själv.';
+    $('nasta').textContent = rundor.length < pass.length ? 'Nästa mening' : 'Visa resultatet';
+    $('alternativ').hidden = true;
+    $('besked').hidden = false;
+    spelare.spela(-1);
+    $('svenska').focus({ preventScroll: true });
+    $('nasta').scrollIntoView({ block: 'nearest' });
+  }
+  function visaSlut() {
+    const r = M.resultat(rundor);
+    $('slut-rubrik').textContent = `${r.heltRatt} av ${r.meningar} meningar helt rätt`;
+    $('slut-text').textContent = `Du läste ${r.ratt} av ${r.tecken} tecken rätt.`;
+    $('slut-missade').hidden = $('plugga').hidden = !r.missade.length;
+    $('slut-lista').replaceChildren(...r.missade.map((x) => {
+      const li = document.createElement('li');
+      li.textContent = x.ord;
+      return li;
+    }));
+    visaVy('slutvy');
+    $('slut-rubrik').focus({ preventScroll: true });
+  }
+  function tillStart() { visaVy('startvy'); $('borja').focus({ preventScroll: true }); }
+
+  $('borja').addEventListener('click', nyttPass);
+  $('igen').addEventListener('click', nyttPass);
+  $('klar').addEventListener('click', tillStart);
+  $('avbryt').addEventListener('click', tillStart);
+  $('nasta').addEventListener('click', () => (rundor.length < pass.length ? visaMening() : visaSlut()));
+  visaVy('startvy');
+}
+</script>
+</body>
+</html>

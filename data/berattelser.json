@@ -1,0 +1,330 @@
+{
+ "anteckning": "K8: tecknarna presenterar sig själva på sidan Möt tecknarna. Samma format som meningar.json (docs/meningsformat.md), utan niva. Personerna är påhittade. Tecken, ordföljd och ansikten är ogranskade utkast.",
+ "personer": {
+  "Alma": [
+   {
+    "id": "alma-1",
+    "svenska": "Hej, jag heter Alma.",
+    "tecken": ["hej", "jag", "namn", { "bokstavera": "ALMA" }]
+   },
+   {
+    "id": "alma-2",
+    "svenska": "Jag bor i Lund.",
+    "tecken": ["jag", "bo", { "bokstavera": "LUND" }]
+   },
+   {
+    "id": "alma-3",
+    "svenska": "Jag har en stor familj.",
+    "tecken": ["jag", "familj", "stor"],
+    "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+   },
+   {
+    "id": "alma-4",
+    "svenska": "Jag arbetar.",
+    "tecken": ["jag", "arbeta"],
+    "huvud": [{ "lage": "nick", "fran": 1, "till": 1 }]
+   },
+   {
+    "id": "alma-5",
+    "svenska": "Vad heter du?",
+    "tecken": ["namn", "du", "vad"],
+    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+    "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+    "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+   }
+  ],
+  "Samir": [
+   {
+    "id": "samir-1",
+    "svenska": "Hej, jag heter Samir.",
+    "tecken": ["hej", "jag", "namn", { "bokstavera": "SAMIR" }]
+   },
+   {
+    "id": "samir-2",
+    "svenska": "Jag bor i Malmö.",
+    "tecken": ["jag", "bo", { "bokstavera": "MALMÖ" }]
+   },
+   {
+    "id": "samir-3",
+    "svenska": "Jag har barn.",
+    "tecken": ["jag", "barn"],
+    "huvud": [{ "lage": "nick", "fran": 1, "till": 1 }]
+   },
+   {
+    "id": "samir-4",
+    "svenska": "Vi äter middag.",
+    "tecken": ["vi", "middag", "äta"],
+    "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+   },
+   {
+    "id": "samir-5",
+    "svenska": "Vad heter du?",
+    "tecken": ["namn", "du", "vad"],
+    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+    "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+    "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+   }
+  ],
+  "Ingrid": [
+   {
+    "id": "ingrid-1",
+    "svenska": "Hej, jag heter Ingrid.",
+    "tecken": ["hej", "jag", "namn", { "bokstavera": "INGRID" }]
+   },
+   {
+    "id": "ingrid-2",
+    "svenska": "Jag bor i Visby.",
+    "tecken": ["jag", "bo", { "bokstavera": "VISBY" }]
+   },
+   {
+    "id": "ingrid-3",
+    "svenska": "Jag är mormor.",
+    "tecken": ["jag", "mormor"],
+    "huvud": [{ "lage": "nick", "fran": 1, "till": 1 }]
+   },
+   {
+    "id": "ingrid-4",
+    "svenska": "Jag arbetar inte.",
+    "tecken": ["jag", "arbeta", "inte"],
+    "huvud": [{ "lage": "skaka", "fran": 1, "till": 2 }]
+   },
+   {
+    "id": "ingrid-5",
+    "svenska": "Jag går i skogen.",
+    "tecken": ["jag", "skog", "gå"]
+   },
+   {
+    "id": "ingrid-6",
+    "svenska": "Vad heter du?",
+    "tecken": ["namn", "du", "vad"],
+    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+    "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+    "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+   }
+  ],
+  "Kofi": [
+   {
+    "id": "kofi-1",
+    "svenska": "Hej, jag heter Kofi.",
+    "tecken": ["hej", "jag", "namn", { "bokstavera": "KOFI" }]
+   },
+   {
+    "id": "kofi-2",
+    "svenska": "Jag bor i Umeå.",
+    "tecken": ["jag", "bo", { "bokstavera": "UMEÅ" }]
+   },
+   {
+    "id": "kofi-3",
+    "svenska": "Jag tycker om att resa.",
+    "tecken": ["jag", "resa", "tycka om"],
+    "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+   },
+   {
+    "id": "kofi-4",
+    "svenska": "Jag åker tåg.",
+    "tecken": ["jag", "tåg", "åka"]
+   },
+   {
+    "id": "kofi-5",
+    "svenska": "Vad heter du?",
+    "tecken": ["namn", "du", "vad"],
+    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+    "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+    "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+   }
+  ],
+  "Tage": [
+   {
+    "id": "tage-1",
+    "svenska": "Hej, jag heter Tage.",
+    "tecken": ["hej", "jag", "namn", { "bokstavera": "TAGE" }]
+   },
+   {
+    "id": "tage-2",
+    "svenska": "Jag bor i Falun.",
+    "tecken": ["jag", "bo", { "bokstavera": "FALUN" }]
+   },
+   {
+    "id": "tage-3",
+    "svenska": "Jag har läxa.",
+    "tecken": ["jag", "läxa"]
+   },
+   {
+    "id": "tage-4",
+    "svenska": "Jag tycker om hundar.",
+    "tecken": ["jag", "hund", "tycka om"],
+    "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+   },
+   {
+    "id": "tage-5",
+    "svenska": "Vad heter du?",
+    "tecken": ["namn", "du", "vad"],
+    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+    "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+    "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+   }
+  ],
+  "Nora": [
+   {
+    "id": "nora-1",
+    "svenska": "Hej, jag heter Nora.",
+    "tecken": ["hej", "jag", "namn", { "bokstavera": "NORA" }]
+   },
+   {
+    "id": "nora-2",
+    "svenska": "Jag bor i Borås.",
+    "tecken": ["jag", "bo", { "bokstavera": "BORÅS" }]
+   },
+   {
+    "id": "nora-3",
+    "svenska": "Jag tycker om fika.",
+    "tecken": ["jag", "fika", "tycka om"],
+    "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+   },
+   {
+    "id": "nora-4",
+    "svenska": "Jag köper bullar.",
+    "tecken": ["jag", "bulle", "köpa"]
+   },
+   {
+    "id": "nora-5",
+    "svenska": "Vad heter du?",
+    "tecken": ["namn", "du", "vad"],
+    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+    "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+    "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+   }
+  ],
+  "Mei": [
+   {
+    "id": "mei-1",
+    "svenska": "Hej, jag heter Mei.",
+    "tecken": ["hej", "jag", "namn", { "bokstavera": "MEI" }]
+   },
+   {
+    "id": "mei-2",
+    "svenska": "Jag bor i Ystad.",
+    "tecken": ["jag", "bo", { "bokstavera": "YSTAD" }]
+   },
+   {
+    "id": "mei-3",
+    "svenska": "Jag målar.",
+    "tecken": ["jag", "måla"]
+   },
+   {
+    "id": "mei-4",
+    "svenska": "Jag äter soppa.",
+    "tecken": ["jag", "soppa", "äta"],
+    "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+   },
+   {
+    "id": "mei-5",
+    "svenska": "Vad heter du?",
+    "tecken": ["namn", "du", "vad"],
+    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+    "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+    "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+   }
+  ],
+  "Olle": [
+   {
+    "id": "olle-1",
+    "svenska": "Hej, jag heter Olle.",
+    "tecken": ["hej", "jag", "namn", { "bokstavera": "OLLE" }]
+   },
+   {
+    "id": "olle-2",
+    "svenska": "Jag bor på Öland.",
+    "tecken": ["jag", "bo", { "bokstavera": "ÖLAND" }]
+   },
+   {
+    "id": "olle-3",
+    "svenska": "Jag är farfar.",
+    "tecken": ["jag", "farfar"],
+    "huvud": [{ "lage": "nick", "fran": 1, "till": 1 }]
+   },
+   {
+    "id": "olle-4",
+    "svenska": "Jag sitter vid sjön.",
+    "tecken": ["jag", "sjö", "sitta"]
+   },
+   {
+    "id": "olle-5",
+    "svenska": "Jag äter fisk.",
+    "tecken": ["jag", "fisk", "äta"],
+    "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+   },
+   {
+    "id": "olle-6",
+    "svenska": "Vad heter du?",
+    "tecken": ["namn", "du", "vad"],
+    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+    "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+    "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+   }
+  ],
+  "Lea": [
+   {
+    "id": "lea-1",
+    "svenska": "Hej, jag heter Lea.",
+    "tecken": ["hej", "jag", "namn", { "bokstavera": "LEA" }]
+   },
+   {
+    "id": "lea-2",
+    "svenska": "Jag bor i Växjö.",
+    "tecken": ["jag", "bo", { "bokstavera": "VÄXJÖ" }]
+   },
+   {
+    "id": "lea-3",
+    "svenska": "Jag tycker om böcker.",
+    "tecken": ["jag", "bok", "tycka om"],
+    "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+   },
+   {
+    "id": "lea-4",
+    "svenska": "Jag äter bröd.",
+    "tecken": ["jag", "bröd", "äta"],
+    "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+   },
+   {
+    "id": "lea-5",
+    "svenska": "Vad heter du?",
+    "tecken": ["namn", "du", "vad"],
+    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+    "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+    "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+   }
+  ],
+  "Ravi": [
+   {
+    "id": "ravi-1",
+    "svenska": "Hej, jag heter Ravi.",
+    "tecken": ["hej", "jag", "namn", { "bokstavera": "RAVI" }]
+   },
+   {
+    "id": "ravi-2",
+    "svenska": "Jag bor i Gävle.",
+    "tecken": ["jag", "bo", { "bokstavera": "GÄVLE" }]
+   },
+   {
+    "id": "ravi-3",
+    "svenska": "Jag arbetar.",
+    "tecken": ["jag", "arbeta"]
+   },
+   {
+    "id": "ravi-4",
+    "svenska": "Jag tycker om att cykla.",
+    "tecken": ["jag", "cykel", "tycka om"],
+    "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+   },
+   {
+    "id": "ravi-5",
+    "svenska": "Vad heter du?",
+    "tecken": ["namn", "du", "vad"],
+    "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+    "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+    "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+   }
+  ]
+ }
+}

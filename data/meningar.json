@@ -534,6 +534,116 @@
    "svenska": "Nora förstår teckenspråk.",
    "niva": 1,
    "tecken": [{ "bokstavera": "NORA" }, "teckenspråk", "förstå"]
+  },
+  {
+   "id": "jag-namn-ola",
+   "svenska": "Jag heter Ola.",
+   "niva": 1,
+   "tecken": ["jag", "namn", { "bokstavera": "OLA" }]
+  },
+  {
+   "id": "du-var",
+   "svenska": "Var är du?",
+   "niva": 2,
+   "tecken": ["du", "var"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 1 }]
+  },
+  {
+   "id": "du-vem",
+   "svenska": "Vem är du?",
+   "niva": 2,
+   "tecken": ["du", "vem"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 1 }]
+  },
+  {
+   "id": "jag-forsta-inte",
+   "svenska": "Jag förstår inte.",
+   "niva": 2,
+   "tecken": ["jag", "förstå", "inte"],
+   "huvud": [{ "lage": "skaka", "fran": 1, "till": 2 }]
+  },
+  {
+   "id": "jag-lara-teckensprak",
+   "svenska": "Jag lär mig teckenspråk.",
+   "niva": 6,
+   "tecken": ["jag", "teckenspråk", "lära"],
+   "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+  },
+  {
+   "id": "jag-brod-tycka-om",
+   "svenska": "Jag tycker om bröd.",
+   "niva": 4,
+   "tecken": ["jag", "bröd", "tycka om"],
+   "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+  },
+  {
+   "id": "du-kaffe-tycka-om",
+   "svenska": "Tycker du om kaffe?",
+   "niva": 4,
+   "tecken": ["du", "kaffe", "tycka om"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 2 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 2 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "du-tycka-om-vad",
+   "svenska": "Vad tycker du om?",
+   "niva": 3,
+   "tecken": ["du", "tycka om", "vad"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+   "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
+  },
+  {
+   "id": "mormor-tarta-tycka-om",
+   "svenska": "Mormor tycker om tårta.",
+   "niva": 4,
+   "tecken": ["mormor", "tårta", "tycka om"],
+   "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+  },
+  {
+   "id": "vi-frukost-ata",
+   "svenska": "Vi äter frukost.",
+   "niva": 6,
+   "tecken": ["vi", "frukost", "äta"],
+   "huvud": [{ "lage": "nick", "fran": 2, "till": 2 }]
+  },
+  {
+   "id": "jag-vilse",
+   "svenska": "Jag är vilse.",
+   "niva": 9,
+   "tecken": ["jag", "vilse"]
+  },
+  {
+   "id": "du-vilse",
+   "svenska": "Är du vilse?",
+   "niva": 9,
+   "tecken": ["du", "vilse"],
+   "ansikte": [{ "lage": "lyft", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram-nick", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "hand-hoger", "fran": 1, "till": 1 }]
+  },
+  {
+   "id": "buss-var",
+   "svenska": "Var är bussen?",
+   "niva": 9,
+   "tecken": ["buss", "var"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 1 }],
+   "huvud": [{ "lage": "fram", "fran": 1, "till": 1 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 1 }]
+  },
+  {
+   "id": "du-bo-var",
+   "svenska": "Var bor du?",
+   "niva": 9,
+   "tecken": ["du", "bo", "var"],
+   "ansikte": [{ "lage": "sank+ihop", "fran": 0, "till": 2 }],
+   "huvud": [{ "lage": "fram", "fran": 2, "till": 2 }],
+   "blick": [{ "lage": "betraktare", "fran": 0, "till": 2 }]
   }
  ]
 }

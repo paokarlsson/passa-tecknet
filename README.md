@@ -43,6 +43,15 @@ Smart läge övar alla ord, oavsett ämne. Nya tecken kommer i ordning från van
   Kör `python3 verktyg/ordfrekvens.py` när nya tecken har lagts till.
 - Svårigheten räknas ur receptet: händer, handformer och rörelser. Den är en uppskattning.
 
+## Meningar och Möt tecknarna
+
+- **Meningar** (`app/meningar.html`): tecknaren tecknar en hel mening ur `data/meningar.json` och du väljer ett ord
+  för varje tecken. Sedan visas meningen på svenska. Missade tecken kommer först i Pluggkort nästa gång.
+- **Möt tecknarna** (`app/personer.html`): de tio personerna berättar själva vad de heter, var de bor och vad de gör,
+  med korta meningar ur `data/berattelser.json`.
+
+Båda spelar meningarna med [app/meningsspelare.js](app/meningsspelare.js).
+
 ## Trappan och kategorierna
 
 Tecknen lärs ut i en nivåtrappa med tio nivåer. Varje nivå har ett antal tecken och

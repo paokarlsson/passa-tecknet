@@ -350,15 +350,15 @@ test('M6 Svåraste tecknen (390x844): alla länkar och knappar nås utan fälla,
   }
 });
 
-test('M6 Personerna (390x844): alla länkar nås utan fälla och inget dolt får fokus', async (t) => {
+test('M6 Personerna (390x844): knappar och länkar nås utan fälla och inget dolt får fokus', async (t) => {
   if (skal) return t.skip(skal);
   const { ctx, sida, fel } = await nySida();
   try {
     await sida.goto(bas + '/app/personer.html');
-    await sida.waitForSelector('#personlista li');
+    await sida.waitForSelector('.personkort .knapp:not([hidden])');
     const besokta = await kontrolleraRunt(sida, 'Personerna');
-    assert.ok(besokta.length >= 3, 'sidfotens tre länkar nås');
-    assert.ok(besokta.every((b) => b.rad.startsWith('a')), 'personkorten har inga fokusfällor (bara länkar får fokus)');
+    assert.ok(besokta.filter((b) => b.rad.startsWith('a')).length >= 3, 'sidfotens tre länkar nås');
+    assert.strictEqual(besokta.filter((b) => b.rad.startsWith('button')).length, 10, 'varje personkort har en knapp');
     assert.deepStrictEqual(fel, []);
   } finally { await ctx.close(); }
 });

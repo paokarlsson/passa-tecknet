@@ -622,5 +622,64 @@
    ],
    "bekvam": 0.25
   }
+ },
+ "tycka om": {
+  "ord": "tycka om",
+  "lex": "00163",
+  "mun": {
+   "segment": [
+    "tunga",
+    "framskjuten",
+    "bilabial"
+   ]
+  },
+  "munKalla": "auto",
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Första varianten i lexikonets ordning, och motorn visar den utan fel.",
+   "granskad": false
+  },
+  "bekvam": 0.25,
+  "form": "flat",
+  "rikt": [
+   0.9,
+   0.4,
+   0.02
+  ],
+  "vrid": [
+   0,
+   0,
+   -1
+  ],
+  "start": {
+   "kontakt": "bröst",
+   "del": "flata",
+   "flytt": [
+    0.05,
+    0,
+    0.008
+   ]
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "kontakt",
+    "kontakt": "bröst",
+    "del": "flata",
+    "flytt": [
+     0.05,
+     0.045,
+     0.006
+    ],
+    "tid": 0.32
+   },
+   {
+    "typ": "håll",
+    "tid": 0.18
+   }
+  ]
  }
 }

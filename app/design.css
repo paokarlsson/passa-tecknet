@@ -329,3 +329,34 @@ canvas:has(+#oppna-stor){cursor:zoom-in}
 #storskarm-rad label{flex:0 0 auto;font-weight:700}
 #snurra{flex:1 1 auto;min-width:0;min-height:44px;margin:0}
 #storskarm-igen{flex:0 0 auto}
+/* I12: Meningar och Möt tecknarna (meningsspelare.js). */
+/* Under ett pass är rubriken bara för skärmläsare, så att figuren, rutorna och svaren ryms på 390x844 utan scroll. */
+main.laser .titelblock{position:absolute;width:1px;height:1px;min-height:0;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+main.laser .tillbakapil,main.laser~.sidfot{display:none}
+main.laser{padding-top:var(--s-3);padding-bottom:var(--s-3)}
+.laskort{padding:var(--s-3)}
+.laskort .korthuvud{display:flex;align-items:center;gap:var(--s-2)}
+.laskort .korthuvud p{margin:0}
+#avbryt{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;margin-left:auto;padding:0;border:var(--linje);border-radius:50%;background:var(--kort);color:var(--text);--kontur:var(--text);cursor:pointer}
+#avbryt svg{width:22px;height:22px}
+.lasram{position:relative}
+.lasduk{display:block;width:min(100%,max(11rem,calc(100dvh - 26rem)));margin:var(--s-2) auto 0;aspect-ratio:1/1;background:var(--duk-yta);border:var(--linje);border-radius:var(--rund);box-sizing:border-box}
+.svenska{margin:var(--s-2) 0 0;text-align:center;font-family:var(--rubrik);font-weight:400;font-size:var(--t-4);line-height:1.15}
+/* En ruta per tecken i meningen. Ett tryck visar bara det tecknet. */
+.meningsrutor{display:flex;flex-wrap:wrap;gap:var(--s-1);margin:var(--s-2) 0;padding:0;list-style:none}
+.meningsrutor li{flex:1 1 4.4rem;display:flex}
+.ruta{flex:1;min-width:0;min-height:48px;padding:2px 4px;font:inherit;font-weight:800;line-height:1.15;color:var(--text);background:var(--kort);border:2px solid var(--kant);border-radius:var(--rund-liten);cursor:pointer;touch-action:manipulation}
+.ruta .nr{display:block;font-size:.8rem;font-weight:700}
+.ruta.aktiv{background:var(--sol);border-width:3px}
+.ruta.ratt{background:var(--mint);color:var(--black);border:5px double var(--ratt)}
+.ruta.fel{background:var(--korall);color:var(--black);border:3px dashed var(--fel)}
+/* Tecknet som tecknas just nu. */
+.ruta.nu{box-shadow:0 5px 0 var(--black)}
+.styr{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+.styr button{min-height:44px;padding:var(--s-1) var(--s-2);font:inherit;font-weight:700;background:var(--kort);color:var(--text);border:2px solid var(--kant);border-radius:var(--rund-liten);cursor:pointer}
+.styr button[aria-pressed="true"]{background:var(--lila);color:var(--black)}
+.lagespar{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:var(--s-3)}
+.lagespar .lageskort{grid-template-columns:1fr;grid-template-areas:"ikon" "namn" "text";align-content:start;padding:var(--s-3);row-gap:2px}
+.lagespar .lageikon{font-size:2rem;justify-self:start}
+.lageskort.meningar{background:var(--sol)}
+.lageskort.mot{background:var(--mint)}

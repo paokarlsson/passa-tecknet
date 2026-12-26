@@ -18,6 +18,9 @@ const FILER = [
   './ikoner.js',
   './plugg.html',
   './personer.html',
+  './meningar.html',
+  './meningar.js',
+  './meningsspelare.js',
   './pluggriktning.js',
   './plugg.js',
   './smart.js',
@@ -91,6 +94,7 @@ const FILER = [
   '../data/omfang.json',
   '../data/ordfrekvens.json',
   '../data/meningar.json',
+  '../data/berattelser.json',
   '../data/handalfabet.json',
   '../data/granskning.json',
 ];

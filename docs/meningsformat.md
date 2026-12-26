@@ -5,6 +5,9 @@ En mening i `data/meningar.json` är en lista av tecken plus spår för ansikte,
 kontrollerar fälten och ger svenska fel med sökväg, till exempel
 `vad-namn-du: huvud[0]: spannet 1–5 ligger utanför meningen (index 0–2, fran ≤ till)`.
 
+`data/berattelser.json` har samma format för tecknarnas presentationer (Möt tecknarna, K8), som
+`{ "personer": { "Alma": [ ... ] } }` med en lista av meningar per person och utan `niva`.
+
 | fält | krävs | innehåll |
 |---|---|---|
 | `id` | ja | unikt namn på meningen |

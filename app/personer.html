@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Möt tecknarna – Passa tecknet</title>
-<meta name="description" content="Möt de tio återkommande tecknarna i Passa tecknet och Pluggkort: namn, ålder och vad de gillar.">
+<meta name="description" content="Möt de tio återkommande tecknarna i Passa tecknet och Pluggkort: de berättar själva om sig med tecken.">
 <meta name="theme-color" content="#7ad3ff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
@@ -19,15 +19,22 @@
 /* Figurens duk har situationens ljusa bakgrund i båda färglägena, som i Pluggkort. */
 .personfigur{display:block;width:100%;aspect-ratio:1/1;border:var(--linje);border-radius:var(--rund);box-sizing:border-box;margin-bottom:var(--s-2)}
 .personfigur[hidden]{display:none}
-#laddfel[hidden]{display:none}
+[hidden]{display:none!important}
+.personkort .knapp{margin-top:auto;width:100%}
+.personkort p:last-of-type{margin-bottom:var(--s-2)}
+#sager{margin:var(--s-2) 0;text-align:center;font-weight:700;line-height:1.3;min-height:1.3em}
+#lasvy .svenska:not(:empty){margin-bottom:var(--s-3)}
+#bladdra{display:grid;grid-template-columns:auto 1fr;gap:var(--s-2)}
+#bladdra .knapp{min-height:56px;width:100%}
 </style>
 </head>
 <body>
 <main id="personer">
+  <a class="knapp tillbakapil" href="./" aria-label="Tillbaka till startskärmen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg></a>
   <header class="titelblock">
     <h1>Möt tecknarna</h1>
   </header>
-  <p class="ingress">Tio personer tecknar i spelet och i Pluggkort. Här kan du lära känna dem. Tecknen de visar är ogranskade utkast.</p>
+  <p class="ingress">Tio personer tecknar i spelet och i Pluggkort. Tryck på en av dem, så berättar personen om sig själv med tecken. Tecknen är ogranskade utkast.</p>
   <div id="laddar" class="laddar" role="status">
     <span class="laddbollar" aria-hidden="true"><span></span><span></span><span></span></span>
     <p>Hämtar tecknarna …</p>
@@ -35,6 +42,28 @@
   </div>
   <p class="hint" id="laddfel" role="status" hidden>Tecknarna kunde inte läsas in.</p>
   <ul id="personlista" aria-label="Tecknarna"></ul>
+  <!-- K8: personen presenterar sig i korta meningar (data/berattelser.json). Orden och svenskan visas med ett tryck. -->
+  <section class="kort laskort" id="lasvy" aria-labelledby="vem" hidden>
+    <div class="korthuvud">
+      <h2 id="vem" class="hint" tabindex="-1"></h2>
+      <span class="utkastmarke">Utkast</span>
+      <button type="button" id="avbryt" aria-label="Tillbaka till alla tecknare" title="Tillbaka till alla tecknare">×</button>
+    </div>
+    <div class="lasram"><canvas id="duk" class="lasduk" role="img" aria-label="Personen tecknar en mening"></canvas></div>
+    <ol id="rutor" class="meningsrutor" aria-label="Meningens tecken"></ol>
+    <div class="styr">
+      <button type="button" id="hela" aria-pressed="true">Hela meningen</button>
+      <button type="button" id="langsamt" aria-pressed="false">Långsamt</button>
+    </div>
+    <div aria-live="polite">
+      <p id="sager"></p>
+      <p id="svenska" class="svenska"></p>
+    </div>
+    <div id="bladdra">
+      <button type="button" class="knapp" id="forra">Förra</button>
+      <button type="button" class="knapp ja" id="nasta"></button>
+    </div>
+  </section>
 </main>
 <footer class="sidfot">
   <p>Personerna är påhittade. <a href="./om.html#kallor">Källor och licens</a></p>
@@ -43,21 +72,34 @@
     <a href="./plugg.html">Pluggkort</a>
   </nav>
 </footer>
+<script src="./ikoner.js"></script>
+<script src="./installningar.js"></script>
+<script src="./kort.js"></script>
+<script src="./spel.js"></script>
+<script src="./pluggriktning.js"></script>
+<script src="./plugg.js"></script>
+<script src="./meningar.js"></script>
+<script src="./ritpaus.js"></script>
+<script src="./storskarm.js"></script>
+<script src="./meningsspelare.js"></script>
 <script src="./laddning.js"></script>
 <script type="module" onerror="Laddning.fel()">
 // K8: personlistan kommer från motor/personer.js, inget namn står i sidan.
-// Figuren ritas med samma TeckenScen som Pluggkort, i personens standardsituation.
+// Alla figurer ritas av samma TeckenScen: webbläsaren tillåter bara ett fåtal WebGL-dukar samtidigt.
+// Korten får en kopia av bilden, och scenen används sedan när en person berättar.
 import { TeckenScen } from '../motor/render3d.js';
-import { Personer as Pers } from '../motor/index.js';
+import { Mening, Personer as Pers } from '../motor/index.js';
 
-const lista = document.getElementById('personlista');
+const $ = (id) => document.getElementById(id);
+const lista = $('personlista');
+const MATT = 480; // figurens bild på kortet, i pixlar
 
 function personkort(info) {
   const li = document.createElement('li');
   li.className = 'kort personkort';
   const duk = document.createElement('canvas');
   duk.className = 'personfigur';
-  duk.width = 240; duk.height = 240;
+  duk.width = MATT; duk.height = MATT;
   duk.setAttribute('role', 'img');
   duk.setAttribute('aria-label', 'Figuren ' + info.namn);
   const h2 = document.createElement('h2');
@@ -65,42 +107,124 @@ function personkort(info) {
   const alder = document.createElement('p');
   alder.className = 'alder';
   alder.textContent = info.alder + ' år';
-  const gillar = document.createElement('p');
-  gillar.textContent = 'Gillar ' + info.gillar + '.';
   const pres = document.createElement('p');
   pres.textContent = info.presentation;
-  li.append(duk, h2, alder, gillar, pres);
-  return { li, duk };
+  const knapp = document.createElement('button');
+  knapp.type = 'button'; knapp.className = 'knapp sekundar'; knapp.hidden = true;
+  knapp.textContent = 'Träffa ' + info.namn;
+  li.append(duk, h2, alder, pres, knapp);
+  return { li, duk, knapp };
 }
 
-/** Ritar personens figur i vila. Utan WebGL döljs figuren, texten står kvar. */
+let scen = null;
+try { scen = new TeckenScen($('duk'), { bredd: MATT, hojd: MATT }); } catch (e) { scen = null; }
+
+/** Ritar personens figur i vila och kopierar bilden till kortet. Utan WebGL döljs figuren, texten står kvar. */
 function ritaFigur(duk, namn) {
   try {
     const u = Pers.personISituation(namn, 'standard');
     duk.style.background = u.bakgrund.farg;
-    const scen = new TeckenScen(duk, { utseende: u, bredd: 240, hojd: 240 });
+    scen.utseende(u);
     scen.visaVila({ zoom: 0.96 });
+    duk.getContext('2d').drawImage($('duk'), 0, 0, MATT, MATT);
   } catch (e) {
     duk.hidden = true;
   }
 }
 
-if (!Pers || !Pers.NAMN || !Pers.person) {
-  window.Laddning.fel();
-} else {
-  const figurer = [];
-  for (const namn of Pers.NAMN) {
-    const info = Pers.person(namn);
-    if (!info) continue;
-    const { li, duk } = personkort(info);
-    lista.append(li);
-    figurer.push([duk, namn]);
+async function hamta(fil) {
+  const r = await fetch('../data/' + fil);
+  if (!r.ok) throw new Error(fil);
+  return r.json();
+}
+
+const kort = Pers.NAMN.map((namn) => {
+  const k = personkort(Pers.person(namn));
+  lista.append(k.li);
+  return Object.assign(k, { namn });
+});
+window.Laddning.klar();
+const data = Promise.all(['tecken.json', 'handalfabet.json', 'berattelser.json'].map(hamta)).catch(() => null);
+// Texten visas direkt. Figurerna ritas en i taget, så att sidan går att läsa och rulla under tiden.
+for (const { duk, namn } of kort) {
+  await new Promise((klar) => setTimeout(klar, 0));
+  ritaFigur(duk, namn);
+}
+// Utan WebGL eller utan data går texterna att läsa, men ingen kan berätta.
+const hamtat = await data;
+if (scen && hamtat) beratta(...hamtat);
+
+function beratta(recept, alfabet, { personer }) {
+  const M = window.Meningslage;
+  let namn = null, nr = 0, visat = false;
+  $('avbryt').innerHTML = window.Ikoner.svg('stang');
+  const spelare = window.Meningsspelare.skapa({
+    duk: $('duk'), scen, rutor: $('rutor'), hela: $('hela'), sakta: $('langsamt'), synlig: () => !$('lasvy').hidden,
+  });
+  const nastaNamn = () => Pers.NAMN[(Pers.NAMN.indexOf(namn) + 1) % Pers.NAMN.length];
+  const sista = () => nr === personer[namn].length - 1;
+
+  function visaVy(las) {
+    $('lasvy').hidden = !las;
+    lista.hidden = las;
+    document.querySelector('.ingress').hidden = las;
+    $('personer').classList.toggle('laser', las);
   }
-  window.Laddning.klar();
-  // Texten visas direkt. Figurerna ritas en i taget, så att sidan går att läsa och rulla under tiden.
-  for (const [duk, namn] of figurer) {
-    await new Promise((klar) => setTimeout(klar, 0));
-    ritaFigur(duk, namn);
+  function traffa(vem) {
+    namn = vem;
+    const u = Pers.personISituation(namn, 'standard');
+    scen.utseende(u);
+    $('duk').style.background = u.bakgrund.farg;
+    visaVy(true);
+    window.scrollTo(0, 0);
+    visaMening(0);
+    $('vem').focus({ preventScroll: true });
+  }
+  function visaMening(i) {
+    nr = i; visat = false;
+    const mening = personer[namn][nr];
+    $('vem').textContent = `${namn} · ${nr + 1} av ${personer[namn].length}`;
+    $('rutor').replaceChildren(...mening.tecken.map(() => {
+      const li = document.createElement('li'), knapp = document.createElement('button');
+      knapp.type = 'button'; knapp.className = 'ruta';
+      li.append(knapp);
+      return li;
+    }));
+    rita();
+    spelare.ladda(Mening.tidslinje(mening, { recept, alfabet, figur: scen.L.figur }));
+  }
+  function rita() {
+    const mening = personer[namn][nr];
+    $('rutor').querySelectorAll('.ruta').forEach((knapp, i) => {
+      const { ord } = M.ruta(mening.tecken[i], recept);
+      const siffra = document.createElement('span');
+      siffra.className = 'nr'; siffra.textContent = String(i + 1);
+      knapp.replaceChildren(siffra, ' ', visat ? ord : '?');
+      knapp.setAttribute('aria-label', `Tecken ${i + 1}${visat ? ' ' + ord : ''}, visa bara det`);
+    });
+    $('sager').textContent = !visat ? `Vad säger ${namn}?` : sista() ? 'Svara med tecken, och bokstavera ditt namn!' : '';
+    $('sager').hidden = visat && !sista();
+    $('svenska').textContent = visat ? mening.svenska : '';
+    $('forra').disabled = nr === 0;
+    $('nasta').textContent = !visat ? 'Visa svaret' : sista() ? 'Träffa ' + nastaNamn() : 'Nästa';
+  }
+  $('nasta').addEventListener('click', () => {
+    if (!visat) { visat = true; rita(); } else if (sista()) traffa(nastaNamn()); else visaMening(nr + 1);
+  });
+  $('forra').addEventListener('click', () => visaMening(nr - 1));
+  $('avbryt').addEventListener('click', () => {
+    spelare.stanna();
+    visaVy(false);
+    const k = kort.find((x) => x.namn === namn);
+    k.knapp.focus({ preventScroll: true });
+    k.li.scrollIntoView({ block: 'center' });
+  });
+  for (const k of kort) {
+    if (!personer[k.namn]) continue;
+    k.knapp.hidden = false;
+    k.knapp.addEventListener('click', () => traffa(k.namn));
+    k.duk.style.cursor = 'pointer';
+    k.duk.addEventListener('click', () => traffa(k.namn));
   }
 }
 </script>

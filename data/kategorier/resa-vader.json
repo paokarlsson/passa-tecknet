@@ -1939,5 +1939,98 @@
    "steg": [],
    "bekvam": 0.25
   }
+ },
+ "vilse": {
+  "ord": "vilse",
+  "lex": "05497",
+  "mun": {
+   "segment": [
+    "labiodental",
+    "tunga",
+    "utdragen"
+   ]
+  },
+  "munKalla": "auto",
+  "variant": {
+   "regel": "tydlig-3d",
+   "varfor": "Lexikonet har bara den här varianten, och motorn visar den utan fel.",
+   "granskad": false
+  },
+  "bekvam": 0.25,
+  "form": "dubbelkrok",
+  "rikt": [
+   0.75,
+   -0.05,
+   0.65
+  ],
+  "vrid": [
+   0,
+   -1,
+   0
+  ],
+  "start": {
+   "kontakt": "neutralmitt",
+   "del": "knogar",
+   "flytt": [
+    -0.135,
+    0.17,
+    0
+   ]
+  },
+  "steg": [
+   {
+    "typ": "håll",
+    "tid": 0.1
+   },
+   {
+    "typ": "cirkel",
+    "u": "höger",
+    "w": "upp",
+    "radie": 0.06,
+    "varv": 2,
+    "tid": 0.6
+   },
+   {
+    "typ": "håll",
+    "tid": 0.12
+   }
+  ],
+  "V": {
+   "form": "dubbelkrok",
+   "rikt": [
+    0.75,
+    0.05,
+    0.65
+   ],
+   "vrid": [
+    0,
+    1,
+    0
+   ],
+   "start": {
+    "kontakt": "neutralmitt",
+    "del": "knogar",
+    "flytt": [
+     -0.135,
+     0.085,
+     0
+    ]
+   },
+   "steg": [
+    {
+     "typ": "håll",
+     "tid": 0.1
+    },
+    {
+     "typ": "cirkel",
+     "u": "höger",
+     "w": "ned",
+     "radie": 0.06,
+     "varv": 2,
+     "tid": 0.6
+    }
+   ],
+   "bekvam": 0.25
+  }
  }
 }

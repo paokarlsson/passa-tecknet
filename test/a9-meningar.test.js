@@ -1,4 +1,4 @@
-// A9: meningslistan i data/meningar.json har 60 meningar med unika id, och fördelningen per nivå
+// A9: meningslistan i data/meningar.json har omfångets 60 meningar och 22 till, med unika id, och fördelningen per nivå
 // jämförs med fältet meningar i nivaer i data/omfang.json.
 //
 // Nivåregeln (se a9-niva.test.js): en meningens nivå är den högsta nivån bland dess tecken.
@@ -23,11 +23,12 @@ const data = require('../data/meningar.json');
 // K8: sex meningar med bokstaverade namn (Alma, Samir, Ingrid, Kofi, Tage, Nora) ligger utöver
 // omfångets 60, på nivå 1–4. En bokstaverad del räknas inte i nivån (se a9-niva.test.js).
 // D3: två meningar med riktat verb (hjälpa) ligger utöver, på nivå 1.
-const ANTAL = 68;
+// I12: fjorton vardagsmeningar för läget Meningar ligger utöver (en med namnet Ola).
+const ANTAL = 82;
 const OMFANG = 60;
 
 // Faktisk fördelning per nivå.
-const FORVANTAT = { 1: 7, 2: 2, 3: 6, 4: 12, 5: 0, 6: 8, 7: 8, 8: 8, 9: 9, 10: 8 };
+const FORVANTAT = { 1: 8, 2: 5, 3: 7, 4: 15, 5: 0, 6: 10, 7: 8, 8: 8, 9: 13, 10: 8 };
 
 function perNiva(meningar) {
   const r = {};
@@ -41,7 +42,7 @@ function kategoriTecken(id) {
   return Object.keys(JSON.parse(fs.readFileSync(fil, 'utf8')));
 }
 
-test('A9: data/meningar.json har 68 meningar (60 + 6 med namn + 2 med riktat verb)', () => {
+test('A9: data/meningar.json har 82 meningar (60 + 6 med namn + 2 med riktat verb + 14 för Meningar)', () => {
   assert.equal(data.meningar.length, ANTAL);
 });
 
@@ -65,7 +66,7 @@ test('A9: omfang.json vill ha 60 meningar totalt', () => {
 
 test('K8: namnmeningarna godtas och ligger på nivå 1–4', () => {
   const namn = data.meningar.filter((m) => m.tecken.some((t) => t && typeof t === 'object' && 'bokstavera' in t));
-  assert.equal(namn.length, 6);
+  assert.equal(namn.length, 7);
   assert.deepEqual(Mening.valideraAlla(namn), []);
   for (const m of namn) assert.ok(m.niva >= 1 && m.niva <= 4, `${m.id}: niva ${m.niva}`);
 });
@@ -94,10 +95,10 @@ test('A9: nivå 5 är tom för att kategorin tid saknar tecken', () => {
   assert.equal(perNiva(data.meningar)[5], 0);
 });
 
-test('A9: nivåer över omfånget är nivåer som äldre meningar redan låg på (1, 3 och 4)', () => {
+test('A9: nivåer över omfånget är de med äldre meningar (1, 3 och 4) och de som I12 fyllde på (2, 6 och 9)', () => {
   const faktisk = perNiva(data.meningar);
   const over = omfang.nivaer.filter((n) => faktisk[n.niva] > n.meningar).map((n) => n.niva);
-  assert.deepEqual(over, [1, 3, 4]);
+  assert.deepEqual(over, [1, 2, 3, 4, 6, 9]);
 });
 
 test('A9: meningarna VAD HETER DU och JAG VILL HA KAFFE finns', () => {

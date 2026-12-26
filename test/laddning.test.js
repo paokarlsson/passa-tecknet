@@ -54,6 +54,7 @@ const SIDOR = [
   { url: '/app/index.html', klar: '#lage-spel' },
   { url: '/app/plugg.html', klar: '#borja:not([disabled])' },
   { url: '/app/personer.html', klar: '#personlista li' },
+  { url: '/app/meningar.html', klar: '#borja' },
   { url: '/app/sjalvtest.html', klar: '#start' },
   { url: '/app/klassrum.html', klar: '#inga-granskade' },
 ];
