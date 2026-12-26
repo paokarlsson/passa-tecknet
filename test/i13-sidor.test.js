@@ -128,16 +128,25 @@ test('I13: titta på ett samtal, svara på frågorna och läs hela samtalet', as
 test('I13: samtalet går vidare av sig självt, men inte med minskad rörelse', async (t) => {
   if (skal) return t.skip(skal);
   const nu = (sida) => sida.evaluate(() => [...document.querySelectorAll('#prickar li')].findIndex((p) => p.className === 'nu'));
-  const vanlig = await nySida(), lugn = await nySida({ reducedMotion: 'reduce' });
-  for (const sida of [vanlig, lugn]) {
+  // En sida i taget: två samtidigt är fyra 3D-dukar, och det orkar inte en maskin utan grafikkort.
+  const oppna = async (val) => {
+    const sida = await nySida(val);
     await sida.goto(bas + '/app/samtal.html');
     await sida.click('[data-id="vilse"]');
-  }
-  await vanlig.waitForFunction(() => document.querySelector('#prickar li:nth-child(2)').className === 'nu', null, { timeout: 25000 });
+    return sida;
+  };
+  const stang = async (sida) => { assert.deepStrictEqual(sida.konsolfel, []); await sida.context().close(); };
+  const vanlig = await oppna();
+  const t0 = Date.now();
+  await vanlig.waitForFunction(() => document.querySelector('#prickar li:nth-child(2)').className === 'nu', null, { timeout: 60000 });
+  const tid = Date.now() - t0;
+  await stang(vanlig);
+  const lugn = await oppna({ reducedMotion: 'reduce' });
+  await lugn.waitForTimeout(tid + 1000); // längre än det tog för samtalet som går av sig självt
   assert.strictEqual(await nu(lugn), 0);
   await lugn.click('#framat');
   assert.strictEqual(await nu(lugn), 1);
-  for (const sida of [vanlig, lugn]) { assert.deepStrictEqual(sida.konsolfel, []); await sida.context().close(); }
+  await stang(lugn);
 });
 
 test('B11: titta på en bokstav och bokstavera ett eget ord', async (t) => {

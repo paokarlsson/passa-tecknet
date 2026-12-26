@@ -139,6 +139,7 @@ const $ = (id) => document.getElementById(id);
 const SPARR = 350;    // ms: ett dubbeltryck ska inte svara på två frågor
 const PAUS = 0.45;    // sekunder mellan replikerna
 const LANGSAMT = 0.5; // fart
+const LYSSNAR = 0.1;  // sekunder mellan bilderna av den som lyssnar, så att äldre mobiler hinner med
 const VRID = 17;      // grader: de står lite vända mot varandra
 
 async function hamta(fil) {
@@ -162,7 +163,7 @@ function starta(recept, alfabet, { samtal: alla }) {
   const stilla = () => window.PluggSkarm.minskadRorelse(window);
 
   // --- Spelaren: en replik i taget, eller hela samtalet i följd ---
-  let samtal = null, tider = [], nr = 0, t = 0, klocka = 0, foljd = false, fart = 1, ritar = false, forra = 0;
+  let samtal = null, tider = [], nr = 0, t = 0, klocka = 0, foljd = false, fart = 1, ritar = false, forra = 0, lyssnarNast = 0;
   let vidSlut = () => {};
   /** Den som lyssnar står i vila: slutet av en egen replik, med en egen klocka så att figuren blinkar. */
   const vila = (vem) => { const i = samtal.repliker.findIndex((r) => r.vem === vem); return tider[i]; };
@@ -176,10 +177,12 @@ function starta(recept, alfabet, { samtal: alla }) {
     klocka += dt;
     // Med minskad rörelse står den som lyssnar helt still.
     const spegel = inst.vansterhant ? { spegel: true } : {};
+    const ritaLyssnar = klocka >= lyssnarNast;
+    if (ritaLyssnar) lyssnarNast = klocka + LYSSNAR;
     [0, 1].forEach((v) => {
       const val = { zoom: 0.96, vy: v ? VRID : -VRID, ...spegel };
       if (v === vem) scener[v].visa(tl, stilla() ? Math.min(t, tl.total) : t, val);
-      else { const w = vila(v); scener[v].visa(w, w.total + (stilla() ? 0 : klocka), { ...val, zoom: 1.5, sikte: [0, 0.24, 0] }); }
+      else if (ritaLyssnar) { const w = vila(v); scener[v].visa(w, w.total + (stilla() ? 0 : klocka), { ...val, zoom: 1.5, sikte: [0, 0.24, 0] }); }
     });
     if (fore < tl.total + PAUS && t >= tl.total + PAUS) {
       if (foljd && !stilla() && nr < samtal.repliker.length - 1) { visaReplik(nr + 1, true); } else vidSlut();
@@ -189,12 +192,12 @@ function starta(recept, alfabet, { samtal: alla }) {
   }
   function vack() {
     if (ritar || document.hidden || !samtal) return;
-    ritar = true; forra = 0;
+    ritar = true; forra = 0; lyssnarNast = 0;
     requestAnimationFrame(slinga);
   }
   /** Spelar replik i. vidare: fortsätt med nästa replik när den är klar. */
   function visaReplik(i, vidare) {
-    nr = i; t = 0; foljd = vidare;
+    nr = i; t = 0; foljd = vidare; lyssnarNast = 0;
     const { vem } = samtal.repliker[i];
     dukar.forEach((d, v) => {
       const namn = samtal.personer[v];
@@ -213,6 +216,7 @@ function starta(recept, alfabet, { samtal: alla }) {
       const w = Math.round(e.contentRect.width);
       if (w > 0) scener[dukar.indexOf(e.target)].storlek(w, w);
     }
+    lyssnarNast = 0; // en duk som byter storlek töms och måste ritas om
     vack();
   });
   dukar.forEach((d) => vakt.observe(d));
