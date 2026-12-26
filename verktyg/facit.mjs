@@ -563,7 +563,7 @@ function scenRuta(THREE, s) {
     ogonSyns: a.ogon.map(([, blank, pupill]) => [blank.visible, pupill ? pupill.visible : null]),
     '~huvud': stalle(hv), '~bal': stalle(ov), '~faste': stalle(s.huvud.fast),
     // K4: brättet, kepsens skärm och långt hår flyttas undan när handen är vid huvudet.
-    '~undan': [u.bratte ? u.bratte.scale.x : 0, ...(u.skarm ? [u.skarm.position.y, u.skarm.position.z, u.skarm.rotation.x] : [0, 0, 0]), ...(u.harBak || []).map((g) => g.position.z)].map(hel),
+    '~undan': [u.bratte ? u.bratte.scale.x : 0, ...(u.skarm ? [u.skarm.fram.visible ? 1 : 0, u.skarm.upp.visible ? 1 : 0, 0] : [0, 0, 0]), ...(u.harBak || []).map((g) => g.position.z)].map(hel),
     bratteSyns: u.bratte ? u.bratte.visible : null,
     mun: a.mun.nyckel,
     '~kamera': [...s.kamera.position.toArray(), ...s.kamera.getWorldDirection(new THREE.Vector3()).toArray(), s.kamera.zoom].map(hel),

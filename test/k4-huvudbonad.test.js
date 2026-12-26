@@ -47,3 +47,29 @@ test('huvudUndan: ren funktion, undan vid huvudet och orörd annars', () => {
   for (const [, r] of huvudTecken) assert.strictEqual(K.huvudUndan(r).bratte, 0);
   const s = new Set(['huvudet']); K.huvudUndan(s); assert.deepStrictEqual([...s], ['huvudet'], 'ändrar inte indata');
 });
+
+test('kepsens skärm sitter i kullens kant, döljer inte ögonbrynen och fälls upp när handen är vid huvudet', () => {
+  const { nyScen, THREE } = require('./hjalp/scen.js');
+  const { personISituation } = require('../motor/personer.js');
+  const scen = nyScen(personISituation('Olle', 'standard'));
+  scen.visaVila();
+  const hv = scen.huvud.grupp, { fram, upp } = hv.userData.skarm;
+  hv.updateMatrixWorld(true);
+  const yta = (grupp) => new THREE.Box3().setFromObject(grupp.children[0]);     // utan konturen
+  const kulle = yta(fram.parent), skarm = yta(fram);
+  assert.ok(skarm.max.y >= kulle.min.y && skarm.min.z < kulle.max.z, 'ingen glipa mellan kullen och skärmen');
+  assert.ok(skarm.max.z > kulle.max.z + 0.03, 'skärmen sticker ut framåt');
+  // Rakt framifrån är skärmens underkant över brynen, mätt i de punkter av skärmen som är mitt för ett bryn.
+  for (const b of scen.huvud.ansikte.bryn) {
+    const bryn = new THREE.Box3().setFromObject(b), mesh = fram.children[0], p = mesh.geometry.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld);
+      if (v.x > bryn.min.x && v.x < bryn.max.x) assert.ok(v.y > bryn.max.y, `skärmen når ${((bryn.max.y - v.y) * 1000).toFixed(1)} mm ned över brynet`);
+    }
+  }
+  assert.deepStrictEqual([fram.visible, upp.visible], [true, false]);
+  scen.visaVila({ huvudUndan: K.huvudUndan(['huvudet']) });
+  assert.deepStrictEqual([fram.visible, upp.visible], [false, true]);
+  scen.visaVila();
+  assert.deepStrictEqual([fram.visible, upp.visible], [true, false]);
+});

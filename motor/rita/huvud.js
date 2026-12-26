@@ -199,17 +199,12 @@ export function stallHuvud(hv, hl, figur) {
 /**
  * Flytta undan det som är i vägen när en hand är vid huvudet. undan { bratte, skarm, harBak }
  * kommer från huvudUndan i kontroll.js (samma värden som kontrollens kapslar): brättet dras in,
- * kepsens skärm fälls upp mot kullen och långt hår skjuts bakåt. Utan undan står allt som byggt.
+ * kepsens skärm byts mot den uppfällda och långt hår skjuts bakåt. Utan undan står allt som byggt.
  */
-export function undanVidHuvud(hv, undan, figur) {
+export function undanVidHuvud(hv, undan) {
   const u = hv.userData, d = undan || { bratte: 1, skarm: 'fram', harBak: 0 };
   if (u.bratte) { u.bratte.visible = d.bratte > 0; u.bratte.scale.x = u.bratte.scale.y = Math.max(0.01, d.bratte); }
-  if (u.skarm) {
-    if (!u.skarmBas) u.skarmBas = { y: u.skarm.position.y, z: u.skarm.position.z, rx: u.skarm.rotation.x };
-    const upp = d.skarm === 'upp', b = u.skarmBas, R = figur.huvudR;
-    u.skarm.position.set(0, upp ? R[1] * 0.92 : b.y, upp ? R[2] * 0.95 : b.z);
-    u.skarm.rotation.x = upp ? -1.1 : b.rx;
-  }
+  if (u.skarm) { u.skarm.upp.visible = d.skarm === 'upp'; u.skarm.fram.visible = !u.skarm.upp.visible; }
   for (const g of u.harBak || []) {
     if (g.userData.z0 == null) g.userData.z0 = g.position.z;
     g.position.z = g.userData.z0 - (d.harBak || 0);

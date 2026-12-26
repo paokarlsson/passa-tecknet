@@ -130,7 +130,7 @@ export class TeckenScen {
     stallOgon(ansikte, val.spegel ? { x: -blick.x, y: blick.y } : blick, val.blink || 0, val.blinkLage, this.L.ansikte.oga);
     stallBryn(ansikte, val.bryn != null ? val.bryn : bryn.lyft, val.brynIhop != null ? val.brynIhop : bryn.ihop);
     stallHuvud(hv, val.huvudLage || HUVUD_RAKT, figur);
-    undanVidHuvud(hv, val.huvudUndan, figur);
+    undanVidHuvud(hv, val.huvudUndan);
     stallMun(ansikte, val.mun || MUNFORM.vila);
     this.H.grupp.visible = this.Vh.grupp.visible = !val.baraMunnen;
     this._riktaKameran(val);

@@ -3,7 +3,7 @@
  * sparas i hv.userData och flyttas av undanVidHuvud i huvud.js. */
 import * as THREE from './three.js';
 import { HATT } from '../utseende.js';
-import { KONTUR, toon, konturMat, klotDel, del, boll, lada, mellan } from './grund.js';
+import { KONTUR, KONTURFARG, toon, plan, konturMat, klotDel, del, boll, lada, mellan } from './grund.js';
 
 /** En kalott över hjässan. skala gånger huvudets radier R, vidd i radianer från toppen, lut bakåt. */
 function kalott(hv, R, mat, skala, vidd, lut) {
@@ -55,6 +55,44 @@ export function byggHar(hv, L) {
   }
 }
 
+/** Kepsens kulle: kalottens mått (se kalott). Kanten går högre fram än bak, så att ögonbrynen syns: de bär frågor i teckenspråk. */
+const KEPS = { skala: [1.07, 1.1, 1.085], vidd: 1.2, lut: -0.22 };
+/**
+ * Kepsens skärm, i kullens koordinater. Den följer kullens kant runt pannan, är längst mitt fram och
+ * smalnar av mot tinningarna. upp fäller den mot kullen, så att en hand får plats vid pannan.
+ */
+function kepsskarm(R, mat, upp) {
+  const VID = 1.12, LANGD = 0.06, TJOCK = 0.0032, N = 36, M = 14;
+  const kantX = R[0] * KEPS.skala[0] * Math.sin(KEPS.vidd), kantZ = R[2] * KEPS.skala[2] * Math.sin(KEPS.vidd), kantY = R[1] * KEPS.skala[1] * Math.cos(KEPS.vidd);
+  /** Ett platt rör längs kanten. ut är konturens tjocklek. */
+  const form = (ut) => {
+    const pos = [], idx = [];
+    for (let i = 0; i <= N; i++) {
+      const s = (i / N) * 2 - 1, ph = s * (VID + ut * 4);
+      const halv = LANGD * Math.pow(Math.max(0, 1 - s * s), 0.45) / 2 + ut, tj = TJOCK + ut;
+      const lut = upp ? 1.42 : -0.18 - 0.7 * Math.sin(ph) ** 2; // vinkeln uppåt från vågrätt, sidorna böjs ned
+      const [c, d] = [Math.cos(lut), Math.sin(lut)], bas = upp ? 0.006 : -0.004;
+      for (let j = 0; j < M; j++) {
+        const a = (j / M) * 2 * Math.PI, l = halv - ut + halv * Math.cos(a), t = tj * Math.sin(a);
+        const rad = bas + l * c - t * d, hojd = l * d + t * c;
+        pos.push(Math.sin(ph) * (kantX + rad), kantY + hojd, Math.cos(ph) * (kantZ + rad));
+      }
+    }
+    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
+      const a = i * M + j, b = i * M + (j + 1) % M;
+      idx.push(a, a + M, b, b, a + M, b + M);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  };
+  // En tunn linje i vinkeln mellan kullen och skärmen, som annars flyter ihop framifrån.
+  const kant = Array.from({ length: 25 }, (_, i) => { const ph = (i / 12 - 1) * VID * 0.96; return new THREE.Vector3(Math.sin(ph) * (kantX + 0.002), kantY + 0.0035, Math.cos(ph) * (kantZ + 0.002)); });
+  const grupp = del(form(0), mat, form(KONTUR * 0.8));
+  if (!upp) grupp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(kant), 40, 0.0016, 6), plan(KONTURFARG)));
+  return grupp;
+}
+
 export function byggHuvudbonad(hv, L) {
   const R = L.figur.huvudR, F = L.farg, typ = L.plagg.huvudbonad;
   if (typ === 'ingen') return;
@@ -72,10 +110,12 @@ export function byggHuvudbonad(hv, L) {
     const tofs = boll(0.03, detalj, KONTUR); tofs.position.set(0, R[1] * 1.14, -R[2] * 0.32); hv.add(tofs);
   }
   if (typ === 'keps') {
-    kalott(hv, R, mat, [1.07, 1.08, 1.085], 1.1, -0.3);
-    const skarm = boll([0.074, 0.007, 0.062], mat, KONTUR); skarm.position.set(0, R[1] * 0.5, R[2] * 1.38); skarm.rotation.x = 0.16; hv.add(skarm);
-    hv.userData.skarm = skarm;                              // fälls upp mot kullen av undanVidHuvud
-    const knapp = boll(0.011, detalj, 0.002); knapp.position.set(0, R[1] * 1.07, -R[2] * 0.3); hv.add(knapp);
+    const kulle = kalott(hv, R, mat, KEPS.skala, KEPS.vidd, KEPS.lut);
+    const skarm = kepsskarm(R, mat, false), uppfalld = kepsskarm(R, mat, true);
+    uppfalld.visible = false; kulle.add(skarm, uppfalld);   // sitter i kullens kant och lutar med den
+    hv.userData.skarm = { fram: skarm, upp: uppfalld };     // väljs av undanVidHuvud
+    const topp = R[1] * KEPS.skala[1];
+    const knapp = boll(0.011, detalj, 0.002); knapp.position.set(0, topp, 0); kulle.add(knapp);
   }
   if (typ === 'hatt') {
     kalott(hv, R, mat, [1.05, 1.2, 1.08], 1.08, -0.14);
