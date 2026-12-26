@@ -69,6 +69,23 @@ async function starta({ reducedMotion = 'no-preference', vibration = true } = {}
 const { svaraRatt } = require('./hjalp/match.js');
 const slut = async (sida) => { assert.deepStrictEqual(sida.konsolfel, []); await sida.context().close(); };
 const kant = (sida) => sida.evaluate(() => Number(getComputedStyle(document.getElementById('bombkant')).opacity));
+/**
+ * Kantens opacitet vid nästa slag, utan övergången. Slaget varar bara 150 ms, så på en maskin som ritar
+ * långsamt (CI) hinner övergången inte alltid fram till en bildruta. Ger -1 om inget slag kommer.
+ */
+const kantVidSlag = (sida) => sida.evaluate(() => new Promise((klar) => {
+  const el = document.getElementById('bombkant');
+  const vakt = new MutationObserver(() => {
+    if (!document.body.classList.contains('puls')) return;
+    el.style.transition = 'none';
+    const varde = Number(getComputedStyle(el).opacity);
+    el.style.transition = '';
+    avsluta(varde);
+  });
+  const avsluta = (v) => { vakt.disconnect(); clearTimeout(frist); klar(v); };
+  const frist = setTimeout(() => avsluta(-1), 30000);
+  vakt.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+}));
 /** Låter bomben ha lite tid kvar av en lång stubin. */
 const kort = (sida, kvar) => sida.evaluate((k) => { Object.assign(window.__spel.bomb, { stubin: 30000, kvar: k, startad: performance.now() }); }, kvar);
 
@@ -80,13 +97,13 @@ test('U7: kanten syns när bomben tickar, också när mobilen skickas (S1), men 
   assert.ok(await sida.isHidden('#passa-bomb'));
   await sida.click('#redo');
   await sida.waitForSelector('body.bomb-aktiv');
-  await sida.waitForFunction(() => Number(getComputedStyle(document.getElementById('bombkant')).opacity) > 0.8, null, { polling: 20 });
+  assert.ok(await kantVidSlag(sida) > 0.8, 'kanten syns vid slaget');
   await svaraRatt(sida);
   assert.strictEqual((await sida.textContent('#passa-bomb')).trim(), 'Bomben tickar!');
   assert.ok(await sida.isVisible('#passa-bomb'));
   await sida.waitForTimeout(400);
   assert.ok(await sida.evaluate(() => document.body.classList.contains('bomb-aktiv')));
-  await sida.waitForFunction(() => Number(getComputedStyle(document.getElementById('bombkant')).opacity) > 0.8, null, { polling: 20 });
+  assert.ok(await kantVidSlag(sida) > 0.8, 'kanten syns vid slaget');
   assert.ok((await sida.evaluate(() => window.__vibrationer)).includes(40), 'vibrerar fast ljudet är av');
   await slut(sida);
 });
