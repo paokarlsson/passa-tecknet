@@ -96,6 +96,59 @@ for (const { url, klar } of SIDOR) {
   });
 }
 
+for (const fil of ['**/three.module.min.js', '**/plugg.js', '**/data/omfang.json']) {
+  test(`Pluggkort: när ${fil.slice(3)} fastnar kommer ett besked, och Försök igen laddar om sidan`, async (t) => {
+    const sida = await nySida(t);
+    if (!sida) return;
+    await sida.clock.install();
+    let fastnat, hanger = true;
+    const natt = new Promise((r) => { fastnat = r; });
+    // Varken svar eller fel, som på ett svagt mobilnät.
+    await sida.route(fil, (route) => { if (hanger) fastnat(); else route.continue(); });
+    await sida.goto(bas + '/app/plugg.html', { waitUntil: 'commit' });
+    await sida.waitForSelector('#laddar', { state: 'visible' });
+    await natt;
+    await sida.waitForFunction(() => window.Laddning);
+    await sida.clock.runFor(7000);
+    assert.strictEqual(await sida.locator('.laddsegt').count(), 0, 'inget besked under en vanlig väntan');
+    await sida.clock.runFor(1500);
+    assert.match(await sida.textContent('.laddsegt'), /långsamt/);
+    hanger = false;
+    await sida.clock.resume();
+    await sida.click('.laddsegt button');
+    await sida.waitForSelector('#borja:not([disabled])');
+    assert.ok(await sida.isHidden('#laddar'));
+  });
+}
+
+test('Pluggkort: kommer det som var segt fram till slut försvinner beskedet', async (t) => {
+  const sida = await nySida(t);
+  if (!sida) return;
+  await sida.clock.install();
+  let slapp, fastnat;
+  const grind = new Promise((r) => { slapp = r; }), natt = new Promise((r) => { fastnat = r; });
+  await sida.route(MOTOR, async (route) => { fastnat(); await grind; await route.continue(); });
+  await sida.goto(bas + '/app/plugg.html', { waitUntil: 'commit' });
+  await natt;
+  await sida.waitForFunction(() => window.Laddning);
+  await sida.clock.runFor(9000);
+  await sida.waitForSelector('.laddsegt', { state: 'visible' });
+  await sida.clock.resume();
+  slapp();
+  await sida.waitForSelector('#borja:not([disabled])');
+  assert.ok(await sida.isHidden('#laddar'));
+});
+
+test('Pluggkort: kraschar ett skript under väntan kommer beskedet direkt', async (t) => {
+  const sida = await nySida(t);
+  if (!sida) return;
+  // En modul från en annan version saknar något som sidan importerar: då körs ingen av sidans egen kod.
+  await sida.route('**/motor/index.js', (route) => route.fulfill({ contentType: 'text/javascript', body: 'export const Tecken = {};' }));
+  await sida.goto(bas + '/app/plugg.html', { waitUntil: 'commit' });
+  await sida.waitForSelector('.laddsegt', { state: 'visible', timeout: 6000 });
+  assert.match(await sida.textContent('.laddsegt'), /Något gick fel/);
+});
+
 test('spelet: Ladda om fungerar även när motorn inte gick att hämta', async (t) => {
   const sida = await nySida(t);
   if (!sida) return;
