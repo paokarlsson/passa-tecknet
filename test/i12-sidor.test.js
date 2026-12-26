@@ -172,3 +172,28 @@ test('K8: personen berättar mening för mening, svaret är dolt först och sist
   assert.strictEqual(await sida.evaluate(() => document.activeElement.textContent), 'Träffa Samir', 'fokus tillbaka på kortet');
   await sida.context().close();
 });
+
+test('I12: Jag heter Alma tecknas av Alma, och förstoringsknappen ligger i bilden även på en låg skärm', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida(400, 700);
+  const alla = JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'meningar.json'), 'utf8')).meningar;
+  const egna = alla.filter((m) => m.svenska.startsWith('Jag heter '));
+  await sida.route('**/data/meningar.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ meningar: egna }) }));
+  await sida.goto(bas + '/app/meningar.html');
+  await sida.click('#borja');
+  for (let nr = 0; nr < egna.length; nr++) {
+    await sida.waitForSelector('#alternativ button', { state: 'visible' });
+    const lage = await sida.evaluate(() => {
+      const d = document.getElementById('duk').getBoundingClientRect(), k = document.getElementById('oppna-stor').getBoundingClientRect();
+      return { inne: k.left >= d.left && k.right <= d.right && k.top >= d.top && k.bottom <= d.bottom, smal: d.width < 340 };
+    });
+    assert.deepStrictEqual(lage, { inne: true, smal: true });
+    const vem = await sida.getAttribute('#duk', 'data-person');
+    for (let i = 0; i < 3; i++) { await sida.waitForTimeout(360); await sida.locator('#alternativ button').first().click(); }
+    await sida.waitForSelector('#svenska', { state: 'visible' });
+    assert.strictEqual(await sida.textContent('#svenska'), `Jag heter ${vem}.`);
+    await sida.click('#nasta');
+  }
+  assert.deepStrictEqual(sida.konsolfel, []);
+  await sida.context().close();
+});

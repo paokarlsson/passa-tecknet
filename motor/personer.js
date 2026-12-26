@@ -132,6 +132,25 @@ export function nastaPerson(forraNamn, slump) {
   return kvar[i].namn;
 }
 
+/**
+ * Personen som ska teckna en mening, så att det som sägs stämmer med vem som säger det.
+ * "Jag heter Alma" (jag, namn, ALMA) tecknas alltid av Alma. En mening om Kofi eller till Tage tecknas
+ * av någon annan än den personen. Annars, och utan mening, som nastaPerson. Returnerar namnet.
+ */
+export function tecknareFor(mening, forraNamn, slump) {
+  slump = slump || Math.random;
+  const tecken = (mening && mening.tecken) || [];
+  const namnVid = (t) => {
+    const p = t && typeof t.bokstavera === 'string' && PERSONER.find((x) => x.namn.toUpperCase() === t.bokstavera.toUpperCase());
+    return p ? p.namn : null;
+  };
+  const namnda = tecken.map(namnVid);
+  const egen = namnda.find((n, i) => n && tecken[i - 1] === 'namn' && tecken[i - 2] === 'jag');
+  if (egen) return egen;
+  const kvar = PERSONER.filter((p) => p.namn !== forraNamn && !namnda.includes(p.namn));
+  return kvar[Math.min(kvar.length - 1, Math.floor(slump() * kvar.length))].namn;
+}
+
 /** antal olika personer i slumpad ordning (högst alla). Returnerar namnen. */
 export function olikaPersoner(antal, slump) {
   slump = slump || Math.random;

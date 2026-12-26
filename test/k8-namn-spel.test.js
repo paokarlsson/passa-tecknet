@@ -47,3 +47,23 @@ test('K8: tecken om att resa ger situationen resa med tecken-id', () => {
   assert.equal(P.personISituation('Alma', 'resa-vader', 'tåg').situation, 'resa');
   assert.equal(P.personISituation('Alma', 'resa-vader', 'regn').situation, 'ute-väder');
 });
+
+test('K8: den som säger "Jag heter ..." är den personen, och ingen talar om sig själv i tredje person', () => {
+  const { meningar } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'meningar.json'), 'utf8'));
+  let egna = 0;
+  for (const m of meningar) {
+    const heter = /^Jag heter (.+)\.$/.exec(m.svenska);
+    if (heter) { egna++; assert.ok(P.NAMN.includes(heter[1]), `${m.id}: ${heter[1]} är ingen av tecknarna`); }
+    for (const forra of [null, ...P.NAMN]) for (const x of [0, 0.35, 0.7, 0.999]) {
+      const namn = P.tecknareFor(m, forra, () => x);
+      if (heter) assert.equal(namn, heter[1], m.id);
+      else {
+        assert.ok(!m.svenska.includes(namn), `${namn} tecknar ${m.svenska}`);
+        assert.notEqual(namn, forra);
+      }
+    }
+  }
+  assert.ok(egna >= 2);
+  // Utan mening är det samma val som förut.
+  for (const x of [0, 0.5, 0.999]) assert.equal(P.tecknareFor(null, 'Alma', () => x), P.nastaPerson('Alma', () => x));
+});

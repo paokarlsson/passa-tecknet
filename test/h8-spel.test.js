@@ -68,9 +68,10 @@ async function nySida() {
 }
 
 /** Väljer Vad säger tecknaren? och startar spelet. Med utanMeningar svarar meningar.json 404. */
-async function startaVadSager({ utanMeningar = false } = {}) {
+async function startaVadSager({ utanMeningar = false, meningar = null } = {}) {
   const sida = await nySida();
   if (utanMeningar) await sida.route('**/data/meningar.json', (r) => r.fulfill({ status: 404, body: '' }));
+  if (meningar) await sida.route('**/data/meningar.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ meningar }) }));
   await sida.goto(bas + '/app/index.html');
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta');
@@ -208,4 +209,18 @@ test('H8: utan meningar blir rundan vanlig', async (t) => {
   assert.strictEqual(efter.ratt, r.ratt + 1);
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
+});
+
+test('K8: säger meningen Jag heter Mei är det Mei som tecknar i spelet', async (t) => {
+  if (skal) return t.skip(skal);
+  const meningar = ['Mei', 'Ravi', 'Ingrid', 'Olle'].map((n) => ({ id: 'jag-' + n, svenska: `Jag heter ${n}.`, niva: 1,
+    tecken: ['jag', 'namn', { bokstavera: n.toUpperCase() }] }));
+  for (let i = 0; i < 3; i++) {
+    const sida = await startaVadSager({ meningar });
+    const r = await lasRunda(sida);
+    assert.ok(r.vs, 'rundan är en meningsrunda');
+    assert.strictEqual(`Jag heter ${await sida.textContent('#personnamn')}.`, r.vs.svenska[r.vs.ratt]);
+    assert.deepStrictEqual(sida.konsolfel, []);
+    await sida.context().close();
+  }
 });

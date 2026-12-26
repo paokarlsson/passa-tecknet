@@ -286,7 +286,7 @@
 "meningar/kofi-trott": {"svenska":"Kofi är trött.","niva":3,"tecken":[{"bokstavera":"KOFI"},"trött"]},
 "meningar/tack-tage": {"svenska":"Tack, Tage.","niva":1,"tecken":["tack",{"bokstavera":"TAGE"}]},
 "meningar/nora-teckensprak-forsta": {"svenska":"Nora förstår teckenspråk.","niva":1,"tecken":[{"bokstavera":"NORA"},"teckenspråk","förstå"]},
-"meningar/jag-namn-ola": {"svenska":"Jag heter Ola.","niva":1,"tecken":["jag","namn",{"bokstavera":"OLA"}]},
+"meningar/jag-namn-kofi": {"svenska":"Jag heter Kofi.","niva":1,"tecken":["jag","namn",{"bokstavera":"KOFI"}]},
 "meningar/du-var": {"svenska":"Var är du?","niva":2,"tecken":["du","var"]},
 "meningar/du-vem": {"svenska":"Vem är du?","niva":2,"tecken":["du","vem"]},
 "meningar/jag-forsta-inte": {"svenska":"Jag förstår inte.","niva":2,"tecken":["jag","förstå","inte"]},

@@ -23,7 +23,7 @@ const data = require('../data/meningar.json');
 // K8: sex meningar med bokstaverade namn (Alma, Samir, Ingrid, Kofi, Tage, Nora) ligger utöver
 // omfångets 60, på nivå 1–4. En bokstaverad del räknas inte i nivån (se a9-niva.test.js).
 // D3: två meningar med riktat verb (hjälpa) ligger utöver, på nivå 1.
-// I12: fjorton vardagsmeningar för läget Meningar ligger utöver (en med namnet Ola).
+// I12: fjorton vardagsmeningar för läget Meningar ligger utöver (en med namnet Kofi).
 const ANTAL = 82;
 const OMFANG = 60;
 

@@ -1129,6 +1129,13 @@ function starta() {
     const lista = Array.isArray(meningar) ? meningar : (meningar && meningar.meningar) || [];
     return lista.find((m) => m.id === id) || null;
   }
+  /** Meningen som tecknaren visar i frågan, eller null när det är ett enskilt tecken. */
+  function fragansMening(f) {
+    if (!f) return null;
+    if (f.fragaellerinte && f.fragaellerinte.mening) return f.fragaellerinte.mening;
+    const m = f.vadsager || f.pussla || f.svaraitecken;
+    return m ? meningMedId(m.mening) : null;
+  }
   /** Tidslinjen som ritas nu: meningen i en vadsager-runda, annars tecknets. */
   function ritasTidslinje(f) {
     // H9: Fråga eller inte? spelar sin egen variant av meningen (med eller utan frågeansikte).
@@ -1175,7 +1182,8 @@ function starta() {
   try { lagring.removeItem('passa-tecknet-egentecknare'); } catch (e) { /* ingen lagring */ }
   function bytTecknare() {
     if (!scen) return;
-    const namn = Pers.nastaPerson(forraTecknare ? forraTecknare.id : null, Math.random);
+    // Säger meningen "Jag heter Alma" är det Alma som tecknar den.
+    const namn = Pers.tecknareFor(fragansMening(spel && spel.fraga), forraTecknare ? forraTecknare.id : null, Math.random);
     forraTecknare = Pers.personISituation(namn, fragaKategori, fragaTeckenId);
     duk.style.background = $('tecknarkort').style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
     const etikett = $('personnamn');

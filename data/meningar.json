@@ -536,10 +536,10 @@
    "tecken": [{ "bokstavera": "NORA" }, "teckenspråk", "förstå"]
   },
   {
-   "id": "jag-namn-ola",
-   "svenska": "Jag heter Ola.",
+   "id": "jag-namn-kofi",
+   "svenska": "Jag heter Kofi.",
    "niva": 1,
-   "tecken": ["jag", "namn", { "bokstavera": "OLA" }]
+   "tecken": ["jag", "namn", { "bokstavera": "KOFI" }]
   },
   {
    "id": "du-var",

@@ -182,8 +182,9 @@ function starta(rena, omfang, meningar, alfabet) {
     const mening = pass[rundor.length];
     runda = M.nyRunda(mening, recept, Personer.NAMN);
     rundor.push(runda);
-    person = Personer.personISituation(Personer.nastaPerson(person && person.id, Math.random), 'standard');
+    person = Personer.personISituation(Personer.tecknareFor(mening, person && person.id, Math.random), 'standard');
     scen.utseende(person);
+    $('duk').dataset.person = person.id;
     $('duk').style.background = person.bakgrund.farg;
     const tl = Mening.tidslinje(mening, { recept: rena, alfabet, figur: scen.L.figur });
     $('raknare').textContent = `Mening\u00a0${rundor.length} av\u00a0${pass.length}`;

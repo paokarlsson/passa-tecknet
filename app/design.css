@@ -339,8 +339,9 @@ main.laser{padding-top:var(--s-3);padding-bottom:var(--s-3)}
 .laskort .korthuvud p{margin:0}
 #avbryt{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;margin-left:auto;padding:0;border:var(--linje);border-radius:50%;background:var(--kort);color:var(--text);--kontur:var(--text);cursor:pointer}
 #avbryt svg{width:22px;height:22px}
-.lasram{position:relative}
-.lasduk{display:block;width:min(100%,max(11rem,calc(100dvh - 26rem)));margin:var(--s-2) auto 0;aspect-ratio:1/1;background:var(--duk-yta);border:var(--linje);border-radius:var(--rund);box-sizing:border-box}
+/* Ramen har dukens bredd, så att förstoringsknappen ligger i dukens hörn. */
+.lasram{position:relative;width:min(100%,max(11rem,calc(100dvh - 26rem)));margin:var(--s-2) auto 0}
+.lasduk{display:block;width:100%;aspect-ratio:1/1;background:var(--duk-yta);border:var(--linje);border-radius:var(--rund);box-sizing:border-box}
 .svenska{margin:var(--s-2) 0 0;text-align:center;font-family:var(--rubrik);font-weight:400;font-size:var(--t-4);line-height:1.15}
 /* En ruta per tecken i meningen. Ett tryck visar bara det tecknet. */
 .meningsrutor{display:flex;flex-wrap:wrap;gap:var(--s-1);margin:var(--s-2) 0;padding:0;list-style:none}
