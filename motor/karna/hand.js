@@ -112,6 +112,11 @@ export const HANDFORM = {
   C: { f: [[34, 30, 18, 0], [36, 30, 18, 0], [38, 30, 18, 0], [40, 30, 18, 0]], t: [50, 46, 10, 10] },
   // F-handen: pekfinger och tumme bildar en ring, de andra tre fingrarna raka och lite isär
   F: { f: [[56, 66, 30, 0], sp(F.rak, 6), sp(F.rak, -2), sp(F.rak, -10)], t: [34, 80, 16, 22] },
+  // Ringhanden (lexikonets stora nyphand i handalfabetets H och P): pekfingrets och tummens toppar möts i en
+  // stor rund ring, de andra tre fingrarna raka och samlade. I F är ringen liten och tummen går förbi pekfingret
+  ring: { f: [[40, 52, 26, 0], sp(F.rak, 2), sp(F.rak, -1), sp(F.rak, -4)], t: [44, 70, 4, 14] },
+  // Handalfabetets D i lexikonet: fyra raka samlade fingrar och tummen böjd framför handflatan
+  tumInne: { f: [sp(F.rak, 1), F.rak, sp(F.rak, -1), sp(F.rak, -3)], t: [20, 78, 46, 54] },
   // G-handen: pekfingret rakt och tummen rak parallellt med det, de andra fingrarna knutna
   G: { f: [F.rak, F.knuten, F.knuten, F.knuten], t: [38, 60, 4, 4] },
   // H-handen: pek- och långfinger raka och samlade, de andra knutna, tummen över dem

@@ -65,7 +65,9 @@ dold timer, och den som håller den när det smäller förlorar ett liv.
 - **Sorter** som i Kluriga kartan: Bara munnen, Udda fågeln, Spegeln,
   Bokstavera, Hur många?, Vad säger tecknaren?, Fråga eller inte?, Pussla meningen.
 - **Pluggkort** med Kluriga kartans lådschema, plus "Teckna själv".
+- **Bokstäver**: titta på handalfabetet, bokstavera sitt namn och träna på att läsa bokstäver och ord.
 - **Meningar**: läs en hel tecknad mening, ett tecken i taget.
+- **Samtal**: titta när två personer pratar med varandra och svara på frågor om vad de sa.
 - **Möt tecknarna**: de tio personerna presenterar sig själva med korta tecknade meningar.
 
 ## Nybörjartrappan

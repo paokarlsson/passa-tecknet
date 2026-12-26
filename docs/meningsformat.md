@@ -210,3 +210,17 @@ Tidslinjen får listan `rollbyte` med `{ plats, fran, till, a, b, kropp, blick }
   "rollbyte": [{ "plats": "fram-vanster", "fran": 1, "till": 2 }]
 }
 ```
+
+## Samtal (I13)
+
+`data/samtal.json` har listan `samtal`. Varje samtal har `id`, `titel`, `ingress`, `ikon` och:
+
+| Fält | Betydelse |
+|---|---|
+| `personer` | två namn ur `motor/personer.js` |
+| `repliker` | meningar i formatet ovan, i den ordning de sägs, med fältet `vem`: 0 eller 1, platsen i `personer` |
+| `fragor` | `{ fraga, svar, replik }`: 2–4 svar med det rätta först (appen blandar dem) och platsen för repliken som ger svaret |
+
+`Samtalslage.mening(replik)` tar bort `vem`, så att repliken går att validera och spela som en mening.
+`Samtalslage.granska(samtal, namn)` prövar resten. Den som säger var hen bor ska bo på samma ort som i
+`data/berattelser.json`.

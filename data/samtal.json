@@ -1,0 +1,51 @@
+{
+ "anmarkning": "Ogranskade utkast (I13). Varje replik har samma format som en mening i docs/meningsformat.md, och vem är platsen i personer. I svar står det rätta svaret först; appen blandar dem. replik är platsen för repliken som ger svaret.",
+ "samtal": [
+  { "id": "pa-taget", "titel": "På tåget", "ingress": "Två personer träffas för första gången.", "ikon": "🚆", "personer": ["Alma", "Kofi"],
+   "repliker": [
+    {"id": "pa-taget-1", "vem": 0, "svenska": "Hej, jag heter Alma.", "tecken": ["hej", "jag", "namn", {"bokstavera": "ALMA"}]},
+    {"id": "pa-taget-2", "vem": 0, "svenska": "Vad heter du?", "tecken": ["namn", "du", "vad"], "ansikte": [{"lage": "sank+ihop", "fran": 0, "till": 2}], "huvud": [{"lage": "fram", "fran": 2, "till": 2}], "blick": [{"lage": "betraktare", "fran": 0, "till": 2}]},
+    {"id": "pa-taget-3", "vem": 1, "svenska": "Jag heter Kofi.", "tecken": ["jag", "namn", {"bokstavera": "KOFI"}]},
+    {"id": "pa-taget-4", "vem": 1, "svenska": "Var bor du?", "tecken": ["du", "bo", "var"], "ansikte": [{"lage": "sank+ihop", "fran": 0, "till": 2}], "huvud": [{"lage": "fram", "fran": 2, "till": 2}], "blick": [{"lage": "betraktare", "fran": 0, "till": 2}]},
+    {"id": "pa-taget-5", "vem": 0, "svenska": "Jag bor i Lund.", "tecken": ["jag", "bo", {"bokstavera": "LUND"}]},
+    {"id": "pa-taget-6", "vem": 1, "svenska": "Jag bor i Umeå.", "tecken": ["jag", "bo", {"bokstavera": "UMEÅ"}]},
+    {"id": "pa-taget-7", "vem": 1, "svenska": "Jag tycker om att resa.", "tecken": ["jag", "resa", "tycka om"], "huvud": [{"lage": "nick", "fran": 2, "till": 2}]},
+    {"id": "pa-taget-8", "vem": 0, "svenska": "Hejdå, Kofi.", "tecken": ["hejdå", {"bokstavera": "KOFI"}]}
+   ],
+   "fragor": [
+    {"fraga": "Var bor Kofi?", "svar": ["Umeå", "Lund", "Visby", "Malmö"], "replik": 5},
+    {"fraga": "Vad tycker Kofi om?", "svar": ["Att resa", "Att måla", "Att läsa", "Att cykla"], "replik": 6},
+    {"fraga": "Vem bor i Lund?", "svar": ["Alma", "Kofi", "Båda", "Ingen"], "replik": 4}
+   ] },
+  { "id": "fika", "titel": "Fika", "ingress": "En av dem bjuder på något.", "ikon": "☕", "personer": ["Nora", "Samir"],
+   "repliker": [
+    {"id": "fika-1", "vem": 0, "svenska": "Vill du ha kaffe?", "tecken": ["du", "kaffe", "dricka"], "ansikte": [{"lage": "lyft", "fran": 0, "till": 2}], "huvud": [{"lage": "fram-nick", "fran": 1, "till": 2}]},
+    {"id": "fika-2", "vem": 1, "svenska": "Nej, jag vill inte ha kaffe.", "tecken": ["nej", "jag", "kaffe", "inte"], "huvud": [{"lage": "skaka", "fran": 0, "till": 3}]},
+    {"id": "fika-3", "vem": 1, "svenska": "Jag vill ha te.", "tecken": ["jag", "te"], "huvud": [{"lage": "nick", "fran": 1, "till": 1}]},
+    {"id": "fika-4", "vem": 0, "svenska": "Vill du ha en bulle?", "tecken": ["du", "bulle", "äta"], "ansikte": [{"lage": "lyft", "fran": 0, "till": 2}], "huvud": [{"lage": "fram-nick", "fran": 1, "till": 2}]},
+    {"id": "fika-5", "vem": 1, "svenska": "Ja, tack.", "tecken": ["ja", "tack"], "huvud": [{"lage": "nick", "fran": 0, "till": 0}]},
+    {"id": "fika-6", "vem": 0, "svenska": "Varsågod.", "tecken": ["varsågod"]},
+    {"id": "fika-7", "vem": 1, "svenska": "Bullen är god.", "tecken": ["bulle", "god"], "huvud": [{"lage": "nick", "fran": 1, "till": 1}]}
+   ],
+   "fragor": [
+    {"fraga": "Vad vill Samir dricka?", "svar": ["Te", "Kaffe", "Mjölk", "Vatten"], "replik": 2},
+    {"fraga": "Vad får Samir att äta?", "svar": ["En bulle", "En smörgås", "Soppa", "Glass"], "replik": 3},
+    {"fraga": "Vad tycker Samir om bullen?", "svar": ["Den är god", "Den är gammal", "Den är för söt", "Den är för liten"], "replik": 6}
+   ] },
+  { "id": "vilse", "titel": "Vilse", "ingress": "Någon behöver hjälp på stan.", "ikon": "🗺️", "personer": ["Mei", "Ingrid"],
+   "repliker": [
+    {"id": "vilse-1", "vem": 0, "svenska": "Hej, jag är vilse.", "tecken": ["hej", "jag", "vilse"]},
+    {"id": "vilse-2", "vem": 1, "svenska": "Vill du ha hjälp?", "tecken": ["du", "hjälp"], "ansikte": [{"lage": "lyft", "fran": 0, "till": 1}], "huvud": [{"lage": "fram-nick", "fran": 1, "till": 1}]},
+    {"id": "vilse-3", "vem": 0, "svenska": "Ja, tack.", "tecken": ["ja", "tack"], "huvud": [{"lage": "nick", "fran": 0, "till": 0}]},
+    {"id": "vilse-4", "vem": 0, "svenska": "Var är bussen?", "tecken": ["buss", "var"], "ansikte": [{"lage": "sank+ihop", "fran": 0, "till": 1}], "huvud": [{"lage": "fram", "fran": 1, "till": 1}], "blick": [{"lage": "betraktare", "fran": 0, "till": 1}]},
+    {"id": "vilse-5", "vem": 1, "svenska": "Bussen är där.", "tecken": ["buss", "där"]},
+    {"id": "vilse-6", "vem": 1, "svenska": "Bussen är röd.", "tecken": ["buss", "röd"], "huvud": [{"lage": "nick", "fran": 1, "till": 1}]},
+    {"id": "vilse-7", "vem": 0, "svenska": "Tack, hejdå.", "tecken": ["tack", "hejdå"], "huvud": [{"lage": "nick", "fran": 0, "till": 0}]}
+   ],
+   "fragor": [
+    {"fraga": "Vad har hänt med Mei?", "svar": ["Mei är vilse", "Mei är sjuk", "Mei är trött", "Mei har tappat sin nyckel"], "replik": 0},
+    {"fraga": "Vad letar Mei efter?", "svar": ["Bussen", "Tåget", "En affär", "Skolan"], "replik": 3},
+    {"fraga": "Vilken färg har bussen?", "svar": ["Röd", "Blå", "Grön", "Gul"], "replik": 5}
+   ] }
+ ]
+}

@@ -359,5 +359,7 @@ main.laser{padding-top:var(--s-3);padding-bottom:var(--s-3)}
 .lagespar{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:var(--s-3)}
 .lagespar .lageskort{grid-template-columns:1fr;grid-template-areas:"ikon" "namn" "text";align-content:start;padding:var(--s-3);row-gap:2px}
 .lagespar .lageikon{font-size:2rem;justify-self:start}
+.lageskort.bokstaver{background:var(--korall)}
 .lageskort.meningar{background:var(--sol)}
+.lageskort.samtal{background:var(--lila)}
 .lageskort.mot{background:var(--mint)}

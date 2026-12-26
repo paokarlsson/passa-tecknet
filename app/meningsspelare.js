@@ -1,12 +1,13 @@
 /* Meningsspelaren: spelar en mening i en duk, hel eller ett tecken i taget. Delas av Meningar
- * (app/meningar.html) och Möt tecknarna (app/personer.html).
+ * (app/meningar.html), Möt tecknarna (app/personer.html) och Bokstäver (app/bokstaver.html).
  *
- *   Meningsspelare.skapa({ duk, scen, rutor, synlig, hela, sakta }) -> { ladda(tl), spela(i), stanna() }
+ *   Meningsspelare.skapa({ duk, scen, rutor, synlig, hela, sakta, bild }) -> { ladda(tl), spela(i), stanna() }
  *     scen    TeckenScen för duken.
  *     rutor   listan (<ol>) med en knapp .ruta per tecken. Ett tryck spelar bara det tecknet, ett till hela
  *             meningen. Tecknet som tecknas just nu får klassen nu.
  *     synlig  () => false när vyn är dold; då vilar ritslingan.
  *     hela, sakta  knapparna Hela meningen och Långsamt.
+ *     bild    kamerans läge till TeckenScen.visa, standard { zoom: 0.96 }.
  *   ladda(tl)     tidslinjen från Mening.tidslinje, spelas hel från början. Knapparna i rutor ska finnas.
  *   spela(i)      från början: hela meningen (-1) eller bara tecken i.
  *
@@ -19,7 +20,7 @@
 
   const LANGSAMT = 0.5, VILA = 0.9; // fart och sekunder mellan varven
 
-  function skapa({ duk, scen, rutor, synlig, hela, sakta }) {
+  function skapa({ duk, scen, rutor, synlig, hela, sakta, bild = { zoom: 0.96 } }) {
     const M = root.Meningslage, inst = root.Installningar.las();
     const stilla = () => root.PluggSkarm.minskadRorelse(root);
     const knappar = () => [...rutor.querySelectorAll('.ruta')];
@@ -39,7 +40,7 @@
       const { fran, till } = granser();
       t = Math.min(till, t + dt * inst.fart * fart);
       if (t >= till && !stilla()) { vila += dt; if (vila >= VILA) { t = fran; vila = 0; } }
-      const val = { zoom: 0.96 };
+      const val = { ...bild };
       if (inst.vansterhant) val.spegel = true;
       scen.visa(tl, t, stor.val(val));
       markera(bara >= 0 ? bara : M.delVid(tl.delar, t));
@@ -55,7 +56,8 @@
     function spela(i) {
       if (!tl) return;
       bara = i; vila = 0; t = granser().fran;
-      hela.setAttribute('aria-pressed', String(i < 0));
+      // Utan rutor (en ensam bokstav) finns inget att välja mellan: då är knappen bara Visa igen.
+      if (knappar().length) hela.setAttribute('aria-pressed', String(i < 0)); else hela.removeAttribute('aria-pressed');
       knappar().forEach((k, j) => k.setAttribute('aria-pressed', String(j === i)));
       vack();
     }

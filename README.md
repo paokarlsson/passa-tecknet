@@ -43,14 +43,20 @@ Smart läge övar alla ord, oavsett ämne. Nya tecken kommer i ordning från van
   Kör `python3 verktyg/ordfrekvens.py` när nya tecken har lagts till.
 - Svårigheten räknas ur receptet: händer, handformer och rörelser. Den är en uppskattning.
 
-## Meningar och Möt tecknarna
+## Bokstäver, Meningar, Samtal och Möt tecknarna
 
+- **Bokstäver** (`app/bokstaver.html`): titta på handalfabetets 29 bokstäver, bokstavera ditt namn och träna på att
+  känna igen bokstäver och ord. Bokstäver du missar kommer oftare. Bokstäverna ligger i `data/handalfabet.json` och
+  följer formbeskrivningarna i Svenskt teckenspråkslexikon.
 - **Meningar** (`app/meningar.html`): tecknaren tecknar en hel mening ur `data/meningar.json` och du väljer ett ord
   för varje tecken. Sedan visas meningen på svenska. Missade tecken kommer först i Pluggkort nästa gång.
+- **Samtal** (`app/samtal.html`): två personer pratar med varandra. Du tittar först utan text och svarar sedan på
+  frågor om vad de sa. Samtalen ligger i `data/samtal.json`.
 - **Möt tecknarna** (`app/personer.html`): de tio personerna berättar själva vad de heter, var de bor och vad de gör,
   med korta meningar ur `data/berattelser.json`.
 
-Båda spelar meningarna med [app/meningsspelare.js](app/meningsspelare.js).
+Bokstäver, Meningar och Möt tecknarna spelar tecknen med [app/meningsspelare.js](app/meningsspelare.js). Samtal har en egen
+spelare för två tecknare.
 
 ## Trappan och kategorierna
 

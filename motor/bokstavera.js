@@ -11,6 +11,7 @@
  *  - En bokstav kan ha ett valfritt fält rorelse (J, Z): en lista receptsteg (se docs/receptformat.md)
  *    som bygger bokstavens steg i stället för att handen hålls still. Stegens tid är vikter som
  *    skalas till val.tid, så bokstaven tar lika lång tid som de andra. Rörelsen ersätter studsen.
+ *  - Handen hålls vid alfabetets lage (standard neutral).
  *  - Saknas en bokstav kastar bokstavsRecept/bokstavera ett Error med fältet saknas (lista).
  *    bokstaverSomSaknas ger listan utan att kasta.
  */
@@ -70,7 +71,7 @@ export function bokstavsRecept(ord, alfabet, val) {
     if (Array.isArray(h.rorelse) && h.rorelse.length) steg = rorelseSteg(h.rorelse, tid);
     else if (upprepad) steg = [{ typ: 'för', hall: 'ned', langd: STUDS, tid: tid / 2 }, { typ: 'för', hall: 'upp', langd: STUDS, tid: tid / 2 }];
     else steg = [{ typ: 'håll', tid }];
-    return { ord: b, form: h.form, rikt: h.rikt, vrid: h.vrid, start: { lage: 'neutral' }, steg };
+    return { ord: b, form: h.form, rikt: h.rikt, vrid: h.vrid, start: { lage: a.lage || 'neutral' }, steg };
   });
 }
 

@@ -1,56 +1,36 @@
 {
-  "anmarkning": "Ogranskat utkast (B11). Varje bokstav pekar på en handform som redan finns i HANDFORM i motor/engine.js. Riktningen (rikt = handens längdaxel, vrid = handflatans håll) är ett utkast som döva granskare ska godkänna. Bokstäver utan egen handform står i saknas och är inte gissade (just nu är listan tom). Q är G-handen riktad nedåt; Å, Ä och Ö är A- respektive O-handen med en liten rörelse (Å en liten cirkel, Ä och Ö en sidorörelse) och är ogranskade utkast. J, Z, Å, Ä och Ö har ett valfritt fält rorelse (en lista receptsteg där tid är vikt, skalad så att bokstaven tar lika lång tid som de andra): Z ritar ett Z med pekfingret och J drar en krok nedåt med I-handen. Banorna för J och Z är ogranskade utkast.",
-  "bokstaver": {
-    "A": { "form": "A",   "rikt": "upp", "vrid": "fram" },
-    "B": { "form": "B",   "rikt": "upp", "vrid": "fram" },
-    "C": { "form": "C",   "rikt": "upp", "vrid": "vänster" },
-    "D": { "form": "D",   "rikt": "upp", "vrid": "fram" },
-    "E": { "form": "E",   "rikt": "upp", "vrid": "fram" },
-    "F": { "form": "F",   "rikt": "upp", "vrid": "fram" },
-    "G": { "form": "G",   "rikt": "vänster", "vrid": "fram" },
-    "H": { "form": "H",   "rikt": "vänster", "vrid": "fram" },
-    "I": { "form": "I",   "rikt": "upp", "vrid": "fram" },
-    "J": { "form": "I",   "rikt": "upp", "vrid": "fram", "rorelse": [
-      { "typ": "för", "hall": "ned", "langd": 0.06, "tid": 2 },
-      { "typ": "för", "hall": ["ned", "vänster"], "langd": 0.02, "tid": 1 },
-      { "typ": "för", "hall": ["vänster", "upp"], "langd": 0.02, "tid": 1 }
-    ] },
-    "K": { "form": "K",   "rikt": "upp", "vrid": "fram" },
-    "L": { "form": "L",   "rikt": "upp", "vrid": "fram" },
-    "M": { "form": "M",   "rikt": "ned", "vrid": "fram" },
-    "N": { "form": "N",   "rikt": "ned", "vrid": "fram" },
-    "O": { "form": "O",   "rikt": "upp", "vrid": "fram" },
-    "P": { "form": "P",   "rikt": "ned", "vrid": "fram" },
-    "Q": { "form": "G",   "rikt": "ned", "vrid": "fram" },
-    "R": { "form": "R",   "rikt": "upp", "vrid": "fram" },
-    "S": { "form": "S",   "rikt": "upp", "vrid": "fram" },
-    "T": { "form": "T",   "rikt": "upp", "vrid": "fram" },
-    "U": { "form": "U",   "rikt": "upp", "vrid": "fram" },
-    "V": { "form": "V",   "rikt": "upp", "vrid": "fram" },
-    "W": { "form": "tre", "rikt": "upp", "vrid": "fram" },
-    "X": { "form": "X",   "rikt": "upp", "vrid": "fram" },
-    "Y": { "form": "Y",   "rikt": "upp", "vrid": "fram" },
-    "Z": { "form": "D",   "rikt": "upp", "vrid": "fram", "rorelse": [
-      { "typ": "för", "hall": "höger", "langd": 0.05, "tid": 1 },
-      { "typ": "för", "hall": ["ned", "vänster"], "langd": 0.05, "tid": 1.4 },
-      { "typ": "för", "hall": "höger", "langd": 0.05, "tid": 1 }
-    ] },
-    "Å": { "form": "A",   "rikt": "upp", "vrid": "fram", "rorelse": [
-      { "typ": "för", "hall": ["upp", "höger"], "langd": 0.01, "tid": 1 },
-      { "typ": "för", "hall": ["ned", "höger"], "langd": 0.01, "tid": 1 },
-      { "typ": "för", "hall": ["ned", "vänster"], "langd": 0.01, "tid": 1 },
-      { "typ": "för", "hall": ["upp", "vänster"], "langd": 0.01, "tid": 1 }
-    ] },
-    "Ä": { "form": "A",   "rikt": "upp", "vrid": "fram", "rorelse": [
-      { "typ": "för", "hall": "höger", "langd": 0.02, "tid": 1 },
-      { "typ": "för", "hall": "vänster", "langd": 0.04, "tid": 2 },
-      { "typ": "för", "hall": "höger", "langd": 0.02, "tid": 1 }
-    ] },
-    "Ö": { "form": "O",   "rikt": "upp", "vrid": "fram", "rorelse": [
-      { "typ": "för", "hall": "höger", "langd": 0.02, "tid": 1 },
-      { "typ": "för", "hall": "vänster", "langd": 0.04, "tid": 2 },
-      { "typ": "för", "hall": "höger", "langd": 0.02, "tid": 1 }
-    ] }
-  },
-  "saknas": []
+ "anmarkning": "Ogranskat utkast (B11). Det svenska handalfabetet efter formbeskrivningarna i Svenskt teckenspråkslexikon, Stockholms universitet (CC BY-NC-SA 4.0): lex är lexikonets id för bokstaven. form är en handform i HANDFORM (motor/karna/hand.js), rikt handens längdaxel och vrid handflatans håll, sedda från tecknaren (vänster, vänster, fram: åt vänster och lite mot tittaren, som i lexikonets filmer). lage är var handen hålls. Y, Å, Ä och Ö har fältet rorelse (en lista receptsteg där tid är vikt, skalad så att bokstaven tar lika lång tid som de andra). L och Q har två former i lexikonet (även 08941 och 08943); här används de vars id ligger i samma följd som de andra bokstäverna. Fram till 2026-12-26 följde många bokstäver det amerikanska handalfabetet. Döva granskare ska godkänna alla bokstäver.",
+ "lage": "neutralhög",
+ "bokstaver": {
+  "A": {"form": "A", "rikt": "upp", "vrid": ["vänster", "vänster", "fram"], "lex": "09531"},
+  "B": {"form": "tum", "rikt": "vänster", "vrid": "in", "lex": "09532"},
+  "C": {"form": "S", "rikt": "fram", "vrid": "upp", "lex": "09011"},
+  "D": {"form": "tumInne", "rikt": "upp", "vrid": ["vänster", "vänster", "fram"], "lex": "09533"},
+  "E": {"form": "E", "rikt": "upp", "vrid": ["vänster", "vänster", "fram"], "lex": "11925"},
+  "F": {"form": "F", "rikt": "upp", "vrid": ["vänster", "vänster", "fram"], "lex": "11926"},
+  "G": {"form": "knuten", "rikt": "upp", "vrid": ["vänster", "vänster", "fram"], "lex": "11927"},
+  "H": {"form": "ring", "rikt": "upp", "vrid": ["vänster", "vänster", "fram"], "lex": "11928"},
+  "I": {"form": "I", "rikt": "upp", "vrid": ["vänster", "vänster", "fram"], "lex": "11929"},
+  "J": {"form": "flat", "rikt": "upp", "vrid": ["vänster", "vänster", "fram"], "lex": "11930"},
+  "K": {"form": "K", "rikt": "upp", "vrid": ["vänster", "vänster", "fram"], "lex": "11931"},
+  "L": {"form": "pek", "rikt": "upp", "vrid": ["vänster", "vänster", "fram"], "lex": "11932"},
+  "M": {"form": "M", "rikt": "fram", "vrid": "ned", "lex": "11933"},
+  "N": {"form": "N", "rikt": "fram", "vrid": "ned", "lex": "11934"},
+  "O": {"form": "O", "rikt": "upp", "vrid": ["vänster", "vänster", "fram"], "lex": "11935"},
+  "P": {"form": "ring", "rikt": ["ned", "ned", "ned", "vänster"], "vrid": "vänster", "lex": "11936"},
+  "Q": {"form": "tum", "rikt": "vänster", "vrid": "fram", "lex": "11937"},
+  "R": {"form": "lang", "rikt": "fram", "vrid": "ned", "lex": "11938"},
+  "S": {"form": "S", "rikt": "upp", "vrid": ["vänster", "vänster", "fram"], "lex": "11939"},
+  "T": {"form": "L", "rikt": "vänster", "vrid": "in", "lex": "11940"},
+  "U": {"form": "N", "rikt": "upp", "vrid": "in", "lex": "11941"},
+  "V": {"form": "V", "rikt": "upp", "vrid": "in", "lex": "11942"},
+  "W": {"form": "tre", "rikt": "upp", "vrid": "in", "lex": "11943"},
+  "X": {"form": "X", "rikt": "fram", "vrid": "ned", "lex": "11944"},
+  "Y": {"form": "flat", "rikt": "vänster", "vrid": "upp", "lex": "11945", "rorelse": [{"typ": "för", "hall": "ned", "langd": 0.035, "tid": 1}, {"typ": "håll", "tid": 1}]},
+  "Z": {"form": "pek", "rikt": "fram", "vrid": "upp", "lex": "11946"},
+  "Å": {"form": "A", "rikt": "upp", "vrid": ["vänster", "vänster", "fram"], "lex": "11947", "rorelse": [{"typ": "cirkel", "u": "höger", "w": "ned", "radie": 0.016, "varv": 1, "tid": 1}]},
+  "Ä": {"form": "A", "rikt": "upp", "vrid": ["vänster", "vänster", "fram"], "lex": "11948", "rorelse": [{"typ": "för", "hall": "höger", "langd": 0.05, "tid": 2}, {"typ": "håll", "tid": 1}]},
+  "Ö": {"form": "O", "rikt": "vänster", "vrid": "in", "lex": "08947", "rorelse": [{"typ": "för", "hall": "upp", "langd": 0.05, "tid": 2}, {"typ": "håll", "tid": 1}]}
+ },
+ "saknas": []
 }

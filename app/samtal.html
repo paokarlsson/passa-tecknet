@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Samtal – Passa tecknet</title>
+<meta name="description" content="Samtal: titta när två personer pratar svenskt teckenspråk (STS) och svara på frågor. Samtalen är ogranskade utkast.">
+<meta name="theme-color" content="#7ad3ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design.css">
+<style>
+[hidden]{display:none!important}
+.titelblock{min-height:52px;display:flex;align-items:center;justify-content:center;margin-bottom:var(--s-3);padding:0 56px}
+@media (max-width:18rem){.titelblock{padding:56px 0 0}h1{font-size:1.7rem!important}}
+#samtalslista{display:grid;gap:var(--s-3);margin:var(--s-4) 0;padding:0;list-style:none}
+#samtalslista .lageskort{grid-template-areas:"ikon namn" "ikon text" "ikon antal"}
+#samtalslista li:nth-child(3n+1) .lageskort{background:var(--sol)}
+#samtalslista li:nth-child(3n+2) .lageskort{background:var(--mint)}
+#samtalslista li:nth-child(3n+3) .lageskort{background:var(--lila)}
+#samtalslista .resultat{grid-area:antal;justify-self:start;margin-top:var(--s-1);padding:0 var(--s-2);font-weight:700;font-size:var(--t-1);background:var(--kort);color:var(--text);border:2px solid var(--black);border-radius:var(--rund-liten)}
+/* Scenen: den som tecknar är stor, den andra ser på i en liten ruta uppe på sin egen sida. */
+.scen{position:relative;width:min(100%,max(11rem,calc(100dvh - 26rem)));aspect-ratio:1/1;margin:var(--s-2) auto}
+.scen canvas{position:absolute;display:block;box-sizing:border-box;background:var(--duk-yta);border:var(--linje);border-radius:var(--rund)}
+.scen .talar{inset:0;width:100%;height:100%}
+.scen .lyssnar{z-index:1;top:0;width:29%;height:29%}
+#duk0.lyssnar{left:0}
+#duk1.lyssnar{right:0}
+#vem{position:absolute;z-index:2;left:var(--s-2);bottom:var(--s-2);margin:0;padding:0 var(--s-2);font-weight:800;background:#ffffff;color:var(--black);border:2px solid var(--black);border-radius:var(--rund-liten)}
+#prickar{display:flex;justify-content:center;gap:6px;margin:var(--s-2) 0;padding:0;list-style:none}
+#prickar li{width:12px;height:12px;border:2px solid var(--kant);border-radius:50%;background:var(--kort)}
+#prickar li.nu{background:var(--sol);box-shadow:0 0 0 2px var(--kant)}
+#prickar li.sedd{background:var(--kant)}
+.styr{margin-bottom:var(--s-2)}
+.styr.fyra{grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+#lage{margin:var(--s-2) 0;text-align:center}
+#titta-mer{grid-template-columns:1fr;margin:var(--s-3) 0 0}
+@media (max-width:20rem){.styr.fyra{grid-template-columns:1fr 1fr}}
+#till-fragor,#nasta{width:100%}
+#fraga{margin:var(--s-2) 0;text-align:center;font-weight:700;font-size:var(--t-2);line-height:1.3}
+#alternativ{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+#alternativ button{min-height:56px;font-size:var(--t-2)}
+#besked p{margin:var(--s-2) 0;text-align:center}
+#svenska{font-size:var(--t-3)}
+#slutvy h2{margin:0;font-size:var(--t-3)}
+#manus{margin:var(--s-2) 0 var(--s-4);padding:0;list-style:none}
+#manus button{display:grid;grid-template-columns:4.2rem 1fr;gap:var(--s-2);width:100%;min-height:44px;padding:var(--s-1) var(--s-2);font:inherit;text-align:left;background:none;color:var(--text);border:0;border-top:2px solid var(--yta-2);cursor:pointer}
+#manus button b{font-weight:800}
+#manus button[aria-pressed="true"]{background:var(--sol);color:var(--black)}
+#slutknappar{display:grid;gap:var(--s-2)}
+#webgl{padding:var(--s-4);background:var(--varning-ljus);border:var(--linje);border-radius:var(--rund);text-align:center}
+</style>
+</head>
+<body>
+<main id="samtal">
+  <a class="knapp tillbakapil" href="./" aria-label="Tillbaka till startskärmen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg></a>
+  <header class="titelblock"><h1>Samtal</h1></header>
+  <div id="laddar" class="laddar">
+    <span class="laddbollar" aria-hidden="true"><span></span><span></span><span></span></span>
+    <p>Hämtar samtal och tecken …</p>
+    <p class="hint laddhint">Första gången tar det lite längre.</p>
+  </div>
+  <p id="laddfel" role="alert" hidden>Samtalen gick inte att läsa in. Ladda om sidan.</p>
+  <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så samtalen kan inte visas här.</p>
+
+  <section id="startvy" aria-label="Välj samtal" hidden>
+    <p class="ingress">Två personer pratar med varandra. Titta först, så många gånger du vill. Sedan får du frågor om vad de sa.</p>
+    <ul id="samtalslista"></ul>
+  </section>
+
+  <section class="kort laskort" id="lasvy" aria-labelledby="titel" hidden>
+    <div class="korthuvud">
+      <p class="hint" id="titel"></p>
+      <span class="utkastmarke">Utkast</span>
+      <button type="button" id="avbryt" aria-label="Sluta titta" title="Sluta titta">×</button>
+    </div>
+    <div class="scen" id="scen">
+      <canvas id="duk0" role="img"></canvas>
+      <canvas id="duk1" role="img"></canvas>
+      <p id="vem"></p>
+    </div>
+
+    <div id="tittavy">
+      <ol id="prickar" aria-hidden="true"></ol>
+      <div class="styr fyra">
+        <button type="button" id="forra">Förra</button>
+        <button type="button" id="igen">Igen</button>
+        <button type="button" id="framat">Nästa</button>
+        <button type="button" id="langsamt" aria-pressed="false">Långsamt</button>
+      </div>
+      <p class="hint" id="lage" role="status"></p>
+      <button type="button" class="knapp ja" id="till-fragor">Till frågorna</button>
+    </div>
+
+    <div id="fragevy" hidden>
+      <p id="fraga" role="status" tabindex="-1"></p>
+      <div id="alternativ" role="group" aria-labelledby="fraga"></div>
+      <div class="styr" id="titta-mer"><button type="button" id="om">Titta igen</button></div>
+      <div id="besked" hidden>
+        <p id="svenska" class="svenska"></p>
+        <button type="button" class="knapp ja" id="nasta">Nästa fråga</button>
+      </div>
+    </div>
+
+    <div id="slutvy" hidden>
+      <h2 id="slut-rubrik" tabindex="-1"></h2>
+      <p class="hint">Tryck på en replik för att se den igen.</p>
+      <ol id="manus" aria-label="Hela samtalet"></ol>
+      <div id="slutknappar">
+        <button type="button" class="knapp ja" id="annat">Välj ett annat samtal</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="sidfot">
+  <p>Svenskt teckenspråk (STS), inte TAKK. Tecknen, ordföljden och ansiktsuttrycken är <span class="utkastmarke">Utkast</span> tills döva granskare har godkänt dem. Läget ersätter inte en kurs eller döva lärare.</p>
+  <p>Tecknen är maskinomvandlade utkast med underlag från <a href="https://teckensprakslexikon.su.se/" target="_blank" rel="noopener">Svenskt teckenspråkslexikon, Stockholms universitet</a>. Teckendatat får användas under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (ingen kommersiell användning).</p>
+  <nav aria-label="Mer om projektet">
+    <a href="./">Till startskärmen</a>
+    <a href="./meningar.html">Meningar</a>
+  </nav>
+</footer>
+<script src="./ikoner.js"></script>
+<script src="./installningar.js"></script>
+<script src="./kort.js"></script>
+<script src="./statistik.js"></script>
+<script src="./spel.js"></script>
+<script src="./pluggriktning.js"></script>
+<script src="./plugg.js"></script>
+<script src="./samtal.js"></script>
+<script src="./ritpaus.js"></script>
+<script src="./laddning.js"></script>
+<script type="module" onerror="Laddning.fel()">
+import { TeckenScen } from '../motor/render3d.js';
+import { Mening, Personer } from '../motor/index.js';
+
+const S = window.Samtalslage;
+const $ = (id) => document.getElementById(id);
+const SPARR = 350;    // ms: ett dubbeltryck ska inte svara på två frågor
+const PAUS = 0.45;    // sekunder mellan replikerna
+const LANGSAMT = 0.5; // fart
+const VRID = 17;      // grader: de står lite vända mot varandra
+
+async function hamta(fil) {
+  const r = await fetch('../data/' + fil);
+  if (!r.ok) throw new Error(fil);
+  return r.json();
+}
+
+let data = null;
+try { data = await Promise.all(['tecken.json', 'handalfabet.json', 'samtal.json'].map(hamta)); } catch (e) { window.Laddning.fel(); }
+if (data) starta(...data);
+
+function starta(recept, alfabet, { samtal: alla }) {
+  const dukar = [$('duk0'), $('duk1')];
+  let scener = null;
+  try { scener = dukar.map((d) => new TeckenScen(d, {})); } catch (e) { scener = null; }
+  window.Laddning.klar();
+  if (!scener) { $('webgl').hidden = false; return; }
+  $('avbryt').innerHTML = window.Ikoner.svg('stang');
+  const inst = window.Installningar.las();
+  const stilla = () => window.PluggSkarm.minskadRorelse(window);
+
+  // --- Spelaren: en replik i taget, eller hela samtalet i följd ---
+  let samtal = null, tider = [], nr = 0, t = 0, klocka = 0, foljd = false, fart = 1, ritar = false, forra = 0;
+  let vidSlut = () => {};
+  /** Den som lyssnar står i vila: slutet av en egen replik, med en egen klocka så att figuren blinkar. */
+  const vila = (vem) => { const i = samtal.repliker.findIndex((r) => r.vem === vem); return tider[i]; };
+
+  function slinga(nu) {
+    const dt = forra ? Math.min(0.1, (nu - forra) / 1000) : 0;
+    forra = nu;
+    if (!samtal || $('lasvy').hidden) { ritar = false; return; }
+    const vem = samtal.repliker[nr].vem, tl = tider[nr], fore = t;
+    t += dt * inst.fart * fart;
+    klocka += dt;
+    // Med minskad rörelse står den som lyssnar helt still.
+    const spegel = inst.vansterhant ? { spegel: true } : {};
+    [0, 1].forEach((v) => {
+      const val = { zoom: 0.96, vy: v ? VRID : -VRID, ...spegel };
+      if (v === vem) scener[v].visa(tl, stilla() ? Math.min(t, tl.total) : t, val);
+      else { const w = vila(v); scener[v].visa(w, w.total + (stilla() ? 0 : klocka), { ...val, zoom: 1.5, sikte: [0, 0.24, 0] }); }
+    });
+    if (fore < tl.total + PAUS && t >= tl.total + PAUS) {
+      if (foljd && !stilla() && nr < samtal.repliker.length - 1) { visaReplik(nr + 1, true); } else vidSlut();
+    }
+    if (!document.hidden && (!stilla() || t < tl.total + PAUS)) requestAnimationFrame(slinga);
+    else ritar = false;
+  }
+  function vack() {
+    if (ritar || document.hidden || !samtal) return;
+    ritar = true; forra = 0;
+    requestAnimationFrame(slinga);
+  }
+  /** Spelar replik i. vidare: fortsätt med nästa replik när den är klar. */
+  function visaReplik(i, vidare) {
+    nr = i; t = 0; foljd = vidare;
+    const { vem } = samtal.repliker[i];
+    dukar.forEach((d, v) => {
+      const namn = samtal.personer[v];
+      d.className = v === vem ? 'talar' : 'lyssnar';
+      d.setAttribute('aria-label', v === vem ? `${namn} tecknar` : `${namn} ser på`);
+    });
+    $('vem').textContent = samtal.personer[vem];
+    [...$('prickar').children].forEach((p, j) => { p.className = j === i ? 'nu' : j < i ? 'sedd' : ''; });
+    $('forra').disabled = i === 0;
+    $('framat').disabled = i === samtal.repliker.length - 1;
+    vack();
+  }
+  document.addEventListener('visibilitychange', vack);
+  const vakt = new ResizeObserver((lista) => {
+    for (const e of lista) {
+      const w = Math.round(e.contentRect.width);
+      if (w > 0) scener[dukar.indexOf(e.target)].storlek(w, w);
+    }
+    vack();
+  });
+  dukar.forEach((d) => vakt.observe(d));
+
+  // --- Vyerna ---
+  function visaVy(vy) {
+    $('startvy').hidden = vy !== 'start';
+    $('lasvy').hidden = vy === 'start';
+    for (const [id, namn] of [['tittavy', 'titta'], ['fragevy', 'fraga'], ['slutvy', 'slut']]) $(id).hidden = vy !== namn;
+    $('samtal').classList.toggle('laser', vy !== 'start');
+    window.scrollTo(0, 0);
+  }
+  function visaStart() {
+    const bast = S.las();
+    $('samtalslista').replaceChildren(...alla.map((s) => {
+      const li = document.createElement('li'), knapp = document.createElement('button');
+      knapp.type = 'button'; knapp.className = 'lageskort'; knapp.dataset.id = s.id;
+      const del = (klass, text, dold) => {
+        const e = document.createElement('span');
+        e.className = klass; e.textContent = text;
+        if (dold) e.setAttribute('aria-hidden', 'true');
+        knapp.append(e, ' ');
+      };
+      del('lageikon', s.ikon, true);
+      del('lagenamn', s.titel);
+      del('lagetext', `${s.personer.join(' och ')}. ${s.ingress}`);
+      if (bast[s.id] !== undefined) del('resultat', `Bäst: ${bast[s.id]} av ${s.fragor.length} rätt`);
+      knapp.addEventListener('click', () => oppna(s));
+      li.append(knapp);
+      return li;
+    }));
+    visaVy('start');
+  }
+
+  let runda = null, sparrTill = 0, svarat = false;
+  function oppna(s) {
+    samtal = s;
+    s.personer.forEach((namn, v) => {
+      const u = Personer.personISituation(namn, 'standard');
+      scener[v].utseende(u);
+      dukar[v].style.background = u.bakgrund.farg;
+    });
+    tider = s.repliker.map((r) => Mening.tidslinje(S.mening(r), { recept, alfabet, figur: scener[r.vem].L.figur }));
+    runda = S.nyRunda(s);
+    $('titel').textContent = s.titel;
+    $('prickar').replaceChildren(...s.repliker.map(() => document.createElement('li')));
+    titta();
+    $('igen').focus({ preventScroll: true });
+  }
+  /** Hela samtalet från början, i följd. Med minskad rörelse går man själv vidare med Nästa. */
+  function titta() {
+    visaVy('titta');
+    vidSlut = () => {
+      if (nr === samtal.repliker.length - 1) $('lage').textContent = 'Slut på samtalet. Titta igen eller gå till frågorna.';
+    };
+    $('lage').textContent = stilla() ? 'Tryck på Nästa för att se vad de säger sedan.' : `${samtal.personer.join(' och ')} pratar med varandra.`;
+    visaReplik(0, true);
+  }
+  function visaFraga() {
+    const f = runda.fragor[runda.aktiv];
+    svarat = false;
+    vidSlut = () => {};
+    foljd = false;
+    $('fraga').textContent = f.fraga;
+    $('alternativ').replaceChildren(...f.alternativ.map((a) => {
+      const knapp = document.createElement('button');
+      knapp.type = 'button'; knapp.className = 'svarsknapp'; knapp.textContent = a;
+      knapp.classList.toggle('langt', a.length > 10);
+      knapp.addEventListener('click', () => svara(a));
+      return knapp;
+    }));
+    $('besked').hidden = true;
+    $('titta-mer').hidden = false;
+    visaVy('fraga');
+    // Figurerna står i vila medan man svarar, så att de inte ger svaret.
+    t = tider[nr].total + PAUS;
+    vack();
+    $('fraga').focus({ preventScroll: true });
+  }
+  function svara(a) {
+    if (svarat || performance.now() < sparrTill) return;
+    svarat = true;
+    const { ratt, fraga, klar } = S.svara(runda, a);
+    [...$('alternativ').children].forEach((k, i) => {
+      const x = fraga.alternativ[i];
+      k.disabled = true;
+      k.classList.toggle('ratt', x === fraga.facit);
+      k.classList.toggle('fel', x === a && !ratt);
+    });
+    $('fraga').textContent = ratt ? `Rätt! ${fraga.fraga} ${fraga.facit}.` : `${fraga.fraga} Rätt svar: ${fraga.facit}.`;
+    $('svenska').textContent = samtal.repliker[fraga.replik].svenska;
+    $('nasta').textContent = klar ? 'Visa resultatet' : 'Nästa fråga';
+    $('titta-mer').hidden = true;
+    $('besked').hidden = false;
+    vidSlut = () => { if (!stilla()) visaReplik(fraga.replik, false); }; // repliken går i slinga
+    visaReplik(fraga.replik, false);
+    $('fraga').focus({ preventScroll: true });
+    $('nasta').scrollIntoView({ block: 'nearest' });
+  }
+  function visaSlut() {
+    S.spara(undefined, samtal.id, S.antalRatt(runda));
+    $('slut-rubrik').textContent = `${S.antalRatt(runda)} av ${runda.fragor.length} rätt`;
+    vidSlut = () => {};
+    const knappar = samtal.repliker.map((r, i) => {
+      const knapp = document.createElement('button'), vem = document.createElement('b');
+      knapp.type = 'button'; knapp.setAttribute('aria-pressed', 'false');
+      vem.textContent = samtal.personer[r.vem];
+      const text = document.createElement('span');
+      text.textContent = r.svenska;
+      knapp.append(vem, text);
+      knapp.addEventListener('click', () => {
+        knappar.forEach((k) => k.setAttribute('aria-pressed', String(k === knapp)));
+        visaReplik(i, false);
+        $('scen').scrollIntoView({ block: 'nearest' });
+      });
+      return knapp;
+    });
+    $('manus').replaceChildren(...knappar.map((k) => { const li = document.createElement('li'); li.append(k); return li; }));
+    visaVy('slut');
+    $('slut-rubrik').focus({ preventScroll: true });
+  }
+
+  $('forra').addEventListener('click', () => visaReplik(nr - 1, true));
+  $('framat').addEventListener('click', () => visaReplik(nr + 1, true));
+  $('igen').addEventListener('click', () => (nr === samtal.repliker.length - 1 && t >= tider[nr].total ? titta() : visaReplik(nr, true)));
+  $('langsamt').addEventListener('click', () => {
+    fart = fart === 1 ? LANGSAMT : 1;
+    $('langsamt').setAttribute('aria-pressed', String(fart !== 1));
+  });
+  $('till-fragor').addEventListener('click', () => { sparrTill = performance.now() + SPARR; visaFraga(); });
+  $('om').addEventListener('click', () => { titta(); $('igen').focus({ preventScroll: true }); });
+  $('nasta').addEventListener('click', () => { sparrTill = performance.now() + SPARR; if (runda.aktiv < runda.fragor.length) visaFraga(); else visaSlut(); });
+  for (const id of ['avbryt', 'annat']) {
+    $(id).addEventListener('click', () => { const forst = samtal.id; visaStart(); $('samtalslista').querySelector(`[data-id="${forst}"]`).focus(); });
+  }
+  visaStart();
+}
+</script>
+</body>
+</html>

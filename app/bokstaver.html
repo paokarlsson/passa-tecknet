@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bokstäver – Passa tecknet</title>
+<meta name="description" content="Bokstäver: lär dig handalfabetet i svenskt teckenspråk (STS). Bokstäverna är ogranskade utkast.">
+<meta name="theme-color" content="#7ad3ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design.css">
+<style>
+[hidden]{display:none!important}
+.titelblock{min-height:52px;display:flex;align-items:center;justify-content:center;margin-bottom:var(--s-2);padding:0 56px}
+@media (max-width:18rem){.titelblock{padding:56px 0 0}h1{font-size:1.7rem!important}}
+.lasram{width:min(100%,max(11rem,calc(100dvh - 38rem)))}
+main.laser .lasram{width:min(100%,max(11rem,calc(100dvh - 24rem)))}
+#visad{position:absolute;left:var(--s-3);top:var(--s-2);margin:0;font-family:var(--rubrik);font-weight:400;font-size:3.4rem;line-height:1;color:var(--black);pointer-events:none}
+.lasram{margin-bottom:var(--s-2)}
+.meningsrutor li{flex:1 1 1.6rem}
+.ruta{min-height:44px;padding:0}
+#bokstavslista{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.2rem,1fr));gap:5px;margin:var(--s-2) 0;padding:0;list-style:none}
+#bokstavslista button{width:100%;min-height:44px;padding:0;font:inherit;font-weight:800;font-size:var(--t-2);background:var(--kort);color:var(--text);border:2px solid var(--kant);border-radius:var(--rund-liten);cursor:pointer;touch-action:manipulation}
+#bokstavslista button.kan{background:var(--mint);color:var(--black)}
+#bokstavslista button[aria-pressed="true"]{background:var(--sol);color:var(--black);border:3px solid var(--black)}
+#ordrad{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-1) var(--s-2);margin:var(--s-2) 0}
+#ordrad label{grid-column:1/-1;font-weight:700}
+#ordrad input{min-width:0;min-height:48px;margin:0;padding:0 var(--s-3);font:inherit;font-weight:700;color:var(--text);background:var(--kort);border:2px solid var(--kant);border-radius:var(--rund-liten)}
+#ordrad button{width:auto;min-height:48px;margin:0}
+#trana{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:var(--s-3) 0}
+#trana button{margin:0;width:100%;padding:var(--s-2);font-size:var(--t-2)}
+@media (max-width:20rem){#trana,#ordrad{grid-template-columns:minmax(0,1fr)}}
+#kan{margin:0 0 var(--s-2);text-align:center}
+#ordfel{margin:var(--s-2) 0 0;text-align:center}
+#ordfel:empty{display:none}
+#fraga{margin:var(--s-3) 0 var(--s-2);text-align:center;font-weight:700;line-height:1.3;min-height:1.3em}
+#alternativ{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+#alternativ button{min-height:60px}
+#alternativ.bara button{font-size:var(--t-4)}
+#jamfor{margin:var(--s-2) 0;text-align:center}
+#nasta{width:100%}
+#slutvy h2{margin:0 0 var(--s-2);font-size:var(--t-3)}
+#slut-lista{display:flex;flex-wrap:wrap;gap:var(--s-2);margin:var(--s-2) 0;padding:0;list-style:none;font-weight:800;font-size:var(--t-3)}
+#slut-lista li{padding:0 var(--s-3);background:var(--korall);color:var(--black);border:2px solid var(--black);border-radius:var(--rund-liten)}
+#slutknappar{display:grid;gap:var(--s-2);margin-top:var(--s-4)}
+#webgl{padding:var(--s-4);background:var(--varning-ljus);border:var(--linje);border-radius:var(--rund);text-align:center}
+</style>
+</head>
+<body>
+<main id="bokstaver">
+  <a class="knapp tillbakapil" href="./" aria-label="Tillbaka till startskärmen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg></a>
+  <header class="titelblock"><h1>Bokstäver</h1></header>
+  <div id="laddar" class="laddar">
+    <span class="laddbollar" aria-hidden="true"><span></span><span></span><span></span></span>
+    <p>Hämtar handalfabetet …</p>
+    <p class="hint laddhint">Första gången tar det lite längre.</p>
+  </div>
+  <p id="laddfel" role="alert" hidden>Bokstäverna gick inte att läsa in. Ladda om sidan.</p>
+  <p id="webgl" hidden>Din webbläsare kan inte visa 3D (WebGL), så bokstäverna kan inte visas här.</p>
+
+  <section class="kort laskort" id="lasvy" aria-label="Bokstäverna" hidden>
+    <div class="korthuvud" id="passhuvud" hidden>
+      <p class="hint" id="raknare"></p>
+      <span class="utkastmarke">Utkast</span>
+      <button type="button" id="avbryt" aria-label="Sluta träna" title="Sluta träna">×</button>
+    </div>
+    <div class="lasram">
+      <canvas id="duk" class="lasduk" role="img" aria-label="Tecknaren visar en bokstav"></canvas>
+      <p id="visad" aria-hidden="true"></p>
+    </div>
+    <ol id="rutor" class="meningsrutor" aria-label="Ordets bokstäver" hidden></ol>
+    <div class="styr" id="styr">
+      <button type="button" id="hela">Visa igen</button>
+      <button type="button" id="langsamt" aria-pressed="false">Långsamt</button>
+    </div>
+
+    <div id="larvy">
+      <ul id="bokstavslista" aria-label="Välj en bokstav"></ul>
+      <div id="trana">
+        <button type="button" class="stor" id="trana-bokstaver">Träna bokstäver</button>
+        <button type="button" class="stor" id="trana-ord">Träna ord</button>
+      </div>
+      <p class="hint" id="kan"></p>
+      <form id="ordrad" onsubmit="return false" autocomplete="off">
+        <label for="ordet">Skriv ditt namn eller ett annat ord</label>
+        <input type="text" id="ordet" maxlength="24" autocapitalize="characters" spellcheck="false" aria-describedby="ordfel">
+        <button type="submit" class="knapp sekundar" id="visa">Visa</button>
+      </form>
+      <p id="ordfel" role="alert"></p>
+    </div>
+
+    <div id="passvy" hidden>
+      <p id="fraga" role="status" tabindex="-1"></p>
+      <div id="alternativ" role="group" aria-labelledby="fraga"></div>
+      <div id="besked" hidden>
+        <p id="jamfor" class="hint">Tryck på ett svar för att se det och jämföra.</p>
+        <button type="button" class="knapp ja" id="nasta">Nästa</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="kort" id="slutvy" aria-labelledby="slut-rubrik" hidden>
+    <h2 id="slut-rubrik" tabindex="-1"></h2>
+    <p id="slut-text"></p>
+    <ul id="slut-lista" hidden></ul>
+    <div id="slutknappar">
+      <button type="button" class="knapp ja" id="igen">Träna igen</button>
+      <button type="button" class="knapp sekundar" id="klar">Till alla bokstäver</button>
+    </div>
+  </section>
+</main>
+<footer class="sidfot">
+  <p>Svenskt teckenspråk (STS), inte TAKK. Bokstäverna är <span class="utkastmarke">Utkast</span> tills döva granskare har godkänt dem. Läget ersätter inte en kurs eller döva lärare.</p>
+  <p>Bokstäverna är gjorda efter formbeskrivningarna i <a href="https://teckensprakslexikon.su.se/" target="_blank" rel="noopener">Svenskt teckenspråkslexikon, Stockholms universitet</a>, och får användas under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener license">CC BY-NC-SA 4.0</a> (ingen kommersiell användning).</p>
+  <nav aria-label="Mer om projektet">
+    <a href="./">Till startskärmen</a>
+    <a href="./plugg.html">Pluggkort</a>
+  </nav>
+</footer>
+<script src="./ikoner.js"></script>
+<script src="./installningar.js"></script>
+<script src="./kort.js"></script>
+<script src="./statistik.js"></script>
+<script src="./spel.js"></script>
+<script src="./pluggriktning.js"></script>
+<script src="./plugg.js"></script>
+<script src="./meningar.js"></script>
+<script src="./bokstavera.js"></script>
+<script src="./bokstavslage.js"></script>
+<script src="./ritpaus.js"></script>
+<script src="./storskarm.js"></script>
+<script src="./meningsspelare.js"></script>
+<script src="./laddning.js"></script>
+<script type="module" onerror="Laddning.fel()">
+import { TeckenScen } from '../motor/render3d.js';
+import { Bokstavera, Personer } from '../motor/index.js';
+
+const B = window.Bokstavslage, Ord = window.Bokstavera;
+const $ = (id) => document.getElementById(id);
+const SPARR = 350; // ms: ett dubbeltryck ska inte svara på två frågor
+const HALL = 1.5;  // sekunder som en ensam bokstav hålls kvar
+const ANTAL_ORD = 6;
+const NARA = { zoom: 1.65, sikte: [-0.03, 0.17, 0.1] }; // så nära att fingrarna syns
+
+let alfabet = null;
+try {
+  const r = await fetch('../data/handalfabet.json');
+  if (!r.ok) throw new Error('handalfabet.json');
+  alfabet = await r.json();
+} catch (e) { window.Laddning.fel(); }
+if (alfabet) starta();
+
+function starta() {
+  let scen = null;
+  try { scen = new TeckenScen($('duk'), {}); } catch (e) { scen = null; }
+  window.Laddning.klar();
+  if (!scen) { $('webgl').hidden = false; return; }
+  $('avbryt').innerHTML = window.Ikoner.svg('stang');
+
+  let person = null;
+  function bytPerson() {
+    person = Personer.personISituation(Personer.nastaPerson(person && person.id, Math.random), 'standard');
+    scen.utseende(person);
+    $('duk').dataset.person = person.id;
+    $('duk').style.background = person.bakgrund.farg;
+  }
+  const spelare = window.Meningsspelare.skapa({
+    duk: $('duk'), scen, rutor: $('rutor'), hela: $('hela'), sakta: $('langsamt'), synlig: () => !$('lasvy').hidden, bild: NARA,
+  });
+
+  /** Tecknar en bokstav eller ett ord. facit: false medan man svarar, då syns varken bokstaven eller rutorna. */
+  function teckna(text, facit) {
+    const ensam = text.length === 1;
+    $('visad').textContent = facit && ensam ? text : '';
+    $('rutor').hidden = !facit || ensam;
+    $('rutor').replaceChildren(...($('rutor').hidden ? [] : [...text].map((b) => {
+      const li = document.createElement('li'), knapp = document.createElement('button');
+      knapp.type = 'button'; knapp.className = 'ruta'; knapp.textContent = b;
+      li.append(knapp);
+      return li;
+    })));
+    $('hela').textContent = $('rutor').hidden ? 'Visa igen' : 'Hela ordet';
+    $('duk').setAttribute('aria-label', facit ? `Tecknaren visar ${text}` : ensam ? 'Tecknaren visar en bokstav' : 'Tecknaren bokstaverar ett ord');
+    $('duk').dataset.text = text;
+    spelare.ladda(Bokstavera.bokstavera(text, alfabet, { figur: scen.L.figur, ...(ensam && { tid: HALL }) }));
+  }
+
+  // --- Alla bokstäver ---
+  const knappar = B.ALLA.map((b) => {
+    const li = document.createElement('li'), knapp = document.createElement('button');
+    knapp.type = 'button'; knapp.textContent = b;
+    knapp.addEventListener('click', () => valj(b));
+    li.append(knapp);
+    $('bokstavslista').append(li);
+    return knapp;
+  });
+  function valj(b) {
+    $('ordfel').textContent = '';
+    knappar.forEach((k, i) => k.setAttribute('aria-pressed', String(B.ALLA[i] === b)));
+    teckna(b, true);
+  }
+  $('ordrad').addEventListener('submit', () => {
+    const o = B.ord($('ordet').value);
+    $('ordfel').textContent = o ? '' : 'Skriv minst en bokstav, A till Ö.';
+    if (!o) return;
+    valj(o);
+    $('ordet').blur(); // tangentbordet på mobilen ska inte täcka figuren
+    $('duk').scrollIntoView({ block: 'nearest' });
+  });
+  function visaAlla() {
+    const steg = B.las(), n = B.antalKan(steg);
+    knappar.forEach((k, i) => {
+      const kan = steg[B.ALLA[i]] >= B.KAN;
+      k.classList.toggle('kan', kan);
+      k.setAttribute('aria-label', kan ? `${B.ALLA[i]}, kan du` : B.ALLA[i]);
+    });
+    $('kan').textContent = n ? `Du kan ${n} av ${B.ALLA.length} bokstäver.` : 'Tryck på en bokstav för att se den.';
+    visaVy('lar');
+    bytPerson();
+    valj('A');
+  }
+
+  function visaVy(vy) {
+    $('lasvy').hidden = vy === 'slut';
+    $('slutvy').hidden = vy !== 'slut';
+    $('larvy').hidden = vy !== 'lar';
+    $('passvy').hidden = $('passhuvud').hidden = vy !== 'pass';
+    $('bokstaver').classList.toggle('laser', vy === 'pass');
+    window.scrollTo(0, 0);
+  }
+
+  // --- Passet: tio bokstäver eller sex ord ---
+  let pass = [], svar = [], ordpass = false, sparrTill = 0;
+  function nyttPass(medOrd) {
+    ordpass = medOrd;
+    svar = [];
+    if (medOrd) {
+      const sett = new Map();
+      while (sett.size < ANTAL_ORD) { const f = Ord.skapaFraga(alfabet, Math.random); sett.set(f.ord, f); }
+      pass = [...sett.values()].map((f) => ({ ratt: f.ord, alternativ: f.alternativ })).sort((a, b) => a.ratt.length - b.ratt.length);
+    } else pass = B.skapaPass(B.las()).map((b) => ({ ratt: b, alternativ: B.alternativ(b) }));
+    visaVy('pass');
+    bytPerson();
+    visaFraga();
+  }
+  function visaFraga() {
+    const f = pass[svar.length];
+    $('raknare').textContent = `${ordpass ? 'Ord' : 'Bokstav'}\u00a0${svar.length + 1} av\u00a0${pass.length}`;
+    $('fraga').textContent = ordpass ? 'Vilket ord är det?' : 'Vilken bokstav är det?';
+    $('besked').hidden = true;
+    $('alternativ').classList.toggle('bara', !ordpass);
+    $('alternativ').replaceChildren(...f.alternativ.map((a) => {
+      const knapp = document.createElement('button');
+      knapp.type = 'button'; knapp.className = 'svarsknapp'; knapp.textContent = a;
+      knapp.addEventListener('click', () => svara(a));
+      return knapp;
+    }));
+    teckna(f.ratt, false);
+    $('fraga').focus({ preventScroll: true });
+  }
+  function svara(a) {
+    if (performance.now() < sparrTill) return;
+    // Efter svaret visar knapparna sina bokstäver, så att man kan jämföra.
+    if (!$('besked').hidden) { teckna(a, true); return; }
+    sparrTill = performance.now() + SPARR;
+    const f = pass[svar.length], ratt = a === f.ratt;
+    svar.push({ ratt, facit: f.ratt });
+    if (!ordpass) B.spara(undefined, f.ratt, ratt);
+    [...$('alternativ').children].forEach((k, i) => {
+      const x = f.alternativ[i];
+      k.classList.toggle('ratt', x === f.ratt);
+      k.classList.toggle('fel', x === a && !ratt);
+      k.setAttribute('aria-label', `${x}, ${x === f.ratt ? 'rätt svar' : x === a ? 'ditt svar' : 'fel'}, visa`);
+    });
+    $('fraga').textContent = ratt ? `Rätt! Det är ${f.ratt}.` : `Det var ${f.ratt}. Du valde ${a}.`;
+    $('nasta').textContent = svar.length < pass.length ? 'Nästa' : 'Visa resultatet';
+    $('besked').hidden = false;
+    teckna(f.ratt, true);
+    $('fraga').focus({ preventScroll: true });
+    $('nasta').scrollIntoView({ block: 'nearest' });
+  }
+  function visaSlut() {
+    const ratt = svar.filter((s) => s.ratt).length, missade = svar.filter((s) => !s.ratt).map((s) => s.facit);
+    $('slut-rubrik').textContent = `${ratt} av ${svar.length} rätt`;
+    $('slut-text').textContent = !missade.length ? 'Du kunde alla!'
+      : ordpass ? 'De här orden missade du:' : 'De här missade du. De kommer oftare nästa gång.';
+    $('slut-lista').hidden = !missade.length;
+    $('slut-lista').replaceChildren(...missade.map((m) => {
+      const li = document.createElement('li');
+      li.textContent = m;
+      return li;
+    }));
+    visaVy('slut');
+    $('slut-rubrik').focus({ preventScroll: true });
+  }
+
+  $('trana-bokstaver').addEventListener('click', () => nyttPass(false));
+  $('trana-ord').addEventListener('click', () => nyttPass(true));
+  $('igen').addEventListener('click', () => nyttPass(ordpass));
+  $('nasta').addEventListener('click', () => (svar.length < pass.length ? visaFraga() : visaSlut()));
+  for (const id of ['avbryt', 'klar']) $(id).addEventListener('click', () => { const fran = ordpass ? 'trana-ord' : 'trana-bokstaver'; visaAlla(); $(fran).focus({ preventScroll: true }); });
+  visaAlla();
+}
+</script>
+</body>
+</html>

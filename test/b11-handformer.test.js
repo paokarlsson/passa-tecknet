@@ -7,8 +7,9 @@ const alfabet = require('../data/handalfabet.json');
 
 const { V } = Tecken;
 const NYA = ['B', 'C', 'F', 'G', 'H', 'I', 'P', 'R', 'U', 'X', 'Y'];
-const BORDE_SAKNAS = [];   // J, Z, Å, Ä och Ö har rörelse; Q, Å, Ä och Ö lades till sist
-const RIKTNINGAR = ['upp', 'ned', 'fram', 'vänster', 'höger'];
+const BORDE_SAKNAS = [];
+const RIKTNINGAR = ['upp', 'ned', 'fram', 'in', 'vänster', 'höger'];
+const kand = (v) => [].concat(v).every((x) => RIKTNINGAR.includes(x)); // en riktning eller en blandning av flera
 const MAX_AVSTAND = 0.25;   // meter från handleden till en fingertopp
 
 // Gränserna tas ur de handformer som fanns före de nya: min och max per värdeplats.
@@ -26,7 +27,7 @@ test('B11-handformer: alla nya bokstäver finns i alfabetet med en handform som 
     assert.ok(rad, `${b} saknar rad i data/handalfabet.json`);
     assert.ok(Tecken.HANDFORM[rad.form], `${b}: handformen ${rad.form} finns inte i HANDFORM`);
     assert.strictEqual(Tecken.handform(rad.form), Tecken.HANDFORM[rad.form]);
-    assert.ok(RIKTNINGAR.includes(rad.rikt) && RIKTNINGAR.includes(rad.vrid), `${b}: riktning ${rad.rikt}/${rad.vrid}`);
+    assert.ok(kand(rad.rikt) && kand(rad.vrid), `${b}: riktning ${rad.rikt}/${rad.vrid}`);
   }
   assert.ok(NYA.length >= 10);
 });
