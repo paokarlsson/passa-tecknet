@@ -119,21 +119,28 @@ test('Pluggkort (390x844): sidfoten är dold under en omgång och tecknet går i
     assert.ok(await sida.isHidden('#seigen'), 'tecknet går i slinga och behöver ingen knapp');
 
     // Figuren står still mellan varven (två lika bilder) och rör sig sedan igen av sig själv, två varv i rad.
-    const bild = async () => (await sida.locator('#plugg-duk').screenshot()).toString('base64');
-    const vantaBild = async (villkor, text) => {
-      const slut = Date.now() + 60000;
+    // Bilderna jämförs inne i sidan, en per bildruta. Skärmbilder utifrån kan ta längre tid än vilan på en långsam maskin.
+    const vantaBild = (lika, text) => sida.evaluate(async ([vill, fel]) => {
+      const duk = document.getElementById('plugg-duk');
+      const liten = document.createElement('canvas'); liten.width = duk.width; liten.height = duk.height;
+      const x = liten.getContext('2d', { willReadFrequently: true });
+      // Ritningen beställs före den här funktionen i samma bildruta, så duken har kvar sin bild när den läses.
+      const bild = () => new Promise((r) => requestAnimationFrame(() => {
+        x.clearRect(0, 0, liten.width, liten.height); x.drawImage(duk, 0, 0);
+        r(new Uint32Array(x.getImageData(0, 0, liten.width, liten.height).data.buffer));
+      }));
+      const slut = performance.now() + 60000;
       let forra = await bild();
-      while (Date.now() < slut) {
-        await sida.waitForTimeout(150);
+      while (performance.now() < slut) {
         const ny = await bild();
-        if (villkor(forra, ny)) return;
+        if (ny.some((p) => p !== 0) && forra.some((p) => p !== 0) && ny.every((p, i) => p === forra[i]) === vill) return;
         forra = ny;
       }
-      throw new Error(text);
-    };
+      throw new Error(fel);
+    }, [lika, text]);
     for (const varv of [1, 2]) {
-      await vantaBild((x, y) => x === y, `varv ${varv}: figuren stod aldrig still`);
-      await vantaBild((x, y) => x !== y, `varv ${varv}: tecknet började inte om`);
+      await vantaBild(true, `varv ${varv}: figuren stod aldrig still`);
+      await vantaBild(false, `varv ${varv}: tecknet började inte om`);
     }
 
     await sida.click('#avbryt');
