@@ -75,7 +75,7 @@ const slut = async (sida) => { assert.deepStrictEqual(sida.konsolfel, []); await
 
 test('U13: överlämningsknappen och uppgiften följer sorten', async (t) => {
   if (skal) return t.skip(skal);
-  for (const [sort, visa, uppgift] of [['vanlig', 'tecknet', null], ['vadsager', 'meningen', 'Vad betyder meningen?'], ['bokstavera', 'ordet', 'Vilket ord stavas?'],
+  for (const [sort, visa, uppgift] of [['vanlig', 'tecknet', 'Vilket ord är tecknet?'], ['vadsager', 'meningen', 'Vad betyder meningen?'], ['bokstavera', 'ordet', 'Vilket ord stavas?'],
     ['fragaellerinte', 'meningen', 'Är det en fråga? Titta på ansiktet.'], ['svaraitecken', 'frågan', null]]) {
     const sida = await starta({ sorter: [sort], bomb: false });
     assert.match(await sida.textContent('#redo'), new RegExp(`visa ${visa}$`));

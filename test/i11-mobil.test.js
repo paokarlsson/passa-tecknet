@@ -118,8 +118,9 @@ test('I11 mobil (390x844): rutnätet, frågan och Nästa ryms utan scroll', asyn
     assert.ok(alla[namn].inom, `${namn} ligger inte helt inom 390x844 utan scroll: ${JSON.stringify(alla[namn])}`);
   }
   assert.ok(await sida.isHidden('#valj'), 'ingen Bekräfta: bilden är svaret');
-  // 2x2: duken är kvadratisk och rutorna A–D ligger i två rader och två kolumner.
-  assert.ok(Math.abs(alla.duken.bredd - alla.duken.hojd) < 2, 'duken är kvadratisk');
+  // 2x2: duken fyller rutnätet, som är stort, och rutorna A–D ligger i två rader och två kolumner.
+  assert.ok(Math.abs(alla.duken.bredd - alla['rutnätet'].bredd) < 2 && Math.abs(alla.duken.hojd - alla['rutnätet'].hojd) < 2, 'duken fyller rutnätet');
+  assert.ok(alla.duken.bredd > 340 && alla.duken.hojd > 340, `rutorna är stora: ${JSON.stringify(alla.duken)}`);
   assert.ok(alla.A.vanster < alla.B.vanster && alla.A.topp === alla.B.topp, 'B ligger höger om A');
   assert.ok(alla.C.topp > alla.A.topp && alla.D.vanster === alla.B.vanster, 'C och D ligger på andra raden');
   // Efter svaret ryms Nästa också.

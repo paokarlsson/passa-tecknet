@@ -130,7 +130,9 @@ async function provaMenyn(sida, tangent) {
   await kb.press(' ');
   assert.ok(!(await sida.evaluate(() => document.getElementById('feedbackDialog').open)), 'Stäng med mellanslag stänger menyn');
   assert.strictEqual(await aktivt(sida), 'prickar', 'fokus går tillbaka till prickarna');
-  kontrollera(await tryck(sida, 'Tab').then(async (r) => { await sida.keyboard.press('Shift+Tab'); return r; }), 'Tab ut ur menyn');
+  // Prickarna är kortets sista knapp: frågan och svaren kommer före scenens knappar. Bakåt går man ut ur menyn till dem.
+  kontrollera(await tryck(sida, 'Shift+Tab').then(async (r) => { await sida.keyboard.press('Tab'); return r; }), 'Shift+Tab ut ur menyn');
+  assert.strictEqual(await aktivt(sida), 'prickar', 'Tab går tillbaka till prickarna');
 }
 
 test('M6 Pluggkort (390x844): ett helt kort med enbart tangentbord, synligt fokus och aldrig fokus på dolda element', async (t) => {
@@ -183,12 +185,14 @@ test('M6 Pluggkort (390x844): ett helt kort med enbart tangentbord, synligt foku
         assert.strictEqual(svar.ratt, 1, 'exakt en ruta är rätt');
         assert.ok(/^(Rätt!|Fel, rätt svar är tecken [A-D]\.) Kortet kommer .+\.$/.test(svar.text), `rätt eller fel visas: ${svar.text}`);
       } else {
-        if (!menyProvad) { await provaMenyn(sida, 'Tab'); menyProvad = true; }
-        await till(sida, '#alternativ button');
+        if (!menyProvad) {
+          await provaMenyn(sida, 'Tab'); menyProvad = true;
+          await till(sida, '#alternativ button', 'Shift+Tab');
+        } else await till(sida, '#alternativ button');
         await kb.press(kort % 2 ? ' ' : 'Enter');
         const text = await sida.textContent('#kortinstruktion');
         assert.ok(/^(Rätt!|Fel, rätt svar är .+\.) Kortet kommer .+\.$/.test(text), `rätt eller fel visas: ${text}`);
-        assert.ok(await sida.isVisible('#kortord'), 'ordet visas efter svaret');
+        assert.ok(await sida.isVisible('#alternativ button.ratt'), 'rätt ord visas efter svaret');
       }
 
       // Efter svaret: Nästa har fokus (utan att man tabbar dit) och syns tydligt.

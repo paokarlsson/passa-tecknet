@@ -104,16 +104,19 @@ html[data-design="scenen"] body:has(#plugg){background:#fff}
 html[data-design="scenen"] #plugg{padding-bottom:var(--flikhojd)}
 .pluggscen{position:relative;height:18.25rem;margin:calc(-1*var(--s-4)) calc(-1*var(--s-4)) 0;background:var(--gron);overflow:hidden;border-radius:0 0 34px 34px}
 .pluggbild{position:absolute;right:-6.6rem;top:1.1rem;width:24rem;height:24rem;max-width:none}
-html[data-design="scenen"] #plugg:not(.ovar) .titelblock{position:absolute;z-index:1;top:1.1rem;left:1.375rem;min-height:0;margin:0;padding:0;display:block}
-html[data-design="scenen"] #plugg .titelblock h1{font-size:1.75rem}
+html[data-design="scenen"] #plugg:not(.ovar) .pluggscen .titelblock{position:absolute;z-index:1;top:1.1rem;left:1.375rem;min-height:0;margin:0;padding:0;display:block}
+html[data-design="scenen"] #plugg .titelblock h1{font-size:1.75rem;line-height:48px}
 .pluggscen #visa-installningar{top:.875rem;right:1rem;background:#fff}
-html[data-design="scenen"] #kan-raknare{position:absolute;left:1.375rem;top:4rem;margin:0;text-align:left;font-size:1.0625rem;font-weight:650;line-height:1.3;width:10rem}
+html[data-design="scenen"] .pluggscen #kan-raknare{position:absolute;left:1.375rem;top:4rem;margin:0;text-align:left;font-size:1.0625rem;font-weight:650;line-height:1.3;width:10rem}
 html[data-design="scenen"] #kan-raknare b{display:block;font-size:4rem;line-height:1;font-weight:850;letter-spacing:-.04em}
+/* Medan motorn hämtas finns ingen scen än, och då ska startknappen inte ligga över beskedet. */
+html[data-design="scenen"] #plugg:not(:has(.pluggscen)) :is(#startvy,#ingress){display:none}
 /* Startknappen ligger på scenen och följer med överst när ämnena rullar. */
-html[data-design="scenen"] #plugg #startvy{position:sticky;top:.5rem;bottom:auto;width:13rem;max-width:62%;margin:-6.35rem 0 0;padding:0 0 .5rem .375rem;background:none;border:0;z-index:4}
-html[data-design="scenen"] #plugg #startvy #borja{min-height:56px}
-html[data-design="scenen"] #plugg #startvy .hint{margin:.35rem 0 0 .25rem;text-align:left;color:var(--text);font-size:.875rem;line-height:1.2;font-weight:600;min-height:2.1rem}
-html[data-design="scenen"]{scroll-padding:5.5rem 0 var(--flikhojd)}
+html[data-design="scenen"] #plugg .pluggscen~#startvy{position:sticky;top:.5rem;bottom:auto;width:13rem;max-width:62%;margin:-6.35rem 0 0;padding:0 0 .5rem .375rem;background:none;border:0;z-index:4}
+html[data-design="scenen"] #plugg .pluggscen~#startvy #borja{min-height:56px}
+html[data-design="scenen"] #plugg .pluggscen~#startvy .hint{margin:.35rem 0 0 .25rem;text-align:left;color:var(--text);font-size:.875rem;line-height:1.2;font-weight:600;min-height:2.1rem}
+html[data-design="scenen"]{scroll-padding:8rem 0 var(--flikhojd)}
+@media (max-height:26rem){html[data-design="scenen"] #plugg .pluggscen~#startvy{position:static}html[data-design="scenen"]{scroll-padding-top:1rem}}
 .fler{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.5rem,100%),1fr));gap:.6rem;margin:1rem 0 1.25rem}
 html[data-design="scenen"] .fler .fargrad{margin:0;padding:.75rem .9rem .75rem 1rem;align-content:center;grid-template-columns:minmax(0,1fr)}
 html[data-design="scenen"] :is(#smartkort,#amneslista){padding:0;background:none;border:0}
@@ -160,7 +163,7 @@ html[data-design="scenen"] .scenyta #plugg-rutnat{margin:0;width:100%;height:100
 html[data-design="scenen"] #rutnat-duk{height:100%;border:0;border-radius:0;background:transparent}
 html[data-design="scenen"] .rutmarke{margin:.625rem;border:0;border-radius:1rem}
 html[data-design="scenen"] .forstora{margin:.5rem;border:0;border-radius:22px}
-html[data-design="scenen"] #svarsblad{padding:1.25rem 1rem calc(1rem + env(safe-area-inset-bottom,0px))}
+html[data-design="scenen"] #svarsblad{order:1;padding:1.25rem 1rem calc(1rem + env(safe-area-inset-bottom,0px))}
 html[data-design="scenen"] #svarsblad #kortfraga{margin:0;padding:0 .25rem;color:var(--text);font-size:1.4rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
 #svarsblad #kortfraga:focus{outline:none}
 html[data-design="scenen"] #svarsblad #kortinstruktion{margin:.25rem 0 0;text-align:center;font-size:1.0625rem;font-weight:650;color:var(--text)}
@@ -343,11 +346,14 @@ html[data-design="scenen"] .blixt{font-weight:850;letter-spacing:-.04em}
   html[data-design="scenen"] #passa .rundstart{font-size:1rem}
   html[data-design="scenen"] #passa.forsta .rostmarke{display:flex}
   html[data-design="scenen"] #spelscen{flex-basis:13rem;min-height:13rem}
+  html[data-design="scenen"] .smallt #spelscen{flex-basis:10.5rem;min-height:10.5rem}
   html[data-design="scenen"] #spelblad{gap:.5rem;padding-top:1rem}
   html[data-design="scenen"] :is(#spelvy.smallt,#spelvy.rostat) #spelblad #tillsammans{display:none}
   html[data-design="scenen"] #spelblad :is(.svarsknapp,.insats,#nasta){min-height:48px}
   html[data-design="scenen"] #spelblad :is(#uppgift,#udda-rad,#aterkoppling){font-size:1.125rem}
   html[data-design="scenen"] .pang{width:9rem}
+  html[data-design="scenen"] #pausDialog{padding-block:.75rem}
+  html[data-design="scenen"] #pausDialog h2{margin-block:0 .5rem}
   html[data-design="scenen"] .pang h2{font-size:1.75rem}
 }
 /* Liggande skärm: scenen till vänster och bladet till höger. */
@@ -555,3 +561,46 @@ html[data-design="scenen"] #personer.ovning #forra{padding:0 1.5rem;background:v
 html[data-design="scenen"] a.tillbaka{min-height:48px;padding:0 1.125rem;border-radius:24px;background:var(--kort);color:var(--text);font-weight:700;text-decoration:none}
 html[data-design="scenen"] #tycktill textarea{border:2px solid #8b8576;background:#fff}
 html[data-design="scenen"] :is(.sidfot,#granska,#om) .utkastmarke{background:var(--yta-2)}
+
+/* Mycket stor text på en smal skärm (webbläsarens textstorlek runt 200 %): texten får platsen, bilderna ger vika. */
+@media (max-width:15rem){
+  html[data-design="scenen"] .flikar a{font-size:.7rem;overflow-wrap:normal}
+  html[data-design="scenen"] :is(h1,.lagenamn,.utkastmarke,.hint,.styr button){overflow-wrap:normal}
+  html[data-design="scenen"] body.pascen .titelblock{left:.5rem;max-width:calc(100% - 6rem)}
+  html[data-design="scenen"] body.pascen .titelblock .emblem{width:44px}
+  html[data-design="scenen"] body.pascen .titelblock h1{font-size:1rem;line-height:1.1}
+  html[data-design="scenen"] .omknapp{right:.5rem;padding:0 .5rem;font-size:.7rem}
+  html[data-design="scenen"] .pluggscen{height:auto;padding:0 1rem 1rem}
+  html[data-design="scenen"] .pluggbild{display:none}
+  html[data-design="scenen"] #plugg:not(.ovar) .pluggscen .titelblock{position:static;padding:72px 0 0}
+  html[data-design="scenen"] body:not(.pascen) :is(#tillbaka-start,.tillbakapil)~.titelblock h1,html[data-design="scenen"] body:not(.pascen) .ovning:not(.laser) .titelblock h1,html[data-design="scenen"] #plugg .pluggscen .titelblock h1{font-size:1.05rem!important;line-height:1.15;overflow-wrap:normal}
+  html[data-design="scenen"] #spelscen .personnamn,html[data-design="scenen"] .scenyta .personnamn{font-size:.65rem;padding:.2rem .5rem}
+  html[data-design="scenen"] #spelscen :is(.utkastmarke,.etikett){font-size:.65rem;padding:.1rem .5rem}
+  html[data-design="scenen"] .pluggscen #kan-raknare{position:static;width:auto;margin-top:.5rem}
+  html[data-design="scenen"] .pluggscen #kan-raknare b{font-size:2.25rem}
+  html[data-design="scenen"] #plugg .pluggscen~#startvy{position:static;width:auto;max-width:none;margin:1rem 0 0;padding:0}
+  html[data-design="scenen"] #amneslista .amnesrad{padding:.5rem .75rem;hyphens:auto}
+  html[data-design="scenen"] .amnesrad img{display:none}
+  html[data-design="scenen"] .korthuvud.korthuvud{flex-wrap:wrap;gap:.25rem}
+  html[data-design="scenen"] .korthuvud .utkastmarke{order:3;font-size:.65rem}
+  html[data-design="scenen"] .korthuvud :is(.hint,#kortinfo){font-size:.65rem}
+  html[data-design="scenen"] .korthuvud #kortinfo{margin-right:0}
+  html[data-design="scenen"] .ovning:not(.laser) .titelblock{left:88px;right:.5rem;min-height:48px;text-align:left;justify-content:flex-start}
+  html[data-design="scenen"] .ovning #lasvy .korthuvud .hint{padding:.2rem .5rem;font-size:.65rem}
+  html[data-design="scenen"] .ovning .scenyta .styr{right:60px}
+  html[data-design="scenen"] .ovning .scenyta .styr button{padding:0 .5rem;font-size:.7rem}
+  html[data-design="scenen"] .ovning #alternativ .svarsknapp{font-size:.8rem}
+  html[data-design="scenen"] .ovning #bokstavslista button{font-size:.9rem}
+  html[data-design="scenen"] #samtal.ovning .lasblad .styr button{font-size:.7rem}
+  html[data-design="scenen"] .duo .lyssnar{top:60px;width:88px;height:88px}
+  html[data-design="scenen"] #samtal.ovning #samtalslista{grid-template-columns:minmax(0,1fr)}
+  html[data-design="scenen"] #samtal.ovning #samtalslista .lageskort{padding:.75rem .75rem 210px}
+  html[data-design="scenen"] #samtal.ovning .lageskort :is(.lagenamn,.lagetext){width:auto;min-width:0}
+  html[data-design="scenen"] #samtal.ovning .lageskort .lagenamn{font-size:1.25rem}
+  html[data-design="scenen"] #samtal.ovning .lageskort img{right:0;width:100%;max-width:270px}
+  html[data-design="scenen"] #samtal.ovning #manus button{grid-template-columns:minmax(0,1fr);gap:0}
+  html[data-design="scenen"] #personer.ovning .personkort{padding:.75rem .75rem 210px}
+  html[data-design="scenen"] #personer.ovning .personkort h2{font-size:1.25rem}
+  html[data-design="scenen"] #personer.ovning .personfigur{right:0;width:210px;height:210px}
+  html[data-design="scenen"] #personer.ovning #bladdra{grid-template-columns:minmax(0,1fr)}
+}

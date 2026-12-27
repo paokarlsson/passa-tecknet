@@ -32,7 +32,7 @@ test('tillRot skriver om ../motor/, ../data/ och ../docs/ till ./', async () => 
 });
 
 test('roten innehåller spelet och laddar motorn med ./', () => {
-  for (const f of ['index.html', 'spel.js', 'design.css', 'sw.js', 'manifest.webmanifest', 'ikoner/ikon.svg', 'ikoner/ikon-maskable.svg', '.nojekyll']) {
+  for (const f of ['index.html', 'spel.js', 'design.css', 'sw.js', 'manifest.webmanifest', 'ikoner/vinken.svg', 'ikoner/vinken-maskable.svg', '.nojekyll']) {
     assert.ok(fs.existsSync(path.join(UT, f)), `saknas i roten: ${f}`);
   }
   const html = fs.readFileSync(path.join(UT, 'index.html'), 'utf8');

@@ -1,5 +1,5 @@
 'use strict';
-// R11: den nya designen Scenen bakom ?design=scenen: startskärmen, flikarna, spelet, Pluggkort och övningarna. Utan den är appen som förut.
+// R11: den nya designen Scenen i hela appen: startskärmen, flikarna, spelet, Pluggkort och övningarna. Med ?design=vanlig är appen som förut.
 // Samma mönster som i13-sidor.test.js: egen statisk server, axe-core och överhoppning när Playwright saknas.
 
 const { test, before, after } = require('node:test');
@@ -85,15 +85,16 @@ const OVNINGAR = [['bokstaver.html', '#lasvy'], ['meningar.html', '#startvy'], [
 
 const lagring = () => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; }, removeItem: (k) => { delete m[k]; } }; };
 
-test('R11: designen är av från början, slås på och av i adressen och följer med mellan sidorna', () => {
+test('R11: designen är på från början, slås av och på i adressen och följer med mellan sidorna', () => {
   const l = lagring();
-  assert.strictEqual(Design.valj('', l), false);
-  assert.strictEqual(Design.valj('?design=annat', l), false);
-  assert.strictEqual(Design.valj('?design=scenen', l), true);
   assert.strictEqual(Design.valj('', l), true);
+  assert.strictEqual(Design.valj('?design=annat', l), true);
   assert.strictEqual(Design.valj('?design=vanlig', l), false);
   assert.strictEqual(Design.valj('', l), false);
-  assert.strictEqual(Design.valj('?design=scenen', null), true, 'fungerar utan lagring');
+  assert.strictEqual(Design.valj('?design=scenen', l), true);
+  assert.strictEqual(Design.valj('', l), true);
+  assert.strictEqual(Design.valj('', null), true, 'fungerar utan lagring');
+  assert.strictEqual(Design.valj('?design=vanlig', null), false, 'fungerar utan lagring');
 });
 
 test('R11: alla tio personer har en egen ordning av de fyra färgerna, och fyra personer får fyra olika', async () => {
@@ -120,10 +121,10 @@ test('R11: i en hög duk får hela den kvadratiska bilden plats, och figuren st�
   assert.ok(Math.abs(mun.skift * 5.5 - a.skift * 1.22) < 1e-9);
 });
 
-test('R11: utan strömbrytaren är startskärmen och Pluggkort som förut', async (t) => {
+test('R11: med ?design=vanlig är sidorna som förut', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida();
-  await sida.goto(bas + '/app/index.html');
+  await sida.goto(bas + '/app/index.html?design=vanlig'); // valet följer med till de andra sidorna
   await sida.waitForSelector('.lageskort.plugg');
   assert.strictEqual(await sida.locator('.flikar, .scen').count(), 0);
   await sida.goto(bas + '/app/plugg.html');
@@ -143,7 +144,7 @@ test('R11: utan strömbrytaren är startskärmen och Pluggkort som förut', asyn
 test('R11: startskärmen, fliken Titta och vägen in i spelet', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida();
-  await sida.goto(bas + '/app/index.html?design=scenen');
+  await sida.goto(bas + '/app/index.html');
   await sida.waitForSelector('#vinka');
   assert.strictEqual(await sida.getAttribute('#flik-spela', 'aria-current'), 'page');
   const vem = await sida.textContent('.scennamn');
@@ -169,7 +170,7 @@ test('R11: Pluggkort med ämnesbilder, en fråga utan att rulla och svaret i bå
   if (skal) return t.skip(skal);
   const sida = await nySida();
   await harSettAlla(sida.context());
-  await sida.goto(bas + '/app/plugg.html?design=scenen');
+  await sida.goto(bas + '/app/plugg.html');
   await sida.waitForSelector('#borja:enabled');
   await sida.locator('.amnesrad').last().scrollIntoViewIfNeeded();
   const saknas = await sida.evaluate(() => Promise.all([...document.images].map((b) => { b.loading = 'eager'; return b.decode().then(() => '', () => b.src); })).then((x) => x.filter(Boolean)));
@@ -202,7 +203,7 @@ test('R11: ingen vågrät rullning i 320 px', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida({ viewport: { width: 320, height: 568 } });
   for (const [fil, vanta] of [['index.html', '#vinka'], ['plugg.html', '#borja:enabled'], ...OVNINGAR]) {
-    await sida.goto(`${bas}/app/${fil}?design=scenen`);
+    await sida.goto(`${bas}/app/${fil}`);
     await sida.waitForSelector(vanta);
     assert.ok(await sida.evaluate(() => document.documentElement.scrollWidth <= innerWidth), fil);
   }
@@ -211,7 +212,7 @@ test('R11: ingen vågrät rullning i 320 px', async (t) => {
 
 /** Från startskärmen till första överlämningen med Alva och Bo. */
 async function startaMatch(sida, lage, sort = 'vanlig') {
-  await sida.goto(bas + '/app/index.html?design=scenen');
+  await sida.goto(bas + '/app/index.html');
   await sida.click(lage);
   const falt = sida.locator('#namnlista input');
   await falt.nth(0).fill('Alva');
@@ -330,7 +331,7 @@ async function kollaOvning(sida, skarm, vem) {
   if (vem) assert.strictEqual(m.farg, Design.farg(vem), `${skarm}: personens färg`);
 }
 const vem = (sida) => sida.getAttribute('#duk', 'data-person');
-const oppna = async (sida, i) => { await sida.goto(`${bas}/app/${OVNINGAR[i][0]}?design=scenen`); await sida.waitForSelector(OVNINGAR[i][1], { state: 'visible' }); };
+const oppna = async (sida, i) => { await sida.goto(`${bas}/app/${OVNINGAR[i][0]}`); await sida.waitForSelector(OVNINGAR[i][1], { state: 'visible' }); };
 
 test('R11: Bokstäver: alla bokstäver, ett ord, en fråga med svar och resultatet', async (t) => {
   if (skal) return t.skip(skal);
@@ -457,7 +458,7 @@ test('R11: textsidorna följer den nya designen och går att använda', async (t
   if (skal) return t.skip(skal);
   const sida = await nySida();
   for (const fil of ['om', 'tycktill', 'svarast', 'sjalvtest', 'klassrum', 'granska']) {
-    await sida.goto(`${bas}/app/${fil}.html?design=scenen`);
+    await sida.goto(`${bas}/app/${fil}.html`);
     assert.match(await sida.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily), /Onest/, fil);
     assert.strictEqual(await sida.locator('.emblem:visible').count(), 0, `${fil}: den gamla loggan syns inte`);
     await korAxe(sida, fil);

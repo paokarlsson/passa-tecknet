@@ -24,10 +24,11 @@ Motorn (`motor/`) och tecknen (`data/`) är låsta av ett facit: se [Motorfacit]
 Koden är ren HTML och JavaScript utan byggsteg. Spelet och pluggkorten ligger i `app/`
 (`index.html`, `spel.js`, `plugg.html`, `plugg.js`, `design.css`).
 
-### Den nya designen (på gång)
+### Designen
 
-Öppna `/app/?design=scenen` för att se den nya designen Scenen och `?design=vanlig` för att gå tillbaka.
-Valet sparas i webbläsaren. Alla sidor har designen utom Mätning (`matning.html`), som är ett internt verktyg. Loggan Vinken (`ikoner/vinken.svg`) syns bara i den nya designen än så länge. Koden finns i `design.js` (strömbrytaren och färgerna), `scenen.css` och `scenen.js`.
+Appen har designen Scenen. Det gamla utseendet finns kvar bakom `?design=vanlig` tills det tas bort, och `?design=scenen`
+går tillbaka. Valet sparas i webbläsaren. Mätning (`matning.html`), ett internt verktyg, har bara det gamla utseendet.
+Koden finns i `design.js` (strömbrytaren och färgerna), `scenen.css` och `scenen.js`. Loggan och appikonen är Vinken (`ikoner/vinken*`).
 Bilderna i `app/scen/` (ämnena, Pluggkort, Meningar och Samtal) ritas om med `node verktyg/rita-scen.mjs`.
 
 ## Sorter

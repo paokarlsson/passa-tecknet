@@ -1,6 +1,6 @@
-/* Den nya designen Scenen, bakom en strömbrytare. Utan den ser appen ut som vanligt.
+/* Designen Scenen. Det gamla utseendet finns kvar bakom en strömbrytare tills det tas bort.
  *
- * ?design=scenen slår på och ?design=vanlig slår av. Valet sparas i mobilen, så att det följer med
+ * ?design=vanlig visar det gamla utseendet och ?design=scenen går tillbaka. Valet sparas i mobilen, så att det följer med
  * mellan sidorna. Skriptet ligger i <head>, så att rätt utseende gäller från första bildrutan.
  *
  * Design.pa                       -> sant när Scenen är på
@@ -23,10 +23,10 @@
   function valj(sok, lagring) {
     const m = /[?&]design=(scenen|vanlig)\b/.exec(sok || '');
     try {
-      if (m && lagring) { if (m[1] === 'scenen') lagring.setItem(NYCKEL, 'scenen'); else lagring.removeItem(NYCKEL); }
-      if (!m) return !!lagring && lagring.getItem(NYCKEL) === 'scenen';
+      if (m && lagring) { if (m[1] === 'vanlig') lagring.setItem(NYCKEL, 'vanlig'); else lagring.removeItem(NYCKEL); }
+      if (!m) return !lagring || lagring.getItem(NYCKEL) !== 'vanlig';
     } catch (e) { /* ingen lagring: valet gäller bara den här sidan */ }
-    return !!m && m[1] === 'scenen';
+    return !m || m[1] === 'scenen';
   }
 
   /* Scenens färg för varje person, bäst först. Den första är personens egen. Ordningen är vald efter
@@ -57,8 +57,8 @@
   const pa = !!doc && valj(root.location.search, lagring);
   if (pa) {
     doc.documentElement.dataset.design = 'scenen';
-    const ikon = doc.querySelector('link[rel="icon"]'); // den nya loggan Vinken
-    if (ikon) ikon.setAttribute('href', 'ikoner/vinken.svg');
+    const meta = doc.querySelector('meta[name="theme-color"]'); // sidorna är vita tills någon står på scenen
+    if (meta) meta.content = '#ffffff';
   }
 
   function scen(f) {

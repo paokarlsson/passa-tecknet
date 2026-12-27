@@ -173,7 +173,8 @@ export function plugg() {
   const blad = el('div', { class: 'blad', id: 'svarsblad' });
   blad.append($('kortfraga'), $('forstoring'), $('kortord'), $('kortinstruktion'), $('visaord'), $('alternativ'), $('valj'), $('nastakort'));
   const sceny = el('div', { class: 'scenyta' }, $('tecknarram'), $('plugg-rutnat'), $('plugg-webgl'));
-  kort.append(el('div', { class: 'steg', 'aria-hidden': 'true' }, el('span')), sceny, blad);
+  // Bladet ligger före scenen i koden (scenen.css vänder ordningen), så att Tab går från frågan till svaren och sedan till scenens knappar.
+  kort.append(el('div', { class: 'steg', 'aria-hidden': 'true' }, el('span')), blad, sceny);
 
   // Talet i 'Du kan 12 av 218 tecken' visas stort. Texten är densamma.
   new MutationObserver(() => {

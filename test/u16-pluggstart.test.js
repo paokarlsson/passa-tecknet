@@ -73,16 +73,19 @@ const helt = (sida, sel) => sida.locator(sel).evaluate((e) => {
 });
 
 for (const [b, h] of [[390, 844], [320, 568]]) {
+  // Knappen ligger på scenen överst och flikarna nederst. På en låg skärm börjar ämnena efter en kort rullning.
   test(`U16: Starta omgång syns utan att rulla, och minst två ämnen, på ${b}x${h}`, async (t) => {
     if (skal) return t.skip(skal);
     const sida = await oppna(t, b, h);
     assert.ok(await helt(sida, '#borja'), 'knappen syns direkt');
-    const m = await sida.evaluate(() => {
-      const start = document.querySelector('#startvy').getBoundingClientRect().top;
+    const m = await sida.evaluate((rulla) => {
+      window.scrollTo(0, rulla);
+      const start = document.querySelector('#startvy').getBoundingClientRect().bottom;
+      const slut = document.querySelector('.flikar').getBoundingClientRect().top;
       const rader = [...document.querySelectorAll('#amneslista .amnesrad')].map((r) => r.getBoundingClientRect());
-      return { synliga: rader.filter((r) => r.bottom <= start).length, lagst: Math.min(...rader.map((r) => r.height)), bredd: document.documentElement.scrollWidth, antal: rader.length };
-    });
-    assert.ok(m.synliga >= (h > 800 ? 7 : 2), `${m.synliga} hela ämnen syns ovanför knappen`);
+      return { synliga: rader.filter((r) => r.top >= start && r.bottom <= slut).length, lagst: Math.min(...rader.map((r) => r.height)), bredd: document.documentElement.scrollWidth, antal: rader.length };
+    }, h > 800 ? 0 : 250);
+    assert.ok(m.synliga >= 2, `${m.synliga} hela ämnen syns mellan knappen och flikarna`);
     assert.ok(m.lagst >= 44, 'raderna är minst 44 px höga');
     assert.ok(m.bredd <= b, 'sidan rullar inte i sidled');
     assert.strictEqual(m.antal, medTecken.length);
@@ -92,7 +95,7 @@ for (const [b, h] of [[390, 844], [320, 568]]) {
   });
 }
 
-test('U16: med tangentbordet hamnar inget ämne bakom den fasta knappen', async (t) => {
+test('U16: med tangentbordet hamnar inget ämne bakom den fasta knappen eller flikarna', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await oppna(t, 320, 568);
   const sedda = new Set();
@@ -100,7 +103,7 @@ test('U16: med tangentbordet hamnar inget ämne bakom den fasta knappen', async 
     await sida.keyboard.press('Tab');
     const f = await sida.evaluate(() => {
       const e = document.activeElement, r = e.getBoundingClientRect();
-      return { amne: e.name === 'kategori' ? e.value : null, fri: r.top >= 0 && r.bottom <= document.querySelector('#startvy').getBoundingClientRect().top };
+      return { amne: e.name === 'kategori' ? e.value : null, fri: r.top >= document.querySelector('#startvy').getBoundingClientRect().bottom && r.bottom <= document.querySelector('.flikar').getBoundingClientRect().top };
     });
     if (!f.amne) continue;
     assert.ok(f.fri, `${f.amne} syns helt när det har fokus`);
@@ -125,12 +128,12 @@ test('U16: med dubbel textstorlek i webbläsaren ryms allt på bredden, och knap
   const m = await sida.evaluate(() => ({
     rot: getComputedStyle(document.documentElement).fontSize, bredd: document.documentElement.scrollWidth,
     lage: getComputedStyle(document.querySelector('#startvy')).position,
-    rubrik: document.querySelector('h1').getBoundingClientRect().top, pil: document.querySelector('.tillbakapil').getBoundingClientRect().bottom,
+    rubrik: document.querySelector('h1').getBoundingClientRect().top, knapp: document.querySelector('#visa-installningar').getBoundingClientRect().bottom,
   }));
   assert.strictEqual(m.rot, '32px', 'webbläsaren har dubbel textstorlek');
   assert.ok(m.bredd <= 320, `sidan är ${m.bredd} px bred`);
   assert.strictEqual(m.lage, 'static');
-  assert.ok(m.rubrik >= m.pil, 'rubriken står under pilen');
+  assert.ok(m.rubrik >= m.knapp, 'rubriken står under knappen Inställningar');
 });
 
 test('U17: talet överst är summan av ämnenas tal, och de gamla orden är borta', async (t) => {

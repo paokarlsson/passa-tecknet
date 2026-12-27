@@ -86,12 +86,12 @@ function pngStorlek(fil) {
 
 test('appikonens PNG finns i 192 och 512 px och ligger i manifestet', () => {
   for (const s of [192, 512]) {
-    assert.deepStrictEqual(pngStorlek(path.join(IKONMAPP, `ikon-${s}.png`)), { bredd: s, hojd: s });
+    assert.deepStrictEqual(pngStorlek(path.join(IKONMAPP, `vinken-${s}.png`)), { bredd: s, hojd: s });
   }
   const m = JSON.parse(fs.readFileSync(path.join(IKONMAPP, '..', 'manifest.webmanifest'), 'utf8'));
   for (const s of [192, 512]) {
-    const i = m.icons.find((x) => x.src === `ikoner/ikon-${s}.png`);
-    assert.ok(i, `ikon-${s}.png saknas i manifestet`);
+    const i = m.icons.find((x) => x.src === `ikoner/vinken-${s}.png`);
+    assert.ok(i, `vinken-${s}.png saknas i manifestet`);
     assert.strictEqual(i.sizes, `${s}x${s}`);
     assert.strictEqual(i.type, 'image/png');
   }
@@ -99,7 +99,7 @@ test('appikonens PNG finns i 192 och 512 px och ligger i manifestet', () => {
 
 // Två bindestreck i en XML-kommentar, eller en tagg med odeklarerat prefix, gör SVG-filen ogiltig, och då visar webbläsaren ingen bild.
 test('loggan och appikonerna är giltig XML: inga dubbla bindestreck i kommentarer och inga namnrymdsprefix', () => {
-  for (const fil of ['emblem.svg', 'ikon.svg', 'ikon-maskable.svg']) {
+  for (const fil of ['emblem.svg', 'vinken.svg', 'vinken-emblem.svg', 'vinken-maskable.svg']) {
     const svg = fs.readFileSync(path.join(IKONMAPP, fil), 'utf8');
     assert.ok(!/<\/?[a-z0-9]+:/i.test(svg), fil);
     for (const [, text] of svg.matchAll(/<!--([\s\S]*?)-->/g)) assert.ok(!text.includes('--'), fil);

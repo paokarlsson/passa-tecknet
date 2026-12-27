@@ -156,7 +156,7 @@ test('U19: rätt och fel på ordkorten har ikon och olika ram', async (t) => {
     const b = document.querySelector(`#alternativ button.${k}`);
     return { ikon: !!b.querySelector('svg.ikon'), ram: getComputedStyle(b).borderTopStyle, namn: b.getAttribute('aria-label') };
   }));
-  assert.deepStrictEqual(m.map((x) => [x.ikon, x.ram]), [[true, 'double'], [true, 'dashed']]);
+  assert.deepStrictEqual(m.map((x) => [x.ikon, x.ram]), [[true, 'solid'], [true, 'dashed']]);
   assert.match(m[0].namn, /\(rätt svar\)$/);
   await ctx.close();
 });

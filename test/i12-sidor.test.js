@@ -91,7 +91,8 @@ test('I12: ett helt pass, med rätt och fel svar, facit på svenska och resultat
     recept: JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'tecken.json'), 'utf8')),
     meningar: JSON.parse(fs.readFileSync(path.join(ROT, 'data', 'meningar.json'), 'utf8')).meningar,
   };
-  const ordetFor = (id) => (id.bokstavera ? id.bokstavera[0] + id.bokstavera.slice(1).toLowerCase() : (recept[id] && recept[id].ord) || id);
+  // Ett tecken i en mening kan vara ett id, { bokstavera } eller { id, fran, till }.
+  const ordetFor = (tecken) => { const id = tecken.id || tecken; return (id.bokstavera ? id.bokstavera[0] + id.bokstavera.slice(1).toLowerCase() : (recept[id] && recept[id].ord) || id); };
   const lasta = [];
   for (let nr = 1; nr <= 6; nr++) {
     assert.match(await sida.textContent('#raknare'), new RegExp(`^Mening\\s${nr} av\\s6$`));
@@ -185,9 +186,12 @@ test('I12: Jag heter Alma tecknas av Alma, och förstoringsknappen ligger i bild
     await sida.waitForSelector('#alternativ button', { state: 'visible' });
     const lage = await sida.evaluate(() => {
       const d = document.getElementById('duk').getBoundingClientRect(), k = document.getElementById('oppna-stor').getBoundingClientRect();
-      return { inne: k.left >= d.left && k.right <= d.right && k.top >= d.top && k.bottom <= d.bottom, smal: d.width < 340 };
+      const knapp = document.getElementById('oppna-stor');
+      const svar = [...document.querySelectorAll('#alternativ button')].pop().getBoundingClientRect();
+      return { inne: k.left >= d.left && k.right <= d.right && k.top >= d.top && k.bottom <= d.bottom,
+        fri: knapp.contains(document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2)), ryms: svar.bottom <= innerHeight };
     });
-    assert.deepStrictEqual(lage, { inne: true, smal: true });
+    assert.deepStrictEqual(lage, { inne: true, fri: true, ryms: true });
     const vem = await sida.getAttribute('#duk', 'data-person');
     for (let i = 0; i < 3; i++) { await sida.waitForTimeout(360); await sida.locator('#alternativ button').first().click(); }
     await sida.waitForSelector('#svenska', { state: 'visible' });

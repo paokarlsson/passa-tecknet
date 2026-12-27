@@ -69,7 +69,7 @@ test('K-0115: vid laddning är formuläret dolt och korten syns', async (t) => {
   const sida = await nySida();
   await sida.goto(bas + '/app/index.html');
   await sida.waitForSelector('#lage-spel:visible');
-  for (const sel of ['#lage-spel', '#om-lank', '.lageskort.plugg']) assert.ok(await sida.isVisible(sel), `${sel} ska synas`);
+  for (const sel of ['#lage-spel', '#om-lank', '#flik-plugga']) assert.ok(await sida.isVisible(sel), `${sel} ska synas`);
   for (const sel of ['#spelare-rubrik', '#sort', '#starta', '#namnlista', '#ingress-bomb']) assert.ok(await sida.isHidden(sel), `${sel} ska vara dolt`);
   assert.strictEqual(await sida.getAttribute('#spelinstallning', 'hidden') !== null, true);
   assert.deepStrictEqual(sida.konsolfel, []);
@@ -82,7 +82,7 @@ test('Länken Om Passa tecknet ligger längst ner på startskärmen', async (t) 
   await sida.goto(bas + '/app/index.html');
   await sida.waitForSelector('#lage-spel:visible');
   const lank = await sida.locator('#om-lank').boundingBox();
-  for (const sel of ['.lageskort.plugg', '.sidfot p:first-child']) {
+  for (const sel of ['#lage-rost', '.sidfot p:first-child']) {
     const ruta = await sida.locator(sel).boundingBox();
     assert.ok(ruta.y + ruta.height <= lank.y, `länken ska ligga under ${sel}`);
   }
@@ -99,7 +99,7 @@ test('K-0115: Passa tecknet visar formuläret och ger rubriken fokus', async (t)
   await sida.click('#lage-spel');
   await sida.waitForSelector('#starta:visible');
   for (const sel of ['#spelare-rubrik', '#sort', '#starta', '#tillbaka-start', '#ingress-bomb']) assert.ok(await sida.isVisible(sel), `${sel} ska synas`);
-  for (const sel of ['#lage-spel', '.lageskort.plugg']) assert.ok(await sida.isHidden(sel), `${sel} ska vara dolt`);
+  for (const sel of ['#lage-spel', '#flik-plugga']) assert.ok(await sida.isHidden(sel), `${sel} ska vara dolt`);
   assert.strictEqual(await fokus(sida), 'spelare-rubrik');
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
@@ -113,7 +113,7 @@ test('K-0115: Tillbaka till startskärmen döljer formuläret och ger Passa teck
   await sida.waitForSelector('#starta:visible');
   await sida.getByRole('button', { name: 'Tillbaka till startskärmen' }).click();
   for (const sel of ['#spelare-rubrik', '#sort', '#starta']) assert.ok(await sida.isHidden(sel), `${sel} ska vara dolt`);
-  for (const sel of ['#lage-spel', '#om-lank', '.lageskort.plugg']) assert.ok(await sida.isVisible(sel), `${sel} ska synas`);
+  for (const sel of ['#lage-spel', '#om-lank', '#flik-plugga']) assert.ok(await sida.isVisible(sel), `${sel} ska synas`);
   assert.strictEqual(await fokus(sida), 'lage-spel');
   // Och formuläret går att öppna igen.
   await sida.click('#lage-spel');
@@ -122,31 +122,36 @@ test('K-0115: Tillbaka till startskärmen döljer formuläret och ger Passa teck
   await sida.context().close();
 });
 
-test('Tillbakapilen ligger uppe till vänster i båda vyerna och leder till startskärmen', async (t) => {
+test('Tillbakapilen i spelet ligger uppe till vänster, och från Pluggkort leder fliken Spela till startskärmen', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida();
   for (const bredd of [320, 390]) {
     await sida.setViewportSize({ width: bredd, height: 844 });
-    for (const vy of ['spel', 'plugg']) {
-      await sida.goto(bas + '/app/index.html');
-      await sida.click(vy === 'spel' ? '#lage-spel' : '.lageskort.plugg');
-      const pil = sida.getByLabel('Tillbaka till startskärmen');
-      await pil.waitFor({ state: 'visible' });
-      const ruta = await pil.boundingBox();
-      const rubrik = await sida.locator('h1').boundingBox();
-      assert.ok(ruta.x < 32 && ruta.y < 32, `${vy} ${bredd}: pilen ska ligga i vänstra hörnet (${ruta.x}, ${ruta.y})`);
-      assert.ok(ruta.width >= 44 && ruta.height >= 44, `${vy} ${bredd}: pilen ska vara lätt att träffa`);
-      // Rubriken står under pilen (spelet) eller bredvid den (Pluggkort, U16).
-      assert.ok(ruta.y + ruta.height <= rubrik.y || ruta.x + ruta.width <= rubrik.x, `${vy} ${bredd}: pilen ska inte täcka rubriken`);
-      await pil.click();
-      await sida.waitForSelector('#lage-spel:visible');
-    }
+    await sida.goto(bas + '/app/index.html');
+    await sida.click('#lage-spel');
+    const pil = sida.getByLabel('Tillbaka till startskärmen');
+    await pil.waitFor({ state: 'visible' });
+    const ruta = await pil.boundingBox();
+    const rubrik = await sida.locator('h1').boundingBox();
+    assert.ok(ruta.x < 32 && ruta.y < 32, `${bredd}: pilen ska ligga i vänstra hörnet (${ruta.x}, ${ruta.y})`);
+    assert.ok(ruta.width >= 44 && ruta.height >= 44, `${bredd}: pilen ska vara lätt att träffa`);
+    assert.ok(ruta.y + ruta.height <= rubrik.y || ruta.x + ruta.width <= rubrik.x, `${bredd}: pilen ska inte täcka rubriken`);
+    await pil.click();
+    await sida.waitForSelector('#lage-spel:visible');
+
+    await sida.click('#flik-plugga');
+    await sida.waitForURL('**/plugg.html');
+    const flik = await sida.locator('#flik-spela').boundingBox();
+    assert.ok(flik.width >= 44 && flik.height >= 44, `${bredd}: fliken ska vara lätt att träffa`);
+    assert.ok(flik.y + flik.height <= 844, `${bredd}: fliken syns utan att rulla`);
+    await sida.click('#flik-spela');
+    await sida.waitForSelector('#lage-spel:visible');
   }
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
 
-test('Tillbakapilen är dold under en omgång i Pluggkort', async (t) => {
+test('Flikarna är dolda under en omgång i Pluggkort', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida();
   await harSettAlla(sida);
@@ -154,9 +159,9 @@ test('Tillbakapilen är dold under en omgång i Pluggkort', async (t) => {
   await sida.waitForSelector('#borja:not([disabled])');
   await sida.click('#borja');
   await sida.waitForSelector('#avbryt:visible');
-  assert.ok(await sida.isHidden('#tillbaka-start'));
+  assert.ok(await sida.isHidden('.flikar'));
   await sida.click('#avbryt');
-  await sida.waitForSelector('#tillbaka-start:visible');
+  await sida.waitForSelector('.flikar', { state: 'visible' });
   await sida.context().close();
 });
 

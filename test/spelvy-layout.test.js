@@ -67,7 +67,7 @@ for (const typsnitt of [true, false]) for (const [bredd, hojd] of [[320, 568], [
       await sida.route('**/*.woff2', (r) => r.abort());
       await sida.route('**/design.css', async (r) => {
         const svar = await r.fetch();
-        await r.fulfill({ response: svar, body: `${await svar.text()}\n:root{--typsnitt:'DejaVu Sans',system-ui,sans-serif}` });
+        await r.fulfill({ response: svar, body: `${await svar.text()}\n:root{--typsnitt:'DejaVu Sans',system-ui,sans-serif!important}` });
       });
     }
     await sida.goto(bas + '/app/index.html');
@@ -95,7 +95,7 @@ for (const typsnitt of [true, false]) for (const [bredd, hojd] of [[320, 568], [
       return knappar.map((k) => getComputedStyle(k).backgroundColor);
     });
     assert.ok(farger.length >= 2);
-    assert.deepStrictEqual([...new Set(farger)], ['rgb(255, 255, 255)'], 'övriga svar ska vara neutrala');
+    assert.deepStrictEqual([...new Set(farger)], ['rgb(244, 243, 239)'], 'övriga svar ska vara neutrala');
     if (!typsnitt) { await ctx.close(); return; } // ordbrytningen provas med appens typsnitt
     // Frågan är slumpad, så varje ord i datat provas i knappen med rätt svar (den har också en ikon).
     const brutna = await sida.evaluate((ord) => {
