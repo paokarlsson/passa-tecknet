@@ -59,6 +59,8 @@ const FILER = [
   './typsnitt/onest-latin.woff2',
   './manifest.webmanifest',
   './ikoner/emblem.svg',
+  './ikoner/vinken.svg',
+  './ikoner/vinken-emblem.svg',
   './ikoner/ikon.svg',
   './ikoner/ikon-maskable.svg',
   './ikoner/ikon-192.png',

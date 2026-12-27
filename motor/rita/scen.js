@@ -118,7 +118,8 @@ export class TeckenScen {
    *   blickLage anges ospeglad och vänds här när val.spegel är satt.
    *   bryn och brynIhop (tal) går före brynLage. blink (0–1) är scenens korta tickblinkning.
    *   huvudUndan { bratte, skarm, harBak } flyttar undan hatt och hår (huvudUndan i kontroll.js).
-   *   vy (grader runt figuren), kameraHojd (grader uppifrån), zoom, sikte [x, y, z], helfigur, och baraMunnen: närbild på
+   *   vy (grader runt figuren), kameraHojd (grader uppifrån), zoom, sikte [x, y, z], skift (hela bilden så många
+   *   meter neråt), helfigur, och baraMunnen: närbild på
    *   munnen med händer och armar dolda.
    */
   visaPoser(poser, val = {}) {
@@ -147,6 +148,7 @@ export class TeckenScen {
       sikte = [hp.x * s, (hp.y - 0.056 * hs) * s, (hp.z + this.L.figur.huvudR[2] * 0.9 * hs) * s];
     }
     const hojd = (bara ? 0 : val.kameraHojd == null ? KAMERA_HOJD : val.kameraHojd) * Math.PI / 180;
+    if (val.skift) sikte = [sikte[0], sikte[1] + val.skift, sikte[2]];
     this.kamera.position.set(sikte[0] + Math.sin(vy) * Math.cos(hojd) * KAMERA_AVSTAND, sikte[1] + Math.sin(hojd) * KAMERA_AVSTAND, sikte[2] + Math.cos(vy) * Math.cos(hojd) * KAMERA_AVSTAND);
     this.kamera.zoom = (val.zoom || 1) * (bara ? BARA_MUNNEN_ZOOM : hel ? 0.6 : 1.22);
     this.kamera.lookAt(sikte[0], sikte[1], sikte[2]);

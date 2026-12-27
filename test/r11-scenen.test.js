@@ -1,5 +1,5 @@
 'use strict';
-// R11: den nya designen Scenen bakom ?design=scenen: startskärmen, flikarna och Pluggkort. Utan den är appen som förut.
+// R11: den nya designen Scenen bakom ?design=scenen: startskärmen, flikarna, spelet och Pluggkort. Utan den är appen som förut.
 // Samma mönster som i13-sidor.test.js: egen statisk server, axe-core och överhoppning när Playwright saknas.
 
 const { test, before, after } = require('node:test');
@@ -105,11 +105,16 @@ test('R11: alla tio personer har en egen ordning av de fyra färgerna, och fyra 
 test('R11: i en hög duk får hela den kvadratiska bilden plats, och figuren står still när duken krymper', () => {
   const a = Design.plats({ zoom: 0.96 }, 390, 700, 48, 34, 20), b = Design.plats({ zoom: 0.96 }, 390, 600, 48, 34, 20);
   const V = 2 * 3.3 * Math.tan(10.5 * Math.PI / 180) / 1.22;
-  // Var figurens mitt (höjden 0,115) hamnar i dukens px, och hur många px en meter är.
-  const px = (v, h) => h * v.zoom / V, mitt = (v, h) => h / 2 - (0.115 - v.sikte[1]) * px(v, h);
+  // Var bildens mitt hamnar i dukens px, och hur många px en meter är.
+  const px = (v, h) => h * v.zoom / V, mitt = (v, h) => h / 2 + v.skift * px(v, h);
   assert.ok(Math.abs(px(a, 700) - px(b, 600)) < 1e-6);
   assert.ok(Math.abs(mitt(a, 700) - mitt(b, 600)) < 1e-6);
   assert.ok(Math.abs(mitt(a, 700) - (48 + 20 + 195)) < 1e-6);
+  // Närbilderna i spelet behåller sin egen sikte, och munnen siktar motorn på själv.
+  assert.deepStrictEqual(Design.plats({ zoom: 1.5, sikte: [-0.03, 0.12, 0] }, 390, 700).sikte, [-0.03, 0.12, 0]);
+  const mun = Design.plats({ zoom: 0.96, baraMunnen: true }, 390, 700, 48, 34, 20);
+  assert.strictEqual(mun.sikte, undefined);
+  assert.ok(Math.abs(mun.skift * 5.5 - a.skift * 1.22) < 1e-9);
 });
 
 test('R11: utan strömbrytaren är startskärmen och Pluggkort som förut', async (t) => {
@@ -193,4 +198,109 @@ test('R11: ingen vågrät rullning i 320 px', async (t) => {
     assert.ok(await sida.evaluate(() => document.documentElement.scrollWidth <= innerWidth), fil);
   }
   await sida.context().close();
+});
+
+/** Från startskärmen till första överlämningen med Alva och Bo. */
+async function startaMatch(sida, lage, sort = 'vanlig') {
+  await sida.goto(bas + '/app/index.html?design=scenen');
+  await sida.click(lage);
+  const falt = sida.locator('#namnlista input');
+  await falt.nth(0).fill('Alva');
+  await falt.nth(1).fill('Bo');
+  await sida.evaluate((id) => {
+    const rutor = [...document.querySelectorAll('#sortbrickor input')];
+    const vald = rutor.find((r) => r.value === id);
+    if (!vald.checked) vald.click();
+    for (const r of rutor) if (r !== vald && r.checked) r.click();
+  }, sort);
+}
+const redo = (sida) => sida.click('#redo:not([aria-disabled])');
+/** Svarar rätt eller fel på frågan som visas. */
+const svara = (sida, ratt) => sida.evaluate((r) => {
+  const f = window.__spel.fraga;
+  [...document.querySelectorAll('#svar .svarsknapp')].find((b) => (b.dataset.id === f.tecken) === r).click();
+}, ratt);
+/** Personen fyller scenen, ligger ovanför bladet, och allt ryms utan att rulla. */
+async function kollaScenen(sida, skarm) {
+  const m = await sida.evaluate(() => {
+    const r = (x) => document.querySelector(x).getBoundingClientRect();
+    return { b: innerWidth, h: innerHeight, sida: document.documentElement.scrollWidth, sidh: document.documentElement.scrollHeight, duk: r('#duk').width, scen: r('#spelscen').width, blad: r('#spelblad').bottom,
+      farg: getComputedStyle(document.body).backgroundColor, vill: document.documentElement.style.getPropertyValue('--scen') };
+  });
+  assert.ok(m.sida <= m.b, `${skarm}: ingen vågrät rullning`);
+  assert.ok(m.sidh <= m.h + 1 && m.blad <= m.h + 1, `${skarm}: ryms (${m.sidh} av ${m.h})`);
+  assert.strictEqual(Math.round(m.duk), Math.round(m.scen), `${skarm}: duken fyller scenen`);
+  const [r, g, b] = m.farg.match(/\d+/g).map(Number);
+  assert.strictEqual('#' + [r, g, b].map((x) => x.toString(16).padStart(2, '0')).join(''), m.vill, `${skarm}: scenens färg`);
+}
+
+test('R11: matchen med bomb: överlämningen, frågan, fel svar och smällen', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida({ reducedMotion: 'reduce' });
+  await startaMatch(sida, '#lage-spel');
+  await korAxe(sida, 'spelarna');
+  await sida.click('#starta');
+  await sida.waitForSelector('#passa', { state: 'visible' });
+  const farg = () => sida.evaluate(() => document.documentElement.style.getPropertyValue('--scen'));
+  const vem = (await sida.textContent('#passaText')).split(' ')[0];
+  assert.strictEqual(await farg(), Design.radfarg(['Alva', 'Bo'].indexOf(vem)), 'spelarens färg');
+  await korAxe(sida, 'överlämningen');
+  await redo(sida);
+  assert.strictEqual(await farg(), Design.farg(await sida.textContent('#personnamn')), 'personens färg');
+  assert.strictEqual(await sida.textContent('#uppgift'), 'Vilket ord är tecknet?');
+  await kollaScenen(sida, 'frågan');
+  await korAxe(sida, 'frågan');
+  await svara(sida, false);
+  await kollaScenen(sida, 'fel svar');
+  await korAxe(sida, 'fel svar');
+  await sida.evaluate(() => Object.assign(window.__spel.bomb, { stubin: 30000, kvar: 50, startad: performance.now() }));
+  await sida.waitForSelector('#spelvy.smallt #small-vem');
+  assert.match(await sida.textContent('#small-vem'), /tappade ett liv/);
+  assert.ok(await sida.isVisible('#tillsammans'), 'alla gör tecknet tillsammans');
+  await kollaScenen(sida, 'smällen');
+  await korAxe(sida, 'smällen');
+  await sida.context().close();
+});
+
+test('R11: hemlig omröstning: frågan med insatserna, allas svar och resultatet i spelarnas färger', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida({ reducedMotion: 'reduce' });
+  await startaMatch(sida, '#lage-rost');
+  await sida.click('label[for="antal-5"]');
+  await sida.click('#starta');
+  for (let fraga = 0; fraga < 5; fraga++) {
+    for (let i = 0; i < 2; i++) {
+      await redo(sida);
+      if (!fraga && !i) await kollaScenen(sida, 'omröstningen');
+      const alva = (await sida.textContent('#poang-namn')) === 'Alva';
+      await svara(sida, alva);
+      if (!fraga && !i) await korAxe(sida, 'omröstningen');
+      await sida.click('.insats[data-insats="2"]');
+    }
+    if (!fraga) assert.match(await sida.textContent('#passaText'), /Alla har svarat/);
+    await redo(sida);
+    if (!fraga) { await kollaScenen(sida, 'allas svar'); await korAxe(sida, 'allas svar'); }
+    await sida.click('#nasta:not([aria-disabled])');
+  }
+  await sida.waitForSelector('#slut', { state: 'visible' });
+  assert.strictEqual(await sida.textContent('#slutText'), 'Alva vann!');
+  assert.strictEqual(await sida.evaluate(() => document.documentElement.style.getPropertyValue('--scen')), Design.radfarg(0));
+  await korAxe(sida, 'resultatet');
+  await sida.context().close();
+});
+
+test('R11: alla sorter ryms på en liten mobil, i liggande läge och med duken över hela scenen', async (t) => {
+  if (skal) return t.skip(skal);
+  await Promise.all([[320, 568], [844, 390]].map(async ([width, height]) => {
+    const sida = await nySida({ viewport: { width, height }, reducedMotion: 'reduce' });
+    await sida.addInitScript(() => localStorage.removeItem('passa-tecknet-match')); // annars kommer frågan om den pausade matchen
+    for (const sort of ['udda', 'bokstavera', 'vadsager', 'fragaellerinte', 'svaraitecken']) {
+      await startaMatch(sida, '#lage-spel', sort);
+      await sida.click('#starta');
+      await redo(sida);
+      await kollaScenen(sida, `${sort} ${width}`);
+    }
+    assert.deepStrictEqual(sida.konsolfel, []);
+    await sida.context().close();
+  }));
 });

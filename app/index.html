@@ -730,7 +730,8 @@ const ikonSpan = (namn) => {
 };
 const S = window.PassaSpel;
 const VYER = ['start', 'passa', 'spelvy', 'slut'];
-const visaVy = (vy) => { for (const v of VYER) $(v).hidden = v !== vy; document.body.dataset.vy = vy || ''; document.body.dataset.skarm = vy || ''; };
+const scenfarg = {}; // R11: färgen bakom varje skärm i den nya designen, fylls i av starta()
+const visaVy = (vy) => { for (const v of VYER) $(v).hidden = v !== vy; document.body.dataset.vy = vy || ''; document.body.dataset.skarm = vy || ''; if (scenfarg[vy]) scenfarg[vy](); };
 
 // G8: matchen sparas bara i den här mobilen (localStorage), aldrig över nätet.
 const MATCHNYCKEL = 'passa-tecknet-match';
@@ -786,9 +787,19 @@ function starta() {
   const duk = $('duk');
   let scen = null;
   try { scen = new TeckenScen(duk, {}); } catch (e) { duk.hidden = true; $('webgl').hidden = false; }
+  const D = window.Design;
   // Storskärmen: ett tryck på figuren. Bomben tickar vidare där, så pulsen i kanten följer med in.
-  const stor = scen ? window.Storskarm.skapa({ duk, rita: () => vackRitning(), folj: [$('bombkant')] }) : null;
+  const stor = scen ? window.Storskarm.skapa({ duk, rita: () => vackRitning(), folj: [$('bombkant')],
+    hog: D.pa ? (val, b, h) => D.plats(val, b, h, val.sikte ? 100 : 48, 34, 14) : null }) : null; // R11: under knapparna överst, ovanför bladet
   const stangStor = () => { if (stor) stor.stang(); };
+  // R11: varje spelare har en egen färg när mobilen skickas, i Allas svar och i topplistan.
+  const spelarfarg = (vem) => D.radfarg(Math.max(0, (rost() || spel).spelare.findIndex((s) => s.namn === vem)));
+  let turNamn = ''; // den som ska ha mobilen, eller '' när den läggs i mitten
+  if (D.pa) {
+    scenfarg.passa = () => D.scen(turNamn ? spelarfarg(turNamn) : D.FARGER.gul);
+    scenfarg.spelvy = () => { if (forraTecknare) D.scen(D.farg(forraTecknare.id)); };
+    scenfarg.slut = () => D.scen(spelarfarg(document.querySelector('#topplista .forst .namn')?.dataset.namn));
+  }
 
   // Tidslinjerna gäller för tecknaren som visas: de kompileras för scenens figur och görs om när den byts.
   const figuren = () => (scen ? scen.L.figur : undefined);
@@ -1199,7 +1210,8 @@ function starta() {
     // Säger meningen "Jag heter Alma" är det Alma som tecknar den.
     const namn = Pers.tecknareFor(fragansMening(spel && spel.fraga), forraTecknare ? forraTecknare.id : null, Math.random);
     forraTecknare = Pers.personISituation(namn, fragaKategori, fragaTeckenId);
-    duk.style.background = $('tecknarkort').style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
+    // Situationens bakgrund på duken. I den nya designen fyller scenens färg hela skärmen (scenfarg).
+    if (!D.pa) duk.style.background = $('tecknarkort').style.background = forraTecknare.bakgrund.farg;
     const etikett = $('personnamn');
     etikett.textContent = namn;
     etikett.hidden = false; // bara när figuren ritas (utan WebGL returnerar vi ovan)
@@ -1658,6 +1670,7 @@ function starta() {
     if (spel.runda > 0) draSort(); // S7: nästa frågas sort
     spara();
     if (spel.spelare.length < 2) { nyRunda(); return; }
+    turNamn = nasta;
     $('avatar').textContent = (String(nasta).trim()[0] || '?').toUpperCase();
     $('passaText').textContent = rundstart ? `${nasta} börjar` : spel.bomb ? `Skicka till ${nasta}` : `Ge mobilen till ${nasta}`;
     $('redo').textContent = rundstart ? 'Tänd stubinen!' : `Jag är ${nasta} – visa ${sortInfo(sortId) ? sortInfo(sortId).visa : 'tecknet'}`; // U13
@@ -1691,7 +1704,7 @@ function starta() {
     if (!spel.fraga || spel.fraga.svarat !== null) { if (spel.runda > 0) draSort(); dragFraga(); }
     spara();
     const klara = o.fas === 'klara', svarat = O.antalSvar(o), n = o.spelare.length;
-    const vem = klara ? '' : O.valjare(o).namn;
+    const vem = turNamn = klara ? '' : O.valjare(o).namn;
     document.body.toggleAttribute('data-klara', klara);
     $('smallText').textContent = '';
     $('smallText').className = 'smalltext';
@@ -1758,6 +1771,7 @@ function starta() {
       const del = (klass, ...barn) => { const e = document.createElement('span'); e.className = klass; e.append(...barn); return e; };
       const li = document.createElement('li');
       li.className = r.ratt ? 'ratt' : 'fel';
+      if (D.pa) li.style.setProperty('--rad', spelarfarg(o.spelare[r.spelare].namn));
       li.append(del('namn', o.spelare[r.spelare].namn), del('andring', O.andringText(r.poang)),
         del('val', ikonSpan(r.ratt ? 'ratt' : 'fel'), del('dold', r.ratt ? 'rätt: ' : 'fel: '), del('', svarsText(f, r.val, true))),
         del('summa', `${O.poangText(o.spelare[r.spelare].poang)} p`));
@@ -2093,7 +2107,7 @@ function starta() {
     f.sort = info ? sortId : 'vanlig'; // L12: till svarsloggen
     $('poang-sort').textContent = sortNamn;
     // U13: uppgiften står under tecknaren. Udda fågeln har en egen rad.
-    const uppgift = f.udda ? '' : info ? info.uppgift : matchSorter.length > 1 && sortInfo('vanlig') ? sortInfo('vanlig').uppgift : '';
+    const uppgift = f.udda ? '' : info ? info.uppgift : (matchSorter.length > 1 || D.pa) && sortInfo('vanlig') ? sortInfo('vanlig').uppgift : '';
     $('uppgift').textContent = uppgift;
     $('uppgift').hidden = !uppgift;
     if (f.udda) $('udda-fraga').textContent = `Vilket tecken har ${uddaText(f)}?`;
@@ -2444,6 +2458,8 @@ function starta() {
       const plats = span('placering', String(rad.placering));
       plats.setAttribute('aria-label', rad.platsText);
       const namnDel = span('namn', rad.namn);
+      namnDel.dataset.namn = rad.namn;
+      if (D.pa) li.style.setProperty('--rad', spelarfarg(rad.namn));
       if (rad.markering) {
         const m = span('markering', rad.markering);
         if (rad.forst) m.prepend(ikonSpan('stjarna')); // R10: stjärnan är en ikon, texten säger Vinnare

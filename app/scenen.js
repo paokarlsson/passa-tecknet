@@ -1,9 +1,10 @@
-/* Sidornas delar i den nya designen Scenen (steg 1): startskärmen, flikarna och Pluggkort.
+/* Sidornas delar i den nya designen Scenen (steg 1 och 2): startskärmen, flikarna, spelet och Pluggkort.
  * Laddas bara när Design.pa är sant (design.js). Sidornas egna element flyttas in på sina nya platser
  * med id och lyssnare kvar, så spelet och pluggläget fungerar likadant i båda utseendena.
  *
  * start({ recept })  bygger om startskärmen: scenen med en person som vinkar, bladet med valen och flikarna.
- *                    Fliken Titta finns på samma sida (#titta). Plugga leder till plugg.html.
+ *                    Fliken Titta finns på samma sida (#titta). Plugga leder till plugg.html. Bygger också om
+ *                    spelets skärmar: frågan med scenen och ett blad, överlämningen och resultatet.
  * plugg()            bygger om Pluggkort: scenen överst med hur mycket man kan och startknappen, ämnena under.
  */
 import { TeckenScen } from '../motor/render3d.js';
@@ -81,7 +82,28 @@ function vinkare(knapp, recept) {
   return { byt };
 }
 
+/** Spelets skärmar. Frågan får en scen med ett blad under, precis som i Pluggkort, och resultatet ett blad med listan. */
+function spelet() {
+  const vy = $('spelvy');
+  const sceny = el('div', { class: 'scenyta', id: 'spelscen' }, $('tecknarkort'), vy.querySelector('.hjalprad'));
+  const blad = el('div', { class: 'blad', id: 'spelblad' });
+  $('smallhuvud').after(sceny, blad);
+  for (const id of ['small-vem', 'uppgift', 'udda-rad', 'aterkoppling', 'tillsammans', 'svar', 'insats', 'roster', 'small-liv',
+    'niva-rad', 'lexlank', 'valjsort', 'nasta']) blad.append($(id));
+
+  // Överlämningen: pausknappen och raderna överst, namnet stort och knappen längst ner.
+  const kort = $('passa').querySelector('.kort');
+  kort.append(el('div', { class: 'passaknapp' }, $('redo'), $('passa-titta')));
+
+  const slut = $('slut'), vinnare = slut.querySelector('.vinnarkort');
+  const lista = el('div', { class: 'blad' });
+  lista.append(...[...slut.children].filter((e) => e !== vinnare));
+  slut.append(lista);
+}
+
 export function start({ recept }) {
+  spelet();
+  document.querySelector('.titelblock .emblem').src = './ikoner/vinken-emblem.svg';
   const kort = $('startkort'), lagen = kort.querySelector('.lagen');
   const spel = $('lage-spel'), rost = $('lage-rost');
   spel.querySelector('.lagenamn').textContent = 'Spela tillsammans';

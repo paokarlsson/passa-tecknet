@@ -1,4 +1,4 @@
-/* Den nya designen Scenen (steg 1), bakom en strömbrytare. Utan den ser appen ut som vanligt.
+/* Den nya designen Scenen (steg 1 och 2), bakom en strömbrytare. Utan den ser appen ut som vanligt.
  *
  * ?design=scenen slår på och ?design=vanlig slår av. Valet sparas i mobilen, så att det följer med
  * mellan sidorna. Skriptet ligger i <head>, så att rätt utseende gäller från första bildrutan.
@@ -55,15 +55,19 @@
   let lagring = null;
   try { lagring = root.localStorage || null; } catch (e) { lagring = null; }
   const pa = !!doc && valj(root.location.search, lagring);
-  if (pa) doc.documentElement.dataset.design = 'scenen';
+  if (pa) {
+    doc.documentElement.dataset.design = 'scenen';
+    const ikon = doc.querySelector('link[rel="icon"]'); // den nya loggan Vinken
+    if (ikon) ikon.setAttribute('href', 'ikoner/vinken.svg');
+  }
 
   function scen(f) {
     doc.documentElement.style.setProperty('--scen', f);
     const meta = doc.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = f;
   }
-  /* Kamerans bildhöjd i meter vid zoom 1 (motor/rita/scen.js: 3,3 m bort, 21 grader, zoom 1,22), och höjden den siktar på. */
-  const BILDHOJD = 2 * 3.3 * Math.tan(10.5 * Math.PI / 180) / 1.22, SIKTE = 0.115;
+  /* Kamerans bildhöjd i meter vid zoom 1 (motor/rita/scen.js: 3,3 m bort, 21 grader, zoom 1,22, närbild på munnen 5,5). */
+  const BILDHOJD = 2 * 3.3 * Math.tan(10.5 * Math.PI / 180);
   /** Värdena till TeckenScen.visa för en duk som är högre än den är bred. Allt som syns i den vanliga
    *  kvadratiska bilden får plats på bredden, mellan över och under (px). Kvadraten ligger högst upp,
    *  luft px ner, så figuren står still när bladet under växer. */
@@ -71,7 +75,7 @@
     const fri = Math.max(1, hojd - over - under), ruta = Math.min(bredd, fri);
     const zoom = (val.zoom || 1) * ruta / hojd;
     const mitt = over + Math.min(luft, (fri - ruta) / 2) + ruta / 2;
-    return Object.assign({}, val, { zoom, sikte: [0, SIKTE - (hojd / 2 - mitt) / hojd * BILDHOJD / zoom, 0] });
+    return Object.assign({}, val, { zoom, skift: (mitt - hojd / 2) / hojd * BILDHOJD / (val.baraMunnen ? 5.5 : 1.22) / zoom });
   }
   const steg = (svarade, antal) => doc.documentElement.style.setProperty('--steg', String((svarade % antal) / antal));
 

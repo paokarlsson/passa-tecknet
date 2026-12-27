@@ -1,7 +1,7 @@
-/* Den nya designen Scenen (steg 1). Gäller bara när design.js har satt html[data-design="scenen"].
+/* Den nya designen Scenen (steg 1 och 2). Gäller bara när design.js har satt html[data-design="scenen"].
    Personen som tecknar fyller skärmen mot en ren färg, valen ligger på ett vitt blad nederst.
    Först grundvariablerna, som ger alla sidor de nya färgerna och formerna, sedan startskärmen,
-   flikarna och Pluggkort. */
+   flikarna, Pluggkort och spelet. */
 @font-face{font-family:'Onest';src:url('typsnitt/onest-latin.woff2') format('woff2');font-weight:100 900;font-display:swap}
 html[data-design="scenen"]{
   --scen:#ffc21a;
@@ -78,8 +78,8 @@ html[data-design="scenen"] .lageikon{display:none}
 /* --- Startskärmen --- */
 html[data-design="scenen"] body.pascen{background-color:var(--scen)}
 body.pascen main{padding:0}
-body.pascen .titelblock{position:absolute;z-index:3;top:calc(1.25rem + env(safe-area-inset-top,0px));left:1.375rem;margin:0;pointer-events:none}
-body.pascen .titelblock .emblem{display:none}
+body.pascen .titelblock{position:absolute;z-index:3;top:calc(.875rem + env(safe-area-inset-top,0px));left:1.125rem;display:flex;align-items:center;gap:.625rem;min-height:0;margin:0;padding:0;pointer-events:none}
+body.pascen .titelblock .emblem{display:block;width:3.25rem;height:auto;margin:0}
 body.pascen .titelblock h1{font-size:1.75rem}
 #startkort:has(.scen){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .scen{position:relative;flex:1 1 20rem;min-height:18rem;width:100%;margin:0 0 -34px;padding:0;border:0;background:transparent;font:inherit;color:#17130a;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -95,6 +95,7 @@ body.pascen .titelblock h1{font-size:1.75rem}
 body.pascen .sidfot{background:#fff;padding-bottom:var(--flikhojd);max-width:26.25rem}
 @media (min-width:30rem){body.pascen .sidfot{border-radius:0 0 34px 34px;margin-bottom:2rem}}
 
+@media (max-width:22rem){body.pascen .titelblock{gap:.375rem}body.pascen .titelblock .emblem{width:2.75rem}body.pascen .titelblock h1{font-size:1.375rem}}
 html[data-design="scenen"] body:not(.pascen) .titelblock .emblem{display:none}
 html[data-design="scenen"] body:not(.pascen) :is(#tillbaka-start,.tillbakapil)~.titelblock h1,html[data-design="scenen"] body[data-vy="start"]:not(.pascen) .titelblock h1{font-size:1.75rem;line-height:48px}
 
@@ -179,3 +180,193 @@ html[data-design="scenen"] #pausruta{margin:25vh 1rem 0;padding:1.5rem;backgroun
 html[data-design="scenen"] #pausruta .sekundar{background:var(--yta-2);border:0}
 /* Låga skärmar och stor text: sidan rullar i stället för att klämma ihop figuren. */
 @media (max-height:35rem){html[data-design="scenen"] #kortvy{height:auto;min-height:100dvh}.scenyta{min-height:16rem}}
+
+/* --- Spelet: inställningarna före matchen --- */
+html[data-design="scenen"] #spelinstallning .kort{padding:0;background:none;border:0;border-radius:0;margin:0 0 1.75rem}
+html[data-design="scenen"] #spelinstallning .ingress{text-align:left;color:var(--text-2);line-height:1.4}
+html[data-design="scenen"] #spelinstallning :is(h2,legend){font-size:1.4rem;font-weight:800;letter-spacing:-.02em}
+html[data-design="scenen"] #spelinstallning #regler{padding:.375rem 1.25rem;border-radius:24px;background:var(--kort)}
+html[data-design="scenen"] #namnlista{padding:0;margin:.75rem 0}
+html[data-design="scenen"] #namnlista li.spelare{border:0;border-radius:24px;padding:.75rem;margin:0 0 .6rem;background:var(--rad)}
+html[data-design="scenen"] #namnlista li.spelare:nth-child(4n+1){--rad:var(--gul)}
+html[data-design="scenen"] #namnlista li.spelare:nth-child(4n+2){--rad:var(--korallrod)}
+html[data-design="scenen"] #namnlista li.spelare:nth-child(4n+3){--rad:var(--bla)}
+html[data-design="scenen"] #namnlista li.spelare:nth-child(4n+4){--rad:var(--gron)}
+html[data-design="scenen"] #namnlista .falt{border-color:transparent;border-radius:22px;min-height:48px;padding:0 1rem;font-weight:650}
+html[data-design="scenen"] .spelarniva>label{margin:0 .25rem 0 .5rem}
+html[data-design="scenen"] .nivaval [role="radio"]{border:0;font-weight:650;background:rgba(255,255,255,.55);color:var(--text)}
+html[data-design="scenen"] .nivaval [role="radio"][aria-checked="true"]{background:var(--black);color:#fff}
+html[data-design="scenen"] .nivaval .ikon{--kontur:#17130a}
+html[data-design="scenen"] :is(#laggTill,#nyaSpelare,#dagens-igen,#attova-plugga){border:0;box-shadow:none;border-radius:30px;background:var(--yta-2);color:var(--text)}
+html[data-design="scenen"] .sortbrickor{gap:.6rem}
+html[data-design="scenen"] #niva-val .sortbricka{border:0;border-radius:24px;padding:.75rem .875rem;background:var(--kort);box-shadow:none}
+html[data-design="scenen"] #niva-val .sortbricka:nth-child(4n+2):has(input:checked){background:var(--korallrod)}
+html[data-design="scenen"] #niva-val .sortbricka:nth-child(4n+3):has(input:checked){background:var(--bla)}
+html[data-design="scenen"] #niva-val .sortbricka:nth-child(4n+4):has(input:checked){background:var(--gron)}
+html[data-design="scenen"] input:is([type=radio],[type=range]){accent-color:#17130a}
+html[data-design="scenen"] .tidsgrans{margin:1.5rem 0 .5rem;padding:0;border:0}
+html[data-design="scenen"] .tidsrad{gap:.5rem;margin:.5rem 0}
+html[data-design="scenen"] .tidsgrans .tidsrad .tidsval{padding:0 1rem 0 .75rem;border-radius:24px;min-height:48px;background:var(--yta-2);font-weight:650}
+html[data-design="scenen"] .tidsgrans .tidsrad .tidsval:has(input:checked){background:var(--gul)}
+html[data-design="scenen"] :is(.tidsval,.sortval label):has(input:focus-visible){outline:3px solid var(--fokus);outline-offset:2px}
+html[data-design="scenen"] #starta-fot{border:0}
+
+/* --- Spelet: mobilen skickas vidare. Hela skärmen har spelarens färg. --- */
+html[data-design="scenen"] body:is([data-vy="passa"],[data-vy="spelvy"],[data-vy="slut"]):is([data-vy],:has(#spelvy.rostat)){background:var(--scen)}
+html[data-design="scenen"] body:is([data-vy="passa"],[data-vy="spelvy"],[data-vy="slut"]) main{padding:0}
+html[data-design="scenen"] body:is([data-vy="passa"],[data-vy="slut"]) .titelblock{position:absolute;width:1px;height:1px;min-height:0;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0)}
+html[data-design="scenen"] body:is([data-vy="passa"],[data-vy="spelvy"]) .sidfot{display:none}
+html[data-design="scenen"] #passa#passa{padding:0;text-align:left}
+html[data-design="scenen"] #passa .kort{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem;box-sizing:border-box;min-height:100vh;min-height:100dvh;margin:0;padding:calc(1rem + env(safe-area-inset-top,0px)) 1.375rem calc(1.25rem + env(safe-area-inset-bottom,0px));border:0;border-radius:0;background:none;animation:none}
+html[data-design="scenen"] #passa .kort>*{margin:0}
+html[data-design="scenen"] #passa #paus-passa{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem}
+html[data-design="scenen"] .pausknapp{width:48px;height:48px;border:0;background:#fff}
+html[data-design="scenen"] #passa #passaText{font-size:clamp(2.75rem,2rem + 5vw,3.5rem);line-height:1;font-weight:850;letter-spacing:-.04em;text-wrap:balance;hyphens:auto}
+html[data-design="scenen"] #passa .avatar{width:7.5rem;height:7.5rem;margin:auto 0 .5rem;border:0;background:#fff;color:#17130a;font-family:var(--typsnitt);font-weight:850;font-size:4rem}
+html[data-design="scenen"] #passa :is(#smallText:not(:empty),.passabomb,.rostmarke){width:fit-content;max-width:calc(100% - 4rem);margin:0;min-height:48px;padding:.375rem 1.125rem;display:flex;align-items:center;border:0;border-radius:24px;background:#fff;color:#17130a;font-size:1rem;font-weight:700}
+html[data-design="scenen"] #passa .passabomb{background:#17130a;color:#fff}
+html[data-design="scenen"] #passa .passabomb svg{background:#fff;border-radius:50%;padding:3px}
+html[data-design="scenen"] #passa #smallText:empty{display:none}
+html[data-design="scenen"] #passa .rundnytt{padding:0}
+html[data-design="scenen"] #passa .rundnytt h2{font-size:1.75rem;font-weight:850}
+html[data-design="scenen"] #passa #passa-sort{font-size:1.125rem;font-weight:650}
+html[data-design="scenen"] #passa .rundstart{padding:0;list-style:none;font-size:1.0625rem;font-weight:550;line-height:1.35}
+html[data-design="scenen"] .passaknapp{width:100%;padding-top:.75rem}
+html[data-design="scenen"] #passa #passa-titta{margin:.75rem 0 0;color:#17130a;text-align:center;font-weight:650}
+html[data-design="scenen"] #passa .passaknapp #passa-titta[hidden]{display:none}
+html[data-design="scenen"] #redo[aria-disabled="true"]{opacity:1}
+
+/* --- Spelet: frågan, facit, smällen och allas svar. Personen på scenen, resten på bladet. --- */
+html[data-design="scenen"] body[data-vy="spelvy"] main{max-width:36rem}
+html[data-design="scenen"] #spelvy{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;text-align:center}
+html[data-design="scenen"] #spelvy #poang{position:relative;z-index:3;display:flex;flex-direction:column;margin:0;padding:calc(.75rem + env(safe-area-inset-top,0px)) 1rem 0;border:0;background:none}
+html[data-design="scenen"] #poang .forlopp{order:-1;height:6px;margin:0 0 .5rem;background:rgba(23,19,10,.18)}
+html[data-design="scenen"] #poang :is(.pill,.livtext,.bombrad){display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 .875rem;border:0;border-radius:22px;background:#fff;color:#17130a;font-weight:700;font-size:1rem}
+html[data-design="scenen"] #poang :is(.livtext,.bombrad)[hidden]{display:none}
+html[data-design="scenen"] #poang .bombrad{padding:0 .625rem}
+html[data-design="scenen"] #poang .pausknapp{width:44px;height:44px}
+html[data-design="scenen"] #poang .rad{margin:0;padding:0 .25rem;pointer-events:none}
+html[data-design="scenen"] #poang .fragetext{color:#17130a;font-weight:650}
+html[data-design="scenen"] #spelscen{flex:1 1 17rem;min-height:17rem}
+html[data-design="scenen"] #spelvy #tecknarkort#tecknarkort{position:absolute;inset:-3rem 0 0;width:auto!important;margin:0;padding:0;border:0;border-radius:0;background:none}
+/* !important: flera äldre regler ger duken en egen bredd på låga skärmar, i Udda fågeln och efter smällen. */
+html[data-design="scenen"] #spelvy #duk#duk{position:absolute;inset:0;width:100%!important;height:100%;min-width:0;max-width:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;background:transparent}
+html[data-design="scenen"] #spelscen .personnamn{top:3.375rem;left:1rem;right:auto}
+html[data-design="scenen"] #spelscen :is(.utkastmarke,.etikett){position:absolute;top:5.5rem;left:1rem;margin:0;padding:.1rem .7rem;font-size:.875rem;color:#17130a}
+html[data-design="scenen"] #spelscen .etikett{max-width:9rem;background:#fff;border-radius:1rem;text-align:left}
+html[data-design="scenen"] #spelscen #prickar{top:3.375rem;right:1rem;width:44px;height:44px;background:#fff}
+html[data-design="scenen"] #spelscen #facitPaus{top:auto;left:1rem;right:auto;bottom:calc(34px + .625rem);min-height:44px;padding:0 1.125rem;border:0;border-radius:22px;background:#fff;color:#17130a;font-weight:700;box-shadow:none}
+html[data-design="scenen"] #spelscen #webgl{position:absolute;inset:4rem 1rem 3.5rem;background:#fff}
+html[data-design="scenen"] #spelscen .hjalprad{position:absolute;z-index:2;left:1rem;bottom:calc(34px + .625rem);margin:0;display:block}
+html[data-design="scenen"] #spelscen #seIgen{width:auto;min-height:44px;padding:0 1.125rem;border:0;border-radius:22px;background:#fff;color:#17130a;font-weight:700;box-shadow:none}
+html[data-design="scenen"] #spelscen #seIgen:disabled{opacity:1;color:#6b6557}
+html[data-design="scenen"] :is(#spelvy.besvarad,#spelvy.rostat,#spelvy.smallt) #spelscen .hjalprad{display:none}
+html[data-design="scenen"] #spelblad{display:flex;flex-direction:column;gap:.75rem;padding:1.25rem 1rem calc(1rem + env(safe-area-inset-bottom,0px))}
+html[data-design="scenen"] #spelblad>*{margin:0}
+html[data-design="scenen"] #spelblad #aterkoppling{min-height:0;font-size:1.4rem;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+html[data-design="scenen"] #spelblad #aterkoppling:empty{margin-top:-.75rem}
+html[data-design="scenen"] #spelblad :is(#uppgift,#udda-rad){font-size:1.4rem;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+html[data-design="scenen"] #spelblad #udda-rad #udda-visar{display:block;font-size:1rem;font-weight:650;letter-spacing:0}
+html[data-design="scenen"] #spelblad #tillsammans{margin-top:-.375rem;font-size:1.0625rem;font-weight:650}
+html[data-design="scenen"] #spelblad #svar{gap:.6rem;padding:0}
+html[data-design="scenen"] #spelblad .svarsknapp{min-height:60px;padding:.25rem .5rem;border:2px solid transparent;border-radius:30px;background:var(--yta-2);color:var(--text);font-size:1.125rem;font-weight:700}
+html[data-design="scenen"] #spelblad .svarsknapp.langt{font-size:1rem}
+html[data-design="scenen"] #spelblad .svarsknapp.ratt{background:#17130a;color:#fff}
+html[data-design="scenen"] #spelblad .svarsknapp.fel{background:#fff;border:2px dashed var(--fel);color:var(--fel)}
+html[data-design="scenen"] #spelvy.besvarad #spelblad .svarsknapp:not(.ratt,.fel){border:2px solid transparent;background:var(--kort)}
+html[data-design="scenen"] #spelblad .svarsknapp.vald{background:#17130a;color:#fff;outline:0}
+html[data-design="scenen"] #spelblad .svarsknapp.vald:focus-visible{outline:3px solid var(--fokus);outline-offset:2px}
+html[data-design="scenen"] #spelblad .fragetext#svara-instruktion{font-size:1.125rem;font-weight:700;color:var(--text)}
+html[data-design="scenen"] #spelblad .pusselrad{border-radius:24px}
+html[data-design="scenen"] #spelvy.besvarad #spelblad :is(#uppgift,#udda-rad){display:none}
+html[data-design="scenen"] #spelblad #lexlank{align-self:center;display:inline-flex;align-items:center;min-height:32px;color:var(--text);font-weight:600}
+html[data-design="scenen"] #spelblad #niva-rad{margin-bottom:-.5rem}
+html[data-design="scenen"] #spelblad #nasta{width:100%;min-height:60px;border-radius:30px;background:var(--gul);color:#17130a}
+html[data-design="scenen"] #spelblad .insatsrad{margin:0 0 .5rem;padding:0 .25rem}
+html[data-design="scenen"] #spelblad #insatser{gap:.6rem}
+html[data-design="scenen"] #spelblad .insats{min-height:60px;border:0;border-radius:24px;font-weight:700;color:#17130a}
+html[data-design="scenen"] #spelblad .insats strong{font-weight:850}
+html[data-design="scenen"] #spelblad .insats:nth-child(1){background:var(--bla)}
+html[data-design="scenen"] #spelblad .insats:disabled{background:var(--kort);color:var(--text-2)}
+/* Smällen. */
+html[data-design="scenen"] #spelvy:not(.smallt) #small-vem{display:none}
+html[data-design="scenen"] #spelvy.smallt #poang{position:absolute;top:0;right:0}
+html[data-design="scenen"] #smallhuvud{position:relative;z-index:2;pointer-events:none;padding-top:calc(.5rem + env(safe-area-inset-top,0px))}
+html[data-design="scenen"] .pang{width:min(13rem,56vw);margin:0 auto -1rem}
+html[data-design="scenen"] .pang path{fill:#17130a;stroke:none}
+html[data-design="scenen"] .pang h2{color:#fff;font-weight:850;font-size:clamp(2rem,1.4rem + 3vw,2.75rem)}
+html[data-design="scenen"] #spelblad #small-vem{width:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:1.75rem;line-height:1.1;font-weight:850;letter-spacing:-.03em}
+html[data-design="scenen"] #spelblad #small-vem strong{font-size:inherit;font-weight:inherit}
+html[data-design="scenen"] #spelvy.smallt #spelblad #aterkoppling{font-size:1.125rem;font-weight:650;letter-spacing:0}
+html[data-design="scenen"] #spelvy.smallt #spelblad :is(#svar,#niva-rad,#insats){display:none}
+html[data-design="scenen"] #small-liv li{border:0;background:var(--kort);min-height:36px;padding:0 .875rem}
+html[data-design="scenen"] .sortval legend{margin-bottom:.5rem;font-size:1.0625rem}
+html[data-design="scenen"] .sortval label{border:0;min-height:44px;background:var(--yta-2);font-weight:650}
+html[data-design="scenen"] .sortval label:has(input:checked){background:var(--gul)}
+/* Allas svar. */
+html[data-design="scenen"] #spelvy.rostat #spelblad :is(#svar,#insats,#niva-rad){display:none}
+html[data-design="scenen"] #spelvy.rostat #poang .rad{display:none}
+html[data-design="scenen"] #roster{gap:.5rem;text-align:left}
+html[data-design="scenen"] #roster li{border:0;border-radius:20px;padding:.5rem 1rem;background:var(--kort)}
+html[data-design="scenen"] #roster li.ratt{background:var(--rad)}
+html[data-design="scenen"] #roster .andring{font-weight:850}
+html[data-design="scenen"] :is(#spelvy.rostat,#spelvy.smallt) #spelblad #nasta{position:sticky;bottom:calc(.75rem + env(safe-area-inset-bottom,0px));z-index:3;box-shadow:0 0 0 .5rem #fff}
+
+/* --- Spelet: resultatet --- */
+html[data-design="scenen"] #slut .vinnarkort{position:relative;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;min-height:46vh;min-height:46dvh;margin:0;padding:calc(1.5rem + env(safe-area-inset-top,0px)) 1.375rem 1.5rem;border:0;border-radius:0;background:none;text-align:left}
+html[data-design="scenen"] .vinnarkort .emblem.pokal{width:7rem;height:7rem;margin:0 0 auto -.75rem;--accent-ljus:#fff}
+html[data-design="scenen"] #slut #slutText{margin:1rem 0 .5rem;font-size:clamp(2.75rem,2rem + 5vw,3.5rem);line-height:1;font-weight:850;letter-spacing:-.04em;overflow-wrap:anywhere}
+html[data-design="scenen"] #slut .vinnarkort p{margin:.25rem 0 0;font-size:1.0625rem;font-weight:650}
+html[data-design="scenen"] #slut .blad{padding:1.25rem 1rem 1.5rem}
+html[data-design="scenen"] #slut .topplista{margin:0 0 1.5rem;padding:0}
+html[data-design="scenen"] #slut .topplista li.spelare.spelare{border:0;border-radius:24px;margin:0 0 .5rem;padding:.75rem 1rem;background:var(--kort)}
+html[data-design="scenen"] #slut .topplista li.spelare.forst{background:var(--rad)}
+html[data-design="scenen"] #slut .topplista .placering{border:0;background:#fff;color:#17130a}
+html[data-design="scenen"] #slut .topplista :is(.namn,.poang,.rattantal,.markering){color:#17130a}
+html[data-design="scenen"] #slut .blad .kort{margin:1.75rem 0 0;padding:1.25rem;border:0;border-radius:28px;background:var(--kort)}
+html[data-design="scenen"] #slut .blad h3{font-size:1.2rem}
+html[data-design="scenen"] #dagens-duk{border:0;border-radius:24px}
+html[data-design="scenen"] .dagens-glosa{text-transform:none;font-size:1.75rem}
+html[data-design="scenen"] .slutknappar{margin-top:1.25rem}
+html[data-design="scenen"] body[data-vy="slut"] .sidfot{max-width:none;margin:0;background:#fff}
+
+/* Pausrutan och blixten. */
+html[data-design="scenen"] .spelruta{padding:1.5rem;border:0;border-radius:34px;background:#fff}
+html[data-design="scenen"] .spelruta::backdrop{background:var(--scen,#ffc21a)}
+html[data-design="scenen"] .spelruta h2{font-size:2rem}
+html[data-design="scenen"] .spelruta .sekundar{background:var(--yta-2);border:0}
+html[data-design="scenen"] .blixt{font-weight:850;letter-spacing:-.04em}
+
+@media (max-height:640px){
+  html[data-design="scenen"] #passa .avatar{display:none}
+  html[data-design="scenen"] #passa #passaText{margin-top:auto;font-size:2.5rem}
+  html[data-design="scenen"] #passa .rundstart{font-size:1rem}
+  html[data-design="scenen"] #passa.forsta .rostmarke{display:flex}
+  html[data-design="scenen"] #spelscen{flex-basis:13rem;min-height:13rem}
+  html[data-design="scenen"] #spelblad{gap:.5rem;padding-top:1rem}
+  html[data-design="scenen"] :is(#spelvy.smallt,#spelvy.rostat) #spelblad #tillsammans{display:none}
+  html[data-design="scenen"] #spelblad :is(.svarsknapp,.insats,#nasta){min-height:48px}
+  html[data-design="scenen"] #spelblad :is(#uppgift,#udda-rad,#aterkoppling){font-size:1.125rem}
+  html[data-design="scenen"] .pang{width:9rem}
+  html[data-design="scenen"] .pang h2{font-size:1.75rem}
+}
+/* Liggande skärm: scenen till vänster och bladet till höger. */
+@media (orientation:landscape) and (min-width:33em){
+  html[data-design="scenen"] body[data-vy="spelvy"] main{max-width:none}
+  html[data-design="scenen"] #spelvy{display:grid;grid-template-columns:minmax(0,1fr) clamp(18rem,44%,28rem);grid-template-rows:auto auto minmax(0,1fr);column-gap:0;align-items:stretch}
+  html[data-design="scenen"] #spelvy>:is(#poang,#smallhuvud){grid-column:1;grid-row:auto}
+  html[data-design="scenen"] #spelvy>#poang{grid-row:1}
+  html[data-design="scenen"] #spelvy>#smallhuvud{grid-row:2}
+  html[data-design="scenen"] #spelvy>#spelscen{grid-column:1;grid-row:3;min-height:0;margin:0}
+  html[data-design="scenen"] #spelvy #tecknarkort#tecknarkort{inset:-3rem 0 0}
+  html[data-design="scenen"] #spelvy.smallt #poang{right:clamp(18rem,44%,28rem)}
+  html[data-design="scenen"] #spelvy>#spelblad{grid-column:2;grid-row:1/-1;justify-content:center;border-radius:34px 0 0 34px}
+  html[data-design="scenen"] :is(#spelscen .hjalprad,#spelscen #facitPaus){bottom:.75rem}
+  html[data-design="scenen"] #passa #passaText{margin-top:auto}
+  html[data-design="scenen"] #passa .kort{min-height:100dvh}
+}
+@media (orientation:landscape) and (min-width:33em) and (max-height:30em){
+  html[data-design="scenen"] #spelblad{gap:.4rem}
+  html[data-design="scenen"] #spelblad :is(.svarsknapp,.insats,#nasta){min-height:46px}
+  html[data-design="scenen"] #passa #passaText{font-size:2rem}
+}
