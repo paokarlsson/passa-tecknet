@@ -93,12 +93,15 @@ import { TeckenScen } from '../motor/render3d.js';
 import { Mening, Personer as Pers } from '../motor/index.js';
 
 const $ = (id) => document.getElementById(id);
+const D = window.Design;
+if (D.pa) (await import('./scenen.js')).ovning(); // den nya designen bygger om sidan
 const lista = $('personlista');
 const MATT = 480; // figurens bild på kortet, i pixlar
 
 function personkort(info) {
   const li = document.createElement('li');
   li.className = 'kort personkort';
+  li.style.setProperty('--rad', D.farg(info.namn));
   const duk = document.createElement('canvas');
   duk.className = 'personfigur';
   duk.width = MATT; duk.height = MATT;
@@ -177,6 +180,7 @@ function beratta(recept, alfabet, { personer }) {
     const u = Pers.personISituation(namn, 'standard');
     scen.utseende(u);
     $('duk').style.background = u.bakgrund.farg;
+    if (D.pa) D.scen(D.farg(namn));
     visaVy(true);
     window.scrollTo(0, 0);
     visaMening(0);

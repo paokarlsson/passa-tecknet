@@ -25,7 +25,11 @@
     const stilla = () => root.PluggSkarm.minskadRorelse(root);
     const knappar = () => [...rutor.querySelectorAll('.ruta')];
     let tl = null, t = 0, vila = 0, forra = 0, bara = -1, fart = 1, ritar = false, markerad = -1;
-    const stor = root.Storskarm.skapa({ duk, rita: () => vack(), igen: () => (stilla() ? () => spela(bara) : null) });
+    // I den nya designen fyller duken hela scenen och är högre än den är bred (design.js). Närbilden på
+    // bokstäverna får mer luft över huvudet, men inte så mycket på låga skärmar att handen hamnar bakom knapparna.
+    const D = root.Design;
+    const hog = D && D.pa ? (val, b, h) => D.plats(val, b, h, val.sikte ? Math.min(100, h * 0.2) : 48, 34, 14) : null;
+    const stor = root.Storskarm.skapa({ duk, rita: () => vack(), igen: () => (stilla() ? () => spela(bara) : null), hog });
     const granser = () => (bara < 0 ? { fran: 0, till: tl.total } : M.klipp(tl, bara));
 
     function markera(i) {

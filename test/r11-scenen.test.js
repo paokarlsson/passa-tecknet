@@ -1,5 +1,5 @@
 'use strict';
-// R11: den nya designen Scenen bakom ?design=scenen: startskärmen, flikarna, spelet och Pluggkort. Utan den är appen som förut.
+// R11: den nya designen Scenen bakom ?design=scenen: startskärmen, flikarna, spelet, Pluggkort och övningarna. Utan den är appen som förut.
 // Samma mönster som i13-sidor.test.js: egen statisk server, axe-core och överhoppning när Playwright saknas.
 
 const { test, before, after } = require('node:test');
@@ -80,6 +80,9 @@ async function korAxe(sida, skarm) {
 }
 
 
+/** Bokstäver, Meningar, Samtal och Möt tecknarna, och vad som syns när sidan är klar. */
+const OVNINGAR = [['bokstaver.html', '#lasvy'], ['meningar.html', '#startvy'], ['samtal.html', '#samtalslista img'], ['personer.html', '.personkort .knapp']];
+
 const lagring = () => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; }, removeItem: (k) => { delete m[k]; } }; };
 
 test('R11: designen är av från början, slås på och av i adressen och följer med mellan sidorna', () => {
@@ -127,6 +130,12 @@ test('R11: utan strömbrytaren är startskärmen och Pluggkort som förut', asyn
   await sida.waitForSelector('.amnesrad .amneskan');
   assert.strictEqual(await sida.locator('.flikar, .amnesrad img').count(), 0);
   assert.match(await sida.textContent('#kan-raknare'), /^Du kan 0 av \d+ tecken$/);
+  for (const [fil, vanta] of OVNINGAR) {
+    await sida.goto(`${bas}/app/${fil}`);
+    await sida.waitForSelector(vanta.replace(' img', ' button'), { state: 'visible' });
+    assert.strictEqual(await sida.locator('.ovning, .blad, .pluggscen, .lageskort img').count(), 0, fil);
+    assert.strictEqual(await sida.getAttribute('.tillbakapil', 'href'), './', fil);
+  }
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
@@ -192,7 +201,7 @@ test('R11: Pluggkort med ämnesbilder, en fråga utan att rulla och svaret i bå
 test('R11: ingen vågrät rullning i 320 px', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida({ viewport: { width: 320, height: 568 } });
-  for (const [fil, vanta] of [['index.html', '#vinka'], ['plugg.html', '#borja:enabled']]) {
+  for (const [fil, vanta] of [['index.html', '#vinka'], ['plugg.html', '#borja:enabled'], ...OVNINGAR]) {
     await sida.goto(`${bas}/app/${fil}?design=scenen`);
     await sida.waitForSelector(vanta);
     assert.ok(await sida.evaluate(() => document.documentElement.scrollWidth <= innerWidth), fil);
@@ -303,4 +312,155 @@ test('R11: alla sorter ryms på en liten mobil, i liggande läge och med duken �
     assert.deepStrictEqual(sida.konsolfel, []);
     await sida.context().close();
   }));
+});
+
+/** Personen fyller scenen, bladet ryms på skärmen, och sidan har personens färg. */
+async function kollaOvning(sida, skarm, vem) {
+  await sida.evaluate(() => new Promise((k) => requestAnimationFrame(() => requestAnimationFrame(k))));
+  const m = await sida.evaluate(() => {
+    const r = (x) => document.querySelector(x).getBoundingClientRect();
+    const [duk, scen, blad] = [r('#lasvy .talar, #lasvy #duk'), r('#lasvy .scenyta'), r('#lasvy .blad')];
+    const c = getComputedStyle(document.body).backgroundColor.match(/\d+/g).map((x) => Number(x).toString(16).padStart(2, '0'));
+    return { b: innerWidth, h: innerHeight, sida: document.documentElement.scrollWidth, duk: duk.width, dukh: duk.height, scen: scen.width, botten: blad.bottom, farg: '#' + c.slice(0, 3).join('') };
+  });
+  assert.ok(m.sida <= m.b, `${skarm}: ingen vågrät rullning`);
+  assert.ok(m.botten <= m.h + 1, `${skarm}: ryms (${m.botten} av ${m.h})`);
+  assert.strictEqual(Math.round(m.duk), Math.round(m.scen), `${skarm}: duken fyller scenen`);
+  assert.ok(m.dukh > 200, `${skarm}: personen får plats (${m.dukh})`);
+  if (vem) assert.strictEqual(m.farg, Design.farg(vem), `${skarm}: personens färg`);
+}
+const vem = (sida) => sida.getAttribute('#duk', 'data-person');
+const oppna = async (sida, i) => { await sida.goto(`${bas}/app/${OVNINGAR[i][0]}?design=scenen`); await sida.waitForSelector(OVNINGAR[i][1], { state: 'visible' }); };
+
+test('R11: Bokstäver: alla bokstäver, ett ord, en fråga med svar och resultatet', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida({ reducedMotion: 'reduce' });
+  await oppna(sida, 0);
+  assert.strictEqual(await sida.getAttribute('.tillbakapil', 'href'), './plugg.html');
+  await kollaOvning(sida, 'alla bokstäver', await vem(sida));
+  await korAxe(sida, 'alla bokstäver');
+  await sida.fill('#ordet', 'Alva');
+  await sida.click('#visa');
+  assert.strictEqual(await sida.locator('.blad .ruta').count(), 4);
+  await sida.click('#trana-bokstaver');
+  await kollaOvning(sida, 'bokstavsfrågan', await vem(sida));
+  await korAxe(sida, 'bokstavsfrågan');
+  const facit = await sida.getAttribute('#duk', 'data-text');
+  await sida.locator('#alternativ button').filter({ hasNotText: facit }).first().click();
+  await kollaOvning(sida, 'bokstavens svar');
+  await korAxe(sida, 'bokstavens svar');
+  for (let i = 1; i < 10; i++) {
+    await sida.click('#nasta');
+    await sida.waitForTimeout(360); // spärren mot dubbeltryck
+    await sida.locator('#alternativ button').first().click();
+  }
+  await sida.click('#nasta');
+  assert.match(await sida.textContent('.sluttopp #slut-rubrik'), /av 10 rätt/);
+  assert.ok(await sida.isVisible('#slutvy .blad #igen'));
+  await korAxe(sida, 'bokstävernas resultat');
+  await sida.context().close();
+});
+
+test('R11: Meningar: förstasidan, frågan och svaret', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida({ reducedMotion: 'reduce' });
+  await oppna(sida, 1);
+  assert.ok(await sida.evaluate(() => document.querySelector('.pluggbild').decode().then(() => true, () => false)), 'bilden finns');
+  await korAxe(sida, 'Meningars förstasida');
+  await sida.click('#borja');
+  await kollaOvning(sida, 'meningen', await vem(sida));
+  await korAxe(sida, 'meningen');
+  while (!await sida.isVisible('#besked')) {
+    await sida.locator('#alternativ button:visible').first().click();
+    await sida.waitForTimeout(360);
+  }
+  await kollaOvning(sida, 'meningens svar', await vem(sida));
+  await korAxe(sida, 'meningens svar');
+  await sida.context().close();
+});
+
+test('R11: Samtal: affischerna, samtalet i den tecknandes färg, frågan och hela samtalet', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida({ reducedMotion: 'reduce' });
+  await oppna(sida, 2);
+  assert.strictEqual(await sida.getAttribute('.tillbakapil', 'href'), './#titta');
+  const saknas = await sida.evaluate(() => Promise.all([...document.images].map((b) => b.decode().then(() => '', () => b.src))).then((x) => x.filter(Boolean)));
+  assert.deepStrictEqual(saknas, [], 'varje samtal har en bild');
+  await korAxe(sida, 'samtalen');
+  await sida.click('[data-id="pa-taget"]');
+  await kollaOvning(sida, 'samtalet', 'Alma');
+  await korAxe(sida, 'samtalet');
+  await sida.click('#framat');
+  await sida.click('#framat');
+  assert.strictEqual(await sida.textContent('#vem'), 'Kofi');
+  await kollaOvning(sida, 'nästa person', 'Kofi');
+  await sida.click('#till-fragor');
+  await kollaOvning(sida, 'samtalets fråga');
+  for (let i = 0; i < 3; i++) {
+    await sida.waitForTimeout(360);
+    await sida.locator('#alternativ button').first().click();
+    if (!i) { await kollaOvning(sida, 'samtalets svar'); await korAxe(sida, 'samtalets svar'); }
+    await sida.click('#nasta');
+  }
+  assert.ok(await sida.isVisible('#manus'));
+  await korAxe(sida, 'hela samtalet');
+  await sida.click('#annat');
+  assert.strictEqual(await sida.locator('#samtalslista .lageskort img').count(), 3, 'bilderna finns kvar');
+  assert.strictEqual(await sida.evaluate(() => document.documentElement.style.getPropertyValue('--scen')), '#ffffff');
+  await sida.context().close();
+});
+
+test('R11: Möt tecknarna: kort i personernas färger, och personen som berättar', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida({ reducedMotion: 'reduce' });
+  await oppna(sida, 3);
+  const kort = await sida.evaluate(() => [...document.querySelectorAll('.personkort')].map((k) => [k.querySelector('h2').textContent, k.style.getPropertyValue('--rad')]));
+  assert.strictEqual(kort.length, 10);
+  for (const [namn, farg] of kort) assert.strictEqual(farg, Design.farg(namn), namn);
+  await korAxe(sida, 'korten');
+  await sida.locator('.personkort', { hasText: 'Mei' }).click({ position: { x: 300, y: 60 } }); // hela kortet går att trycka på
+  await kollaOvning(sida, 'Mei berättar', 'Mei');
+  await korAxe(sida, 'Mei berättar');
+  await sida.click('#nasta');
+  await kollaOvning(sida, 'svaret', 'Mei');
+  await sida.click('#avbryt');
+  assert.ok(await sida.isVisible('#personlista'));
+  await sida.context().close();
+});
+
+test('R11: övningarna ryms på en liten mobil och i liggande läge', async (t) => {
+  if (skal) return t.skip(skal);
+  await Promise.all([[320, 568], [844, 390]].map(async ([width, height]) => {
+    const sida = await nySida({ viewport: { width, height }, reducedMotion: 'reduce' });
+    await oppna(sida, 0);
+    await sida.click('#trana-ord');
+    await kollaOvning(sida, `ord ${width}`);
+    await sida.locator('#alternativ button').first().click();
+    await kollaOvning(sida, `ordets svar ${width}`);
+    await oppna(sida, 1);
+    await sida.click('#borja');
+    await kollaOvning(sida, `mening ${width}`);
+    await oppna(sida, 2);
+    await sida.locator('#samtalslista button').first().click();
+    await kollaOvning(sida, `samtal ${width}`);
+    await sida.click('#till-fragor');
+    await kollaOvning(sida, `fråga ${width}`);
+    await oppna(sida, 3);
+    await sida.locator('.personkort .knapp').first().click();
+    await kollaOvning(sida, `person ${width}`);
+    assert.deepStrictEqual(sida.konsolfel, []);
+    await sida.context().close();
+  }));
+});
+
+test('R11: textsidorna följer den nya designen och går att använda', async (t) => {
+  if (skal) return t.skip(skal);
+  const sida = await nySida();
+  for (const fil of ['om', 'tycktill', 'svarast', 'sjalvtest', 'klassrum', 'granska']) {
+    await sida.goto(`${bas}/app/${fil}.html?design=scenen`);
+    assert.match(await sida.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily), /Onest/, fil);
+    assert.strictEqual(await sida.locator('.emblem:visible').count(), 0, `${fil}: den gamla loggan syns inte`);
+    await korAxe(sida, fil);
+  }
+  await sida.context().close();
 });

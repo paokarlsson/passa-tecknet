@@ -1,4 +1,4 @@
-/* Den nya designen Scenen (steg 1 och 2), bakom en strömbrytare. Utan den ser appen ut som vanligt.
+/* Den nya designen Scenen, bakom en strömbrytare. Utan den ser appen ut som vanligt.
  *
  * ?design=scenen slår på och ?design=vanlig slår av. Valet sparas i mobilen, så att det följer med
  * mellan sidorna. Skriptet ligger i <head>, så att rätt utseende gäller från första bildrutan.

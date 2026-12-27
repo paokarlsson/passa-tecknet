@@ -27,9 +27,8 @@ Koden är ren HTML och JavaScript utan byggsteg. Spelet och pluggkorten ligger i
 ### Den nya designen (på gång)
 
 Öppna `/app/?design=scenen` för att se den nya designen Scenen och `?design=vanlig` för att gå tillbaka.
-Valet sparas i webbläsaren. Startskärmen, flikarna, Pluggkort, spelet och omröstningen är klara. Övriga sidor
-har bara de nya färgerna och typsnittet. Loggan Vinken (`ikoner/vinken.svg`) syns bara i den nya designen än så länge. Koden finns i `design.js` (strömbrytaren och färgerna), `scenen.css` och `scenen.js`.
-Ämnesbilderna i `app/scen/` ritas om med `node verktyg/rita-scen.mjs`.
+Valet sparas i webbläsaren. Alla sidor har designen utom Mätning (`matning.html`), som är ett internt verktyg. Loggan Vinken (`ikoner/vinken.svg`) syns bara i den nya designen än så länge. Koden finns i `design.js` (strömbrytaren och färgerna), `scenen.css` och `scenen.js`.
+Bilderna i `app/scen/` (ämnena, Pluggkort, Meningar och Samtal) ritas om med `node verktyg/rita-scen.mjs`.
 
 ## Sorter
 

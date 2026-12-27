@@ -1,5 +1,6 @@
 // Ritar bilderna till den nya designen (app/scen/*.webp): en person per ämne i Pluggkort som gör ett tecken
-// ur ämnet, och plugga.webp till toppen av sidan. Kör om när figurerna eller tecknen har ändrats:
+// ur ämnet, plugga.webp och meningar.webp till toppen av de sidorna och samtal-<id>.webp med de två som pratar.
+// Kör om när figurerna eller tecknen har ändrats:
 //   node verktyg/rita-scen.mjs
 import http from 'node:http';
 import fs from 'node:fs';
@@ -20,6 +21,8 @@ export const BILDER = {
   farger: ['Samir', 'blå'], djur: ['Olle', 'hund'], 'hemma-skola-jobb': ['Nora', 'bok'], 'resa-vader': ['Tage', 'cykel'],
   vardagsverb: ['Alma', 'äta'], beskrivande: ['Kofi', 'bra'],
 };
+/** samtal (data/samtal.json): tecknet var och en gör, i samma ordning som personerna. */
+export const SAMTAL = { 'pa-taget': ['hej', 'tåg'], fika: ['kaffe', 'tack'], vilse: ['var', 'hjälp'] };
 const TYPER = { '.js': 'text/javascript', '.json': 'application/json', '.html': 'text/html' };
 const server = http.createServer((q, r) => {
   const f = path.join(ROT, decodeURIComponent(new URL(q.url, 'http://x').pathname));
@@ -30,7 +33,7 @@ await new Promise((k) => server.listen(0, '127.0.0.1', k));
 const w = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const sida = await w.newPage();
 await sida.goto(`http://127.0.0.1:${server.address().port}/README.md`);
-const ut = await sida.evaluate(async (bilder) => {
+const ut = await sida.evaluate(async ([bilder, samtalen]) => {
   const { TeckenScen } = await import('/motor/render3d.js');
   const { Personer, Tecken } = await import('/motor/index.js');
   const recept = await (await fetch('/data/tecken.json')).json();
@@ -53,8 +56,24 @@ const ut = await sida.evaluate(async (bilder) => {
     rita(k.id, person, id, 240, 168, { zoom: 1.02, sikte: [0, 0.1, 0] });
   }
   rita('plugga', 'Mei', 'bok', 720, 720, { zoom: 1.05 });
+  rita('meningar', 'Kofi', 'teckenspråk', 720, 720, { zoom: 1.05 });
+  // Två personer bredvid varandra, lite vända mot varandra. Var och en ritas för sig och läggs in i samma bild.
+  const { samtal } = await (await fetch('/data/samtal.json')).json();
+  for (const s of samtal) {
+    if (!samtalen[s.id]) { saknas.push(s.id); continue; }
+    const c = document.createElement('canvas'); c.width = 560; c.height = 400;
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+    scen.storlek(800, 800, 1);
+    s.personer.forEach((person, i) => {
+      scen.utseende(Personer.personISituation(person, 'standard'));
+      const tl = Tecken.kompilera(recept[samtalen[s.id][i]], { figur: scen.L.figur });
+      scen.visa(tl, (tl.slagStart + tl.slagSlut) / 2, { zoom: 1.02, sikte: [0, 0.1, 0], vy: i ? 17 : -17, blinkLage: 0 });
+      x.drawImage(duk, i ? 208 : -12, 0, 400, 400);
+    });
+    ut['samtal-' + s.id] = c.toDataURL('image/webp', 0.86);
+  }
   return { ut, saknas };
-}, BILDER);
+}, [BILDER, SAMTAL]);
 fs.mkdirSync(path.join(ROT, 'app/scen'), { recursive: true });
 for (const [namn, url] of Object.entries(ut.ut)) fs.writeFileSync(path.join(ROT, 'app/scen', namn + '.webp'), Buffer.from(url.split(',')[1], 'base64'));
 console.log(Object.keys(ut.ut).length + ' bilder', ut.saknas.length ? 'utan bild: ' + ut.saknas.join(', ') : '');

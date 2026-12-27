@@ -144,6 +144,9 @@ const LANGSAMT = 0.5; // fart
 const LYSSNAR = 0.1;  // sekunder mellan bilderna av den som lyssnar, så att äldre mobiler hinner med
 const VRID = 17;      // grader: de står lite vända mot varandra
 
+const D = window.Design;
+if (D.pa) (await import('./scenen.js')).ovning(); // den nya designen bygger om sidan
+
 async function hamta(fil) {
   const r = await fetch('../data/' + fil);
   if (!r.ok) throw new Error(fil);
@@ -167,6 +170,8 @@ function starta(recept, alfabet, { samtal: alla }) {
   // --- Spelaren: en replik i taget, eller hela samtalet i följd ---
   let samtal = null, tider = [], nr = 0, t = 0, klocka = 0, foljd = false, fart = 1, ritar = false, forra = 0, lyssnarNast = 0;
   let vidSlut = () => {};
+  let farger = []; // den nya designen: varje person har sin färg, och scenen har den tecknandes
+  const matt = [[1, 1], [1, 1]]; // dukarnas bredd och höjd
   /** Den som lyssnar står i vila: slutet av en egen replik, med en egen klocka så att figuren blinkar. */
   const vila = (vem) => { const i = samtal.repliker.findIndex((r) => r.vem === vem); return tider[i]; };
 
@@ -183,7 +188,7 @@ function starta(recept, alfabet, { samtal: alla }) {
     if (ritaLyssnar) lyssnarNast = klocka + LYSSNAR;
     [0, 1].forEach((v) => {
       const val = { zoom: 0.96, vy: v ? VRID : -VRID, ...spegel };
-      if (v === vem) scener[v].visa(tl, stilla() ? Math.min(t, tl.total) : t, val);
+      if (v === vem) scener[v].visa(tl, stilla() ? Math.min(t, tl.total) : t, D.pa ? D.plats(val, ...matt[v], 60, 34, 14) : val);
       else if (ritaLyssnar) { const w = vila(v); scener[v].visa(w, w.total + (stilla() ? 0 : klocka), { ...val, zoom: 1.5, sikte: [0, 0.24, 0] }); }
     });
     if (fore < tl.total + PAUS && t >= tl.total + PAUS) {
@@ -207,6 +212,7 @@ function starta(recept, alfabet, { samtal: alla }) {
       d.setAttribute('aria-label', v === vem ? `${namn} tecknar` : `${namn} ser på`);
     });
     $('vem').textContent = samtal.personer[vem];
+    if (D.pa) D.scen(farger[vem]);
     [...$('prickar').children].forEach((p, j) => { p.className = j === i ? 'nu' : j < i ? 'sedd' : ''; });
     $('forra').disabled = i === 0;
     $('framat').disabled = i === samtal.repliker.length - 1;
@@ -215,8 +221,9 @@ function starta(recept, alfabet, { samtal: alla }) {
   document.addEventListener('visibilitychange', vack);
   const vakt = new ResizeObserver((lista) => {
     for (const e of lista) {
-      const w = Math.round(e.contentRect.width);
-      if (w > 0) scener[dukar.indexOf(e.target)].storlek(w, w);
+      const v = dukar.indexOf(e.target), w = Math.round(e.contentRect.width);
+      const h = D.pa ? Math.round(e.contentRect.height) : w; // i den nya designen fyller duken scenen
+      if (w > 0 && h > 0) { matt[v] = [w, h]; scener[v].storlek(w, h); }
     }
     lyssnarNast = 0; // en duk som byter storlek töms och måste ritas om
     vack();
@@ -256,10 +263,11 @@ function starta(recept, alfabet, { samtal: alla }) {
   let runda = null, sparrTill = 0, svarat = false;
   function oppna(s) {
     samtal = s;
+    farger = D.pa ? D.fyra(s.personer) : [];
     s.personer.forEach((namn, v) => {
       const u = Personer.personISituation(namn, 'standard');
       scener[v].utseende(u);
-      dukar[v].style.background = u.bakgrund.farg;
+      dukar[v].style.background = farger[v] || u.bakgrund.farg;
     });
     tider = s.repliker.map((r) => Mening.tidslinje(S.mening(r), { recept, alfabet, figur: scener[r.vem].L.figur }));
     runda = S.nyRunda(s);

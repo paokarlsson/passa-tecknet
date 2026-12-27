@@ -144,6 +144,8 @@ const HALL = 1.5;  // sekunder som en ensam bokstav hålls kvar
 const ANTAL_ORD = 6;
 const NARA = { zoom: 1.65, sikte: [-0.03, 0.17, 0.1] }; // så nära att fingrarna syns
 
+if (window.Design.pa) (await import('./scenen.js')).ovning(); // den nya designen bygger om sidan
+
 let alfabet = null;
 try {
   const r = await fetch('../data/handalfabet.json');
@@ -165,6 +167,7 @@ function starta() {
     scen.utseende(person);
     $('duk').dataset.person = person.id;
     $('duk').style.background = person.bakgrund.farg;
+    if (window.Design.pa) window.Design.scen(window.Design.farg(person.id));
   }
   const spelare = window.Meningsspelare.skapa({
     duk: $('duk'), scen, rutor: $('rutor'), hela: $('hela'), sakta: $('langsamt'), synlig: () => !$('lasvy').hidden, bild: NARA,

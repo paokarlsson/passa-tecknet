@@ -1,4 +1,4 @@
-/* Sidornas delar i den nya designen Scenen (steg 1 och 2): startskärmen, flikarna, spelet och Pluggkort.
+/* Sidornas delar i den nya designen Scenen: startskärmen, flikarna, spelet, Pluggkort och övningarna.
  * Laddas bara när Design.pa är sant (design.js). Sidornas egna element flyttas in på sina nya platser
  * med id och lyssnare kvar, så spelet och pluggläget fungerar likadant i båda utseendena.
  *
@@ -6,6 +6,7 @@
  *                    Fliken Titta finns på samma sida (#titta). Plugga leder till plugg.html. Bygger också om
  *                    spelets skärmar: frågan med scenen och ett blad, överlämningen och resultatet.
  * plugg()            bygger om Pluggkort: scenen överst med hur mycket man kan och startknappen, ämnena under.
+ * ovning()           bygger om Bokstäver, Meningar, Samtal och Möt tecknarna: personen på scenen och resten på bladet.
  */
 import { TeckenScen } from '../motor/render3d.js';
 import { Tecken, Personer } from '../motor/index.js';
@@ -186,4 +187,44 @@ export function plugg() {
       r.append(el('img', { src: `./scen/${r.dataset.amne}.webp`, alt: '', width: '240', height: '168', loading: 'lazy' }));
     }
   }).observe($('amneslista'), { childList: true });
+}
+
+/** Bokstäver, Meningar, Samtal och Möt tecknarna. Alla har #lasvy med en tecknare, och en väg tillbaka till sin flik. */
+export function ovning() {
+  const main = document.querySelector('main'), sida = main.id, vy = $('lasvy');
+  main.classList.add('ovning');
+  const titta = sida === 'samtal' || sida === 'personer';
+  const pil = main.querySelector('.tillbakapil');
+  pil.href = titta ? './#titta' : './plugg.html';
+  pil.setAttribute('aria-label', titta ? 'Tillbaka till Titta' : 'Tillbaka till Plugga');
+
+  // Scenen med personen och uppspelningens knappar, och ett blad med resten.
+  const figur = vy.querySelector('.lasram, .scen'), knappar = sida === 'samtal' ? null : vy.querySelector('.styr');
+  if (sida === 'samtal') figur.className = 'duo';
+  const blad = el('div', { class: 'blad lasblad' });
+  blad.append(...[...vy.children].filter((e) => ![figur, knappar].includes(e) && !e.matches('.korthuvud')));
+  vy.append(el('div', { class: 'scenyta' }, figur, ...(knappar ? [knappar] : [])), blad);
+
+  // Resultatet: hur det gick stort på scenen, och vad man missade på bladet.
+  const slut = $('slutvy');
+  if (slut && !vy.contains(slut)) {
+    const topp = el('div', { class: 'sluttopp' }, $('slut-rubrik'), $('slut-text'));
+    slut.append(topp, el('div', { class: 'blad' }, ...[...slut.children].filter((e) => e !== topp)));
+  }
+
+  if (sida === 'meningar') {
+    $('startvy').prepend(el('div', { class: 'pluggscen' }, el('img', { class: 'pluggbild', src: './scen/meningar.webp', alt: '', width: '720', height: '720' })));
+  }
+  if (sida === 'samtal') {
+    // Varje samtal får en bild på de två som pratar.
+    new MutationObserver(() => {
+      for (const k of $('samtalslista').querySelectorAll('.lageskort:not(:has(img))')) {
+        k.append(el('img', { src: `./scen/samtal-${k.dataset.id}.webp`, alt: '', width: '560', height: '400' }));
+      }
+    }).observe($('samtalslista'), { childList: true });
+  }
+  // Listorna är vita och Meningars förstasida korall. När någon tecknar gäller den personens färg.
+  const farg = () => { if (vy.hidden && (vy.contains(slut) || !slut || slut.hidden)) D.scen(sida === 'meningar' ? D.farg('Kofi') : '#ffffff'); };
+  for (const e of [vy, slut]) if (e) new MutationObserver(farg).observe(e, { attributeFilter: ['hidden'] });
+  farg();
 }
