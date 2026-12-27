@@ -2,8 +2,9 @@
 // S3: smällen har en egen skärm med namn, liv och facit, och bomben tickar bara medan en fråga väntar på svar.
 // Playwright-delen följer test/h2-spel.test.js och hoppar över där webbläsaren saknas.
 
-const { test, before, after } = require('node:test');
+const { test, before, after, afterEach } = require('node:test');
 const assert = require('node:assert');
+const { tryckGenast, genast, stangKvar } = require('./genast.js');
 const { valjSort } = require('./hjalp/sort.js');
 const http = require('node:http');
 const fs = require('node:fs');
@@ -45,6 +46,7 @@ before(async () => {
   bas = `http://127.0.0.1:${server.address().port}`;
 });
 
+afterEach(() => stangKvar(webblasare));
 after(async () => {
   if (webblasare) await webblasare.close();
   if (server) await new Promise((r) => server.close(r));
@@ -109,8 +111,9 @@ test('S3: smällen visar namnet, facit och allas liv, och den som förlorade bö
 test('S3: ett tryck i samma ögonblick som smällen hoppar inte förbi skärmen', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await starta();
+  await tryckGenast(sida, '#spelvy.smallt', 'nasta');
   await small(sida);
-  await sida.evaluate(() => document.getElementById('nasta').click());
+  assert.strictEqual(await genast(sida), 'spärrad');
   assert.ok(await sida.isVisible('#spelvy.smallt'));
   await nasta(sida);
   assert.ok(await sida.isVisible('#passa'));

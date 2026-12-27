@@ -1,8 +1,9 @@
 'use strict';
 // S1, S2, S8, S10: bomben som i Passa flaggan. Rätt svar skickar mobilen vidare, fel svar gör att man
 // behåller den, bomben tickar hela rundan och sist kvar vinner. Fler fall finns i spel.test.js och s3-small.test.js.
-const { test, before, after } = require('node:test');
+const { test, before, after, afterEach } = require('node:test');
 const assert = require('node:assert');
+const { tryckGenast, genast, stangKvar } = require('./genast.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -44,6 +45,7 @@ before(async () => {
   bas = `http://127.0.0.1:${server.address().port}`;
 });
 
+afterEach(() => stangKvar(webblasare));
 after(async () => {
   if (webblasare) await webblasare.close();
   if (server) await new Promise((r) => server.close(r));
@@ -185,9 +187,10 @@ test('S1: efter ett rätt svar står det vad det var och vem som ska ha mobilen,
   const sida = await starta();
   const forst = await haller(sida);
   const ord = await sida.evaluate(() => document.querySelector(`#svar button[data-id="${window.__spel.fraga.tecken}"]`).textContent);
+  await tryckGenast(sida, '#passa:not([hidden])', 'redo');
   await svaraRatt(sida);
-  await sida.evaluate(() => document.getElementById('redo').click());
-  assert.ok(await sida.isVisible('#passa'), 'knappen är spärrad i en halv sekund');
+  assert.strictEqual(await genast(sida), 'spärrad', 'knappen är spärrad i en halv sekund');
+  assert.ok(await sida.isVisible('#passa'), 'ett tryck direkt efter svaret hoppar inte förbi');
   assert.strictEqual(await sida.textContent('#smallText'), `Rätt! Det var «${ord}».`);
   assert.strictEqual(await sida.textContent('#passaText'), `Skicka till ${forst === 'Ada' ? 'Bo' : 'Ada'}`);
   await sida.click('#redo:not([aria-disabled])');

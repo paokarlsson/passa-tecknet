@@ -1,7 +1,8 @@
 'use strict';
 // I6: Hemlig omröstning, det lugna läget som i Passa flaggan. Motorn (app/omrostning.js) och skärmarna.
-const { test, before, after } = require('node:test');
+const { test, before, after, afterEach } = require('node:test');
 const assert = require('node:assert');
+const { tryckGenast, genast, stangKvar } = require('./genast.js');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -148,6 +149,7 @@ before(async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   bas = `http://127.0.0.1:${server.address().port}`;
 });
+afterEach(() => stangKvar(webblasare));
 after(async () => {
   if (webblasare) await webblasare.close();
   if (server) await new Promise((r) => server.close(r));
@@ -213,14 +215,15 @@ test('I6: en hel fråga: svaren är hemliga tills alla har svarat, och poängen 
   const id = await facit(sida);
   const ord = (await sida.textContent(`#svar [data-id="${id}"]`)).trim();
   await sida.click(`#svar [data-id="${id}"]`);
+  await tryckGenast(sida, '#passa:not([hidden])', 'redo');
   await sida.click('.insats[data-insats="3"]');
   const andra = await vem(sida);
   assert.notStrictEqual(andra, forst);
   assert.strictEqual(await sida.textContent('#passaText'), `Ge mobilen till ${andra}`);
   assert.match(await sida.textContent('#passa-titta'), /^1 av 2 har svarat/);
   assert.ok(!(await sida.textContent('#passa')).includes(`«${ord}»`), 'svaret syns inte för nästa');
-  await sida.evaluate(() => document.getElementById('redo').click());
-  assert.ok(await sida.isVisible('#passa'), 'knappen är spärrad en halv sekund efter låset');
+  assert.strictEqual(await genast(sida), 'spärrad', 'knappen är spärrad en halv sekund efter låset');
+  assert.ok(await sida.isVisible('#passa'), 'ett tryck direkt efter låset hoppar inte förbi');
   await taMobilen(sida);
   assert.strictEqual(await facit(sida), id, 'samma fråga');
   assert.strictEqual(await sida.textContent('#personnamn'), tecknare, 'samma tecknare');
