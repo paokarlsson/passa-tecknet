@@ -53,6 +53,13 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
 .stang-ruta svg{width:22px;height:22px}
 #installningar input[type=checkbox]{width:1.5rem;height:1.5rem;margin:0}
 #installningar label{font-weight:700}
+#nollstall-del{margin-top:var(--s-4);padding-top:var(--s-4);border-top:2px solid var(--yta-2)}
+#nollstall-del h3{margin:0 0 var(--s-2);font-size:var(--t-2)}
+#nollstall-del .sekundar{width:100%;background:var(--yta-2);border:0}
+#nollstall-del [hidden]{display:none}
+#nollstall-sakert{margin:0}
+#nollstall-del .knapprad{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr));gap:var(--s-2);margin:var(--s-3) 0 0}
+#nollstall-status:empty{display:none}
 #installningar label[for=fartreglage]{display:block;margin-top:var(--s-3)}
 #fartreglage{display:block;width:100%;min-height:44px;margin:0}
 #fart-hint{margin:0}
@@ -283,6 +290,20 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
     <label for="fartreglage">Fart <output id="fart-varde" for="fartreglage">100 %</output></label>
     <input type="range" id="fartreglage" min="0.5" max="1.5" step="0.25" value="1" aria-describedby="fart-hint">
     <p class="hint" id="fart-hint">Lägre fart visar tecknen långsammare.</p>
+    <!-- Nollställ (app/nollstall.js) frågar alltid en gång till, för det går inte att ångra. -->
+    <section id="nollstall-del" aria-labelledby="nollstall-rubrik">
+      <h3 id="nollstall-rubrik">Börja om från noll</h3>
+      <button type="button" class="sekundar" id="nollstall">Nollställ det jag kan</button>
+      <div id="nollstall-fraga" role="group" aria-labelledby="nollstall-sakert" hidden>
+        <p id="nollstall-sakert" tabindex="-1"><b>Vill du nollställa?</b> Dina kort, bokstäver, meningar och samtal, Självtest och statistiken börjar om från noll. Det går inte att ångra.</p>
+        <p class="hint">Spelarnas namn, en pausad match, dina inställningar och det du har skrivit blir kvar.</p>
+        <div class="knapprad">
+          <button type="button" class="knapp ja" id="nollstall-ja">Ja, nollställ</button>
+          <button type="button" class="sekundar" id="nollstall-nej">Avbryt</button>
+        </div>
+      </div>
+      <p class="hint" id="nollstall-status" role="status"></p>
+    </section>
   </dialog>
   <!-- F4: alla tecken i varje ämne, med utkastmärke och länk till lexikonet. -->
   <dialog id="alla-tecken" class="plugg-ruta" aria-labelledby="alla-tecken-rubrik">
@@ -331,6 +352,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 <script src="./laddning.js"></script>
 <script src="./ikoner.js"></script>
 <script src="./installningar.js"></script>
+<script src="./nollstall.js"></script>
 <script src="./kort.js"></script>
 <script src="./statistik.js"></script>
 <script src="./larlogg.js"></script>
@@ -841,6 +863,19 @@ plugg(); // scenen, bladet och flikarna, innan ämnena visas
     const valdaTecken = () => sparat.smart ? smartaTecken() : P.lattaForst(tecken).filter((t) => (valda.has(t.kategori) || pass.extra.has(t.id)) && pl.laddad(t.kategori));
     const allaKort = (nu) => P.kortForTecken(valdaTecken(), sparat.lador, nu, missade);
     const paTurNu = (nu) => P.omgang(allaKort(nu), nu, aktiva(), Infinity);
+
+    // Nollställ: frågan visas först, och stängs rutan är svaret nej.
+    const fragaNollstall = (visas) => { $('nollstall-fraga').hidden = !visas; $('nollstall').hidden = visas; };
+    $('nollstall').addEventListener('click', () => { $('nollstall-status').textContent = ''; fragaNollstall(true); $('nollstall-sakert').focus(); $('nollstall-del').scrollIntoView({ block: 'end' }); });
+    $('nollstall-nej').addEventListener('click', () => { fragaNollstall(false); $('nollstall').focus(); });
+    $('nollstall-ja').addEventListener('click', () => {
+      const gick = window.Nollstall.nollstall();
+      if (gick) { sparat.lador = []; missade = []; pass = P.nyttPass(); visa(); }
+      fragaNollstall(false);
+      $('nollstall-status').textContent = gick ? 'Klart. Nu börjar du om från noll.' : 'Det gick inte att nollställa i den här webbläsaren.';
+      $('nollstall').focus();
+    });
+    $('installningar').addEventListener('close', () => { fragaNollstall(false); $('nollstall-status').textContent = ''; });
 
     function visaVy(id) {
       for (const v of ['startvy', 'kortvy', 'pausruta']) $(v).hidden = v !== id;

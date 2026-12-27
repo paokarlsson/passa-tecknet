@@ -24,6 +24,13 @@ Motorn (`motor/`) och tecknen (`data/`) är låsta av ett facit: se [Motorfacit]
 Koden är ren HTML och JavaScript utan byggsteg. Spelet och pluggkorten ligger i `app/`
 (`index.html`, `spel.js`, `plugg.html`, `plugg.js`, `design.css`).
 
+### Installera och helskärm
+
+Sajten är en installerbar webbapp (`app/manifest.webmanifest` och `app/sw.js`). Installerad öppnas den i helskärm, och på iPhone utan
+webbläsarens fält. `app/helskarm.js` sköter knappen för helskärm och raden Installera appen på startskärmen. Alla sidor går ut till
+skärmens kanter; avståndet till klockan och strecket längst ner finns som `--topp` och `--botten` i `design.css`.
+Skärmbilderna i telefonens installationsruta ritas om med `node verktyg/skarmbilder.mjs`.
+
 ### Designen
 
 Utseendet heter Scenen: den som tecknar fyller skärmen mot en ren färg, och valen ligger på ett vitt blad nederst.
@@ -136,7 +143,8 @@ tecken ogranskade utkast.
 
 Inga konton och ingen server. Spelet skickar ingenting från mobilen: namnen och topplistan
 sparas bara i den här mobilen. En pågående match sparas i mobilens lagring (localStorage,
-nyckeln `passa-tecknet-match`) så att den kan fortsättas, och raderas när matchen är slut. Inga cookies, ingen analys och inga typsnitt eller skript från andra domäner.
+nyckeln `passa-tecknet-match`) så att den kan fortsättas, och raderas när matchen är slut. Det man har lärt sig går att
+nollställa i Pluggkorts inställningar (`app/nollstall.js`). Inga cookies, ingen analys och inga typsnitt eller skript från andra domäner.
 Allt hämtas med relativa sökvägar från samma sajt. Det kontrolleras av
 `test/integritet.test.js`. Appen har samma text under Om din data på startskärmen.
 

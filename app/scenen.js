@@ -170,7 +170,7 @@ export function plugg() {
   // Den långa förklaringen flyttar till inställningarna.
   const hjalp = el('p', { class: 'hint' }, $('ingress').textContent);
   $('ingress').remove();
-  $('installningar').append(el('h3', {}, 'Så funkar Pluggkort'), hjalp);
+  $('nollstall-del').before(el('h3', {}, 'Så funkar Pluggkort'), hjalp);
   main.append(flikar('plugga'));
 
   // Frågan och svaren ligger på ett blad under scenen.

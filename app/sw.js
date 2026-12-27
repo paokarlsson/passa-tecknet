@@ -32,6 +32,7 @@ const FILER = [
   './paminnelse.js',
   './ljud.js',
   './installningar.js',
+  './nollstall.js',
   './ritpaus.js',
   './laddning.js',
   './storskarm.js',
