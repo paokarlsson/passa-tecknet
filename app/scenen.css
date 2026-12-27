@@ -250,7 +250,8 @@ html[data-design="scenen"] #poang .bombrad{padding:0 .625rem}
 html[data-design="scenen"] #poang .pausknapp{width:44px;height:44px}
 html[data-design="scenen"] #poang .rad{margin:0;padding:0 .25rem;pointer-events:none}
 html[data-design="scenen"] #poang .fragetext{color:#17130a;font-weight:650}
-html[data-design="scenen"] #spelscen{flex:1 1 17rem;min-height:17rem}
+/* clip: kortet är lika brett som skärmen, så skakningen vid fel svar (skaka) skulle annars göra att sidan rullar i sidled. */
+html[data-design="scenen"] #spelscen{flex:1 1 17rem;min-height:17rem;overflow-x:clip}
 html[data-design="scenen"] #spelvy #tecknarkort#tecknarkort{position:absolute;inset:-3rem 0 0;width:auto!important;margin:0;padding:0;border:0;border-radius:0;background:none}
 /* !important: flera äldre regler ger duken en egen bredd på låga skärmar, i Udda fågeln och efter smällen. */
 html[data-design="scenen"] #spelvy #duk#duk{position:absolute;inset:0;width:100%!important;height:100%;min-width:0;max-width:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;background:transparent}

@@ -236,7 +236,18 @@ test('S1, U23: med 200 % text ryms facit, överlämningen och frikortet på bred
   try {
     for (const bredd of [390, 320]) {
       const sida = await starta({ bredd, wl });
+      // Skakningen vid fel svar flyttar kortet 6 px åt sidan. Sidan ska inte gå att rulla i sidled medan den pågår.
+      assert.deepStrictEqual(await sida.evaluate(() => {
+        const k = document.getElementById('tecknarkort');
+        k.classList.add('skak');
+        const a = k.getAnimations().find((x) => x.animationName === 'skak');
+        a.pause();
+        const bredder = [0, 140, 280].map((ms) => { a.currentTime = ms; return document.documentElement.scrollWidth; });
+        k.classList.remove('skak');
+        return bredder;
+      }), [bredd, bredd, bredd], `skakningen ${bredd}`);
       await svaraFel(sida);
+      await sida.waitForSelector('#tecknarkort:not(.skak)');
       assert.deepStrictEqual(await sida.evaluate(() => [...document.querySelectorAll('#spelvy *')].filter((e) => e.offsetParent && !e.closest('.dold,.sr') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.id || e.className)), [], `facit ${bredd}`);
       await sida.waitForFunction(() => window.__spel.fraga.svarat === null, null, { timeout: 8000 });
       await svaraRatt(sida);
