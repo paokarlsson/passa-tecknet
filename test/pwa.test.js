@@ -64,7 +64,9 @@ test('manifestet är giltigt och ikonerna finns', () => {
   const m = JSON.parse(fs.readFileSync(path.join(APP, 'manifest.webmanifest'), 'utf8'));
   assert.ok(m.name);
   assert.ok(m.start_url);
-  assert.strictEqual(m.display, 'standalone');
+  // Helskärm, och för telefoner som inte kan det en app utan webbläsarens fält.
+  assert.strictEqual(m.display, 'fullscreen');
+  assert.deepStrictEqual(m.display_override, ['fullscreen', 'standalone']);
   assert.ok(m.icons.length >= 2);
   for (const i of m.icons) {
     const fil = path.resolve(APP, i.src);
@@ -73,7 +75,16 @@ test('manifestet är giltigt och ikonerna finns', () => {
     if (i.type === 'image/png') continue; // PNG-storlekarna kontrolleras i ikoner.test.js
     assert.match(fs.readFileSync(fil, 'utf8'), /<svg[\s\S]*viewBox="0 0 512 512"/);
   }
-  assert.ok(m.icons.some((i) => i.purpose === 'maskable'));
+  for (const s of ['192x192', '512x512']) {
+    const i = m.icons.find((x) => x.purpose === 'maskable' && x.type === 'image/png' && x.sizes === s);
+    assert.ok(i, `maskable PNG ${s} saknas`);
+    const png = fs.readFileSync(path.resolve(APP, i.src));
+    assert.strictEqual(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, s);
+  }
+  // Skärmbilderna i telefonens ruta för att installera, en stående och en liggande sort.
+  for (const b of m.screenshots) assert.ok(fs.existsSync(path.resolve(APP, b.src)), `skärmbild saknas: ${b.src}`);
+  assert.deepStrictEqual([...new Set(m.screenshots.map((b) => b.form_factor))].sort(), ['narrow', 'wide']);
+  for (const g of m.shortcuts) assert.ok(precache.has(path.resolve(APP, g.url.split('#')[0]) === APP ? path.join(APP, 'index.html') : path.resolve(APP, g.url.split('#')[0])), g.url);
   // R9: färgen är loggans gula, och PNG finns i 192 och 512 px.
   assert.strictEqual(m.theme_color, '#ffc21a');
   assert.strictEqual(m.background_color, '#ffc21a');
@@ -95,6 +106,7 @@ test('bygget stämplar GITHUB_SHA som VERSION i sw.js', () => {
     const sw = fs.readFileSync(path.join(ut, 'sw.js'), 'utf8');
     assert.ok(sw.includes("const VERSION = 'abcdef1';"));
     assert.ok(fs.existsSync(path.join(ut, 'manifest.webmanifest')));
+    assert.ok(fs.existsSync(path.join(ut, 'skarmbilder/start.webp')));
     assert.ok(fs.readFileSync(path.join(ut, 'om.html'), 'utf8').includes('<span id="version">abcdef1</span>'));
     // Källfilen ska vara orörd.
     assert.ok(fs.readFileSync(path.join(APP, 'sw.js'), 'utf8').includes("const VERSION = 'utv';"));

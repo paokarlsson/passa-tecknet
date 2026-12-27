@@ -8,7 +8,10 @@
   --korallrod:#ff8571;
   --bla:#74bfff;
   --gron:#8ee0b4;
-  --flikhojd:calc(5.5rem + env(safe-area-inset-bottom,0px));
+  /* Utan webbläsarens fält går sidan in under klockan och strecket längst ner. Annars är de här noll. */
+  --topp:env(safe-area-inset-top,0px);
+  --botten:env(safe-area-inset-bottom,0px);
+  --flikhojd:calc(5.5rem + var(--botten));
   --yta:#ffffff;
   --yta-2:#eceae4;
   --kort:#f4f3ef;
@@ -61,9 +64,13 @@
 *{box-sizing:border-box}
 body{font:1.0625rem/1.5 var(--typsnitt);margin:0;background:var(--yta);color:var(--text);overflow-wrap:anywhere}
 button,input,select{max-width:100%}
-main{position:relative;max-width:26.25rem;margin:0 auto;padding:var(--s-4) var(--s-4) var(--s-5)}
+main{position:relative;max-width:26.25rem;margin:0 auto;padding:calc(var(--s-4) + var(--topp)) var(--s-4) var(--s-5)}
+/* Skärmens hål och rundade hörn när mobilen ligger ner. */
+body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+/* Installerad på iPhone ligger klockan, i vitt, ovanpå sidan. Den får en svart rand att synas mot. Annars finns ingen klocka. */
+@media (display-mode:standalone){body::before{content:"";position:fixed;z-index:30;top:0;left:0;right:0;height:var(--topp);background:#17130a;pointer-events:none}}
 h1{font-size:var(--t-4);line-height:1.15;margin:0 0 var(--s-2)}
-footer{max-width:26.25rem;margin:0 auto;padding:var(--s-2) var(--s-4) var(--s-5);color:var(--text-2)}
+footer{max-width:26.25rem;margin:0 auto;padding:var(--s-2) var(--s-4) calc(var(--s-5) + var(--botten));color:var(--text-2)}
 footer p{margin:var(--s-2) 0}
 footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1) var(--s-3)}
 #laddfel{padding:var(--s-4);background:var(--fel-ljus);border-radius:var(--rund);text-align:center}
@@ -78,7 +85,7 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .sekundar:disabled{opacity:.45;cursor:default}
 /* Tillbakapilen uppe i vänstra hörnet av main. Används med .knapp på spelets
    förberedelser och på Pluggkort. */
-.tillbakapil{position:absolute;top:var(--s-4);left:var(--s-4);z-index:1;width:48px;height:48px;padding:0;border-radius:var(--radie-rund);text-decoration:none}
+.tillbakapil{position:absolute;top:calc(var(--s-4) + var(--topp));left:var(--s-4);z-index:1;width:48px;height:48px;padding:0;border-radius:var(--radie-rund);text-decoration:none}
 .tillbakapil svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 /* R5 (sprint 70): spökknapp, genomskinlig med svart kant och utan skugga. Den trycks inte ner. */
 .knapp-spoke{background:transparent;border:var(--linje);box-shadow:none;color:var(--text)}
@@ -142,7 +149,7 @@ a{color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 #slutSkal{font-weight:700}
 #slutSkal[hidden],#kvallen[hidden]{display:none}
 /* U14: Revansch och Nya spelare ligger kvar i nederkanten, så att båda syns direkt. */
-.slutknappar{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:var(--s-3) calc(-1 * var(--s-4)) 0;padding:var(--s-2) var(--s-4) var(--s-3);background:var(--yta);border-top:var(--linje)}
+.slutknappar{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);margin:var(--s-3) calc(-1 * var(--s-4)) 0;padding:var(--s-2) var(--s-4) calc(var(--s-3) + var(--botten));background:var(--yta);border-top:var(--linje)}
 html:has(#slut:not([hidden])){scroll-padding-bottom:6rem}
 @media (max-height:480px){.slutknappar{position:static}html:has(#slut:not([hidden])){scroll-padding-bottom:0}}
 .slutknappar .knapp{width:100%;min-height:48px;margin:0}
@@ -306,11 +313,11 @@ canvas:has(+#oppna-stor){cursor:zoom-in}
 #storskarm #storskarm-duk{flex:1 1 0;min-height:0;position:relative}
 #storskarm #storskarm-duk canvas{position:absolute;inset:0;width:100%;height:100%;min-width:0;aspect-ratio:auto;margin:0;border:0;border-radius:0;cursor:grab;touch-action:none}
 #storskarm #storskarm-duk canvas:active{cursor:grabbing}
-#storskarm-text{position:absolute;z-index:2;top:calc(var(--s-3) + env(safe-area-inset-top,0px));left:var(--s-3);margin:0;padding:var(--s-1) var(--s-2);border-radius:var(--rund-liten);background:#ffffff;font-weight:700}
+#storskarm-text{position:absolute;z-index:2;top:calc(var(--s-3) + var(--topp));left:var(--s-3);margin:0;padding:var(--s-1) var(--s-2);border-radius:var(--rund-liten);background:#ffffff;font-weight:700}
 #storskarm-text[hidden],#storskarm-igen[hidden]{display:none}
-#storskarm-stang{z-index:2;position:absolute;top:calc(var(--s-3) + env(safe-area-inset-top,0px));right:var(--s-3);width:52px;height:52px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--black);background:#ffffff;color:var(--black);--kontur:var(--black);cursor:pointer}
+#storskarm-stang{z-index:2;position:absolute;top:calc(var(--s-3) + var(--topp));right:var(--s-3);width:52px;height:52px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--black);background:#ffffff;color:var(--black);--kontur:var(--black);cursor:pointer}
 #storskarm-stang svg{width:26px;height:26px}
-#storskarm-rad{flex:0 0 auto;display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-3) calc(var(--s-2) + env(safe-area-inset-bottom,0px))}
+#storskarm-rad{flex:0 0 auto;display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-3) calc(var(--s-2) + var(--botten))}
 #storskarm-rad label{flex:0 0 auto;font-weight:700}
 #snurra{flex:1 1 auto;min-width:0;min-height:44px;margin:0}
 #storskarm-igen{flex:0 0 auto}

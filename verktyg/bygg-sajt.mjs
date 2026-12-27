@@ -60,6 +60,8 @@ export function bygg(UT, sha) {
   // R11: typsnittet (woff2 och OFL-licensen) följer med till sajtens rot.
   if (existsSync(join(APP, 'typsnitt'))) cpSync(join(APP, 'typsnitt'), join(UT, 'typsnitt'), { recursive: true });
 
+  // Skärmbilderna som manifestet visar vid installation.
+  if (existsSync(join(APP, 'skarmbilder'))) cpSync(join(APP, 'skarmbilder'), join(UT, 'skarmbilder'), { recursive: true });
   // R11: bilderna på scenerna och ämnena.
   if (existsSync(join(APP, 'scen'))) cpSync(join(APP, 'scen'), join(UT, 'scen'), { recursive: true });
 

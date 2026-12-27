@@ -2,7 +2,11 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Passa tecknet">
 <title>Passa tecknet</title>
 <meta name="description" content="Sällskapsspel i svenskt teckenspråk (STS), inte TAKK. Tecknen är inte granskade än. Ersätter inte kurs eller döva lärare.">
 <meta name="theme-color" content="#ffffff">
@@ -10,6 +14,7 @@
 <link rel="icon" href="ikoner/vinken.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikoner/vinken-180.png">
 <script src="./design.js"></script>
+<script src="./helskarm.js"></script>
 <link rel="stylesheet" href="design.css">
 <style>
 #spelinstallning > .ingress{text-align:center;margin-top:var(--s-2)}
@@ -29,7 +34,7 @@ body[data-skarm="passa"] #passa .avatar{width:min(9rem,40vw);height:min(9rem,40v
 #namnlista .spelarniva{display:flex;align-items:center;gap:var(--s-1);flex:0 0 auto}
 #namnlista li::before{content:counter(spelare) ".";min-width:1.6em;font-weight:700;color:var(--accent);text-align:right}
 /* U3: Starta ligger kvar i nederkanten, så att den alltid är nära. På låga skärmar ligger den sist i sidan. */
-#starta-fot{position:sticky;bottom:0;z-index:3;margin:var(--s-3) calc(-1 * var(--s-4)) 0;padding:var(--s-2) var(--s-4) var(--s-3);background:var(--yta);border-top:var(--linje)}
+#starta-fot{position:sticky;bottom:0;z-index:3;margin:var(--s-3) calc(-1 * var(--s-4)) 0;padding:var(--s-2) var(--s-4) calc(var(--s-3) + var(--botten));background:var(--yta);border-top:var(--linje)}
 html:has(#spelinstallning:not([hidden])){scroll-padding-bottom:6rem}
 @media (max-height:480px){#starta-fot{position:static}html:has(#spelinstallning:not([hidden])){scroll-padding-bottom:0}}
 /* Duken är kvadratisk men krymper på låga skärmar, så att svaren och Nästa ryms utan scroll. */
@@ -351,6 +356,10 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
     <!-- K-0115: startskärmen visar bara korten. Spelarformuläret ligger i #spelinstallning och visas efter tryck på Passa tecknet. -->
     <div id="startkort">
     <!-- R11: scenen med personen som vinkar och flikarna läggs till av scenen.js. -->
+    <!-- Flyttas upp i scenens nedre hörn av scenen.js, som visar den där webbläsaren kan helskärm. -->
+    <button id="helskarm" class="helskarm" type="button" aria-label="Helskärm" hidden>
+      <svg class="pil" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ut" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="in" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+    </button>
     <div class="blad" id="blad-spela">
       <h2>Hej!</h2>
       <p>Lär dig svenskt teckenspråk med kompisar runt bordet, eller själv.</p>
@@ -369,6 +378,12 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
         <span class="lagenamn">Hemlig omröstning</span>
         <span class="lagetext" id="lage-rost-text">Lugnare, utan bomb</span>
         <svg class="pil" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <!-- Visas bara där appen går att installera och inte redan är det (helskarm.js och scenen.js). -->
+      <button id="installera" class="bladrad" type="button" aria-describedby="installera-text" hidden>
+        <span class="lagenamn">Installera appen</span>
+        <span class="lagetext" id="installera-text">Hela skärmen, även utan nät</span>
+        <svg class="pil" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
       </button>
     </div>
     <!-- I13: titta på ett samtal, och K8: tecknarna presenterar sig själva på teckenspråk. -->
@@ -635,6 +650,16 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
   <button type="button" class="stor" id="ersatt-fortsatt">Fortsätt den</button>
   <button type="button" class="sekundar" id="ersatt-ny">Starta ny match</button>
   <button type="button" class="lanklik" id="ersatt-avbryt">Avbryt</button>
+</dialog>
+<dialog id="installeraDialog" class="spelruta" aria-labelledby="installera-rubrik">
+  <h2 id="installera-rubrik">Lägg appen på hemskärmen</h2>
+  <ol class="installeraSteg">
+    <li>Tryck på <b>Dela</b> <svg class="delaikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H5.5v10.5h13V10H16"/></svg>. Syns den inte, tryck först på de tre prickarna.</li>
+    <li>Välj <b>Lägg till på hemskärmen</b>. Den kan ligga en bit ner i listan.</li>
+    <li>Tryck på <b>Lägg till</b> och öppna appen från hemskärmen.</li>
+  </ol>
+  <p class="hint">Det du har övat på i webbläsaren följer inte med till appen.</p>
+  <button type="button" class="stor" id="installera-stang">Jag förstår</button>
 </dialog>
 <div id="blixt" class="blixt" aria-hidden="true" hidden></div>
 <!-- U7: bombens puls i skärmens kant (design.css). Bomben finns också som text i båda vyerna. -->

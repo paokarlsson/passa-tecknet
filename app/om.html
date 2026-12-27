@@ -2,13 +2,19 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Passa tecknet">
 <title>Om Passa tecknet – tillgänglighetsredogörelse</title>
 <meta name="description" content="Om Passa tecknet, ett sällskapsspel för svenskt teckenspråk (STS), och sajtens tillgänglighetsredogörelse.">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikoner/vinken.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikoner/vinken-180.png">
 <script src="./design.js"></script>
+<script src="./helskarm.js"></script>
 <link rel="stylesheet" href="design.css">
 <style>
 #om section{margin-top:var(--s-4)}
@@ -32,6 +38,18 @@
     <p>Passa tecknet är ett sällskapsspel för en mobil och ett helt sällskap, där man lär sig grunderna i svenskt teckenspråk (STS). Allt i spelet är svenskt teckenspråk, inte TAKK eller tecken som stöd.</p>
     <p>Spelet är en installerbar webbapp. Det har inga konton och ingen server, och det fungerar offline. Det du sparar stannar i din webbläsare.</p>
     <p>Tecknen ritas av en egen 3D-motor ur korta recept. Recepten bygger på Svenskt teckenspråkslexikon från Stockholms universitet. Alla tecken är utkast tills döva granskare har godkänt dem. Spelet ersätter inte en kurs eller döva lärare.</p>
+  </section>
+
+  <section id="installera-appen" aria-labelledby="installera-rubrik">
+    <h2 id="installera-rubrik">Installera appen</h2>
+    <p>Lägg Passa tecknet på hemskärmen, så öppnas den som en vanlig app, utan webbläsarens fält och även utan nät.</p>
+    <ul>
+      <li><strong>iPhone och iPad:</strong> tryck på Dela och välj Lägg till på hemskärmen. Syns inte Dela, tryck först på de tre prickarna.</li>
+      <li><strong>Android:</strong> tryck på Installera appen på startskärmen. Syns den inte, öppna webbläsarens meny och välj Installera app eller Lägg till på startskärmen.</li>
+      <li><strong>Dator:</strong> i Chrome och Edge finns en ikon för att installera i adressfältet.</li>
+    </ul>
+    <p>I många webbläsare finns också en knapp för helskärm nere till höger om personen på startskärmen. Den finns inte i Safari på iPhone.</p>
+    <p>På iPhone och iPad följer det du har sparat i webbläsaren inte med till appen.</p>
   </section>
 
   <!-- L7: vad appen övar, och vad den inte övar. -->
@@ -71,6 +89,7 @@
       <li>hur många gånger varje tecken har blivit rätt och fel, och de senaste tecknen som missades</li>
       <li>de senaste 2 000 svaren med tid, sort och valt svar, men inte vem som svarade</li>
       <li>resultatet av Självtest</li>
+      <li>att du har valt helskärm, tills du stänger fliken</li>
       <li>hur många matcher var och en har vunnit i dag</li>
       <li>Pluggkortens lådor</li>
       <li>det du skriver i Tecknet ser fel ut, i Tyck till och på granskningssidan</li>

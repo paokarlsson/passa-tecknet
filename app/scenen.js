@@ -36,6 +36,32 @@ function flikar(vald) {
   return nav;
 }
 
+/** Knappen i scenens nedre hörn. Den finns bara i webbläsare som kan visa sidan i helskärm. */
+function helskarmsknapp() {
+  const H = window.Helskarm, knapp = $('helskarm');
+  const visa = () => {
+    const text = H.pa() ? 'Lämna helskärm' : 'Helskärm';
+    knapp.hidden = !H.kan();
+    knapp.classList.toggle('pa', H.pa());
+    knapp.setAttribute('aria-label', text);
+    knapp.title = text;
+  };
+  knapp.addEventListener('click', () => H.vaxla());
+  H.vidAndring(visa);
+  visa();
+  return knapp;
+}
+
+/** Raden Installera appen på bladet. På iPhone och iPad går det bara via Dela, så där visas stegen i en ruta. */
+function installation() {
+  const H = window.Helskarm, rad = $('installera'), ruta = $('installeraDialog');
+  const visa = () => { rad.hidden = !H.installation(); };
+  rad.addEventListener('click', () => { if (H.installation() === 'dela') ruta.showModal(); else H.installera(); });
+  $('installera-stang').addEventListener('click', () => ruta.close());
+  H.vidAndring(visa);
+  visa();
+}
+
 /** Personen som vinkar på startskärmen. Ett tryck byter person. */
 function vinkare(knapp, recept) {
   const duk = knapp.querySelector('canvas'), namn = knapp.querySelector('.scennamn');
@@ -101,8 +127,9 @@ export function start({ recept }) {
   const om = el('a', { class: 'omknapp', href: './om.html' }, 'Om');
 
   const nav = flikar('spela');
-  kort.prepend(scen, om);
+  kort.prepend(scen, helskarmsknapp(), om);
   kort.append(nav);
+  installation();
 
   const visa = () => {
     const t = location.hash === '#titta';
