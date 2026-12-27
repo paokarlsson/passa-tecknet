@@ -133,7 +133,9 @@ test('U15: Om-sidan nämner allt som sparas och lovar ingen topplista', () => {
   const om = las('om.html');
   const data = om.slice(om.indexOf('id="din-data"'), om.indexOf('redogorelse-rubrik'));
   for (const ord of ['namn', 'pågående match', 'rätt och fel', 'lådor', 'Tecknet ser fel ut', 'Tyck till', 'granskningssidan', 'Topplistan sparas inte']) assert.ok(data.includes(ord), ord);
-  assert.doesNotMatch(om, /på startskärmen/);
+  assert.doesNotMatch(data, /på startskärmen/);
+  // Telefonens egen startskärm får nämnas i stegen för att installera, men inte appens.
+  assert.doesNotMatch(om.replace('Lägg till på startskärmen', ''), /på startskärmen/);
 });
 
 test('L13: startsidan och slutskärmen leder till hur man hittar en kurs', () => {
