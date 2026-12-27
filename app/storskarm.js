@@ -6,8 +6,9 @@
  *   rita – ber sidans ritslinga om en ny bildruta.
  *   igen – () => funktionen som spelar tecknet igen, eller null när tecknet går i slinga av sig själv.
  *   folj – element som ska följa med in i dialogen (spelets puls i skärmens kant).
+ *   hog  – (val, bredd, hojd) => val när duken på sidan kan vara högre än den är bred (den nya designen).
  * Ger { oppen, hojd(rect), val(val), text(t), stang() }:
- *   hojd ger dukens höjd för TeckenScen.storlek (duken är kvadratisk på sidan),
+ *   hojd ger dukens höjd för TeckenScen.storlek (duken är kvadratisk på sidan om inte hog är satt),
  *   val lägger vridningen och utzoomningen på värdena till TeckenScen.visa.
  * Sätter root.Storskarm i webbläsaren och module.exports i Node.
  */
@@ -24,7 +25,7 @@
     return Object.assign({}, val, { zoom: (val.zoom || 1) * Math.min(1, bredd / hojd), vy: (val.vy || 0) - snurr });
   }
 
-  function skapa({ duk, rita, igen = () => null, folj = [] }) {
+  function skapa({ duk, rita, igen = () => null, folj = [], hog = null }) {
     const doc = duk.ownerDocument;
     const ikon = root.Ikoner ? root.Ikoner.svg('stang') : '×';
     const knapp = doc.createElement('button');
@@ -97,10 +98,10 @@
       get oppen() { return dialog.open; },
       hojd(rect) {
         bredd = Math.max(1, Math.round(rect.width));
-        hojd = dialog.open ? Math.max(1, Math.round(rect.height)) : bredd;
+        hojd = dialog.open || hog ? Math.max(1, Math.round(rect.height)) : bredd;
         return hojd;
       },
-      val: (val) => (dialog.open ? medVridning(val, snurr, bredd, hojd) : val),
+      val: (val) => (dialog.open ? medVridning(val, snurr, bredd, hojd) : hog ? hog(val, bredd, hojd) : val),
       text(t) { $('storskarm-text').textContent = t || ''; $('storskarm-text').hidden = !t; },
       /** Stänger när sidan byter innehåll. Fokus lämnas åt sidan. */
       stang() { if (dialog.open) { dialog.close(); aterstall(); } },

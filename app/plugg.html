@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#7ad3ff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
+<script src="./design.js"></script>
 <link rel="stylesheet" href="design.css">
 <style>
 fieldset{border:0;margin:0;padding:0}
@@ -168,6 +169,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 @media (max-width:18rem){#plugg:not(.ovar) .titelblock{padding:56px 0 0}#plugg h1{font-size:1.7rem}.amnesrad{grid-template-columns:auto 1fr}.amnesrad input{grid-row:1/4}.amneskan,.amnesrad .forlopp,#smart-hint{grid-column:2}#kategorier.alla .amnesrad{grid-template-columns:1fr}#kategorier.alla .amnesrad :is(.amneskan,.forlopp){grid-column:1}}
 #kategorier{margin:0}
 </style>
+<link rel="stylesheet" href="scenen.css">
 </head>
 <body>
 <main id="plugg">
@@ -339,10 +341,13 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 // I2: tecknen visas som 3D-figur i kortet (samma motor som spelet i index.html).
 import { TeckenScen, TeckenRutnat } from '../motor/render3d.js';
 import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
+// Den nya designen bygger om sidan innan ämnena visas (design.js, scenen.js).
+if (window.Design.pa) (await import('./scenen.js')).plugg();
 
 (function () {
   const P = window.PluggSkarm, S = window.PassaSpel, K = window.Pluggkort, R = window.PluggRiktning;
   const $ = (id) => document.getElementById(id);
+  const D = window.Design;
 
   function spara(sparat) {
     try { localStorage.setItem(P.NYCKEL, P.sparatTillText(sparat)); } catch (e) { /* privat läge: valet sparas inte */ }
@@ -396,7 +401,8 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     /** Sätter personen i den stora figuren, med namn, bakgrund och rekvisita. */
     function visaTecknare(person) {
       forraTecknare = person;
-      duk.style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
+      if (D.pa) D.scen(D.farg(person.id)); // scenen fyller skärmen, så duken är genomskinlig
+      else duk.style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
       const etikett = $('personnamn');
       etikett.textContent = person.id;
       etikett.hidden = !scen;
@@ -405,7 +411,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       const rekv = $('rekvisita');
       const svg = Pers.rekvisitaSvg(forraTecknare.rekvisita && forraTecknare.rekvisita.namn);
       if (rekv) { rekv.innerHTML = svg; rekv.hidden = !svg || !scen; }
-      $('rutnat-duk').style.background = forraTecknare.bakgrund.farg;
+      if (!D.pa) $('rutnat-duk').style.background = forraTecknare.bakgrund.farg;
       if (scen) scen.utseende(forraTecknare);
       // Måtten följer tecknaren, så tidslinjerna kompileras om för den nya figuren efter bytet.
       for (const k of Object.keys(tidslinjer)) delete tidslinjer[k];
@@ -435,6 +441,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     }
     const stor = scen ? window.Storskarm.skapa({
       duk, rita: () => vackRitning(), igen: () => (slingar() ? null : () => $('seigen').click()),
+      hog: D.pa ? (val, b, h) => D.plats(val, b, h, 48, 34, 20) : null, // under knapparna överst, ovanför bladet
     }) : null;
     let vackRitning = () => {}; // L5: startar ritslingan igen (sätts när figuren finns)
     // L8: vänsterhänt och fart läses från och sparas med app/installningar.js.
@@ -513,6 +520,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     // Ruta i visar alternativ i och hör ihop med knappen Tecken 'ABCD'[i], som ligger över rutan. Alla fyra tecknar i loop,
     // och de börjar en i taget (P.RUTNAT_FORSKJUTNING).
     const rutnatDuk = $('rutnat-duk');
+    let rutBred = 1, rutHog = 1;
     let rutnatAlt = null, rutnatTid = 0, rutnatForra = 0, rutnatRitar = false;
     // I11: med prefers-reduced-motion loopar ingen ruta; bara den tryckta rutan spelas en gång.
     let rutnatStilla = false, rutnatSpelad = -1;
@@ -524,7 +532,8 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
         rutnat = new TeckenRutnat(rutnatDuk, { utseenden: rutPersoner });
         new ResizeObserver(([e]) => {
           const w = Math.round(e.contentRect.width);
-          if (w > 0) { rutnat.storlek(w, w); vackRutnat(); }
+          rutHog = D.pa ? Math.round(e.contentRect.height) : w;
+          if (w > 0) { rutBred = w; rutnat.storlek(w, rutHog); vackRutnat(); }
         }).observe(rutnatDuk);
       } catch (e) { rutnat = null; }
       return rutnat;
@@ -542,7 +551,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     function rutnatVal(id) {
       const val = { zoom: 0.96, huvudUndan: Kontroll.huvudUndan(recept[id]) };
       if (installningar.vansterhant) val.spegel = true;
-      return val;
+      return D.pa ? D.plats(val, rutBred, rutHog, 0, 0, 60) : val;
     }
     const rutnatSlinga = (nu) => {
       if (!rutnat || !rutnatAlt || $('kortvy').hidden || $('plugg-rutnat').hidden || document.hidden) { sattRitar(false); return; }
@@ -566,7 +575,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
     /** Lägger svarsknapparna över rutorna i rutnätet, annars på sin vanliga plats under ordet. */
     function placeraAlternativ(iRutnat) {
       if (iRutnat) $('plugg-rutnat').insertBefore($('alternativ'), $('plugg-rutnat').querySelector('.rutknappar'));
-      else $('kortvy').insertBefore($('alternativ'), $('valj'));
+      else $('valj').before($('alternativ'));
     }
     /** Visar alternativen i rutnätet (null döljer det). Ger true när rutnätet visas. */
     function visaRutnat(alternativ) {
@@ -576,6 +585,10 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
         rutnat.utseende(i, u);
         document.querySelector(`#plugg-rutnat .rutmarke[data-ruta="${i}"]`).dataset.person = u.id; // för test och felsökning
       });
+      if (rutnatAlt && D.pa) {
+        D.scen('#ffffff');
+        D.fyra(rutPersoner.map((u) => u.id)).forEach((f, i) => $('plugg-rutnat').style.setProperty('--ruta-' + i, f));
+      }
       forstoradRuta = -1; // I11: ett nytt kort (eller inget rutnät) stänger förstoringen
       $('forstoring').hidden = true;
       $('plugg-rutnat').hidden = !rutnatAlt;
@@ -731,6 +744,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       box.setAttribute('aria-labelledby', text.id);
       box.setAttribute('aria-describedby', kan.id);
       rad.append(box, text, kan, stapel);
+      if (D.pa) { rad.style.setProperty('--rad', D.radfarg(falt.querySelectorAll('.amnesrad').length)); rad.dataset.amne = kat; }
       falt.append(rad);
       rader[kat] = { kan, stapel };
       // F4: varje tecken som är utkast får märket och lexikonlänken.
@@ -830,12 +844,13 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       if (id === 'kortvy') { vackRitning(); vackRutnat(); } // L5: kortet syns igen, figuren ritas
       // R8: övningskortet och pausen är en egen vy: ämneslistan döljs medan man övar.
       const ovar = id !== 'startvy';
-      for (const v of ['ingress', 'kategoriform']) $(v).hidden = ovar;
+      for (const v of ['ingress', 'kategoriform']) if ($(v)) $(v).hidden = ovar; // ingressen finns inte i den nya designen
       $('plugg').classList.toggle('ovar', ovar);
       if (ovar && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
     }
 
     function visaStart() {
+      if (D.pa) D.scen(D.farg('Mei')); // personen på bilden överst
       const knapp = $('borja'), hint = $('borja-hint');
       if (!aktiva().length) {
         knapp.disabled = true; knapp.textContent = 'Starta omgång';
@@ -894,6 +909,7 @@ import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
       riktning = P.riktningIPass(pass, aktuellt.id, !!scen);
       const r = recept[aktuellt.id] || {};
       $('kortnr').textContent = P.kortRaknare(pass.svarade, antalRatt, antalFel); // U18
+      D.steg(pass.svarade, P.OMGANG);
       $('kortfraga').textContent = R.fraga(riktning, r.ord || aktuellt.id);
       const ordTecken = riktning === R.ORD_TECKEN;
       const teckenOrd = !ordTecken; // I9: fyra ordknappar

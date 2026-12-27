@@ -60,6 +60,9 @@ export function bygg(UT, sha) {
   // R5: typsnitten (woff2 och OFL-licenserna) följer med till sajtens rot.
   if (existsSync(join(APP, 'typsnitt'))) cpSync(join(APP, 'typsnitt'), join(UT, 'typsnitt'), { recursive: true });
 
+  // R11: bilderna till den nya designen.
+  if (existsSync(join(APP, 'scen'))) cpSync(join(APP, 'scen'), join(UT, 'scen'), { recursive: true });
+
   mkdirSync(join(UT, 'app'), { recursive: true });
   writeFileSync(join(UT, 'app/index.html'), OMDIRIGERING);
   writeFileSync(join(UT, 'app/sw.js'), AVVECKLA_SW);

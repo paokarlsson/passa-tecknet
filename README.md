@@ -24,6 +24,13 @@ Motorn (`motor/`) och tecknen (`data/`) är låsta av ett facit: se [Motorfacit]
 Koden är ren HTML och JavaScript utan byggsteg. Spelet och pluggkorten ligger i `app/`
 (`index.html`, `spel.js`, `plugg.html`, `plugg.js`, `design.css`).
 
+### Den nya designen (på gång)
+
+Öppna `/app/?design=scenen` för att se den nya designen Scenen och `?design=vanlig` för att gå tillbaka.
+Valet sparas i webbläsaren. Startskärmen, flikarna och Pluggkort är klara. Övriga sidor har bara de nya
+färgerna och typsnittet. Koden finns i `design.js` (strömbrytaren och färgerna), `scenen.css` och `scenen.js`.
+Ämnesbilderna i `app/scen/` ritas om med `node verktyg/rita-scen.mjs`.
+
 ## Sorter
 
 En sort ändrar hur tecknet visas under en runda. Sorterna finns i

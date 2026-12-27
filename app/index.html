@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikoner/ikon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikoner/ikon-192.png">
+<script src="./design.js"></script>
 <link rel="stylesheet" href="design.css">
 <style>
 #spelinstallning > .ingress{text-align:center;margin-top:var(--s-2)}
@@ -337,6 +338,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 #dagens-duk{display:block;width:100%;max-width:16rem;aspect-ratio:1/1;margin:0 auto;background:var(--duk-yta);border:3px solid var(--duk-kontur);border-radius:var(--rund-liten)}
 .dagens-glosa{font-family:var(--rubrik);font-size:var(--t-3);font-weight:800;margin:var(--s-2) 0;text-transform:uppercase}
 </style>
+<link rel="stylesheet" href="scenen.css">
 </head>
 <body>
 <main>
@@ -765,6 +767,8 @@ if (!laddat) {
   visaVy(null);
   window.Laddning.fel();
 } else {
+  // Den nya designen bygger om startkorten innan de visas (design.js, scenen.js).
+  if (window.Design.pa) (await import('./scenen.js')).start({ recept });
   starta();
   window.Laddning.klar();
 }
