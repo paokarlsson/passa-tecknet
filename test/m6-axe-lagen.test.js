@@ -76,6 +76,8 @@ async function nySida(bredd = 390, hojd = 844) {
 }
 
 async function korAxe(sida, skarm, vy) {
+  // Blixten vid rätt och fel tonar bort under 400 ms, och halvgenomskinlig text har ingen rättvis kontrast.
+  await sida.waitForFunction(() => { const b = document.getElementById('blixt'); return !b || !b.checkVisibility(); });
   if (!(await sida.evaluate(() => !!window.axe))) await sida.addScriptTag({ path: require.resolve('axe-core') });
   const res = await sida.evaluate((taggar) => window.axe.run(document, { runOnly: { type: 'tag', values: taggar } }), TAGGAR);
   const kanda = new Set((KANDA_FEL[skarm] || []).map((k) => k.regel));
