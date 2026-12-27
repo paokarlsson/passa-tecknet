@@ -277,6 +277,7 @@ De öppna uppgifterna i den ordning de ska göras. Samma ordning gäller raderna
 | L7 | CI | 2 Prototyp | Måste | Klar | S | Tester, receptvalidering och precache kontrolleras vid varje push. | B5, L1 |
 | L8 | Inställningar, med vänsterhänt spegling | 2 Prototyp | Bör | AI klar | M | Fart, vänsterhänt, tecknare och ljud sparas på mobilen. I spelet växlar tecknaren mellan höger- och vänsterhänt för varje spelare. I Pluggkort speglar valet vänsterhänt alla tecken. | L1 |
 | L9 | Uppdateringar utan att tappa framsteg | 3 Innehåll | Måste | Klar | S | En ny version av datat behåller pluggkortens lådor, även när tecken byts ut. | I1 |
+| L13 | Besked och Försök igen när hämtningen fastnar | 2 Prototyp | Måste | Klar | S | Fastnar en fil på vägen säger väntebilden efter 8 sekunder att det går långsamt och visar knappen Försök igen. Kraschar ett skript under väntan kommer beskedet direkt. Hämtningen fortsätter under tiden. Gäller alla sidor med väntebild (app/laddning.js). Klart när test/laddning.test.js är grönt. | L1 |
 
 ## Tillgänglighet
 

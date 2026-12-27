@@ -134,6 +134,7 @@ L4;Reservläge utan WebGL;Appen och tekniken;3 Innehåll;Bör;Klar;M;Utan 3D vis
 L5;Spara batteri;Appen och tekniken;2 Prototyp;Bör;Klar;S;Ritningen pausar när inget rör sig och när appen ligger i bakgrunden.;L2
 L7;CI;Appen och tekniken;2 Prototyp;Måste;Klar;S;Tester, receptvalidering och precache kontrolleras vid varje push.;B5, L1
 L9;Uppdateringar utan att tappa framsteg;Appen och tekniken;3 Innehåll;Måste;Klar;S;En ny version av datat behåller pluggkortens lådor, även när tecken byts ut.;I1
+L13;Besked och Försök igen när hämtningen fastnar;Appen och tekniken;2 Prototyp;Måste;Klar;S;Fastnar en fil på vägen säger väntebilden efter 8 sekunder att det går långsamt och visar knappen Försök igen. Kraschar ett skript under väntan kommer beskedet direkt. Hämtningen fortsätter under tiden. Gäller alla sidor med väntebild (app/laddning.js). Klart när test/laddning.test.js är grönt.;L1
 M1;Spelbart helt utan ljud;Tillgänglighet;2 Prototyp;Måste;Klar;S;Allt som hörs syns också.;G2
 M2;Fungerar för döva spelare;Tillgänglighet;4 Provspel;Måste;Struken;S;Inbakad i F6: Döva testar: läsbarhet och provspel;N3
 M3;Kontrast och textstorlek;Tillgänglighet;2 Prototyp;Måste;Klar;S;Text och knappar klarar WCAG AA, och större text i mobilen bryter inte sidan.;L1
