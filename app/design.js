@@ -1,33 +1,17 @@
-/* Designen Scenen. Det gamla utseendet finns kvar bakom en strömbrytare tills det tas bort.
+/* Scenens färger och mått, för sidorna och för scenen.js. Skriptet ligger i <head>. Utseendet finns i design.css och scenen.css.
  *
- * ?design=vanlig visar det gamla utseendet och ?design=scenen går tillbaka. Valet sparas i mobilen, så att det följer med
- * mellan sidorna. Skriptet ligger i <head>, så att rätt utseende gäller från första bildrutan.
- *
- * Design.pa                       -> sant när Scenen är på
  * Design.farg(id)                 -> scenens färg bakom personen (id ur motor/personer.js)
  * Design.fyra(ider)               -> en färg var till fyra personer, alla olika
  * Design.scen(farg)               -> sätter --scen på sidan och färgen på mobilens statusrad
  * Design.steg(svarade, antal)     -> hur långt man har kommit i omgången, 0–1, i --steg
  * Design.plats(val, b, h, …)      -> zoom och sikte så att figuren står högt i en hög duk
  * Design.radfarg(i)               -> ämnesradens färg
- *
- * Utseendet finns i scenen.css (allt under html[data-design="scenen"]) och sidornas nya delar i scenen.js.
  */
 (function (root) {
   'use strict';
 
-  const NYCKEL = 'passa-tecknet:design';
   const FARGER = { gul: '#ffc21a', korall: '#ff8571', bla: '#74bfff', gron: '#8ee0b4' };
   const RAD = ['gul', 'korall', 'bla', 'gron'];
-
-  function valj(sok, lagring) {
-    const m = /[?&]design=(scenen|vanlig)\b/.exec(sok || '');
-    try {
-      if (m && lagring) { if (m[1] === 'vanlig') lagring.setItem(NYCKEL, 'vanlig'); else lagring.removeItem(NYCKEL); }
-      if (!m) return !lagring || lagring.getItem(NYCKEL) !== 'vanlig';
-    } catch (e) { /* ingen lagring: valet gäller bara den här sidan */ }
-    return !m || m[1] === 'scenen';
-  }
 
   /* Scenens färg för varje person, bäst först. Den första är personens egen. Ordningen är vald efter
      hur väl hud, hår och tröja skiljer sig från färgen, så den sista ska helst inte användas. */
@@ -52,14 +36,8 @@
   }
 
   const doc = root.document;
-  let lagring = null;
-  try { lagring = root.localStorage || null; } catch (e) { lagring = null; }
-  const pa = !!doc && valj(root.location.search, lagring);
-  if (pa) {
-    doc.documentElement.dataset.design = 'scenen';
-    const meta = doc.querySelector('meta[name="theme-color"]'); // sidorna är vita tills någon står på scenen
-    if (meta) meta.content = '#ffffff';
-  }
+  // Valet av det gamla utseendet (?design=vanlig) sparades tidigare i mobilen.
+  try { root.localStorage.removeItem('passa-tecknet:design'); } catch (e) { /* ingen lagring */ }
 
   function scen(f) {
     doc.documentElement.style.setProperty('--scen', f);
@@ -79,7 +57,7 @@
   }
   const steg = (svarade, antal) => doc.documentElement.style.setProperty('--steg', String((svarade % antal) / antal));
 
-  const api = { NYCKEL, FARGER, pa, valj, PERSON, farg, fyra, scen, steg, plats, radfarg: (i) => FARGER[RAD[i % RAD.length]] };
+  const api = { FARGER, PERSON, farg, fyra, scen, steg, plats, radfarg: (i) => FARGER[RAD[i % RAD.length]] };
   root.Design = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

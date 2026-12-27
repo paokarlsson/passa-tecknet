@@ -1,8 +1,7 @@
-/* Sidornas delar i den nya designen Scenen: startskärmen, flikarna, spelet, Pluggkort och övningarna.
- * Laddas bara när Design.pa är sant (design.js). Sidornas egna element flyttas in på sina nya platser
- * med id och lyssnare kvar, så spelet och pluggläget fungerar likadant i båda utseendena.
+/* Sidornas delar i designen Scenen: startskärmen, flikarna, spelet, Pluggkort och övningarna.
+ * Sidornas egna element flyttas in på sina platser på scenen och bladet, med id och lyssnare kvar.
  *
- * start({ recept })  bygger om startskärmen: scenen med en person som vinkar, bladet med valen och flikarna.
+ * start({ recept })  gör klart startskärmen: scenen med en person som vinkar, och flikarna. Bladen ligger i index.html.
  *                    Fliken Titta finns på samma sida (#titta). Plugga leder till plugg.html. Bygger också om
  *                    spelets skärmar: frågan med scenen och ett blad, överlämningen och resultatet.
  * plugg()            bygger om Pluggkort: scenen överst med hur mycket man kan och startknappen, ämnena under.
@@ -13,7 +12,6 @@ import { Tecken, Personer } from '../motor/index.js';
 
 const $ = (id) => document.getElementById(id);
 const D = window.Design;
-const PIL = '<svg class="pil" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const lugn = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function el(tagg, attribut = {}, ...barn) {
@@ -36,13 +34,6 @@ function flikar(vald) {
     nav.children[1].append(el('span', { class: 'flikmarke' }, String(antal), el('span', { class: 'sr' }, ' kort att repetera')));
   }
   return nav;
-}
-
-/** En rad som leder vidare: ett av sidans egna lägeskort med pil. Emojin döljs i scenen.css. */
-function rad(kort, klass) {
-  kort.className = klass;
-  kort.insertAdjacentHTML('beforeend', PIL);
-  return kort;
 }
 
 /** Personen som vinkar på startskärmen. Ett tryck byter person. */
@@ -104,26 +95,13 @@ function spelet() {
 
 export function start({ recept }) {
   spelet();
-  document.querySelector('.titelblock .emblem').src = './ikoner/vinken-emblem.svg';
-  const kort = $('startkort'), lagen = kort.querySelector('.lagen');
-  const spel = $('lage-spel'), rost = $('lage-rost');
-  spel.querySelector('.lagenamn').textContent = 'Spela tillsammans';
-  spel.querySelector('.lagetext').textContent = '2–8 personer med en mobil';
-  rost.querySelector('.lagetext').textContent = 'Lugnare, utan bomb';
-
+  const kort = $('startkort'), spela = $('blad-spela'), titta = $('blad-titta');
   const scen = el('button', { type: 'button', class: 'scen', id: 'vinka' }, el('canvas', { 'aria-hidden': 'true' }),
     el('span', { class: 'scennamn' }), el('span', { class: 'sr' }, ' vinkar hej. Tryck för att byta person.'));
   const om = el('a', { class: 'omknapp', href: './om.html' }, 'Om');
 
-  const spela = el('div', { class: 'blad', id: 'blad-spela' }, el('h2', {}, 'Hej!'),
-    el('p', {}, 'Lär dig svenskt teckenspråk med kompisar runt bordet, eller själv.'),
-    $('fortsatt-kort'), rad(spel, 'huvudknapp'), rad(rost, 'bladrad'));
-  const titta = el('div', { class: 'blad', id: 'blad-titta' }, el('h2', {}, 'Titta'),
-    el('p', {}, 'Se hela samtal och lär känna personerna.'),
-    rad(lagen.querySelector('.samtal'), 'fargrad bla'), rad(lagen.querySelector('.mot'), 'fargrad gron'));
-  lagen.hidden = true; // resten av de gamla korten: spelets skript skriver fortfarande i dem
   const nav = flikar('spela');
-  kort.prepend(scen, om, spela, titta);
+  kort.prepend(scen, om);
   kort.append(nav);
 
   const visa = () => {

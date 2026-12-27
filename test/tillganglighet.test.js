@@ -129,7 +129,7 @@ const VARIABELPAR = [
   ['--fel', '--fel-ljus', 4.5], ['--ratt', '--ratt-ljus', 4.5], ['--text', '--fel-ljus', 4.5], ['--text', '--ratt-ljus', 4.5],
   ['--fel', '--yta', 4.5], ['--ratt', '--yta', 4.5], ['--fel', '--kort', 4.5], ['--ratt', '--kort', 4.5],
   ['--black', '--korall', 4.5], ['--black', '--mint', 4.5], ['--black', '--lila', 4.5], ['--black', '--sol', 4.5],
-  ['--kant', '--yta', 3], ['--kant', '--kort', 3], ['--kant-stark', '--yta', 3],
+  ['--kant', '--yta', 3], ['--kant', '--kort', 3],
 ];
 test('R5: variabelparen klarar 4,5:1 (kant 3:1)', () => {
   for (const [a, b, min] of VARIABELPAR) {

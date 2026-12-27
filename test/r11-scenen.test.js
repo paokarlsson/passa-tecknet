@@ -1,5 +1,5 @@
 'use strict';
-// R11: den nya designen Scenen i hela appen: startskärmen, flikarna, spelet, Pluggkort och övningarna. Med ?design=vanlig är appen som förut.
+// R11: den nya designen Scenen i hela appen: startskärmen, flikarna, spelet, Pluggkort och övningarna.
 // Samma mönster som i13-sidor.test.js: egen statisk server, axe-core och överhoppning när Playwright saknas.
 
 const { test, before, after } = require('node:test');
@@ -83,20 +83,6 @@ async function korAxe(sida, skarm) {
 /** Bokstäver, Meningar, Samtal och Möt tecknarna, och vad som syns när sidan är klar. */
 const OVNINGAR = [['bokstaver.html', '#lasvy'], ['meningar.html', '#startvy'], ['samtal.html', '#samtalslista img'], ['personer.html', '.personkort .knapp']];
 
-const lagring = () => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; }, removeItem: (k) => { delete m[k]; } }; };
-
-test('R11: designen är på från början, slås av och på i adressen och följer med mellan sidorna', () => {
-  const l = lagring();
-  assert.strictEqual(Design.valj('', l), true);
-  assert.strictEqual(Design.valj('?design=annat', l), true);
-  assert.strictEqual(Design.valj('?design=vanlig', l), false);
-  assert.strictEqual(Design.valj('', l), false);
-  assert.strictEqual(Design.valj('?design=scenen', l), true);
-  assert.strictEqual(Design.valj('', l), true);
-  assert.strictEqual(Design.valj('', null), true, 'fungerar utan lagring');
-  assert.strictEqual(Design.valj('?design=vanlig', null), false, 'fungerar utan lagring');
-});
-
 test('R11: alla tio personer har en egen ordning av de fyra färgerna, och fyra personer får fyra olika', async () => {
   const { Personer } = await import('../motor/index.js');
   assert.deepStrictEqual(Object.keys(Design.PERSON).sort(), [...Personer.NAMN].sort());
@@ -121,22 +107,15 @@ test('R11: i en hög duk får hela den kvadratiska bilden plats, och figuren st�
   assert.ok(Math.abs(mun.skift * 5.5 - a.skift * 1.22) < 1e-9);
 });
 
-test('R11: med ?design=vanlig är sidorna som förut', async (t) => {
+test('R11: den som hade valt det gamla utseendet får Scenen, och valet städas bort', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida();
-  await sida.goto(bas + '/app/index.html?design=vanlig'); // valet följer med till de andra sidorna
-  await sida.waitForSelector('.lageskort.plugg');
-  assert.strictEqual(await sida.locator('.flikar, .scen').count(), 0);
-  await sida.goto(bas + '/app/plugg.html');
-  await sida.waitForSelector('.amnesrad .amneskan');
-  assert.strictEqual(await sida.locator('.flikar, .amnesrad img').count(), 0);
-  assert.match(await sida.textContent('#kan-raknare'), /^Du kan 0 av \d+ tecken$/);
-  for (const [fil, vanta] of OVNINGAR) {
-    await sida.goto(`${bas}/app/${fil}`);
-    await sida.waitForSelector(vanta.replace(' img', ' button'), { state: 'visible' });
-    assert.strictEqual(await sida.locator('.ovning, .blad, .pluggscen, .lageskort img').count(), 0, fil);
-    assert.strictEqual(await sida.getAttribute('.tillbakapil', 'href'), './', fil);
-  }
+  await sida.addInitScript(() => localStorage.setItem('passa-tecknet:design', 'vanlig'));
+  await sida.goto(bas + '/app/index.html?design=vanlig');
+  await sida.waitForSelector('#vinka');
+  assert.strictEqual(await sida.evaluate(() => localStorage.getItem('passa-tecknet:design')), null);
+  await sida.goto(bas + '/app/plugg.html?design=vanlig');
+  await sida.waitForSelector('.pluggscen');
   assert.deepStrictEqual(sida.konsolfel, []);
   await sida.context().close();
 });
@@ -454,13 +433,12 @@ test('R11: övningarna ryms på en liten mobil och i liggande läge', async (t) 
   }));
 });
 
-test('R11: textsidorna följer den nya designen och går att använda', async (t) => {
+test('R11: textsidorna följer designen och går att använda', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await nySida();
   for (const fil of ['om', 'tycktill', 'svarast', 'sjalvtest', 'klassrum', 'granska']) {
     await sida.goto(`${bas}/app/${fil}.html`);
     assert.match(await sida.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily), /Onest/, fil);
-    assert.strictEqual(await sida.locator('.emblem:visible').count(), 0, `${fil}: den gamla loggan syns inte`);
     await korAxe(sida, fil);
   }
   await sida.context().close();

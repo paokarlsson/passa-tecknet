@@ -56,7 +56,7 @@ after(async () => {
 const { svaraFel } = require('./hjalp/match.js');
 const ORD = [...new Set(Object.values(require('../data/tecken.json')).map((r) => r.ord).filter(Boolean))];
 
-// Utan typsnitt: så ser sidan ut innan Nunito har laddats, och reservtypsnittet är bredare.
+// Utan typsnitt: så ser sidan ut innan Onest har laddats, och reservtypsnittet är bredare.
 // DejaVu Sans är GitHubs reservtypsnitt och bland de bredaste, så det används även lokalt om det finns.
 for (const typsnitt of [true, false]) for (const [bredd, hojd] of [[320, 568], [360, 640], [375, 667], [390, 844]]) {
   test(`spelvyn ryms utan scroll på ${bredd}x${hojd} ${typsnitt ? 'med' : 'utan'} typsnittet, före och efter svaret`, async (t) => {
@@ -67,7 +67,7 @@ for (const typsnitt of [true, false]) for (const [bredd, hojd] of [[320, 568], [
       await sida.route('**/*.woff2', (r) => r.abort());
       await sida.route('**/design.css', async (r) => {
         const svar = await r.fetch();
-        await r.fulfill({ response: svar, body: `${await svar.text()}\n:root{--typsnitt:'DejaVu Sans',system-ui,sans-serif!important}` });
+        await r.fulfill({ response: svar, body: `${await svar.text()}\n:root{--typsnitt:'DejaVu Sans',system-ui,sans-serif}` });
       });
     }
     await sida.goto(bas + '/app/index.html');

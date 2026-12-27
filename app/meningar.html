@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meningar – Passa tecknet</title>
 <meta name="description" content="Meningar: läs flera tecken på raken i svenskt teckenspråk (STS). Meningarna är ogranskade utkast.">
-<meta name="theme-color" content="#7ad3ff">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikoner/vinken.svg" type="image/svg+xml">
 <script src="./design.js"></script>
@@ -116,12 +116,13 @@ legend{font-weight:700;font-size:var(--t-2);margin-bottom:var(--s-2);padding:0}
 <script type="module" onerror="Laddning.fel()">
 import { TeckenScen } from '../motor/render3d.js';
 import { Mening, Personer } from '../motor/index.js';
+import { ovning } from './scenen.js';
 
 const M = window.Meningslage, P = window.PluggSkarm;
 const $ = (id) => document.getElementById(id);
 const SPARR = 350; // ms: ett dubbeltryck ska inte svara på två tecken
 
-if (window.Design.pa) (await import('./scenen.js')).ovning(); // den nya designen bygger om sidan
+ovning(); // scenen och bladet
 
 async function hamta(fil) {
   const r = await fetch('../data/' + fil);
@@ -189,8 +190,7 @@ function starta(rena, omfang, meningar, alfabet) {
     person = Personer.personISituation(Personer.tecknareFor(mening, person && person.id, Math.random), 'standard');
     scen.utseende(person);
     $('duk').dataset.person = person.id;
-    $('duk').style.background = person.bakgrund.farg;
-    if (window.Design.pa) window.Design.scen(window.Design.farg(person.id));
+    window.Design.scen(window.Design.farg(person.id));
     const tl = Mening.tidslinje(mening, { recept: rena, alfabet, figur: scen.L.figur });
     $('raknare').textContent = `Mening\u00a0${rundor.length} av\u00a0${pass.length}`;
     $('rutor').replaceChildren(...runda.rutor.map(() => {

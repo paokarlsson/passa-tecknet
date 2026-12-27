@@ -1,53 +1,20 @@
-/* Den nya designen Scenen. Gäller bara när design.js har satt html[data-design="scenen"].
+/* Designen Scenen: sidornas utseende ovanpå design.css (som har färgerna, måtten och de gemensamma delarna).
    Personen som tecknar fyller skärmen mot en ren färg, valen ligger på ett vitt blad nederst.
-   Först grundvariablerna, som ger alla sidor de nya färgerna och formerna, sedan startskärmen,
-   flikarna, Pluggkort, spelet och övningarna (Bokstäver, Meningar, Samtal och Möt tecknarna). */
-@font-face{font-family:'Onest';src:url('typsnitt/onest-latin.woff2') format('woff2');font-weight:100 900;font-display:swap}
-html[data-design="scenen"]{
-  --scen:#ffc21a;
-  --gul:#ffc21a;
-  --korallrod:#ff8571;
-  --bla:#74bfff;
-  --gron:#8ee0b4;
-  --yta:#ffffff;
-  --yta-2:#eceae4;
-  --kort:#f4f3ef;
-  --text:#17130a;
-  --text-2:#4d483c;
-  --kant:#17130a;
-  --kant-stark:transparent;
-  --accent:#17130a;
-  --accent-ljus:#ffe08a;
-  --black:#17130a;
-  --korall:var(--korallrod);
-  --mint:var(--gron);
-  --lila:var(--bla);
-  --sol:var(--gul);
-  --fokus:#0b3fd6;
-  --typsnitt:'Onest',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --rubrik:var(--typsnitt);
-  --rund:24px;
-  --rund-liten:16px;
-  --linje:2px solid transparent;
-  --skugga:none;
-  --skugga-tryckt:none;
-  --prickar:none;
-  --flikhojd:calc(5.5rem + env(safe-area-inset-bottom,0px));
-}
-html[data-design="scenen"] body{background-color:var(--yta);background-image:none;font-weight:500}
-html[data-design="scenen"] :is(h1,h2,h3,.tecknamn,.svenska,.lagenamn){font-family:var(--typsnitt);font-weight:800;letter-spacing:-.025em}
-html[data-design="scenen"] .titelblock h1{transform:none;color:var(--text);-webkit-text-stroke:0;text-shadow:none;font-weight:850}
+   Först det som gäller alla sidor, sedan startskärmen, flikarna, Pluggkort, spelet och övningarna
+   (Bokstäver, Meningar, Samtal och Möt tecknarna). html:root ger reglerna företräde framför sidornas egna. */
+html:root :is(h1,h2,h3,.tecknamn,.svenska,.lagenamn){font-family:var(--typsnitt);font-weight:800;letter-spacing:-.025em}
+html:root .titelblock h1{font-weight:850}
 /* Ingen hård skugga någonstans, och tillbakapilen är en lugn rund knapp. */
-html[data-design="scenen"] :is(.tillbakapil,.pill,.bombrad,.pausknapp,.insats,.lageskort,.avatar,.ruta,#roster li,#svar .svarsknapp,#namnlista li.spelare,.topplista li,.laddbollar span,.nivaval [role="radio"][aria-checked="true"]){box-shadow:none}
-html[data-design="scenen"] :is(.stor,.knapp-primar){font-family:var(--typsnitt);font-weight:750;letter-spacing:-.01em;min-height:64px;border-radius:32px;background:var(--black);color:#fff;border:0}
-html[data-design="scenen"] :is(.sekundar,.svarsknapp){border-radius:30px}
-html[data-design="scenen"] :is(.falt,select,textarea){background:#fff;border:2px solid #8b8576}
-html[data-design="scenen"] .tillbakapil{background:var(--kort)}
-html[data-design="scenen"] .forlopp{border:0}
-html[data-design="scenen"] .forlopp>span{background:var(--black)}
-html[data-design="scenen"] .sidfot{border-top:0}
-html[data-design="scenen"] .utkastmarke{background:#fff;border:0;font-weight:650}
-html[data-design="scenen"] #storskarm{background:var(--scen)}
+html:root :is(.tillbakapil,.pill,.bombrad,.pausknapp,.insats,.lageskort,.avatar,.ruta,#roster li,#svar .svarsknapp,#namnlista li.spelare,.topplista li,.laddbollar span,.nivaval [role="radio"][aria-checked="true"]){box-shadow:none}
+html:root :is(.stor,.knapp-primar){font-family:var(--typsnitt);font-weight:750;letter-spacing:-.01em;min-height:64px;border-radius:32px;background:var(--black);color:#fff;border:0}
+html:root :is(.sekundar,.svarsknapp){border-radius:30px}
+html:root :is(.falt,select,textarea){background:#fff;border:2px solid #8b8576}
+html:root .tillbakapil{background:var(--kort)}
+html:root .forlopp{border:0}
+html:root .forlopp>span{background:var(--black)}
+html:root .sidfot{border-top:0}
+html:root .utkastmarke{background:#fff;border:0;font-weight:650}
+html:root #storskarm{background:var(--scen)}
 
 /* --- Flikarna --- */
 .flikar{position:fixed;z-index:20;left:50%;bottom:calc(.75rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;width:min(calc(100% - 1.5rem),24rem);padding:6px;border-radius:34px;background:#17130a}
@@ -63,20 +30,19 @@ html[data-design="scenen"] #storskarm{background:var(--scen)}
 .blad h2{margin:0;font-size:clamp(2rem,1.6rem + 2vw,2.6rem);line-height:1.05}
 .blad>p{margin:.5rem 0 1.1rem;color:var(--text-2);font-size:1.0625rem;line-height:1.4}
 .pil{flex:0 0 auto;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
-html[data-design="scenen"] :is(.huvudknapp,.bladrad,.fargrad){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:.75rem;width:100%;border:0;font:inherit;text-align:left;text-decoration:none;color:var(--text);cursor:pointer;touch-action:manipulation}
-html[data-design="scenen"] :is(.huvudknapp,.bladrad,.fargrad) :is(.lagenamn,.lagetext){grid-area:auto;grid-column:1}
-html[data-design="scenen"] :is(.huvudknapp,.bladrad,.fargrad) .pil{grid-column:2;grid-row:1/3}
-html[data-design="scenen"] :is(.huvudknapp,.bladrad,.fargrad) .lagenamn{font-size:1.2rem;line-height:1.2;font-weight:750;letter-spacing:-.015em}
-html[data-design="scenen"] :is(.huvudknapp,.bladrad,.fargrad) .lagetext{font-size:.95rem;font-weight:500}
-html[data-design="scenen"] .huvudknapp{min-height:72px;padding:.7rem 1.5rem;border-radius:36px;background:#17130a;color:#fff}
-html[data-design="scenen"] .bladrad{min-height:60px;margin-top:.4rem;padding:.4rem 1.5rem;background:none}
-html[data-design="scenen"] .bladrad .lagetext{color:var(--text-2)}
-html[data-design="scenen"] .fargrad{min-height:76px;margin-top:.6rem;padding:.75rem 1.25rem;border-radius:24px}
-html[data-design="scenen"] .lageikon{display:none}
+html:root :is(.huvudknapp,.bladrad,.fargrad){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:.75rem;width:100%;border:0;font:inherit;text-align:left;text-decoration:none;color:var(--text);cursor:pointer;touch-action:manipulation}
+html:root :is(.huvudknapp,.bladrad,.fargrad) :is(.lagenamn,.lagetext){grid-area:auto;grid-column:1}
+html:root :is(.huvudknapp,.bladrad,.fargrad) .pil{grid-column:2;grid-row:1/3}
+html:root :is(.huvudknapp,.bladrad,.fargrad) .lagenamn{font-size:1.2rem;line-height:1.2;font-weight:750;letter-spacing:-.015em}
+html:root :is(.huvudknapp,.bladrad,.fargrad) .lagetext{font-size:.95rem;font-weight:500}
+html:root .huvudknapp{min-height:72px;padding:.7rem 1.5rem;border-radius:36px;background:#17130a;color:#fff}
+html:root .bladrad{min-height:60px;margin-top:.4rem;padding:.4rem 1.5rem;background:none}
+html:root .bladrad .lagetext{color:var(--text-2)}
+html:root .fargrad{min-height:76px;margin-top:.6rem;padding:.75rem 1.25rem;border-radius:24px}
 .fargrad.gul{background:#ffc21a}.fargrad.korall{background:#ff8571}.fargrad.bla{background:#74bfff}.fargrad.gron{background:#8ee0b4}
 
 /* --- Startskärmen --- */
-html[data-design="scenen"] body.pascen{background-color:var(--scen)}
+html:root body.pascen{background-color:var(--scen)}
 body.pascen main{padding:0}
 body.pascen .titelblock{position:absolute;z-index:3;top:calc(.875rem + env(safe-area-inset-top,0px));left:1.125rem;display:flex;align-items:center;gap:.625rem;min-height:0;margin:0;padding:0;pointer-events:none}
 body.pascen .titelblock .emblem{display:block;width:3.25rem;height:auto;margin:0}
@@ -96,512 +62,515 @@ body.pascen .sidfot{background:#fff;padding-bottom:var(--flikhojd);max-width:26.
 @media (min-width:30rem){body.pascen .sidfot{border-radius:0 0 34px 34px;margin-bottom:2rem}}
 
 @media (max-width:22rem){body.pascen .titelblock{gap:.375rem}body.pascen .titelblock .emblem{width:2.75rem}body.pascen .titelblock h1{font-size:1.375rem}}
-html[data-design="scenen"] body:not(.pascen) .titelblock .emblem{display:none}
-html[data-design="scenen"] body:not(.pascen) :is(#tillbaka-start,.tillbakapil)~.titelblock h1,html[data-design="scenen"] body[data-vy="start"]:not(.pascen) .titelblock h1{font-size:1.75rem;line-height:48px}
+html:root body:not(.pascen) .titelblock .emblem{display:none}
+html:root body:not(.pascen) :is(#tillbaka-start,.tillbakapil)~.titelblock h1,html:root body[data-vy="start"]:not(.pascen) .titelblock h1{font-size:1.75rem;line-height:48px}
 
 /* --- Pluggkort: ämnena --- */
-html[data-design="scenen"] body:has(#plugg){background:#fff}
-html[data-design="scenen"] #plugg{padding-bottom:var(--flikhojd)}
+html:root body:has(#plugg){background:#fff}
+html:root #plugg{padding-bottom:var(--flikhojd)}
 .pluggscen{position:relative;height:18.25rem;margin:calc(-1*var(--s-4)) calc(-1*var(--s-4)) 0;background:var(--gron);overflow:hidden;border-radius:0 0 34px 34px}
 .pluggbild{position:absolute;right:-6.6rem;top:1.1rem;width:24rem;height:24rem;max-width:none}
-html[data-design="scenen"] #plugg:not(.ovar) .pluggscen .titelblock{position:absolute;z-index:1;top:1.1rem;left:1.375rem;min-height:0;margin:0;padding:0;display:block}
-html[data-design="scenen"] #plugg .titelblock h1{font-size:1.75rem;line-height:48px}
+@media (max-width:22rem){#plugg .pluggbild{right:-9rem}}
+html:root #plugg:not(.ovar) .pluggscen .titelblock{position:absolute;z-index:1;top:1.1rem;left:1.375rem;min-height:0;margin:0;padding:0;display:block}
+html:root #plugg .titelblock h1{font-size:1.75rem;line-height:48px}
 .pluggscen #visa-installningar{top:.875rem;right:1rem;background:#fff}
-html[data-design="scenen"] .pluggscen #kan-raknare{position:absolute;left:1.375rem;top:4rem;margin:0;text-align:left;font-size:1.0625rem;font-weight:650;line-height:1.3;width:10rem}
-html[data-design="scenen"] #kan-raknare b{display:block;font-size:4rem;line-height:1;font-weight:850;letter-spacing:-.04em}
+html:root .pluggscen #kan-raknare{position:absolute;left:1.375rem;top:4rem;margin:0;text-align:left;font-size:1.0625rem;font-weight:650;line-height:1.3;width:10rem}
+html:root #kan-raknare b{display:block;font-size:4rem;line-height:1;font-weight:850;letter-spacing:-.04em}
 /* Medan motorn hämtas finns ingen scen än, och då ska startknappen inte ligga över beskedet. */
-html[data-design="scenen"] #plugg:not(:has(.pluggscen)) :is(#startvy,#ingress){display:none}
-/* Startknappen ligger på scenen och följer med överst när ämnena rullar. */
-html[data-design="scenen"] #plugg .pluggscen~#startvy{position:sticky;top:.5rem;bottom:auto;width:13rem;max-width:62%;margin:-6.35rem 0 0;padding:0 0 .5rem .375rem;background:none;border:0;z-index:4}
-html[data-design="scenen"] #plugg .pluggscen~#startvy #borja{min-height:56px}
-html[data-design="scenen"] #plugg .pluggscen~#startvy .hint{margin:.35rem 0 0 .25rem;text-align:left;color:var(--text);font-size:.875rem;line-height:1.2;font-weight:600;min-height:2.1rem}
-html[data-design="scenen"]{scroll-padding:8rem 0 var(--flikhojd)}
-@media (max-height:26rem){html[data-design="scenen"] #plugg .pluggscen~#startvy{position:static}html[data-design="scenen"]{scroll-padding-top:1rem}}
+html:root #plugg:not(:has(.pluggscen)) :is(#startvy,#ingress){display:none}
+/* När ämnena rullar krymper scenen till en rand som ligger kvar överst, med startknappen och texten under den på.
+   Randen är så hög som de två, så att ämnena försvinner bakom den i stället för att synas mellan raderna. */
+#plugg>.pluggscen{position:sticky;z-index:3;top:calc(7.35rem - 18.25rem)}
+html:root #plugg .pluggscen~#startvy{position:sticky;top:1rem;bottom:auto;width:13rem;max-width:62%;margin:-6.35rem 0 0;padding:0 0 .5rem .375rem;background:none;border:0;z-index:4}
+html:root #plugg .pluggscen~#startvy #borja{min-height:56px}
+html:root #plugg .pluggscen~#startvy .hint{margin:.35rem 0 0 .25rem;text-align:left;color:var(--text);font-size:.875rem;line-height:1.2;font-weight:600;min-height:2.1rem}
+html:root{scroll-padding:8rem 0 var(--flikhojd)}
+@media (max-height:26rem){#plugg>.pluggscen{position:relative;top:0}html:root #plugg .pluggscen~#startvy{position:relative}html:root{scroll-padding-top:1rem}}
 .fler{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.5rem,100%),1fr));gap:.6rem;margin:1rem 0 1.25rem}
-html[data-design="scenen"] .fler .fargrad{margin:0;padding:.75rem .9rem .75rem 1rem;align-content:center;grid-template-columns:minmax(0,1fr)}
-html[data-design="scenen"] :is(#smartkort,#amneslista){padding:0;background:none;border:0}
-html[data-design="scenen"] #kategorier legend{font-size:1.4rem;font-weight:800;letter-spacing:-.02em}
-html[data-design="scenen"] #smartkort .amnesrad{min-height:64px;padding:.6rem 1.125rem;border-radius:24px;background:var(--kort);margin-bottom:1rem}
-html[data-design="scenen"] #amneslista .amnesrad{position:relative;overflow:hidden;min-height:84px;margin:0 0 .6rem;padding:.75rem 6.6rem .75rem 1rem;border:0;border-radius:24px;grid-template-columns:auto minmax(0,1fr);align-content:center;background:var(--kort)}
-html[data-design="scenen"] :is(#amneslista .amnesrad:has(input:checked),#kategorier.alla .amnesrad){background:var(--rad)}
-html[data-design="scenen"] #kategorier.alla .amnesrad{padding-left:1.25rem;grid-template-columns:minmax(0,1fr)}
-html[data-design="scenen"] .amnesrad .amnesnamn{font-size:1.0625rem;font-weight:750;letter-spacing:-.01em}
-html[data-design="scenen"] #amneslista .amneskan{grid-column:2;font-size:.95rem;color:var(--text)}
-html[data-design="scenen"] #kategorier.alla .amneskan{grid-column:1}
-html[data-design="scenen"] #amneslista .forlopp{display:none}
-html[data-design="scenen"] .amnesrad img{position:absolute;right:-.75rem;bottom:0;width:7.5rem;height:5.25rem;pointer-events:none}
-html[data-design="scenen"] .amnesrad:not(:has(input:checked)):not(.alla *) img{opacity:.45}
-html[data-design="scenen"] input[type=checkbox]{accent-color:#17130a}
-html[data-design="scenen"] .plugg-ruta{background:#fff}
-html[data-design="scenen"] .rutrubrik{background:#fff}
-html[data-design="scenen"] .stang-ruta{background:var(--kort)}
+html:root .fler .fargrad{margin:0;padding:.75rem .9rem .75rem 1rem;align-content:center;grid-template-columns:minmax(0,1fr)}
+html:root :is(#smartkort,#amneslista){padding:0;background:none;border:0}
+html:root #kategorier legend{font-size:1.4rem;font-weight:800;letter-spacing:-.02em}
+html:root #smartkort .amnesrad{min-height:64px;padding:.6rem 1.125rem;border-radius:24px;background:var(--kort);margin-bottom:1rem}
+html:root #amneslista .amnesrad{position:relative;overflow:hidden;min-height:84px;margin:0 0 .6rem;padding:.75rem 6.6rem .75rem 1rem;border:0;border-radius:24px;grid-template-columns:auto minmax(0,1fr);align-content:center;background:var(--kort)}
+html:root :is(#amneslista .amnesrad:has(input:checked),#kategorier.alla .amnesrad){background:var(--rad)}
+html:root #kategorier.alla .amnesrad{padding-left:1.25rem;grid-template-columns:minmax(0,1fr)}
+html:root .amnesrad .amnesnamn{font-size:1.0625rem;font-weight:750;letter-spacing:-.01em}
+html:root #amneslista .amneskan{grid-column:2;font-size:.95rem;color:var(--text)}
+html:root #kategorier.alla .amneskan{grid-column:1}
+html:root #amneslista .forlopp{display:none}
+html:root .amnesrad img{position:absolute;right:-.75rem;bottom:0;width:7.5rem;height:5.25rem;pointer-events:none}
+html:root .amnesrad:not(:has(input:checked)):not(.alla *) img{opacity:.45}
+html:root input[type=checkbox]{accent-color:#17130a}
+html:root .plugg-ruta{background:#fff}
+html:root .rutrubrik{background:#fff}
+html:root .stang-ruta{background:var(--kort)}
 
 /* --- Pluggkort: ett kort. Scenen fyller allt ovanför bladet med svaren. --- */
-html[data-design="scenen"] body:has(#plugg.ovar){background:var(--scen)}
-html[data-design="scenen"] #plugg.ovar{padding:0}
+html:root body:has(#plugg.ovar){background:var(--scen)}
+html:root #plugg.ovar{padding:0}
 #plugg.ovar :is(.pluggscen,.flikar){display:none}
-html[data-design="scenen"] #kortvy{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:33rem;margin:0;padding:0;border:0;border-radius:0;background:none}
-html[data-design="scenen"] #kortvy[hidden]{display:none}
+html:root #kortvy{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:33rem;margin:0;padding:0;border:0;border-radius:0;background:none}
+html:root #kortvy[hidden]{display:none}
 .steg{order:-1;height:6px;margin:calc(.75rem + env(safe-area-inset-top,0px)) 1rem 0;border-radius:3px;background:rgba(23,19,10,.18);overflow:hidden}
 .steg span{display:block;height:100%;width:calc(5% + 95%*var(--steg,0));border-radius:3px;background:#17130a}
-html[data-design="scenen"] .korthuvud{position:relative;z-index:3;padding:.375rem 1rem 0}
-html[data-design="scenen"] .korthuvud #kortnr{color:#17130a;font-weight:650}
-html[data-design="scenen"] #avbryt{background:#fff}
+html:root .korthuvud{position:relative;z-index:3;padding:.375rem 1rem 0}
+html:root .korthuvud #kortnr{color:#17130a;font-weight:650}
+html:root #avbryt{background:#fff}
 .scenyta{position:relative;flex:1 1 0;min-height:11rem;margin-bottom:-34px}
 .scenyta #tecknarram{position:absolute;inset:-3rem 0 0}
-html[data-design="scenen"] #plugg-duk{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;margin:0;border:0;border-radius:0;background:transparent}
+html:root #plugg-duk{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;margin:0;border:0;border-radius:0;background:transparent}
 .scenyta #oppna-stor{right:.75rem;bottom:calc(34px + .625rem);margin:0;background:#fff;border-radius:22px}
 .scenyta #prickar{z-index:4;top:.25rem;right:4.1rem;border:0;border-radius:22px}
-html[data-design="scenen"] .korthuvud #kortinfo{margin-right:3.25rem}
+html:root .korthuvud #kortinfo{margin-right:3.25rem}
 .scenyta .personnamn{top:3.75rem;left:1rem;border:0;border-radius:1rem;padding:.2rem .8rem;font-size:.95rem}
 .scenyta .rekvisita{left:.875rem;bottom:calc(34px + .5rem)}
 .scenyta #seigen{left:.875rem;bottom:calc(34px + 3.75rem);border:0}
 .scenyta #plugg-webgl{position:absolute;inset:1rem 1rem 3rem;background:#fff}
 /* Fyra personer: var sin färgad ruta i samma duk. */
 .scenyta:has(#plugg-rutnat:not([hidden])){display:grid;place-items:center;padding:.625rem .75rem calc(34px + .25rem)}
-html[data-design="scenen"] .scenyta #plugg-rutnat{margin:0;width:100%;height:100%;border-radius:28px;overflow:hidden;background:conic-gradient(var(--ruta-1) 25%,var(--ruta-3) 0 50%,var(--ruta-2) 0 75%,var(--ruta-0) 0)}
-html[data-design="scenen"] #rutnat-duk{height:100%;border:0;border-radius:0;background:transparent}
-html[data-design="scenen"] .rutmarke{margin:.625rem;border:0;border-radius:1rem}
-html[data-design="scenen"] .forstora{margin:.5rem;border:0;border-radius:22px}
-html[data-design="scenen"] #svarsblad{order:1;padding:1.25rem 1rem calc(1rem + env(safe-area-inset-bottom,0px))}
-html[data-design="scenen"] #svarsblad #kortfraga{margin:0;padding:0 .25rem;color:var(--text);font-size:1.4rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+html:root .scenyta #plugg-rutnat{margin:0;width:100%;height:100%;border-radius:28px;overflow:hidden;background:conic-gradient(var(--ruta-1) 25%,var(--ruta-3) 0 50%,var(--ruta-2) 0 75%,var(--ruta-0) 0)}
+html:root #rutnat-duk{height:100%;border:0;border-radius:0;background:transparent}
+html:root .rutmarke{margin:.625rem;border:0;border-radius:1rem}
+html:root .forstora{margin:.5rem;border:0;border-radius:22px}
+html:root #svarsblad{order:1;padding:1.25rem 1rem calc(1rem + env(safe-area-inset-bottom,0px))}
+html:root #svarsblad #kortfraga{margin:0;padding:0 .25rem;color:var(--text);font-size:1.4rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
 #svarsblad #kortfraga:focus{outline:none}
-html[data-design="scenen"] #svarsblad #kortinstruktion{margin:.25rem 0 0;text-align:center;font-size:1.0625rem;font-weight:650;color:var(--text)}
+html:root #svarsblad #kortinstruktion{margin:.25rem 0 0;text-align:center;font-size:1.0625rem;font-weight:650;color:var(--text)}
 /* Ordet står redan i frågan, på knappen och i beskedet. */
-html[data-design="scenen"] #svarsblad :is(#kortord,#kortinstruktion:empty){display:none}
-html[data-design="scenen"] #svarsblad #alternativ{margin:.875rem 0 0;gap:.6rem}
-html[data-design="scenen"] #svarsblad #alternativ button{min-height:60px;padding:.25rem .5rem;gap:.25rem;border:2px solid transparent;border-radius:30px;background:var(--yta-2);color:var(--text);font-size:1.125rem;font-weight:700}
-html[data-design="scenen"] #svarsblad #alternativ button:disabled{opacity:1}
-html[data-design="scenen"] #svarsblad #alternativ button[aria-pressed="true"]{background:#17130a;color:#fff}
-html[data-design="scenen"] #svarsblad #alternativ button.ratt{background:#17130a;color:#fff;border:2px solid #17130a}
-html[data-design="scenen"] #svarsblad #alternativ button.fel{background:#fff;border:2px dashed var(--fel);color:var(--fel)}
-html[data-design="scenen"] #svarsblad :is(#nastakort,#valj,#visaord){min-height:60px;margin:.6rem 0 0;border-radius:30px;background:var(--gul);color:#17130a;border:0;font-size:1.125rem}
-html[data-design="scenen"] #svarsblad #valj:disabled{background:var(--yta-2);color:var(--text-2)}
-html[data-design="scenen"] #svarsblad #forstoring .knapprad{margin:.75rem 0 0}
-html[data-design="scenen"] #forstoring .sekundar{background:var(--yta-2);border:0}
-html[data-design="scenen"] #pausruta{margin:25vh 1rem 0;padding:1.5rem;background:#fff;border-radius:34px}
-html[data-design="scenen"] #pausruta .sekundar{background:var(--yta-2);border:0}
+html:root #svarsblad :is(#kortord,#kortinstruktion:empty){display:none}
+html:root #svarsblad #alternativ{margin:.875rem 0 0;gap:.6rem}
+html:root #svarsblad #alternativ button{min-height:60px;padding:.25rem .5rem;gap:.25rem;border:2px solid transparent;border-radius:30px;background:var(--yta-2);color:var(--text);font-size:1.125rem;font-weight:700}
+html:root #svarsblad #alternativ button:disabled{opacity:1}
+html:root #svarsblad #alternativ button[aria-pressed="true"]{background:#17130a;color:#fff}
+html:root #svarsblad #alternativ button.ratt{background:#17130a;color:#fff;border:2px solid #17130a}
+html:root #svarsblad #alternativ button.fel{background:#fff;border:2px dashed var(--fel);color:var(--fel)}
+html:root #svarsblad :is(#nastakort,#valj,#visaord){min-height:60px;margin:.6rem 0 0;border-radius:30px;background:var(--gul);color:#17130a;border:0;font-size:1.125rem}
+html:root #svarsblad #valj:disabled{background:var(--yta-2);color:var(--text-2)}
+html:root #svarsblad #forstoring .knapprad{margin:.75rem 0 0}
+html:root #forstoring .sekundar{background:var(--yta-2);border:0}
+html:root #pausruta{margin:25vh 1rem 0;padding:1.5rem;background:#fff;border-radius:34px}
+html:root #pausruta .sekundar{background:var(--yta-2);border:0}
 /* Låga skärmar och stor text: sidan rullar i stället för att klämma ihop figuren. */
-@media (max-height:35rem){html[data-design="scenen"] #kortvy{height:auto;min-height:100dvh}.scenyta{min-height:16rem}}
+@media (max-height:35rem){html:root #kortvy{height:auto;min-height:100dvh}.scenyta{min-height:16rem}}
 
 /* --- Spelet: inställningarna före matchen --- */
-html[data-design="scenen"] #spelinstallning .kort{padding:0;background:none;border:0;border-radius:0;margin:0 0 1.75rem}
-html[data-design="scenen"] #spelinstallning .ingress{text-align:left;color:var(--text-2);line-height:1.4}
-html[data-design="scenen"] #spelinstallning :is(h2,legend){font-size:1.4rem;font-weight:800;letter-spacing:-.02em}
-html[data-design="scenen"] #spelinstallning #regler{padding:.375rem 1.25rem;border-radius:24px;background:var(--kort)}
-html[data-design="scenen"] #namnlista{padding:0;margin:.75rem 0}
-html[data-design="scenen"] #namnlista li.spelare{border:0;border-radius:24px;padding:.75rem;margin:0 0 .6rem;background:var(--rad)}
-html[data-design="scenen"] #namnlista li.spelare:nth-child(4n+1){--rad:var(--gul)}
-html[data-design="scenen"] #namnlista li.spelare:nth-child(4n+2){--rad:var(--korallrod)}
-html[data-design="scenen"] #namnlista li.spelare:nth-child(4n+3){--rad:var(--bla)}
-html[data-design="scenen"] #namnlista li.spelare:nth-child(4n+4){--rad:var(--gron)}
-html[data-design="scenen"] #namnlista .falt{border-color:transparent;border-radius:22px;min-height:48px;padding:0 1rem;font-weight:650}
-html[data-design="scenen"] .spelarniva>label{margin:0 .25rem 0 .5rem}
-html[data-design="scenen"] .nivaval [role="radio"]{border:0;font-weight:650;background:rgba(255,255,255,.55);color:var(--text)}
-html[data-design="scenen"] .nivaval [role="radio"][aria-checked="true"]{background:var(--black);color:#fff}
-html[data-design="scenen"] .nivaval .ikon{--kontur:#17130a}
-html[data-design="scenen"] :is(#laggTill,#nyaSpelare,#dagens-igen,#attova-plugga){border:0;box-shadow:none;border-radius:30px;background:var(--yta-2);color:var(--text)}
-html[data-design="scenen"] .sortbrickor{gap:.6rem}
-html[data-design="scenen"] #niva-val .sortbricka{border:0;border-radius:24px;padding:.75rem .875rem;background:var(--kort);box-shadow:none}
-html[data-design="scenen"] #niva-val .sortbricka:nth-child(4n+2):has(input:checked){background:var(--korallrod)}
-html[data-design="scenen"] #niva-val .sortbricka:nth-child(4n+3):has(input:checked){background:var(--bla)}
-html[data-design="scenen"] #niva-val .sortbricka:nth-child(4n+4):has(input:checked){background:var(--gron)}
-html[data-design="scenen"] input:is([type=radio],[type=range]){accent-color:#17130a}
-html[data-design="scenen"] .tidsgrans{margin:1.5rem 0 .5rem;padding:0;border:0}
-html[data-design="scenen"] .tidsrad{gap:.5rem;margin:.5rem 0}
-html[data-design="scenen"] .tidsgrans .tidsrad .tidsval{padding:0 1rem 0 .75rem;border-radius:24px;min-height:48px;background:var(--yta-2);font-weight:650}
-html[data-design="scenen"] .tidsgrans .tidsrad .tidsval:has(input:checked){background:var(--gul)}
-html[data-design="scenen"] :is(.tidsval,.sortval label):has(input:focus-visible){outline:3px solid var(--fokus);outline-offset:2px}
-html[data-design="scenen"] #starta-fot{border:0}
+html:root #spelinstallning .kort{padding:0;background:none;border:0;border-radius:0;margin:0 0 1.75rem}
+html:root #spelinstallning .ingress{text-align:left;color:var(--text-2);line-height:1.4}
+html:root #spelinstallning :is(h2,legend){font-size:1.4rem;font-weight:800;letter-spacing:-.02em}
+html:root #spelinstallning #regler{padding:.375rem 1.25rem;border-radius:24px;background:var(--kort)}
+html:root #namnlista{padding:0;margin:.75rem 0}
+html:root #namnlista li.spelare{border:0;border-radius:24px;padding:.75rem;margin:0 0 .6rem;background:var(--rad)}
+html:root #namnlista li.spelare:nth-child(4n+1){--rad:var(--gul)}
+html:root #namnlista li.spelare:nth-child(4n+2){--rad:var(--korallrod)}
+html:root #namnlista li.spelare:nth-child(4n+3){--rad:var(--bla)}
+html:root #namnlista li.spelare:nth-child(4n+4){--rad:var(--gron)}
+html:root #namnlista .falt{border-color:transparent;border-radius:22px;min-height:48px;padding:0 1rem;font-weight:650}
+html:root .spelarniva>label{margin:0 .25rem 0 .5rem}
+html:root .nivaval [role="radio"]{border:0;font-weight:650;background:rgba(255,255,255,.55);color:var(--text)}
+html:root .nivaval [role="radio"][aria-checked="true"]{background:var(--black);color:#fff}
+html:root .nivaval .ikon{--kontur:#17130a}
+html:root :is(#laggTill,#nyaSpelare,#dagens-igen,#attova-plugga){border:0;box-shadow:none;border-radius:30px;background:var(--yta-2);color:var(--text)}
+html:root .sortbrickor{gap:.6rem}
+html:root #niva-val .sortbricka{border:0;border-radius:24px;padding:.75rem .875rem;background:var(--kort);box-shadow:none}
+html:root #niva-val .sortbricka:nth-child(4n+2):has(input:checked){background:var(--korallrod)}
+html:root #niva-val .sortbricka:nth-child(4n+3):has(input:checked){background:var(--bla)}
+html:root #niva-val .sortbricka:nth-child(4n+4):has(input:checked){background:var(--gron)}
+html:root input:is([type=radio],[type=range]){accent-color:#17130a}
+html:root .tidsgrans{margin:1.5rem 0 .5rem;padding:0;border:0}
+html:root .tidsrad{gap:.5rem;margin:.5rem 0}
+html:root .tidsgrans .tidsrad .tidsval{padding:0 1rem 0 .75rem;border-radius:24px;min-height:48px;background:var(--yta-2);font-weight:650}
+html:root .tidsgrans .tidsrad .tidsval:has(input:checked){background:var(--gul)}
+html:root :is(.tidsval,.sortval label):has(input:focus-visible){outline:3px solid var(--fokus);outline-offset:2px}
+html:root #starta-fot{border:0}
 
 /* --- Spelet: mobilen skickas vidare. Hela skärmen har spelarens färg. --- */
-html[data-design="scenen"] body:is([data-vy="passa"],[data-vy="spelvy"],[data-vy="slut"]):is([data-vy],:has(#spelvy.rostat)){background:var(--scen)}
-html[data-design="scenen"] body:is([data-vy="passa"],[data-vy="spelvy"],[data-vy="slut"]) main{padding:0}
-html[data-design="scenen"] body:is([data-vy="passa"],[data-vy="slut"]) .titelblock{position:absolute;width:1px;height:1px;min-height:0;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0)}
-html[data-design="scenen"] body:is([data-vy="passa"],[data-vy="spelvy"]) .sidfot{display:none}
-html[data-design="scenen"] #passa#passa{padding:0;text-align:left}
-html[data-design="scenen"] #passa .kort{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem;box-sizing:border-box;min-height:100vh;min-height:100dvh;margin:0;padding:calc(1rem + env(safe-area-inset-top,0px)) 1.375rem calc(1.25rem + env(safe-area-inset-bottom,0px));border:0;border-radius:0;background:none;animation:none}
-html[data-design="scenen"] #passa .kort>*{margin:0}
-html[data-design="scenen"] #passa #paus-passa{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem}
-html[data-design="scenen"] .pausknapp{width:48px;height:48px;border:0;background:#fff}
-html[data-design="scenen"] #passa #passaText{font-size:clamp(2.75rem,2rem + 5vw,3.5rem);line-height:1;font-weight:850;letter-spacing:-.04em;text-wrap:balance;hyphens:auto}
-html[data-design="scenen"] #passa .avatar{width:7.5rem;height:7.5rem;margin:auto 0 .5rem;border:0;background:#fff;color:#17130a;font-family:var(--typsnitt);font-weight:850;font-size:4rem}
-html[data-design="scenen"] #passa :is(#smallText:not(:empty),.passabomb,.rostmarke){width:fit-content;max-width:calc(100% - 4rem);margin:0;min-height:48px;padding:.375rem 1.125rem;display:flex;align-items:center;border:0;border-radius:24px;background:#fff;color:#17130a;font-size:1rem;font-weight:700}
-html[data-design="scenen"] #passa .passabomb{background:#17130a;color:#fff}
-html[data-design="scenen"] #passa .passabomb svg{background:#fff;border-radius:50%;padding:3px}
-html[data-design="scenen"] #passa #smallText:empty{display:none}
-html[data-design="scenen"] #passa .rundnytt{padding:0}
-html[data-design="scenen"] #passa .rundnytt h2{font-size:1.75rem;font-weight:850}
-html[data-design="scenen"] #passa #passa-sort{font-size:1.125rem;font-weight:650}
-html[data-design="scenen"] #passa .rundstart{padding:0;list-style:none;font-size:1.0625rem;font-weight:550;line-height:1.35}
-html[data-design="scenen"] .passaknapp{width:100%;padding-top:.75rem}
-html[data-design="scenen"] #passa #passa-titta{margin:.75rem 0 0;color:#17130a;text-align:center;font-weight:650}
-html[data-design="scenen"] #passa .passaknapp #passa-titta[hidden]{display:none}
-html[data-design="scenen"] #redo[aria-disabled="true"]{opacity:1}
+html:root body:is([data-vy="passa"],[data-vy="spelvy"],[data-vy="slut"]):is([data-vy],:has(#spelvy.rostat)){background:var(--scen)}
+html:root body:is([data-vy="passa"],[data-vy="spelvy"],[data-vy="slut"]) main{padding:0}
+html:root body:is([data-vy="passa"],[data-vy="slut"]) .titelblock{position:absolute;width:1px;height:1px;min-height:0;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0)}
+html:root body:is([data-vy="passa"],[data-vy="spelvy"]) .sidfot{display:none}
+html:root #passa#passa{padding:0;text-align:left}
+html:root #passa .kort{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem;box-sizing:border-box;min-height:100vh;min-height:100dvh;margin:0;padding:calc(1rem + env(safe-area-inset-top,0px)) 1.375rem calc(1.25rem + env(safe-area-inset-bottom,0px));border:0;border-radius:0;background:none;animation:none}
+html:root #passa .kort>*{margin:0}
+html:root #passa #paus-passa{position:absolute;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem}
+html:root .pausknapp{width:48px;height:48px;border:0;background:#fff}
+html:root #passa #passaText{font-size:clamp(2.75rem,2rem + 5vw,3.5rem);line-height:1;font-weight:850;letter-spacing:-.04em;text-wrap:balance;hyphens:auto}
+html:root #passa .avatar{width:7.5rem;height:7.5rem;margin:auto 0 .5rem;border:0;background:#fff;color:#17130a;font-family:var(--typsnitt);font-weight:850;font-size:4rem}
+html:root #passa :is(#smallText:not(:empty),.passabomb,.rostmarke){width:fit-content;max-width:calc(100% - 4rem);margin:0;min-height:48px;padding:.375rem 1.125rem;display:flex;align-items:center;border:0;border-radius:24px;background:#fff;color:#17130a;font-size:1rem;font-weight:700}
+html:root #passa .passabomb{background:#17130a;color:#fff}
+html:root #passa .passabomb svg{background:#fff;border-radius:50%;padding:3px}
+html:root #passa #smallText:empty{display:none}
+html:root #passa .rundnytt{padding:0}
+html:root #passa .rundnytt h2{font-size:1.75rem;font-weight:850}
+html:root #passa #passa-sort{font-size:1.125rem;font-weight:650}
+html:root #passa .rundstart{padding:0;list-style:none;font-size:1.0625rem;font-weight:550;line-height:1.35}
+html:root .passaknapp{width:100%;padding-top:.75rem}
+html:root #passa #passa-titta{margin:.75rem 0 0;color:#17130a;text-align:center;font-weight:650}
+html:root #passa .passaknapp #passa-titta[hidden]{display:none}
+html:root #redo[aria-disabled="true"]{opacity:1}
 
 /* --- Spelet: frågan, facit, smällen och allas svar. Personen på scenen, resten på bladet. --- */
-html[data-design="scenen"] body[data-vy="spelvy"] main{max-width:36rem}
-html[data-design="scenen"] #spelvy{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;text-align:center}
-html[data-design="scenen"] #spelvy #poang{position:relative;z-index:3;display:flex;flex-direction:column;margin:0;padding:calc(.75rem + env(safe-area-inset-top,0px)) 1rem 0;border:0;background:none}
-html[data-design="scenen"] #poang .forlopp{order:-1;height:6px;margin:0 0 .5rem;background:rgba(23,19,10,.18)}
-html[data-design="scenen"] #poang :is(.pill,.livtext,.bombrad){display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 .875rem;border:0;border-radius:22px;background:#fff;color:#17130a;font-weight:700;font-size:1rem}
-html[data-design="scenen"] #poang :is(.livtext,.bombrad)[hidden]{display:none}
-html[data-design="scenen"] #poang .bombrad{padding:0 .625rem}
-html[data-design="scenen"] #poang .pausknapp{width:44px;height:44px}
-html[data-design="scenen"] #poang .rad{margin:0;padding:0 .25rem;pointer-events:none}
-html[data-design="scenen"] #poang .fragetext{color:#17130a;font-weight:650}
+html:root body[data-vy="spelvy"] main{max-width:36rem}
+html:root #spelvy{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;text-align:center}
+html:root #spelvy #poang{position:relative;z-index:3;display:flex;flex-direction:column;margin:0;padding:calc(.75rem + env(safe-area-inset-top,0px)) 1rem 0;border:0;background:none}
+html:root #poang .forlopp{order:-1;height:6px;margin:0 0 .5rem;background:rgba(23,19,10,.18)}
+html:root #poang :is(.pill,.livtext,.bombrad){display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 .875rem;border:0;border-radius:22px;background:#fff;color:#17130a;font-weight:700;font-size:1rem}
+html:root #poang :is(.livtext,.bombrad)[hidden]{display:none}
+html:root #poang .bombrad{padding:0 .625rem}
+html:root #poang .pausknapp{width:44px;height:44px}
+html:root #poang .rad{margin:0;padding:0 .25rem;pointer-events:none}
+html:root #poang .fragetext{color:#17130a;font-weight:650}
 /* clip: kortet är lika brett som skärmen, så skakningen vid fel svar (skaka) skulle annars göra att sidan rullar i sidled. */
-html[data-design="scenen"] #spelscen{flex:1 1 17rem;min-height:17rem;overflow-x:clip}
-html[data-design="scenen"] #spelvy #tecknarkort#tecknarkort{position:absolute;inset:-3rem 0 0;width:auto!important;margin:0;padding:0;border:0;border-radius:0;background:none}
+html:root #spelscen{flex:1 1 17rem;min-height:17rem;overflow-x:clip}
+html:root #spelvy #tecknarkort#tecknarkort{position:absolute;inset:-3rem 0 0;width:auto!important;margin:0;padding:0;border:0;border-radius:0;background:none}
 /* !important: flera äldre regler ger duken en egen bredd på låga skärmar, i Udda fågeln och efter smällen. */
-html[data-design="scenen"] #spelvy #duk#duk{position:absolute;inset:0;width:100%!important;height:100%;min-width:0;max-width:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;background:transparent}
-html[data-design="scenen"] #spelscen .personnamn{top:3.375rem;left:1rem;right:auto}
-html[data-design="scenen"] #spelscen :is(.utkastmarke,.etikett){position:absolute;top:5.5rem;left:1rem;margin:0;padding:.1rem .7rem;font-size:.875rem;color:#17130a}
-html[data-design="scenen"] #spelscen .etikett{max-width:9rem;background:#fff;border-radius:1rem;text-align:left}
-html[data-design="scenen"] #spelscen #prickar{top:3.375rem;right:1rem;width:44px;height:44px;background:#fff}
-html[data-design="scenen"] #spelscen #facitPaus{top:auto;left:1rem;right:auto;bottom:calc(34px + .625rem);min-height:44px;padding:0 1.125rem;border:0;border-radius:22px;background:#fff;color:#17130a;font-weight:700;box-shadow:none}
-html[data-design="scenen"] #spelscen #webgl{position:absolute;inset:4rem 1rem 3.5rem;background:#fff}
-html[data-design="scenen"] #spelscen .hjalprad{position:absolute;z-index:2;left:1rem;bottom:calc(34px + .625rem);margin:0;display:block}
-html[data-design="scenen"] #spelscen #seIgen{width:auto;min-height:44px;padding:0 1.125rem;border:0;border-radius:22px;background:#fff;color:#17130a;font-weight:700;box-shadow:none}
-html[data-design="scenen"] #spelscen #seIgen:disabled{opacity:1;color:#6b6557}
-html[data-design="scenen"] :is(#spelvy.besvarad,#spelvy.rostat,#spelvy.smallt) #spelscen .hjalprad{display:none}
-html[data-design="scenen"] #spelblad{display:flex;flex-direction:column;gap:.75rem;padding:1.25rem 1rem calc(1rem + env(safe-area-inset-bottom,0px))}
-html[data-design="scenen"] #spelblad>*{margin:0}
-html[data-design="scenen"] #spelblad #aterkoppling{min-height:0;font-size:1.4rem;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:var(--text)}
-html[data-design="scenen"] #spelblad #aterkoppling:empty{margin-top:-.75rem}
-html[data-design="scenen"] #spelblad :is(#uppgift,#udda-rad){font-size:1.4rem;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:var(--text)}
-html[data-design="scenen"] #spelblad #udda-rad #udda-visar{display:block;font-size:1rem;font-weight:650;letter-spacing:0}
-html[data-design="scenen"] #spelblad #tillsammans{margin-top:-.375rem;font-size:1.0625rem;font-weight:650}
-html[data-design="scenen"] #spelblad #svar{gap:.6rem;padding:0}
-html[data-design="scenen"] #spelblad .svarsknapp{min-height:60px;padding:.25rem .5rem;border:2px solid transparent;border-radius:30px;background:var(--yta-2);color:var(--text);font-size:1.125rem;font-weight:700}
-html[data-design="scenen"] #spelblad .svarsknapp.langt{font-size:1rem}
-html[data-design="scenen"] #spelblad .svarsknapp.ratt{background:#17130a;color:#fff}
-html[data-design="scenen"] #spelblad .svarsknapp.fel{background:#fff;border:2px dashed var(--fel);color:var(--fel)}
-html[data-design="scenen"] #spelvy.besvarad #spelblad .svarsknapp:not(.ratt,.fel){border:2px solid transparent;background:var(--kort)}
-html[data-design="scenen"] #spelblad .svarsknapp.vald{background:#17130a;color:#fff;outline:0}
-html[data-design="scenen"] #spelblad .svarsknapp.vald:focus-visible{outline:3px solid var(--fokus);outline-offset:2px}
-html[data-design="scenen"] #spelblad .fragetext#svara-instruktion{font-size:1.125rem;font-weight:700;color:var(--text)}
-html[data-design="scenen"] #spelblad .pusselrad{border-radius:24px}
-html[data-design="scenen"] #spelvy.besvarad #spelblad :is(#uppgift,#udda-rad){display:none}
-html[data-design="scenen"] #spelblad #lexlank{align-self:center;display:inline-flex;align-items:center;min-height:32px;color:var(--text);font-weight:600}
-html[data-design="scenen"] #spelblad #niva-rad{margin-bottom:-.5rem}
-html[data-design="scenen"] #spelblad #nasta{width:100%;min-height:60px;border-radius:30px;background:var(--gul);color:#17130a}
-html[data-design="scenen"] #spelblad .insatsrad{margin:0 0 .5rem;padding:0 .25rem}
-html[data-design="scenen"] #spelblad #insatser{gap:.6rem}
-html[data-design="scenen"] #spelblad .insats{min-height:60px;border:0;border-radius:24px;font-weight:700;color:#17130a}
-html[data-design="scenen"] #spelblad .insats strong{font-weight:850}
-html[data-design="scenen"] #spelblad .insats:nth-child(1){background:var(--bla)}
-html[data-design="scenen"] #spelblad .insats:disabled{background:var(--kort);color:var(--text-2)}
+html:root #spelvy #duk#duk{position:absolute;inset:0;width:100%!important;height:100%;min-width:0;max-width:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;background:transparent}
+html:root #spelscen .personnamn{top:3.375rem;left:1rem;right:auto}
+html:root #spelscen :is(.utkastmarke,.etikett){position:absolute;top:5.5rem;left:1rem;margin:0;padding:.1rem .7rem;font-size:.875rem;color:#17130a}
+html:root #spelscen .etikett{max-width:9rem;background:#fff;border-radius:1rem;text-align:left}
+html:root #spelscen #prickar{top:3.375rem;right:1rem;width:44px;height:44px;background:#fff}
+html:root #spelscen #facitPaus{top:auto;left:1rem;right:auto;bottom:calc(34px + .625rem);min-height:44px;padding:0 1.125rem;border:0;border-radius:22px;background:#fff;color:#17130a;font-weight:700;box-shadow:none}
+html:root #spelscen #webgl{position:absolute;inset:4rem 1rem 3.5rem;background:#fff}
+html:root #spelscen .hjalprad{position:absolute;z-index:2;left:1rem;bottom:calc(34px + .625rem);margin:0;display:block}
+html:root #spelscen #seIgen{width:auto;min-height:44px;padding:0 1.125rem;border:0;border-radius:22px;background:#fff;color:#17130a;font-weight:700;box-shadow:none}
+html:root #spelscen #seIgen:disabled{opacity:1;color:#6b6557}
+html:root :is(#spelvy.besvarad,#spelvy.rostat,#spelvy.smallt) #spelscen .hjalprad{display:none}
+html:root #spelblad{display:flex;flex-direction:column;gap:.75rem;padding:1.25rem 1rem calc(1rem + env(safe-area-inset-bottom,0px))}
+html:root #spelblad>*{margin:0}
+html:root #spelblad #aterkoppling{min-height:0;font-size:1.4rem;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+html:root #spelblad #aterkoppling:empty{margin-top:-.75rem}
+html:root #spelblad :is(#uppgift,#udda-rad){font-size:1.4rem;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+html:root #spelblad #udda-rad #udda-visar{display:block;font-size:1rem;font-weight:650;letter-spacing:0}
+html:root #spelblad #tillsammans{margin-top:-.375rem;font-size:1.0625rem;font-weight:650}
+html:root #spelblad #svar{gap:.6rem;padding:0}
+html:root #spelblad .svarsknapp{min-height:60px;padding:.25rem .5rem;border:2px solid transparent;border-radius:30px;background:var(--yta-2);color:var(--text);font-size:1.125rem;font-weight:700}
+html:root #spelblad .svarsknapp.langt{font-size:1rem}
+html:root #spelblad .svarsknapp.ratt{background:#17130a;color:#fff}
+html:root #spelblad .svarsknapp.fel{background:#fff;border:2px dashed var(--fel);color:var(--fel)}
+html:root #spelvy.besvarad #spelblad .svarsknapp:not(.ratt,.fel){border:2px solid transparent;background:var(--kort)}
+html:root #spelblad .svarsknapp.vald{background:#17130a;color:#fff;outline:0}
+html:root #spelblad .svarsknapp.vald:focus-visible{outline:3px solid var(--fokus);outline-offset:2px}
+html:root #spelblad .fragetext#svara-instruktion{font-size:1.125rem;font-weight:700;color:var(--text)}
+html:root #spelblad .pusselrad{border-radius:24px}
+html:root #spelvy.besvarad #spelblad :is(#uppgift,#udda-rad){display:none}
+html:root #spelblad #lexlank{align-self:center;display:inline-flex;align-items:center;min-height:32px;color:var(--text);font-weight:600}
+html:root #spelblad #niva-rad{margin-bottom:-.5rem}
+html:root #spelblad #nasta{width:100%;min-height:60px;border-radius:30px;background:var(--gul);color:#17130a}
+html:root #spelblad .insatsrad{margin:0 0 .5rem;padding:0 .25rem}
+html:root #spelblad #insatser{gap:.6rem}
+html:root #spelblad .insats{min-height:60px;border:0;border-radius:24px;font-weight:700;color:#17130a}
+html:root #spelblad .insats strong{font-weight:850}
+html:root #spelblad .insats:nth-child(1){background:var(--bla)}
+html:root #spelblad .insats:disabled{background:var(--kort);color:var(--text-2)}
 /* Smällen. */
-html[data-design="scenen"] #spelvy:not(.smallt) #small-vem{display:none}
-html[data-design="scenen"] #spelvy.smallt #poang{position:absolute;top:0;right:0}
-html[data-design="scenen"] #smallhuvud{position:relative;z-index:2;pointer-events:none;padding-top:calc(.5rem + env(safe-area-inset-top,0px))}
-html[data-design="scenen"] .pang{width:min(13rem,56vw);margin:0 auto -1rem}
-html[data-design="scenen"] .pang path{fill:#17130a;stroke:none}
-html[data-design="scenen"] .pang h2{color:#fff;font-weight:850;font-size:clamp(2rem,1.4rem + 3vw,2.75rem)}
-html[data-design="scenen"] #spelblad #small-vem{width:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:1.75rem;line-height:1.1;font-weight:850;letter-spacing:-.03em}
-html[data-design="scenen"] #spelblad #small-vem strong{font-size:inherit;font-weight:inherit}
-html[data-design="scenen"] #spelvy.smallt #spelblad #aterkoppling{font-size:1.125rem;font-weight:650;letter-spacing:0}
-html[data-design="scenen"] #spelvy.smallt #spelblad :is(#svar,#niva-rad,#insats){display:none}
-html[data-design="scenen"] #small-liv li{border:0;background:var(--kort);min-height:36px;padding:0 .875rem}
-html[data-design="scenen"] .sortval legend{margin-bottom:.5rem;font-size:1.0625rem}
-html[data-design="scenen"] .sortval label{border:0;min-height:44px;background:var(--yta-2);font-weight:650}
-html[data-design="scenen"] .sortval label:has(input:checked){background:var(--gul)}
+html:root #spelvy:not(.smallt) #small-vem{display:none}
+html:root #spelvy.smallt #poang{position:absolute;top:0;right:0}
+html:root #smallhuvud{position:relative;z-index:2;pointer-events:none;padding-top:calc(.5rem + env(safe-area-inset-top,0px))}
+html:root .pang{width:min(13rem,56vw);margin:0 auto -1rem}
+html:root .pang path{fill:#17130a;stroke:none}
+html:root .pang h2{color:#fff;font-weight:850;font-size:clamp(2rem,1.4rem + 3vw,2.75rem)}
+html:root #spelblad #small-vem{width:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:1.75rem;line-height:1.1;font-weight:850;letter-spacing:-.03em}
+html:root #spelblad #small-vem strong{font-size:inherit;font-weight:inherit}
+html:root #spelvy.smallt #spelblad #aterkoppling{font-size:1.125rem;font-weight:650;letter-spacing:0}
+html:root #spelvy.smallt #spelblad :is(#svar,#niva-rad,#insats){display:none}
+html:root #small-liv li{border:0;background:var(--kort);min-height:36px;padding:0 .875rem}
+html:root .sortval legend{margin-bottom:.5rem;font-size:1.0625rem}
+html:root .sortval label{border:0;min-height:44px;background:var(--yta-2);font-weight:650}
+html:root .sortval label:has(input:checked){background:var(--gul)}
 /* Allas svar. */
-html[data-design="scenen"] #spelvy.rostat #spelblad :is(#svar,#insats,#niva-rad){display:none}
-html[data-design="scenen"] #spelvy.rostat #poang .rad{display:none}
-html[data-design="scenen"] #roster{gap:.5rem;text-align:left}
-html[data-design="scenen"] #roster li{border:0;border-radius:20px;padding:.5rem 1rem;background:var(--kort)}
-html[data-design="scenen"] #roster li.ratt{background:var(--rad)}
-html[data-design="scenen"] #roster .andring{font-weight:850}
-html[data-design="scenen"] :is(#spelvy.rostat,#spelvy.smallt) #spelblad #nasta{position:sticky;bottom:calc(.75rem + env(safe-area-inset-bottom,0px));z-index:3;box-shadow:0 0 0 .5rem #fff}
+html:root #spelvy.rostat #spelblad :is(#svar,#insats,#niva-rad){display:none}
+html:root #spelvy.rostat #poang .rad{display:none}
+html:root #roster{gap:.5rem;text-align:left}
+html:root #roster li{border:0;border-radius:20px;padding:.5rem 1rem;background:var(--kort)}
+html:root #roster li.ratt{background:var(--rad)}
+html:root #roster .andring{font-weight:850}
+html:root :is(#spelvy.rostat,#spelvy.smallt) #spelblad #nasta{position:sticky;bottom:calc(.75rem + env(safe-area-inset-bottom,0px));z-index:3;box-shadow:0 0 0 .5rem #fff}
 
 /* --- Spelet: resultatet --- */
-html[data-design="scenen"] #slut .vinnarkort{position:relative;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;min-height:46vh;min-height:46dvh;margin:0;padding:calc(1.5rem + env(safe-area-inset-top,0px)) 1.375rem 1.5rem;border:0;border-radius:0;background:none;text-align:left}
-html[data-design="scenen"] .vinnarkort .emblem.pokal{width:7rem;height:7rem;margin:0 0 auto -.75rem;--accent-ljus:#fff}
-html[data-design="scenen"] #slut #slutText{margin:1rem 0 .5rem;font-size:clamp(2.75rem,2rem + 5vw,3.5rem);line-height:1;font-weight:850;letter-spacing:-.04em;overflow-wrap:anywhere}
-html[data-design="scenen"] #slut .vinnarkort p{margin:.25rem 0 0;font-size:1.0625rem;font-weight:650}
-html[data-design="scenen"] #slut .blad{padding:1.25rem 1rem 1.5rem}
-html[data-design="scenen"] #slut .topplista{margin:0 0 1.5rem;padding:0}
-html[data-design="scenen"] #slut .topplista li.spelare.spelare{border:0;border-radius:24px;margin:0 0 .5rem;padding:.75rem 1rem;background:var(--kort)}
-html[data-design="scenen"] #slut .topplista li.spelare.forst{background:var(--rad)}
-html[data-design="scenen"] #slut .topplista .placering{border:0;background:#fff;color:#17130a}
-html[data-design="scenen"] #slut .topplista :is(.namn,.poang,.rattantal,.markering){color:#17130a}
-html[data-design="scenen"] #slut .blad .kort{margin:1.75rem 0 0;padding:1.25rem;border:0;border-radius:28px;background:var(--kort)}
-html[data-design="scenen"] #slut .blad h3{font-size:1.2rem}
-html[data-design="scenen"] #dagens-duk{border:0;border-radius:24px}
-html[data-design="scenen"] .dagens-glosa{text-transform:none;font-size:1.75rem}
-html[data-design="scenen"] .slutknappar{margin-top:1.25rem}
-html[data-design="scenen"] body[data-vy="slut"] .sidfot{max-width:none;margin:0;background:#fff}
+html:root #slut .vinnarkort{position:relative;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;min-height:46vh;min-height:46dvh;margin:0;padding:calc(1.5rem + env(safe-area-inset-top,0px)) 1.375rem 1.5rem;border:0;border-radius:0;background:none;text-align:left}
+html:root .vinnarkort .emblem.pokal{width:7rem;height:7rem;margin:0 0 auto -.75rem;--accent-ljus:#fff}
+html:root #slut #slutText{margin:1rem 0 .5rem;font-size:clamp(2.75rem,2rem + 5vw,3.5rem);line-height:1;font-weight:850;letter-spacing:-.04em;overflow-wrap:anywhere}
+html:root #slut .vinnarkort p{margin:.25rem 0 0;font-size:1.0625rem;font-weight:650}
+html:root #slut .blad{padding:1.25rem 1rem 1.5rem}
+html:root #slut .topplista{margin:0 0 1.5rem;padding:0}
+html:root #slut .topplista li.spelare.spelare{border:0;border-radius:24px;margin:0 0 .5rem;padding:.75rem 1rem;background:var(--kort)}
+html:root #slut .topplista li.spelare.forst{background:var(--rad)}
+html:root #slut .topplista .placering{border:0;background:#fff;color:#17130a}
+html:root #slut .topplista :is(.namn,.poang,.rattantal,.markering){color:#17130a}
+html:root #slut .blad .kort{margin:1.75rem 0 0;padding:1.25rem;border:0;border-radius:28px;background:var(--kort)}
+html:root #slut .blad h3{font-size:1.2rem}
+html:root #dagens-duk{border:0;border-radius:24px}
+html:root .dagens-glosa{text-transform:none;font-size:1.75rem}
+html:root .slutknappar{margin-top:1.25rem}
+html:root body[data-vy="slut"] .sidfot{max-width:none;margin:0;background:#fff}
 
 /* Pausrutan och blixten. */
-html[data-design="scenen"] .spelruta{padding:1.5rem;border:0;border-radius:34px;background:#fff}
-html[data-design="scenen"] .spelruta::backdrop{background:var(--scen,#ffc21a)}
-html[data-design="scenen"] .spelruta h2{font-size:2rem}
-html[data-design="scenen"] .spelruta .sekundar{background:var(--yta-2);border:0}
-html[data-design="scenen"] .blixt{font-weight:850;letter-spacing:-.04em}
+html:root .spelruta{padding:1.5rem;border:0;border-radius:34px;background:#fff}
+html:root .spelruta::backdrop{background:var(--scen,#ffc21a)}
+html:root .spelruta h2{font-size:2rem}
+html:root .spelruta .sekundar{background:var(--yta-2);border:0}
+html:root .blixt{font-weight:850;letter-spacing:-.04em}
 
 @media (max-height:640px){
-  html[data-design="scenen"] #passa .avatar{display:none}
-  html[data-design="scenen"] #passa #passaText{margin-top:auto;font-size:2.5rem}
-  html[data-design="scenen"] #passa .rundstart{font-size:1rem}
-  html[data-design="scenen"] #passa.forsta .rostmarke{display:flex}
-  html[data-design="scenen"] #spelscen{flex-basis:13rem;min-height:13rem}
-  html[data-design="scenen"] .smallt #spelscen{flex-basis:10.5rem;min-height:10.5rem}
-  html[data-design="scenen"] #spelblad{gap:.5rem;padding-top:1rem}
-  html[data-design="scenen"] :is(#spelvy.smallt,#spelvy.rostat) #spelblad #tillsammans{display:none}
-  html[data-design="scenen"] #spelblad :is(.svarsknapp,.insats,#nasta){min-height:48px}
-  html[data-design="scenen"] #spelblad :is(#uppgift,#udda-rad,#aterkoppling){font-size:1.125rem}
-  html[data-design="scenen"] .pang{width:9rem}
-  html[data-design="scenen"] #pausDialog{padding-block:.75rem}
-  html[data-design="scenen"] #pausDialog h2{margin-block:0 .5rem}
-  html[data-design="scenen"] .pang h2{font-size:1.75rem}
+  html:root #passa .avatar{display:none}
+  html:root #passa #passaText{margin-top:auto;font-size:2.5rem}
+  html:root #passa .rundstart{font-size:1rem}
+  html:root #passa.forsta .rostmarke{display:flex}
+  html:root #spelscen{flex-basis:13rem;min-height:13rem}
+  html:root .smallt #spelscen{flex-basis:10.5rem;min-height:10.5rem}
+  html:root #spelblad{gap:.5rem;padding-top:1rem}
+  html:root :is(#spelvy.smallt,#spelvy.rostat) #spelblad #tillsammans{display:none}
+  html:root #spelblad :is(.svarsknapp,.insats,#nasta){min-height:48px}
+  html:root #spelblad :is(#uppgift,#udda-rad,#aterkoppling){font-size:1.125rem}
+  html:root .pang{width:9rem}
+  html:root #pausDialog{padding-block:.75rem}
+  html:root #pausDialog h2{margin-block:0 .5rem}
+  html:root .pang h2{font-size:1.75rem}
 }
 /* Liggande skärm: scenen till vänster och bladet till höger. */
 @media (orientation:landscape) and (min-width:33em){
-  html[data-design="scenen"] body[data-vy="spelvy"] main{max-width:none}
-  html[data-design="scenen"] #spelvy{display:grid;grid-template-columns:minmax(0,1fr) clamp(18rem,44%,28rem);grid-template-rows:auto auto minmax(0,1fr);column-gap:0;align-items:stretch}
-  html[data-design="scenen"] #spelvy>:is(#poang,#smallhuvud){grid-column:1;grid-row:auto}
-  html[data-design="scenen"] #spelvy>#poang{grid-row:1}
-  html[data-design="scenen"] #spelvy>#smallhuvud{grid-row:2}
-  html[data-design="scenen"] #spelvy>#spelscen{grid-column:1;grid-row:3;min-height:0;margin:0}
-  html[data-design="scenen"] #spelvy #tecknarkort#tecknarkort{inset:-3rem 0 0}
-  html[data-design="scenen"] #spelvy.smallt #poang{right:clamp(18rem,44%,28rem)}
-  html[data-design="scenen"] #spelvy>#spelblad{grid-column:2;grid-row:1/-1;justify-content:center;border-radius:34px 0 0 34px}
-  html[data-design="scenen"] :is(#spelscen .hjalprad,#spelscen #facitPaus){bottom:.75rem}
-  html[data-design="scenen"] #passa #passaText{margin-top:auto}
-  html[data-design="scenen"] #passa .kort{min-height:100dvh}
+  html:root body[data-vy="spelvy"] main{max-width:none}
+  html:root #spelvy{display:grid;grid-template-columns:minmax(0,1fr) clamp(18rem,44%,28rem);grid-template-rows:auto auto minmax(0,1fr);column-gap:0;align-items:stretch}
+  html:root #spelvy>:is(#poang,#smallhuvud){grid-column:1;grid-row:auto}
+  html:root #spelvy>#poang{grid-row:1}
+  html:root #spelvy>#smallhuvud{grid-row:2}
+  html:root #spelvy>#spelscen{grid-column:1;grid-row:3;min-height:0;margin:0}
+  html:root #spelvy #tecknarkort#tecknarkort{inset:-3rem 0 0}
+  html:root #spelvy.smallt #poang{right:clamp(18rem,44%,28rem)}
+  html:root #spelvy>#spelblad{grid-column:2;grid-row:1/-1;justify-content:center;border-radius:34px 0 0 34px}
+  html:root :is(#spelscen .hjalprad,#spelscen #facitPaus){bottom:.75rem}
+  html:root #passa #passaText{margin-top:auto}
+  html:root #passa .kort{min-height:100dvh}
 }
 @media (orientation:landscape) and (min-width:33em) and (max-height:30em){
-  html[data-design="scenen"] #spelblad{gap:.4rem}
-  html[data-design="scenen"] #spelblad :is(.svarsknapp,.insats,#nasta){min-height:46px}
-  html[data-design="scenen"] #passa #passaText{font-size:2rem}
+  html:root #spelblad{gap:.4rem}
+  html:root #spelblad :is(.svarsknapp,.insats,#nasta){min-height:46px}
+  html:root #passa #passaText{font-size:2rem}
 }
 
 /* --- Övningarna: Bokstäver, Meningar, Samtal och Möt tecknarna (ovning() i scenen.js) --- */
-html[data-design="scenen"] .ovning.ovning{padding:0}
-html[data-design="scenen"] body:has(.ovning #lasvy:not([hidden]),.ovning #slutvy:not([hidden])){background:var(--scen)}
-html[data-design="scenen"] .ovning~.sidfot{box-sizing:border-box;max-width:none;margin:0;padding:1rem max(1.375rem,calc(50% - 13rem)) 2rem;background:#fff}
-html[data-design="scenen"] .ovning .tillbakapil{top:calc(.875rem + env(safe-area-inset-top,0px));left:1rem;z-index:5}
-html[data-design="scenen"] .ovning:not(.laser) .titelblock{position:absolute;z-index:4;top:calc(.875rem + env(safe-area-inset-top,0px));left:4.75rem;min-height:0;margin:0;padding:0;pointer-events:none}
-html[data-design="scenen"] .ovning:not(.laser) .titelblock h1{font-size:1.75rem;line-height:48px}
-html[data-design="scenen"] .ovning :is(.laddar,#laddfel,#webgl){margin:0;padding:6rem 1.375rem 1rem}
-html[data-design="scenen"] .ovning #webgl{background:none}
-html[data-design="scenen"] .ovning>.ingress{margin:0;padding:5rem 1.375rem 1.25rem;line-height:1.4}
+html:root .ovning.ovning{padding:0}
+html:root body:has(.ovning #lasvy:not([hidden]),.ovning #slutvy:not([hidden])){background:var(--scen)}
+html:root .ovning~.sidfot{box-sizing:border-box;max-width:none;margin:0;padding:1rem max(1.375rem,calc(50% - 13rem)) 2rem;background:#fff}
+html:root .ovning .tillbakapil{top:calc(.875rem + env(safe-area-inset-top,0px));left:1rem;z-index:5}
+html:root .ovning:not(.laser) .titelblock{position:absolute;z-index:4;top:calc(.875rem + env(safe-area-inset-top,0px));left:4.75rem;min-height:0;margin:0;padding:0;pointer-events:none}
+html:root .ovning:not(.laser) .titelblock h1{font-size:1.75rem;line-height:48px}
+html:root .ovning :is(.laddar,#laddfel,#webgl){margin:0;padding:6rem 1.375rem 1rem}
+html:root .ovning #webgl{background:none}
+html:root .ovning>.ingress{margin:0;padding:5rem 1.375rem 1.25rem;line-height:1.4}
 /* Personen fyller scenen, och bladet ligger under. */
-html[data-design="scenen"] .ovning #lasvy{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:none}
-html[data-design="scenen"] .ovning #lasvy .korthuvud{flex:0 0 auto;min-height:48px;padding:calc(.75rem + env(safe-area-inset-top,0px)) 1rem 0}
-html[data-design="scenen"] .ovning #lasvy .korthuvud .hint{margin:0;padding:.35rem .9rem;border-radius:1.25rem;background:#fff;color:#17130a;font-size:1rem;font-weight:700;line-height:1.3;letter-spacing:0}
-html[data-design="scenen"] .ovning #lasvy .korthuvud .utkastmarke{color:#17130a}
-html[data-design="scenen"] .ovning .scenyta{flex:1 1 17rem;min-height:17rem}
-html[data-design="scenen"] .ovning .scenyta :is(.lasram,.duo){position:absolute;inset:-3.75rem 0 0;width:auto;margin:0}
-html[data-design="scenen"] .ovning #lasvy #duk{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0;background:transparent!important}
-html[data-design="scenen"] .ovning .scenyta .styr{position:absolute;z-index:2;left:1rem;right:4rem;bottom:calc(34px + .625rem);display:flex;flex-wrap:wrap;gap:.5rem;margin:0}
-html[data-design="scenen"] .ovning .styr button{min-height:44px;padding:0 1rem;border:0;border-radius:22px;background:#fff;color:#17130a;font-weight:700}
-html[data-design="scenen"] .ovning .styr button[aria-pressed="true"]{background:#17130a;color:#fff}
-html[data-design="scenen"] .ovning .styr button:disabled{opacity:.45}
-html[data-design="scenen"] .ovning .lasblad{display:flex;flex-direction:column;gap:.75rem;padding:1.25rem 1rem calc(1rem + env(safe-area-inset-bottom,0px))}
-html[data-design="scenen"] .ovning .lasblad>:not([hidden]),html[data-design="scenen"] .ovning .lasblad>*>*{margin:0}
-html[data-design="scenen"] .ovning .lasblad>div:not(#alternativ,#bladdra):not([hidden]){display:flex;flex-direction:column;gap:.75rem}
-html[data-design="scenen"] .ovning .lasblad :is(#fraga,#sager){min-height:0;font-size:1.4rem;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:var(--text)}
-html[data-design="scenen"] .ovning .lasblad :is(#fraga,#svenska):focus{outline:none}
-html[data-design="scenen"] .ovning .lasblad .svenska:empty{display:none}
-html[data-design="scenen"] .ovning .lasblad .svenska{font-size:1.75rem;line-height:1.1}
-html[data-design="scenen"] .ovning .lasblad .hint{text-align:center}
-html[data-design="scenen"] .ovning #alternativ{gap:.6rem}
-html[data-design="scenen"] .ovning #alternativ .svarsknapp{min-height:60px;padding:.25rem .5rem;border:2px solid transparent;border-radius:30px;background:var(--yta-2);color:var(--text);font-size:1.125rem;font-weight:700}
-html[data-design="scenen"] .ovning #alternativ .svarsknapp.langt{font-size:1rem}
-html[data-design="scenen"] .ovning #alternativ.bara .svarsknapp{font-size:1.75rem;font-weight:800}
-html[data-design="scenen"] .ovning #alternativ .svarsknapp.ratt{background:#17130a;color:#fff}
-html[data-design="scenen"] .ovning #alternativ .svarsknapp.fel{background:#fff;border:2px dashed var(--fel);color:var(--fel)}
-html[data-design="scenen"] .ovning #alternativ .svarsknapp:disabled{opacity:1}
-html[data-design="scenen"] .ovning :is(#nasta,#till-fragor){width:100%;min-height:60px;border:0;border-radius:30px;background:var(--gul);color:#17130a;font-size:1.125rem;font-weight:750}
-html[data-design="scenen"] .ovning .meningsrutor{gap:.4rem}
-html[data-design="scenen"] .ovning .ruta{min-height:52px;border:2px solid transparent;border-radius:18px;background:var(--yta-2);font-weight:700}
-html[data-design="scenen"] .ovning .ruta.aktiv{background:var(--gul);border:2px solid transparent}
-html[data-design="scenen"] .ovning .ruta.ratt{background:var(--gron);border:2px solid transparent}
-html[data-design="scenen"] .ovning .ruta.fel{background:#fff;border:2px dashed var(--fel);color:var(--fel)}
-html[data-design="scenen"] .ovning .ruta.nu{box-shadow:inset 0 -5px 0 #17130a}
-html[data-design="scenen"] .ovning .ruta[aria-pressed="true"]{outline:3px solid #17130a;outline-offset:-3px}
-html[data-design="scenen"] .ovning .ruta:focus-visible{outline:3px solid var(--fokus);outline-offset:2px}
+html:root .ovning #lasvy{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:none}
+html:root .ovning #lasvy .korthuvud{flex:0 0 auto;min-height:48px;padding:calc(.75rem + env(safe-area-inset-top,0px)) 1rem 0}
+html:root .ovning #lasvy .korthuvud .hint{margin:0;padding:.35rem .9rem;border-radius:1.25rem;background:#fff;color:#17130a;font-size:1rem;font-weight:700;line-height:1.3;letter-spacing:0}
+html:root .ovning #lasvy .korthuvud .utkastmarke{color:#17130a}
+html:root .ovning .scenyta{flex:1 1 17rem;min-height:17rem}
+html:root .ovning .scenyta :is(.lasram,.duo){position:absolute;inset:-3.75rem 0 0;width:auto;margin:0}
+html:root .ovning #lasvy #duk{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0;background:transparent}
+html:root .ovning .scenyta .styr{position:absolute;z-index:2;left:1rem;right:4rem;bottom:calc(34px + .625rem);display:flex;flex-wrap:wrap;gap:.5rem;margin:0}
+html:root .ovning .styr button{min-height:44px;padding:0 1rem;border:0;border-radius:22px;background:#fff;color:#17130a;font-weight:700}
+html:root .ovning .styr button[aria-pressed="true"]{background:#17130a;color:#fff}
+html:root .ovning .styr button:disabled{opacity:.45}
+html:root .ovning .lasblad{display:flex;flex-direction:column;gap:.75rem;padding:1.25rem 1rem calc(1rem + env(safe-area-inset-bottom,0px))}
+html:root .ovning .lasblad>:not([hidden]),html:root .ovning .lasblad>*>*{margin:0}
+html:root .ovning .lasblad>div:not(#alternativ,#bladdra):not([hidden]){display:flex;flex-direction:column;gap:.75rem}
+html:root .ovning .lasblad :is(#fraga,#sager){min-height:0;font-size:1.4rem;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+html:root .ovning .lasblad :is(#fraga,#svenska):focus{outline:none}
+html:root .ovning .lasblad .svenska:empty{display:none}
+html:root .ovning .lasblad .svenska{font-size:1.75rem;line-height:1.1}
+html:root .ovning .lasblad .hint{text-align:center}
+html:root .ovning #alternativ{gap:.6rem}
+html:root .ovning #alternativ .svarsknapp{min-height:60px;padding:.25rem .5rem;border:2px solid transparent;border-radius:30px;background:var(--yta-2);color:var(--text);font-size:1.125rem;font-weight:700}
+html:root .ovning #alternativ .svarsknapp.langt{font-size:1rem}
+html:root .ovning #alternativ.bara .svarsknapp{font-size:1.75rem;font-weight:800}
+html:root .ovning #alternativ .svarsknapp.ratt{background:#17130a;color:#fff}
+html:root .ovning #alternativ .svarsknapp.fel{background:#fff;border:2px dashed var(--fel);color:var(--fel)}
+html:root .ovning #alternativ .svarsknapp:disabled{opacity:1}
+html:root .ovning :is(#nasta,#till-fragor){width:100%;min-height:60px;border:0;border-radius:30px;background:var(--gul);color:#17130a;font-size:1.125rem;font-weight:750}
+html:root .ovning .meningsrutor{gap:.4rem}
+html:root .ovning .ruta{min-height:52px;border:2px solid transparent;border-radius:18px;background:var(--yta-2);font-weight:700}
+html:root .ovning .ruta.aktiv{background:var(--gul);border:2px solid transparent}
+html:root .ovning .ruta.ratt{background:var(--gron);border:2px solid transparent}
+html:root .ovning .ruta.fel{background:#fff;border:2px dashed var(--fel);color:var(--fel)}
+html:root .ovning .ruta.nu{box-shadow:inset 0 -5px 0 #17130a}
+html:root .ovning .ruta[aria-pressed="true"]{outline:3px solid #17130a;outline-offset:-3px}
+html:root .ovning .ruta:focus-visible{outline:3px solid var(--fokus);outline-offset:2px}
 /* Resultatet. */
-html[data-design="scenen"] .ovning #slutvy.kort{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:none}
-html[data-design="scenen"] .ovning :is(#lasvy,#slutvy.kort)[hidden]{display:none}
-html[data-design="scenen"] .sluttopp{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(6.5rem + env(safe-area-inset-top,0px)) 1.375rem 1.75rem}
-html[data-design="scenen"] .sluttopp #slut-rubrik{margin:0;font-size:clamp(2.75rem,2rem + 5vw,3.5rem);line-height:1;font-weight:850;letter-spacing:-.04em;text-wrap:balance}
-html[data-design="scenen"] .sluttopp #slut-rubrik:focus{outline:none}
-html[data-design="scenen"] .sluttopp #slut-text{margin:.75rem 0 0;font-size:1.125rem;font-weight:600;line-height:1.35}
-html[data-design="scenen"] .ovning #slut-missade p{margin:0;font-size:1.125rem;font-weight:700}
-html[data-design="scenen"] .ovning #slut-lista{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.25rem;padding:0;list-style:none}
-html[data-design="scenen"] .ovning #slut-missade #slut-lista{margin-top:.75rem}
-html[data-design="scenen"] .ovning #slut-lista[hidden]{display:none}
-html[data-design="scenen"] .ovning #slut-lista li{padding:.45rem 1rem;border:0;border-radius:1.4rem;background:var(--yta-2);font-size:1.0625rem;font-weight:700}
-html[data-design="scenen"] #bokstaver #slut-lista li{min-width:1.2em;text-align:center;font-size:1.5rem;font-weight:800}
-html[data-design="scenen"] .ovning #slutknappar{gap:.6rem;margin-top:.5rem}
-html[data-design="scenen"] .ovning #slutknappar .knapp{min-height:60px;border:0;border-radius:30px;font-size:1.125rem;font-weight:750;text-decoration:none}
-html[data-design="scenen"] .ovning #slutknappar :is(.sekundar,.lanklik){background:var(--yta-2);color:var(--text)}
-html[data-design="scenen"] .ovning #slutknappar .lanklik{background:none;font-weight:650}
+html:root .ovning #slutvy.kort{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:none}
+html:root .ovning :is(#lasvy,#slutvy.kort)[hidden]{display:none}
+html:root .sluttopp{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(6.5rem + env(safe-area-inset-top,0px)) 1.375rem 1.75rem}
+html:root .sluttopp #slut-rubrik{margin:0;font-size:clamp(2.75rem,2rem + 5vw,3.5rem);line-height:1;font-weight:850;letter-spacing:-.04em;text-wrap:balance}
+html:root .sluttopp #slut-rubrik:focus{outline:none}
+html:root .sluttopp #slut-text{margin:.75rem 0 0;font-size:1.125rem;font-weight:600;line-height:1.35}
+html:root .ovning #slut-missade p{margin:0;font-size:1.125rem;font-weight:700}
+html:root .ovning #slut-lista{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.25rem;padding:0;list-style:none}
+html:root .ovning #slut-missade #slut-lista{margin-top:.75rem}
+html:root .ovning #slut-lista[hidden]{display:none}
+html:root .ovning #slut-lista li{padding:.45rem 1rem;border:0;border-radius:1.4rem;background:var(--yta-2);font-size:1.0625rem;font-weight:700}
+html:root #bokstaver #slut-lista li{min-width:1.2em;text-align:center;font-size:1.5rem;font-weight:800}
+html:root .ovning #slutknappar{gap:.6rem;margin-top:.5rem}
+html:root .ovning #slutknappar .knapp{min-height:60px;border:0;border-radius:30px;font-size:1.125rem;font-weight:750;text-decoration:none}
+html:root .ovning #slutknappar :is(.sekundar,.lanklik){background:var(--yta-2);color:var(--text)}
+html:root .ovning #slutknappar .lanklik{background:none;font-weight:650}
 
-html[data-design="scenen"] #storskarm #duk{background:transparent!important}
+html:root #storskarm #duk{background:transparent!important}
 
 /* Bokstäver: alla bokstäver. Den valda bokstaven står stort på scenen. */
-html[data-design="scenen"] #bokstaver.ovning #visad{left:1.25rem;top:2.75rem;font-family:var(--typsnitt);font-size:5rem;font-weight:850;letter-spacing:-.04em}
-html[data-design="scenen"] #bokstaver.ovning.laser #visad{top:4.5rem}
-html[data-design="scenen"] #bokstaver.ovning:not(.laser) .scenyta{padding-top:3.75rem}
-html[data-design="scenen"] #bokstaver.ovning:not(.laser) .scenyta .lasram{top:1.25rem}
-html[data-design="scenen"] #bokstaver.ovning #bokstavslista{gap:.35rem;margin:0}
-html[data-design="scenen"] #bokstaver.ovning #bokstavslista button{border:2px solid transparent;border-radius:14px;background:var(--yta-2);font-weight:700}
-html[data-design="scenen"] #bokstaver.ovning #bokstavslista button.kan{background:var(--gron)}
-html[data-design="scenen"] #bokstaver.ovning #bokstavslista button[aria-pressed="true"]{border:2px solid #17130a;background:#17130a;color:#fff}
-html[data-design="scenen"] #bokstaver.ovning #trana{gap:.6rem;margin:0}
-html[data-design="scenen"] #bokstaver.ovning #trana button{min-height:60px;border-radius:30px;background:var(--gul);color:#17130a;font-size:1.0625rem}
-html[data-design="scenen"] #bokstaver.ovning #ordrad{gap:.4rem .6rem;margin:0}
-html[data-design="scenen"] #bokstaver.ovning #ordrad input{border:2px solid #8b8576;border-radius:24px;background:#fff}
-html[data-design="scenen"] #bokstaver.ovning #ordrad button{border:0;border-radius:24px;background:#17130a;color:#fff}
-html[data-design="scenen"] #bokstaver.ovning #ordfel:empty{display:none}
+html:root #bokstaver.ovning #visad{left:1.25rem;top:2.75rem;font-family:var(--typsnitt);font-size:5rem;font-weight:850;letter-spacing:-.04em}
+html:root #bokstaver.ovning.laser #visad{top:4.5rem}
+html:root #bokstaver.ovning:not(.laser) .scenyta{padding-top:3.75rem}
+html:root #bokstaver.ovning:not(.laser) .scenyta .lasram{top:1.25rem}
+html:root #bokstaver.ovning #bokstavslista{gap:.35rem;margin:0}
+html:root #bokstaver.ovning #bokstavslista button{border:2px solid transparent;border-radius:14px;background:var(--yta-2);font-weight:700}
+html:root #bokstaver.ovning #bokstavslista button.kan{background:var(--gron)}
+html:root #bokstaver.ovning #bokstavslista button[aria-pressed="true"]{border:2px solid #17130a;background:#17130a;color:#fff}
+html:root #bokstaver.ovning #trana{gap:.6rem;margin:0}
+html:root #bokstaver.ovning #trana button{min-height:60px;border-radius:30px;background:var(--gul);color:#17130a;font-size:1.0625rem}
+html:root #bokstaver.ovning #ordrad{gap:.4rem .6rem;margin:0}
+html:root #bokstaver.ovning #ordrad input{border:2px solid #8b8576;border-radius:24px;background:#fff}
+html:root #bokstaver.ovning #ordrad button{border:0;border-radius:24px;background:#17130a;color:#fff}
+html:root #bokstaver.ovning #ordfel:empty{display:none}
 
 /* Meningar: förstasidan. */
-html[data-design="scenen"] #meningar.ovning #startvy:not([hidden]){display:block}
-html[data-design="scenen"] #meningar .pluggscen{margin:0;height:17.5rem;border-radius:0;background:var(--scen)}
-html[data-design="scenen"] #meningar .pluggbild{right:-.5rem;top:2.75rem;width:15.5rem;height:15.5rem}
-html[data-design="scenen"] #meningar.ovning .ingress{margin:0;padding:1.25rem 1.375rem 1rem}
-html[data-design="scenen"] #meningar.ovning #startvy fieldset{margin:0;padding:0 1rem}
-html[data-design="scenen"] #meningar.ovning legend{padding:0 .375rem;font-size:1.4rem;font-weight:800;letter-spacing:-.02em}
-html[data-design="scenen"] #meningar.ovning #langder{display:grid;gap:.5rem;padding:0;border:0;background:none}
-html[data-design="scenen"] #meningar.ovning .langd{min-height:56px;padding:0 1.125rem;border:0;border-radius:28px;background:var(--kort);font-weight:700}
-html[data-design="scenen"] #meningar.ovning .langd:has(input:checked){background:var(--gul)}
-html[data-design="scenen"] #meningar.ovning .langd:has(input:focus-visible){outline:3px solid var(--fokus);outline-offset:2px}
-html[data-design="scenen"] #meningar.ovning .langd .antal{font-size:.95rem;font-weight:550;color:var(--text)}
-html[data-design="scenen"] #meningar.ovning #borja{width:calc(100% - 2rem);margin:1rem 1rem 0}
-html[data-design="scenen"] #meningar.ovning #startvy>.hint{margin:.6rem 1.375rem 0;text-align:center}
+html:root #meningar.ovning #startvy:not([hidden]){display:block}
+html:root #meningar .pluggscen{margin:0;height:17.5rem;border-radius:0;background:var(--scen)}
+html:root #meningar .pluggbild{right:-.5rem;top:2.75rem;width:15.5rem;height:15.5rem}
+html:root #meningar.ovning .ingress{margin:0;padding:1.25rem 1.375rem 1rem}
+html:root #meningar.ovning #startvy fieldset{margin:0;padding:0 1rem}
+html:root #meningar.ovning legend{padding:0 .375rem;font-size:1.4rem;font-weight:800;letter-spacing:-.02em}
+html:root #meningar.ovning #langder{display:grid;gap:.5rem;padding:0;border:0;background:none}
+html:root #meningar.ovning .langd{min-height:56px;padding:0 1.125rem;border:0;border-radius:28px;background:var(--kort);font-weight:700}
+html:root #meningar.ovning .langd:has(input:checked){background:var(--gul)}
+html:root #meningar.ovning .langd:has(input:focus-visible){outline:3px solid var(--fokus);outline-offset:2px}
+html:root #meningar.ovning .langd .antal{font-size:.95rem;font-weight:550;color:var(--text)}
+html:root #meningar.ovning #borja{width:calc(100% - 2rem);margin:1rem 1rem 0}
+html:root #meningar.ovning #startvy>.hint{margin:.6rem 1.375rem 0;text-align:center}
 
 /* Samtal: valen som affischer, och den som tecknar på scenen i sin egen färg. */
-html[data-design="scenen"] #samtal.ovning .ingress{margin:0;padding:4.75rem 1.375rem 1rem;line-height:1.4}
-html[data-design="scenen"] #samtal.ovning #samtalslista{gap:.75rem;margin:0;padding:0 1rem}
-html[data-design="scenen"] #samtal.ovning #samtalslista .lageskort{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;min-height:11.5rem;padding:1.1rem 0 1.1rem 1.25rem;border:0;border-radius:28px;color:#17130a}
-html[data-design="scenen"] #samtal.ovning .lageskort :is(.lagenamn,.lagetext,.resultat){position:relative;z-index:1;width:calc(100% - 13.25rem);min-width:8rem;grid-area:auto}
-html[data-design="scenen"] #samtal.ovning .lageskort .lagenamn{width:auto;font-size:1.75rem;line-height:1.1}
-html[data-design="scenen"] #samtal.ovning .lageskort .lagetext{margin-top:.35rem;font-size:.95rem;font-weight:550;line-height:1.3}
-html[data-design="scenen"] #samtal.ovning .lageskort .resultat{width:auto;min-width:0;align-self:flex-start;margin-top:auto;padding:.15rem .7rem;border:0;border-radius:1rem;background:#fff;color:#17130a}
-html[data-design="scenen"] #samtal.ovning .lageskort img{position:absolute;right:-.25rem;bottom:0;width:13.5rem;height:auto}
-html[data-design="scenen"] .duo canvas{position:absolute;display:block;box-sizing:border-box}
-html[data-design="scenen"] .duo .talar{inset:0;width:100%;height:100%}
-html[data-design="scenen"] .duo .lyssnar{z-index:1;top:4.25rem;width:6.5rem;height:6.5rem;border:4px solid #fff;border-radius:28px}
-html[data-design="scenen"] .ovning #duk0.lyssnar{left:1rem}
-html[data-design="scenen"] .ovning #duk1.lyssnar{right:1rem}
-html[data-design="scenen"] #samtal.ovning #vem{left:1rem;bottom:calc(34px + .625rem);padding:.35rem .9rem;border:0;border-radius:1.25rem}
-html[data-design="scenen"] #samtal.ovning #prickar li{border:0;background:#cfccc3}
-html[data-design="scenen"] #samtal.ovning #prickar li.nu{background:#17130a;box-shadow:none;width:28px;border-radius:6px}
-html[data-design="scenen"] #samtal.ovning #prickar li.sedd{background:#17130a}
-html[data-design="scenen"] #samtal.ovning .lasblad .styr:not([hidden]){display:grid;gap:.5rem}
-html[data-design="scenen"] #samtal.ovning .lasblad .styr button{padding:0 .5rem;background:var(--yta-2)}
-html[data-design="scenen"] #samtal.ovning .lasblad .styr button[aria-pressed="true"]{background:#17130a}
-html[data-design="scenen"] #samtal.ovning .lasblad .styr [hidden]{display:none}
-html[data-design="scenen"] .ovning .scenyta:has(+.lasblad #slutvy:not([hidden])){min-height:13.5rem}
-html[data-design="scenen"] #samtal.ovning #slutvy h2{font-size:1.75rem;text-align:center}
-html[data-design="scenen"] #samtal.ovning #manus button{border:0;border-radius:16px;font-weight:550}
-html[data-design="scenen"] #samtal.ovning #manus button[aria-pressed="true"]{background:var(--gul)}
-html[data-design="scenen"] #samtal.ovning #annat{min-height:60px;border:0;border-radius:30px;font-size:1.125rem}
+html:root #samtal.ovning .ingress{margin:0;padding:4.75rem 1.375rem 1rem;line-height:1.4}
+html:root #samtal.ovning #samtalslista{gap:.75rem;margin:0;padding:0 1rem}
+html:root #samtal.ovning #samtalslista .lageskort{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;min-height:11.5rem;padding:1.1rem 0 1.1rem 1.25rem;border:0;border-radius:28px;color:#17130a}
+html:root #samtal.ovning .lageskort :is(.lagenamn,.lagetext,.resultat){position:relative;z-index:1;width:calc(100% - 13.25rem);min-width:8rem;grid-area:auto}
+html:root #samtal.ovning .lageskort .lagenamn{width:auto;font-size:1.75rem;line-height:1.1}
+html:root #samtal.ovning .lageskort .lagetext{margin-top:.35rem;font-size:.95rem;font-weight:550;line-height:1.3}
+html:root #samtal.ovning .lageskort .resultat{width:auto;min-width:0;align-self:flex-start;margin-top:auto;padding:.15rem .7rem;border:0;border-radius:1rem;background:#fff;color:#17130a}
+html:root #samtal.ovning .lageskort img{position:absolute;right:-.25rem;bottom:0;width:13.5rem;height:auto}
+html:root .duo canvas{position:absolute;display:block;box-sizing:border-box}
+html:root .duo .talar{inset:0;width:100%;height:100%}
+html:root .duo .lyssnar{z-index:1;top:4.25rem;width:6.5rem;height:6.5rem;border:4px solid #fff;border-radius:28px}
+html:root .ovning #duk0.lyssnar{left:1rem}
+html:root .ovning #duk1.lyssnar{right:1rem}
+html:root #samtal.ovning #vem{left:1rem;bottom:calc(34px + .625rem);padding:.35rem .9rem;border:0;border-radius:1.25rem}
+html:root #samtal.ovning #prickar li{border:0;background:#cfccc3}
+html:root #samtal.ovning #prickar li.nu{background:#17130a;box-shadow:none;width:28px;border-radius:6px}
+html:root #samtal.ovning #prickar li.sedd{background:#17130a}
+html:root #samtal.ovning .lasblad .styr:not([hidden]){display:grid;gap:.5rem}
+html:root #samtal.ovning .lasblad .styr button{padding:0 .5rem;background:var(--yta-2)}
+html:root #samtal.ovning .lasblad .styr button[aria-pressed="true"]{background:#17130a}
+html:root #samtal.ovning .lasblad .styr [hidden]{display:none}
+html:root .ovning .scenyta:has(+.lasblad #slutvy:not([hidden])){min-height:13.5rem}
+html:root #samtal.ovning #slutvy h2{font-size:1.75rem;text-align:center}
+html:root #samtal.ovning #manus button{border:0;border-radius:16px;font-weight:550}
+html:root #samtal.ovning #manus button[aria-pressed="true"]{background:var(--gul)}
+html:root #samtal.ovning #annat{min-height:60px;border:0;border-radius:30px;font-size:1.125rem}
 
 /* Möt tecknarna: ett kort per person i personens färg. */
-html[data-design="scenen"] #personer.ovning .ingress{margin:0;padding:4.75rem 1.375rem 1rem;line-height:1.4}
-html[data-design="scenen"] #personer.ovning #personlista{gap:.75rem;margin:0;padding:0 1rem;grid-template-columns:minmax(0,1fr)}
-html[data-design="scenen"] #personer.ovning #personlista[hidden]{display:none}
-html[data-design="scenen"] #personer.ovning .personkort{position:relative;overflow:hidden;min-height:13.5rem;padding:1.1rem 11rem 1.1rem 1.25rem;border:0;border-radius:28px;background:var(--rad);color:#17130a;gap:.15rem}
-html[data-design="scenen"] #personer.ovning .personfigur{position:absolute;right:-1.75rem;bottom:0;width:13.5rem;height:13.5rem;margin:0;border:0;border-radius:0;background:transparent!important}
-html[data-design="scenen"] #personer.ovning .personkort h2{font-size:1.75rem;line-height:1.1}
-html[data-design="scenen"] #personer.ovning .personkort p{font-size:.95rem;line-height:1.3;font-weight:550}
-html[data-design="scenen"] #personer.ovning .personkort .alder{font-weight:700}
-html[data-design="scenen"] #personer.ovning .personkort .knapp{position:static;width:auto;align-self:flex-start;min-height:44px;margin-top:auto;padding:0 1rem;border:0;border-radius:22px;background:#fff;color:#17130a;font-weight:700}
-html[data-design="scenen"] #personer.ovning .personkort .knapp::after{content:"";position:absolute;inset:0;border-radius:28px}
-html[data-design="scenen"] #personer.ovning #bladdra{gap:.6rem}
-html[data-design="scenen"] #personer.ovning #bladdra .knapp{min-height:60px;border-radius:30px}
-html[data-design="scenen"] #personer.ovning #forra{padding:0 1.5rem;background:var(--yta-2)}
+html:root #personer.ovning .ingress{margin:0;padding:4.75rem 1.375rem 1rem;line-height:1.4}
+html:root #personer.ovning #personlista{gap:.75rem;margin:0;padding:0 1rem;grid-template-columns:minmax(0,1fr)}
+html:root #personer.ovning #personlista[hidden]{display:none}
+html:root #personer.ovning .personkort{position:relative;overflow:hidden;min-height:13.5rem;padding:1.1rem 11rem 1.1rem 1.25rem;border:0;border-radius:28px;background:var(--rad);color:#17130a;gap:.15rem}
+html:root #personer.ovning .personfigur{position:absolute;right:-1.75rem;bottom:0;width:13.5rem;height:13.5rem;margin:0;border:0;border-radius:0;background:transparent}
+html:root #personer.ovning .personkort h2{font-size:1.75rem;line-height:1.1}
+html:root #personer.ovning .personkort p{font-size:.95rem;line-height:1.3;font-weight:550}
+html:root #personer.ovning .personkort .alder{font-weight:700}
+html:root #personer.ovning .personkort .knapp{position:static;width:auto;align-self:flex-start;min-height:44px;margin-top:auto;padding:0 1rem;border:0;border-radius:22px;background:#fff;color:#17130a;font-weight:700}
+html:root #personer.ovning .personkort .knapp::after{content:"";position:absolute;inset:0;border-radius:28px}
+html:root #personer.ovning #bladdra{gap:.6rem}
+html:root #personer.ovning #bladdra .knapp{min-height:60px;border-radius:30px}
+html:root #personer.ovning #forra{padding:0 1.5rem;background:var(--yta-2)}
 
 @media (max-height:640px){
-  html[data-design="scenen"] .ovning .scenyta{flex-basis:13rem;min-height:13rem}
-  html[data-design="scenen"] .ovning .lasblad{gap:.5rem;padding-top:1rem}
-  html[data-design="scenen"] .ovning .lasblad>div:not(#alternativ,#bladdra):not([hidden]){gap:.5rem}
-  html[data-design="scenen"] .ovning .lasblad :is(#fraga,#sager){font-size:1.125rem}
-  html[data-design="scenen"] .ovning .lasblad .svenska{font-size:1.4rem}
-  html[data-design="scenen"] .ovning :is(#nasta,#till-fragor),html[data-design="scenen"] .ovning #alternativ .svarsknapp{min-height:48px}
-  html[data-design="scenen"] .ovning .ruta{min-height:48px}
-  html[data-design="scenen"] .duo .lyssnar{width:5rem;height:5rem;border-radius:22px}
-  html[data-design="scenen"] #bokstaver.ovning:not(.laser) .scenyta{min-height:19rem}
-  html[data-design="scenen"] #bokstaver.ovning #visad{font-size:4rem}
-  html[data-design="scenen"] .ovning :is(#jamfor,#facit){display:none}
+  html:root .ovning .scenyta{flex-basis:13rem;min-height:13rem}
+  html:root .ovning .lasblad{gap:.5rem;padding-top:1rem}
+  html:root .ovning .lasblad>div:not(#alternativ,#bladdra):not([hidden]){gap:.5rem}
+  html:root .ovning .lasblad :is(#fraga,#sager){font-size:1.125rem}
+  html:root .ovning .lasblad .svenska{font-size:1.4rem}
+  html:root .ovning :is(#nasta,#till-fragor),html:root .ovning #alternativ .svarsknapp{min-height:48px}
+  html:root .ovning .ruta{min-height:48px}
+  html:root .duo .lyssnar{width:5rem;height:5rem;border-radius:22px}
+  html:root #bokstaver.ovning:not(.laser) .scenyta{min-height:19rem}
+  html:root #bokstaver.ovning #visad{font-size:4rem}
+  html:root .ovning :is(#jamfor,#facit){display:none}
 }
 @media (max-width:22rem){
-  html[data-design="scenen"] .ovning .scenyta .styr{right:3.75rem;gap:.35rem}
-  html[data-design="scenen"] .ovning .scenyta .styr button{padding:0 .75rem;font-size:.9rem}
-  html[data-design="scenen"] #samtal.ovning #samtalslista .lageskort{padding:1.1rem 1.25rem 9.5rem}
-  html[data-design="scenen"] #samtal.ovning .lageskort .lagetext{width:auto}
-  html[data-design="scenen"] #samtal.ovning .lageskort .resultat{margin-top:.5rem}
-  html[data-design="scenen"] #personer.ovning .personkort{padding-right:8.25rem}
-  html[data-design="scenen"] #personer.ovning .personfigur{right:-2.25rem;width:12rem;height:12rem}
+  html:root .ovning .scenyta .styr{right:3.75rem;gap:.35rem}
+  html:root .ovning .scenyta .styr button{padding:0 .75rem;font-size:.9rem}
+  html:root #samtal.ovning #samtalslista .lageskort{padding:1.1rem 1.25rem 9.5rem}
+  html:root #samtal.ovning .lageskort .lagetext{width:auto}
+  html:root #samtal.ovning .lageskort .resultat{margin-top:.5rem}
+  html:root #personer.ovning .personkort{padding-right:8.25rem}
+  html:root #personer.ovning .personfigur{right:-2.25rem;width:12rem;height:12rem}
 }
 @media (min-width:44em){
-  html[data-design="scenen"] .ovning.laser{max-width:36rem}
-  html[data-design="scenen"] :is(#samtal,#personer).ovning:not(.laser){max-width:48rem}
-  html[data-design="scenen"] #samtal.ovning #samtalslista,html[data-design="scenen"] #personer.ovning #personlista{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html:root .ovning.laser{max-width:36rem}
+  html:root :is(#samtal,#personer).ovning:not(.laser){max-width:48rem}
+  html:root #samtal.ovning #samtalslista,html:root #personer.ovning #personlista{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (orientation:landscape) and (min-width:33em){
-  html[data-design="scenen"] .ovning.laser{max-width:none}
-  html[data-design="scenen"] .ovning #lasvy{display:grid;grid-template-columns:minmax(0,1fr) clamp(18rem,44%,28rem);grid-template-rows:auto minmax(0,1fr)}
+  html:root .ovning.laser{max-width:none}
+  html:root .ovning #lasvy{display:grid;grid-template-columns:minmax(0,1fr) clamp(18rem,44%,28rem);grid-template-rows:auto minmax(0,1fr)}
   /* Är bladet högre än skärmen står personen kvar när man rullar. */
-  html[data-design="scenen"] .ovning #lasvy>.korthuvud{grid-area:1/1;position:sticky;top:0;box-sizing:border-box;height:3.75rem}
-  html[data-design="scenen"] .ovning #lasvy>.scenyta{grid-area:2/1;position:sticky;top:3.75rem;height:calc(100dvh - 3.75rem);min-height:0;margin:0}
-  html[data-design="scenen"] .ovning #lasvy>.korthuvud[hidden]+.scenyta{top:0;height:100dvh}
-  html[data-design="scenen"] .ovning #lasvy>.lasblad{grid-area:1/2/-1/3;justify-content:center;border-radius:34px 0 0 34px}
-  html[data-design="scenen"] .ovning .scenyta .styr,html[data-design="scenen"] .ovning .scenyta #oppna-stor,html[data-design="scenen"] #samtal.ovning #vem{bottom:.75rem}
-  html[data-design="scenen"] .ovning.ovning:has(#lasvy:not([hidden])){max-width:none}
-  html[data-design="scenen"] .sluttopp{padding-top:5rem}
+  html:root .ovning #lasvy>.korthuvud{grid-area:1/1;position:sticky;top:0;box-sizing:border-box;height:3.75rem}
+  html:root .ovning #lasvy>.scenyta{grid-area:2/1;position:sticky;top:3.75rem;height:calc(100dvh - 3.75rem);min-height:0;margin:0}
+  html:root .ovning #lasvy>.korthuvud[hidden]+.scenyta{top:0;height:100dvh}
+  html:root .ovning #lasvy>.lasblad{grid-area:1/2/-1/3;justify-content:center;border-radius:34px 0 0 34px}
+  html:root .ovning .scenyta .styr,html:root .ovning .scenyta #oppna-stor,html:root #samtal.ovning #vem{bottom:.75rem}
+  html:root .ovning.ovning:has(#lasvy:not([hidden])){max-width:none}
+  html:root .sluttopp{padding-top:5rem}
 }
 
 /* --- Textsidorna: Om, Tyck till, Svåraste tecknen, Självtest, Klassrum och Granska --- */
-html[data-design="scenen"] a.tillbaka{min-height:48px;padding:0 1.125rem;border-radius:24px;background:var(--kort);color:var(--text);font-weight:700;text-decoration:none}
-html[data-design="scenen"] #tycktill textarea{border:2px solid #8b8576;background:#fff}
-html[data-design="scenen"] :is(.sidfot,#granska,#om) .utkastmarke{background:var(--yta-2)}
+html:root a.tillbaka{min-height:48px;padding:0 1.125rem;border-radius:24px;background:var(--kort);color:var(--text);font-weight:700;text-decoration:none}
+html:root #tycktill textarea{border:2px solid #8b8576;background:#fff}
+html:root :is(.sidfot,#granska,#om) .utkastmarke{background:var(--yta-2)}
 
 /* Mycket stor text på en smal skärm (webbläsarens textstorlek runt 200 %): texten får platsen, bilderna ger vika. */
 @media (max-width:15rem){
-  html[data-design="scenen"] .flikar a{font-size:.7rem;overflow-wrap:normal}
-  html[data-design="scenen"] :is(h1,.lagenamn,.utkastmarke,.hint,.styr button){overflow-wrap:normal}
-  html[data-design="scenen"] body.pascen .titelblock{left:.5rem;max-width:calc(100% - 6rem)}
-  html[data-design="scenen"] body.pascen .titelblock .emblem{width:44px}
-  html[data-design="scenen"] body.pascen .titelblock h1{font-size:1rem;line-height:1.1}
-  html[data-design="scenen"] .omknapp{right:.5rem;padding:0 .5rem;font-size:.7rem}
-  html[data-design="scenen"] .pluggscen{height:auto;padding:0 1rem 1rem}
-  html[data-design="scenen"] .pluggbild{display:none}
-  html[data-design="scenen"] #plugg:not(.ovar) .pluggscen .titelblock{position:static;padding:72px 0 0}
-  html[data-design="scenen"] body:not(.pascen) :is(#tillbaka-start,.tillbakapil)~.titelblock h1,html[data-design="scenen"] body:not(.pascen) .ovning:not(.laser) .titelblock h1,html[data-design="scenen"] #plugg .pluggscen .titelblock h1{font-size:1.05rem!important;line-height:1.15;overflow-wrap:normal}
-  html[data-design="scenen"] #spelscen .personnamn,html[data-design="scenen"] .scenyta .personnamn{font-size:.65rem;padding:.2rem .5rem}
-  html[data-design="scenen"] #spelscen :is(.utkastmarke,.etikett){font-size:.65rem;padding:.1rem .5rem}
-  html[data-design="scenen"] .pluggscen #kan-raknare{position:static;width:auto;margin-top:.5rem}
-  html[data-design="scenen"] .pluggscen #kan-raknare b{font-size:2.25rem}
-  html[data-design="scenen"] #plugg .pluggscen~#startvy{position:static;width:auto;max-width:none;margin:1rem 0 0;padding:0}
-  html[data-design="scenen"] #amneslista .amnesrad{padding:.5rem .75rem;hyphens:auto}
-  html[data-design="scenen"] .amnesrad img{display:none}
-  html[data-design="scenen"] .korthuvud.korthuvud{flex-wrap:wrap;gap:.25rem}
-  html[data-design="scenen"] .korthuvud .utkastmarke{order:3;font-size:.65rem}
-  html[data-design="scenen"] .korthuvud :is(.hint,#kortinfo){font-size:.65rem}
-  html[data-design="scenen"] .korthuvud #kortinfo{margin-right:0}
-  html[data-design="scenen"] .ovning:not(.laser) .titelblock{left:88px;right:.5rem;min-height:48px;text-align:left;justify-content:flex-start}
-  html[data-design="scenen"] .ovning #lasvy .korthuvud .hint{padding:.2rem .5rem;font-size:.65rem}
-  html[data-design="scenen"] .ovning .scenyta .styr{right:60px}
-  html[data-design="scenen"] .ovning .scenyta .styr button{padding:0 .5rem;font-size:.7rem}
-  html[data-design="scenen"] .ovning #alternativ .svarsknapp{font-size:.8rem}
-  html[data-design="scenen"] .ovning #bokstavslista button{font-size:.9rem}
-  html[data-design="scenen"] #samtal.ovning .lasblad .styr button{font-size:.7rem}
-  html[data-design="scenen"] .duo .lyssnar{top:60px;width:88px;height:88px}
-  html[data-design="scenen"] #samtal.ovning #samtalslista{grid-template-columns:minmax(0,1fr)}
-  html[data-design="scenen"] #samtal.ovning #samtalslista .lageskort{padding:.75rem .75rem 210px}
-  html[data-design="scenen"] #samtal.ovning .lageskort :is(.lagenamn,.lagetext){width:auto;min-width:0}
-  html[data-design="scenen"] #samtal.ovning .lageskort .lagenamn{font-size:1.25rem}
-  html[data-design="scenen"] #samtal.ovning .lageskort img{right:0;width:100%;max-width:270px}
-  html[data-design="scenen"] #samtal.ovning #manus button{grid-template-columns:minmax(0,1fr);gap:0}
-  html[data-design="scenen"] #personer.ovning .personkort{padding:.75rem .75rem 210px}
-  html[data-design="scenen"] #personer.ovning .personkort h2{font-size:1.25rem}
-  html[data-design="scenen"] #personer.ovning .personfigur{right:0;width:210px;height:210px}
-  html[data-design="scenen"] #personer.ovning #bladdra{grid-template-columns:minmax(0,1fr)}
+  html:root .flikar a{font-size:.7rem;overflow-wrap:normal}
+  html:root :is(h1,.lagenamn,.utkastmarke,.hint,.styr button){overflow-wrap:normal}
+  html:root body.pascen .titelblock{left:.5rem;max-width:calc(100% - 6rem)}
+  html:root body.pascen .titelblock .emblem{width:44px}
+  html:root body.pascen .titelblock h1{font-size:1rem;line-height:1.1}
+  html:root .omknapp{right:.5rem;padding:0 .5rem;font-size:.7rem}
+  html:root .pluggscen{position:relative;top:0;height:auto;padding:0 1rem 1rem}
+  html:root .pluggbild{display:none}
+  html:root #plugg:not(.ovar) .pluggscen .titelblock{position:static;padding:72px 0 0}
+  html:root body:not(.pascen) :is(#tillbaka-start,.tillbakapil)~.titelblock h1,html:root body:not(.pascen) .ovning:not(.laser) .titelblock h1,html:root #plugg .pluggscen .titelblock h1{font-size:1.05rem!important;line-height:1.15;overflow-wrap:normal}
+  html:root #spelscen .personnamn,html:root .scenyta .personnamn{font-size:.65rem;padding:.2rem .5rem}
+  html:root #spelscen :is(.utkastmarke,.etikett){font-size:.65rem;padding:.1rem .5rem}
+  html:root .pluggscen #kan-raknare{position:static;width:auto;margin-top:.5rem}
+  html:root .pluggscen #kan-raknare b{font-size:2.25rem}
+  html:root #plugg .pluggscen~#startvy{position:static;width:auto;max-width:none;margin:1rem 0 0;padding:0}
+  html:root #amneslista .amnesrad{padding:.5rem .75rem;hyphens:auto}
+  html:root .amnesrad img{display:none}
+  html:root .korthuvud.korthuvud{flex-wrap:wrap;gap:.25rem}
+  html:root .korthuvud .utkastmarke{order:3;font-size:.65rem}
+  html:root .korthuvud :is(.hint,#kortinfo){font-size:.65rem}
+  html:root .korthuvud #kortinfo{margin-right:0}
+  html:root .ovning:not(.laser) .titelblock{left:88px;right:.5rem;min-height:48px;text-align:left;justify-content:flex-start}
+  html:root .ovning #lasvy .korthuvud .hint{padding:.2rem .5rem;font-size:.65rem}
+  html:root .ovning .scenyta .styr{right:60px}
+  html:root .ovning .scenyta .styr button{padding:0 .5rem;font-size:.7rem}
+  html:root .ovning #alternativ .svarsknapp{font-size:.8rem}
+  html:root .ovning #bokstavslista button{font-size:.9rem}
+  html:root #samtal.ovning .lasblad .styr button{font-size:.7rem}
+  html:root .duo .lyssnar{top:60px;width:88px;height:88px}
+  html:root #samtal.ovning #samtalslista{grid-template-columns:minmax(0,1fr)}
+  html:root #samtal.ovning #samtalslista .lageskort{padding:.75rem .75rem 210px}
+  html:root #samtal.ovning .lageskort :is(.lagenamn,.lagetext){width:auto;min-width:0}
+  html:root #samtal.ovning .lageskort .lagenamn{font-size:1.25rem}
+  html:root #samtal.ovning .lageskort img{right:0;width:100%;max-width:270px}
+  html:root #samtal.ovning #manus button{grid-template-columns:minmax(0,1fr);gap:0}
+  html:root #personer.ovning .personkort{padding:.75rem .75rem 210px}
+  html:root #personer.ovning .personkort h2{font-size:1.25rem}
+  html:root #personer.ovning .personfigur{right:0;width:210px;height:210px}
+  html:root #personer.ovning #bladdra{grid-template-columns:minmax(0,1fr)}
 }

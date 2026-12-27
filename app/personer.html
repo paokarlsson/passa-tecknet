@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Möt tecknarna – Passa tecknet</title>
 <meta name="description" content="Möt de tio återkommande tecknarna i Passa tecknet och Pluggkort: de berättar själva om sig med tecken.">
-<meta name="theme-color" content="#7ad3ff">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikoner/vinken.svg" type="image/svg+xml">
 <script src="./design.js"></script>
@@ -91,10 +91,11 @@
 // Korten får en kopia av bilden, och scenen används sedan när en person berättar.
 import { TeckenScen } from '../motor/render3d.js';
 import { Mening, Personer as Pers } from '../motor/index.js';
+import { ovning } from './scenen.js';
 
 const $ = (id) => document.getElementById(id);
 const D = window.Design;
-if (D.pa) (await import('./scenen.js')).ovning(); // den nya designen bygger om sidan
+ovning(); // scenen och bladet
 const lista = $('personlista');
 const MATT = 480; // figurens bild på kortet, i pixlar
 
@@ -128,7 +129,6 @@ try { scen = new TeckenScen($('duk'), { bredd: MATT, hojd: MATT }); } catch (e) 
 function ritaFigur(duk, namn) {
   try {
     const u = Pers.personISituation(namn, 'standard');
-    duk.style.background = u.bakgrund.farg;
     scen.utseende(u);
     scen.visaVila({ zoom: 0.96 });
     duk.getContext('2d').drawImage($('duk'), 0, 0, MATT, MATT);
@@ -179,8 +179,7 @@ function beratta(recept, alfabet, { personer }) {
     namn = vem;
     const u = Pers.personISituation(namn, 'standard');
     scen.utseende(u);
-    $('duk').style.background = u.bakgrund.farg;
-    if (D.pa) D.scen(D.farg(namn));
+    D.scen(D.farg(namn));
     visaVy(true);
     window.scrollTo(0, 0);
     visaMening(0);

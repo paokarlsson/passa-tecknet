@@ -115,7 +115,26 @@ test('U16: med tangentbordet hamnar inget ämne bakom den fasta knappen eller fl
 test('U16: på en mycket låg skärm täcker knappen inte ämnena', async (t) => {
   if (skal) return t.skip(skal);
   const sida = await oppna(t, 320, 256);
-  assert.strictEqual(await sida.locator('#startvy').evaluate((e) => getComputedStyle(e).position), 'static');
+  await sida.evaluate(() => window.scrollTo(0, 500));
+  assert.ok(await sida.evaluate(() => ['#startvy', '.pluggscen'].every((v) => document.querySelector(v).getBoundingClientRect().bottom <= 0)), 'knappen och scenen rullar undan');
+});
+
+test('U16: när ämnena rullar syns inget av dem mellan eller bakom texterna i randen överst', async (t) => {
+  if (skal) return t.skip(skal);
+  for (const [b, h] of [[390, 844], [320, 568], [1024, 768]]) {
+    const sida = await oppna(t, b, h);
+    for (const y of [0, 100, 182, 190, 215, 260, 330, 700]) {
+      const m = await sida.evaluate((v) => {
+        window.scrollTo(0, v);
+        const scen = document.querySelector('.pluggscen').getBoundingClientRect();
+        const inne = ['#borja', '#borja-hint'].map((s) => document.querySelector(s).getBoundingClientRect());
+        // Under knappen och texten ska scenen ligga, inte ett ämne eller ett kort.
+        const bakom = inne.map((r) => document.elementsFromPoint(r.left + 8, r.bottom - 3).find((e) => e.closest('.pluggscen, #kategoriform')));
+        return { ryms: inne.every((r) => r.top >= 0 && r.bottom <= scen.bottom), scen: bakom.every((e) => e && e.closest('.pluggscen')) };
+      }, y);
+      assert.deepStrictEqual(m, { ryms: true, scen: true }, `${b}x${h}, rullat ${y}`);
+    }
+  }
 });
 
 test('U16: med dubbel textstorlek i webbläsaren ryms allt på bredden, och knappen täcker inte ämnena', async (t) => {
@@ -132,7 +151,7 @@ test('U16: med dubbel textstorlek i webbläsaren ryms allt på bredden, och knap
   }));
   assert.strictEqual(m.rot, '32px', 'webbläsaren har dubbel textstorlek');
   assert.ok(m.bredd <= 320, `sidan är ${m.bredd} px bred`);
-  assert.strictEqual(m.lage, 'static');
+  assert.notStrictEqual(m.lage, 'sticky');
   assert.ok(m.rubrik >= m.knapp, 'rubriken står under knappen Inställningar');
 });
 

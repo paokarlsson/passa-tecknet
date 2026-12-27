@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Passa tecknet</title>
 <meta name="description" content="Sällskapsspel i svenskt teckenspråk (STS), inte TAKK. Tecknen är inte granskade än. Ersätter inte kurs eller döva lärare.">
-<meta name="theme-color" content="#7ad3ff">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikoner/vinken.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikoner/vinken-180.png">
@@ -15,11 +15,6 @@
 #spelinstallning > .ingress{text-align:center;margin-top:var(--s-2)}
 .kort h2{font-size:var(--t-2);margin:0 0 var(--s-2)}
 #niva-val{text-align:left}
-/* R6 (sprint 72): antal tecken att lära och kort på tur på pluggkortet, under lägestexten. */
-.lageskort.plugg{grid-template-areas:"ikon namn" "ikon text" "ikon antal"}
-.lagemarken{grid-area:antal;display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-2);margin-top:var(--s-1)}
-.lageantal{padding:0 var(--s-2);font-weight:700;font-size:var(--t-1);background:var(--kort);color:var(--text);border:2px solid var(--black);border-radius:var(--rund-liten)}
-.lageantal[hidden]{display:none}
 /* R6: sidfoten syns bara på startskärmen (och vid laddfel), inte under spelets vyer. */
 body[data-skarm="passa"] .sidfot,body[data-skarm="spelvy"] .sidfot,body[data-skarm="slut"] .sidfot{display:none}
 /* R6 (sprint 73): passa-skärmen fyller skärmen, färgad bakgrund och stor spelarbricka. */
@@ -92,8 +87,6 @@ html:has(#spelinstallning:not([hidden])){scroll-padding-bottom:6rem}
 #aterkoppling.ratt{color:var(--ratt)}#aterkoppling.fel{color:var(--fel)}
 /* I6: Hemlig omröstning. Mint medan mobilen går runt, sol när den läggs i mitten och lila när svaren visas. */
 .lagesnamn{display:block;font-family:var(--rubrik);font-weight:400;font-size:var(--t-3);line-height:1.2}
-.lageskort.rost{background:var(--mint)}
-.lageikon svg{display:block;width:1.2em;height:1.2em}
 body[data-lage="rost"][data-skarm="passa"]{background:var(--mint)}
 body[data-lage="rost"][data-skarm="passa"][data-klara]{background:var(--sol)}
 body:has(#spelvy.rostat:not([hidden])){background:var(--lila)}
@@ -106,7 +99,7 @@ body:has(#spelvy.rostat:not([hidden])){background:var(--lila)}
 .insats{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;padding:2px;font:inherit;font-size:var(--t-1);font-weight:800;line-height:1.15;color:var(--black);border:var(--linje);border-color:var(--black);border-radius:var(--rund-liten);box-shadow:3px 3px 0 var(--black);cursor:pointer}
 .insats strong{font-family:var(--rubrik);font-weight:400;font-size:var(--t-3);line-height:1}
 .insats:nth-child(1){background:#9fe3ff}.insats:nth-child(2){background:var(--sol)}.insats:nth-child(3){background:var(--korall)}
-.insats:disabled{background:var(--kort);color:var(--text-2);border-color:var(--kant-stark);box-shadow:none;cursor:not-allowed}
+.insats:disabled{background:var(--kort);color:var(--text-2);border-color:transparent;box-shadow:none;cursor:not-allowed}
 .insats:active:not(:disabled){transform:translate(3px,3px);box-shadow:none}
 /* Det valda svaret har tjock ram och bock, de andra är vita. */
 #svar:has(.vald) .svarsknapp:not(.vald){background:var(--kort)}
@@ -139,7 +132,6 @@ body:has(#spelvy.rostat:not([hidden])){background:var(--lila)}
   #spelvy.rostat #nasta{position:static}
   #spelvy.rostat #tecknarkort #utkast-rad a{white-space:normal}
   #insatser{grid-template-columns:minmax(0,1fr)}
-  .lageskort.lageskort{grid-template-columns:minmax(0,1fr);grid-template-areas:"ikon" "namn" "text" "antal"}
 }
 .blixt.last{background:var(--sol);animation:blixt-in-ut 400ms ease-out forwards}
 #niva-rad{text-align:center;font-size:var(--t-1);color:var(--text-2);margin:0 0 var(--s-2)}
@@ -343,7 +335,7 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 <body>
 <main>
   <header class="titelblock">
-    <img class="emblem" src="ikoner/emblem.svg" width="144" height="120" alt="">
+    <img class="emblem" src="ikoner/vinken-emblem.svg" width="144" height="120" alt="">
     <h1>Passa tecknet</h1>
   </header>
   <div id="laddar" class="laddar" role="status">
@@ -358,58 +350,42 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
   <div id="start" hidden>
     <!-- K-0115: startskärmen visar bara korten. Spelarformuläret ligger i #spelinstallning och visas efter tryck på Passa tecknet. -->
     <div id="startkort">
+    <!-- R11: scenen med personen som vinkar och flikarna läggs till av scenen.js. -->
+    <div class="blad" id="blad-spela">
+      <h2>Hej!</h2>
+      <p>Lär dig svenskt teckenspråk med kompisar runt bordet, eller själv.</p>
     <section id="fortsatt-kort" class="kort" aria-labelledby="fortsatt-rubrik" hidden>
       <h2 id="fortsatt-rubrik">Pausad match</h2>
       <p id="fortsatt-text">En match är sparad i den här mobilen.</p>
       <button id="fortsatt" class="stor" type="button">Fortsätt match</button>
     </section>
-    <!-- R6 (sprint 71): två lägeskort i klistermärkesstil. Spelet först och störst, pluggläget under Plugga själv. -->
-    <nav class="lagen" aria-label="Välj läge">
-      <button id="lage-spel" class="lageskort spel" type="button" aria-describedby="lage-spel-text">
-        <span class="lageikon" aria-hidden="true">💣</span>
-        <span class="lagenamn">Passa tecknet</span>
-        <span class="lagetext" id="lage-spel-text">Sällskapsspel för 2–8</span>
+      <button id="lage-spel" class="huvudknapp" type="button" aria-describedby="lage-spel-text">
+        <span class="lagenamn">Spela tillsammans</span>
+        <span class="lagetext" id="lage-spel-text">2–8 personer med en mobil</span>
+        <svg class="pil" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
       <!-- I6: det lugna läget, som i Passa flaggan (app/omrostning.js). -->
-      <button id="lage-rost" class="lageskort rost" type="button" aria-describedby="lage-rost-text">
-        <span class="lageikon" id="lage-rost-ikon" aria-hidden="true"></span>
+      <button id="lage-rost" class="bladrad" type="button" aria-describedby="lage-rost-text">
         <span class="lagenamn">Hemlig omröstning</span>
-        <span class="lagetext" id="lage-rost-text">Lugnare: alla svarar i smyg och satsar poäng</span>
+        <span class="lagetext" id="lage-rost-text">Lugnare, utan bomb</span>
+        <svg class="pil" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
-      <h2 class="lagen-rubrik">Plugga själv</h2>
-      <a class="lageskort plugg" href="./plugg.html">
-        <span class="lageikon" aria-hidden="true">📚</span>
-        <span class="lagenamn">Pluggkort</span>
-        <span class="lagetext">Lär dig tecknen i egen takt</span>
-        <span class="lagemarken">
-          <span class="lageantal" id="plugg-antal">… tecken att lära</span>
-          <span class="lageantal" id="plugg-pa-tur" hidden></span>
-        </span>
+    </div>
+    <!-- I13: titta på ett samtal, och K8: tecknarna presenterar sig själva på teckenspråk. -->
+    <div class="blad" id="blad-titta" hidden>
+      <h2>Titta</h2>
+      <p>Se hela samtal och lär känna personerna.</p>
+      <a class="fargrad bla" href="./samtal.html">
+        <span class="lagenamn">Samtal</span>
+        <span class="lagetext">Titta när två pratar och svara på frågor</span>
+        <svg class="pil" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
-      <!-- B11: handalfabetet, I12: läs hela meningar, I13: titta på ett samtal, och K8: tecknarna presenterar sig själva på teckenspråk. -->
-      <div class="lagespar">
-        <a class="lageskort bokstaver" href="./bokstaver.html">
-          <span class="lageikon" aria-hidden="true">🔤</span>
-          <span class="lagenamn">Bokstäver</span>
-          <span class="lagetext">Träna alfabetet på handen</span>
-        </a>
-        <a class="lageskort meningar" href="./meningar.html">
-          <span class="lageikon" aria-hidden="true">💬</span>
-          <span class="lagenamn">Meningar</span>
-          <span class="lagetext">Läs flera tecken på raken</span>
-        </a>
-        <a class="lageskort samtal" href="./samtal.html">
-          <span class="lageikon" aria-hidden="true">👥</span>
-          <span class="lagenamn">Samtal</span>
-          <span class="lagetext">Titta när två pratar och svara på frågor</span>
-        </a>
-        <a class="lageskort mot" href="./personer.html">
-          <span class="lageikon" aria-hidden="true">👋</span>
-          <span class="lagenamn">Möt tecknarna</span>
-          <span class="lagetext">De berättar om sig själva</span>
-        </a>
-      </div>
-    </nav>
+      <a class="fargrad gron" href="./personer.html">
+        <span class="lagenamn">Möt tecknarna</span>
+        <span class="lagetext">De berättar om sig själva</span>
+        <svg class="pil" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
     </div>
     <div id="spelinstallning" hidden>
     <button id="tillbaka-start" class="knapp tillbakapil" type="button" aria-label="Tillbaka till startskärmen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg></button>
@@ -679,16 +655,6 @@ body:not([data-vy="start"]) .titelblock .emblem{display:none}
 <script src="./laddning.js"></script>
 <script src="./paminnelse.js"></script>
 <script>
-// I5: hur många pluggkort som är på tur, räknat lokalt. Inget konto, inget nätverk.
-(function () {
-  try {
-    const n = window.Paminnelse.antalPaTur(localStorage.getItem(window.Paminnelse.NYCKEL), Date.now());
-    const marke = document.getElementById('plugg-pa-tur');
-    if (marke && n > 0) { marke.textContent = window.Paminnelse.etikett(n); marke.hidden = false; }
-  } catch (e) { /* ingen lagring: inget märke */ }
-})();
-</script>
-<script>
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 </script>
 <script src="./ikoner.js"></script>
@@ -718,6 +684,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 import { TeckenScen } from '../motor/render3d.js';
 import { Tecken, Mening, Bokstavera as BokstaveraMotor, Kontroll as TeckenKontroll, Validering as ReceptValidering,
   Personer as TeckenPersoner, laddaRecept } from '../motor/index.js';
+import { start } from './scenen.js';
 
 const $ = (id) => document.getElementById(id);
 // R10: ikon från ikoner.js i en aria-hidden span. Texten bredvid bär betydelsen för skärmläsare.
@@ -730,7 +697,7 @@ const ikonSpan = (namn) => {
 };
 const S = window.PassaSpel;
 const VYER = ['start', 'passa', 'spelvy', 'slut'];
-const scenfarg = {}; // R11: färgen bakom varje skärm i den nya designen, fylls i av starta()
+const scenfarg = {}; // R11: färgen bakom varje skärm, fylls i av starta()
 const visaVy = (vy) => { for (const v of VYER) $(v).hidden = v !== vy; document.body.dataset.vy = vy || ''; document.body.dataset.skarm = vy || ''; if (scenfarg[vy]) scenfarg[vy](); };
 
 // G8: matchen sparas bara i den här mobilen (localStorage), aldrig över nätet.
@@ -753,23 +720,12 @@ const [recept, omfang, granskning, meningar, handalfabet] = await Promise.all([
 ]);
 let kategorier = null;
 try { if (omfang) kategorier = S.kategoriKarta(omfang); } catch (e) { kategorier = null; }
-// R6 (sprint 73): pluggkortet visar hur många tecken som finns att lära, med samma urval som
-// plugg.html (kategori ur omfang.json och de ämnen som är ikryssade i pluggläget).
-{
-  let sparatPlugg = null;
-  try { sparatPlugg = localStorage.getItem(S.PLUGGNYCKEL); } catch (e) { sparatPlugg = null; }
-  const antal = S.antalAttLara(recept, omfang, sparatPlugg);
-  const el = $('plugg-antal');
-  if (antal > 0) el.textContent = antal + ' tecken att lära';
-  else el.hidden = true;
-}
 const laddat = !!recept && Object.keys(recept).length >= 2;
 if (!laddat) {
   visaVy(null);
   window.Laddning.fel();
 } else {
-  // Den nya designen bygger om startkorten innan de visas (design.js, scenen.js).
-  if (window.Design.pa) (await import('./scenen.js')).start({ recept });
+  start({ recept }); // scenen, bladen och flikarna (scenen.js)
   starta();
   window.Laddning.klar();
 }
@@ -790,16 +746,14 @@ function starta() {
   const D = window.Design;
   // Storskärmen: ett tryck på figuren. Bomben tickar vidare där, så pulsen i kanten följer med in.
   const stor = scen ? window.Storskarm.skapa({ duk, rita: () => vackRitning(), folj: [$('bombkant')],
-    hog: D.pa ? (val, b, h) => D.plats(val, b, h, val.sikte ? 100 : 48, 34, 14) : null }) : null; // R11: under knapparna överst, ovanför bladet
+    hog: (val, b, h) => D.plats(val, b, h, val.sikte ? 100 : 48, 34, 14) }) : null; // R11: under knapparna överst, ovanför bladet
   const stangStor = () => { if (stor) stor.stang(); };
   // R11: varje spelare har en egen färg när mobilen skickas, i Allas svar och i topplistan.
   const spelarfarg = (vem) => D.radfarg(Math.max(0, (rost() || spel).spelare.findIndex((s) => s.namn === vem)));
   let turNamn = ''; // den som ska ha mobilen, eller '' när den läggs i mitten
-  if (D.pa) {
-    scenfarg.passa = () => D.scen(turNamn ? spelarfarg(turNamn) : D.FARGER.gul);
-    scenfarg.spelvy = () => { if (forraTecknare) D.scen(D.farg(forraTecknare.id)); };
-    scenfarg.slut = () => D.scen(spelarfarg(document.querySelector('#topplista .forst .namn')?.dataset.namn));
-  }
+  scenfarg.passa = () => D.scen(turNamn ? spelarfarg(turNamn) : D.FARGER.gul);
+  scenfarg.spelvy = () => { if (forraTecknare) D.scen(D.farg(forraTecknare.id)); };
+  scenfarg.slut = () => D.scen(spelarfarg(document.querySelector('#topplista .forst .namn')?.dataset.namn));
 
   // Tidslinjerna gäller för tecknaren som visas: de kompileras för scenens figur och görs om när den byts.
   const figuren = () => (scen ? scen.L.figur : undefined);
@@ -1210,8 +1164,6 @@ function starta() {
     // Säger meningen "Jag heter Alma" är det Alma som tecknar den.
     const namn = Pers.tecknareFor(fragansMening(spel && spel.fraga), forraTecknare ? forraTecknare.id : null, Math.random);
     forraTecknare = Pers.personISituation(namn, fragaKategori, fragaTeckenId);
-    // Situationens bakgrund på duken. I den nya designen fyller scenens färg hela skärmen (scenfarg).
-    if (!D.pa) duk.style.background = $('tecknarkort').style.background = forraTecknare.bakgrund.farg;
     const etikett = $('personnamn');
     etikett.textContent = namn;
     etikett.hidden = false; // bara när figuren ritas (utan WebGL returnerar vi ovan)
@@ -1305,7 +1257,6 @@ function starta() {
     $(`antal-${O.laddaAntal(lagring)}`).checked = true;
     for (const r of document.querySelectorAll('input[name="antal-fragor"]')) r.addEventListener('change', () => O.sparaAntal(lagring, r.value));
   }
-  if (window.Ikoner) $('lage-rost-ikon').innerHTML = window.Ikoner.svg('valurna');
   // U8: ljud och vibration finns både i Fler inställningar och i pausrutan.
   function visaLjudOchVibration() {
     for (const id of ['ljud', 'paus-ljud']) $(id).checked = !!window.Ljud && window.Ljud.paSlaget();
@@ -1771,7 +1722,7 @@ function starta() {
       const del = (klass, ...barn) => { const e = document.createElement('span'); e.className = klass; e.append(...barn); return e; };
       const li = document.createElement('li');
       li.className = r.ratt ? 'ratt' : 'fel';
-      if (D.pa) li.style.setProperty('--rad', spelarfarg(o.spelare[r.spelare].namn));
+      li.style.setProperty('--rad', spelarfarg(o.spelare[r.spelare].namn));
       li.append(del('namn', o.spelare[r.spelare].namn), del('andring', O.andringText(r.poang)),
         del('val', ikonSpan(r.ratt ? 'ratt' : 'fel'), del('dold', r.ratt ? 'rätt: ' : 'fel: '), del('', svarsText(f, r.val, true))),
         del('summa', `${O.poangText(o.spelare[r.spelare].poang)} p`));
@@ -2107,7 +2058,7 @@ function starta() {
     f.sort = info ? sortId : 'vanlig'; // L12: till svarsloggen
     $('poang-sort').textContent = sortNamn;
     // U13: uppgiften står under tecknaren. Udda fågeln har en egen rad.
-    const uppgift = f.udda ? '' : info ? info.uppgift : (matchSorter.length > 1 || D.pa) && sortInfo('vanlig') ? sortInfo('vanlig').uppgift : '';
+    const uppgift = f.udda ? '' : info ? info.uppgift : sortInfo('vanlig') ? sortInfo('vanlig').uppgift : '';
     $('uppgift').textContent = uppgift;
     $('uppgift').hidden = !uppgift;
     if (f.udda) $('udda-fraga').textContent = `Vilket tecken har ${uddaText(f)}?`;
@@ -2459,7 +2410,7 @@ function starta() {
       plats.setAttribute('aria-label', rad.platsText);
       const namnDel = span('namn', rad.namn);
       namnDel.dataset.namn = rad.namn;
-      if (D.pa) li.style.setProperty('--rad', spelarfarg(rad.namn));
+      li.style.setProperty('--rad', spelarfarg(rad.namn));
       if (rad.markering) {
         const m = span('markering', rad.markering);
         if (rad.forst) m.prepend(ikonSpan('stjarna')); // R10: stjärnan är en ikon, texten säger Vinnare

@@ -6,7 +6,7 @@
  *   rita – ber sidans ritslinga om en ny bildruta.
  *   igen – () => funktionen som spelar tecknet igen, eller null när tecknet går i slinga av sig själv.
  *   folj – element som ska följa med in i dialogen (spelets puls i skärmens kant).
- *   hog  – (val, bredd, hojd) => val när duken på sidan kan vara högre än den är bred (den nya designen).
+ *   hog  – (val, bredd, hojd) => val när duken på sidan kan vara högre än den är bred.
  * Ger { oppen, hojd(rect), val(val), text(t), stang() }:
  *   hojd ger dukens höjd för TeckenScen.storlek (duken är kvadratisk på sidan om inte hog är satt),
  *   val lägger vridningen och utzoomningen på värdena till TeckenScen.visa.

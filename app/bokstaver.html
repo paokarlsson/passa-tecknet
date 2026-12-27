@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bokstäver – Passa tecknet</title>
 <meta name="description" content="Bokstäver: lär dig handalfabetet i svenskt teckenspråk (STS). Bokstäverna är ogranskade utkast.">
-<meta name="theme-color" content="#7ad3ff">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikoner/vinken.svg" type="image/svg+xml">
 <script src="./design.js"></script>
@@ -136,6 +136,7 @@ main.laser .lasram{width:min(100%,max(11rem,calc(100dvh - 24rem)))}
 <script type="module" onerror="Laddning.fel()">
 import { TeckenScen } from '../motor/render3d.js';
 import { Bokstavera, Personer } from '../motor/index.js';
+import { ovning } from './scenen.js';
 
 const B = window.Bokstavslage, Ord = window.Bokstavera;
 const $ = (id) => document.getElementById(id);
@@ -144,7 +145,7 @@ const HALL = 1.5;  // sekunder som en ensam bokstav hålls kvar
 const ANTAL_ORD = 6;
 const NARA = { zoom: 1.65, sikte: [-0.03, 0.17, 0.1] }; // så nära att fingrarna syns
 
-if (window.Design.pa) (await import('./scenen.js')).ovning(); // den nya designen bygger om sidan
+ovning(); // scenen och bladet
 
 let alfabet = null;
 try {
@@ -166,8 +167,7 @@ function starta() {
     person = Personer.personISituation(Personer.nastaPerson(person && person.id, Math.random), 'standard');
     scen.utseende(person);
     $('duk').dataset.person = person.id;
-    $('duk').style.background = person.bakgrund.farg;
-    if (window.Design.pa) window.Design.scen(window.Design.farg(person.id));
+    window.Design.scen(window.Design.farg(person.id));
   }
   const spelare = window.Meningsspelare.skapa({
     duk: $('duk'), scen, rutor: $('rutor'), hela: $('hela'), sakta: $('langsamt'), synlig: () => !$('lasvy').hidden, bild: NARA,

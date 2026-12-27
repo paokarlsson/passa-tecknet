@@ -1,4 +1,4 @@
-// Ritar bilderna till den nya designen (app/scen/*.webp): en person per ämne i Pluggkort som gör ett tecken
+// Ritar bilderna till scenerna och ämnena (app/scen/*.webp): en person per ämne i Pluggkort som gör ett tecken
 // ur ämnet, plugga.webp och meningar.webp till toppen av de sidorna och samtal-<id>.webp med de två som pratar.
 // Kör om när figurerna eller tecknen har ändrats:
 //   node verktyg/rita-scen.mjs

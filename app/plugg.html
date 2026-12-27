@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pluggkort – Passa tecknet</title>
 <meta name="description" content="Pluggkort: plugga tecken i svenskt teckenspråk (STS) på egen hand. Tecknen är ogranskade utkast.">
-<meta name="theme-color" content="#7ad3ff">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikoner/vinken.svg" type="image/svg+xml">
 <script src="./design.js"></script>
@@ -162,8 +162,7 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 /* J3: räknaren överst. */
 #kan-raknare{font-weight:700;font-size:var(--t-3);line-height:1.25;text-align:center;margin:0 0 var(--s-2)}
 #ingress{margin:0 0 var(--s-2);text-align:center;font-size:var(--t-1);line-height:1.4}
-/* U16: utan emblem får fler ämnen plats ovanför knappen. Rubriken står bredvid tillbakapilen, med plats för den på båda sidor. */
-#plugg .emblem{display:none}
+/* U16: rubriken står bredvid tillbakapilen, med plats för den på båda sidor. */
 #plugg:not(.ovar) .titelblock{min-height:52px;display:flex;align-items:center;justify-content:center;margin-bottom:var(--s-2);padding:0 56px}
 /* Stor text på smal skärm: rubriken står under pilen, och antalet under ämnets namn. */
 @media (max-width:18rem){#plugg:not(.ovar) .titelblock{padding:56px 0 0}#plugg h1{font-size:1.7rem}.amnesrad{grid-template-columns:auto 1fr}.amnesrad input{grid-row:1/4}.amneskan,.amnesrad .forlopp,#smart-hint{grid-column:2}#kategorier.alla .amnesrad{grid-template-columns:1fr}#kategorier.alla .amnesrad :is(.amneskan,.forlopp){grid-column:1}}
@@ -175,7 +174,6 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 <main id="plugg">
   <a id="tillbaka-start" class="knapp tillbakapil" href="./" aria-label="Tillbaka till startskärmen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg></a>
   <header class="titelblock">
-    <img class="emblem" src="ikoner/emblem.svg" width="144" height="120" alt="">
     <h1>Pluggkort</h1>
   </header>
   <button type="button" id="visa-installningar" class="knapp tillbakapil" aria-label="Inställningar" title="Inställningar" aria-haspopup="dialog" aria-controls="installningar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.3 1.8h3.4l.5 2.6 1.7.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.7 2.6.5v3.4l-2.6.5-.7 1.7 1.5 2.2-2.4 2.4-2.2-1.5-1.7.7-.5 2.6h-3.4l-.5-2.6-1.7-.7-2.2 1.5-2.4-2.4L5 16l-.7-1.7-2.6-.5v-3.4l2.6-.5L5 8.2 3.5 6l2.4-2.4 2.2 1.5 1.7-.7z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
@@ -341,8 +339,8 @@ main.ovar #plugg-rutnat #alternativ{position:absolute;inset:0;gap:0;margin:0;gri
 // I2: tecknen visas som 3D-figur i kortet (samma motor som spelet i index.html).
 import { TeckenScen, TeckenRutnat } from '../motor/render3d.js';
 import { Tecken, Kontroll, Personer as Pers } from '../motor/index.js';
-// Den nya designen bygger om sidan innan ämnena visas (design.js, scenen.js).
-if (window.Design.pa) (await import('./scenen.js')).plugg();
+import { plugg } from './scenen.js';
+plugg(); // scenen, bladet och flikarna, innan ämnena visas
 
 (function () {
   const P = window.PluggSkarm, S = window.PassaSpel, K = window.Pluggkort, R = window.PluggRiktning;
@@ -401,8 +399,7 @@ if (window.Design.pa) (await import('./scenen.js')).plugg();
     /** Sätter personen i den stora figuren, med namn, bakgrund och rekvisita. */
     function visaTecknare(person) {
       forraTecknare = person;
-      if (D.pa) D.scen(D.farg(person.id)); // scenen fyller skärmen, så duken är genomskinlig
-      else duk.style.background = forraTecknare.bakgrund.farg; // situationens bakgrund på duken
+      D.scen(D.farg(person.id)); // scenen fyller skärmen, så duken är genomskinlig
       const etikett = $('personnamn');
       etikett.textContent = person.id;
       etikett.hidden = !scen;
@@ -411,7 +408,6 @@ if (window.Design.pa) (await import('./scenen.js')).plugg();
       const rekv = $('rekvisita');
       const svg = Pers.rekvisitaSvg(forraTecknare.rekvisita && forraTecknare.rekvisita.namn);
       if (rekv) { rekv.innerHTML = svg; rekv.hidden = !svg || !scen; }
-      if (!D.pa) $('rutnat-duk').style.background = forraTecknare.bakgrund.farg;
       if (scen) scen.utseende(forraTecknare);
       // Måtten följer tecknaren, så tidslinjerna kompileras om för den nya figuren efter bytet.
       for (const k of Object.keys(tidslinjer)) delete tidslinjer[k];
@@ -441,7 +437,7 @@ if (window.Design.pa) (await import('./scenen.js')).plugg();
     }
     const stor = scen ? window.Storskarm.skapa({
       duk, rita: () => vackRitning(), igen: () => (slingar() ? null : () => $('seigen').click()),
-      hog: D.pa ? (val, b, h) => D.plats(val, b, h, 48, 34, 20) : null, // under knapparna överst, ovanför bladet
+      hog: (val, b, h) => D.plats(val, b, h, 48, 34, 20), // under knapparna överst, ovanför bladet
     }) : null;
     let vackRitning = () => {}; // L5: startar ritslingan igen (sätts när figuren finns)
     // L8: vänsterhänt och fart läses från och sparas med app/installningar.js.
@@ -532,7 +528,7 @@ if (window.Design.pa) (await import('./scenen.js')).plugg();
         rutnat = new TeckenRutnat(rutnatDuk, { utseenden: rutPersoner });
         new ResizeObserver(([e]) => {
           const w = Math.round(e.contentRect.width);
-          rutHog = D.pa ? Math.round(e.contentRect.height) : w;
+          rutHog = Math.round(e.contentRect.height);
           if (w > 0) { rutBred = w; rutnat.storlek(w, rutHog); vackRutnat(); }
         }).observe(rutnatDuk);
       } catch (e) { rutnat = null; }
@@ -551,7 +547,7 @@ if (window.Design.pa) (await import('./scenen.js')).plugg();
     function rutnatVal(id) {
       const val = { zoom: 0.96, huvudUndan: Kontroll.huvudUndan(recept[id]) };
       if (installningar.vansterhant) val.spegel = true;
-      return D.pa ? D.plats(val, rutBred, rutHog, 0, 0, 60) : val;
+      return D.plats(val, rutBred, rutHog, 0, 0, 60);
     }
     const rutnatSlinga = (nu) => {
       if (!rutnat || !rutnatAlt || $('kortvy').hidden || $('plugg-rutnat').hidden || document.hidden) { sattRitar(false); return; }
@@ -585,7 +581,7 @@ if (window.Design.pa) (await import('./scenen.js')).plugg();
         rutnat.utseende(i, u);
         document.querySelector(`#plugg-rutnat .rutmarke[data-ruta="${i}"]`).dataset.person = u.id; // för test och felsökning
       });
-      if (rutnatAlt && D.pa) {
+      if (rutnatAlt) {
         D.scen('#ffffff');
         D.fyra(rutPersoner.map((u) => u.id)).forEach((f, i) => $('plugg-rutnat').style.setProperty('--ruta-' + i, f));
       }
@@ -744,7 +740,8 @@ if (window.Design.pa) (await import('./scenen.js')).plugg();
       box.setAttribute('aria-labelledby', text.id);
       box.setAttribute('aria-describedby', kan.id);
       rad.append(box, text, kan, stapel);
-      if (D.pa) { rad.style.setProperty('--rad', D.radfarg(falt.querySelectorAll('.amnesrad').length)); rad.dataset.amne = kat; }
+      rad.style.setProperty('--rad', D.radfarg(falt.querySelectorAll('.amnesrad').length));
+      rad.dataset.amne = kat;
       falt.append(rad);
       rader[kat] = { kan, stapel };
       // F4: varje tecken som är utkast får märket och lexikonlänken.
@@ -844,13 +841,13 @@ if (window.Design.pa) (await import('./scenen.js')).plugg();
       if (id === 'kortvy') { vackRitning(); vackRutnat(); } // L5: kortet syns igen, figuren ritas
       // R8: övningskortet och pausen är en egen vy: ämneslistan döljs medan man övar.
       const ovar = id !== 'startvy';
-      for (const v of ['ingress', 'kategoriform']) if ($(v)) $(v).hidden = ovar; // ingressen finns inte i den nya designen
+      $('kategoriform').hidden = ovar;
       $('plugg').classList.toggle('ovar', ovar);
       if (ovar && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
     }
 
     function visaStart() {
-      if (D.pa) D.scen(D.farg('Mei')); // personen på bilden överst
+      D.scen(D.farg('Mei')); // personen på bilden överst
       const knapp = $('borja'), hint = $('borja-hint');
       if (!aktiva().length) {
         knapp.disabled = true; knapp.textContent = 'Starta omgång';

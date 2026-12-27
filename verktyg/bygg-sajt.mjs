@@ -57,10 +57,10 @@ export function bygg(UT, sha) {
     writeFileSync(join(UT, f), text);
   }
   if (existsSync(join(APP, 'ikoner'))) cpSync(join(APP, 'ikoner'), join(UT, 'ikoner'), { recursive: true });
-  // R5: typsnitten (woff2 och OFL-licenserna) följer med till sajtens rot.
+  // R11: typsnittet (woff2 och OFL-licensen) följer med till sajtens rot.
   if (existsSync(join(APP, 'typsnitt'))) cpSync(join(APP, 'typsnitt'), join(UT, 'typsnitt'), { recursive: true });
 
-  // R11: bilderna till den nya designen.
+  // R11: bilderna på scenerna och ämnena.
   if (existsSync(join(APP, 'scen'))) cpSync(join(APP, 'scen'), join(UT, 'scen'), { recursive: true });
 
   mkdirSync(join(UT, 'app'), { recursive: true });
